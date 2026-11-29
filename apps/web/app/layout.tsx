@@ -4,8 +4,10 @@ import '@fortawesome/fontawesome-svg-core/styles.css'
 import './globals.css'
 import './ahoy.css'
 import './ahoy-pages.css'
+import './ahoy-chat.css'
 import NavWrapper from '@/components/NavWrapper'
 import Footer from '@/components/Footer'
+import ChatWidget from '@/components/chat/ChatWidget'
 
 const inter = Inter({
   subsets: ['latin', 'latin-ext'],
@@ -47,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NavWrapper />
         <main>{children}</main>
         <Footer />
+        <ChatWidget />
       </body>
     </html>
   )

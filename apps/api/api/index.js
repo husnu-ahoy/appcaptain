@@ -32,6 +32,6 @@ export default async function vercelEntry(req, res) {
 }
 
 export const config = {
-  maxDuration: 30,
+  maxDuration: 60,
   includeFiles: ["libquery_engine-rhel-openssl-3.0.x.so.node"],
 };

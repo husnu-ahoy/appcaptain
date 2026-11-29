@@ -87,6 +87,22 @@ const envSchema = z.object({
     .optional()
     .transform((value) => value?.trim() || undefined),
 
+  // Ahoy Asistan, the customer chat on the web (modules/chat). Without a key the
+  // chat is off: GET /public/chat/status answers enabled=false and the web hides
+  // it. The other CHAT_* values fall back to their defaults when they are invalid,
+  // so a typo there can never stop the API from starting.
+  ANTHROPIC_API_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  CHAT_MODEL: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  // Unset: medium on Claude Haiku 5.5 (its default), low on the larger models.
+  CHAT_EFFORT: z.enum(["low", "medium", "high"]).optional().catch(undefined),
+  CHAT_MAX_TOKENS: z.coerce.number().int().min(1024).max(16000).catch(4096),
+
   // Email (optional — skip sending gracefully if not configured)
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),

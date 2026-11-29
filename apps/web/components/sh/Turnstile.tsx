@@ -18,9 +18,15 @@ export const turnstileEnabled = SITE_KEY !== ''
 
 /**
  * Widget'ın "action" değeri. API, anahtarın hangi form için alındığını kontrol eder
- * (booking, captain_message); Supabase'e giden "auth" için bu kontrolü Supabase yapmaz.
+ * (booking, captain_message, chat); Supabase'e giden "auth" için bu kontrolü Supabase yapmaz.
  */
-export type TurnstileAction = 'booking' | 'captain_message' | 'auth'
+export type TurnstileAction = 'booking' | 'captain_message' | 'auth' | 'chat'
+
+/**
+ * always: widget her zaman görünür (formlar). interaction-only: Cloudflare yalnızca
+ * tıklama gerektiğinde gösterir; çoğu ziyaretçi hiçbir şey görmez (sohbet penceresi).
+ */
+export type TurnstileAppearance = 'always' | 'interaction-only'
 
 // Cloudflare: api.js her zaman bu adresten yüklenmeli; kopyalamak ya da önbelleğe almak
 // sonraki güncellemelerde widget'ı bozar.
@@ -32,6 +38,7 @@ interface RenderOptions {
   theme: 'light'
   language: string
   size: 'flexible' | 'compact'
+  appearance: TurnstileAppearance
   'response-field': boolean
   callback: (token: string) => void
   'expired-callback': () => void
@@ -73,11 +80,13 @@ function loadTurnstile(): Promise<TurnstileApi> {
 
 function TurnstileWidget({
   action,
+  appearance,
   onToken,
   onBroken,
   nudge,
 }: {
   action: TurnstileAction
+  appearance: TurnstileAppearance
   onToken: (token: string | null) => void
   /** Widget çalışamıyor: betik engellendi ya da Cloudflare hata verdi. */
   onBroken: () => void
@@ -107,6 +116,7 @@ function TurnstileWidget({
           language: 'tr',
           // flexible: kapsayıcı kadar geniş ama en az 300px; daha dar ekranlarda compact (150×140)
           size: el.clientWidth >= 300 ? 'flexible' : 'compact',
+          appearance,
           'response-field': false, // anahtarı formdan değil, doğrudan istekte gönderiyoruz
           callback: token => report.current(token),
           'expired-callback': () => report.current(null),
@@ -128,10 +138,10 @@ function TurnstileWidget({
       if (widgetId !== undefined) window.turnstile?.remove(widgetId)
       report.current(null)
     }
-  }, [action])
+  }, [action, appearance])
 
   return (
-    <div className="sh-turnstile">
+    <div className={`sh-turnstile${appearance === 'interaction-only' ? ' sh-turnstile--quiet' : ''}`}>
       <div ref={box} className="sh-turnstile-box" hidden={failed} />
       {failed ? (
         <p className="sh-turnstile-note" role="alert">
@@ -156,11 +166,14 @@ function TurnstileWidget({
  *  - `reset()`: her gönderim denemesinden sonra çağır; anahtar tek kullanımlıktır ve
  *    sunucu isteği reddetse bile harcanmış olabilir
  *
+ *  - `ready`: gönderime hazır (anahtar alındı, widget çalışamıyor ya da Turnstile kapalı)
+ *
  * Widget hiç çalışamıyorsa (engellendi, alan adı Cloudflare'de tanımlı değil…) form
  * kilitlenmez: istek anahtarsız gider, kararı sunucu verir. Koruma sunucudadır; botlar
  * bu kodu zaten çalıştırmaz.
  */
-export function useTurnstile(action: TurnstileAction) {
+export function useTurnstile(action: TurnstileAction, options: { appearance?: TurnstileAppearance } = {}) {
+  const appearance = options.appearance ?? 'always'
   const [token, setToken] = useState<string | null>(null)
   const [broken, setBroken] = useState(false)
   const [round, setRound] = useState(0)
@@ -189,11 +202,12 @@ export function useTurnstile(action: TurnstileAction) {
     <TurnstileWidget
       key={`${action}:${round}`}
       action={action}
+      appearance={appearance}
       onToken={onToken}
       onBroken={onBroken}
       nudge={nudge && !token && !broken}
     />
   ) : null
 
-  return { token, check, reset, widget }
+  return { token, check, reset, widget, ready: !turnstileEnabled || token !== null || broken }
 }
