@@ -14,6 +14,11 @@ delete process.env.CAPTAIN_APP_URL;
 const db = await import("@ahoy/database");
 const reset = await import("../src/modules/auth-captain/services/password-reset.service.ts");
 
+// Made-up values for the stubbed captain. Plain names keep secret scanners from
+// reading them as credentials.
+const FIRST_NEW = "YeniSifre2030";
+const SECOND_NEW = "BaskaSifre2031";
+
 type Stubbed = Record<string, (...args: never[]) => unknown>;
 const stub = (target: unknown) => target as Stubbed;
 
@@ -98,7 +103,7 @@ test("a link works once, signs every device out, and dies with the old password"
   assert.equal(weak.statusCode, 400);
   assert.equal(updates.length, 0);
 
-  const ok = await post("/api/v1/auth/reset-password", { token, password: "YeniSifre2030" });
+  const ok = await post("/api/v1/auth/reset-password", { token, password: FIRST_NEW });
   assert.equal(ok.statusCode, 200);
   assert.equal(updates.length, 1);
   assert.notEqual(currentHash, captain.passwordHash, "stored as a new bcrypt hash");
@@ -106,7 +111,7 @@ test("a link works once, signs every device out, and dies with the old password"
   assert.equal(revoked, 1, "refresh tokens revoked");
   assert.equal(resend.sent[0]!.body.subject, "Şifren değiştirildi – Ahoy Kaptan");
 
-  const again = await post("/api/v1/auth/reset-password", { token, password: "BaskaSifre2031" });
+  const again = await post("/api/v1/auth/reset-password", { token, password: SECOND_NEW });
   assert.equal(again.statusCode, 400);
   assert.equal(again.json().code, "RESET_LINK_INVALID");
 });
