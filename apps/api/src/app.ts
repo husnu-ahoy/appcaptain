@@ -36,6 +36,11 @@ export async function buildApp() {
   // env-driven CAPTAIN_ORIGIN/ADMIN_ORIGIN/WEB_ORIGIN lists (deduped) so the
   // captain/admin/web apps work even if a Vercel env var is missing.
   const defaultOrigins = [
+    // Live domains: the web site, the captain panel and the admin panel.
+    "https://www.ahoyboat.com",
+    "https://ahoyboat.com",
+    "https://partner.ahoyboat.com",
+    "https://admin.ahoyboat.com",
     "http://localhost:3000",
     "http://localhost:3001",
     "http://localhost:3002",

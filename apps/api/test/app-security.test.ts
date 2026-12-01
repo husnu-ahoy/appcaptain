@@ -73,6 +73,28 @@ test("production CORS does not grant credentials to localhost origins", async ()
   assert.equal(captain.headers["access-control-allow-credentials"], "true");
 });
 
+test("the live domains reach booking and panel routes even when the env lists miss them", async () => {
+  // WEB_ORIGIN/CAPTAIN_ORIGIN/ADMIN_ORIGIN above are *.test only.
+  for (const origin of [
+    "https://www.ahoyboat.com",
+    "https://ahoyboat.com",
+    "https://partner.ahoyboat.com",
+    "https://admin.ahoyboat.com",
+  ]) {
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/api/v1/bookings",
+      headers: { origin, "access-control-request-method": "POST", "access-control-request-headers": "content-type,authorization" },
+    });
+    assert.equal(res.headers["access-control-allow-origin"], origin, origin);
+  }
+});
+
+test("origin lists ignore spaces and a trailing slash", async () => {
+  const { parseCaptainOrigins } = await import("../src/config/env.ts");
+  assert.deepEqual(parseCaptainOrigins(" https://a.test/ , https://b.test,, "), ["https://a.test", "https://b.test"]);
+});
+
 test("captain JWTs sign and verify after the @fastify/jwt 10 upgrade", async () => {
   const token = app.jwt.sign({ sub: "cap_1", role: "OWNER" }, { expiresIn: "30m" });
   const payload = await app.jwt.verify<{ sub: string }>(token);

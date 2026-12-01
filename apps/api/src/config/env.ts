@@ -7,10 +7,14 @@ import { z } from "zod";
 config({ path: resolve(process.cwd(), "../../.env") });
 config();
 
+/**
+ * Comma-separated origins. A trailing slash is dropped: browsers send the Origin
+ * header without one, and CORS matching is exact.
+ */
 export function parseCaptainOrigins(raw: string): string[] {
   return raw
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 }
 
