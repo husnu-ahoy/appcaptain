@@ -77,7 +77,7 @@ const SECONDARY: NavLink[] = [
   { key: "legal", label: "Yasal", href: "/legal", icon: faScaleBalanced },
 ];
 
-const SUPPORT_MAIL = "mailto:destek@ahoyboats.com?subject=Ahoy%20Kaptan%20Destek";
+const SUPPORT_MAIL = "mailto:destek@ahoyboat.com?subject=Ahoy%20Kaptan%20Destek";
 
 /** Rozet sayıları; kritik değil, hatalar sessizce yok sayılır. */
 function useNavCounts(enabled: boolean) {

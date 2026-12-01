@@ -95,8 +95,8 @@ export default function TermsPage() {
       <Section title="9. İletişim">
         <p>
           Hukuki talepler ve bildirimler için:{" "}
-          <Link href="mailto:legal@ahoyboats.com" className="text-brand-600 hover:underline">
-            legal@ahoyboats.com
+          <Link href="mailto:legal@ahoyboat.com" className="text-brand-600 hover:underline">
+            legal@ahoyboat.com
           </Link>
         </p>
       </Section>

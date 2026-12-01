@@ -103,13 +103,42 @@ const envSchema = z.object({
   CHAT_EFFORT: z.enum(["low", "medium", "high"]).optional().catch(undefined),
   CHAT_MAX_TOKENS: z.coerce.number().int().min(1024).max(16000).catch(4096),
 
-  // Email (optional — skip sending gracefully if not configured)
+  // E-mail (optional: without a provider nothing is sent and nothing fails).
+  // Resend's HTTP API is used when RESEND_API_KEY is set; SMTP_* is the fallback.
+  RESEND_API_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  /** Where the Resend API lives; tests point it at a local mock. */
+  RESEND_API_URL: z.string().url().default("https://api.resend.com"),
+  /** Sender, e.g. "Ahoy <noreply@ahoyboat.com>"; its domain must be verified in Resend. */
+  MAIL_FROM: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  MAIL_REPLY_TO: z.string().default("destek@ahoyboat.com"),
+  /**
+   * Public web address for links in e-mails (default: the first WEB_ORIGIN). Empty = unset.
+   * A value that is not an http(s) URL is ignored and logged at startup: a typo in this
+   * optional setting must not stop the API from starting.
+   */
+  WEB_APP_URL: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const trimmed = value?.trim();
+      return trimmed && /^https?:\/\/[^\s]+$/.test(trimmed) ? trimmed : undefined;
+    }),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
-  SMTP_SECURE: z.coerce.boolean().default(false),
+  // z.coerce.boolean() read "false" as true; unset means "TLS when the port is 465".
+  SMTP_SECURE: z
+    .string()
+    .optional()
+    .transform((value) => (value?.trim() ? value.trim() === "true" || value.trim() === "1" : undefined)),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  SMTP_FROM: z.string().default("noreply@ahoyboats.com"),
+  SMTP_FROM: z.string().default("noreply@ahoyboat.com"),
 }).superRefine((value, ctx) => {
   // The JWT_SECRET default above is public (it is in the repo), so anyone could
   // forge captain tokens with it. Deployed builds must bring their own secret.

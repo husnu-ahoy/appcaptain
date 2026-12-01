@@ -4,6 +4,19 @@ import { prisma, type Prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { sendTicketReplyEmail, sendTicketConfirmationEmail } from "../../../lib/email.js";
+import { assertTurnstile } from "../../../lib/turnstile.js";
+import { SlidingWindowLimiter } from "../../chat/chat.limits.js";
+
+/**
+ * The public ticket form needs no account, so it is limited per network
+ * address, and its confirmation e-mail per recipient: otherwise it could flood
+ * the queue, or someone's inbox with mail from Ahoy.
+ */
+const ticketIpLimiter = new SlidingWindowLimiter([
+  { limit: 5, ms: 60 * 60 * 1000 },
+  { limit: 20, ms: 24 * 60 * 60 * 1000 },
+]);
+const ticketMailLimiter = new SlidingWindowLimiter([{ limit: 3, ms: 24 * 60 * 60 * 1000 }]);
 
 const TICKET_LIST_SELECT = {
   id: true,
@@ -48,7 +61,15 @@ export async function adminSupportRoutes(app: FastifyInstance) {
   // ── Public: submit a ticket ───────────────────────────────────────────
   // Called from captain/guest app — no auth required.
 
-  app.post("/support/tickets", async (req) => {
+  app.post("/support/tickets", async (req, reply) => {
+    // Bot check first (a no-op while TURNSTILE_SECRET_KEY is unset), then the per-address limit.
+    await assertTurnstile(req, "support");
+    const wait = ticketIpLimiter.take(req.ip);
+    if (wait) {
+      reply.header("retry-after", String(wait));
+      throw new HttpError(429, "Çok fazla destek talebi gönderildi. Lütfen daha sonra tekrar dene.", "RATE_LIMITED");
+    }
+
     const parsed = z.object({
       subject: z.string().min(3).max(200),
       body: z.string().min(10).max(5000),
@@ -75,7 +96,10 @@ export async function adminSupportRoutes(app: FastifyInstance) {
       select: { id: true, subject: true, guestEmail: true, guestName: true, createdAt: true },
     });
 
-    void sendTicketConfirmationEmail({ to: guestEmail, name: guestName, subject, ticketId: ticket.id });
+    // Awaited: a Vercel function may stop right after the response. At most three a day per address.
+    if (!ticketMailLimiter.take(guestEmail.trim().toLowerCase())) {
+      await sendTicketConfirmationEmail({ to: guestEmail, name: guestName, subject, ticketId: ticket.id });
+    }
 
     return { ticket };
   });

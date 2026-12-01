@@ -102,7 +102,7 @@ export default function LoginPage() {
           checked={rememberMe}
           onChange={(e) => setRememberMe(e.target.checked)}
         />
-        <Link href="#" className="text-body-sm text-brand-600 hover:underline">
+        <Link href="/forgot-password" className="text-body-sm text-brand-600 hover:underline">
           Şifremi unuttum
         </Link>
       </div>

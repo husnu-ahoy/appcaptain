@@ -2,6 +2,7 @@ import { GuestSenderType } from "@ahoy/shared";
 import { guestConversationRepository, prisma } from "@ahoy/database";
 import type { CustomerUser } from "../../../plugins/customer-auth.js";
 import { badRequest, notFound } from "../../../lib/errors.js";
+import { notifyGuestMessage } from "../../../lib/mail/notify.js";
 
 /** Misafirin görünen adı: hesap adı → e-postanın @ öncesi → "Misafir". */
 function displayName(customer: CustomerUser) {
@@ -31,12 +32,14 @@ export async function getThread(id: string, customer: CustomerUser) {
 
 export async function sendMessage(id: string, customer: CustomerUser, content: string) {
   await loadOwned(id, customer);
-  return guestConversationRepository.createMessage({
+  const message = await guestConversationRepository.createMessage({
     conversationId: id,
     senderType: GuestSenderType.GUEST,
     senderName: displayName(customer),
     content,
   });
+  await notifyGuestMessage(id, message.id);
+  return message;
 }
 
 /** İlan sayfasından kaptana ilk mesaj: aynı tekne için açık konuşma varsa ona eklenir. */
@@ -60,5 +63,6 @@ export async function startInquiry(boatId: string, customer: CustomerUser, conte
     senderName: displayName(customer),
     content,
   });
+  await notifyGuestMessage(conversation.id, message.id);
   return { conversationId: conversation.id, message };
 }

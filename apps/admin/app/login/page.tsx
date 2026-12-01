@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="ad@ahoyboats.com"
+            placeholder="ad@ahoyboat.com"
             required
           />
         </Field>

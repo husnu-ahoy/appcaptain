@@ -5,6 +5,8 @@ import { authRepository, toAuthUser } from "@ahoy/database";
 import type { AuthSessionDTO, CaptainLoginInput, SignupInput } from "@ahoy/shared";
 import { conflict, HttpError } from "../../../lib/errors.js";
 import { env } from "../../../config/env.js";
+import { sendMail } from "../../../lib/mail/send.js";
+import { captainWelcome } from "../../../lib/mail/templates/captain.js";
 
 function unauthorized(message: string) {
   return new HttpError(401, message, "UNAUTHORIZED");
@@ -52,6 +54,11 @@ function clearLoginAttempts(email: string) {
   loginAttempts.delete(email.toLowerCase());
 }
 
+/** After a password reset the old failed attempts no longer count. */
+export function clearLoginLock(email: string) {
+  clearLoginAttempts(email);
+}
+
 async function issueSession(
   app: FastifyInstance,
   user: { id: string; email: string; fullName: string | null; role: import("@ahoy/shared").ProfileRole },
@@ -84,6 +91,13 @@ export async function signup(app: FastifyInstance, input: SignupInput) {
     email: input.email,
     passwordHash,
     fullName: input.fullName,
+  });
+  // No-op without a mail provider; never fails the signup.
+  await sendMail({
+    to: profile.email,
+    tag: "captain-welcome",
+    idempotencyKey: `captain-welcome:${profile.id}`,
+    ...captainWelcome({ name: profile.fullName }),
   });
   return issueSession(app, profile);
 }

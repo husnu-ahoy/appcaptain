@@ -1,6 +1,7 @@
 import { GuestSenderType } from "@ahoy/shared";
 import { guestConversationRepository } from "@ahoy/database";
 import { notFound } from "../../../lib/errors.js";
+import { notifyCaptainMessage } from "../../../lib/mail/notify.js";
 
 export function listConversations(captainId: string) {
   return guestConversationRepository.listForCaptain(captainId);
@@ -36,10 +37,12 @@ export async function sendCaptainMessage(
   senderName: string
 ) {
   await loadOwned(id, captainId);
-  return guestConversationRepository.createMessage({
+  const message = await guestConversationRepository.createMessage({
     conversationId: id,
     senderType: GuestSenderType.CAPTAIN,
     senderName: senderName || "Kaptan",
     content,
   });
+  await notifyCaptainMessage(id, message.id);
+  return message;
 }

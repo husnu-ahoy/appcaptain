@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma, type Prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
+import { notifyBookingCancelled } from "../../../lib/mail/notify.js";
 
 const DEFAULT_COMMISSION = "10";
 
@@ -218,6 +219,8 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
       ip: req.ip,
     });
 
+    // The booking is cancelled with the refund: guest and captain hear about it.
+    await notifyBookingCancelled(payment.bookingId);
     return { payment: updatedPayment, booking: updatedBooking };
   });
 

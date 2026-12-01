@@ -28,7 +28,7 @@ export const TURNSTILE_TEST_SECRETS: ReadonlySet<string> = new Set([
 ]);
 
 /** Widget actions checked by this API. apps/web renders the same names. */
-export type TurnstileAction = "booking" | "captain_message" | "chat";
+export type TurnstileAction = "booking" | "captain_message" | "chat" | "support";
 
 export interface SiteverifyResponse {
   success: boolean;

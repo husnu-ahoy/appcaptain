@@ -1,8 +1,29 @@
 import type { FastifyInstance } from "fastify";
-import { captainLoginSchema, logoutSchema, captainSignupSchema } from "@ahoy/shared";
+import { captainLoginSchema, logoutSchema, captainSignupSchema, passwordSchema } from "@ahoy/shared";
+import { z } from "zod";
+import { HttpError } from "../../../lib/errors.js";
+import { SlidingWindowLimiter } from "../../chat/chat.limits.js";
+import * as passwordReset from "../services/password-reset.service.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import { env } from "../../../config/env.js";
 import * as service from "../services/auth.service.js";
+
+const forgotSchema = z.object({ email: z.string().trim().email("Geçerli bir e-posta gir").max(254) });
+const resetSchema = z.object({ token: z.string().min(20).max(600), password: passwordSchema });
+
+// Reset e-mails go to the address owner only, but each one is mail sent from
+// Ahoy: keep the form from being used to flood an inbox or to guess tokens.
+const forgotIpLimiter = new SlidingWindowLimiter([
+  { limit: 5, ms: 15 * 60 * 1000 },
+  { limit: 30, ms: 24 * 60 * 60 * 1000 },
+]);
+const forgotEmailLimiter = new SlidingWindowLimiter([{ limit: 3, ms: 60 * 60 * 1000 }]);
+const resetIpLimiter = new SlidingWindowLimiter([{ limit: 10, ms: 15 * 60 * 1000 }]);
+
+function tooMany(reply: import("fastify").FastifyReply, seconds: number) {
+  reply.header("retry-after", String(seconds));
+  return new HttpError(429, "Çok fazla deneme. Biraz sonra tekrar dene.", "RATE_LIMITED");
+}
 
 function setRefreshCookie(reply: import("fastify").FastifyReply, token: string, maxAgeDays = 30) {
   reply.setCookie(service.REFRESH_COOKIE, token, {
@@ -61,6 +82,25 @@ export async function captainAuthRoutes(app: FastifyInstance) {
     const token = fromCookie ?? body?.refreshToken;
     if (token) await service.logout(token);
     clearRefreshCookie(reply);
+    return { ok: true };
+  });
+
+  // Always the same answer, whether or not a captain has this e-mail.
+  app.post("/auth/forgot-password", async (req, reply) => {
+    const { email } = parseDetailed(forgotSchema, req.body);
+    const ipWait = forgotIpLimiter.take(req.ip);
+    if (ipWait) throw tooMany(reply, ipWait);
+    if (!forgotEmailLimiter.take(email.toLowerCase())) {
+      await passwordReset.requestPasswordReset(email);
+    }
+    return reply.code(202).send({ ok: true });
+  });
+
+  app.post("/auth/reset-password", async (req, reply) => {
+    const ipWait = resetIpLimiter.take(req.ip);
+    if (ipWait) throw tooMany(reply, ipWait);
+    const { token, password } = parseDetailed(resetSchema, req.body);
+    await passwordReset.resetPassword(token, password);
     return { ok: true };
   });
 

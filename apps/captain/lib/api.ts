@@ -97,6 +97,12 @@ async function request<T>(
 }
 
 export const api = {
+  // ---- Password reset (no auth) ----
+  forgotPassword: (email: string) =>
+    request<{ ok: true }>("/auth/forgot-password", { method: "POST", body: { email }, auth: false }),
+  resetPassword: (token: string, password: string) =>
+    request<{ ok: true }>("/auth/reset-password", { method: "POST", body: { token, password }, auth: false }),
+
   // ---- Public config (no auth) ----
   getConfig: (listingModelKeys?: string[]) => {
     const qs =

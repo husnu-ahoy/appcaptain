@@ -9,6 +9,7 @@ import {
   guestConversationRepository,
 } from "@ahoy/database";
 import { conflict, forbidden, notFound } from "../../../lib/errors.js";
+import { notifyBookingApproved, notifyBookingRejected, notifyBookingRequested } from "../../../lib/mail/notify.js";
 
 const fmtDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -41,6 +42,8 @@ export async function createBooking(input: CreateBookingInput) {
     /* ignore — conversation can be created later */
   }
 
+  // The guest gets a receipt and the captain the request (no-op without a mail provider).
+  await notifyBookingRequested(booking.id);
   return booking;
 }
 
@@ -107,6 +110,7 @@ export async function approveBooking(
     /* ignore — payment can be reconciled later */
   }
 
+  await notifyBookingApproved(id);
   return booking;
 }
 
@@ -118,5 +122,6 @@ export async function rejectBooking(
   await loadOwnedBooking(id, captainId);
   const booking = await bookingRepository.rejectIfOpen(id, rejectionNote);
   if (!booking) throw conflict("Bu rezervasyon artık değiştirilemez");
+  await notifyBookingRejected(id);
   return booking;
 }

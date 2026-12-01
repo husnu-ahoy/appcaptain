@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma, type Prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
+import { notifyBookingCancelled } from "../../../lib/mail/notify.js";
 
 const BOOKING_PAYMENT_SELECT = {
   id: true,
@@ -142,6 +143,8 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
       ip: req.ip,
     });
 
+    // Guest and captain hear about it (no-op without a mail provider).
+    await notifyBookingCancelled(id);
     return { booking: updated };
   });
 
@@ -189,6 +192,7 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
       ip: req.ip,
     });
 
+    await notifyBookingCancelled(id);
     return { booking: updatedBooking, payment: updatedPayment };
   });
 }
