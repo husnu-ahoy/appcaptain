@@ -334,7 +334,7 @@ export function BlogRail() {
         <div className="sh-section-head">
           <div>
             <h2 className="sh-h2" id="blog-title">Blogumuzdan popüler yayınlar</h2>
-            <p className="sh-sub">Tekne sahipleri, charter şirketleri ve sektör liderlerinden gerçek görüşler.</p>
+            <p className="sh-sub">Rota önerileri, kiralama ipuçları ve denizden hikâyeler.</p>
           </div>
           <Arrows edges={edges} scroll={scroll} moreHref="/blog" />
         </div>

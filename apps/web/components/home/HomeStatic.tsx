@@ -1,18 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import {
-  Anchor,
-  ArrowRight,
-  Headset,
-  Sailboat,
-  ShieldCheck,
-  Ship,
-  Sunset,
-  UserRoundCheck,
-  Waves,
-} from 'lucide-react'
+import { ArrowRight, Headset, ShieldCheck, Ship, UserRoundCheck } from 'lucide-react'
 import { Logo } from './Logo'
-import { BOAT_TYPES, EXPERIENCES, MARQUEE, TRUST_FEATURES } from './content'
+import { BOAT_TYPES, EXPERIENCES, TRUST_FEATURES } from './content'
 
 export function BoatTypeCards() {
   return BOAT_TYPES.map(b => (
@@ -44,13 +34,14 @@ export function CashbackCard() {
     <div className="sh-cash-wrap">
       <div className="sh-container">
         <div className="sh-cash">
-          <Image
-            className="sh-cash-yacht"
-            src="/home/cashback-yacht.webp"
-            alt="Denizde hızla ilerleyen lüks motoryat"
-            width={803}
-            height={472}
-          />
+          <div className="sh-cash-yacht">
+            <Image
+              src="/home/cashback-yacht-v2.webp"
+              alt="Çam ağaçlı bir koyda demirli beyaz lüks yat"
+              fill
+              sizes="(max-width: 1199px) 100vw, 725px"
+            />
+          </div>
           <div className="sh-cash-copy">
             <div className="sh-cash-brand">
               <Logo />
@@ -74,14 +65,14 @@ export function CashbackCard() {
   )
 }
 
-const MARQUEE_ICONS = { sailboat: Sailboat, anchor: Anchor, ship: Ship, sunset: Sunset, waves: Waves }
+const TRUST_ICONS = { shield: ShieldCheck, ship: Ship, headset: Headset, user: UserRoundCheck }
 
+/** Keşfet bandı: fotoğraf, başlık ve butonlar; altında güven maddeleri (eski ayrı güven bölümü buraya taşındı). */
 export function DiscoverBanner() {
-  const items = [...MARQUEE, ...MARQUEE]
   return (
-    <div className="sh-disc-wrap">
+    <div className="sh-disc-wrap" id="neden-ahoy">
       <div className="sh-container">
-        <div className="sh-disc">
+        <div className="sh-disc sh-disc--trust">
           <Image src="/home/discover.webp" alt="" fill sizes="1280px" />
           <div className="sh-disc-body">
             <h2 className="sh-disc-title">
@@ -89,9 +80,7 @@ export function DiscoverBanner() {
               <br />
               deneyimlere yelken aç
             </h2>
-            <p className="sh-disc-desc">
-              Ege ve Akdeniz kıyılarındaki tekne ve deneyimleri keşfet, Ahoy’a katılarak kişiye özel fırsatlara hemen ulaş.
-            </p>
+            <p className="sh-disc-desc">Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile rezervasyonunu gönül rahatlığıyla tamamla.</p>
             <div className="sh-disc-ctas">
               <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">
                 Hemen aramıza katıl <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -101,27 +90,25 @@ export function DiscoverBanner() {
               </Link>
             </div>
           </div>
-          <div className="sh-marquee" aria-hidden="true">
-            <div className="sh-marquee-track">
-              {items.map((m, i) => {
-                const Icon = MARQUEE_ICONS[m.icon]
-                return (
-                  <span key={i} className="sh-marquee-item">
-                    <Icon size={22} strokeWidth={1.6} />
-                    {m.text}
-                  </span>
-                )
-              })}
-            </div>
-          </div>
+          <ul className="sh-disc-trust">
+            {TRUST_FEATURES.map(f => {
+              const Icon = TRUST_ICONS[f.icon]
+              return (
+                <li key={f.title}>
+                  <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+                  <h3>{f.title}</h3>
+                  <p>{f.desc}</p>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       </div>
     </div>
   )
 }
 
-const TRUST_ICONS = { shield: ShieldCheck, ship: Ship, headset: Headset, user: UserRoundCheck }
-
+/** Güven bölümü (/neden-ahoy). Ana sayfada bu maddeler keşfet bandının altında. */
 export function TrustBlock() {
   return (
     <section className="sh-sect sh-sect--cream sh-trust-wrap" id="neden-ahoy" aria-labelledby="trust-title">

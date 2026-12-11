@@ -15,12 +15,22 @@ import TripPickerModal, { tripIsComplete, type TripValue } from './TripPickerMod
  * İlan sayfasının rezervasyon durumu. Kart, satır içi müsaitlik takvimi ve
  * üst çubuk aynı state'i paylaşır; bu yüzden state ListingDetail'de tutulur.
  */
-export function useBookingState(boat: SerializedBoatDTO, initialRange?: DateRangeValue) {
+export function useBookingState(
+  boat: SerializedBoatDTO,
+  initialRange?: DateRangeValue,
+  initialTimes?: { from: string; to: string } | null,
+) {
   const prices = useMemo(() => boat.pricing.filter(p => p.price > 0), [boat.pricing])
-  // Aramadan çok günlük tarih geldiyse saatlik olmayan ilk fiyat seçeneğiyle başla.
+  const multiDay = !!initialRange?.start && !!initialRange.end && initialRange.end > initialRange.start
+  // Saatler yalnızca tek günlük aramada anlamlı (ana sayfadaki "Tarih ve saat seç").
+  const searchTimes = !multiDay && initialRange?.start ? (initialTimes ?? null) : null
+  // Aramadan çok günlük tarih geldiyse saatlik olmayan, saat geldiyse saatlik fiyat seçeneğiyle başla.
   const [priceKey, setPriceKey] = useState(() => {
-    const multiDay = !!initialRange?.start && !!initialRange.end && initialRange.end > initialRange.start
-    const preferred = multiDay ? prices.find(p => p.listingModelKey !== 'hourly') : undefined
+    const preferred = multiDay
+      ? prices.find(p => p.listingModelKey !== 'hourly')
+      : searchTimes
+        ? prices.find(p => p.listingModelKey === 'hourly')
+        : undefined
     return (preferred ?? prices[0])?.listingModelKey ?? ''
   })
   const price = prices.find(p => p.listingModelKey === priceKey) ?? prices[0] ?? null
@@ -29,7 +39,8 @@ export function useBookingState(boat: SerializedBoatDTO, initialRange?: DateRang
     const start = initialRange?.start ?? null
     // Saatlik kiralamada tek gün seçilir.
     const range = start ? { start, end: hourly ? start : (initialRange?.end ?? null) } : { start: null, end: null }
-    return { range, guests: 1, startTime: null, endTime: null }
+    const timed = hourly && start ? searchTimes : null
+    return { range, guests: 1, startTime: timed?.from ?? null, endTime: timed?.to ?? null }
   })
   const [blocked, setBlocked] = useState<BlockedRange[]>([])
 

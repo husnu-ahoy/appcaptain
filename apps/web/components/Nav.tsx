@@ -187,7 +187,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
       {searchOpen && <div className="nav-search-overlay" onClick={closeSearch} aria-hidden="true" />}
       <nav
         ref={navRef}
-        className={`sh-nav${compact ? ' sh-nav--compact' : ''}${searchOpen ? ' sh-nav--open' : ''}`}
+        className={`sh-nav${pathname === '/' ? ' sh-nav--home' : ''}${compact ? ' sh-nav--compact' : ''}${searchOpen ? ' sh-nav--open' : ''}`}
         role="navigation"
         aria-label="Ana navigasyon"
       >

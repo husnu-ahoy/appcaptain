@@ -139,6 +139,23 @@ export function priceOn(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricingR
   return { price: exp.basePrice, season: null }
 }
 
+/** Ana sayfa aramasından gelen katılım günü (?tarih=2026-12-05); geçmiş ya da geçersizse null. */
+export function readDay(v: string | null | undefined): string | null {
+  const m = typeof v === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(v) : null
+  if (!m) return null
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  if (d.getMonth() !== Number(m[2]) - 1) return null
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return d >= today ? v ?? null : null
+}
+
+/** "2026-12-05" → yerel gün (readDay'den geçmiş değer). */
+export const dayFromISO = (v: string) => {
+  const [y, mo, d] = v.split('-').map(Number)
+  return new Date(y ?? 0, (mo ?? 1) - 1, d ?? 1)
+}
+
 /** Kartın "Başlangıç fiyatı": temel fiyat ve sezon fiyatlarının en düşüğü. */
 export function fromPrice(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricingRules'>): number {
   const prices = [exp.basePrice, ...exp.seasonalPricingRules.map(r => r.price)].filter(p => p > 0)

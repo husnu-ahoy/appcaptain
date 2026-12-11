@@ -57,6 +57,8 @@ interface Props {
   /** Aramadan gelen tarihler ("2026-11-29"); rezervasyon kartı bunlarla dolu açılır. */
   initialStart?: string
   initialEnd?: string
+  /** Aramadan gelen saatlik kiralama saatleri; tek günlük aramada saatlik fiyatla dolu açılır. */
+  initialTimes?: { from: string; to: string } | null
 }
 
 type AnyIcon = FeatureIcon | LucideIcon
@@ -108,9 +110,9 @@ const MISSING_PREVIEW = 2
 const SERVICE_PREVIEW = 5
 const SPEC_PREVIEW = 6
 
-export default function ListingDetail({ boat, similar, initialStart, initialEnd }: Props) {
+export default function ListingDetail({ boat, similar, initialStart, initialEnd, initialTimes = null }: Props) {
   const model = useMemo(() => toBoatDetailViewModel(boat), [boat])
-  const booking = useBookingState(boat, searchRange(initialStart, initialEnd))
+  const booking = useBookingState(boat, searchRange(initialStart, initialEnd), initialTimes)
   // "Tümünü göster" listeleri sayfayı uzatmak yerine popup'ta açılır.
   const [sheet, setSheet] = useState<'amenities' | 'services' | 'specs' | null>(null)
   const closeSheet = useCallback(() => setSheet(null), [])

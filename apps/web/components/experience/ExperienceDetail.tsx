@@ -32,6 +32,7 @@ import {
   cancellationText,
   cancellationTitle,
   categoryLabel,
+  dayFromISO,
   difficultyLabel,
   durationLabel,
   estimate,
@@ -97,10 +98,21 @@ function Bullets({ items }: { items: string[] }) {
  * sağda yapışkan rezervasyon kartı; "Uygunluk durumu" seçim panelini açar.
  * Tekne ilan sayfasından (ListingDetail) bilerek farklı bir düzendir.
  */
-export default function ExperienceDetail({ exp, similar, sample }: { exp: ExperienceDTO; similar: ExperienceCard[]; sample: boolean }) {
+export default function ExperienceDetail({
+  exp,
+  similar,
+  sample,
+  initialDay = null,
+}: {
+  exp: ExperienceDTO
+  similar: ExperienceCard[]
+  sample: boolean
+  /** Ana sayfa aramasında seçilen gün ("2026-12-05"); rezervasyon kartı bununla dolu açılır. */
+  initialDay?: string | null
+}) {
   const times = meetingTimes(exp.meetingTime)
   const [party, setParty] = useState<Party>({ adults: Math.max(1, Math.min(2, exp.maxParticipants || 2)), children: 0 })
-  const [date, setDate] = useState<Date | null>(null)
+  const [date, setDate] = useState<Date | null>(() => (initialDay ? dayFromISO(initialDay) : null))
   const [language, setLanguage] = useState<string | null>(exp.languages[0] ?? null)
   const [time, setTime] = useState<string | null>(times[0] ?? null)
   const [pickup, setPickup] = useState(false)

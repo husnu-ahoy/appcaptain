@@ -1,12 +1,7 @@
 // Ana sayfa — Figma tasarımı (components/home). İçerik: components/home/content.ts
 import HomeHero from '@/components/home/HomeHero'
-import {
-  BoatTypeCards,
-  CashbackCard,
-  DiscoverBanner,
-  ExperienceCards,
-  TrustBlock,
-} from '@/components/home/HomeStatic'
+import { heroTicket } from '@/components/home/heroTicket'
+import { BoatTypeCards, CashbackCard, DiscoverBanner, ExperienceCards } from '@/components/home/HomeStatic'
 import {
   BlogRail,
   Newsletter,
@@ -16,13 +11,20 @@ import {
   RailSection,
   Testimonials,
 } from '@/components/home/HomeInteractive'
+import { fetchExperiences } from '@/lib/api'
+import { SAMPLE_EXPERIENCES } from '@/lib/content/sampleExperiences'
+import { cardFromDetail, cardFromListItem } from '@/lib/experienceFormat'
 
 export const revalidate = 60
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Hero kartındaki bilet fiyatı /deneyimler ile aynı kaynaktan: yayındakiler, yoksa örnekler.
+  const { items } = await fetchExperiences({ limit: 100 })
+  const cards = items.length > 0 ? items.map(cardFromListItem) : SAMPLE_EXPERIENCES.map(cardFromDetail)
+
   return (
     <div className="sh-home">
-      <HomeHero />
+      <HomeHero ticket={heroTicket(cards)} variant="c" />
 
       <section className="sh-sect sh-sect--white" aria-label="Kiralama ve deneyimler">
         <RailSection
@@ -49,7 +51,6 @@ export default function HomePage() {
         <DiscoverBanner />
       </section>
 
-      <TrustBlock />
       <Testimonials />
       <BlogRail />
 

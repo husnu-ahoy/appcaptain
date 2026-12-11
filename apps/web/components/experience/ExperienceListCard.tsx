@@ -8,8 +8,8 @@ import { durationLabel, money, priceUnitLabel, type ExperienceCard } from '@/lib
  * yer · süre · dil satırı, varsa ücretsiz iptal ve sağ altta başlangıç fiyatı.
  * Tekne kartından (BoatListCard) bilerek farklıdır.
  */
-export default function ExperienceListCard({ exp, sizes }: { exp: ExperienceCard; sizes?: string }) {
-  const href = `/deneyimler/${exp.id}`
+export default function ExperienceListCard({ exp, sizes, day = null }: { exp: ExperienceCard; sizes?: string; day?: string | null }) {
+  const href = `/deneyimler/${exp.id}${day ? `?tarih=${day}` : ''}`
   const meta = [
     exp.place,
     durationLabel(exp.durationMinutes),

@@ -74,6 +74,8 @@ interface Props {
   initialType: string | null
   /** ?q= ya da ana sayfa aramasından gelen ?city= */
   initialQuery: string
+  /** Ana sayfada seçilen katılım günü (?tarih=); kart bağlantılarıyla deneyim sayfasına taşınır. */
+  day?: string | null
 }
 
 /**
@@ -81,7 +83,7 @@ interface Props {
  * başlık (Tüm deneyimler · Özel tekne · Geziler · Aktiviteler), tür ve filtre
  * çipleri, sonuç sayısı ve kart ızgarası.
  */
-export default function ExperiencesClient({ experiences, initialGroup, initialType, initialQuery }: Props) {
+export default function ExperiencesClient({ experiences, initialGroup, initialType, initialQuery, day = null }: Props) {
   const bounds = useMemo(() => {
     const prices = experiences.map(e => e.basePrice).filter(p => p > 0)
     const raw = niceBounds(prices, 10)
@@ -419,7 +421,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
               {filtered.length > 0 ? (
                 <div className="sh-xc-grid">
                   {filtered.map(e => (
-                    <ExperienceListCard key={e.id} exp={e} />
+                    <ExperienceListCard key={e.id} exp={e} day={day} />
                   ))}
                 </div>
               ) : (

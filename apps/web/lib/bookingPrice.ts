@@ -107,3 +107,9 @@ export const TIME_OPTIONS = Array.from({ length: 29 }, (_, i) => {
   const mins = 8 * 60 + i * 30
   return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`
 })
+
+/** Aramadan gelen saatlik kiralama saatleri ("10:00"–"14:00"): ikisi de seçenek listesinde ve sıralı olmalı. */
+export function readTimes(from?: string | null, to?: string | null): { from: string; to: string } | null {
+  if (!from || !to || !TIME_OPTIONS.includes(from) || !TIME_OPTIONS.includes(to)) return null
+  return minutesOf(to) > minutesOf(from) ? { from, to } : null
+}

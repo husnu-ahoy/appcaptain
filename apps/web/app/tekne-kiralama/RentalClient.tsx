@@ -19,6 +19,7 @@ import { CashbackCard } from '@/components/home/HomeStatic'
 import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
 import { boatTypeLabel, formatDayMonth, listingModelLabel, lowestPrice, toISODate } from '@/lib/boatFormat'
 import { parseDate } from '@/lib/bookingPrice'
+import { placeMatches } from '@/lib/places'
 
 type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'newest' | 'capacity'
 const SORTS: { value: Sort; label: string }[] = [
@@ -55,8 +56,6 @@ interface Bounds {
   maxGuests: number
 }
 
-const norm = (s: string) => s.toLocaleLowerCase('tr').trim()
-
 /** Değerleri adım katlarına yuvarlayarak kaydırıcı sınırı üretir. */
 export function niceBounds(values: number[], step: number): Range {
   if (values.length === 0) return [0, step]
@@ -78,6 +77,8 @@ interface Props {
   /** Ana sayfa aramasından gelen check-in / check-out ("2026-11-29") ve en az kabin sayısı */
   initialStart?: string
   initialEnd?: string
+  /** Ana sayfadan gelen saatlik kiralama saatleri; yalnızca tek günlük aramada ilana taşınır. */
+  initialTimes?: { from: string; to: string } | null
   initialCabins?: number
 }
 
@@ -96,7 +97,7 @@ function readDates(start?: string, end?: string): TripDates {
   return { start: s, end: e && e >= s ? e : null }
 }
 
-export default function RentalClient({ boats, initialCity, initialType, initialModel, initialStart, initialEnd, initialCabins = 0 }: Props) {
+export default function RentalClient({ boats, initialCity, initialType, initialModel, initialStart, initialEnd, initialTimes = null, initialCabins = 0 }: Props) {
   const bounds = useMemo<Bounds>(() => {
     const prices = boats.map(b => lowestPrice(b.pricing)?.price).filter((v): v is number => v != null)
     const rawPrice = niceBounds(prices, 10)
@@ -136,8 +137,14 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
   }))
   // Tarihler tekneleri süzmez (liste müsaitlik bilgisi taşımaz); ilan sayfasına taşınır ve orada müsaitlik görülür.
   const [dates, setDates] = useState<TripDates>(() => readDates(initialStart, initialEnd))
+  // Saatler tek günlük (saatlik) aramaya aittir; tarih çok günlüğe çevrilirse bırakılır.
+  const times = dates.start && (!dates.end || dates.end.getTime() === dates.start.getTime()) ? initialTimes : null
   const dateQuery = dates.start
-    ? new URLSearchParams({ start: toISODate(dates.start), ...(dates.end ? { end: toISODate(dates.end) } : {}) }).toString()
+    ? new URLSearchParams({
+        start: toISODate(dates.start),
+        ...(dates.end ? { end: toISODate(dates.end) } : {}),
+        ...(times ? { from: times.from, to: times.to } : {}),
+      }).toString()
     : undefined
   const [sort, setSort] = useState<Sort>('recommended')
   const [drawer, setDrawer] = useState(false)
@@ -168,9 +175,13 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
     if (f.cabins > 0) qs.set('cabins', String(f.cabins))
     if (dates.start) qs.set('start', toISODate(dates.start))
     if (dates.end) qs.set('end', toISODate(dates.end))
+    if (times) {
+      qs.set('from', times.from)
+      qs.set('to', times.to)
+    }
     const next = `${window.location.pathname}${qs.toString() ? `?${qs}` : ''}`
     window.history.replaceState(null, '', next)
-  }, [f.city, f.types, f.models, f.cabins, dates])
+  }, [f.city, f.types, f.models, f.cabins, dates, times])
 
   useEffect(() => {
     document.body.style.overflow = drawer ? 'hidden' : ''
@@ -210,7 +221,8 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
   const filtered = useMemo(() => {
     const list = boats.filter(b => {
       const price = lowestPrice(b.pricing)?.price
-      if (f.city && norm(b.city ?? '') !== norm(f.city)) return false
+      // İl araması ("İstanbul", "Muğla") o ildeki ilçe/beldeleri de kapsar (lib/places).
+      if (f.city && !placeMatches(b.city, f.city)) return false
       if (f.types.length && !f.types.includes(b.boatType?.key ?? '')) return false
       if (f.models.length && !b.listingModels.some(m => f.models.includes(m.key))) return false
       if (!inRange(price, f.price, bounds.price)) return false

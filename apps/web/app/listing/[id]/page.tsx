@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import ListingDetail from '@/components/listing/ListingDetail'
 import { fetchBoat, fetchBoats } from '@/lib/api'
+import { readTimes } from '@/lib/bookingPrice'
 
-type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ start?: string; end?: string }> }
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ start?: string; end?: string; from?: string; to?: string }> }
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ListingIdPage({ params, searchParams }: Props) {
   const { id } = await params
-  const { start, end } = (await searchParams) ?? {}
+  const { start, end, from, to } = (await searchParams) ?? {}
   const [boat, list] = await Promise.all([fetchBoat(id), fetchBoats({ limit: 24 })])
   if (!boat) notFound()
 
@@ -33,5 +34,5 @@ export default async function ListingIdPage({ params, searchParams }: Props) {
     .sort((a, b) => score(b) - score(a))
     .slice(0, 6)
 
-  return <ListingDetail boat={boat} similar={similar} initialStart={start} initialEnd={end} />
+  return <ListingDetail boat={boat} similar={similar} initialStart={start} initialEnd={end} initialTimes={readTimes(from, to)} />
 }

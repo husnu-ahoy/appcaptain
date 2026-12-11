@@ -3,378 +3,469 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { BedDouble, CalendarCheck, CalendarDays, MapPin, Minus, Plus, Search, Users, X } from 'lucide-react'
+import { ArrowRight, Headset, Lock, MapPin, Search, ShieldCheck, X } from 'lucide-react'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
+import { TIME_OPTIONS, minutesOf } from '@/lib/bookingPrice'
 import { toISODate } from '@/lib/boatFormat'
-import { HERO_SUGGESTIONS, PROMOS } from './content'
+import { CRUISE_CABINS, HERO, HERO_C, HERO_SUGGESTIONS, HERO_TABS, PROMOS, type HeroTab } from './content'
 import DealBanner from './DealBanner'
+import type { HeroTicket } from './heroTicket'
+
+type Picker = 'start' | 'end' | 'day' | 'week'
+type Field = 'location' | Picker | null
+
+/** Mavi tur bir hafta sürer: seçilen günden 7 gece sonrasına. */
+const WEEK_NIGHTS = 7
+/** Bu genişlikte tarih seçimi alttan açılan pencerede yapılır (ahoy.css ile aynı kırılım). */
+const MOBILE = '(max-width: 860px)'
 
 const fmtDate = (d: Date) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+const sameDay = (a: Date | null, b: Date | null) => !!a && !!b && a.getTime() === b.getTime()
 
-type Tab = 'rental' | 'experience' | 'cruise'
-type Field = 'location' | 'checkin' | 'checkout' | 'date' | 'guests' | 'cabins' | null
+const TRUST_ICONS = [ShieldCheck, Lock, Headset]
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'rental', label: 'Tekne Kirala' },
-  { key: 'experience', label: 'Deneyimler' },
-  { key: 'cruise', label: 'Mavi Yolculuk' },
-]
-
-// Mobil hero sekmeleri — markanın üç ana yolu; seçime göre arama metni ve hedef sayfa değişir.
-const MOBILE_TABS: { key: Tab; label: string; placeholder: string }[] = [
-  { key: 'rental', label: 'Tekne Kirala', placeholder: 'Kiralama için liman seç' },
-  { key: 'experience', label: 'Deneyimler', placeholder: 'Deneyim için bölge seç' },
-  { key: 'cruise', label: 'Mavi Yolculuk', placeholder: 'Mavi yolculuk için liman seç' },
-]
-
-const SEARCH_LABEL: Record<Tab, string> = { rental: 'Tekne ara', experience: 'Deneyim ara', cruise: 'Mavi yolculuk ara' }
-const MAX_CABINS = 10
+const PICKER_TITLE: Record<Picker, string> = {
+  start: 'Giriş tarihi ve saati',
+  end: 'Çıkış tarihi ve saati',
+  day: 'Gün seç',
+  week: 'Hafta seç',
+}
 
 /**
- * Sekmeye göre sorulan alanlar:
- *   Tekne kirala  → yer, check-in, check-out
- *   Deneyimler    → yer, tarih, kişi (değişmedi)
- *   Mavi yolculuk → yer, check-in, check-out, kabin
- * Tekne aramasında tarihler ve kabin sayısı /tekne-kiralama'ya taşınır.
+ * Ana sayfa hero'su (tasarım: "Hero B · bilet fiyatına denize çık").
+ * Solda başlık ve sekmeli arama, sağda bilet fiyatlı fotoğraf kartı.
+ *   Tekne Kiralama → yer, giriş, çıkış (tek günde saatler) → /tekne-kiralama
+ *   Deneyimler     → yer, gün                              → /deneyimler
+ *   Mavi Tur       → yer, hafta, kabin                     → /tekne-kiralama?model=weekly_charter
+ * Seçilen tarih ve saatler ilan/deneyim sayfasındaki rezervasyon kartına taşınır.
+ *
+ * variant "c" (deneme): aynı arama, tam genişlik koy fotoğrafının üstünde; altında
+ * tek dokunuşla arayan popüler rotalar, köşede bilet fiyatı.
  */
-export default function HomeHero() {
+export default function HomeHero({ ticket, variant = 'b' }: { ticket: HeroTicket; variant?: 'b' | 'c' }) {
   const router = useRouter()
-  const [tab, setTab] = useState<Tab>('rental')
+  const [tab, setTab] = useState<HeroTab>('rental')
   const [field, setField] = useState<Field>(null)
+  const [sheet, setSheet] = useState<Picker | null>(null)
   const [location, setLocation] = useState('')
-  const [guests, setGuests] = useState(0)
-  const [cabins, setCabins] = useState(0)
   const [range, setRange] = useState<DateRangeValue>({ start: null, end: null })
-  const [sheetOpen, setSheetOpen] = useState(false)
-  const cardRef = useRef<HTMLDivElement>(null)
+  const [times, setTimes] = useState<{ from: string | null; to: string | null }>({ from: null, to: null })
+  const [day, setDay] = useState<Date | null>(null)
+  const [week, setWeek] = useState<Date | null>(null)
+  const [cabins, setCabins] = useState<number>(1)
+  const barRef = useRef<HTMLDivElement>(null)
+  const placeRef = useRef<HTMLInputElement>(null)
+  const cabinsRef = useRef<HTMLDivElement>(null)
+  const closeSheet = useCallback(() => setSheet(null), [])
 
-  const boatSearch = tab !== 'experience'
+  const active = HERO_TABS.find(t => t.key === tab) ?? HERO_TABS[0]
+  // Saat yalnızca tek günlük (saatlik) kiralamada anlamlı; çok günlükte gösterilmez.
+  const singleDay = !!range.start && (!range.end || sameDay(range.start, range.end))
+  const weekEnd = week ? addDays(week, WEEK_NIGHTS) : null
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
-      if (!cardRef.current?.contains(e.target as Node)) setField(null)
+      if (!barRef.current?.contains(e.target as Node)) setField(null)
     }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setField(null)
     document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [])
 
-  const dateLabel = range.start
-    ? `${fmtDate(range.start)} — ${range.end ? fmtDate(range.end) : '?'}`
-    : 'Tarihleri seçin'
-
-  const submit = () => {
-    const qs = new URLSearchParams()
-    const q = location.trim()
-    if (q) qs.set('city', q)
-    if (boatSearch) {
-      // Mavi yolculuk: haftalık kiralanan tekneler, istenen kabin sayısıyla
-      if (tab === 'cruise') {
-        qs.set('model', 'weekly_charter')
-        if (cabins > 0) qs.set('cabins', String(cabins))
-      }
-      if (range.start) qs.set('start', toISODate(range.start))
-      if (range.end) qs.set('end', toISODate(range.end))
+  const openPicker = (p: Picker) => {
+    if (window.matchMedia(MOBILE).matches) {
+      setField(null)
+      setSheet(p)
+    } else {
+      setField(f => (f === p ? null : p))
     }
-    const path = tab === 'experience' ? '/deneyimler' : '/tekne-kiralama'
-    const query = qs.toString()
+  }
+
+  const pickRange = (v: DateRangeValue) => {
+    setRange(v)
+    const single = !!v.start && (!v.end || sameDay(v.start, v.end))
+    if (!single) setTimes({ from: null, to: null })
+    if (v.start && !v.end && field === 'start') setField('end')
+    if (!v.start && field === 'end') setField('start')
+  }
+
+  const setFrom = (from: string | null) =>
+    setTimes(t => ({ from, to: from && t.to && minutesOf(t.to) <= minutesOf(from) ? null : t.to }))
+
+  /** `placeOverride`: popüler rota düğmesi, yazılı yeri beklemeden o yerle arar. */
+  const submit = (placeOverride?: string) => {
+    const qs = new URLSearchParams()
+    const place = (placeOverride ?? location).trim()
+    if (place) qs.set('city', place)
+    let path = '/tekne-kiralama'
+    if (tab === 'rental') {
+      const withTimes = singleDay && !!(times.from || times.to)
+      const end = range.end ?? (withTimes ? range.start : null)
+      if (range.start) qs.set('start', toISODate(range.start))
+      if (end) qs.set('end', toISODate(end))
+      if (withTimes && times.from) qs.set('from', times.from)
+      if (withTimes && times.to) qs.set('to', times.to)
+    } else if (tab === 'experience') {
+      path = '/deneyimler'
+      if (day) qs.set('tarih', toISODate(day))
+    } else {
+      qs.set('model', 'weekly_charter')
+      if (week && weekEnd) {
+        qs.set('start', toISODate(week))
+        qs.set('end', toISODate(weekEnd))
+      }
+      if (cabins > 0) qs.set('cabins', String(cabins))
+    }
     setField(null)
+    const query = qs.toString()
     router.push(query ? `${path}?${query}` : path)
   }
 
   const suggestions = HERO_SUGGESTIONS.filter(
-    s => !location || s.label.toLocaleLowerCase('tr').includes(location.toLocaleLowerCase('tr')),
+    s =>
+      (tab !== 'cruise' || s.label !== 'İstanbul') &&
+      (!location || s.label.toLocaleLowerCase('tr').includes(location.toLocaleLowerCase('tr'))),
   )
 
-  /** Tarih seçimi: giriş seçilince çıkışa, çıkış seçilince (mavi yolculukta) kabine geçilir. */
-  const pickRange = (v: DateRangeValue) => {
-    setRange(v)
-    if (v.start && !v.end) setField('checkout')
-    else if (v.start && v.end) setField(tab === 'cruise' ? 'cabins' : null)
-  }
+  const startLabel = range.start ? `${fmtDate(range.start)}${singleDay && times.from ? `, ${times.from}` : ''}` : null
+  const endLabel =
+    range.end && !singleDay
+      ? fmtDate(range.end)
+      : range.start && (times.to || range.end)
+        ? `${fmtDate(range.start)}${times.to ? `, ${times.to}` : ''}`
+        : null
+  const weekLabel = week && weekEnd ? `${fmtDate(week)} – ${fmtDate(weekEnd)}` : null
+  const cabinLabel = cabins > 0 ? `${cabins} kabin` : 'Tüm tekne'
 
-  const onFieldKey = (next: Field) => (e: KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      setField(f => (f === next ? null : next))
+  /** Takvim (+ tek günde saatler): masaüstünde açılır kutuda, telefonda alttan açılan pencerede. */
+  const pickerBody = (p: Picker, close: () => void): ReactNode => {
+    if (p === 'day') {
+      return (
+        <RangeCalendar
+          single
+          value={{ start: day, end: day }}
+          onChange={r => {
+            setDay(r.start)
+            if (r.start) close()
+          }}
+        />
+      )
     }
+    if (p === 'week') {
+      return (
+        <>
+          <RangeCalendar
+            single
+            value={{ start: week, end: weekEnd }}
+            onChange={r => {
+              setWeek(r.start)
+              if (r.start) close()
+            }}
+          />
+          <p className="sh-hb-note">Mavi tur {WEEK_NIGHTS} gece sürer: başlangıç gününü seç, dönüş bir hafta sonra.</p>
+        </>
+      )
+    }
+    const toOptions = singleDay && times.from ? TIME_OPTIONS.filter(t => minutesOf(t) > minutesOf(times.from ?? '')) : TIME_OPTIONS
+    return (
+      <>
+        <RangeCalendar value={range} onChange={pickRange} />
+        {singleDay ? (
+          <div className="sh-hb-times">
+            <label>
+              <span>Giriş saati</span>
+              <select value={times.from ?? ''} onChange={e => setFrom(e.target.value || null)}>
+                <option value="">Saat seç</option>
+                {TIME_OPTIONS.map(t => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Çıkış saati</span>
+              <select value={times.to ?? ''} onChange={e => setTimes(t => ({ ...t, to: e.target.value || null }))}>
+                <option value="">Saat seç</option>
+                {toOptions.map(t => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        ) : null}
+        <p className="sh-hb-note">
+          {range.start
+            ? singleDay
+              ? 'Saatlik kiralama için saatleri seç ya da çıkış için başka bir gün işaretle.'
+              : 'Çok günlük kiralamada saatleri kaptanla birlikte netleştirirsin.'
+            : 'Önce giriş gününü seç. Tek günlük kiralamada saatleri de belirleyebilirsin.'}
+        </p>
+        {/* Temizleme takvimin kendi "Tarihleri temizle" bağlantısında (saatler de sıfırlanır). */}
+        <div className="sh-hb-pick-foot">
+          <button type="button" className="sh-btn sh-btn--navy" onClick={close}>
+            Tamam
+          </button>
+        </div>
+      </>
+    )
   }
 
-  const cabinStepper = (
-    <div className="sh-guests">
-      Kabin sayısı
-      <button type="button" aria-label="Azalt" disabled={cabins === 0} onClick={() => setCabins(c => c - 1)}>
-        −
-      </button>
-      <span>{cabins}</span>
-      <button type="button" aria-label="Arttır" disabled={cabins >= MAX_CABINS} onClick={() => setCabins(c => c + 1)}>
-        +
-      </button>
+  const dateField = (p: Picker, label: string, value: string | null, empty: string) => (
+    <button
+      type="button"
+      className={`sh-hb-field${field === p ? ' is-active' : ''}`}
+      aria-haspopup="dialog"
+      aria-expanded={field === p || sheet === p}
+      onClick={() => openPicker(p)}
+    >
+      <span className="sh-hb-label">{label}</span>
+      <span className={`sh-hb-value${value ? '' : ' is-empty'}`}>{value ?? empty}</span>
+    </button>
+  )
+
+  // data-hero-search: header bu kutu ekrandan çıkınca kompakt aramaya geçer (iki düzende de)
+  const search = (
+    <div className="sh-hb-search" data-hero-search>
+      <div className="sh-hb-tabs" role="tablist" aria-label="Arama türü">
+        {HERO_TABS.map(t => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
+            className={tab === t.key ? 'is-active' : undefined}
+            onClick={() => {
+              setTab(t.key)
+              setField(null)
+            }}
+          >
+            {t.label}
+            {'badge' in t && <span className="sh-hb-badge">{t.badge}</span>}
+          </button>
+        ))}
+      </div>
+
+      <div className={`sh-hb-bar sh-hb-bar--${tab}`} ref={barRef} role="search" aria-label={active.search}>
+        <div className={`sh-hb-field sh-hb-field--place${field === 'location' ? ' is-active' : ''}`} onClick={() => placeRef.current?.focus()}>
+          <label className="sh-hb-label" htmlFor="sh-hb-place">
+            Yer
+          </label>
+          <input
+            id="sh-hb-place"
+            ref={placeRef}
+            className="sh-hb-value"
+            value={location}
+            onChange={e => setLocation(e.target.value)}
+            onFocus={() => setField('location')}
+            onKeyDown={e => {
+              if (e.key === 'Enter') submit()
+            }}
+            placeholder={active.place}
+            autoComplete="off"
+            enterKeyHint="search"
+          />
+          {field === 'location' && suggestions.length > 0 && (
+            <div className="sh-pop sh-pop-list" onClick={e => e.stopPropagation()}>
+              {suggestions.map(s => (
+                <button
+                  key={s.label}
+                  type="button"
+                  className="sh-pop-item"
+                  onClick={() => {
+                    setLocation(s.label)
+                    if (window.matchMedia(MOBILE).matches) setField(null)
+                    else setField(tab === 'rental' ? 'start' : tab === 'experience' ? 'day' : 'week')
+                  }}
+                >
+                  <b>{s.label}</b>
+                  <span>{s.sub}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {tab === 'rental' && (
+          <>
+            {dateField('start', 'Giriş', startLabel, 'Tarih ve saat seç')}
+            {dateField('end', 'Çıkış', endLabel, 'Tarih ve saat seç')}
+          </>
+        )}
+        {tab === 'experience' && dateField('day', 'Tarih', day ? fmtDate(day) : null, 'Gün seç')}
+        {tab === 'cruise' && (
+          <>
+            {dateField('week', 'Tarih', weekLabel, 'Hafta seç')}
+            <button
+              type="button"
+              className="sh-hb-field"
+              onClick={() => cabinsRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()}
+            >
+              <span className="sh-hb-label">Kabin</span>
+              <span className="sh-hb-value">{cabinLabel}</span>
+            </button>
+          </>
+        )}
+
+        <button type="button" className="sh-hb-go" onClick={() => submit()} aria-label={active.search}>
+          <Search size={22} strokeWidth={2.2} aria-hidden="true" />
+          <span>{active.search}</span>
+        </button>
+
+        {field && field !== 'location' && (
+          <div className="sh-pop sh-pop--center sh-hb-pop" role="dialog" aria-label={PICKER_TITLE[field]}>
+            <p className="sh-pop-title">{PICKER_TITLE[field]}</p>
+            {pickerBody(field, () => setField(null))}
+          </div>
+        )}
+      </div>
+
+      {tab === 'cruise' && (
+        <div className="sh-hb-cabins" role="group" aria-label="Kabin sayısı" ref={cabinsRef}>
+          <span className="sh-hb-cabins-label" aria-hidden="true">
+            Kabin sayısı
+          </span>
+          {CRUISE_CABINS.map(n => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={cabins === n}
+              className={`sh-hb-cabin${n === 0 ? ' sh-hb-cabin--all' : ''}${cabins === n ? ' is-active' : ''}`}
+              onClick={() => setCabins(n)}
+            >
+              {n === 0 ? 'Tüm tekne' : n}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
+  const heroC = (
+    <div className="sh-hc">
+      <div className="sh-hc-media" aria-hidden="true">
+        <Image src={HERO_C.img} alt="" fill priority sizes="100vw" />
+      </div>
+      <div className="sh-container sh-hc-inner">
+        <p className="sh-hc-chip">{HERO_C.chip}</p>
+        <h1 className="sh-hc-title">
+          <span className="l1">{HERO_C.title[0]}</span> <span className="l2">{HERO_C.title[1]}</span>
+        </h1>
+        <p className="sh-hc-lede">{HERO_C.lede}</p>
+
+        {search}
+
+        <div className="sh-hc-places" role="group" aria-label="Popüler rotalar">
+          <span className="sh-hc-places-label">Popüler rotalar</span>
+          {HERO_C.places.map(place => (
+            <button key={place} type="button" onClick={() => submit(place)}>
+              <MapPin size={15} strokeWidth={2} aria-hidden="true" />
+              {place}
+            </button>
+          ))}
+        </div>
+
+        <ul className="sh-hc-trust">
+          {HERO_C.trust.map((text, i) => {
+            const Icon = TRUST_ICONS[i] ?? ShieldCheck
+            return (
+              <li key={text}>
+                <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
+                {text}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+
+      <Link href={HERO.ticket.href} className="sh-hc-ticket">
+        <span className="sh-hc-ticket-kicker">
+          {HERO.ticket.label}
+          {ticket.sample && <em>Örnek</em>}
+        </span>
+        <span className="sh-hc-ticket-title">{HERO.ticket.title}</span>
+        <span className="sh-hc-ticket-price">
+          {ticket.price ? (
+            <>
+              <b>{ticket.price}</b> / bilet
+            </>
+          ) : (
+            <>
+              Turlara göz at <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+            </>
+          )}
+        </span>
+      </Link>
     </div>
   )
 
   return (
-    <section className="sh-hero" aria-label="Ahoy">
-      {/* ---------- mobil hero: tam ekran görsel + beyaz başlık ---------- */}
-      <div className="sh-mhero">
-        {/* Fotoğraf: Artem Bryzgalov, Unsplash (Ölüdeniz, Fethiye) — Unsplash Lisansı */}
-        <Image src="/home/hero-mobile-oludeniz.webp" alt="Ölüdeniz lagünü ve kumsalda demirli tekneler, Fethiye" fill priority sizes="100vw" quality={85} />
-        <div className="sh-mhero-shade" aria-hidden="true" />
-        <div className="sh-mhero-body">
-          <h1 className="sh-mhero-title">
-            Deniz senin
-            <span>yeni rotan.</span>
-          </h1>
-          <p className="sh-mhero-lede">Yelkenliden lüks yata, dalış turundan gün batımına kadar tüm deniz maceraları tek adreste.</p>
-          <div className="sh-mhero-tabs" role="tablist" aria-label="Arama türü">
-            {MOBILE_TABS.map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                className={tab === key ? 'is-active' : undefined}
-                onClick={() => setTab(key)}
-              >
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-          <form
-            className="sh-mhero-search"
-            role="search"
-            onSubmit={e => {
-              e.preventDefault()
-              submit()
-            }}
-          >
-            <MapPin size={20} fill="currentColor" stroke="#fff" strokeWidth={1.6} aria-hidden="true" />
-            <input
-              value={location}
-              onChange={e => setLocation(e.target.value)}
-              placeholder={MOBILE_TABS.find(t => t.key === tab)?.placeholder}
-              aria-label="Liman veya bölge"
-              list="sh-mhero-places"
-              enterKeyHint="search"
-            />
-            <datalist id="sh-mhero-places">
-              {HERO_SUGGESTIONS.map(s => (
-                <option key={s.label} value={s.label}>
-                  {s.sub}
-                </option>
-              ))}
-            </datalist>
-            <button type="submit" aria-label={SEARCH_LABEL[tab]}>
-              <Search size={20} strokeWidth={2.2} aria-hidden="true" />
-            </button>
-          </form>
-          {boatSearch && (
-            <div className={`sh-mhero-when${tab === 'cruise' ? ' has-cabins' : ''}`}>
-              <button type="button" onClick={() => setSheetOpen(true)}>
-                <CalendarDays size={18} strokeWidth={1.9} aria-hidden="true" />
-                <span>
-                  <small>Check-in</small>
-                  <b className={range.start ? undefined : 'is-empty'}>{range.start ? fmtDate(range.start) : 'Tarih ekle'}</b>
-                </span>
-              </button>
-              <button type="button" onClick={() => setSheetOpen(true)}>
-                <span>
-                  <small>Check-out</small>
-                  <b className={range.end ? undefined : 'is-empty'}>{range.end ? fmtDate(range.end) : 'Tarih ekle'}</b>
-                </span>
-              </button>
-              {tab === 'cruise' && (
-                <button type="button" onClick={() => setSheetOpen(true)}>
-                  <BedDouble size={18} strokeWidth={1.9} aria-hidden="true" />
-                  <span>
-                    <small>Kabin</small>
-                    <b className={cabins > 0 ? undefined : 'is-empty'}>{cabins > 0 ? `${cabins} kabin` : 'Ekle'}</b>
-                  </span>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+    <section className={`sh-hero${variant === 'c' ? ' sh-hero--c' : ''}`} aria-label="Ahoy">
+      {variant === 'c' ? (
+        heroC
+      ) : (
+        <div className="sh-container sh-hb">
+          <div className="sh-hb-copy">
+            <p className="sh-hb-chip">{HERO.chip}</p>
+            <h1 className="sh-hb-title">
+              <span className="l1">{HERO.title[0]}</span>
+              <span className="l2">{HERO.title[1]}</span>
+            </h1>
+            <p className="sh-hb-lede">{HERO.lede}</p>
 
-      <div className="sh-container sh-hero-stage">
-        <div className="sh-hero-photo">
-          {/* Fotoğraf: Artem Bryzgalov, Unsplash (Ölüdeniz, Fethiye) — Unsplash Lisansı. Mobil hero ile aynı kare, yatay kesit. */}
-          <Image src="/home/hero-oludeniz.webp" alt="Ölüdeniz lagünü, kumsal ve demirli tekneler, Fethiye" fill priority sizes="954px" />
-        </div>
+            {search}
 
-        <div className="sh-hero-copy">
-          <h1 className="sh-hero-title">
-            <span className="l1">Deniz senin</span>
-            <span className="l2">yeni rotan.</span>
-          </h1>
-          <p className="sh-hero-lede">
-            Yelkenliden lüks yata, dalış turundan gün batımı deneyimine kadar aradığın tüm deniz maceraları tek bir adreste.
-          </p>
-        </div>
-
-        {/* data-hero-search: header bu kutu ekrandan çıkınca kompakt aramaya geçer */}
-        <div className="sh-hsearch" data-hero-search>
-          <div className="sh-htabs" role="tablist" aria-label="Arama türü">
-            {TABS.map(t => (
-              <button
-                key={t.key}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.key}
-                className={`sh-htab${tab === t.key ? ' sh-htab--active' : ''}`}
-                onClick={() => {
-                  setTab(t.key)
-                  setField(null)
-                }}
-              >
-                {t.label}
-              </button>
-            ))}
+            <ul className="sh-hb-trust">
+              {HERO.trust.map((text, i) => {
+                const Icon = TRUST_ICONS[i] ?? ShieldCheck
+                return (
+                  <li key={text}>
+                    <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
+                    {text}
+                  </li>
+                )
+              })}
+            </ul>
           </div>
 
-          <div className={`sh-hcard sh-hcard--${tab}`} ref={cardRef} role="search">
-            <div className={`sh-hfield${field === 'location' ? ' is-active' : ''}`} onClick={() => setField('location')}>
-              <MapPin size={26} fill="currentColor" stroke="#fff" strokeWidth={1.6} aria-hidden="true" />
-              <span style={{ minWidth: 0, flex: 1 }}>
-                <span className="sh-hfield-label">Yer</span>
-                <input
-                  value={location}
-                  onChange={e => setLocation(e.target.value)}
-                  onFocus={() => setField('location')}
-                  onKeyDown={e => e.key === 'Enter' && submit()}
-                  placeholder="Liman veya bölge seçin"
-                  aria-label="Liman veya bölge"
-                />
+          <Link href={HERO.ticket.href} className="sh-hb-photo">
+            <Image src={HERO.ticket.img} alt="Denizde akşam yemeği servisi yapılan tur teknesi" fill priority sizes="(max-width: 1023px) 100vw, 485px" />
+            <span className="sh-hb-ticket">
+              <span className="sh-hb-ticket-main">
+                <span className="sh-hb-kicker">
+                  {HERO.ticket.label}
+                  {ticket.sample && <em>Örnek</em>}
+                </span>
+                <span className="sh-hb-ticket-title">{HERO.ticket.title}</span>
               </span>
-              {field === 'location' && suggestions.length > 0 && (
-                <div className="sh-pop sh-pop-list" onClick={e => e.stopPropagation()}>
-                  {suggestions.map(s => (
-                    <button
-                      key={s.label}
-                      type="button"
-                      className="sh-pop-item"
-                      onClick={() => {
-                        setLocation(s.label)
-                        setField(boatSearch ? 'checkin' : 'date')
-                      }}
-                    >
-                      <b>{s.label}</b>
-                      <span>{s.sub}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {boatSearch ? (
-              <>
-                <div
-                  className={`sh-hfield${field === 'checkin' ? ' is-active' : ''}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-expanded={field === 'checkin' || field === 'checkout'}
-                  onClick={() => setField(f => (f === 'checkin' ? null : 'checkin'))}
-                  onKeyDown={onFieldKey('checkin')}
-                >
-                  <CalendarDays size={26} aria-hidden="true" />
-                  <span style={{ minWidth: 0 }}>
-                    <span className="sh-hfield-label">Check-in</span>
-                    <span className={`sh-hfield-value${range.start ? '' : ' is-empty'}`}>{range.start ? fmtDate(range.start) : 'Tarih ekle'}</span>
-                  </span>
-                </div>
-                <div
-                  className={`sh-hfield${field === 'checkout' ? ' is-active' : ''}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-expanded={field === 'checkin' || field === 'checkout'}
-                  onClick={() => setField(f => (f === 'checkout' ? null : 'checkout'))}
-                  onKeyDown={onFieldKey('checkout')}
-                >
-                  <CalendarCheck size={26} aria-hidden="true" />
-                  <span style={{ minWidth: 0 }}>
-                    <span className="sh-hfield-label">Check-out</span>
-                    <span className={`sh-hfield-value${range.end ? '' : ' is-empty'}`}>{range.end ? fmtDate(range.end) : 'Tarih ekle'}</span>
-                  </span>
-                </div>
-                {tab === 'cruise' && (
-                  <div
-                    className={`sh-hfield${field === 'cabins' ? ' is-active' : ''}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={field === 'cabins'}
-                    onClick={() => setField('cabins')}
-                    onKeyDown={onFieldKey('cabins')}
-                  >
-                    <BedDouble size={26} aria-hidden="true" />
-                    <span style={{ minWidth: 0 }}>
-                      <span className="sh-hfield-label">Kabin</span>
-                      <span className={`sh-hfield-value${cabins > 0 ? '' : ' is-empty'}`}>{cabins > 0 ? `${cabins} kabin` : 'Kabin ekle'}</span>
-                    </span>
-                    {field === 'cabins' && (
-                      <div className="sh-pop sh-pop--cabins" onClick={e => e.stopPropagation()}>
-                        {cabinStepper}
-                        <p className="sh-pop-note">En az bu kadar kabini olan tekneleri gösteririz.</p>
-                      </div>
-                    )}
-                  </div>
+              <span className="sh-hb-ticket-price">
+                {ticket.price ? (
+                  <>
+                    <b>{ticket.price}</b>
+                    <small>/ bilet</small>
+                  </>
+                ) : (
+                  <>
+                    <b>Turlar</b>
+                    <small>
+                      göz at <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
+                    </small>
+                  </>
                 )}
-                {(field === 'checkin' || field === 'checkout') && (
-                  <div className="sh-pop sh-pop--cal sh-pop--center" onClick={e => e.stopPropagation()}>
-                    <p className="sh-pop-title">{field === 'checkin' ? 'Check-in tarihini seç' : 'Check-out tarihini seç'}</p>
-                    <RangeCalendar value={range} onChange={pickRange} />
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <div className="sh-hfield" role="button" tabIndex={0} onClick={() => setField(f => (f === 'date' ? null : 'date'))}>
-                  <CalendarDays size={26} aria-hidden="true" />
-                  <span style={{ minWidth: 0 }}>
-                    <span className="sh-hfield-label">Ne zaman?</span>
-                    <span className="sh-hfield-value">{dateLabel}</span>
-                  </span>
-                  {field === 'date' && (
-                    <div className="sh-pop sh-pop--cal" onClick={e => e.stopPropagation()}>
-                      <RangeCalendar
-                        value={range}
-                        onChange={v => {
-                          setRange(v)
-                          // Bitiş tarihi seçilince kişi alanına geç (önceki davranış).
-                          if (v.start && v.end) setField('guests')
-                        }}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className="sh-hfield" role="button" tabIndex={0} onClick={() => setField('guests')}>
-                  <Users size={26} fill="currentColor" aria-hidden="true" />
-                  <span style={{ minWidth: 0 }}>
-                    <span className="sh-hfield-label">Kişiler</span>
-                    <span className="sh-hfield-value">{guests > 0 ? `${guests} misafir` : 'Misafir ekleyin'}</span>
-                  </span>
-                  {field === 'guests' && (
-                    <div className="sh-pop" onClick={e => e.stopPropagation()}>
-                      <div className="sh-guests">
-                        Misafir sayısı
-                        <button type="button" aria-label="Azalt" disabled={guests === 0} onClick={() => setGuests(g => g - 1)}>−</button>
-                        <span>{guests}</span>
-                        <button type="button" aria-label="Arttır" disabled={guests >= 30} onClick={() => setGuests(g => g + 1)}>+</button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-
-            <button type="button" className="sh-hsubmit" onClick={submit} aria-label={SEARCH_LABEL[tab]}>
-              <Search size={36} strokeWidth={2} aria-hidden="true" />
-            </button>
-          </div>
+              </span>
+            </span>
+          </Link>
         </div>
-      </div>
+      )}
 
       <div className="sh-container sh-promos">
         {PROMOS.map(p => (
@@ -394,52 +485,26 @@ export default function HomeHero() {
 
       <DealBanner />
 
-      {sheetOpen && (
-        <TripSheet
-          cruise={tab === 'cruise'}
-          range={range}
-          cabins={cabins}
-          onClose={() => setSheetOpen(false)}
-          onApply={(r, c) => {
-            setRange(r)
-            setCabins(c)
-            setSheetOpen(false)
-          }}
-        />
+      {sheet && (
+        <PickerSheet title={sheet === 'start' || sheet === 'end' ? 'Giriş ve çıkış' : PICKER_TITLE[sheet]} onClose={closeSheet}>
+          {pickerBody(sheet, closeSheet)}
+        </PickerSheet>
       )}
     </section>
   )
 }
 
-/** Mobil: tarih (ve mavi yolculukta kabin) seçimi alttan açılan pencerede. */
-function TripSheet({
-  cruise,
-  range,
-  cabins,
-  onClose,
-  onApply,
-}: {
-  cruise: boolean
-  range: DateRangeValue
-  cabins: number
-  onClose: () => void
-  onApply: (range: DateRangeValue, cabins: number) => void
-}) {
-  const [r, setR] = useState(range)
-  const [c, setC] = useState(cabins)
-
+/** Telefonda tarih seçimi: alttan açılan pencere. */
+function PickerSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
     document.body.style.overflow = 'hidden'
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = ''
       document.removeEventListener('keydown', onKey)
     }
   }, [onClose])
-
-  const title = cruise ? 'Tarih ve kabin' : 'Check-in ve check-out'
-  const summary = r.start ? `${fmtDate(r.start)} — ${r.end ? fmtDate(r.end) : 'check-out seç'}` : 'Check-in tarihini seç'
 
   return createPortal(
     <div className="sh-modal-overlay" onClick={onClose}>
@@ -450,44 +515,7 @@ function TripSheet({
             <X size={20} />
           </button>
         </header>
-        <div className="sh-modal-body">
-          {cruise && (
-            <div className="sh-hsheet-row">
-              <span>
-                <b>Kabin</b>
-                <small>En az bu kadar kabini olan tekneler</small>
-              </span>
-              <div className="sh-stepper sh-stepper--sm">
-                <button type="button" aria-label="Azalt" disabled={c === 0} onClick={() => setC(n => n - 1)}>
-                  <Minus size={15} />
-                </button>
-                <span>
-                  <b>{c}</b>
-                </span>
-                <button type="button" aria-label="Arttır" disabled={c >= MAX_CABINS} onClick={() => setC(n => n + 1)}>
-                  <Plus size={15} />
-                </button>
-              </div>
-            </div>
-          )}
-          <p className="sh-hsheet-label">{summary}</p>
-          <RangeCalendar value={r} onChange={setR} />
-        </div>
-        <footer className="sh-modal-foot">
-          <button
-            type="button"
-            className="sh-link-btn"
-            onClick={() => {
-              setR({ start: null, end: null })
-              setC(0)
-            }}
-          >
-            Temizle
-          </button>
-          <button type="button" className="sh-btn sh-btn--navy" onClick={() => onApply(r, c)}>
-            Tamam
-          </button>
-        </footer>
+        <div className="sh-modal-body sh-hb-sheet-body">{children}</div>
       </div>
     </div>,
     document.body,

@@ -3,12 +3,12 @@ import { notFound } from 'next/navigation'
 import ExperienceDetail from '@/components/experience/ExperienceDetail'
 import { fetchExperience, fetchExperiences } from '@/lib/api'
 import { SAMPLE_EXPERIENCES, sampleExperienceById } from '@/lib/content/sampleExperiences'
-import { cardFromDetail, cardFromListItem, categoryLabel, durationLabel, normalizeExperience } from '@/lib/experienceFormat'
+import { cardFromDetail, cardFromListItem, categoryLabel, durationLabel, normalizeExperience, readDay } from '@/lib/experienceFormat'
 
 // Dynamic rendering — experiences come from the live API, not a static list.
 export const dynamic = 'force-dynamic'
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<{ tarih?: string }> }
 
 /** Örnek deneyimler koddan, diğerleri herkese açık API'den (yalnızca yayındakiler). */
 async function load(slug: string) {
@@ -30,8 +30,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function ExperiencePage({ params }: Props) {
+export default async function ExperiencePage({ params, searchParams }: Props) {
   const { slug } = await params
+  const { tarih } = (await searchParams) ?? {}
   const [data, list] = await Promise.all([load(slug), fetchExperiences({ limit: 24 })])
   if (!data) notFound()
   // Aynı kategorideki (ana ya da ikincil) deneyimler önce gelir.
@@ -40,5 +41,5 @@ export default async function ExperiencePage({ params }: Props) {
   // Yayında deneyim yokken benzerler de örnek deneyimlerden gelir.
   const pool = list.items.length > 0 ? list.items.map(cardFromListItem) : SAMPLE_EXPERIENCES.map(cardFromDetail)
   const similar = pool.filter(e => e.id !== data.exp.id).sort((a, b) => overlap(b) - overlap(a))
-  return <ExperienceDetail exp={data.exp} sample={data.sample} similar={similar} />
+  return <ExperienceDetail exp={data.exp} sample={data.sample} similar={similar} initialDay={readDay(tarih)} />
 }

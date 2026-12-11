@@ -1,7 +1,39 @@
 // Ana sayfa içerikleri — Figma tasarımındaki metin ve görseller.
 // Görseller public/home/ altında (tasarımdan 2x çözünürlükte kesildi).
 
+/** Hero (tasarım "Hero B · bilet fiyatına denize çık"): metinler ve sekmeler. */
+export const HERO = {
+  chip: "Şimdi İstanbul'da: Boğaz, Haliç, Adalar",
+  title: ['Bilet fiyatına', 'denize çık.'],
+  lede: 'Gün batımı turuna bir biletle başla, sonra kendi tekneni saatlik kirala. Denizde herkesin bütçesine göre bir şey var.',
+  trust: ['Sahada kontrol edilmiş tekneler', "Ödemen Ahoyboats'ta güvende", '7/24 destek'],
+  /** Fotoğraf kartı: en ucuz kişi başı gün batımı turunun fiyatı (lib/experienceFormat). */
+  ticket: { label: 'Deneyim', title: 'Gün batımı turu', href: '/deneyimler?tur=gun-batimi', img: '/home/auth-boat.webp' },
+} as const
+
+/** Hero C (deneme): tam genişlik koy fotoğrafı, üstünde aynı sekmeli arama ve popüler rotalar. */
+export const HERO_C = {
+  chip: 'Ege ve Akdeniz kıyılarında',
+  title: ['Mavi koylara', 'bugün demir at.'],
+  lede: 'Saatlik tekne kiralama, gün batımı turları ve haftalık mavi tur. Hepsi kaptanıyla, tek yerde.',
+  img: '/deneyimler/ornek/koy.webp',
+  places: ['Bodrum', 'Göcek', 'Fethiye', 'Marmaris', 'Kaş', 'Çeşme'],
+  trust: ['Doğrulanmış kaptanlar', 'Kaptan onaylamadan ödeme yok', '7/24 destek'],
+} as const
+
+export const HERO_TABS = [
+  { key: 'rental', label: 'Tekne Kiralama', search: 'Tekne ara', place: 'İstanbul' },
+  { key: 'experience', label: 'Deneyimler', search: 'Deneyim ara', place: 'İstanbul' },
+  { key: 'cruise', label: 'Mavi Tur', badge: 'Şubat 2027', search: 'Mavi tur ara', place: 'Ege kıyıları' },
+] as const
+
+export type HeroTab = (typeof HERO_TABS)[number]['key']
+
+/** Mavi tur kabin seçenekleri; 0 = tüm tekne (kabin süzgeci yok). */
+export const CRUISE_CABINS = [1, 2, 3, 4, 0] as const
+
 export const HERO_SUGGESTIONS = [
+  { label: 'İstanbul', sub: 'Boğaz, Haliç, Adalar' },
   { label: 'Göcek', sub: 'Muğla, Türkiye' },
   { label: 'Bodrum', sub: 'Muğla, Türkiye' },
   { label: 'Marmaris', sub: 'Muğla, Türkiye' },
@@ -12,14 +44,14 @@ export const HERO_SUGGESTIONS = [
 
 export const PROMOS = [
   { img: '/home/promo-boat-v2.webp', title: ['Özgürce keşfet,', 'tatilini değerli kıl.'], cta: 'Hemen tekne kirala', href: '/tekne-kiralama' },
-  { img: '/home/promo-experience-v2.webp', title: ['Sıra dışı anlara', 'şahit ol.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
-  { img: '/home/promo-location-v2.webp', title: ['Görmediğin', 'mekanları gör.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
+  { img: '/home/blog-2.webp', title: ['Sıra dışı anlara', 'şahit ol.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
+  { img: '/home/promo-oludeniz.webp', title: ['Görmediğin', 'mekanları gör.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
 ]
 
 /** Kampanya bandı (tanıtım kartlarının altında). Oran ve tarih yürürlükteki kampanyayla aynı olmalı. */
 export const DEAL = {
   title: 'İndirimler bitiyor: Rezervasyonlar şimdi %24 daha fırsatlı.',
-  text: 'Zaman daralıyor—sen de indirimlerden hemen yararlanmak için 7 Ekim öncesine kadar rezervasyonunu oluştur.',
+  text: 'Zaman daralıyor. Sen de indirimlerden hemen yararlanmak için 7 Ekim öncesine kadar rezervasyonunu oluştur.',
   cta: 'Şimdi oluştur',
   href: '/tekne-kiralama',
 }
@@ -32,10 +64,10 @@ export const BOAT_TYPES = [
 ]
 
 export const EXPERIENCES = [
-  { img: '/home/exp-gunbatimi.webp', badge: '52 deneyim mevcut', title: 'Gün Batımı Turu', desc: 'Yelkenler altında eşsiz bir gün batımı anısı edinin', href: '/deneyimler?tur=gun-batimi' },
-  { img: '/home/exp-dalis.webp', badge: '37 deneyim mevcut', title: 'Dalış Kursu', desc: 'Sualtı dünyasını profesyonel rehberlerle keşfedin', href: '/deneyimler?tur=dalis-snorkel' },
-  { img: '/home/exp-adalar.webp', badge: '44 deneyim mevcut', title: 'Adalar', desc: 'Saklı koyları ve el değmemiş adaları birlikte gezin', href: '/deneyimler?tur=gunluk-turlar' },
-  { img: '/home/exp-balikcilik.webp', badge: '24 deneyim mevcut', title: 'Balıkçılık Dersi', desc: 'Sabah saatlerinde sessiz koyda geleneksel balıkçılık deneyimleyin', href: '/deneyimler?tur=balik-turlari' },
+  { img: '/deneyimler/ornek/gunbatimi.webp', badge: '52 deneyim mevcut', title: 'Gün Batımı Turu', desc: 'Yelkenler altında eşsiz bir gün batımı anısı edinin', href: '/deneyimler?tur=gun-batimi' },
+  { img: '/home/exp-dalis-v2.webp', badge: '37 deneyim mevcut', title: 'Dalış Kursu', desc: 'Sualtı dünyasını profesyonel rehberlerle keşfedin', href: '/deneyimler?tur=dalis-snorkel' },
+  { img: '/home/newsletter-mobile.webp', badge: '44 deneyim mevcut', title: 'Adalar', desc: 'Saklı koyları ve el değmemiş adaları birlikte gezin', href: '/deneyimler?tur=gunluk-turlar' },
+  { img: '/deneyimler/ornek/balik-tutma.webp', badge: '24 deneyim mevcut', title: 'Balıkçılık Dersi', desc: 'Sabah saatlerinde sessiz koyda geleneksel balıkçılık deneyimleyin', href: '/deneyimler?tur=balik-turlari' },
 ]
 
 export interface HomeLocation {
@@ -50,8 +82,8 @@ export interface HomeLocation {
 }
 
 export const LOCATIONS: HomeLocation[] = [
-  { slug: 'marmaris', name: 'Marmaris', region: 'Muğla, Türkiye', img: '/home/loc-marmaris.webp', thumbs: ['/home/loc-marmaris-t1.webp', '/home/loc-marmaris-t2.webp'], rentals: 287, experiences: 64, large: true },
-  { slug: 'bodrum', name: 'Bodrum', region: 'Muğla, Türkiye', img: '/home/loc-bodrum.webp', thumbs: ['/home/loc-bodrum-t1.webp', '/home/loc-bodrum-t2.webp'], rentals: 113, experiences: 48, large: true },
+  { slug: 'marmaris', name: 'Marmaris', region: 'Muğla, Türkiye', img: '/home/blog-1.webp', thumbs: ['/home/loc-fethiye-t1.webp', '/home/loc-kas-t2.webp'], rentals: 287, experiences: 64, large: true },
+  { slug: 'bodrum', name: 'Bodrum', region: 'Muğla, Türkiye', img: '/pages/sailboat.webp', thumbs: ['/home/loc-kas-t1.webp', '/home/loc-bodrum-t2.webp'], rentals: 113, experiences: 48, large: true },
   { slug: 'aksu', name: 'Aksu', region: 'Antalya, Türkiye', img: '/home/loc-aksu.webp', thumbs: ['/home/loc-aksu-t1.webp', '/home/loc-aksu-t2.webp'], rentals: 189, experiences: 37 },
   { slug: 'fethiye', name: 'Fethiye', region: 'Muğla, Türkiye', img: '/home/loc-fethiye.webp', thumbs: ['/home/loc-fethiye-t1.webp', '/home/loc-fethiye-t2.webp'], rentals: 136, experiences: 52 },
   { slug: 'kas', name: 'Kaş', region: 'Antalya, Türkiye', img: '/home/loc-kas.webp', thumbs: ['/home/loc-kas-t1.webp', '/home/loc-kas-t2.webp'], rentals: 212, experiences: 44 },
@@ -72,6 +104,7 @@ export const PLAN_STEPS = [
   },
 ]
 
+/** Kayan şerit (/hakkimizda ve /neden-ahoy fotoğraf bandı; ana sayfada yerini güven maddeleri aldı). */
 export const MARQUEE = [
   { icon: 'sailboat', text: 'Hayalindeki Tekneyi Kirala' },
   { icon: 'anchor', text: "Türkiye'nin Popüler Koylarını Keşfet" },
@@ -94,7 +127,7 @@ export const TRUST_FEATURES = [
   {
     icon: 'headset',
     title: '7/24 Destek Hattı',
-    desc: 'Denizde veya karada, gece veya gündüz — uzman destek ekibimiz her an ulaşılabilir. Türkçe ve İngilizce hizmet.',
+    desc: 'Denizde veya karada, gece veya gündüz, destek ekibimiz her an ulaşılabilir. Türkçe ve İngilizce hizmet.',
   },
   {
     icon: 'user',
