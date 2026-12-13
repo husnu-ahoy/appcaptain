@@ -380,7 +380,11 @@ export async function deleteDocument(boatId: string, documentId: string) {
 
 /* --------------------------- Submit -------------------------------- */
 
-export async function submitForReview(boatId: string) {
+/**
+ * The checks a listing must pass before it can leave the draft state, for the
+ * captain's "İncelemeye gönder" and the admin panel's "Yayınla" alike.
+ */
+export async function assertReadyToSubmit(boatId: string) {
   const boat = await getBoatState(boatId);
   if (boat.status !== BoatStatus.DRAFT && boat.status !== BoatStatus.REJECTED) {
     throw conflict(`Boat cannot be submitted from status ${boat.status}`);
@@ -390,6 +394,11 @@ export async function submitForReview(boatId: string) {
   }
   if (boat.photos.length === 0) throw badRequest("At least one photo is required");
   if (boat.pricing.length === 0) throw badRequest("Pricing is required");
+  return boat;
+}
+
+export async function submitForReview(boatId: string) {
+  const boat = await assertReadyToSubmit(boatId);
 
   await boatRepository.markSubmitted(boatId);
 

@@ -1,12 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { FastifyInstance } from "fastify";
-import { authRepository, toAuthUser } from "@ahoy/database";
+import { authRepository, prisma, toAuthUser } from "@ahoy/database";
 import type { AuthSessionDTO, CaptainLoginInput, SignupInput } from "@ahoy/shared";
 import { conflict, HttpError } from "../../../lib/errors.js";
 import { env } from "../../../config/env.js";
 import { sendMail } from "../../../lib/mail/send.js";
-import { captainWelcome } from "../../../lib/mail/templates/captain.js";
+import { captainPasswordChanged, captainWelcome } from "../../../lib/mail/templates/captain.js";
 
 function unauthorized(message: string) {
   return new HttpError(401, message, "UNAUTHORIZED");
@@ -139,6 +139,37 @@ export async function me(userId: string) {
   const profile = await authRepository.findById(userId);
   if (!profile) throw unauthorized("Unauthorized");
   return { user: toAuthUser(profile) };
+}
+
+/**
+ * "Şifreni değiştir" in the captain panel. Needs the current password; every
+ * other device is signed out (refresh tokens revoked) and this one gets a
+ * fresh session, so the captain stays signed in where they made the change.
+ */
+export async function changePassword(
+  app: FastifyInstance,
+  userId: string,
+  input: { currentPassword: string; newPassword: string }
+) {
+  const profile = await authRepository.findById(userId);
+  if (!profile?.passwordHash) throw unauthorized("Unauthorized");
+  const ok = await bcrypt.compare(input.currentPassword, profile.passwordHash);
+  if (!ok) throw new HttpError(400, "Mevcut şifren hatalı.", "WRONG_PASSWORD");
+  if (input.currentPassword === input.newPassword) {
+    throw new HttpError(400, "Yeni şifren mevcut şifrenden farklı olmalı.", "SAME_PASSWORD");
+  }
+
+  const passwordHash = await bcrypt.hash(input.newPassword, 10);
+  // Compare-and-set, as in the reset flow: two tabs cannot both change it.
+  const updated = await prisma.profile.updateMany({
+    where: { id: profile.id, passwordHash: profile.passwordHash },
+    data: { passwordHash },
+  });
+  if (updated.count !== 1) throw conflict("Şifren bu sırada başka bir yerden değişti. Sayfayı yenileyip tekrar dene.");
+  await prisma.refreshToken.updateMany({ where: { userId: profile.id, revoked: false }, data: { revoked: true } });
+
+  await sendMail({ to: profile.email, tag: "captain-password-changed", ...captainPasswordChanged({ name: profile.fullName }) });
+  return issueSession(app, profile);
 }
 
 export const REFRESH_COOKIE = env.REFRESH_COOKIE_NAME;

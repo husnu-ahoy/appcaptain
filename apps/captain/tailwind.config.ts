@@ -11,6 +11,7 @@ const config: Config = {
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
     "../../packages/ui/src/**/*.{ts,tsx}",
+    "../../packages/boat-wizard/src/**/*.{ts,tsx}",
   ],
 };
 

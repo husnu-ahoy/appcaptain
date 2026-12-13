@@ -81,12 +81,10 @@ export async function buildApp() {
     return reply.code(403).send({ message: "Forbidden origin", code: "FORBIDDEN_ORIGIN" });
   });
 
-  await app.register(authPlugin); // legacy JWT (phase 0)
-  await app.register(captainAuthPlugin);
-  await app.register(customerAuthPlugin); // web müşterileri (Supabase oturumu)
-  await app.register(adminAuthPlugin);
-  await registerRoutes(app);
-
+  // Set before any route plugin is registered: Fastify copies the error handler
+  // into each plugin context when the plugin is created, so a handler set after
+  // registerRoutes() never ran (field errors were dropped and 500s echoed
+  // internal messages through Fastify's default handler).
   app.setErrorHandler((error: FastifyError, req, reply) => {
     if (error instanceof HttpError) {
       const enriched = error as HttpError & { details?: unknown; fields?: unknown };
@@ -105,8 +103,14 @@ export async function buildApp() {
       return reply.code(statusCode).send({ message: "Internal Server Error", requestId: req.id });
     }
     req.log.warn({ err: error }, "client error");
-    return reply.code(statusCode).send({ message: error.message ?? "Bad Request" });
+    return reply.code(statusCode).send({ message: error.message ?? "Bad Request", code: error.code });
   });
+
+  await app.register(authPlugin); // legacy JWT (phase 0)
+  await app.register(captainAuthPlugin);
+  await app.register(customerAuthPlugin); // web müşterileri (Supabase oturumu)
+  await app.register(adminAuthPlugin);
+  await registerRoutes(app);
 
   return app;
 }

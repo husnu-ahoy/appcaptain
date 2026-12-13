@@ -12,8 +12,8 @@ import {
   getBrandsForBoatType,
   getModelsForBrand,
   prefetchBrandCatalog,
-} from "../../lib/brand-catalog";
-import { Field, Input, Select } from "../ui";
+} from "../brand-catalog";
+import { Field, Input, Select } from "@ahoy/ui";
 
 export interface BrandModelPendingRequest {
   requestedBrand: string;

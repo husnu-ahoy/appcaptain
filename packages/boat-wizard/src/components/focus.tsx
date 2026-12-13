@@ -61,19 +61,23 @@ export function FocusTopBar({
   currentId,
   onSelect,
   actions,
+  homeHref = "/",
+  homeLabel = "Kaptan paneli ana sayfası",
 }: {
   steps: FocusStep[];
   currentId: string;
   onSelect: (id: string) => void;
   actions?: ReactNode;
+  homeHref?: string;
+  homeLabel?: string;
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-3 px-4 sm:h-[76px] sm:px-8">
         <Link
-          href="/"
+          href={homeHref}
           className="shrink-0 transition-opacity hover:opacity-80"
-          aria-label="Kaptan paneli ana sayfası"
+          aria-label={homeLabel}
         >
           <span className="sm:hidden">
             <AhoyLogo size={22} />

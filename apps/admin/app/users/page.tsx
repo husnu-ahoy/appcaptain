@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, ApiError } from "../../lib/api";
+import { api, ApiError, CAPTAIN_MANAGER_ROLES } from "../../lib/api";
 
 type User = Awaited<ReturnType<typeof api.listUsers>>["items"][number];
 
@@ -21,6 +21,14 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
+  const [canManage, setCanManage] = useState(false);
+
+  useEffect(() => {
+    api
+      .me()
+      .then(({ admin }) => setCanManage(CAPTAIN_MANAGER_ROLES.includes(admin.role)))
+      .catch(() => setCanManage(false));
+  }, []);
 
   const limit = 20;
   const totalPages = Math.ceil(total / limit);
@@ -62,7 +70,17 @@ export default function AdminUsersPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Kaptan Hesapları</h1>
-        <span className="text-sm text-gray-500">{total} kullanıcı</span>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-gray-500">{total} kullanıcı</span>
+          {canManage ? (
+            <Link
+              href="/users/new"
+              className="rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
+            >
+              + Yeni kaptan
+            </Link>
+          ) : null}
+        </div>
       </div>
 
       <div className="mb-4 flex gap-3">
@@ -149,6 +167,11 @@ export default function AdminUsersPage() {
                     <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${user.isVerified ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
                       {user.isVerified ? "Aktif" : "Askıda"}
                     </span>
+                    {user.role === "OWNER" && !user.activated ? (
+                      <span className="ml-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                        Şifre bekleniyor
+                      </span>
+                    ) : null}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">

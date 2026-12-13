@@ -10,7 +10,7 @@ import {
   unitSuffix,
   writeUnitFieldValues,
 } from "@ahoy/shared";
-import { Field, Input, Select } from "../ui";
+import { Field, Input, Select } from "@ahoy/ui";
 
 /** Short suffix shown inside the input (fixed metre / litre / knot). */
 const UNIT_INPUT_SUFFIX: Record<string, string> = {

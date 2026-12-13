@@ -22,6 +22,7 @@ import {
   faComments,
   faGaugeHigh,
   faGear,
+  faLock,
   faPercent,
   faPlus,
   faRightFromBracket,
@@ -52,7 +53,8 @@ export type SidebarKey =
   | "discounts"
   | "payments"
   | "legal"
-  | "profile";
+  | "profile"
+  | "password";
 
 interface NavLink {
   key: SidebarKey;
@@ -74,6 +76,7 @@ const SECONDARY: NavLink[] = [
   { key: "payments", label: "Ödemeler", href: "/payments", icon: faWallet },
   { key: "discounts", label: "İndirimler", href: "/discounts", icon: faPercent },
   { key: "profile", label: "Profil ayarları", href: "/profile", icon: faGear },
+  { key: "password", label: "Şifre değiştir", href: "/profile/password", icon: faLock },
   { key: "legal", label: "Yasal", href: "/legal", icon: faScaleBalanced },
 ];
 

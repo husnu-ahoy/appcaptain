@@ -28,7 +28,7 @@ const nextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   outputFileTracingRoot: resolve(__dirname, "../.."),
-  transpilePackages: ["@ahoy/ui", "@ahoy/shared"],
+  transpilePackages: ["@ahoy/ui", "@ahoy/shared", "@ahoy/boat-wizard"],
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,

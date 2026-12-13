@@ -11,6 +11,7 @@
     "clean": "rm -rf .next .turbo"
   },
   "dependencies": {
+    "@ahoy/boat-wizard": "workspace:*",
     "@ahoy/shared": "workspace:*",
     "@ahoy/ui": "workspace:*",
     "next": "^15.1.2",

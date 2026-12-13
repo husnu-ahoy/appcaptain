@@ -3,8 +3,8 @@
 import { use } from "react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { CaptainBoatWizard } from "../../../components/CaptainBoatWizard";
 import { Protected } from "../../../components/protected";
-import { Wizard } from "../../../components/wizard/Wizard";
 import { Spinner } from "../../../components/ui";
 import { useProfile } from "../../../lib/hooks";
 
@@ -36,7 +36,7 @@ export default function BoatWizardPage({
   return (
     <Protected>
       {/* Sihirbaz kendi odak düzenini (üst çubuk + alt gezinme) çizer. */}
-      <Wizard key={id} boatId={id} />
+      <CaptainBoatWizard key={id} boatId={id} />
     </Protected>
   );
 }

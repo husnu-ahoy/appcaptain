@@ -2,18 +2,18 @@
 
 import { Button, FontAwesomeIcon, faPaperPlane } from "@ahoy/ui";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { api, ApiError } from "../../lib/api";
-import type { AutosaveStatus } from "../../lib/hooks/useAutosaveDraft";
-import { useBoatWizard } from "../../lib/hooks";
+import { useEffect, useState, type ReactNode } from "react";
+import { api, ApiError } from "../api";
+import type { AutosaveStatus } from "../hooks/useAutosaveDraft";
+import { useBoatWizard } from "../hooks/useBoatWizard";
 import {
   STATUS_LABELS,
   STEP_LABELS,
   STEP_ORDER,
   stepIndex,
-} from "../../lib/onboarding";
-import type { OnboardingStep, SerializedBoat } from "../../lib/types";
-import { Alert, Spinner } from "../ui";
+} from "../onboarding";
+import type { OnboardingStep, SerializedBoat } from "../types";
+import { Alert, Spinner } from "@ahoy/ui";
 import { AutosaveStatusIndicator } from "./autosave-status";
 import { FocusTopBar, TopBarButton, WizardChromeProvider, type FocusStep } from "./focus";
 import {
@@ -43,7 +43,43 @@ const STEP_COMPONENTS: Record<OnboardingStep, (p: StepProps) => JSX.Element> = {
   DOCUMENTS: DocumentsStep,
 };
 
-export function Wizard({ boatId }: { boatId: string }) {
+/** What a custom end-of-flow panel gets (see `WizardProps.renderFinish`). */
+export interface WizardFinishContext {
+  boat: SerializedBoat;
+  /** Applies a boat returned by the API (e.g. after a status change). */
+  setBoat: (boat: SerializedBoat) => Promise<void>;
+}
+
+export interface WizardProps {
+  boatId: string;
+  /** "Kaydet ve çık" and the error screen's back link go here. */
+  exitHref?: string;
+  /** Text of the error screen's back link. */
+  exitLabel?: string;
+  /** Target and accessible name of the logo link in the top bar. */
+  homeHref?: string;
+  homeLabel?: string;
+  /** Shown above the steps, e.g. whose boat an admin is editing. */
+  notice?: ReactNode;
+  /**
+   * Replaces the default "İncelemeye gönder" box on the last step and the
+   * preview. Rendered for every status, so the panel decides what fits.
+   */
+  renderFinish?: (ctx: WizardFinishContext) => ReactNode;
+  /** Replaces the status banners, which are written to the captain. */
+  statusMessages?: Partial<Record<"REJECTED" | "PENDING_REVIEW" | "ACTIVE", ReactNode>>;
+}
+
+export function Wizard({
+  boatId,
+  exitHref = "/boats",
+  exitLabel = "Teknelerime dön",
+  homeHref,
+  homeLabel,
+  notice,
+  renderFinish,
+  statusMessages,
+}: WizardProps) {
   const router = useRouter();
   const { config, boat, setBoat, error, loading, reload } = useBoatWizard(boatId);
   const [active, setActive] = useState<WizardStep>("LISTING_MODEL");
@@ -97,10 +133,10 @@ export function Wizard({ boatId }: { boatId: string }) {
         <Alert>{error}</Alert>
         <button
           type="button"
-          onClick={() => router.push("/boats")}
+          onClick={() => router.push(exitHref)}
           className="mt-6 text-[15px] font-semibold text-brand-600 underline-offset-4 hover:underline"
         >
-          Teknelerime dön
+          {exitLabel}
         </button>
       </div>
     );
@@ -163,6 +199,8 @@ export function Wizard({ boatId }: { boatId: string }) {
           steps={stepperItems}
           currentId={active}
           onSelect={(id) => setActive(id as WizardStep)}
+          homeHref={homeHref}
+          homeLabel={homeLabel}
           actions={
             <>
               {canEditSteps ? (
@@ -172,7 +210,7 @@ export function Wizard({ boatId }: { boatId: string }) {
                   className="mr-2 hidden md:flex"
                 />
               ) : null}
-              <TopBarButton onClick={() => router.push("/boats")} title="Değişiklikler otomatik kaydedilir">
+              <TopBarButton onClick={() => router.push(exitHref)} title="Değişiklikler otomatik kaydedilir">
                 <span className="sm:hidden">Çık</span>
                 <span className="hidden sm:inline">Kaydet ve çık</span>
               </TopBarButton>
@@ -193,24 +231,34 @@ export function Wizard({ boatId }: { boatId: string }) {
               <span className="font-medium text-gray-400"> · Tekne ilanı</span>
             </h2>
 
+            {notice ? <div className="mb-8">{notice}</div> : null}
+
             {boat.status === "REJECTED" && boat.rejectionReason ? (
               <div className="mb-8">
-                <Alert>Reddedildi: {boat.rejectionReason}. Düzenleyip tekrar gönderebilirsin.</Alert>
+                <Alert>
+                  {statusMessages?.REJECTED ?? (
+                    <>Reddedildi: {boat.rejectionReason}. Düzenleyip tekrar gönderebilirsin.</>
+                  )}
+                </Alert>
               </div>
             ) : null}
 
             {boat.status === "PENDING_REVIEW" ? (
               <div className="mb-8">
                 <Alert variant="info">
-                  İlanın incelemede (ortalama 24-48 saat). Düzenlemeye devam edebilirsin;
-                  değişikliklerin kaydedilir ve ilan onay beklemeye devam eder.
+                  {statusMessages?.PENDING_REVIEW ?? (
+                    <>
+                      İlanın incelemede (ortalama 24-48 saat). Düzenlemeye devam edebilirsin;
+                      değişikliklerin kaydedilir ve ilan onay beklemeye devam eder.
+                    </>
+                  )}
                 </Alert>
               </div>
             ) : null}
 
             {boat.status === "ACTIVE" ? (
               <div className="mb-8">
-                <Alert variant="success">İlanın onaylandı ve yayında! 🎉</Alert>
+                <Alert variant="success">{statusMessages?.ACTIVE ?? "İlanın onaylandı ve yayında! 🎉"}</Alert>
               </div>
             ) : null}
 
@@ -238,7 +286,11 @@ export function Wizard({ boatId }: { boatId: string }) {
               </p>
             )}
 
-            {canSubmit && (isPreview || active === "DOCUMENTS") ? (
+            {renderFinish && (isPreview || active === "DOCUMENTS") ? (
+              <div className="mt-12">{renderFinish({ boat, setBoat })}</div>
+            ) : null}
+
+            {!renderFinish && canSubmit && (isPreview || active === "DOCUMENTS") ? (
               <section className="mt-12 rounded-card border border-gray-200 bg-cream/60 p-5 sm:p-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="max-w-md">

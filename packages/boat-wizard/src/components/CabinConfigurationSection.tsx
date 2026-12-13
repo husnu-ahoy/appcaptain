@@ -10,7 +10,7 @@ import {
 } from "@ahoy/shared";
 import { Button, Modal, cn } from "@ahoy/ui";
 import { useState } from "react";
-import { Field, Select } from "../ui";
+import { Field, Select } from "@ahoy/ui";
 import { SectionTitle, TileCheck, tileClass } from "./focus";
 
 const CABIN_TYPES = Object.values(CabinType);

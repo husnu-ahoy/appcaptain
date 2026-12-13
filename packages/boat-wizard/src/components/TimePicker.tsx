@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { toTimeInputValue } from "@ahoy/shared";
-import { Select } from "../ui";
+import { Select } from "@ahoy/ui";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const BASE_MINUTES = ["00", "15", "30", "45"];

@@ -25,8 +25,8 @@ import {
   type ResolvedOnboardingConfigDTO,
 } from "@ahoy/shared";
 import { FontAwesomeIcon, faClock } from "@ahoy/ui";
-import type { OnboardingConfig } from "../../lib/types";
-import { Checkbox, Field, Input, Select, Textarea } from "../ui";
+import type { OnboardingConfig } from "../types";
+import { Checkbox, Field, Input, Select, Textarea } from "@ahoy/ui";
 import { TimePicker } from "./TimePicker";
 
 export {

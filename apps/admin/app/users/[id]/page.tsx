@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { api, ApiError } from "../../../lib/api";
+import { api, ApiError, CAPTAIN_MANAGER_ROLES, type CaptainAccount } from "../../../lib/api";
+import { CaptainAccountCard } from "./CaptainAccountCard";
 
 type OwnerDetail = Awaited<ReturnType<typeof api.getOwner>>["profile"];
 
@@ -75,6 +76,20 @@ export default function OwnerDetailPage() {
   const [warnMsg, setWarnMsg] = useState("");
   const [warnResult, setWarnResult] = useState<{ emailSent: boolean } | null>(null);
 
+  // Captain account opened by the team: activation state, invitation, boat wizard.
+  const [account, setAccount] = useState<CaptainAccount | null>(null);
+  const [canManage, setCanManage] = useState(false);
+  const [justCreated, setJustCreated] = useState(false);
+  const [creatingBoat, setCreatingBoat] = useState(false);
+
+  async function loadAccount() {
+    try {
+      setAccount(await api.getCaptainAccount(id));
+    } catch {
+      setAccount(null); // not a captain account, or no permission: the card stays hidden
+    }
+  }
+
   async function load() {
     setLoading(true);
     setError(null);
@@ -89,7 +104,40 @@ export default function OwnerDetailPage() {
     }
   }
 
-  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // After an action on the account card: refresh in place, so the card (and
+  // the message it is showing) stays on screen.
+  async function refreshProfile() {
+    try {
+      const res = await api.getOwner(id);
+      setProfile(res.profile);
+    } catch {
+      // keep what is on screen
+    }
+  }
+
+  useEffect(() => {
+    load();
+    setJustCreated(new URLSearchParams(window.location.search).get("yeni") === "1");
+    api
+      .me()
+      .then(({ admin }) => {
+        const allowed = CAPTAIN_MANAGER_ROLES.includes(admin.role);
+        setCanManage(allowed);
+        if (allowed) void loadAccount();
+      })
+      .catch(() => setCanManage(false));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function handleAddBoat() {
+    setCreatingBoat(true);
+    try {
+      const boat = await api.createBoatForCaptain(id);
+      router.push(`/boat-wizard/${boat.id}`);
+    } catch (err) {
+      alert(err instanceof ApiError ? err.message : "İlan oluşturulamadı");
+      setCreatingBoat(false);
+    }
+  }
 
   async function handleSuspend() {
     if (!profile) return;
@@ -163,6 +211,11 @@ export default function OwnerDetailPage() {
               <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${profile.isVerified ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
                 {profile.isVerified ? "Aktif" : "Askıda"}
               </span>
+              {account && !account.activated ? (
+                <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                  Şifre bekleniyor
+                </span>
+              ) : null}
             </div>
             <div className="mt-1 flex flex-wrap gap-4 text-sm text-gray-500">
               {profile.email && <span>{profile.email}</span>}
@@ -174,6 +227,25 @@ export default function OwnerDetailPage() {
           </div>
         </div>
       </div>
+
+      {justCreated ? (
+        <div className="rounded-card border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          <strong>Kaptan hesabı oluşturuldu.</strong> Şimdi kaptan adına teknesini ekleyebilir, hazır olduğunda kaptana
+          giriş e-postasını gönderebilirsin.
+        </div>
+      ) : null}
+
+      {canManage && account ? (
+        <CaptainAccountCard
+          captainId={id}
+          profile={profile}
+          account={account}
+          boatCount={profile.boats.length}
+          onChanged={async () => {
+            await Promise.all([refreshProfile(), loadAccount()]);
+          }}
+        />
+      ) : null}
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -292,14 +364,27 @@ export default function OwnerDetailPage() {
 
       {/* Boats */}
       <div className="rounded-card border border-gray-200/70 bg-white shadow-card">
-        <div className="border-b border-gray-100 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700">
             İlanlar
             <span className="ml-2 text-xs font-normal text-gray-400 normal-case">({stats.boatCount} toplam)</span>
           </h2>
+          {canManage ? (
+            <button
+              type="button"
+              disabled={creatingBoat}
+              onClick={handleAddBoat}
+              className="rounded-full bg-brand-500 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
+            >
+              {creatingBoat ? "Açılıyor…" : "+ Tekne ekle"}
+            </button>
+          ) : null}
         </div>
         {profile.boats.length === 0 ? (
-          <div className="py-8 text-center text-sm text-gray-400">Henüz ilan yok.</div>
+          <div className="py-8 text-center text-sm text-gray-400">
+            Henüz ilan yok.
+            {canManage ? " Kaptan adına ilk teknesini eklemek için \"Tekne ekle\"ye bas." : null}
+          </div>
         ) : (
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200/70 bg-cream-100/60 text-[12.5px] font-semibold text-gray-500">
@@ -309,6 +394,7 @@ export default function OwnerDetailPage() {
                 <th className="px-4 py-3 text-left">Rezervasyon</th>
                 <th className="px-4 py-3 text-left">Puan</th>
                 <th className="px-4 py-3 text-left">Eklenme</th>
+                {canManage ? <th className="px-4 py-3 text-right">Sihirbaz</th> : null}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -330,6 +416,16 @@ export default function OwnerDetailPage() {
                   <td className="px-4 py-3 text-gray-500">{boat.bookingCount}</td>
                   <td className="px-4 py-3"><Stars value={boat.avgRating} /></td>
                   <td className="px-4 py-3 text-gray-400">{new Date(boat.createdAt).toLocaleDateString("tr-TR")}</td>
+                  {canManage ? (
+                    <td className="px-4 py-3 text-right">
+                      <Link
+                        href={`/boat-wizard/${boat.id}`}
+                        className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100"
+                      >
+                        {boat.status === "DRAFT" ? "Devam et" : "Düzenle"}
+                      </Link>
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>

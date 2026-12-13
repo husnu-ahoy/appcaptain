@@ -58,16 +58,16 @@ import {
   type FieldValueMap,
 } from "@ahoy/shared";
 import { useMemo, useRef, useState, useEffect, useCallback, type ReactNode } from "react";
-import { api, ApiError, uploadToStorage } from "../../lib/api";
+import { api, ApiError, uploadToStorage } from "../api";
 import {
   featureFieldSubTab,
   firstSubTabWithErrors,
   useStepSaver,
-} from "../../lib/validation-errors";
-import { useStepDraftAutosave } from "../../lib/hooks/useAutosaveDraft";
-import { prefetchBrandCatalog } from "../../lib/brand-catalog";
-import type { OnboardingConfig, ResolvedOnboardingConfig, SerializedBoat } from "../../lib/types";
-import { Alert, Field, Input, Modal, Spinner, Textarea } from "../ui";
+} from "../validation-errors";
+import { useStepDraftAutosave } from "../hooks/useAutosaveDraft";
+import { prefetchBrandCatalog } from "../brand-catalog";
+import type { OnboardingConfig, ResolvedOnboardingConfig, SerializedBoat } from "../types";
+import { Alert, Field, Input, Modal, Spinner, Textarea } from "@ahoy/ui";
 import {
   DynamicOnboardingFields,
   FeatureFieldsGrid,
@@ -117,7 +117,7 @@ export interface StepProps {
   reload: () => Promise<SerializedBoat>;
   goBack: () => void;
   syncBoat?: (b: SerializedBoat) => void;
-  onAutosaveStatusChange?: (status: import("../../lib/hooks/useAutosaveDraft").AutosaveStatus) => void;
+  onAutosaveStatusChange?: (status: import("../hooks/useAutosaveDraft").AutosaveStatus) => void;
   onFeatureSubTabChange?: (tab: FeatureSubTabId) => void;
 }
 

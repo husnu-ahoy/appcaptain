@@ -58,13 +58,21 @@ export async function adminUsersRoutes(app: FastifyInstance) {
           badge: true,
           isVerified: true,
           createdAt: true,
+          // Read only to tell whether the captain has set a password; never returned.
+          passwordHash: true,
           _count: { select: { boats: true } },
         },
       }),
       prisma.profile.count({ where }),
     ]);
 
-    return { items, total, page, limit };
+    // `activated`: the captain has a password (accounts opened by the team start without one).
+    return {
+      items: items.map(({ passwordHash, ...item }) => ({ ...item, activated: !!passwordHash })),
+      total,
+      page,
+      limit,
+    };
   });
 
   // Get full owner profile: boats with per-boat stats, earnings, commission, avg rating

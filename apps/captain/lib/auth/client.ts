@@ -1,5 +1,5 @@
 import type { AuthResponseDTO, AuthUserDTO } from "@ahoy/shared";
-import { setAccessToken } from "./token-store";
+import { getAccessToken, setAccessToken } from "./token-store";
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 let inflightRefresh: Promise<AuthResponseDTO | null> | null = null;
@@ -124,6 +124,33 @@ export function refreshSession(): Promise<AuthResponseDTO | null> {
     }
   })();
   return inflightRefresh;
+}
+
+/**
+ * "Şifreni değiştir": the API signs out every other device and returns a fresh
+ * session for this one (the route handler stores the new refresh cookie).
+ */
+export async function changePassword(body: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<AuthResponseDTO> {
+  const token = getAccessToken();
+  const res = await fetch("/api/auth/change-password", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new AuthError(res.status, (data && (data.message as string)) || "Şifre değiştirilemedi");
+  }
+  setAccessToken(data.accessToken);
+  scheduleProactiveRefresh(data.accessToken);
+  return data as AuthResponseDTO;
 }
 
 export async function logoutSession(): Promise<void> {

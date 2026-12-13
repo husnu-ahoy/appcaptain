@@ -17,11 +17,18 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [activated, setActivated] = useState(false);
   const [redirectTo, setRedirectTo] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setSessionExpired(params.get("expired") === "1");
+    // Coming from the activation page: the account is ready, fill in its address.
+    if (params.get("activated") === "1") {
+      setActivated(true);
+      const address = params.get("email");
+      if (address && address.length <= 254) setEmail(address);
+    }
     // Only honor same-origin paths; `/\evil.example` style values are rejected (SEC-19).
     setRedirectTo(safeRedirectPath(params.get("redirect"), window.location.origin));
   }, []);
@@ -74,6 +81,9 @@ export default function LoginPage() {
         <Alert variant="warning">
           Oturumunuz sona erdi. Lütfen tekrar giriş yapın.
         </Alert>
+      ) : null}
+      {activated ? (
+        <Alert variant="success">Hesabın etkinleştirildi. Yeni şifrenle giriş yapabilirsin.</Alert>
       ) : null}
       {error ? <Alert variant="danger">{error}</Alert> : null}
       <Field label="E-posta">

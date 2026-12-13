@@ -24,7 +24,7 @@ import { api, ApiError, uploadToStorage } from "../../lib/api";
 import { Checkbox, Field, Input, Label, Select, Textarea } from "../ui";
 import { ChipInput } from "./ChipInput";
 import { LinesField, StepShell } from "./form-utils";
-import { ChoiceTiles, SectionTitle, ToggleTile, UploadDropzone } from "../wizard/focus";
+import { ChoiceTiles, SectionTitle, ToggleTile, UploadDropzone } from "@ahoy/boat-wizard/focus";
 
 const INCLUDED_SUGGESTIONS = ["Kaptan", "Yakıt", "Ekipman", "Sigorta", "Atıştırmalık", "Su"];
 const EXCLUDED_SUGGESTIONS = ["Ulaşım", "Öğle yemeği", "Kişisel harcamalar", "Bahşiş"];

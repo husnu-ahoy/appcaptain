@@ -13,7 +13,7 @@ import {
 import type { ExperienceDTO } from "@ahoy/shared";
 import { Alert, Spinner } from "../ui";
 import { EXPERIENCE_STEP_COMPONENTS } from "./steps";
-import { FocusTopBar, TopBarButton, WizardChromeProvider } from "../wizard/focus";
+import { FocusTopBar, TopBarButton, WizardChromeProvider } from "@ahoy/boat-wizard/focus";
 
 export function ExperienceWizard({ experienceId }: { experienceId: string }) {
   const router = useRouter();

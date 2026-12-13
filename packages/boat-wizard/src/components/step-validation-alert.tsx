@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import type { FieldErrorsMap } from "@ahoy/shared";
 import { FormErrorBanner } from "@ahoy/ui";
-import { buildFieldLabelMap } from "../../lib/validation-errors";
-import { Alert } from "../ui";
+import { buildFieldLabelMap } from "../validation-errors";
+import { Alert } from "@ahoy/ui";
 
 export function StepValidationAlert({
   fieldErrors,

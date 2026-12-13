@@ -6,7 +6,7 @@ import { useState } from "react";
 import { AhoyLogo, Button, FontAwesomeIcon, faArrowRight } from "@ahoy/ui";
 import { Protected } from "../../../components/protected";
 import { Alert } from "../../../components/ui";
-import { TopBarButton, WizardFooterBar } from "../../../components/wizard/focus";
+import { TopBarButton, WizardFooterBar } from "@ahoy/boat-wizard/focus";
 import { api, ApiError } from "../../../lib/api";
 import { useProfile } from "../../../lib/hooks";
 

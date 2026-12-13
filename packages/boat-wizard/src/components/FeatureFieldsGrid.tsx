@@ -19,7 +19,7 @@ import {
   HULL_MATERIAL_FIELD_KEY,
   HULL_MATERIAL_OPTIONS,
 } from "@ahoy/shared";
-import { Checkbox, Field, Input, Select } from "../ui";
+import { Checkbox, Field, Input, Select } from "@ahoy/ui";
 import { isBrandModelFieldKey } from "./BrandModelFields";
 import { NumberStepper } from "./NumberStepper";
 import { CounterRow, SectionTitle } from "./focus";

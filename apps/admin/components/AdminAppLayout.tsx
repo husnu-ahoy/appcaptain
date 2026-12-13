@@ -16,5 +16,7 @@ export function AdminAppLayout({ children }: { children: React.ReactNode }) {
   }, [pathname, router]);
 
   if (pathname === "/login") return <>{children}</>;
+  // The boat wizard draws its own full-screen chrome (top bar + bottom bar), as in the captain panel.
+  if (pathname.startsWith("/boat-wizard/")) return <>{children}</>;
   return <AdminShell>{children}</AdminShell>;
 }

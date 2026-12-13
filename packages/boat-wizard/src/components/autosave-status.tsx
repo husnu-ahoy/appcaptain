@@ -8,7 +8,7 @@ import {
   faTriangleExclamation,
 } from "@ahoy/ui";
 import { useEffect, useState } from "react";
-import type { AutosaveStatus } from "../../lib/hooks/useAutosaveDraft";
+import type { AutosaveStatus } from "../hooks/useAutosaveDraft";
 
 /**
  * Otomatik kayıt geri bildirimi. Sihirbazın üst çubuğunda satır içi gösterilir:

@@ -8,7 +8,7 @@ import {
   WizardFooterBar,
   WizardHeading,
   useWizardChrome,
-} from "../wizard/focus";
+} from "@ahoy/boat-wizard/focus";
 
 /** Textarea where each non-empty line becomes a list item. */
 export function LinesField({

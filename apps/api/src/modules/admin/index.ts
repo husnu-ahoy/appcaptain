@@ -14,6 +14,8 @@ import { adminSupportRoutes } from "./support/admin-support.controller.js";
 import { adminAdminsRoutes } from "./admins/admin-admins.controller.js";
 import { adminKycRoutes } from "./kyc/admin-kyc.controller.js";
 import { adminMapRoutes } from "./map/admin-map.controller.js";
+import { adminCaptainsRoutes } from "./captains/admin-captains.controller.js";
+import { adminCaptainBoatRoutes } from "./captains/admin-captain-boats.controller.js";
 
 export async function adminModule(app: FastifyInstance) {
   await app.register(adminAuthRoutes, { prefix: "/admin" });
@@ -31,4 +33,7 @@ export async function adminModule(app: FastifyInstance) {
   await app.register(adminAdminsRoutes, { prefix: "/admin" });
   await app.register(adminKycRoutes, { prefix: "/admin" });
   await app.register(adminMapRoutes, { prefix: "/admin" });
+  // Captain accounts opened by the team, and the boat wizard on their behalf.
+  await app.register(adminCaptainsRoutes, { prefix: "/admin" });
+  await app.register(adminCaptainBoatRoutes, { prefix: "/admin/onboarding" });
 }

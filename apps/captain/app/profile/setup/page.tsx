@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@ahoy/ui";
@@ -86,8 +87,12 @@ function ProfileSetupForm() {
       <div className="mb-8 space-y-1">
         <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Profil bilgileri</h1>
         <p className="text-body-sm text-gray-500">
-          Tekne eklemeye başlamadan önce iletişim bilgilerini tamamla. E-posta ve şifre Supabase
-          hesabın üzerinden yönetilir.
+          Tekne eklemeye başlamadan önce iletişim bilgilerini tamamla. E-posta adresin giriş
+          adresindir; şifreni{" "}
+          <Link href="/profile/password" className="font-semibold text-brand-600 hover:underline">
+            Şifre değiştir
+          </Link>{" "}
+          sayfasından değiştirebilirsin.
         </p>
       </div>
 

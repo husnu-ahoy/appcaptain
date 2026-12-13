@@ -23,36 +23,82 @@ import { clearLoginLock } from "./auth.service.js";
  */
 
 export const RESET_TTL_MS = 60 * 60 * 1000;
+/** Account invitations (a captain account the Ahoy team opened) stay valid for a week. */
+export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_TOKEN_LENGTH = 600;
 
 const invalid = () => new HttpError(400, "Bu bağlantı geçersiz ya da süresi dolmuş. Yeni bir sıfırlama bağlantısı iste.", "RESET_LINK_INVALID");
 
-let signingKey: Buffer | undefined;
-function key(): Buffer {
-  signingKey ??= createHmac("sha256", env.JWT_SECRET).update("ahoy-captain-password-reset/v1").digest();
-  return signingKey;
+/**
+ * Reset links and invitation links are signed with different keys, so one can
+ * never be used as the other.
+ */
+type TokenPurpose = "reset" | "invite";
+const KEY_LABELS: Record<TokenPurpose, string> = {
+  reset: "ahoy-captain-password-reset/v1",
+  invite: "ahoy-captain-invite/v1",
+};
+const signingKeys = new Map<TokenPurpose, Buffer>();
+function key(purpose: TokenPurpose): Buffer {
+  let value = signingKeys.get(purpose);
+  if (!value) {
+    value = createHmac("sha256", env.JWT_SECRET).update(KEY_LABELS[purpose]).digest();
+    signingKeys.set(purpose, value);
+  }
+  return value;
 }
 
-function sign(payload: string): Buffer {
-  return createHmac("sha256", key()).update(payload).digest();
+function sign(payload: string, purpose: TokenPurpose = "reset"): Buffer {
+  return createHmac("sha256", key(purpose)).update(payload).digest();
 }
 
 function fingerprint(passwordHash: string): string {
   return createHash("sha256").update(`ahoy-reset-fp:${passwordHash}`).digest("base64url").slice(0, 22);
 }
 
+/**
+ * An account without a password yet. The address is part of it: if the team
+ * corrects a mistyped address, links already mailed to the old one stop working.
+ */
+function unsetFingerprint(email: string): string {
+  return fingerprint(`unset:${email.trim().toLowerCase()}`);
+}
+
+function issue(purpose: TokenPurpose, sub: string, exp: number, fp: string): string {
+  const payload = Buffer.from(JSON.stringify({ v: 1, sub, exp, fp })).toString("base64url");
+  return `${payload}.${sign(payload, purpose).toString("base64url")}`;
+}
+
 export function issueResetToken(profile: { id: string; passwordHash: string }, now = Date.now()): string {
-  const payload = Buffer.from(JSON.stringify({ v: 1, sub: profile.id, exp: now + RESET_TTL_MS, fp: fingerprint(profile.passwordHash) })).toString(
-    "base64url"
-  );
-  return `${payload}.${sign(payload).toString("base64url")}`;
+  return issue("reset", profile.id, now + RESET_TTL_MS, fingerprint(profile.passwordHash));
+}
+
+/** Link to set the first password of an account that has none yet. */
+export function issueInviteToken(profile: { id: string; email: string }, now = Date.now()): string {
+  return issue("invite", profile.id, now + INVITE_TTL_MS, unsetFingerprint(profile.email));
+}
+
+/** True while an invitation still fits the account: no password yet, same address. */
+export function inviteMatches(fp: string, profile: { email: string | null; passwordHash: string | null }): boolean {
+  if (profile.passwordHash || !profile.email) return false;
+  const expected = Buffer.from(unsetFingerprint(profile.email));
+  const given = Buffer.from(fp);
+  return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
 export function readResetToken(token: unknown, now = Date.now()): { profileId: string; fp: string } | null {
+  return read("reset", token, now);
+}
+
+export function readInviteToken(token: unknown, now = Date.now()): { profileId: string; fp: string } | null {
+  return read("invite", token, now);
+}
+
+function read(purpose: TokenPurpose, token: unknown, now: number): { profileId: string; fp: string } | null {
   if (typeof token !== "string" || token.length === 0 || token.length > MAX_TOKEN_LENGTH) return null;
   const [payload, signature, extra] = token.split(".");
   if (!payload || !signature || extra !== undefined) return null;
-  const expected = sign(payload);
+  const expected = sign(payload, purpose);
   const given = Buffer.from(signature, "base64url");
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   try {

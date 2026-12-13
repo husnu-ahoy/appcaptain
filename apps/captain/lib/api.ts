@@ -3,6 +3,7 @@ import { refreshSession } from "./auth/client";
 import { notifySessionExpired } from "./auth/session-events";
 import { supabase } from "./supabase";
 import { boatTypeToBrandCategory } from "@ahoy/shared";
+import { ApiError } from "@ahoy/boat-wizard/api";
 import type {
   BoatListItem,
   OnboardingConfig,
@@ -16,23 +17,8 @@ import type { ValidationFieldError } from "@ahoy/shared";
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const V1 = `${BASE}/api/v1`;
 
-export class ApiError extends Error {
-  status: number;
-  code?: string;
-  fields?: ValidationFieldError[];
-  details?: unknown;
-  constructor(
-    status: number,
-    message: string,
-    opts?: { code?: string; fields?: ValidationFieldError[]; details?: unknown }
-  ) {
-    super(message);
-    this.status = status;
-    this.code = opts?.code;
-    this.fields = opts?.fields;
-    this.details = opts?.details;
-  }
-}
+// One ApiError class for the app and the shared boat wizard (`instanceof` checks).
+export { ApiError };
 
 async function authHeader(): Promise<Record<string, string>> {
   const token = getAccessToken();
@@ -102,6 +88,20 @@ export const api = {
     request<{ ok: true }>("/auth/forgot-password", { method: "POST", body: { email }, auth: false }),
   resetPassword: (token: string, password: string) =>
     request<{ ok: true }>("/auth/reset-password", { method: "POST", body: { token, password }, auth: false }),
+
+  // ---- Account invitation (accounts opened by the Ahoy team; no auth) ----
+  inspectInvite: (token: string) =>
+    request<{ email: string; fullName: string | null }>("/auth/invite/inspect", {
+      method: "POST",
+      body: { token },
+      auth: false,
+    }),
+  activateAccount: (token: string, password: string) =>
+    request<{ ok: true; email: string }>("/auth/activate", {
+      method: "POST",
+      body: { token, password, acceptTerms: true },
+      auth: false,
+    }),
 
   // ---- Public config (no auth) ----
   getConfig: (listingModelKeys?: string[]) => {

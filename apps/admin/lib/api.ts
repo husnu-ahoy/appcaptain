@@ -11,16 +11,13 @@ import {
   type DiscountListResponse,
   type UpdateDiscountInput,
 } from "@ahoy/shared";
+import { ApiError } from "@ahoy/boat-wizard/api";
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const V1 = `${BASE}/api/v1`;
 
-export class ApiError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
+// One ApiError class for the admin pages and the shared boat wizard (`instanceof` checks);
+// it also carries the API's error code and field-level validation errors.
+export { ApiError };
 
 async function request<T>(
   path: string,
@@ -41,7 +38,11 @@ async function request<T>(
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
   if (!res.ok) {
-    throw new ApiError(res.status, (data && data.message) || `Request failed (${res.status})`);
+    throw new ApiError(res.status, (data && data.message) || `Request failed (${res.status})`, {
+      code: data?.code,
+      fields: Array.isArray(data?.fields) ? data.fields : undefined,
+      details: data?.details,
+    });
   }
   return data as T;
 }
@@ -264,6 +265,8 @@ export const api = {
         badge: string | null;
         isVerified: boolean;
         createdAt: string;
+        /** False while a captain opened by the team has not set a password yet. */
+        activated: boolean;
         _count: { boats: number };
       }[];
       total: number;
@@ -327,6 +330,21 @@ export const api = {
     ),
   warnOwner: (id: string, message: string) =>
     request<{ emailSent: boolean }>(`/admin/users/${id}/warn`, { method: "POST", body: { message } }),
+
+  // --- Captain accounts opened by the team ---
+  createCaptain: (body: CaptainInput) =>
+    request<{ profile: CaptainProfile; activated: boolean }>("/admin/captains", { method: "POST", body }),
+  updateCaptain: (id: string, body: Partial<CaptainInput>) =>
+    request<{ profile: CaptainProfile; activated: boolean }>(`/admin/captains/${id}`, { method: "PATCH", body }),
+  getCaptainAccount: (id: string) => request<CaptainAccount>(`/admin/captains/${id}/account`),
+  inviteCaptain: (id: string, note?: string) =>
+    request<{ emailSent: boolean; expiresAt: string }>(`/admin/captains/${id}/invite`, {
+      method: "POST",
+      body: { note: note?.trim() || undefined },
+    }),
+  /** Starts an empty listing owned by the captain; the wizard fills it in. */
+  createBoatForCaptain: (captainId: string) =>
+    request<{ id: string; ownerId: string }>(`/admin/captains/${captainId}/boats`, { method: "POST" }),
 
   // --- Guest Users ---
   listGuests: (query: { search?: string; status?: string; dateFrom?: string; dateTo?: string; country?: string; page?: number; limit?: number } = {}) => {
@@ -1049,3 +1067,37 @@ export const api = {
 
 export { BoatBrandCategory, BOAT_BRAND_CATEGORY_LABELS };
 export type { BoatBrandDTO, BoatModelDTO, BrandModelRequestDTO, CreateBrandModelRequestInput };
+
+export interface CaptainInput {
+  fullName: string;
+  email: string;
+  phone?: string;
+  companyName?: string;
+  address?: string;
+  language?: "tr" | "en";
+}
+
+export interface CaptainProfile {
+  id: string;
+  email: string | null;
+  fullName: string | null;
+  phone: string | null;
+  companyName: string | null;
+  address: string | null;
+  language: string | null;
+  role: string;
+  isVerified: boolean;
+  createdAt: string;
+}
+
+export interface CaptainAccount {
+  /** The captain has set a password (signed in at least once). */
+  activated: boolean;
+  suspended: boolean;
+  canInvite: boolean;
+  lastInvite: { sentAt: string; by: string; emailSent: boolean; expiresAt: string | null } | null;
+  lastSessionAt: string | null;
+}
+
+/** Admin roles that may open captain accounts and list boats for captains (see the API). */
+export const CAPTAIN_MANAGER_ROLES = ["SUPER_ADMIN", "ADMIN"];
