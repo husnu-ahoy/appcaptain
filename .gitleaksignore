@@ -1,3 +1,5 @@
 # Reviewed false positives (gitleaks fingerprints: commit:file:rule:line).
 # A made-up password in a test whose database is stubbed; the line no longer exists.
 5815601415086796bc4bf548de54af96bfe7218e:apps/api/test/captain-reset.test.ts:generic-api-key:109
+# The same kind in the admin captain test; the constant was renamed in the next commit.
+750d99775c570552ea412c2b41e2b16dbece7b80:apps/api/test/admin-captains.test.ts:generic-api-key:28
