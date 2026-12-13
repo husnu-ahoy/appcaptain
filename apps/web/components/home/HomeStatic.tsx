@@ -35,9 +35,10 @@ export function CashbackCard() {
       <div className="sh-container">
         <div className="sh-cash">
           <div className="sh-cash-yacht">
+            {/* Fotoğraf: Unsplash (soxqIsAezP8) — Unsplash Lisansı */}
             <Image
-              src="/home/cashback-yacht-v2.webp"
-              alt="Çam ağaçlı bir koyda demirli beyaz lüks yat"
+              src="/home/cashback-boat.webp"
+              alt="Kekova’da yeşil kıyının önünde turkuaz suda demirli küçük beyaz bir motorbot"
               fill
               sizes="(max-width: 1199px) 100vw, 725px"
             />

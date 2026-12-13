@@ -1035,7 +1035,7 @@ a.sh-arrow { text-decoration: none; }
   .sh-rail { grid-auto-columns: calc((100% - 64px) / 3); }
   .sh-cash { height: auto; padding: 300px 32px 40px; }
   .sh-cash-yacht { right: 0; bottom: auto; width: auto; height: 268px; }
-  .sh-cash-yacht img { object-position: center 30%; }
+  .sh-cash-yacht img { object-position: center 80%; }
   .sh-cash-copy { position: static; }
   .sh-trust { grid-template-columns: 1fr; padding: 360px 24px 24px; }
   .sh-trust-copy { padding: 0 0 24px; }
