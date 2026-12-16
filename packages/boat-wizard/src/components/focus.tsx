@@ -80,7 +80,7 @@ export function FocusTopBar({
           aria-label={homeLabel}
         >
           <span className="sm:hidden">
-            <AhoyLogo size={22} />
+            <AhoyLogo size={22} compact />
           </span>
           <span className="hidden sm:inline-flex">
             <AhoyLogo size={27} />

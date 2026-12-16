@@ -198,7 +198,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
               {logoUrl ? (
                 <Image src={logoUrl} alt="Ahoy" width={220} height={44} className="nav-logo-mark" unoptimized priority />
               ) : (
-                <Logo />
+                <Logo compact />
               )}
             </Link>
           </div>

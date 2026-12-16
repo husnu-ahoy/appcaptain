@@ -149,7 +149,7 @@ export default function PartnerPage() {
               <Image src="/partner/gocek-marina.webp" alt="" fill sizes="300px" />
             </span>
             <span className="sh-pt-orb sh-pt-orb--brand">
-              <Logo />
+              <Logo stacked />
             </span>
             <span className="sh-pt-orb sh-pt-orb--guest">
               <Image src="/home/hero.webp" alt="" fill sizes="260px" />

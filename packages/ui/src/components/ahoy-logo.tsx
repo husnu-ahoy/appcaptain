@@ -1,39 +1,40 @@
 import { cn } from "../lib/cn";
 
 export interface AhoyLogoProps {
-  /** "ahoy" kelimesinin piksel boyutu; "boats" orantılı küçülür. */
+  /** Eski yazı logosundaki "ahoy" boyutu (px); logo dosyası bununla aynı yükseklikte gösterilir. */
   size?: number;
   /** Koyu zemin için "light". */
   tone?: "brand" | "light";
   /** Logonun yanındaki küçük etiket (ör. "Kaptan", "Admin"). */
   tag?: string;
+  /** Dar alanlar için yalnızca "ahoy!" pill'i (marka kitinin kompakt logosu). */
+  compact?: boolean;
   className?: string;
 }
 
 /**
- * Ahoy Boats logosu — "ahoy" büyük, altında "boats" (müşteri sitesiyle aynı dizilim).
- * Yazı tipi uygulamanın --font-sans değişkeninden (Manrope) gelir.
+ * Ahoy Boats logosu — marka kitindeki logo dosyası (her uygulamanın public/brand klasöründe).
  */
-export function AhoyLogo({ size = 30, tone = "brand", tag, className }: AhoyLogoProps) {
-  const ahoy = tone === "light" ? "#FFFFFF" : "#183D85";
-  const boats = tone === "light" ? "#7CCBEA" : "#2E9BC6";
+export function AhoyLogo({ size = 30, tone = "brand", tag, compact = false, className }: AhoyLogoProps) {
+  // Eski yazı logosunun kutu yüksekliği: (0.8 + 0.1×0.47 + 0.47) × size = 1.317 × size (yuvarlanmadan).
+  const height = size * 1.317;
+  const light = tone === "light";
+  const file = compact
+    ? { src: "/brand/ahoy-mark.png", width: 259, height: 120 }
+    : light
+      ? { src: "/brand/ahoy-boat-horizontal-light.png", width: 332, height: 80 }
+      : { src: "/brand/ahoy-boat-horizontal.png", width: 398, height: 96 };
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span
-        role="img"
-        aria-label="Ahoy Boats"
-        style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", fontSize: size, lineHeight: 1, whiteSpace: "nowrap" }}
-      >
-        <span aria-hidden style={{ fontWeight: 800, lineHeight: 0.8, letterSpacing: "-0.055em", color: ahoy }}>
-          ahoy
-        </span>
-        <span
-          aria-hidden
-          style={{ marginTop: "0.1em", paddingLeft: "0.03em", fontWeight: 700, fontSize: "0.47em", letterSpacing: "-0.01em", color: boats }}
-        >
-          boats
-        </span>
-      </span>
+    <span className={cn("inline-flex items-center gap-2.5 align-top", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- statik logo dosyası */}
+      <img
+        src={file.src}
+        width={Math.round((file.width * height) / file.height)}
+        height={Math.round(height)}
+        alt="Ahoy Boats"
+        className="block max-w-none shrink-0"
+        style={{ height, width: "auto" }}
+      />
       {tag ? (
         <span
           className={cn(

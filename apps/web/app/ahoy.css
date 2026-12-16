@@ -55,18 +55,26 @@
 .sh-serif { font-family: var(--sh-serif); }
 .sh-logo {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  font-family: var(--sh-sans);
+  align-items: center;
   font-size: 36px;
   line-height: 1;
-  white-space: nowrap;
+  vertical-align: top; /* resmin altına satır boşluğu eklenmesin (eski yazı logosunda yoktu) */
   user-select: none;
 }
-.sh-logo-ahoy { font-weight: 800; font-size: 1em; line-height: 0.8; letter-spacing: -0.055em; color: var(--sh-navy); }
-.sh-logo-boats { margin-top: 0.1em; padding-left: 0.03em; font-weight: 700; font-size: 0.47em; line-height: 1; letter-spacing: -0.01em; color: #2E9BC6; }
-.sh-logo--light .sh-logo-ahoy { color: #fff; }
-.sh-logo--light .sh-logo-boats { color: #7CCBEA; }
+/* Logo çizimi (SVG); yüksekliği eski yazı logosunun kutusuyla aynı: 0.8 + 0.1×0.47 + 0.47 = 1.317em.
+   max-width: sitenin `img { max-width: 100% }` kuralı gibi dar satırlarda daralabilir; çizim oranını korur. */
+.sh-logo-img { display: block; width: auto; height: 1.317em; max-width: 100%; overflow: visible; }
+.sh-logo--stacked .sh-logo-img { height: 1.6em; }
+/* Logodaki yazılar sitenin yazı tipi ve laciverti ile: --sh-sans (Manrope) ExtraBold, --sh-navy. */
+.sh-logo-img text { font-family: var(--sh-sans); font-weight: 800; }
+.sh-logo-ahoy { fill: #fff; }
+.sh-logo-boat { fill: var(--sh-navy); }
+.sh-logo--light .sh-logo-boat { fill: #fff; }
+.sh-logo-mark { display: none; }
+@media (max-width: 860px) {
+  .sh-logo--compact .sh-logo-full { display: none; }
+  .sh-logo--compact .sh-logo-mark { display: block; }
+}
 
 /* ---------- butonlar ---------- */
 .sh-btn {
