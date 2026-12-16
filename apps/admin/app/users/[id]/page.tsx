@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { api, ApiError, CAPTAIN_MANAGER_ROLES, type CaptainAccount } from "../../../lib/api";
+import { Alert } from "@ahoy/ui";
+import { api, ApiError, type CaptainAccount } from "../../../lib/api";
+import { captainManagerNotice, useCaptainManager } from "../../../lib/admin-role";
 import { CaptainAccountCard } from "./CaptainAccountCard";
 
 type OwnerDetail = Awaited<ReturnType<typeof api.getOwner>>["profile"];
@@ -78,7 +80,11 @@ export default function OwnerDetailPage() {
 
   // Captain account opened by the team: activation state, invitation, boat wizard.
   const [account, setAccount] = useState<CaptainAccount | null>(null);
-  const [canManage, setCanManage] = useState(false);
+  const { role: adminRole, canManage } = useCaptainManager();
+  // "+ Tekne ekle" stays visible to every role; a role that may not use it gets an
+  // explanation instead. Counts blocked clicks, so every click scrolls it into view.
+  const [roleNoticeClicks, setRoleNoticeClicks] = useState(0);
+  const roleNoticeRef = useRef<HTMLDivElement>(null);
   const [justCreated, setJustCreated] = useState(false);
   const [creatingBoat, setCreatingBoat] = useState(false);
 
@@ -118,17 +124,21 @@ export default function OwnerDetailPage() {
   useEffect(() => {
     load();
     setJustCreated(new URLSearchParams(window.location.search).get("yeni") === "1");
-    api
-      .me()
-      .then(({ admin }) => {
-        const allowed = CAPTAIN_MANAGER_ROLES.includes(admin.role);
-        setCanManage(allowed);
-        if (allowed) void loadAccount();
-      })
-      .catch(() => setCanManage(false));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (canManage) void loadAccount();
+  }, [canManage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (roleNoticeClicks > 0) roleNoticeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [roleNoticeClicks]);
+
   async function handleAddBoat() {
+    if (canManage !== true) {
+      if (canManage === false) setRoleNoticeClicks((n) => n + 1);
+      return;
+    }
     setCreatingBoat(true);
     try {
       const boat = await api.createBoatForCaptain(id);
@@ -225,8 +235,22 @@ export default function OwnerDetailPage() {
               <span>Kayıt: {new Date(profile.createdAt).toLocaleDateString("tr-TR")}</span>
             </div>
           </div>
+          <button
+            type="button"
+            disabled={creatingBoat}
+            onClick={handleAddBoat}
+            className="shrink-0 whitespace-nowrap rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
+          >
+            {creatingBoat ? "Açılıyor…" : "+ Tekne ekle"}
+          </button>
         </div>
       </div>
+
+      {roleNoticeClicks > 0 ? (
+        <div ref={roleNoticeRef}>
+          <Alert variant="warning">{captainManagerNotice(adminRole)}</Alert>
+        </div>
+      ) : null}
 
       {justCreated ? (
         <div className="rounded-card border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
@@ -369,16 +393,14 @@ export default function OwnerDetailPage() {
             İlanlar
             <span className="ml-2 text-xs font-normal text-gray-400 normal-case">({stats.boatCount} toplam)</span>
           </h2>
-          {canManage ? (
-            <button
-              type="button"
-              disabled={creatingBoat}
-              onClick={handleAddBoat}
-              className="rounded-full bg-brand-500 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
-            >
-              {creatingBoat ? "Açılıyor…" : "+ Tekne ekle"}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            disabled={creatingBoat}
+            onClick={handleAddBoat}
+            className="whitespace-nowrap rounded-full bg-brand-500 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
+          >
+            {creatingBoat ? "Açılıyor…" : "+ Tekne ekle"}
+          </button>
         </div>
         {profile.boats.length === 0 ? (
           <div className="py-8 text-center text-sm text-gray-400">

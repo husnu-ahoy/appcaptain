@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Button, Field, Input, Select } from "@ahoy/ui";
-import { api, ApiError, CAPTAIN_MANAGER_ROLES, type CaptainInput } from "../../../lib/api";
+import { api, ApiError, type CaptainInput } from "../../../lib/api";
+import { captainManagerNotice, useCaptainManager } from "../../../lib/admin-role";
 
 const EMPTY: Required<CaptainInput> = {
   fullName: "",
@@ -31,23 +32,16 @@ export default function NewCaptainPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [existingId, setExistingId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [allowed, setAllowed] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    api
-      .me()
-      .then(({ admin }) => setAllowed(CAPTAIN_MANAGER_ROLES.includes(admin.role)))
-      .catch(() => setAllowed(false));
-  }, []);
+  // Which button is working: "boat" = create and open the listing wizard, "account" = create only.
+  const [busy, setBusy] = useState<"boat" | "account" | null>(null);
+  const { role, canManage } = useCaptainManager();
 
   function set<K extends keyof CaptainInput>(key: K, value: string) {
     setForm((prev) => ({ ...prev, [key]: value }));
     setFieldErrors((prev) => ({ ...prev, [key]: "" }));
   }
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function create(thenAddBoat: boolean) {
     setError(null);
     setExistingId(null);
     const local: Record<string, string> = {};
@@ -57,9 +51,18 @@ export default function NewCaptainPage() {
       setFieldErrors(local);
       return;
     }
-    setBusy(true);
+    setBusy(thenAddBoat ? "boat" : "account");
     try {
       const { profile } = await api.createCaptain(form);
+      if (thenAddBoat) {
+        try {
+          const boat = await api.createBoatForCaptain(profile.id);
+          router.push(`/boat-wizard/${boat.id}`);
+          return;
+        } catch {
+          // The account exists; its page has "+ Tekne ekle" for another try.
+        }
+      }
       router.push(`/users/${profile.id}?yeni=1`);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -72,7 +75,7 @@ export default function NewCaptainPage() {
       } else {
         setError("Hesap oluşturulamadı.");
       }
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -86,14 +89,17 @@ export default function NewCaptainPage() {
         Kaptan için hesap aç, teknesini onun adına ekle, hazır olduğunda giriş e-postasını gönder.
       </p>
 
-      {allowed === false ? (
+      {canManage === false ? (
         <div className="mt-6 max-w-[620px]">
-          <Alert variant="warning">Kaptan hesabı açmak için Admin yetkisi gerekiyor.</Alert>
+          <Alert variant="warning">{captainManagerNotice(role)}</Alert>
         </div>
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <form
-            onSubmit={submit}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void create(true);
+            }}
             noValidate
             className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 shadow-card sm:p-6"
           >
@@ -168,13 +174,32 @@ export default function NewCaptainPage() {
                 </Select>
               </Field>
             </div>
-            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-3 border-t border-gray-100 pt-4">
               <p className="text-[12.5px] text-gray-500">
                 Hesap açılınca kaptana henüz e-posta gitmez; giriş e-postasını kaptan sayfasından sen gönderirsin.
               </p>
-              <Button type="submit" size="lg" loading={busy} disabled={allowed === null} className="shrink-0 whitespace-nowrap">
-                Hesabı oluştur
-              </Button>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  loading={busy === "account"}
+                  disabled={busy !== null || canManage !== true}
+                  onClick={() => void create(false)}
+                  className="whitespace-nowrap"
+                >
+                  Sadece hesabı aç
+                </Button>
+                <Button
+                  type="submit"
+                  size="lg"
+                  loading={busy === "boat"}
+                  disabled={busy !== null || canManage !== true}
+                  className="whitespace-nowrap"
+                >
+                  Oluştur ve tekne ekle
+                </Button>
+              </div>
             </div>
           </form>
 

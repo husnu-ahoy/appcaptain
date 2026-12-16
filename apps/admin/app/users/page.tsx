@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, ApiError, CAPTAIN_MANAGER_ROLES } from "../../lib/api";
+import { api, ApiError } from "../../lib/api";
+import { useCaptainManager } from "../../lib/admin-role";
 
 type User = Awaited<ReturnType<typeof api.listUsers>>["items"][number];
 
@@ -21,14 +23,20 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
-  const [canManage, setCanManage] = useState(false);
+  const router = useRouter();
+  const { canManage } = useCaptainManager();
+  const [addingBoatFor, setAddingBoatFor] = useState<string | null>(null);
 
-  useEffect(() => {
-    api
-      .me()
-      .then(({ admin }) => setCanManage(CAPTAIN_MANAGER_ROLES.includes(admin.role)))
-      .catch(() => setCanManage(false));
-  }, []);
+  async function addBoatFor(user: User) {
+    setAddingBoatFor(user.id);
+    try {
+      const boat = await api.createBoatForCaptain(user.id);
+      router.push(`/boat-wizard/${boat.id}`);
+    } catch (err) {
+      alert(err instanceof ApiError ? err.message : "İlan oluşturulamadı");
+      setAddingBoatFor(null);
+    }
+  }
 
   const limit = 20;
   const totalPages = Math.ceil(total / limit);
@@ -72,14 +80,13 @@ export default function AdminUsersPage() {
         <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Kaptan Hesapları</h1>
         <div className="flex items-center gap-4">
           <span className="text-sm text-gray-500">{total} kullanıcı</span>
-          {canManage ? (
-            <Link
-              href="/users/new"
-              className="rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
-            >
-              + Yeni kaptan
-            </Link>
-          ) : null}
+          {/* Shown to every role: /users/new explains when the role is too low. */}
+          <Link
+            href="/users/new"
+            className="whitespace-nowrap rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
+          >
+            + Yeni kaptan
+          </Link>
         </div>
       </div>
 
@@ -117,7 +124,7 @@ export default function AdminUsersPage() {
       ) : users.length === 0 ? (
         <div className="py-12 text-center text-gray-400">Kullanıcı bulunamadı.</div>
       ) : (
-        <div className="overflow-hidden rounded-card border border-gray-200/70 bg-white shadow-card">
+        <div className="overflow-x-auto rounded-card border border-gray-200/70 bg-white shadow-card">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-200/70 bg-cream-100/60 text-[12.5px] font-semibold text-gray-500">
               <tr>
@@ -135,8 +142,10 @@ export default function AdminUsersPage() {
               {users.map((user) => (
                 <tr key={user.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <div className="font-medium text-gray-900">{user.fullName ?? "—"}</div>
-                    <div className="text-xs text-gray-400">{user.email ?? "—"}</div>
+                    <div className="min-w-[10.5rem]">
+                      <div className="font-medium text-gray-900">{user.fullName ?? "—"}</div>
+                      <div className="text-xs text-gray-400 [overflow-wrap:anywhere]">{user.email ?? "—"}</div>
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     {user.companyName ? (
@@ -158,34 +167,46 @@ export default function AdminUsersPage() {
                       <span className="text-gray-300">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{user.phone ?? "—"}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-gray-500">{user.phone ?? "—"}</td>
                   <td className="px-4 py-3 text-gray-500">{user._count.boats}</td>
                   <td className="px-4 py-3 text-gray-400">
                     {new Date(user.createdAt).toLocaleDateString("tr-TR")}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${user.isVerified ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-                      {user.isVerified ? "Aktif" : "Askıda"}
-                    </span>
-                    {user.role === "OWNER" && !user.activated ? (
-                      <span className="ml-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-                        Şifre bekleniyor
+                    <div className="flex flex-col items-start gap-1">
+                      <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${user.isVerified ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+                        {user.isVerified ? "Aktif" : "Askıda"}
                       </span>
-                    ) : null}
+                      {user.role === "OWNER" && !user.activated ? (
+                        <span className="inline-flex items-center whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                          Şifre bekleniyor
+                        </span>
+                      ) : null}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
                       <Link
                         href={`/users/${user.id}`}
                         className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100"
                       >
                         Detay
                       </Link>
+                      {canManage && user.role === "OWNER" ? (
+                        <button
+                          type="button"
+                          disabled={addingBoatFor !== null}
+                          onClick={() => addBoatFor(user)}
+                          className="whitespace-nowrap rounded-md bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50"
+                        >
+                          {addingBoatFor === user.id ? "Açılıyor…" : "+ Tekne ekle"}
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         disabled={actionBusy === user.id}
                         onClick={() => toggleSuspend(user)}
-                        className={`rounded-md px-2.5 py-1 text-xs font-medium text-white disabled:opacity-50 ${user.isVerified ? "bg-orange-600 hover:bg-orange-700" : "bg-blue-600 hover:bg-blue-700"}`}
+                        className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-white disabled:opacity-50 ${user.isVerified ? "bg-orange-600 hover:bg-orange-700" : "bg-blue-600 hover:bg-blue-700"}`}
                       >
                         {user.isVerified ? "Askıya Al" : "Askıyı Kaldır"}
                       </button>

@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { api, ApiError } from "../../lib/api";
+import { useCaptainManager } from "../../lib/admin-role";
+import { AddBoatForCaptainDialog } from "../../components/AddBoatForCaptainDialog";
 
 type Boat = Awaited<ReturnType<typeof api.listBoats>>["items"][number];
 
@@ -54,6 +56,11 @@ export default function AdminBoatsPage() {
 
   // Bulk selection
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  // "+ Tekne ekle": a boat for a captain, through the captain's listing wizard
+  const captainAccess = useCaptainManager();
+  const [addBoatOpen, setAddBoatOpen] = useState(false);
+  const closeAddBoat = useCallback(() => setAddBoatOpen(false), []);
 
   const limit = 20;
   const totalPages = Math.ceil(total / limit);
@@ -180,10 +187,20 @@ export default function AdminBoatsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between gap-4">
         <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">İlan Yönetimi</h1>
-        <span className="text-sm text-gray-500">{total} ilan</span>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-gray-500">{total} ilan</span>
+          <button
+            type="button"
+            onClick={() => setAddBoatOpen(true)}
+            className="whitespace-nowrap rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
+          >
+            + Tekne ekle
+          </button>
+        </div>
       </div>
+      <AddBoatForCaptainDialog open={addBoatOpen} onClose={closeAddBoat} access={captainAccess} />
 
       {/* Filters */}
       <div className="mb-4 space-y-3">

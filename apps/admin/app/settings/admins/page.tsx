@@ -204,7 +204,7 @@ export default function AdminsPage() {
             </div>
 
             <p className="text-xs text-gray-400">
-              Rol açıklamaları: Moderatör — ilan onayı/red; Destek — sadece bilet yönetimi; Admin — finans dahil tüm görünümler; Süper Admin — tam yetki
+              Rol açıklamaları: Moderatör — ilan onayı/red; Destek — sadece bilet yönetimi; Admin — finans dahil tüm görünümler, kaptan hesabı açma ve kaptan adına tekne ekleme; Süper Admin — tam yetki
             </p>
 
             <div className="flex justify-end gap-2">
