@@ -455,7 +455,8 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
   const [pickupFee, setPickupFee] = useState(
     experience.pickupFee != null ? String(experience.pickupFee) : ""
   );
-  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const googleMapId = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID;
   const { saving, error, fieldErrors, save } = useStepSave(ExperienceStep.LOGISTICS);
 
   const [knownLocations, setKnownLocations] = useState<string[]>([]);
@@ -516,7 +517,8 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
           gösterilir.
         </p>
         <LocationPicker
-          mapboxToken={mapboxToken}
+          apiKey={googleMapsApiKey}
+          mapId={googleMapId}
           knownLocations={knownLocations}
           value={{
             latitude: meetingPointLat ? Number(meetingPointLat) : null,

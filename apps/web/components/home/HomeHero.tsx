@@ -12,6 +12,7 @@ import { toISODate } from '@/lib/boatFormat'
 import { CRUISE_CABINS, HERO, HERO_C, HERO_SUGGESTIONS, HERO_TABS, PROMOS, type HeroTab } from './content'
 import DealBanner from './DealBanner'
 import type { HeroTicket } from './heroTicket'
+import { destinationByName } from '@/lib/destinations'
 
 type Picker = 'start' | 'end' | 'day' | 'week'
 type Field = 'location' | Picker | null
@@ -45,7 +46,16 @@ const PICKER_TITLE: Record<Picker, string> = {
  * variant "c" (deneme): aynı arama, tam genişlik koy fotoğrafının üstünde; altında
  * tek dokunuşla arayan popüler rotalar, köşede bilet fiyatı.
  */
-export default function HomeHero({ ticket, variant = 'b' }: { ticket: HeroTicket; variant?: 'b' | 'c' }) {
+export default function HomeHero({
+  ticket,
+  variant = 'b',
+  destinations = [],
+}: {
+  ticket: HeroTicket
+  variant?: 'b' | 'c'
+  /** Published destinations: a matching place opens its page (/tekne-kiralama/{slug}). */
+  destinations?: Array<{ name: string; slug: string }>
+}) {
   const router = useRouter()
   const [tab, setTab] = useState<HeroTab>('rental')
   const [field, setField] = useState<Field>(null)
@@ -103,8 +113,10 @@ export default function HomeHero({ ticket, variant = 'b' }: { ticket: HeroTicket
   const submit = (placeOverride?: string) => {
     const qs = new URLSearchParams()
     const place = (placeOverride ?? location).trim()
-    if (place) qs.set('city', place)
-    let path = '/tekne-kiralama'
+    // A boat search for a published destination goes to its page; experiences keep the place filter.
+    const destination = tab !== 'experience' ? destinationByName(destinations, place) : undefined
+    if (place && !destination) qs.set('city', place)
+    let path = destination ? `/tekne-kiralama/${destination.slug}` : '/tekne-kiralama'
     if (tab === 'rental') {
       const withTimes = singleDay && !!(times.from || times.to)
       const end = range.end ?? (withTimes ? range.start : null)

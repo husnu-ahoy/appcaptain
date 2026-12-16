@@ -25,6 +25,8 @@ export * from "./calendar.repository.js";
 export * from "./guest-conversation.repository.js";
 export * from "./booking-payment.repository.js";
 export * from "./booking-calendar.repository.js";
+export * from "./geo.repository.js";
+export * from "./destination.repository.js";
 
 /**
  * Default Prisma-backed repository singletons. Swap these (or inject the classes)

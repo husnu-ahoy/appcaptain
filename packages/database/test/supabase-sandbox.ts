@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
+import { postgis } from "@electric-sql/pglite-postgis";
 
 const pkgDir = fileURLToPath(new URL("..", import.meta.url));
 export const sqlFile = (rel: string) => readFileSync(fileURLToPath(new URL(`../prisma/${rel}`, import.meta.url)), "utf8");
@@ -22,12 +23,17 @@ export function schemaDdl(): string {
 /**
  * An in-process Postgres that mimics the parts of a Supabase project that matter here:
  * the anon/authenticated/service_role roles, auth.uid() from JWT claims, a storage.buckets
- * table, and Supabase's default privileges, which grant anon and authenticated everything
- * on new tables in public. Nothing here touches a real database.
+ * table, Supabase's default privileges, which grant anon and authenticated everything
+ * on new tables in public, and PostGIS in the "extensions" schema on the search path.
+ * Nothing here touches a real database.
  */
 export async function createSupabaseLikeDb(): Promise<PGlite> {
-  const db = new PGlite({ extensions: { btree_gist } });
+  const db = new PGlite({ extensions: { btree_gist, postgis } });
   await db.exec(`
+    create schema extensions;
+    create extension postgis with schema extensions;
+    set search_path to "$user", public, extensions;
+
     create role anon nologin;
     create role authenticated nologin;
     create role service_role nologin bypassrls;

@@ -133,6 +133,18 @@ const envSchema = z.object({
       const trimmed = value?.trim();
       return trimmed && /^https?:\/\/[^\s]+$/.test(trimmed) ? trimmed : undefined;
     }),
+  /**
+   * Shared with the web app: lets the API ask it to refresh destination pages right
+   * after an admin publishes or edits one (POST {web}/api/revalidate). Unset or
+   * shorter than 24 characters: pages refresh by themselves within five minutes.
+   */
+  WEB_REVALIDATE_SECRET: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const trimmed = value?.trim();
+      return trimmed && trimmed.length >= 24 ? trimmed : undefined;
+    }),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
   // z.coerce.boolean() read "false" as true; unset means "TLS when the port is 465".

@@ -1,4 +1,13 @@
-import { prisma, boatRepository, experienceRepository, toExperienceListItem, type Prisma } from "@ahoy/database";
+import {
+  prisma,
+  boatRepository,
+  experienceRepository,
+  geoRepository,
+  GEO_LIMITS,
+  toExperienceListItem,
+  type GeoFilter,
+  type Prisma,
+} from "@ahoy/database";
 import { toPublicBoat, toPublicExperience, toPublicExperienceListItem } from "../public-projection.js";
 
 /**
@@ -53,58 +62,41 @@ export interface PublicBoatListQuery {
   listingModel?: string;
   limit?: number;
   offset?: number;
+  /** Map area or point + radius (validated by the caller with assertValidGeoFilter). */
+  geo?: GeoFilter;
 }
 
-export async function listPublicBoats(query: PublicBoatListQuery) {
-  const limit = Math.min(100, Math.max(1, query.limit ?? 20));
-  const offset = Math.max(0, query.offset ?? 0);
+const BOAT_LIST_SELECT = {
+  id: true,
+  title: true,
+  description: true,
+  approvalType: true,
+  structuredRules: true,
+  latitude: true,
+  longitude: true,
+  boatType: { select: { key: true, label: true } },
+  listingModels: { select: { listingModel: { select: { key: true, label: true } } } },
+  pricing: { select: { listingModelKey: true, price: true, currency: true } },
+  photos: {
+    where: { publicUrl: { not: null } },
+    orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }],
+    take: BOAT_LIST_PHOTO_LIMIT,
+    select: { publicUrl: true },
+  },
+  featureValues: {
+    where: { featureKey: { in: [...BOAT_LIST_FEATURE_KEYS] } },
+    select: { featureKey: true, value: true },
+  },
+  amenities: {
+    where: { isIncluded: true },
+    select: { amenity: { select: { key: true, label: true } } },
+  },
+} satisfies Prisma.BoatSelect;
 
-  const where: Prisma.BoatWhereInput = { status: "ACTIVE" };
-  if (query.boatType) where.boatTypeKey = query.boatType;
-  if (query.listingModel) {
-    where.listingModels = { some: { listingModelKey: query.listingModel } };
-  }
-  if (query.city) {
-    where.featureValues = {
-      some: { featureKey: "city", value: { contains: query.city, mode: "insensitive" } },
-    };
-  }
+type BoatListRow = Prisma.BoatGetPayload<{ select: typeof BOAT_LIST_SELECT }>;
 
-  const [rows, total] = await Promise.all([
-    prisma.boat.findMany({
-      where,
-      skip: offset,
-      take: limit,
-      orderBy: { updatedAt: "desc" },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        approvalType: true,
-        structuredRules: true,
-        boatType: { select: { key: true, label: true } },
-        listingModels: { select: { listingModel: { select: { key: true, label: true } } } },
-        pricing: { select: { listingModelKey: true, price: true, currency: true } },
-        photos: {
-          where: { publicUrl: { not: null } },
-          orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }],
-          take: BOAT_LIST_PHOTO_LIMIT,
-          select: { publicUrl: true },
-        },
-        featureValues: {
-          where: { featureKey: { in: [...BOAT_LIST_FEATURE_KEYS] } },
-          select: { featureKey: true, value: true },
-        },
-        amenities: {
-          where: { isIncluded: true },
-          select: { amenity: { select: { key: true, label: true } } },
-        },
-      },
-    }),
-    prisma.boat.count({ where }),
-  ]);
-
-  const items = rows.map((boat) => ({
+function toBoatListItem(boat: BoatListRow, distanceKm: number | null = null) {
+  return {
     id: boat.id,
     title: boat.title,
     description: boat.description,
@@ -120,6 +112,11 @@ export async function listPublicBoats(query: PublicBoatListQuery) {
     city: textFeature(boat.featureValues, "city"),
     country: textFeature(boat.featureValues, "country"),
     marina: textFeature(boat.featureValues, "marina"),
+    /** Departure point the captain confirmed on the map (for map markers). */
+    location:
+      boat.latitude != null && boat.longitude != null ? { lat: boat.latitude, lng: boat.longitude } : null,
+    /** Straight-line distance from the searched point (distance search only). */
+    distanceKm: distanceKm == null ? null : Math.round(distanceKm * 10) / 10,
     boatType: boat.boatType ? { key: boat.boatType.key, label: boat.boatType.label } : null,
     listingModels: boat.listingModels.map((l) => ({ key: l.listingModel.key, label: l.listingModel.label })),
     pricing: boat.pricing.map((p) => ({
@@ -133,8 +130,59 @@ export async function listPublicBoats(query: PublicBoatListQuery) {
     productionYear: numericFeature(boat.featureValues, "year_of_manufacture"),
     amenities: boat.amenities.map((a) => ({ key: a.amenity.key, label: a.amenity.label })),
     rating: null as number | null,
-  }));
+  };
+}
 
+/** A map search shows every boat in the area at once (markers), so it may ask for more. */
+const LIST_LIMIT = 100;
+const MAP_LIST_LIMIT = 300;
+
+export async function listPublicBoats(query: PublicBoatListQuery) {
+  const limit = Math.min(query.geo ? MAP_LIST_LIMIT : LIST_LIMIT, Math.max(1, query.limit ?? 20));
+  const offset = Math.max(0, query.offset ?? 0);
+
+  const where: Prisma.BoatWhereInput = { status: "ACTIVE" };
+  if (query.boatType) where.boatTypeKey = query.boatType;
+  if (query.listingModel) {
+    where.listingModels = { some: { listingModelKey: query.listingModel } };
+  }
+  if (query.city) {
+    where.featureValues = {
+      some: { featureKey: "city", value: { contains: query.city, mode: "insensitive" } },
+    };
+  }
+
+  if (query.geo) {
+    // PostGIS picks the boats in the area (nearest first for a distance search);
+    // the other filters and the card data come from the usual query.
+    const matches = await geoRepository.findActiveBoats(query.geo, GEO_LIMITS.maxResults);
+    if (matches.length === 0) return { items: [], total: 0 };
+    const rank = new Map(matches.map((m, i) => [m.id, i]));
+    const distance = new Map(matches.map((m) => [m.id, m.distanceKm]));
+    const rows = await prisma.boat.findMany({
+      where: { ...where, id: { in: matches.map((m) => m.id) } },
+      orderBy: { updatedAt: "desc" },
+      select: BOAT_LIST_SELECT,
+    });
+    if (query.geo.kind === "near") rows.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+    return {
+      items: rows.slice(offset, offset + limit).map((boat) => toBoatListItem(boat, distance.get(boat.id) ?? null)),
+      total: rows.length,
+    };
+  }
+
+  const [rows, total] = await Promise.all([
+    prisma.boat.findMany({
+      where,
+      skip: offset,
+      take: limit,
+      orderBy: { updatedAt: "desc" },
+      select: BOAT_LIST_SELECT,
+    }),
+    prisma.boat.count({ where }),
+  ]);
+
+  const items = rows.map((boat) => toBoatListItem(boat));
   return { items, total };
 }
 

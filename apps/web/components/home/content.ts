@@ -166,7 +166,7 @@ export const BLOG_POSTS = [
   { img: '/home/blog-3.webp', title: "Kaş'ta Dalış:\nAkdeniz'in En İyi Dalış Noktaları", date: '12 Mayıs 2026', href: '/blog/kas-dalis', partial: true },
 ]
 
-type LinkItem = { title: string; sub: string; href: string }
+export type LinkItem = { title: string; sub: string; href: string }
 
 const boat = (title: string, sub: string): LinkItem => ({ title, sub, href: '/tekne-kiralama' })
 /** tur: /deneyimler sayfasındaki deneyim türü sekmesi (lib/content/experienceTypes) */

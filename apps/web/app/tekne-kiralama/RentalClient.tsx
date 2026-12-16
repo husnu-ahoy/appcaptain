@@ -1,11 +1,16 @@
 'use client'
 
+import dynamic from 'next/dynamic'
+import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ArrowDownWideNarrow,
   Check,
+  ListIcon,
+  MapIcon,
   Minus,
   Plus,
   RotateCcw,
@@ -13,13 +18,29 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react'
-import type { PublicBoatSummary } from '@/lib/api'
+import { fetchBoatsInArea, type PublicBoatSummary } from '@/lib/api'
+import { useGoogleMapsAuthFailed } from '@ahoy/ui/places'
+import MapErrorBoundary from '@/components/map/MapErrorBoundary'
+import MapsProvider, { hasGoogleMaps } from '@/components/map/MapsProvider'
+import PlaceSearchBox from '@/components/map/PlaceSearchBox'
+import { formatBBox, type BBox, type GeoArea } from '@/lib/geoArea'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import BoatListCard from '@/components/boats/BoatListCard'
 import { CashbackCard } from '@/components/home/HomeStatic'
 import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
 import { boatTypeLabel, formatDayMonth, listingModelLabel, lowestPrice, toISODate } from '@/lib/boatFormat'
 import { parseDate } from '@/lib/bookingPrice'
 import { placeMatches } from '@/lib/places'
+
+// The map loads only where it is shown (Google bills each map load).
+const BoatMap = dynamic(() => import('@/components/map/BoatMap'), {
+  ssr: false,
+  loading: () => <div className="sh-map sh-map--loading" aria-hidden="true" />,
+})
+
+/** Wide screens show the list and the map side by side. */
+const SPLIT_QUERY = '(min-width: 1100px)'
+const NO_BOATS: PublicBoatSummary[] = []
 
 type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'newest' | 'capacity'
 const SORTS: { value: Sort; label: string }[] = [
@@ -80,6 +101,25 @@ interface Props {
   /** Ana sayfadan gelen saatlik kiralama saatleri; yalnızca tek günlük aramada ilana taşınır. */
   initialTimes?: { from: string; to: string } | null
   initialCabins?: number
+  /** A searched place or map area from the URL (?place=&bbox=), with its boats from the server. */
+  initialArea?: GeoArea | null
+  initialAreaBoats?: PublicBoatSummary[] | null
+  destination?: DestinationView | null
+  /** Rendered under the results: the destination's texts and links. */
+  extra?: ReactNode
+}
+
+/** A destination page (/tekne-kiralama/{slug}): the page fixes the area; these are its texts. */
+export interface DestinationView {
+  slug: string
+  name: string
+  title: string
+  subtitle: string | null
+  intro: string | null
+  coverImageUrl: string | null
+  parent: { slug: string; name: string } | null
+  /** GeoJSON outline of its area, drawn on the map. */
+  outline: unknown
 }
 
 interface TripDates {
@@ -97,7 +137,67 @@ function readDates(start?: string, end?: string): TripDates {
   return { start: s, end: e && e >= s ? e : null }
 }
 
-export default function RentalClient({ boats, initialCity, initialType, initialModel, initialStart, initialEnd, initialTimes = null, initialCabins = 0 }: Props) {
+export default function RentalClient({
+  boats,
+  initialCity,
+  initialType,
+  initialModel,
+  initialStart,
+  initialEnd,
+  initialTimes = null,
+  initialCabins = 0,
+  initialArea = null,
+  initialAreaBoats = null,
+  destination = null,
+  extra = null,
+}: Props) {
+  const router = useRouter()
+  // Map search: PostGIS on the API picks the boats in the area; every filter below still applies.
+  const [area, setArea] = useState<GeoArea | null>(initialArea)
+  const [areaBoats, setAreaBoats] = useState<PublicBoatSummary[] | null>(initialArea ? (initialAreaBoats ?? []) : null)
+  const [searching, setSearching] = useState(false)
+  const [searchError, setSearchError] = useState<string | null>(null)
+  const areaKey = area ? formatBBox(area.bbox) : ''
+  const serverAreaKey = useRef(initialArea ? formatBBox(initialArea.bbox) : '')
+  const source = useMemo(() => (area ? (areaBoats ?? NO_BOATS) : boats), [area, areaBoats, boats])
+
+  useEffect(() => {
+    if (!areaKey) {
+      setAreaBoats(null)
+      setSearchError(null)
+      setSearching(false)
+      return
+    }
+    if (areaKey === serverAreaKey.current) {
+      serverAreaKey.current = '' // the server already sent these boats
+      return
+    }
+    const controller = new AbortController()
+    setSearching(true)
+    setSearchError(null)
+    fetchBoatsInArea(areaKey, controller.signal)
+      .then(r => setAreaBoats(r.items))
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setAreaBoats([])
+        setSearchError('Bu bölgedeki tekneler şu an yüklenemedi. Biraz sonra tekrar dene.')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSearching(false)
+      })
+    return () => controller.abort()
+  }, [areaKey])
+
+  // List and map: side by side on wide screens (unless the person hides the map); a toggle on phones.
+  const wide = useMediaQuery(SPLIT_QUERY)
+  // A key Google rejects (wrong domain, API off) behaves like no key: the list as before.
+  const mapsRejected = useGoogleMapsAuthFailed()
+  const mapsOn = hasGoogleMaps && !mapsRejected
+  const [viewChoice, setViewChoice] = useState<'list' | 'map' | null>(null)
+  const layout: 'list' | 'map' | 'auto' = mapsOn ? (viewChoice ?? 'auto') : 'list'
+  const mapVisible = mapsOn && (viewChoice === 'map' || (viewChoice === null && wide === true))
+  const toggleMap = () => setViewChoice(mapVisible ? 'list' : 'map')
+  const [activeId, setActiveId] = useState<string | null>(null)
   const bounds = useMemo<Bounds>(() => {
     const prices = boats.map(b => lowestPrice(b.pricing)?.price).filter((v): v is number => v != null)
     const rawPrice = niceBounds(prices, 10)
@@ -169,6 +269,11 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
   // Paylaşılabilir URL: lokasyon, tekne tipleri ve kiralama türleri adres çubuğunda tutulur.
   useEffect(() => {
     const qs = new URLSearchParams()
+    if (area && !destination) {
+      qs.set('place', area.label)
+      if (area.detail) qs.set('placeDetail', area.detail)
+      qs.set('bbox', formatBBox(area.bbox))
+    }
     if (f.city) qs.set('city', f.city)
     if (f.types.length) qs.set('type', f.types.join(','))
     if (f.models.length) qs.set('model', f.models.join(','))
@@ -181,7 +286,7 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
     }
     const next = `${window.location.pathname}${qs.toString() ? `?${qs}` : ''}`
     window.history.replaceState(null, '', next)
-  }, [f.city, f.types, f.models, f.cabins, dates, times])
+  }, [area, destination, f.city, f.types, f.models, f.cabins, dates, times])
 
   useEffect(() => {
     document.body.style.overflow = drawer ? 'hidden' : ''
@@ -192,13 +297,13 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
 
   const cities = useMemo(() => {
     const m = new Map<string, number>()
-    for (const b of boats) if (b.city) m.set(b.city, (m.get(b.city) ?? 0) + 1)
+    for (const b of source) if (b.city) m.set(b.city, (m.get(b.city) ?? 0) + 1)
     return [...m.entries()].sort((a, b) => b[1] - a[1])
-  }, [boats])
+  }, [source])
 
   const types = useMemo(() => {
     const m = new Map<string, { label: string; count: number }>()
-    for (const b of boats) {
+    for (const b of source) {
       if (!b.boatType) continue
       const cur = m.get(b.boatType.key)
       m.set(b.boatType.key, { label: boatTypeLabel(b.boatType) ?? b.boatType.label, count: (cur?.count ?? 0) + 1 })
@@ -206,20 +311,20 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
     // URL'den gelen ama henüz ilanı olmayan tip de listede görünür (0 tekne).
     for (const t of f.types) if (!m.has(t)) m.set(t, { label: boatTypeLabel({ key: t, label: t }) ?? t, count: 0 })
     return [...m.entries()]
-  }, [boats, f.types])
+  }, [source, f.types])
 
   const modelOptions = useMemo(() => {
     const m = new Map<string, string>()
-    for (const b of boats) for (const lm of b.listingModels) m.set(lm.key, listingModelLabel(lm.key, lm.label))
+    for (const b of source) for (const lm of b.listingModels) m.set(lm.key, listingModelLabel(lm.key, lm.label))
     return [...m.entries()]
-  }, [boats])
+  }, [source])
 
-  const hasCrewData = boats.some(b => b.crewCount != null)
-  const hasPower = boats.some(b => b.enginePowerHp != null)
-  const hasLength = boats.some(b => b.length != null)
+  const hasCrewData = source.some(b => b.crewCount != null)
+  const hasPower = source.some(b => b.enginePowerHp != null)
+  const hasLength = source.some(b => b.length != null)
 
   const filtered = useMemo(() => {
-    const list = boats.filter(b => {
+    const list = source.filter(b => {
       const price = lowestPrice(b.pricing)?.price
       // İl araması ("İstanbul", "Muğla") o ildeki ilçe/beldeleri de kapsar (lib/places).
       if (f.city && !placeMatches(b.city, f.city)) return false
@@ -252,12 +357,13 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
       default:
         return list
     }
-  }, [boats, f, bounds, sort])
+  }, [source, f, bounds, sort])
 
   const money = (n: number) =>
     new Intl.NumberFormat('tr-TR', { style: 'currency', currency: bounds.currency, maximumFractionDigits: 0 }).format(n)
 
   const chips = [
+    !destination && area && { key: 'area', label: area.detail ? `${area.label} (${area.detail})` : area.label, clear: () => setArea(null) },
     dates.start && {
       key: 'dates',
       label: dates.end ? `${formatDayMonth(dates.start)} – ${formatDayMonth(dates.end)}` : `${formatDayMonth(dates.start)} itibarıyla`,
@@ -280,8 +386,24 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
   const reset = () => {
     setF(blank)
     setDates({ start: null, end: null })
+    if (!destination) setArea(null)
   }
-  const title = f.city ? `${f.city} tekne kiralama` : 'Tekne kiralama'
+  // On a destination page the page is the area: another place is a new search.
+  const pickArea = (next: GeoArea) => {
+    if (destination) {
+      const qs = new URLSearchParams({ place: next.label, bbox: formatBBox(next.bbox) })
+      if (next.detail) qs.set('placeDetail', next.detail)
+      if (dateQuery) new URLSearchParams(dateQuery).forEach((v, k) => qs.set(k, v))
+      router.push(`/tekne-kiralama?${qs}`)
+      return
+    }
+    set('city', '') // the place search replaces the text location filter
+    setArea(next)
+  }
+  const clearArea = () => (destination ? router.push('/tekne-kiralama') : setArea(null))
+  const searchMapArea = (bbox: BBox) => pickArea({ label: 'Haritadaki alan', bbox })
+  const placeName = destination ? destination.name : area ? area.label : f.city
+  const title = destination ? destination.title : placeName ? `${placeName} tekne kiralama` : 'Tekne kiralama'
 
   const panel = (
     <FilterPanel
@@ -292,7 +414,7 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
       cities={cities}
       types={types}
       modelOptions={modelOptions}
-      totalBoats={boats.length}
+      totalBoats={source.length}
       hasCrewData={hasCrewData}
       hasPower={hasPower}
       hasLength={hasLength}
@@ -301,33 +423,65 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
   )
 
   return (
+    <MapsProvider>
     <div className="sh-home sh-rl-page">
       <div className="sh-container">
         <nav className="sh-crumbs" aria-label="Sayfa yolu">
           <Link href="/">Ana sayfa</Link>
           <span aria-hidden="true">/</span>
-          {f.city ? (
+          {placeName ? (
             <>
-              <Link href="/tekne-kiralama" onClick={() => set('city', '')}>
+              <Link
+                href="/tekne-kiralama"
+                onClick={() => {
+                  set('city', '')
+                  if (!destination) setArea(null)
+                }}
+              >
                 Tekne kiralama
               </Link>
               <span aria-hidden="true">/</span>
-              <span aria-current="page">{f.city}</span>
+              {destination?.parent && (
+                <>
+                  <Link href={`/tekne-kiralama/${destination.parent.slug}`}>{destination.parent.name}</Link>
+                  <span aria-hidden="true">/</span>
+                </>
+              )}
+              <span aria-current="page">{placeName}</span>
             </>
           ) : (
             <span aria-current="page">Tekne kiralama</span>
           )}
         </nav>
-        <header className="sh-rl-head">
-          <h1 className="sh-rl-title">{title}</h1>
-          <p className="sh-rl-sub">Doğrulanmış kaptanların teknelerini karşılaştır, sana uygun olanı seç ve rezervasyon talebini gönder.</p>
+        <header className={`sh-rl-head${destination?.coverImageUrl ? ' sh-rl-head--cover' : ''}`}>
+          <div className="sh-rl-head-text">
+            <h1 className="sh-rl-title">{title}</h1>
+            {destination?.subtitle ? (
+              <p className="sh-rl-where">{destination.subtitle}</p>
+            ) : !destination && area?.detail ? (
+              <p className="sh-rl-where">{area.detail} çevresinden kalkan tekneler</p>
+            ) : null}
+            <p className="sh-rl-sub">
+              {destination?.intro ?? 'Doğrulanmış kaptanların teknelerini karşılaştır, sana uygun olanı seç ve rezervasyon talebini gönder.'}
+            </p>
+            {mapsOn && (
+              <div className="sh-rl-search">
+                <PlaceSearchBox area={area} onPick={pickArea} onClear={clearArea} />
+              </div>
+            )}
+          </div>
+          {destination?.coverImageUrl && (
+            <div className="sh-rl-cover">
+              <Image src={destination.coverImageUrl} alt={destination.name} fill priority sizes="(max-width: 860px) 100vw, 480px" />
+            </div>
+          )}
         </header>
       </div>
 
       {/* beyaz tabaka: filtreler + sonuçlar */}
       <div className="sh-rl-sheet">
         <div className="sh-container">
-        <div className="sh-rl">
+        <div className={`sh-rl sh-rl--${layout}${mapVisible ? ' sh-rl--map-on' : ''}`}>
           <aside className="sh-rl-side" aria-label="Filtreler">
             <div className="sh-flt-top">
               <h2>Filtreler</h2>
@@ -343,8 +497,8 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
           <section className="sh-rl-main" aria-labelledby="rl-count">
             <div className="sh-rl-bar">
               <div>
-                <h2 className="sh-rl-count" id="rl-count">
-                  {filtered.length > 0 ? `${filtered.length} tekne mevcut` : 'Uygun tekne yok'}
+                <h2 className="sh-rl-count" id="rl-count" aria-live="polite">
+                  {searching ? 'Aranıyor…' : filtered.length > 0 ? `${filtered.length} tekne mevcut` : 'Uygun tekne yok'}
                 </h2>
                 <p className="sh-rl-note">
                   {dates.start
@@ -353,6 +507,12 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
                 </p>
               </div>
               <div className="sh-rl-actions">
+                {mapsOn && (
+                  <button type="button" className="sh-pill-btn sh-rl-maptoggle" onClick={toggleMap} aria-pressed={mapVisible}>
+                    {mapVisible ? <ListIcon size={17} strokeWidth={2} aria-hidden="true" /> : <MapIcon size={17} strokeWidth={2} aria-hidden="true" />}
+                    {mapVisible ? 'Haritayı gizle' : 'Haritada göster'}
+                  </button>
+                )}
                 <button type="button" className="sh-pill-btn sh-rl-filterbtn" onClick={() => setDrawer(true)}>
                   <SlidersHorizontal size={17} strokeWidth={2} aria-hidden="true" /> Filtreler
                   {chips.length > 0 && <span className="sh-count">{chips.length}</span>}
@@ -406,30 +566,61 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
               </div>
             )}
 
+            {searchError && (
+              <p className="sh-rl-error" role="alert">
+                {searchError}
+              </p>
+            )}
+
             {filtered.length > 0 ? (
-              <div className="sh-bgrid sh-bgrid--rl">
+              <div className={`sh-bgrid sh-bgrid--rl${searching ? ' is-busy' : ''}`}>
                 {filtered.map(b => (
-                  <BoatListCard key={b.id} boat={b} query={dateQuery} />
+                  <BoatListCard key={b.id} boat={b} query={dateQuery} onHover={mapVisible ? setActiveId : undefined} active={mapVisible && activeId === b.id} />
                 ))}
               </div>
-            ) : (
+            ) : searching ? null : (
               <div className="sh-empty">
                 <span className="sh-empty-ico">
                   <Sailboat size={30} strokeWidth={1.6} />
                 </span>
-                <h3>{f.city ? `${f.city} için uygun tekne bulunamadı` : 'Uygun tekne bulunamadı'}</h3>
-                <p>Filtreleri gevşetmeyi ya da yakındaki lokasyonlara göz atmayı deneyebilirsin.</p>
+                <h3>{placeName ? `${placeName} için uygun tekne bulunamadı` : 'Uygun tekne bulunamadı'}</h3>
+                <p>
+                  {area && source.length === 0
+                    ? 'Bu bölgeden kalkan tekne henüz yok. Haritayı uzaklaştırıp "Bu alanda ara"ya basabilir ya da başka bir yer arayabilirsin.'
+                    : 'Filtreleri gevşetmeyi ya da yakındaki lokasyonlara göz atmayı deneyebilirsin.'}
+                </p>
                 {chips.length > 0 && (
                   <button type="button" className="sh-btn sh-btn--navy" onClick={reset}>
-                    <RotateCcw size={16} aria-hidden="true" /> Filtreleri temizle
+                    <RotateCcw size={16} aria-hidden="true" /> {area ? 'Tüm teknelere dön' : 'Filtreleri temizle'}
                   </button>
                 )}
               </div>
             )}
           </section>
+
+          {mapsOn && (
+            <div className="sh-rl-mapcol">
+              {mapVisible && (
+                <MapErrorBoundary>
+                <BoatMap
+                  boats={filtered}
+                  area={area?.bbox ?? null}
+                  viewKey={areaKey || 'all'}
+                  activeId={activeId}
+                  onActive={setActiveId}
+                  onSearchArea={searchMapArea}
+                  searching={searching}
+                  linkQuery={dateQuery}
+                  outline={destination?.outline ?? null}
+                />
+                </MapErrorBoundary>
+              )}
+            </div>
+          )}
         </div>
 
         </div>
+        {extra}
       </div>
 
       {/* krem bant: Ahoy güvencesi + cashback */}
@@ -464,7 +655,15 @@ export default function RentalClient({ boats, initialCity, initialType, initialM
           </div>,
           document.body,
         )}
+
+      {mapsOn && (
+        <button type="button" className="sh-rl-float" onClick={toggleMap}>
+          {mapVisible ? <ListIcon size={18} aria-hidden="true" /> : <MapIcon size={18} aria-hidden="true" />}
+          {mapVisible ? 'Liste' : 'Harita'}
+        </button>
+      )}
     </div>
+    </MapsProvider>
   )
 }
 

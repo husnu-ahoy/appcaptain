@@ -2,8 +2,9 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Navigation, Send } from 'lucide-react'
+import type { DestinationCard } from '@/lib/destinations'
 import {
   BLOG_POSTS,
   LOCATIONS,
@@ -11,6 +12,7 @@ import {
   POPULAR_RENTAL_LOCATIONS,
   POPULAR_SEARCH_TABS,
   TESTIMONIALS,
+  type LinkItem,
 } from './content'
 
 /* ---------- yatay ray + oklar ---------- */
@@ -119,9 +121,61 @@ function TurkishFlag({ className }: { className?: string }) {
   )
 }
 
-export function PopularLocations() {
+interface LocationCard {
+  key: string
+  /** A managed destination's page; null for the designed list. */
+  slug: string | null
+  name: string
+  region: string
+  img: string
+  thumbs: string[]
+  rentals: number | null
+  experiences: number | null
+  large: boolean
+}
+
+const DESIGNED_BY_SLUG = new Map(LOCATIONS.map(l => [l.slug, l]))
+const DEFAULT_LOCATION_IMG = '/home/loc-fethiye.webp'
+
+/**
+ * Published destinations an admin chose for the homepage, in the admin's order, with
+ * real boat counts; the designed list until the first one is published. A destination
+ * without a cover keeps the designer's photo for that place, if there is one.
+ */
+function locationCards(destinations?: DestinationCard[] | null): LocationCard[] {
+  if (destinations && destinations.length > 0) {
+    return destinations.slice(0, 5).map((d, i) => {
+      const designed = DESIGNED_BY_SLUG.get(d.slug)
+      return {
+        key: d.slug,
+        slug: d.slug,
+        name: d.name,
+        region: d.subtitle ? `${d.subtitle}, Türkiye` : 'Türkiye',
+        img: d.coverImageUrl ?? designed?.img ?? DEFAULT_LOCATION_IMG,
+        thumbs: designed ? [...designed.thumbs] : [],
+        rentals: d.boatCount,
+        experiences: null,
+        large: i < 2,
+      }
+    })
+  }
+  return LOCATIONS.map(l => ({
+    key: l.slug,
+    slug: null,
+    name: l.name,
+    region: l.region,
+    img: l.img,
+    thumbs: [...l.thumbs],
+    rentals: l.rentals,
+    experiences: l.experiences,
+    large: !!l.large,
+  }))
+}
+
+export function PopularLocations({ destinations }: { destinations?: DestinationCard[] | null }) {
   const [mode, setMode] = useState<'rental' | 'experience'>('rental')
   const base = mode === 'rental' ? '/tekne-kiralama' : '/deneyimler'
+  const cards = useMemo(() => locationCards(destinations), [destinations])
   return (
     <section className="sh-sect sh-sect--cream sh-locs-wrap" id="lokasyonlar" aria-labelledby="lok-title">
       <div className="sh-container">
@@ -141,28 +195,30 @@ export function PopularLocations() {
         </div>
 
         <div className="sh-loc-grid">
-          {LOCATIONS.map(l => (
-            <Link
-              key={l.slug}
-              href={`${base}?city=${encodeURIComponent(l.name)}`}
-              className={`sh-loc${l.large ? ' sh-loc--lg' : ''}`}
-            >
-              <Image src={l.img} alt={`${l.name}, ${l.region}`} fill sizes={l.large ? '(max-width: 860px) 100vw, 624px' : '(max-width: 860px) 100vw, 402px'} />
-              <h3 className="sh-loc-name">
-                {l.name}
-                <span className="sh-loc-region">{l.region}</span>
-              </h3>
-              <TurkishFlag className="sh-flag" />
-              <div className="sh-thumbs">
-                {l.thumbs.map(t => (
-                  <span key={t}>
-                    <Image src={t} alt="" fill sizes="56px" />
-                  </span>
-                ))}
-                <span className="more">+{mode === 'rental' ? l.rentals : l.experiences}</span>
-              </div>
-            </Link>
-          ))}
+          {cards.map(l => {
+            const count = mode === 'rental' ? l.rentals : l.experiences
+            const href = mode === 'rental' && l.slug ? `/tekne-kiralama/${l.slug}` : `${base}?city=${encodeURIComponent(l.name)}`
+            return (
+              <Link key={l.key} href={href} className={`sh-loc${l.large ? ' sh-loc--lg' : ''}`}>
+                <Image src={l.img} alt={`${l.name}, ${l.region}`} fill sizes={l.large ? '(max-width: 860px) 100vw, 624px' : '(max-width: 860px) 100vw, 402px'} />
+                <h3 className="sh-loc-name">
+                  {l.name}
+                  <span className="sh-loc-region">{l.region}</span>
+                </h3>
+                <TurkishFlag className="sh-flag" />
+                {(l.thumbs.length > 0 || (count != null && count > 0)) && (
+                  <div className="sh-thumbs">
+                    {l.thumbs.map(t => (
+                      <span key={t}>
+                        <Image src={t} alt="" fill sizes="56px" />
+                      </span>
+                    ))}
+                    {count != null && count > 0 && <span className="more">+{count}</span>}
+                  </div>
+                )}
+              </Link>
+            )
+          })}
         </div>
 
         <div className="sh-center">
@@ -372,9 +428,22 @@ export function BlogRail() {
 
 /* ---------- popüler aramalar ---------- */
 
-export function PopularSearches() {
-  const [tab, setTab] = useState(POPULAR_SEARCH_TABS[0]?.key ?? '')
-  const items = POPULAR_SEARCH_TABS.find(t => t.key === tab)?.items ?? []
+/** The destination tabs list published homepage destinations once there are any. */
+function searchTabs(destinations?: DestinationCard[] | null) {
+  if (!destinations || destinations.length === 0) return POPULAR_SEARCH_TABS
+  const link = (d: DestinationCard): LinkItem => ({ title: d.name, sub: d.subtitle ?? d.parent?.name ?? '', href: `/tekne-kiralama/${d.slug}` })
+  const isArea = (d: DestinationCard) => d.kind === 'PROVINCE' || d.kind === 'REGION'
+  const places = destinations.filter(d => !isArea(d)).map(link)
+  const areas = destinations.filter(isArea).map(link)
+  return POPULAR_SEARCH_TABS.map(t =>
+    t.key === 'destinations' && places.length > 0 ? { ...t, items: places } : t.key === 'location' && areas.length > 0 ? { ...t, items: areas } : t,
+  )
+}
+
+export function PopularSearches({ destinations }: { destinations?: DestinationCard[] | null }) {
+  const tabs = useMemo(() => searchTabs(destinations), [destinations])
+  const [tab, setTab] = useState(tabs[0]?.key ?? '')
+  const items = tabs.find(t => t.key === tab)?.items ?? []
   return (
     <div className="sh-pop-wrap">
       <div className="sh-container">
@@ -385,7 +454,7 @@ export function PopularSearches() {
               <p className="sh-sub">Popüler aramaları keşfet ve aradığın aktiviteyi bul.</p>
             </div>
             <div className="sh-toggle" role="tablist" aria-label="Arama kategorisi">
-              {POPULAR_SEARCH_TABS.map(t => (
+              {tabs.map(t => (
                 <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}>
                   {t.label}
                 </button>

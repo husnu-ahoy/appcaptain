@@ -74,7 +74,27 @@ export {
   type BoatPreviewBannerProps,
 } from "./components/boat-preview-banner";
 export {
+  DEMO_MAP_ID,
   LocationPicker,
   type LocationPickerProps,
   type LocationPickerValue,
 } from "./components/location-picker";
+export {
+  AREA_RADIUS_MAX_KM,
+  AREA_RADIUS_MIN_KM,
+  AreaEditor,
+  type AreaEditorProps,
+  type AreaEditorValue,
+  type AreaGeojson,
+} from "./components/area-editor";
+export {
+  addressPartsFrom,
+  isSpecificSpot,
+  usePlaceAutocomplete,
+  useGoogleMapsAuthFailed,
+  useReverseGeocode,
+  type AddressParts,
+  type PlaceSuggestion,
+  type ResolvedPlace,
+  type ReverseGeocodeResult,
+} from "./hooks/use-place-autocomplete";

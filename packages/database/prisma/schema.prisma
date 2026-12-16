@@ -547,9 +547,14 @@ model Boat {
   boatType    BoatTypeOption? @relation(fields: [boatTypeKey], references: [key])
   engineType  EngineType?
 
-  // Step 3 — Location
+  // Step 3 — Location. The wizard saves latitude/longitude as feature values
+  // (single source); a database trigger mirrors them into these two columns and
+  // derives `departurePoint` (migration 20261213120000_boat_departure_point).
   latitude   Float?
   longitude  Float?
+  /// PostGIS point (SRID 4326) kept in sync by triggers; map, distance and region
+  /// searches read it with raw SQL (geoRepository). Never written by the app.
+  departurePoint Unsupported("geometry(Point, 4326)")?
 
   // Step 4 — Description & rules
   title           String?
@@ -1421,4 +1426,61 @@ model KycDocument {
   @@index([profileId])
   @@index([status])
   @@map("kyc_documents")
+}
+
+/**
+ * ============================ Destinations ============================
+ * Places customers look for ("Bodrum", "Bebek"), managed in the admin panel,
+ * each with a page at /tekne-kiralama/{slug}. Boats are matched, never assigned:
+ * a boat belongs to every destination whose area contains its departure point
+ * (PostGIS; migration 20261214090000_destinations).
+ */
+
+enum DestinationKind {
+  REGION
+  PROVINCE
+  DISTRICT
+  NEIGHBORHOOD
+  MARINA
+}
+
+enum DestinationStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Destination {
+  id             String            @id @default(cuid())
+  /// URL segment: /tekne-kiralama/{slug} (a-z, 0-9 and single hyphens).
+  slug           String            @unique(map: "destinations_slug_key")
+  parentId       String?
+  parent         Destination?      @relation("DestinationTree", fields: [parentId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  children       Destination[]     @relation("DestinationTree")
+  kind           DestinationKind   @default(DISTRICT)
+  status         DestinationStatus @default(DRAFT)
+  sortOrder      Int               @default(0)
+  /// Shown in the homepage lists (published ones only, in sortOrder).
+  showOnHomepage Boolean           @default(false)
+  /// Google Places id the admin picked (storable indefinitely under Google's terms).
+  googlePlaceId  String?
+  centerLat      Float
+  centerLng      Float
+  /// Circle areas: radius around the centre. Null when the admin drew a polygon.
+  radiusKm       Float?
+  /// Drawn area (GeoJSON Polygon or MultiPolygon), or null for a circle.
+  areaGeojson    Json?
+  /// PostGIS MultiPolygon derived by a trigger from areaGeojson or centre + radius.
+  area           Unsupported("geometry(MultiPolygon, 4326)")?
+  coverImageUrl  String?
+  coverImagePath String?
+  /// { tr: { name, subtitle, title, intro, body, seoTitle, seoDescription }, en: { ... } }
+  content        Json              @default("{}")
+  publishedAt    DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  updatedById    String?
+
+  @@index([status, sortOrder], map: "destinations_status_sortOrder_idx")
+  @@index([parentId], map: "destinations_parentId_idx")
+  @@map("destinations")
 }

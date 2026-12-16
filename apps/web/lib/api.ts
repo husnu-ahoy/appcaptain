@@ -37,6 +37,10 @@ export interface PublicBoatSummary {
   berths?: number | null;
   crewCount?: number | null;
   cancellationPolicy?: 'flexible' | 'moderate' | 'strict' | null;
+  /** Departure point the captain confirmed on the map (null: no pin yet). */
+  location?: { lat: number; lng: number } | null;
+  /** Distance from a searched point (distance search only). */
+  distanceKm?: number | null;
 }
 
 export interface PublicBoatListParams {
@@ -45,6 +49,8 @@ export interface PublicBoatListParams {
   listingModel?: string;
   limit?: number;
   offset?: number;
+  /** Map area "west,south,east,north" (PostGIS search on the API). */
+  bbox?: string;
 }
 
 export interface PublicExperienceListParams {
@@ -92,6 +98,22 @@ export async function fetchBoats(
 ): Promise<Paginated<PublicBoatSummary>> {
   const qs = toQueryString(params as Record<string, string | number | undefined> | undefined);
   return safeGet(`/public/boats${qs}`, 60, { items: [], total: 0 });
+}
+
+/** A map search shows every boat in the area; the API allows up to 300 at once. */
+export const MAP_RESULT_LIMIT = 300;
+
+/**
+ * Boats in a map area, from the browser ("Bu alanda ara", a picked place).
+ * Throws on failure so the page can say so instead of showing an empty map.
+ */
+export async function fetchBoatsInArea(bbox: string, signal?: AbortSignal): Promise<Paginated<PublicBoatSummary>> {
+  const res = await fetch(`${BASE}/public/boats?bbox=${encodeURIComponent(bbox)}&limit=${MAP_RESULT_LIMIT}`, {
+    signal,
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Boat search failed (${res.status})`);
+  return res.json();
 }
 
 export async function fetchBoat(id: string): Promise<SerializedBoatDTO | null> {

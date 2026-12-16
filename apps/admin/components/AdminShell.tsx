@@ -19,6 +19,7 @@ import {
   faHeadset,
   faIdCard,
   faInbox,
+  faLocationDot,
   faMapLocationDot,
   faPercent,
   faRightFromBracket,
@@ -245,6 +246,7 @@ const NAV_GROUPS: { title: string; items: NavLinkItem[] }[] = [
   {
     title: "Katalog",
     items: [
+      { href: "/destinations", label: "Destinasyonlar", icon: faLocationDot },
       { href: "/brands", label: "Markalar", icon: faTags },
       { href: "/brand-model-requests", label: "Marka Talepleri", icon: faBuilding },
     ],

@@ -7,11 +7,16 @@ export const LOCATION_FIELD_KEYS = [
   "latitude",
   "longitude",
   "address",
+  "google_place_id",
 ] as const;
 export type LocationFieldKey = (typeof LOCATION_FIELD_KEYS)[number];
 
-/** Harita picker ile doldurulan gizli koordinat alanları. */
-export const LOCATION_COORDINATE_KEYS = ["latitude", "longitude", "address"] as const;
+/**
+ * Harita picker ile doldurulan gizli alanlar. `google_place_id`: kaptanın Google'da
+ * seçtiği marinanın kimliği (Google koşulları yalnızca bunun kalıcı saklanmasına izin
+ * verir; koordinat, kaptanın onayladığı iğnedir).
+ */
+export const LOCATION_COORDINATE_KEYS = ["latitude", "longitude", "address", "google_place_id"] as const;
 
 /** Konum adımında manuel formda gösterilen alanlar. */
 export const LOCATION_FORM_FIELD_KEYS = [

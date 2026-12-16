@@ -41,6 +41,7 @@ import Art3D from '@/components/sh/Art3D'
 import ShareModal from '@/components/sh/ShareModal'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { boatTypeLabel, cleanText, formatDayMonth, formatMoney, prettyValue } from '@/lib/boatFormat'
+import { staticMapUrl } from '@/lib/googleMaps'
 import { estimatePrice, parseDate } from '@/lib/bookingPrice'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
 import ListingGallery from './ListingGallery'
@@ -103,7 +104,6 @@ const EXTRA_UNIT: Record<string, string> = {
 /** Özellikler popup'ında "Tekne" grubunun başına eklenen genel satırlar. */
 const GENERAL_SPEC_KEYS = ['boat_type', 'manufacturer_brand', 'model']
 
-const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
 const AMENITY_PREVIEW = 8
 /** Önizlemede imkanların sonunda gösterilen, teknede olmayan (üstü çizili) imkan sayısı. */
 const MISSING_PREVIEW = 2
@@ -284,8 +284,8 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
   const longDesc = desc.length > 420
 
   const mapUrl =
-    loc?.latitude != null && loc.longitude != null && MAPBOX_TOKEN
-      ? `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+183d85(${loc.longitude},${loc.latitude})/${loc.longitude},${loc.latitude},12.5,0/1280x440@2x?access_token=${MAPBOX_TOKEN}`
+    loc?.latitude != null && loc.longitude != null
+      ? staticMapUrl({ lat: loc.latitude, lng: loc.longitude, zoom: 13, width: 1280, height: 440 })
       : null
   const directionsUrl =
     loc?.latitude != null && loc.longitude != null

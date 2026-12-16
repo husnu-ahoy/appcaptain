@@ -12,6 +12,7 @@ import {
   Testimonials,
 } from '@/components/home/HomeInteractive'
 import { fetchExperiences } from '@/lib/api'
+import { fetchHomepageDestinations, fetchPublishedDestinations } from '@/lib/destinations'
 import { SAMPLE_EXPERIENCES } from '@/lib/content/sampleExperiences'
 import { cardFromDetail, cardFromListItem } from '@/lib/experienceFormat'
 
@@ -19,12 +20,17 @@ export const revalidate = 60
 
 export default async function HomePage() {
   // Hero kartındaki bilet fiyatı /deneyimler ile aynı kaynaktan: yayındakiler, yoksa örnekler.
-  const { items } = await fetchExperiences({ limit: 100 })
+  const [{ items }, homeDestinations, published] = await Promise.all([
+    fetchExperiences({ limit: 100 }),
+    // Destinations an admin published for the homepage; null keeps the designed lists.
+    fetchHomepageDestinations(),
+    fetchPublishedDestinations(),
+  ])
   const cards = items.length > 0 ? items.map(cardFromListItem) : SAMPLE_EXPERIENCES.map(cardFromDetail)
 
   return (
     <div className="sh-home">
-      <HomeHero ticket={heroTicket(cards)} variant="c" />
+      <HomeHero ticket={heroTicket(cards)} variant="c" destinations={published.map(d => ({ name: d.name, slug: d.slug }))} />
 
       <section className="sh-sect sh-sect--white" aria-label="Kiralama ve deneyimler">
         <RailSection
@@ -44,7 +50,7 @@ export default async function HomePage() {
         <CashbackCard />
       </section>
 
-      <PopularLocations />
+      <PopularLocations destinations={homeDestinations} />
 
       <section className="sh-sect sh-sect--white" aria-label="Seyahatini planla">
         <PlanTrip />
@@ -55,7 +61,7 @@ export default async function HomePage() {
       <BlogRail />
 
       <section className="sh-sect sh-sect--white" aria-label="Popüler aramalar">
-        <PopularSearches />
+        <PopularSearches destinations={homeDestinations} />
         <Newsletter />
       </section>
     </div>

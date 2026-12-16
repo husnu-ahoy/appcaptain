@@ -1189,7 +1189,8 @@ export function LocationStep({
   const formFields = locationFields.filter((f) =>
     (LOCATION_FORM_FIELD_KEYS as readonly string[]).includes(f.key)
   );
-  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const googleMapId = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID;
 
   const initialFeatures = useMemo(() => {
     const map: Record<string, string> = {};
@@ -1205,14 +1206,16 @@ export function LocationStep({
     api.getLocationSuggestions().then(setKnownLocations).catch(() => {});
   }, []);
 
-  const buildFeatures = useCallback(
-    () =>
-      LOCATION_FIELD_KEYS.map((key) => ({
-        key,
-        value: values[key]?.trim() || "",
-      })).filter((f) => f.value),
-    [values]
-  );
+  const savedPlaceId = initialFeatures.google_place_id ?? "";
+  const buildFeatures = useCallback(() => {
+    const features: Array<{ key: string; value: string | null }> = LOCATION_FIELD_KEYS.map((key) => ({
+      key,
+      value: values[key]?.trim() || "",
+    })).filter((f) => f.value);
+    // A free pin no longer marks the Google place picked earlier: clear the saved id.
+    if (!values.google_place_id && savedPlaceId) features.push({ key: "google_place_id", value: null });
+    return features;
+  }, [values, savedPlaceId]);
 
   useStepDraftAutosave({
     boatId: boat.id,
@@ -1235,12 +1238,13 @@ export function LocationStep({
     city: values.city || null,
     region: values.region || null,
     country: values.country || null,
+    placeId: values.google_place_id || null,
   };
 
   return (
     <StepShell
       title="Konum"
-      description="Marina veya limanı arayın, ardından haritada tam konumu iğne ile işaretleyin."
+      description="Marina veya limanı ara, ardından teknenin kalktığı yeri haritada iğneyle işaretle."
       footer={
         <>
           <BackButton onClick={goBack} show />
@@ -1259,7 +1263,8 @@ export function LocationStep({
       ) : null}
 
       <LocationPicker
-        mapboxToken={mapboxToken}
+        apiKey={googleMapsApiKey}
+        mapId={googleMapId}
         value={pickerValue}
         knownLocations={knownLocations}
         onChange={(next) => {
@@ -1272,6 +1277,7 @@ export function LocationStep({
             city: next.city ?? prev.city ?? "",
             region: next.region ?? prev.region ?? "",
             country: next.country ?? prev.country ?? "",
+            google_place_id: next.placeId ?? "",
           }));
         }}
       />

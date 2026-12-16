@@ -17,7 +17,20 @@ const MAX_PHOTOS = 5
  * rozetler, favori kalbi, marka · yıl · şehir satırı, özellik etiketleri,
  * kapasite satırı ve fiyat alanı.
  */
-export default function BoatListCard({ boat, query }: { boat: PublicBoatSummary; /** ör. "start=2026-11-29&end=2026-12-03" */ query?: string }) {
+export default function BoatListCard({
+  boat,
+  query,
+  onHover,
+  active = false,
+}: {
+  boat: PublicBoatSummary
+  /** ör. "start=2026-11-29&end=2026-12-03" */
+  query?: string
+  /** Search map: the card under the pointer lights up its marker (null on leave). */
+  onHover?: (id: string | null) => void
+  /** Search map: this boat's marker is selected or hovered. */
+  active?: boolean
+}) {
   const href = `/listing/${boat.id}${query ? `?${query}` : ''}`
   const title = cleanText(boat.title ?? 'İsimsiz tekne')
   const price = lowestPrice(boat.pricing)
@@ -70,7 +83,11 @@ export default function BoatListCard({ boat, query }: { boat: PublicBoatSummary;
   }
 
   return (
-    <article className="sh-bc">
+    <article
+      className={`sh-bc${active ? ' is-active' : ''}`}
+      onMouseEnter={onHover ? () => onHover(boat.id) : undefined}
+      onMouseLeave={onHover ? () => onHover(null) : undefined}
+    >
       <div className="sh-bc-media">
         {photos.length > 0 ? (
           <div className="sh-bc-track" ref={trackRef} onScroll={onScroll}>

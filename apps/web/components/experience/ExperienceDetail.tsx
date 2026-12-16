@@ -54,8 +54,8 @@ import ExperienceBookingCard, { type BookingState } from './ExperienceBookingCar
 import ExperienceGallery from './ExperienceGallery'
 import ExperienceListCard from './ExperienceListCard'
 import SeaEdge from './SeaEdge'
+import { staticMapUrl } from '@/lib/googleMaps'
 
-const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
 /** Yapışkan başlığın altında kalmasın diye kaydırmada bırakılan boşluk. */
 const SCROLL_OFFSET = 112
 
@@ -216,10 +216,7 @@ export default function ExperienceDetail({
   /* ---------- buluşma ve güzergah ---------- */
   const lat = exp.meetingPointLat
   const lng = exp.meetingPointLng
-  const mapUrl =
-    lat != null && lng != null && MAPBOX_TOKEN
-      ? `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+183d85(${lng},${lat})/${lng},${lat},13.5,0/900x640@2x?access_token=${MAPBOX_TOKEN}`
-      : null
+  const mapUrl = lat != null && lng != null ? staticMapUrl({ lat, lng, zoom: 14, width: 900, height: 640 }) : null
   const directionsUrl =
     lat != null && lng != null
       ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`

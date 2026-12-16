@@ -19,7 +19,7 @@ const V1 = `${BASE}/api/v1`;
 // it also carries the API's error code and field-level validation errors.
 export { ApiError };
 
-async function request<T>(
+export async function request<T>(
   path: string,
   options: { method?: string; body?: unknown } = {}
 ): Promise<T> {
