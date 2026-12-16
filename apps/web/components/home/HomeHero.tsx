@@ -368,7 +368,6 @@ export default function HomeHero({
         <Image src={HERO_C.img} alt="" fill priority sizes="100vw" />
       </div>
       <div className="sh-container sh-hc-inner">
-        <p className="sh-hc-chip">{HERO_C.chip}</p>
         <h1 className="sh-hc-title">
           <span className="l1">{HERO_C.title[0]}</span> <span className="l2">{HERO_C.title[1]}</span>
         </h1>
@@ -386,37 +385,8 @@ export default function HomeHero({
           ))}
         </div>
 
-        <ul className="sh-hc-trust">
-          {HERO_C.trust.map((text, i) => {
-            const Icon = TRUST_ICONS[i] ?? ShieldCheck
-            return (
-              <li key={text}>
-                <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
-                {text}
-              </li>
-            )
-          })}
-        </ul>
       </div>
 
-      <Link href={HERO.ticket.href} className="sh-hc-ticket">
-        <span className="sh-hc-ticket-kicker">
-          {HERO.ticket.label}
-          {ticket.sample && <em>Örnek</em>}
-        </span>
-        <span className="sh-hc-ticket-title">{HERO.ticket.title}</span>
-        <span className="sh-hc-ticket-price">
-          {ticket.price ? (
-            <>
-              <b>{ticket.price}</b> / bilet
-            </>
-          ) : (
-            <>
-              Turlara göz at <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
-            </>
-          )}
-        </span>
-      </Link>
     </div>
   )
 
