@@ -98,28 +98,28 @@ function PaymentsContent() {
     ? [
         {
           label: "Bu Ay Kazanç",
-          value: formatBookingPaymentAmount(stats.monthlyEarnings, "EUR"),
+          value: formatBookingPaymentAmount(stats.monthlyEarnings, "TRY"),
           icon: faArrowTrendUp,
           color: "text-green-600",
           bg: "bg-green-50",
         },
         {
           label: "Ödeme Bekleyen",
-          value: formatBookingPaymentAmount(stats.pendingPayout, "EUR"),
+          value: formatBookingPaymentAmount(stats.pendingPayout, "TRY"),
           icon: faClock,
           color: "text-amber-600",
           bg: "bg-amber-50",
         },
         {
           label: "Toplam Brüt",
-          value: formatBookingPaymentAmount(stats.totalRevenue, "EUR"),
+          value: formatBookingPaymentAmount(stats.totalRevenue, "TRY"),
           icon: faWallet,
           color: "text-blue-600",
           bg: "bg-blue-50",
         },
         {
           label: "Platform Komisyonu",
-          value: formatBookingPaymentAmount(stats.totalCommission, "EUR"),
+          value: formatBookingPaymentAmount(stats.totalCommission, "TRY"),
           icon: faPercent,
           color: "text-gray-500",
           bg: "bg-gray-50",

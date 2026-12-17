@@ -45,7 +45,7 @@ export function priceUnit(listingModelKey?: string | null): string {
   return (listingModelKey && PRICE_UNIT[listingModelKey]) || 'gün'
 }
 
-export function formatMoney(amount: number, currency = 'EUR'): string {
+export function formatMoney(amount: number, currency = 'TRY'): string {
   try {
     return new Intl.NumberFormat('tr-TR', {
       style: 'currency',

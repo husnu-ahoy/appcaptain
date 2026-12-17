@@ -194,7 +194,7 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
         },
         guests: { type: "integer", description: "Number of people. Only boats whose capacity is at least this are returned." },
         max_price: { type: "number", description: "Highest acceptable price per rental unit, in `currency`." },
-        currency: { type: "string", enum: [...CURRENCIES], description: "Currency of max_price. Default EUR." },
+        currency: { type: "string", enum: [...CURRENCIES], description: "Currency of max_price. Ahoy prices are in Turkish lira, so the default is TRY." },
         instant_booking_only: { type: "boolean", description: "Only boats that confirm instantly without waiting for the captain." },
         flexible_cancellation_only: { type: "boolean", description: "Only boats with the flexible cancellation policy." },
         limit: { type: "integer", description: "How many boats to return, 1 to 6. Default 4." },
@@ -300,7 +300,7 @@ export async function runTool(name: string, input: unknown, now = new Date()): P
 const NUMBER_TR = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
 export function money(amount: number, currency: string): string {
-  return `${NUMBER_TR.format(amount)} ${currency}`;
+  return `${NUMBER_TR.format(amount)} ${currency === "TRY" ? "TL" : currency}`;
 }
 
 function clip(text: string | null | undefined, max: number): string | null {
@@ -382,7 +382,7 @@ export type BoatSearchArgs = z.infer<typeof INPUTS.search_boats>;
 
 /** The search_boats filters, applied to the public boat list. */
 export function filterBoats<T extends BoatSummary>(items: T[], args: BoatSearchArgs): T[] {
-  const currency = args.currency ?? "EUR";
+  const currency = args.currency ?? "TRY";
   const where = args.location ? fold(args.location) : null;
   return items.filter((boat) => {
     if (where) {
@@ -406,7 +406,7 @@ export function filterBoats<T extends BoatSummary>(items: T[], args: BoatSearchA
 
 async function searchBoats(args: BoatSearchArgs): Promise<ToolOutcome> {
   const { items } = await publicService.listPublicBoats({ limit: BOAT_SEARCH_POOL });
-  const currency = args.currency ?? "EUR";
+  const currency = args.currency ?? "TRY";
   const matches = filterBoats(items, args);
 
   const shown = matches.slice(0, args.limit ?? 4);

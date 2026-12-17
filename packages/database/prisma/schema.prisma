@@ -790,7 +790,7 @@ model Booking {
   endTime    String?
 
   totalPrice Float?
-  currency   String  @default("EUR")
+  currency   String  @default("TRY")
   message    String?
 
   status        BookingStatus @default(PENDING)
@@ -875,7 +875,7 @@ model BookingPayment {
   amount     Float
   commission Float
   netAmount  Float
-  currency   String               @default("EUR")
+  currency   String               @default("TRY")
   status     BookingPaymentStatus @default(PENDING)
   method     String?
   paidAt     DateTime?
@@ -922,7 +922,7 @@ model CalendarPriceOverride {
   startTime String? // hourly slots only
   endTime   String? // hourly slots only
   price     Float
-  currency  String   @default("EUR")
+  currency  String   @default("TRY")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -995,7 +995,7 @@ model BoatPricing {
   listingModelKey String
   listingModel    ListingModelOption @relation(fields: [listingModelKey], references: [key])
   price           Decimal            @db.Decimal(10, 2)
-  currency        String             @default("EUR")
+  currency        String             @default("TRY")
 
   @@unique([boatId, listingModelKey])
   @@index([boatId])
@@ -1012,7 +1012,7 @@ model BoatSeasonalPrice {
   startDate       DateTime
   endDate         DateTime
   price           Decimal            @db.Decimal(10, 2)
-  currency        String             @default("EUR")
+  currency        String             @default("TRY")
 
   @@index([boatId])
   @@map("boat_seasonal_prices")
@@ -1026,7 +1026,7 @@ model BoatExtra {
   name        String
   description String?
   price       Decimal          @db.Decimal(10, 2)
-  currency    String           @default("EUR")
+  currency    String           @default("TRY")
   pricingType ExtraPricingType @default(PER_BOOKING)
   createdAt   DateTime         @default(now())
 

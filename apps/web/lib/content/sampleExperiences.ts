@@ -126,7 +126,7 @@ function sample(n: number, s: SampleInput): ExperienceDTO {
     pricingType: s.pricingType,
     childDiscountPercent: s.childDiscountPercent ?? null,
     currencyLocked: false,
-    displayCurrency: 'EUR',
+    displayCurrency: null,
     cancellationPolicy: s.cancellationPolicy,
     cancellationPolicyText: null,
     cancellationTiers: TIERS[s.cancellationPolicy],

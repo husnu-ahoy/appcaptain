@@ -94,7 +94,7 @@ export const SAMPLE_EXPERIENCE: ExperienceDTO = {
   pricingType: ExperiencePricingType.PER_PERSON,
   childDiscountPercent: 30,
   currencyLocked: false,
-  displayCurrency: 'EUR',
+  displayCurrency: null,
 
   /* 6. İptal politikası */
   cancellationPolicy: CancellationPolicyType.FREE_24H,

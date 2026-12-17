@@ -343,7 +343,7 @@ function ApproveModal({
         {formatDate(booking.startDate)} – {formatDate(booking.endDate)} tarihli talebi
         onaylıyorsun. İstersen toplam fiyatı belirtebilirsin.
       </p>
-      <Field label={`Toplam fiyat (${booking.currency}) — opsiyonel`}>
+      <Field label="Toplam fiyat (₺) — opsiyonel">
         <Input
           type="number"
           min={0}

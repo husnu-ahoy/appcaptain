@@ -763,13 +763,10 @@ function CustomerInfoFieldBuilder({
 
 export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps) {
   const [basePrice, setBasePrice] = useState(String(experience.basePrice || ""));
-  const [currency, setCurrency] = useState(experience.currency || "EUR");
   const [pricingType, setPricingType] = useState(experience.pricingType);
   const [childDiscountPercent, setChildDiscountPercent] = useState(
     experience.childDiscountPercent != null ? String(experience.childDiscountPercent) : ""
   );
-  const [currencyLocked, setCurrencyLocked] = useState(experience.currencyLocked);
-  const [displayCurrency, setDisplayCurrency] = useState(experience.displayCurrency ?? "");
   const { saving, error, fieldErrors, save } = useStepSave(ExperienceStep.PRICING);
 
   return (
@@ -781,11 +778,12 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
               experience.id,
               {
                 basePrice: Number(basePrice),
-                currency,
+                // Every price on Ahoy is in Turkish lira.
+                currency: "TRY",
                 pricingType,
                 childDiscountPercent: childDiscountPercent ? Number(childDiscountPercent) : null,
-                currencyLocked,
-                displayCurrency: displayCurrency || null,
+                currencyLocked: false,
+                displayCurrency: null,
               },
               (next) => { onSaved(next); onNext(); }
             )
@@ -802,8 +800,8 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
           <Input type="number" min="0" step="0.01" value={basePrice} onChange={(e) => setBasePrice(e.target.value)} />
         </Field>
         <Field>
-          <Label>Para birimi *</Label>
-          <Input value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} />
+          <Label>Para birimi</Label>
+          <Input value="Türk lirası (₺)" readOnly disabled />
         </Field>
       </div>
       <section>
@@ -829,25 +827,6 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
           max="100"
           value={childDiscountPercent}
           onChange={(e) => setChildDiscountPercent(e.target.value)}
-        />
-      </Field>
-      <Field>
-        <Checkbox
-          checked={currencyLocked}
-          onChange={(e) => setCurrencyLocked(e.target.checked)}
-          label="Zorunlu para birimi (müşteri görüntüleme para birimini değiştiremez)"
-        />
-      </Field>
-      <Field>
-        <Label>Alternatif gösterim para birimi</Label>
-        <p className="mb-2 text-xs text-gray-500">
-          Opsiyonel — seçilirse fiyatın yanında parantez içinde bu para biriminde de gösterilir. Satışı etkilemez.
-        </p>
-        <Input
-          value={displayCurrency}
-          onChange={(e) => setDisplayCurrency(e.target.value.toUpperCase())}
-          maxLength={3}
-          placeholder="Örn. EUR"
         />
       </Field>
       <SeasonalPricingBuilder experience={experience} onSaved={onSaved} />

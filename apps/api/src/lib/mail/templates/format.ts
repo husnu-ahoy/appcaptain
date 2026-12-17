@@ -34,7 +34,8 @@ export function bookingWhenShort(b: { startDate: Date; endDate: Date }): string 
 
 export function money(amount: number | null | undefined, currency: string | null | undefined): string | null {
   if (amount === null || amount === undefined || !Number.isFinite(amount) || amount <= 0) return null;
-  return `${AMOUNT.format(amount)} ${(currency || "EUR").toUpperCase()}`;
+  const code = (currency || "TRY").toUpperCase();
+  return `${AMOUNT.format(amount)} ${code === "TRY" ? "TL" : code}`;
 }
 
 /** The short reference shown to people: the last 8 characters, upper case. */

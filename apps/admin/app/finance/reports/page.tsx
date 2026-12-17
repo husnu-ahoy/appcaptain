@@ -41,7 +41,7 @@ export default function ReportsPage() {
   const exportUrl = api.getFinanceReportsExportUrl({ dateFrom: dateFrom || undefined, dateTo: dateTo || undefined });
 
   const fmtCurrency = (n: number) =>
-    `€ ${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    `₺${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   // For the bar chart — normalize to % of max
   const maxRevenue = data ? Math.max(...data.trend.map((r) => r.revenue), 1) : 1;
@@ -118,7 +118,7 @@ export default function ReportsPage() {
                 {data.trend.map((row) => {
                   const heightPct = (row.revenue / maxRevenue) * 100;
                   return (
-                    <div key={row.date} className="flex flex-col items-center gap-1 flex-1 min-w-[32px]" title={`${row.date}: €${row.revenue.toLocaleString("tr-TR", { maximumFractionDigits: 0 })}`}>
+                    <div key={row.date} className="flex flex-col items-center gap-1 flex-1 min-w-[32px]" title={`${row.date}: ₺${row.revenue.toLocaleString("tr-TR", { maximumFractionDigits: 0 })}`}>
                       <div className="w-full rounded-t bg-brand-500 transition-all" style={{ height: `${Math.max(heightPct, 2)}px`, minHeight: "2px" }} />
                       <span className="text-[9px] text-gray-400 rotate-45 origin-left whitespace-nowrap">
                         {row.date.slice(5)}

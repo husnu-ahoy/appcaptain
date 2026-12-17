@@ -98,7 +98,7 @@ export default function FinancePage() {
   const totalPages = Math.ceil(total / limit);
 
   const fmtAmount = (n: number, currency?: string | null) =>
-    `${currency ?? "€"} ${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    `${!currency || currency === "TRY" ? "₺" : `${currency} `}${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return (
     <div className="space-y-4">

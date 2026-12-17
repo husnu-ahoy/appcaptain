@@ -30,7 +30,7 @@ const SECTIONS = [
   {
     title: "Desteklenen Para Birimleri (JSON dizi)",
     keys: [
-      { key: "supported_currencies", label: "Para Birimleri", type: "textarea" as const, placeholder: '["EUR","USD","TRY","GBP"]' },
+      { key: "supported_currencies", label: "Para Birimleri", type: "textarea" as const, placeholder: '["TRY"]' },
     ],
   },
   {

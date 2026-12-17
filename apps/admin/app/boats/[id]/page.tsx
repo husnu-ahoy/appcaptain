@@ -109,7 +109,7 @@ export default function BoatDetailPage() {
     if (!entry) return;
     setPricingBusy(modelKey);
     try {
-      await api.updateBoatPricing(boat.id, modelKey, { price: Number(entry.price), currency: entry.currency });
+      await api.updateBoatPricing(boat.id, modelKey, { price: Number(entry.price), currency: "TRY" });
       await load();
     } catch (err) {
       alert(err instanceof ApiError ? err.message : "Fiyat güncellenemedi");
@@ -203,7 +203,7 @@ export default function BoatDetailPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "Rezervasyon", value: boat.stats.reservationCount },
-          { label: "Toplam Gelir", value: `€${boat.stats.totalRevenue.toLocaleString("tr-TR")}` },
+          { label: "Toplam Gelir", value: `₺${boat.stats.totalRevenue.toLocaleString("tr-TR")}` },
           { label: "Değerlendirme", value: boat.stats.reviewCount },
           { label: "Ortalama Puan", value: boat.stats.averageRating != null ? `⭐ ${boat.stats.averageRating}` : "—" },
         ].map((s) => (
@@ -401,13 +401,7 @@ export default function BoatDetailPage() {
                         onChange={(e) => setPricingEdit((prev) => ({ ...prev, [p.listingModelKey]: { ...entry, price: e.target.value } }))}
                         className="w-28 rounded-xl border border-gray-200 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
                       />
-                      <input
-                        type="text"
-                        maxLength={3}
-                        value={entry.currency}
-                        onChange={(e) => setPricingEdit((prev) => ({ ...prev, [p.listingModelKey]: { ...entry, currency: e.target.value.toUpperCase() } }))}
-                        className="w-16 rounded-xl border border-gray-200 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-                      />
+                      <span className="text-sm text-gray-500">₺</span>
                       <button
                         type="button"
                         disabled={pricingBusy === p.listingModelKey}
@@ -418,7 +412,7 @@ export default function BoatDetailPage() {
                       </button>
                     </>
                   ) : (
-                    <span className="font-semibold text-gray-900">{p.price} {p.currency}</span>
+                    <span className="font-semibold text-gray-900">₺{p.price.toLocaleString("tr-TR")}</span>
                   )}
                 </div>
               );

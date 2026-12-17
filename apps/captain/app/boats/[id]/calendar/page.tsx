@@ -333,7 +333,7 @@ export default function BoatCalendarPage({
             boatId={boatId}
             model={model}
             defaultPrice={availability?.defaultPrice}
-            currency={availability?.currency ?? "EUR"}
+            currency={availability?.currency ?? "TRY"}
             onClose={() => setCellMenu((m) => ({ ...m, open: false }))}
             onRefresh={fetchAvailability}
             onAddBlock={(date, startTime, endTime) => {
@@ -479,7 +479,7 @@ function MonthView({ availability, model, currentDate, onCellClick }: ViewProps)
                 </span>
                 {info?.basePrice != null && (
                   <p className="mt-1 text-[10px] font-bold" style={{ color: colors.text }}>
-                    €{info.basePrice}
+                    ₺{info.basePrice}
                   </p>
                 )}
                 {info && info.status !== SlotStatus.AVAILABLE && (
@@ -567,7 +567,7 @@ function WeekView({ availability, model, currentDate, onCellClick }: ViewProps) 
                     <p className="text-[10px] font-semibold text-red-500">Dolu</p>
                   )}
                   {slot?.basePrice != null && (
-                    <p className="text-[10px] text-gray-500">€{slot.basePrice}</p>
+                    <p className="text-[10px] text-gray-500">₺{slot.basePrice}</p>
                   )}
                 </div>
               );
@@ -616,7 +616,7 @@ function WeekView({ availability, model, currentDate, onCellClick }: ViewProps) 
                 )}
                 {info?.basePrice != null && (
                   <p className="mt-2 text-sm font-bold" style={{ color: colors.text }}>
-                    €{info.basePrice}
+                    ₺{info.basePrice}
                   </p>
                 )}
               </div>
@@ -672,7 +672,7 @@ function DayView({ availability, model, currentDate, onCellClick }: ViewProps) {
                 </span>
                 {slot.basePrice != null && (
                   <span className="ml-auto text-sm font-bold" style={{ color: colors.text }}>
-                    €{slot.basePrice}
+                    ₺{slot.basePrice}
                   </span>
                 )}
               </div>
@@ -712,7 +712,7 @@ function DayView({ availability, model, currentDate, onCellClick }: ViewProps) {
       </p>
       {info?.basePrice != null && (
         <p className="mt-4 text-2xl font-bold" style={{ color: colors.text }}>
-          €{info.basePrice} / {calendarModelLabel(model)}
+          ₺{info.basePrice} / {calendarModelLabel(model)}
         </p>
       )}
     </div>
@@ -810,7 +810,7 @@ function CellContextMenu({
           <label className="mb-1.5 block text-xs font-medium text-gray-500">Baz Fiyat</label>
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">€</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">₺</span>
               <input
                 type="number"
                 value={priceInput}

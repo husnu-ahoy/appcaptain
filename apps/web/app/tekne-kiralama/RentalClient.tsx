@@ -205,7 +205,7 @@ export default function RentalClient({
       price: niceBounds(prices, priceStep(rawPrice)),
       length: niceBounds(boats.map(b => b.length).filter((v): v is number => v != null), 1),
       power: niceBounds(boats.map(b => b.enginePowerHp).filter((v): v is number => v != null), 10),
-      currency: boats.flatMap(b => b.pricing)[0]?.currency ?? 'EUR',
+      currency: boats.flatMap(b => b.pricing)[0]?.currency ?? 'TRY',
       maxGuests: Math.max(12, ...boats.map(b => b.capacity ?? 0)),
     }
   }, [boats])

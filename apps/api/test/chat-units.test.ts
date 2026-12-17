@@ -169,8 +169,9 @@ describe("tools", () => {
   });
 
   test("a budget compares prices in its own currency only", () => {
-    assert.deepEqual(ids(filterBoats(boats, { max_price: 1000 })), ["cesme-sail"]);
-    assert.deepEqual(ids(filterBoats(boats, { max_price: 25000, currency: "TRY" })), ["tl-boat"]);
+    assert.deepEqual(ids(filterBoats(boats, { max_price: 1000, currency: "EUR" })), ["cesme-sail"]);
+    // Without a currency the budget is in Turkish lira, the currency of every Ahoy price.
+    assert.deepEqual(ids(filterBoats(boats, { max_price: 25000 })), ["tl-boat"]);
   });
 
   test("bad input never reaches the database", async () => {

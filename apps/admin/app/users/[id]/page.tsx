@@ -275,8 +275,8 @@ export default function OwnerDetailPage() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
           { label: "Toplam İlan", value: stats.boatCount },
-          { label: "Toplam Kazanç", value: `€${stats.totalRevenue.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
-          { label: "Platform Komisyonu", value: `€${stats.totalCommission.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+          { label: "Toplam Kazanç", value: `₺${stats.totalRevenue.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+          { label: "Platform Komisyonu", value: `₺${stats.totalCommission.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
           { label: "Ortalama Puan", value: stats.avgRating !== null ? stats.avgRating.toFixed(1) + " / 5" : "—" },
         ].map((s) => (
           <div key={s.label} className="rounded-card border border-gray-200/70 bg-white p-4 shadow-card">

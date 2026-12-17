@@ -32,7 +32,7 @@ const editBoatSchema = z.object({
 
 const editPricingSchema = z.object({
   price: z.number().positive(),
-  currency: z.string().length(3).default("EUR"),
+  currency: z.string().length(3).default("TRY"),
 });
 
 const reorderPhotosSchema = z.object({

@@ -283,7 +283,7 @@ export default function AdminBoatsPage() {
               ✕
             </button>
           )}
-          <span className="text-xs font-medium text-gray-500 ml-2">Fiyat (€):</span>
+          <span className="text-xs font-medium text-gray-500 ml-2">Fiyat (₺):</span>
           <input
             type="number"
             min={0}

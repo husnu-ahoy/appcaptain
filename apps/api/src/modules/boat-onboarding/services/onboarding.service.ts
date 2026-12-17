@@ -528,7 +528,7 @@ export async function saveDraft(boatId: string, input: BoatDraftPatchInput) {
           parsed.pricing.map((p) => ({
             listingModelKey: p.listingModelKey,
             price: p.price,
-            currency: p.currency ?? "EUR",
+            currency: p.currency ?? "TRY",
           }))
         );
       }

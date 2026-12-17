@@ -122,7 +122,7 @@ export default function GuestDetailPage() {
         {[
           { label: "Rezervasyon", value: user.stats.reservationCount },
           { label: "Yorum", value: user.stats.reviewCount },
-          { label: "Toplam Harcama", value: `€${user.stats.totalSpending.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+          { label: "Toplam Harcama", value: `₺${user.stats.totalSpending.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
         ].map((stat) => (
           <div key={stat.label} className="rounded-card border border-gray-200/70 bg-white p-4 shadow-card">
             <div className="text-xs font-medium uppercase tracking-wide text-gray-500">{stat.label}</div>
@@ -236,7 +236,7 @@ export default function GuestDetailPage() {
                   </td>
                   <td className="px-4 py-3 text-gray-500">{r.guests}</td>
                   <td className="px-4 py-3 text-gray-700">
-                    {r.totalPrice ? `€${Number(r.totalPrice).toLocaleString("tr-TR")}` : "—"}
+                    {r.totalPrice ? `₺${Number(r.totalPrice).toLocaleString("tr-TR")}` : "—"}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${RESERVATION_STATUS_COLORS[r.status] ?? "bg-gray-100 text-gray-600"}`}>

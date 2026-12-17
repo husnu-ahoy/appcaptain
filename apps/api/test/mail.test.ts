@@ -55,7 +55,7 @@ const bookingRow = (over: Record<string, unknown> = {}) => ({
   startTime: "10:00",
   endTime: "18:00",
   totalPrice: 900,
-  currency: "EUR",
+  currency: "TRY",
   message: "Merhaba <script>alert(1)</script>\nİkinci satır",
   rejectionNote: null,
   boat: { title: HOSTILE_TITLE, owner: { email: "kaptan@example.com", fullName: "Kemal Reis" } },
@@ -158,7 +158,7 @@ describe("booking e-mails", () => {
       assert.ok(!mail.body.html.includes("<img src=x") && !mail.body.html.includes("<script>"), "user text is escaped");
       assert.ok(mail.body.html.includes("1 Haziran 2030"), "the booking day, in UTC");
       assert.ok(mail.body.html.includes("10:00–18:00"));
-      assert.ok(mail.body.html.includes("900 EUR"));
+      assert.ok(mail.body.html.includes("900 TL"));
       assert.ok(mail.body.html.includes("#ABCD1234"), "short reference");
     }
     assert.ok(guest.body.html.includes('href="https://web.example/rezervasyonlarim"'));
@@ -172,7 +172,7 @@ describe("booking e-mails", () => {
     await bookings.approveBooking("ckbooking0000000000abcd1234", "cap_1", 900);
     assert.equal(to(0), "ayse@example.com");
     assert.equal(resend.sent[0]!.body.subject, `Rezervasyonun onaylandı: ${HOSTILE_TITLE}`);
-    assert.ok(resend.sent[0]!.body.text.includes("Toplam tutar: 900 EUR"));
+    assert.ok(resend.sent[0]!.body.text.includes("Toplam tutar: 900 TL"));
 
     resend.sent.length = 0;
     stub(db.prisma.booking).findUnique = async () => bookingRow({ rejectionNote: "Tekne <bakımda>" });

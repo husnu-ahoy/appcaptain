@@ -16,7 +16,7 @@ const booking = (over: Partial<Record<string, unknown>> = {}) => ({
   guestEmail: "ayse@example.com",
   status: "PENDING",
   totalPrice: null,
-  currency: "EUR",
+  currency: "TRY",
   startDate: "2030-06-01T00:00:00.000Z",
   endDate: "2030-06-03T00:00:00.000Z",
   boat: { name: "Bavaria" },

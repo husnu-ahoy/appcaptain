@@ -79,6 +79,8 @@ export class PrismaBookingRepository implements BookingRepository {
           startTime: input.startTime ?? null,
           endTime: input.endTime ?? null,
           message: input.message ?? null,
+          // Ahoy prices are in Turkish lira; set it here rather than relying on the column default.
+          currency: "TRY",
         },
         include: includeBoat,
       });
