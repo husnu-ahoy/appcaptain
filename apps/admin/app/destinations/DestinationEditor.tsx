@@ -22,11 +22,23 @@ import {
 } from "../../lib/destinations-api";
 
 type Locale = "tr" | "en";
-const LOCALE_FIELDS = ["name", "subtitle", "title", "intro", "body", "seoTitle", "seoDescription"] as const;
+const LOCALE_FIELDS = ["name", "subtitle", "title", "intro", "body", "seoTitle", "seoDescription", "nameIn", "nameFrom"] as const;
 type LocaleKey = (typeof LOCALE_FIELDS)[number];
 type LocaleFields = Record<LocaleKey, string>;
+type FaqRow = { q: string; a: string };
+type StoredLocale = Partial<Record<LocaleKey, string>> & { faq?: FaqRow[] };
 
-const emptyLocale = (): LocaleFields => ({ name: "", subtitle: "", title: "", intro: "", body: "", seoTitle: "", seoDescription: "" });
+const emptyLocale = (): LocaleFields => ({
+  name: "",
+  subtitle: "",
+  title: "",
+  intro: "",
+  body: "",
+  seoTitle: "",
+  seoDescription: "",
+  nameIn: "",
+  nameFrom: "",
+});
 
 interface FormState {
   slug: string;
@@ -37,6 +49,8 @@ interface FormState {
   area: AreaEditorValue;
   tr: LocaleFields;
   en: LocaleFields;
+  /** Questions and answers per language; kept apart from the plain text fields. */
+  faq: Record<Locale, FaqRow[]>;
 }
 
 const blankForm = (): FormState => ({
@@ -48,15 +62,18 @@ const blankForm = (): FormState => ({
   area: { centerLat: null, centerLng: null, radiusKm: 5, areaGeojson: null, googlePlaceId: null },
   tr: emptyLocale(),
   en: emptyLocale(),
+  faq: { tr: [], en: [] },
 });
 
 function fromDestination(d: AdminDestination): FormState {
-  const content = (d.content ?? {}) as Partial<Record<Locale, Partial<Record<LocaleKey, string>>>>;
-  const locale = (l?: Partial<Record<LocaleKey, string>>): LocaleFields => {
+  const content = (d.content ?? {}) as Partial<Record<Locale, StoredLocale>>;
+  const locale = (l?: StoredLocale): LocaleFields => {
     const out = emptyLocale();
     for (const k of LOCALE_FIELDS) out[k] = l?.[k] ?? "";
     return out;
   };
+  const faq = (l?: StoredLocale): FaqRow[] =>
+    (Array.isArray(l?.faq) ? l.faq : []).map((f) => ({ q: String(f?.q ?? ""), a: String(f?.a ?? "") }));
   return {
     slug: d.slug,
     slugTouched: true,
@@ -66,6 +83,7 @@ function fromDestination(d: AdminDestination): FormState {
     area: { centerLat: d.centerLat, centerLng: d.centerLng, radiusKm: d.radiusKm, areaGeojson: d.areaGeojson, googlePlaceId: d.googlePlaceId },
     tr: locale(content.tr),
     en: locale(content.en),
+    faq: { tr: faq(content.tr), en: faq(content.en) },
   };
 }
 
@@ -78,8 +96,17 @@ function compact(l: LocaleFields): Partial<LocaleFields> {
   return out;
 }
 
+/** Rows with at least one side filled in; a half-filled row is left for validation to point at. */
+function faqRows(rows: FaqRow[]): FaqRow[] {
+  return rows.map((r) => ({ q: r.q.trim(), a: r.a.trim() })).filter((r) => r.q || r.a);
+}
+
 function toInput(f: FormState) {
-  const en = compact(f.en);
+  const withFaq = (fields: Partial<LocaleFields>, rows: FaqRow[]) => {
+    const faq = faqRows(rows);
+    return faq.length > 0 ? { ...fields, faq } : fields;
+  };
+  const en = withFaq(compact(f.en), f.faq.en);
   return {
     slug: f.slug.trim(),
     kind: f.kind,
@@ -90,7 +117,7 @@ function toInput(f: FormState) {
     centerLng: f.area.centerLng,
     radiusKm: f.area.areaGeojson ? null : f.area.radiusKm,
     areaGeojson: f.area.areaGeojson,
-    content: { tr: compact(f.tr), ...(Object.keys(en).length > 0 ? { en } : {}) },
+    content: { tr: withFaq(compact(f.tr), f.faq.tr), ...(Object.keys(en).length > 0 ? { en } : {}) },
   };
 }
 
@@ -100,6 +127,7 @@ type Issue = NonNullable<ReturnType<typeof destinationInputSchema.safeParse>["er
 function issueText(issue: Issue): string {
   const path = issue.path.join(".");
   if (path === "centerLat" || path === "centerLng") return "Haritada bir yer seç ya da ara";
+  if (issue.code === "too_big" && issue.type === "array") return `En fazla ${issue.maximum} soru`;
   if (issue.code === "too_big") return `En fazla ${issue.maximum} karakter`;
   if (issue.code === "too_small" && issue.type === "string") return `En az ${issue.minimum} karakter`;
   if (issue.code === "invalid_type") return "Bu alan gerekli";
@@ -219,6 +247,11 @@ export default function DestinationEditor({ id }: { id?: string }) {
       return next;
     });
     setFieldErrors((e) => ({ ...e, [`content.${l}.${key}`]: "" }));
+  }
+
+  function setFaq(l: Locale, rows: FaqRow[]) {
+    setForm((f) => ({ ...f, faq: { ...f.faq, [l]: rows } }));
+    setFieldErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith(`content.${l}.faq`))));
   }
 
   function validate(): boolean {
@@ -548,11 +581,29 @@ export default function DestinationEditor({ id }: { id?: string }) {
           <Field label="Sayfa başlığı (H1)" hint={`Boş: “${texts.name} tekne kiralama”.`} error={err(`content.${locale}.title`)}>
             <Input value={l.title} onChange={(e) => setLocaleField(locale, "title", e.target.value)} placeholder={`${texts.name} tekne kiralama`} />
           </Field>
+          {locale === "tr" ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Adın -de hâli"
+                hint={`Sayfa başlıklarında: “${texts.nameIn} kiralık tekneler”. Boşsa kurala göre yazılır; “Eminönü'nde” gibi istisnaları buraya yaz.`}
+                error={err("content.tr.nameIn")}
+              >
+                <Input value={l.nameIn} onChange={(e) => setLocaleField("tr", "nameIn", e.target.value)} placeholder={texts.nameIn} />
+              </Field>
+              <Field label="Adın -den hâli" hint={`Örn. “${texts.nameFrom} Boğaz turu rotaları”.`} error={err("content.tr.nameFrom")}>
+                <Input value={l.nameFrom} onChange={(e) => setLocaleField("tr", "nameFrom", e.target.value)} placeholder={texts.nameFrom} />
+              </Field>
+            </div>
+          ) : null}
           <Field label="Giriş" hint="Başlığın altında, 1–3 cümle. Arama motoru açıklaması boşsa bu kullanılır." error={err(`content.${locale}.intro`)}>
             <Textarea value={l.intro} onChange={(e) => setLocaleField(locale, "intro", e.target.value)} rows={3} />
           </Field>
-          <Field label="Uzun metin" hint="Tekne listesinin altında. Paragrafları boş bir satırla ayır." error={err(`content.${locale}.body`)}>
-            <Textarea value={l.body} onChange={(e) => setLocaleField(locale, "body", e.target.value)} rows={8} />
+          <Field
+            label="Uzun metin"
+            hint="Tekne listesinin altında. Paragrafları boş bir satırla ayır. Başlık için satırın başına ## (alt başlık için ###), madde için - yaz."
+            error={err(`content.${locale}.body`)}
+          >
+            <Textarea value={l.body} onChange={(e) => setLocaleField(locale, "body", e.target.value)} rows={12} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={counted("SEO başlığı", l.seoTitle, DESTINATION_LIMITS.seoTitle)} error={err(`content.${locale}.seoTitle`)}>
@@ -561,6 +612,45 @@ export default function DestinationEditor({ id }: { id?: string }) {
             <Field label={counted("SEO açıklaması", l.seoDescription, DESTINATION_LIMITS.seoDescription)} error={err(`content.${locale}.seoDescription`)}>
               <Textarea value={l.seoDescription} onChange={(e) => setLocaleField(locale, "seoDescription", e.target.value)} rows={3} placeholder={texts.seoDescription} />
             </Field>
+          </div>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-sm font-semibold text-gray-900">
+                Sık sorulan sorular ({form.faq[locale].length}/{DESTINATION_LIMITS.faqItems})
+              </p>
+              <p className="text-xs text-gray-500">Metnin altında akordeon olarak ve arama motorları için SSS işaretlemesiyle çıkar.</p>
+            </div>
+            {err(`content.${locale}.faq`) ? <Alert>{err(`content.${locale}.faq`)}</Alert> : null}
+            {form.faq[locale].map((row, i) => (
+              <div key={i} className="grid gap-3 rounded-xl border border-gray-200 p-4">
+                <Field label={`Soru ${i + 1}`} error={err(`content.${locale}.faq.${i}.q`)}>
+                  <Input
+                    value={row.q}
+                    onChange={(e) => setFaq(locale, form.faq[locale].map((r, j) => (j === i ? { ...r, q: e.target.value } : r)))}
+                  />
+                </Field>
+                <Field label="Cevap" error={err(`content.${locale}.faq.${i}.a`)}>
+                  <Textarea
+                    value={row.a}
+                    rows={3}
+                    onChange={(e) => setFaq(locale, form.faq[locale].map((r, j) => (j === i ? { ...r, a: e.target.value } : r)))}
+                  />
+                </Field>
+                <div className="flex justify-end">
+                  <Button type="button" variant="ghost" onClick={() => setFaq(locale, form.faq[locale].filter((_, j) => j !== i))}>
+                    Soruyu sil
+                  </Button>
+                </div>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={form.faq[locale].length >= DESTINATION_LIMITS.faqItems}
+              onClick={() => setFaq(locale, [...form.faq[locale], { q: "", a: "" }])}
+            >
+              Soru ekle
+            </Button>
           </div>
           {locale === "tr" ? (
             <div className="rounded-xl border border-gray-200 bg-gray-50 p-4" aria-label="Arama sonucu önizlemesi">

@@ -5,6 +5,7 @@ import RentalClient from '../RentalClient'
 import DestinationSections from './DestinationSections'
 import { fetchBoats } from '@/lib/api'
 import { readTimes } from '@/lib/bookingPrice'
+import { boatTypeCounts, startingPriceLine } from '@/lib/destinationSummary'
 import { fetchDestinationBoats, fetchDestinationPage } from '@/lib/destinations'
 import { bboxAround, type BBox } from '@/lib/geoArea'
 import { SITE_URL } from '@/lib/siteLinks'
@@ -89,6 +90,17 @@ export default async function DestinationPage({ params, searchParams }: Props) {
     '@type': 'BreadcrumbList',
     itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: `${SITE_URL}${c.path}` })),
   }
+  // The same questions and answers the page shows (DestinationSections).
+  const faq = page.texts.faq ?? []
+  const faqLd =
+    faq.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+        }
+      : null
+  const ld = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c')
 
   return (
     <>
@@ -109,6 +121,9 @@ export default async function DestinationPage({ params, searchParams }: Props) {
           title: page.texts.title,
           subtitle: page.texts.subtitle,
           intro: page.texts.intro,
+          nameIn: page.texts.nameIn,
+          priceFrom: startingPriceLine(boats),
+          boatTypes: boatTypeCounts(boats),
           coverImageUrl: page.coverImageUrl,
           parent: page.parent,
           outline: page.area?.geojson ?? null,
@@ -122,7 +137,8 @@ export default async function DestinationPage({ params, searchParams }: Props) {
         initialTimes={readTimes(sp.from, sp.to)}
         initialCabins={Number.isInteger(cabinCount) && cabinCount > 0 && cabinCount <= 20 ? cabinCount : 0}
       />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLd) }} />
+      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(faqLd) }} />}
     </>
   )
 }

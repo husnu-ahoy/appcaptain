@@ -32,6 +32,12 @@ export const DESTINATION_LIMITS = {
   radiusKm: 300,
   /** Vertices in a drawn area, all rings together. */
   vertices: 5000,
+  /** Questions and answers on one page, and their lengths. */
+  faqItems: 10,
+  faqQuestion: 200,
+  faqAnswer: 800,
+  /** The name with a Turkish case ending: "Kandilli'de", "Eminönü'nden". */
+  nameCase: 90,
 } as const;
 
 /** a-z, 0-9 and single hyphens, as in the database check. */
@@ -60,6 +66,13 @@ const optionalText = (max: number) =>
     .optional()
     .transform((v) => (v ? v : undefined));
 
+/** One question and its answer, shown on the page and marked up as FAQPage. */
+export const destinationFaqItemSchema = z.object({
+  q: z.string().trim().min(5, "Soru en az 5 karakter olmalı").max(DESTINATION_LIMITS.faqQuestion),
+  a: z.string().trim().min(5, "Cevap en az 5 karakter olmalı").max(DESTINATION_LIMITS.faqAnswer),
+});
+export type DestinationFaqItem = z.infer<typeof destinationFaqItemSchema>;
+
 export const destinationLocaleSchema = z.object({
   /** "Göcek" */
   name: z.string().trim().min(2, "Ad en az 2 karakter olmalı").max(DESTINATION_LIMITS.name),
@@ -69,10 +82,26 @@ export const destinationLocaleSchema = z.object({
   title: optionalText(DESTINATION_LIMITS.title),
   /** A short paragraph under the heading. */
   intro: optionalText(DESTINATION_LIMITS.intro),
-  /** The longer text further down; blank lines separate paragraphs. */
+  /**
+   * The longer text further down. Blank lines separate paragraphs; a line may
+   * start with "## " (heading), "### " (subheading) or "- " (list item). No HTML.
+   */
   body: optionalText(DESTINATION_LIMITS.body),
   seoTitle: optionalText(DESTINATION_LIMITS.seoTitle),
   seoDescription: optionalText(DESTINATION_LIMITS.seoDescription),
+  /**
+   * Turkish only: the name in the locative ("Kandilli'de") and ablative
+   * ("Kandilli'den") for headings. Empty means the regular rule; set them for
+   * names the rule gets wrong, such as "Eminönü'nde" or "Anadolu Hisarı'ndan".
+   */
+  nameIn: optionalText(DESTINATION_LIMITS.nameCase),
+  nameFrom: optionalText(DESTINATION_LIMITS.nameCase),
+  /** Questions and answers under the text. */
+  faq: z
+    .array(destinationFaqItemSchema)
+    .max(DESTINATION_LIMITS.faqItems, `En fazla ${DESTINATION_LIMITS.faqItems} soru`)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
 });
 export type DestinationLocaleContent = z.infer<typeof destinationLocaleSchema>;
 
@@ -140,6 +169,11 @@ export interface DestinationTexts {
   body: string | null;
   seoTitle: string;
   seoDescription: string;
+  /** "Kandilli'de" ("in Kandilli" in English). */
+  nameIn: string;
+  /** "Kandilli'den" ("from Kandilli" in English). */
+  nameFrom: string;
+  faq: DestinationFaqItem[];
 }
 
 /** Page texts with defaults for the fields an admin left empty. */
@@ -148,6 +182,10 @@ export function destinationTexts(content: unknown, locale: DestinationLocale = "
   const l = all[locale] ?? all.tr ?? {};
   const name = l.name?.trim() || "Destinasyon";
   const intro = l.intro?.trim() || null;
+  const turkish = locale === "tr" || !all[locale];
+  const faq = (Array.isArray(l.faq) ? l.faq : []).filter(
+    (f): f is DestinationFaqItem => !!f && typeof f.q === "string" && typeof f.a === "string" && !!f.q.trim() && !!f.a.trim(),
+  );
   return {
     name,
     subtitle: l.subtitle?.trim() || null,
@@ -158,5 +196,96 @@ export function destinationTexts(content: unknown, locale: DestinationLocale = "
     seoDescription:
       l.seoDescription?.trim() ||
       (intro ? intro.slice(0, DESTINATION_LIMITS.seoDescription) : `${name} çevresinden kalkan tekneleri karşılaştır, doğrulanmış kaptanlarla güvenle kirala.`),
+    nameIn: l.nameIn?.trim() || (turkish ? turkishCase(name, "locative") : `in ${name}`),
+    nameFrom: l.nameFrom?.trim() || (turkish ? turkishCase(name, "ablative") : `from ${name}`),
+    faq: faq.map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
   };
+}
+
+/* ------------------------- Turkish case endings ------------------------- */
+
+const lastVowelOf = (word: string) => word.match(/[aeıioöuü](?=[^aeıioöuü]*$)/)?.[0] ?? "e";
+
+/**
+ * A proper name with the locative ("Kandilli'de", "Bebek'te", "Kalamış'ta") or
+ * ablative ("Kandilli'den", "Üsküdar'dan") ending, by vowel harmony and
+ * consonant assimilation. Names that end in a possessive need a buffer "n"
+ * ("Eminönü'nde", "Anadolu Hisarı'ndan"), which a rule cannot see; those are
+ * set by hand in nameIn/nameFrom.
+ */
+export function turkishCase(name: string, kind: "locative" | "ablative"): string {
+  const word = name.trim();
+  const lower = word.toLocaleLowerCase("tr");
+  const front = "eiöü".includes(lastVowelOf(lower));
+  const hard = "çfhkpsşt".includes(lower.slice(-1));
+  const ending = `${hard ? "t" : "d"}${front ? "e" : "a"}${kind === "ablative" ? "n" : ""}`;
+  return `${word}'${ending}`;
+}
+
+const ONES_ABLATIVE = ["dan", "den", "den", "ten", "ten", "ten", "dan", "den", "den", "dan"];
+const TENS_ABLATIVE = ["", "dan", "den", "dan", "tan", "den", "tan", "ten", "den", "dan"];
+
+/**
+ * The ablative ending after a number as it is read aloud: 950 → "den"
+ * (dokuz yüz elli), 1.240 → "tan" (kırk), 3 → "ten" (üç), 15.000 → "den" (bin).
+ */
+export function ablativeSuffixForNumber(n: number): string {
+  const i = Math.abs(Math.round(n));
+  if (i === 0) return "dan";
+  if (i % 10) return ONES_ABLATIVE[i % 10]!;
+  if (i % 100) return TENS_ABLATIVE[(i % 100) / 10]!;
+  if (i % 1000) return "den"; // yüz
+  if (i % 1_000_000) return "den"; // bin
+  return "dan"; // milyon, milyar
+}
+
+/* --------------------------- the long text --------------------------- */
+
+export type DestinationBodyBlock =
+  | { type: "h2" | "h3" | "p"; text: string }
+  | { type: "ul"; items: string[] };
+
+/**
+ * The long text as blocks: "## " and "### " lines become headings, "- " lines
+ * a list, everything else paragraphs separated by blank lines. Older texts
+ * (plain paragraphs) come out exactly as before. Nothing is treated as HTML.
+ */
+export function parseDestinationBody(body: string | null | undefined): DestinationBodyBlock[] {
+  const blocks: DestinationBodyBlock[] = [];
+  let paragraph: string[] = [];
+  let list: string[] | null = null;
+  const flushParagraph = () => {
+    if (paragraph.length) blocks.push({ type: "p", text: paragraph.join(" ") });
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (list?.length) blocks.push({ type: "ul", items: list });
+    list = null;
+  };
+  for (const raw of (body ?? "").replace(/\r\n?/g, "\n").split("\n")) {
+    const line = raw.trim();
+    if (!line) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+    const heading = /^(#{2,3})\s+(.+)$/.exec(line);
+    if (heading) {
+      flushParagraph();
+      flushList();
+      blocks.push({ type: heading[1]!.length === 2 ? "h2" : "h3", text: heading[2]!.replace(/\s+#+$/, "").trim() });
+      continue;
+    }
+    const item = /^[-•]\s+(.+)$/.exec(line);
+    if (item) {
+      flushParagraph();
+      (list ??= []).push(item[1]!.trim());
+      continue;
+    }
+    flushList();
+    paragraph.push(line);
+  }
+  flushParagraph();
+  flushList();
+  return blocks;
 }

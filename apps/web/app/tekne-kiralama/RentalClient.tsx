@@ -116,6 +116,12 @@ export interface DestinationView {
   title: string
   subtitle: string | null
   intro: string | null
+  /** "Kandilli'de": the name with the locative ending, for "Kandilli'de kiralık tekneler". */
+  nameIn?: string
+  /** "₺950'den başlayan fiyatlarla", from the boats in the area; null when it has none. */
+  priceFrom?: string | null
+  /** The area's boats by type, for quick filters; empty when it has none. */
+  boatTypes?: { key: string; label: string; count: number }[]
   coverImageUrl: string | null
   parent: { slug: string; name: string } | null
   /** GeoJSON outline of its area, drawn on the map. */
@@ -424,7 +430,7 @@ export default function RentalClient({
 
   return (
     <MapsProvider>
-    <div className="sh-home sh-rl-page">
+    <div className={`sh-home sh-rl-page${destination ? ' sh-rl-page--dest' : ''}`}>
       <div className="sh-container">
         <nav className="sh-crumbs" aria-label="Sayfa yolu">
           <Link href="/">Ana sayfa</Link>
@@ -464,6 +470,25 @@ export default function RentalClient({
             <p className="sh-rl-sub">
               {destination?.intro ?? 'Doğrulanmış kaptanların teknelerini karşılaştır, sana uygun olanı seç ve rezervasyon talebini gönder.'}
             </p>
+            {destination?.priceFrom && <p className="sh-rl-from">{destination.priceFrom}</p>}
+            {destination?.boatTypes && destination.boatTypes.length > 0 && (
+              <div className="sh-rl-types">
+                <span>{destination.nameIn ?? destination.name} kiralık tekneler:</span>
+                {destination.boatTypes.map(t => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    aria-pressed={f.types.includes(t.key)}
+                    onClick={() => {
+                      set('types', [t.key])
+                      document.getElementById('rl-count')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }}
+                  >
+                    {t.label} ({t.count})
+                  </button>
+                ))}
+              </div>
+            )}
             {mapsOn && (
               <div className="sh-rl-search">
                 <PlaceSearchBox area={area} onPick={pickArea} onClear={clearArea} />
@@ -472,7 +497,13 @@ export default function RentalClient({
           </div>
           {destination?.coverImageUrl && (
             <div className="sh-rl-cover">
-              <Image src={destination.coverImageUrl} alt={destination.name} fill priority sizes="(max-width: 860px) 100vw, 480px" />
+              <Image
+                src={destination.coverImageUrl}
+                alt={`${destination.nameIn ?? destination.name} kiralık tekneler`}
+                fill
+                priority
+                sizes="(max-width: 860px) 100vw, 480px"
+              />
             </div>
           )}
         </header>

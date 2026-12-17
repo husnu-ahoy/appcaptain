@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { destinationInputSchema, destinationTexts, slugifyDestination } from "../src/destinations.ts";
+import {
+  ablativeSuffixForNumber,
+  destinationInputSchema,
+  destinationTexts,
+  parseDestinationBody,
+  slugifyDestination,
+  turkishCase,
+} from "../src/destinations.ts";
 
 const base = {
   slug: "bodrum",
@@ -63,4 +70,60 @@ test("page texts fall back to sensible defaults", () => {
   assert.equal(destinationTexts({ tr: { name: "Bodrum" }, en: { name: "Bodrum EN" } }, "en").name, "Bodrum EN");
   assert.equal(destinationTexts({ tr: { name: "Bodrum" } }, "en").name, "Bodrum", "missing English falls back to Turkish");
   assert.equal(destinationTexts(null).name, "Destinasyon");
+});
+
+test("questions and answers are validated, and an empty list is not stored", () => {
+  const faq = [{ q: "Teknede yüzebilir miyim?", a: "Boğaz'da akıntı güçlü; yüzme molasını kaptanla planla." }];
+  const parsed = destinationInputSchema.parse({ ...base, content: { tr: { name: "Bodrum", faq } } });
+  assert.deepEqual(parsed.content.tr.faq, faq);
+  const empty = destinationInputSchema.parse({ ...base, content: { tr: { name: "Bodrum", faq: [] } } });
+  assert.equal(JSON.stringify(empty.content), '{"tr":{"name":"Bodrum"}}');
+  const issue = (tr: object) => destinationInputSchema.safeParse({ ...base, content: { tr: { name: "Bodrum", ...tr } } }).error?.issues[0]?.path.join(".");
+  assert.equal(issue({ faq: [{ q: "Ne?", a: "Kısa ama yeterli bir cevap." }] }), "content.tr.faq.0.q");
+  assert.equal(issue({ faq: [{ q: "Uzunca bir soru metni", a: "" }] }), "content.tr.faq.0.a");
+  assert.equal(issue({ faq: Array.from({ length: 11 }, () => faq[0]) }), "content.tr.faq");
+});
+
+test("names get the right Turkish case endings, with hand-set exceptions", () => {
+  assert.equal(turkishCase("Kandilli", "locative"), "Kandilli'de");
+  assert.equal(turkishCase("Kandilli", "ablative"), "Kandilli'den");
+  assert.equal(turkishCase("Bebek", "locative"), "Bebek'te");
+  assert.equal(turkishCase("Bebek", "ablative"), "Bebek'ten");
+  assert.equal(turkishCase("Üsküdar", "ablative"), "Üsküdar'dan");
+  assert.equal(turkishCase("Kalamış", "locative"), "Kalamış'ta");
+  assert.equal(turkishCase("Karaköy", "ablative"), "Karaköy'den");
+  assert.equal(turkishCase("Kuruçeşme", "locative"), "Kuruçeşme'de");
+  const t = destinationTexts({ tr: { name: "Eminönü", nameIn: "Eminönü'nde", nameFrom: "Eminönü'nden" } });
+  assert.equal(t.nameIn, "Eminönü'nde");
+  assert.equal(t.nameFrom, "Eminönü'nden");
+  assert.equal(destinationTexts({ tr: { name: "Kuleli" } }).nameFrom, "Kuleli'den");
+  assert.equal(destinationTexts({ tr: { name: "Kuleli" }, en: { name: "Kuleli" } }, "en").nameIn, "in Kuleli");
+});
+
+test("the ablative after a number follows how the number is read", () => {
+  const cases: [number, string][] = [
+    [950, "den"], [1240, "tan"], [1230, "dan"], [3, "ten"], [6, "dan"], [9, "dan"], [10, "dan"], [20, "den"],
+    [60, "tan"], [70, "ten"], [80, "den"], [90, "dan"], [1500, "den"], [15000, "den"], [2_000_000, "dan"], [0, "dan"],
+  ];
+  for (const [n, want] of cases) assert.equal(ablativeSuffixForNumber(n), want, String(n));
+});
+
+test("the long text: headings, lists and paragraphs, and old texts unchanged", () => {
+  const blocks = parseDestinationBody(
+    "## Kandilli'den rotalar\nGiriş cümlesi\nikinci satır.\n\n- Kuzeye: iki hisar.\n- Güneye: köprü.\n\n### Saatlik\nKısa tur. ##\n\n# tek kare başlık değil\n<b>html</b> metin kalır"
+  );
+  assert.deepEqual(blocks, [
+    { type: "h2", text: "Kandilli'den rotalar" },
+    { type: "p", text: "Giriş cümlesi ikinci satır." },
+    { type: "ul", items: ["Kuzeye: iki hisar.", "Güneye: köprü."] },
+    { type: "h3", text: "Saatlik" },
+    { type: "p", text: "Kısa tur. ##" },
+    { type: "p", text: "# tek kare başlık değil <b>html</b> metin kalır" },
+  ]);
+  assert.deepEqual(parseDestinationBody("Bir.\n\nİki.\r\n\r\nÜç."), [
+    { type: "p", text: "Bir." },
+    { type: "p", text: "İki." },
+    { type: "p", text: "Üç." },
+  ]);
+  assert.deepEqual(parseDestinationBody(null), []);
 });
