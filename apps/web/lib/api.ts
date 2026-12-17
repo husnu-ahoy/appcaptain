@@ -37,6 +37,8 @@ export interface PublicBoatSummary {
   berths?: number | null;
   crewCount?: number | null;
   cancellationPolicy?: 'flexible' | 'moderate' | 'strict' | null;
+  /** Evcil hayvan: free = ücretsiz, paid = ek ücretle, no = kabul edilmiyor; null = kaptan seçmemiş. */
+  petPolicy?: 'free' | 'paid' | 'no' | null;
   /** Departure point the captain confirmed on the map (null: no pin yet). */
   location?: { lat: number; lng: number } | null;
   /** Distance from a searched point (distance search only). */

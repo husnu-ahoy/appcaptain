@@ -43,6 +43,20 @@ function cancellationPolicy(rules: unknown): string | null {
   return typeof raw === "string" && CANCELLATION_POLICIES.has(raw) ? raw : null;
 }
 
+/**
+ * Pet policy from the rules step (one radio choice, PET_POLICY_FIELD_KEYS): "free" welcome at no extra
+ * charge, "paid" welcome for a fee, "no" not permitted, null when the captain has not chosen.
+ * Same precedence as the chat assistant (chat.tools.ts).
+ */
+function petPolicy(rules: unknown): "free" | "paid" | "no" | null {
+  if (!rules || typeof rules !== "object") return null;
+  const r = rules as Record<string, unknown>;
+  if (r.not_permitted === true) return "no";
+  if (r.welcome_at_no_additional_charge === true) return "free";
+  if (r.welcome_at_additional_charge) return "paid";
+  return null;
+}
+
 type FeatureValueRow = { featureKey: string; value: string | null };
 
 function textFeature(features: FeatureValueRow[], key: string): string | null {
@@ -109,6 +123,7 @@ function toBoatListItem(boat: BoatListRow, distanceKm: number | null = null) {
     berths: numericFeature(boat.featureValues, "maximum_sleeps_berths"),
     crewCount: numericFeature(boat.featureValues, "number_of_crew_members"),
     cancellationPolicy: cancellationPolicy(boat.structuredRules),
+    petPolicy: petPolicy(boat.structuredRules),
     city: textFeature(boat.featureValues, "city"),
     country: textFeature(boat.featureValues, "country"),
     marina: textFeature(boat.featureValues, "marina"),

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter, Manrope, Source_Serif_4 } from 'next/font/google'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import './globals.css'
@@ -43,6 +43,13 @@ export const metadata: Metadata = {
     description: 'Yelkenliden lüks yata, dalış turundan gün batımı deneyimine.',
     type: 'website',
   },
+}
+
+/** Telefonda tarayıcı çubuğu sayfanın krem zeminiyle aynı renkte olsun. */
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#FAF7F3',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

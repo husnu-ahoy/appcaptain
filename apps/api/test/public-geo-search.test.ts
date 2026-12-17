@@ -75,6 +75,28 @@ test("without map parameters the list works as before, now with each boat's depa
   assert.equal(body.items[0]!.distanceKm, null);
 });
 
+test("each boat carries the captain's pet policy from the rules step (null when not chosen)", async () => {
+  const saved = [...prismaRows];
+  const withRules = (id: string, rules: Record<string, unknown> | null) => ({ ...row(id, 37, 27), structuredRules: rules });
+  prismaRows.splice(
+    0,
+    prismaRows.length,
+    withRules("free", { welcome_at_no_additional_charge: true }),
+    withRules("paid", { welcome_at_additional_charge: true }),
+    withRules("no", { not_permitted: true, welcome_at_no_additional_charge: true }),
+    withRules("unset", null),
+  );
+  try {
+    const body = (await get("?limit=10")).json() as { items: Array<{ id: string; petPolicy: unknown }> };
+    assert.deepEqual(
+      body.items.map((i) => [i.id, i.petPolicy]),
+      [["free", "free"], ["paid", "paid"], ["no", "no"], ["unset", null]],
+    );
+  } finally {
+    prismaRows.splice(0, prismaRows.length, ...saved);
+  }
+});
+
 test("a boat without a pin has no location (no fake coordinates)", async () => {
   const saved = prismaRows[0]!;
   prismaRows[0] = row("far", null, null);

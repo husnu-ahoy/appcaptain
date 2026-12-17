@@ -16,6 +16,11 @@ const BOAT_TYPE_TR: Record<string, string> = {
   trawler: 'Trawler',
 }
 
+/** İlan no: kimliğin son 8 karakteri, büyük harf (API'nin e-postalarındaki referansla aynı biçim). */
+export function listingRef(id: string): string {
+  return id.slice(-8).toUpperCase()
+}
+
 export function boatTypeLabel(type: { key: string; label: string } | null | undefined): string | null {
   if (!type) return null
   return BOAT_TYPE_TR[type.key] ?? type.label

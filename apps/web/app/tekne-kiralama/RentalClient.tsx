@@ -8,15 +8,24 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ArrowDownWideNarrow,
+  CalendarCheck,
   Check,
+  ChevronDown,
   ListIcon,
+  Mail,
   MapIcon,
+  MessageCircle,
   Minus,
+  Phone,
   Plus,
   RotateCcw,
   Sailboat,
+  Search,
   SlidersHorizontal,
+  Star,
+  Users,
   X,
+  Zap,
 } from 'lucide-react'
 import { fetchBoatsInArea, type PublicBoatSummary } from '@/lib/api'
 import { useGoogleMapsAuthFailed } from '@ahoy/ui/places'
@@ -29,8 +38,14 @@ import BoatListCard from '@/components/boats/BoatListCard'
 import { CashbackCard } from '@/components/home/HomeStatic'
 import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
 import { boatTypeLabel, formatDayMonth, listingModelLabel, lowestPrice, toISODate } from '@/lib/boatFormat'
+import { IconPaw, IconSnowflake } from '@tabler/icons-react'
+import { AMENITY_ICONS, DEFAULT_AMENITY_ICON } from '@/components/listing/featureIcons'
+import { MODEL_ICONS } from './filterIcons'
+import { BOAT_TYPE_ART, CORE_BOAT_TYPES, DEFAULT_BOAT_ART } from './BoatTypeArt'
 import { parseDate } from '@/lib/bookingPrice'
 import { placeMatches } from '@/lib/places'
+import { AMENITIES } from '@/components/listing/amenityCatalog'
+import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_WHATSAPP } from '@/lib/contact'
 
 // The map loads only where it is shown (Google bills each map load).
 const BoatMap = dynamic(() => import('@/components/map/BoatMap'), {
@@ -52,7 +67,17 @@ const SORTS: { value: Sort; label: string }[] = [
 ]
 
 export type Range = [number, number]
-type Crew = 'with' | 'without'
+
+/** Kışa uygun: ısıtması olan tekneler (imkan kataloğundaki ısıtma anahtarları). */
+const WINTER_AMENITY_KEYS = ['heating_isinma_webasto']
+/** En iyi puanlı ilanlar: misafir puanı bu değer ve üzeri. */
+const TOP_RATING = 4.5
+/** İmkanlar listesinde baştan görünen madde sayısı; kalanı "Devamını gör" ile açılır. */
+const AMENITY_PREVIEW = 6
+/** Kaptanlı / kaptansız seçenekleri bu sayfanın filtrelerinde gösterilmez (ne mürettebat ne kiralama türü olarak). */
+const CAPTAIN_MODEL_KEYS = ['captain_included', 'bareboat']
+const isWinterReady = (b: PublicBoatSummary) => (b.amenities ?? []).some(a => WINTER_AMENITY_KEYS.includes(a.key))
+const amenityLabel = (key: string, fallback: string) => AMENITIES[key]?.label ?? fallback
 
 interface Filters {
   city: string
@@ -61,10 +86,11 @@ interface Filters {
   price: Range
   instant: boolean
   flexible: boolean
-  crew: Crew[]
+  pets: boolean
+  winter: boolean
+  topRated: boolean
+  amenities: string[]
   guests: number
-  cabins: number
-  berths: number
   length: Range
   power: Range
 }
@@ -95,12 +121,11 @@ interface Props {
   initialType: string
   /** Kiralama türü (ör. weekly_charter — ana sayfadaki "Mavi Yolculuk" sekmesi) */
   initialModel: string
-  /** Ana sayfa aramasından gelen check-in / check-out ("2026-11-29") ve en az kabin sayısı */
+  /** Ana sayfa aramasından gelen check-in / check-out ("2026-11-29") */
   initialStart?: string
   initialEnd?: string
   /** Ana sayfadan gelen saatlik kiralama saatleri; yalnızca tek günlük aramada ilana taşınır. */
   initialTimes?: { from: string; to: string } | null
-  initialCabins?: number
   /** A searched place or map area from the URL (?place=&bbox=), with its boats from the server. */
   initialArea?: GeoArea | null
   initialAreaBoats?: PublicBoatSummary[] | null
@@ -151,7 +176,6 @@ export default function RentalClient({
   initialStart,
   initialEnd,
   initialTimes = null,
-  initialCabins = 0,
   initialArea = null,
   initialAreaBoats = null,
   destination = null,
@@ -224,10 +248,11 @@ export default function RentalClient({
       price: bounds.price,
       instant: false,
       flexible: false,
-      crew: [],
+      pets: false,
+      winter: false,
+      topRated: false,
+      amenities: [],
       guests: 0,
-      cabins: 0,
-      berths: 0,
       length: bounds.length,
       power: bounds.power,
     }),
@@ -239,7 +264,6 @@ export default function RentalClient({
     city: initialCity,
     types: initialType ? initialType.split(',').filter(Boolean) : [],
     models: initialModel ? initialModel.split(',').filter(Boolean) : [],
-    cabins: initialCabins,
   }))
   // Tarihler tekneleri süzmez (liste müsaitlik bilgisi taşımaz); ilan sayfasına taşınır ve orada müsaitlik görülür.
   const [dates, setDates] = useState<TripDates>(() => readDates(initialStart, initialEnd))
@@ -258,7 +282,7 @@ export default function RentalClient({
   const sortRef = useRef<HTMLDivElement>(null)
 
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => setF(cur => ({ ...cur, [key]: value }))
-  const toggleIn = <K extends 'types' | 'models' | 'crew'>(key: K, value: Filters[K][number]) =>
+  const toggleIn = <K extends 'types' | 'models' | 'amenities'>(key: K, value: Filters[K][number]) =>
     setF(cur => {
       const list = cur[key] as string[]
       return { ...cur, [key]: list.includes(value) ? list.filter(x => x !== value) : [...list, value] }
@@ -283,7 +307,6 @@ export default function RentalClient({
     if (f.city) qs.set('city', f.city)
     if (f.types.length) qs.set('type', f.types.join(','))
     if (f.models.length) qs.set('model', f.models.join(','))
-    if (f.cabins > 0) qs.set('cabins', String(f.cabins))
     if (dates.start) qs.set('start', toISODate(dates.start))
     if (dates.end) qs.set('end', toISODate(dates.end))
     if (times) {
@@ -292,7 +315,7 @@ export default function RentalClient({
     }
     const next = `${window.location.pathname}${qs.toString() ? `?${qs}` : ''}`
     window.history.replaceState(null, '', next)
-  }, [area, destination, f.city, f.types, f.models, f.cabins, dates, times])
+  }, [area, destination, f.city, f.types, f.models, dates, times])
 
   useEffect(() => {
     document.body.style.overflow = drawer ? 'hidden' : ''
@@ -309,6 +332,8 @@ export default function RentalClient({
 
   const types = useMemo(() => {
     const m = new Map<string, { label: string; count: number }>()
+    // Katalogdaki tipler her zaman (örnek tasarımdaki gibi kart ızgarası); ilanı olmayan 0 tekneyle.
+    for (const k of CORE_BOAT_TYPES) m.set(k, { label: boatTypeLabel({ key: k, label: k }) ?? k, count: 0 })
     for (const b of source) {
       if (!b.boatType) continue
       const cur = m.get(b.boatType.key)
@@ -321,11 +346,19 @@ export default function RentalClient({
 
   const modelOptions = useMemo(() => {
     const m = new Map<string, string>()
-    for (const b of source) for (const lm of b.listingModels) m.set(lm.key, listingModelLabel(lm.key, lm.label))
+    for (const b of source)
+      for (const lm of b.listingModels) if (!CAPTAIN_MODEL_KEYS.includes(lm.key)) m.set(lm.key, listingModelLabel(lm.key, lm.label))
     return [...m.entries()]
   }, [source])
 
-  const hasCrewData = source.some(b => b.crewCount != null)
+  // İmkanlar: bu teknelerde gerçekten olanlar, en yaygından aza; seçili olup listede kalmayan da görünür.
+  const amenityOptions = useMemo(() => {
+    const m = new Map<string, { label: string; count: number }>()
+    for (const b of source)
+      for (const a of b.amenities ?? []) m.set(a.key, { label: amenityLabel(a.key, a.label), count: (m.get(a.key)?.count ?? 0) + 1 })
+    for (const k of f.amenities) if (!m.has(k)) m.set(k, { label: amenityLabel(k, k), count: 0 })
+    return [...m.entries()].sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label, 'tr'))
+  }, [source, f.amenities])
   const hasPower = source.some(b => b.enginePowerHp != null)
   const hasLength = source.some(b => b.length != null)
 
@@ -339,13 +372,11 @@ export default function RentalClient({
       if (!inRange(price, f.price, bounds.price)) return false
       if (f.instant && !b.instantBooking) return false
       if (f.flexible && b.cancellationPolicy !== 'flexible') return false
-      if (f.crew.length === 1) {
-        if (b.crewCount == null) return false
-        if (f.crew[0] === 'with' ? b.crewCount === 0 : b.crewCount > 0) return false
-      }
+      if (f.pets && b.petPolicy !== 'free' && b.petPolicy !== 'paid') return false
+      if (f.winter && !isWinterReady(b)) return false
+      if (f.topRated && (b.rating ?? 0) < TOP_RATING) return false
+      if (f.amenities.length && !f.amenities.every(k => (b.amenities ?? []).some(a => a.key === k))) return false
       if (f.guests && (b.capacity ?? 0) < f.guests) return false
-      if (f.cabins && (b.cabinCount ?? 0) < f.cabins) return false
-      if (f.berths && (b.berths ?? 0) < f.berths) return false
       if (!inRange(b.length, f.length, bounds.length)) return false
       if (!inRange(b.enginePowerHp, f.power, bounds.power)) return false
       return true
@@ -381,10 +412,11 @@ export default function RentalClient({
     !isFull(f.price, bounds.price) && { key: 'price', label: `${money(f.price[0])} – ${money(f.price[1])}`, clear: () => set('price', bounds.price) },
     f.instant && { key: 'instant', label: 'Anında rezervasyon', clear: () => set('instant', false) },
     f.flexible && { key: 'flex', label: 'Esnek iptal', clear: () => set('flexible', false) },
-    ...f.crew.map(c => ({ key: `c-${c}`, label: c === 'with' ? 'Kaptanlı' : 'Kaptansız', clear: () => toggleIn('crew', c) })),
+    f.pets && { key: 'pets', label: 'Evcil hayvan dostu', clear: () => set('pets', false) },
+    f.winter && { key: 'winter', label: 'Kışa uygun', clear: () => set('winter', false) },
+    f.topRated && { key: 'top', label: 'En iyi puanlı', clear: () => set('topRated', false) },
+    ...f.amenities.map(k => ({ key: `a-${k}`, label: amenityOptions.find(([x]) => x === k)?.[1].label ?? amenityLabel(k, k), clear: () => toggleIn('amenities', k) })),
     f.guests > 0 && { key: 'guests', label: `${f.guests}+ kişi`, clear: () => set('guests', 0) },
-    f.cabins > 0 && { key: 'cabins', label: `${f.cabins}+ kabin`, clear: () => set('cabins', 0) },
-    f.berths > 0 && { key: 'berths', label: `${f.berths}+ yatak`, clear: () => set('berths', 0) },
     !isFull(f.length, bounds.length) && { key: 'len', label: `${f.length[0]}–${f.length[1]} m`, clear: () => set('length', bounds.length) },
     !isFull(f.power, bounds.power) && { key: 'pow', label: `${f.power[0]}–${f.power[1]} hp`, clear: () => set('power', bounds.power) },
   ].filter(Boolean) as { key: string; label: string; clear: () => void }[]
@@ -407,6 +439,26 @@ export default function RentalClient({
     setArea(next)
   }
   const clearArea = () => (destination ? router.push('/tekne-kiralama') : setArea(null))
+
+  /** İlan no ile ara: numara (kimliğin son 8 karakteri) ya da tam kimlik. Hata metni döner; bulursa ilana gider. */
+  const searchByRef = (raw: string): string | null => {
+    const q = raw.trim().replace(/^#/, '').replace(/\s+/g, '').toLowerCase()
+    if (q.length < 6) return 'İlan numarasının en az 6 karakterini yaz.'
+    const pool = [...new Map([...boats, ...source].map(b => [b.id, b])).values()]
+    const hits = pool.filter(b => b.id.toLowerCase().endsWith(q))
+    const go = (id: string) => router.push(`/listing/${id}${dateQuery ? `?${dateQuery}` : ''}`)
+    if (hits.length === 1) {
+      go(hits[0]!.id)
+      return null
+    }
+    if (hits.length > 1) return 'Birden fazla ilan eşleşti; numaranın tamamını yaz.'
+    // Listede olmayan tam kimlik: ilan sayfası kendisi kontrol eder (yoksa 404).
+    if (/^c[a-z0-9]{20,}$/.test(q)) {
+      go(q)
+      return null
+    }
+    return 'Bu numarayla yayında bir ilan bulunamadı.'
+  }
   const searchMapArea = (bbox: BBox) => pickArea({ label: 'Haritadaki alan', bbox })
   const placeName = destination ? destination.name : area ? area.label : f.city
   const title = destination ? destination.title : placeName ? `${placeName} tekne kiralama` : 'Tekne kiralama'
@@ -420,8 +472,9 @@ export default function RentalClient({
       cities={cities}
       types={types}
       modelOptions={modelOptions}
+      amenityOptions={amenityOptions}
+      onRefSearch={searchByRef}
       totalBoats={source.length}
-      hasCrewData={hasCrewData}
       hasPower={hasPower}
       hasLength={hasLength}
       money={money}
@@ -704,20 +757,41 @@ interface PanelProps {
   f: Filters
   bounds: Bounds
   set: <K extends keyof Filters>(key: K, value: Filters[K]) => void
-  toggleIn: <K extends 'types' | 'models' | 'crew'>(key: K, value: Filters[K][number]) => void
+  toggleIn: <K extends 'types' | 'models' | 'amenities'>(key: K, value: Filters[K][number]) => void
   cities: [string, number][]
   types: [string, { label: string; count: number }][]
   modelOptions: [string, string][]
+  amenityOptions: [string, { label: string; count: number }][]
+  /** İlan no ile ara: hata metni döner, bulursa ilana gider (null). */
+  onRefSearch: (raw: string) => string | null
   totalBoats: number
-  hasCrewData: boolean
   hasPower: boolean
   hasLength: boolean
   money: (n: number) => string
 }
 
-function FilterPanel({ f, bounds, set, toggleIn, cities, types, modelOptions, totalBoats, hasCrewData, hasPower, hasLength, money }: PanelProps) {
+function FilterPanel({ f, bounds, set, toggleIn, cities, types, modelOptions, amenityOptions, onRefSearch, totalBoats, hasPower, hasLength, money }: PanelProps) {
+  const [allAmenities, setAllAmenities] = useState(false)
+  const [ref, setRef] = useState('')
+  const [refError, setRefError] = useState<string | null>(null)
+  const preview = amenityOptions.slice(0, AMENITY_PREVIEW)
+  // Kapalıyken de seçili imkanlar görünür kalır.
+  const shownAmenities = allAmenities
+    ? amenityOptions
+    : [...preview, ...amenityOptions.slice(AMENITY_PREVIEW).filter(([k]) => f.amenities.includes(k))]
+  const hiddenCount = amenityOptions.length - shownAmenities.length
   return (
     <div className="sh-flt">
+      <section className="sh-flt-sec">
+        <Counter
+          label="Kişi sayısı"
+          icon={<Users size={22} strokeWidth={1.5} />}
+          value={f.guests}
+          max={bounds.maxGuests}
+          onChange={v => set('guests', v)}
+        />
+      </section>
+
       {cities.length > 0 && (
         <section className="sh-flt-sec">
           <h3>Lokasyon</h3>
@@ -733,10 +807,25 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, modelOptions, to
       {types.length > 0 && (
         <section className="sh-flt-sec">
           <h3>Tekne tipi</h3>
-          <div className="sh-check-list">
-            {types.map(([k, t]) => (
-              <CheckRow key={k} on={f.types.includes(k)} label={t.label} count={t.count} onClick={() => toggleIn('types', k)} />
-            ))}
+          <div className="sh-bt-grid">
+            {types.map(([k, t]) => {
+              const Art = BOAT_TYPE_ART[k] ?? DEFAULT_BOAT_ART
+              const on = f.types.includes(k)
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className={`sh-bt${on ? ' is-on' : ''}`}
+                  aria-pressed={on}
+                  aria-label={`${t.label}, ${t.count} tekne`}
+                  title={`${t.label} · ${t.count} tekne`}
+                  onClick={() => toggleIn('types', k)}
+                >
+                  <Art />
+                  <span>{t.label}</span>
+                </button>
+              )
+            })}
           </div>
         </section>
       )}
@@ -760,35 +849,77 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, modelOptions, to
         <Toggle
           on={f.instant}
           onChange={v => set('instant', v)}
+          icon={<Zap size={22} strokeWidth={1.5} />}
           label="Anında rezervasyon"
           hint="Kaptanın onayını beklemeden rezervasyon yap"
         />
-        <Toggle on={f.flexible} onChange={v => set('flexible', v)} label="Esnek iptal" hint="Esnek iptal politikası olan tekneler" />
+        <Toggle
+          on={f.flexible}
+          onChange={v => set('flexible', v)}
+          icon={<CalendarCheck size={22} strokeWidth={1.5} />}
+          label="Esnek iptal"
+          hint="Esnek iptal politikası olan tekneler"
+        />
+        <Toggle
+          on={f.pets}
+          onChange={v => set('pets', v)}
+          icon={<IconPaw size={22} stroke={1.5} />}
+          label="Evcil hayvan dostu"
+          hint="Evcil hayvanını kabul eden tekneler"
+        />
+        <Toggle
+          on={f.winter}
+          onChange={v => set('winter', v)}
+          icon={<IconSnowflake size={22} stroke={1.5} />}
+          label="Kışa uygun tekneler"
+          hint="Isıtması (Webasto) olan, soğukta da rahat tekneler"
+        />
+        <Toggle
+          on={f.topRated}
+          onChange={v => set('topRated', v)}
+          icon={<Star size={22} strokeWidth={1.5} />}
+          label="En iyi puanlı ilanlar"
+          hint="Misafir puanı 4,5 ve üzeri olan tekneler"
+        />
       </section>
 
-      {hasCrewData && (
+      {amenityOptions.length > 0 && (
         <section className="sh-flt-sec">
-          <h3>Kaptan</h3>
+          <h3>İmkanlar</h3>
           <div className="sh-check-list">
-            <CheckRow on={f.crew.includes('with')} label="Kaptanlı" onClick={() => toggleIn('crew', 'with')} />
-            <CheckRow on={f.crew.includes('without')} label="Kaptansız" onClick={() => toggleIn('crew', 'without')} />
+            {shownAmenities.map(([k, a]) => {
+              const Icon = AMENITY_ICONS[k] ?? DEFAULT_AMENITY_ICON
+              return (
+                <CheckRow
+                  key={k}
+                  on={f.amenities.includes(k)}
+                  icon={<Icon size={22} strokeWidth={1.5} />}
+                  label={a.label}
+                  count={a.count}
+                  onClick={() => toggleIn('amenities', k)}
+                />
+              )
+            })}
           </div>
+          {amenityOptions.length > AMENITY_PREVIEW && (
+            <button type="button" className="sh-flt-more" aria-expanded={allAmenities} onClick={() => setAllAmenities(v => !v)}>
+              {allAmenities ? 'Daha az göster' : `Devamını gör (${hiddenCount} imkan daha)`}
+              <ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          )}
         </section>
       )}
-
-      <section className="sh-flt-sec">
-        <Counter label="Kişi sayısı" value={f.guests} max={bounds.maxGuests} onChange={v => set('guests', v)} />
-        <Counter label="Kabin sayısı" value={f.cabins} max={10} onChange={v => set('cabins', v)} />
-        <Counter label="Yatak sayısı" value={f.berths} max={20} onChange={v => set('berths', v)} />
-      </section>
 
       {modelOptions.length > 0 && (
         <section className="sh-flt-sec">
           <h3>Kiralama türü</h3>
           <div className="sh-check-list">
-            {modelOptions.map(([k, label]) => (
-              <CheckRow key={k} on={f.models.includes(k)} label={label} onClick={() => toggleIn('models', k)} />
-            ))}
+            {modelOptions.map(([k, label]) => {
+              const Icon = MODEL_ICONS[k]
+              return (
+                <CheckRow key={k} on={f.models.includes(k)} icon={Icon ? <Icon size={22} /> : undefined} label={label} onClick={() => toggleIn('models', k)} />
+              )
+            })}
           </div>
         </section>
       )}
@@ -818,15 +949,102 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, modelOptions, to
           <RangeFilter bounds={bounds.power} step={10} value={f.power} onChange={v => set('power', v)} hideInputs />
         </section>
       )}
+
+      <section className="sh-flt-sec" aria-labelledby="flt-ref">
+        <h3 id="flt-ref">İlan no ile ara</h3>
+        <form
+          className="sh-flt-ref"
+          onSubmit={e => {
+            e.preventDefault()
+            setRefError(onRefSearch(ref))
+          }}
+        >
+          <span aria-hidden="true">#</span>
+          <input
+            value={ref}
+            onChange={e => {
+              setRef(e.target.value)
+              setRefError(null)
+            }}
+            placeholder="Örn. UV2EBGEL"
+            aria-label="İlan numarası"
+            aria-invalid={refError ? true : undefined}
+            aria-describedby="flt-ref-hint"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={40}
+            enterKeyHint="search"
+          />
+          <button type="submit">
+            <Search size={16} strokeWidth={2.2} aria-hidden="true" /> Ara
+          </button>
+        </form>
+        {refError ? (
+          <p className="sh-flt-ref-err" role="alert">
+            {refError}
+          </p>
+        ) : (
+          <small className="sh-flt-ref-hint" id="flt-ref-hint">
+            İlan numarası, ilan sayfasında başlığın altında yazar.
+          </small>
+        )}
+      </section>
+
+      <section className="sh-flt-sec sh-flt-contact" aria-labelledby="flt-contact">
+        <h3 id="flt-contact">Yardıma mı ihtiyacın var?</h3>
+        <p>Sana uygun tekneyi birlikte bulalım.</p>
+        <a href={SUPPORT_PHONE.href}>
+          <Phone size={18} strokeWidth={1.9} aria-hidden="true" />
+          <span>
+            <small>Çağrı merkezi</small>
+            {SUPPORT_PHONE.display}
+          </span>
+        </a>
+        <a href={SUPPORT_WHATSAPP.href} target="_blank" rel="noopener noreferrer">
+          <MessageCircle size={18} strokeWidth={1.9} aria-hidden="true" />
+          <span>
+            <small>WhatsApp destek hattı</small>
+            {SUPPORT_WHATSAPP.display}
+          </span>
+        </a>
+        <a href={`mailto:${SUPPORT_EMAIL}`}>
+          <Mail size={18} strokeWidth={1.9} aria-hidden="true" />
+          <span>
+            <small>E-posta</small>
+            {SUPPORT_EMAIL}
+          </span>
+        </a>
+      </section>
     </div>
   )
 }
 
 /** Deneyim listesi de kullanır. */
-export function CheckRow({ on, label, count, radio, onClick }: { on: boolean; label: string; count?: number; radio?: boolean; onClick: () => void }) {
+export function CheckRow({
+  on,
+  label,
+  count,
+  radio,
+  icon,
+  onClick,
+}: {
+  on: boolean
+  label: string
+  count?: number
+  radio?: boolean
+  /** Etiketin solunda küçük ikon kutusu (tekne tipi, imkan, kiralama türü). */
+  icon?: ReactNode
+  onClick: () => void
+}) {
   return (
     <button type="button" className={`sh-check${on ? ' is-on' : ''}${radio ? ' sh-check--radio' : ''}`} aria-pressed={on} onClick={onClick}>
       <span className="sh-check-box">{on && (radio ? <span className="sh-check-dot" /> : <Check size={14} strokeWidth={3} />)}</span>
+      {icon && (
+        <span className="sh-flt-ico" aria-hidden="true">
+          {icon}
+        </span>
+      )}
       <span className="sh-check-label">{label}</span>
       {count != null && <span className="sh-check-count">{count}</span>}
     </button>
@@ -834,10 +1052,15 @@ export function CheckRow({ on, label, count, radio, onClick }: { on: boolean; la
 }
 
 /** Deneyim listesi de kullanır. */
-export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
+export function Toggle({ on, onChange, label, hint, icon }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string; icon?: ReactNode }) {
   return (
-    <div className="sh-flt-toggle">
-      <span>
+    <div className={`sh-flt-toggle${on ? ' is-on' : ''}`}>
+      {icon && (
+        <span className="sh-flt-ico" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span className="sh-flt-toggle-text">
         <b>{label}</b>
         <small>{hint}</small>
       </span>
@@ -847,10 +1070,17 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
 }
 
 /** Deneyim listesi de kullanır. */
-export function Counter({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
+export function Counter({ label, value, max, onChange, icon }: { label: string; value: number; max: number; onChange: (v: number) => void; icon?: ReactNode }) {
   return (
     <div className="sh-flt-count">
-      <span>{label}</span>
+      <span className="sh-flt-count-label">
+        {icon && (
+          <span className="sh-flt-ico" aria-hidden="true">
+            {icon}
+          </span>
+        )}
+        {label}
+      </span>
       <div className="sh-mini-stepper">
         <button type="button" aria-label={`${label} azalt`} disabled={value <= 0} onClick={() => onChange(value - 1)}>
           <Minus size={16} strokeWidth={2.2} />

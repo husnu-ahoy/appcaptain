@@ -28,7 +28,6 @@ type SearchParams = {
   end?: string
   from?: string
   to?: string
-  cabins?: string
 }
 
 interface Props {
@@ -77,7 +76,6 @@ export default async function DestinationPage({ params, searchParams }: Props) {
   const [boats, all] = await Promise.all([fetchDestinationBoats(page.slug, sp.onizleme), fetchBoats({ limit: 200 })])
   const b = page.area?.bbox
   const bbox: BBox = b ? [b.west, b.south, b.east, b.north] : bboxAround(page.center.lat, page.center.lng, 20)
-  const cabinCount = Number(sp.cabins)
 
   const crumbs = [
     { name: 'Ana sayfa', path: '/' },
@@ -135,7 +133,6 @@ export default async function DestinationPage({ params, searchParams }: Props) {
         initialStart={sp.start ?? ''}
         initialEnd={sp.end ?? ''}
         initialTimes={readTimes(sp.from, sp.to)}
-        initialCabins={Number.isInteger(cabinCount) && cabinCount > 0 && cabinCount <= 20 ? cabinCount : 0}
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLd) }} />
       {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(faqLd) }} />}

@@ -40,7 +40,6 @@ interface Filters {
   duration: Duration
   price: Range
   freeCancel: boolean
-  pickup: boolean
   guests: number
 }
 
@@ -94,7 +93,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
     }
   }, [experiences])
 
-  const blank = useMemo<Filters>(() => ({ duration: 'all', price: bounds.price, freeCancel: false, pickup: false, guests: 0 }), [bounds])
+  const blank = useMemo<Filters>(() => ({ duration: 'all', price: bounds.price, freeCancel: false, guests: 0 }), [bounds])
   const [groupSlug, setGroupSlug] = useState<string | null>(groupBySlug(initialGroup)?.slug ?? null)
   const [typeSlug, setTypeSlug] = useState<string | null>(typeBySlug(initialType)?.slug ?? null)
   const [q, setQ] = useState(initialQuery)
@@ -172,7 +171,6 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
 
   const scoped = useMemo(() => inGroup.filter(e => inType(e, activeType)), [inGroup, activeType])
   const hasFreeCancel = scoped.some(e => e.freeCancellation)
-  const hasPickup = scoped.some(e => e.pickup)
 
   const filtered = useMemo(() => {
     const nq = norm(q)
@@ -182,7 +180,6 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
       if (!dur.test(e.durationMinutes)) return false
       if (!isFull(f.price, bounds.price) && (e.basePrice < f.price[0] || e.basePrice > f.price[1])) return false
       if (f.freeCancel && !e.freeCancellation) return false
-      if (f.pickup && !e.pickup) return false
       if (f.guests && e.maxParticipants < f.guests) return false
       return true
     })
@@ -210,7 +207,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
       el.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }
-  }, [typeChips.length, hasFreeCancel, hasPickup, inGroup.length])
+  }, [typeChips.length, hasFreeCancel, inGroup.length])
 
   const scrollChips = (dir: number) => {
     const el = chipsRef.current
@@ -220,7 +217,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
   const moneyFmt = (n: number) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: bounds.currency, maximumFractionDigits: 0 }).format(n)
   const priceOn = !isFull(f.price, bounds.price)
   const durationOn = DURATIONS.find(d => d.value === f.duration && d.value !== 'all')
-  const activeFilters = [durationOn, priceOn, f.freeCancel, f.pickup, f.guests > 0].filter(Boolean).length
+  const activeFilters = [durationOn, priceOn, f.freeCancel, f.guests > 0].filter(Boolean).length
   const reset = () => {
     setF(blank)
     setQ('')
@@ -331,15 +328,10 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
                       </button>
                     )
                   })}
-                  {typeChips.length > 0 && (hasFreeCancel || hasPickup || activeFilters > 0) && <span className="sh-xh-chip-sep" aria-hidden="true" />}
+                  {typeChips.length > 0 && (hasFreeCancel || activeFilters > 0) && <span className="sh-xh-chip-sep" aria-hidden="true" />}
                   {hasFreeCancel && (
                     <button type="button" className={`sh-xh-chip${f.freeCancel ? ' is-on' : ''}`} aria-pressed={f.freeCancel} onClick={() => set('freeCancel', !f.freeCancel)}>
                       Ücretsiz iptal
-                    </button>
-                  )}
-                  {hasPickup && (
-                    <button type="button" className={`sh-xh-chip${f.pickup ? ' is-on' : ''}`} aria-pressed={f.pickup} onClick={() => set('pickup', !f.pickup)}>
-                      Otelden alınma
                     </button>
                   )}
                   {durationOn && (
@@ -487,14 +479,9 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
                   <section className="sh-flt-sec">
                     <Counter label="Kişi sayısı" value={f.guests} max={bounds.maxGuests} onChange={v => set('guests', v)} />
                   </section>
-                  {(hasFreeCancel || hasPickup) && (
+                  {hasFreeCancel && (
                     <section className="sh-flt-sec">
-                      {hasFreeCancel && (
-                        <Toggle on={f.freeCancel} onChange={v => set('freeCancel', v)} label="Ücretsiz iptal" hint="24 ya da 48 saat öncesine kadar ücretsiz iptal" />
-                      )}
-                      {hasPickup && (
-                        <Toggle on={f.pickup} onChange={v => set('pickup', v)} label="Otelden alınma" hint="Kaptanın otelden alınma hizmeti sunduğu deneyimler" />
-                      )}
+                      <Toggle on={f.freeCancel} onChange={v => set('freeCancel', v)} label="Ücretsiz iptal" hint="24 ya da 48 saat öncesine kadar ücretsiz iptal" />
                     </section>
                   )}
                 </div>

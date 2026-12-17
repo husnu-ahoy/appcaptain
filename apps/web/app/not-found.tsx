@@ -30,7 +30,7 @@ export default function NotFound() {
           <p className="ah-404-links">
             <span>Belki bunlar:</span>
             <Link href="/deneyimler">Deneyimler</Link>
-            <Link href="/neden-ahoy">Neden Ahoy</Link>
+            <Link href="/neden-ahoy">Neden Ahoy Boat</Link>
             <Link href="/blog">Deniz Rehberi</Link>
             <Link href="/cashback">Cashback</Link>
           </p>

@@ -11,6 +11,7 @@ const STATIC_PAGES: Array<{ path: string; priority: number }> = [
   { path: '/deneyimler', priority: 0.8 },
   { path: '/cashback', priority: 0.5 },
   { path: '/neden-ahoy', priority: 0.5 },
+  { path: '/uygulama', priority: 0.3 },
   { path: '/hakkimizda', priority: 0.4 },
   { path: '/kaptanlar', priority: 0.4 },
   { path: '/charter-firmalari', priority: 0.4 },

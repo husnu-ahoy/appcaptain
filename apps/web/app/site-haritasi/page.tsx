@@ -75,7 +75,7 @@ export default async function SiteHaritasiPage() {
       id: 'ahoy',
       title: 'Ahoy',
       items: [
-        { href: '/neden-ahoy', label: 'Neden Ahoy' },
+        { href: '/neden-ahoy', label: 'Neden Ahoy Boat' },
         { href: '/hakkimizda', label: 'Hakkımızda' },
         { href: '/hakkimizda#iletisim', label: 'İletişim' },
         { href: '/cashback', label: 'Cashback programı' },

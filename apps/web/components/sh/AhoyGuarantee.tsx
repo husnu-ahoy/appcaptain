@@ -1,22 +1,34 @@
+import Image from 'next/image'
 import Link from 'next/link'
-import { ShieldCheck } from 'lucide-react'
 
 /**
- * "Ahoy güvence" kutusu — ilan ve tekne kiralama sayfalarında kullanılan
- * sade, ortalanmış bilgi kutusu (marka yazısı + tek satır açıklama).
+ * "ahoy! güvende" kutusu — ilan, deneyim ve tekne kiralama sayfalarındaki güvence bilgisi.
+ * Ad, logonun kuruluşunu izler: marka kitinin "ahoy!" pill'i + logodaki lacivertle tek kelime
+ * ("ahoy! boat" → "ahoy! güvende"). Vaatler önceki metinle aynı; yeni vaat eklenmedi.
  */
 export default function AhoyGuarantee({ className }: { className?: string }) {
   return (
     <div className={className ? `sh-ag ${className}` : 'sh-ag'}>
-      <p className="sh-ag-mark">
-        <ShieldCheck size={36} strokeWidth={2.1} aria-hidden="true" />
-        <span className="sh-ag-ahoy">ahoy</span>
-        <span className="sh-ag-word">güvence</span>
+      <p className="sh-ag-mark" aria-label="ahoy! güvende">
+        <Image
+          className="sh-ag-pill"
+          src="/brand/ahoy-mark.png"
+          alt=""
+          width={1244}
+          height={513}
+          sizes="140px"
+        />
+        <span className="sh-ag-word" aria-hidden="true">
+          güvende
+        </span>
       </p>
-      <p className="sh-ag-text">
-        Doğrulanmış kaptanlar, sigortalı tekneler ve 7/24 destekle güvenle rezervasyon yapıyorsun.{' '}
-        <Link href="/neden-ahoy">Daha fazla bilgi al</Link>
-      </p>
+      <div className="sh-ag-body">
+        <p className="sh-ag-title">Denize gönül rahatlığıyla açıl.</p>
+        <p className="sh-ag-text">
+          Doğrulanmış kaptanlar, sigortalı tekneler ve 7/24 destekle rezervasyonun baştan sona güvende.{' '}
+          <Link href="/neden-ahoy">Neden Ahoy Boat?</Link>
+        </p>
+      </div>
     </div>
   )
 }

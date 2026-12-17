@@ -15,7 +15,6 @@ type SearchParams = {
   end?: string
   from?: string
   to?: string
-  cabins?: string
   /** A searched place (label, disambiguation) and its map area "west,south,east,north". */
   place?: string
   placeDetail?: string
@@ -57,7 +56,6 @@ export default async function TekneKiralamaPage({ searchParams }: Props) {
     fetchBoats({ limit: 200 }),
     area ? fetchBoats({ bbox: formatBBox(area.bbox), limit: MAP_RESULT_LIMIT }) : Promise.resolve(null),
   ])
-  const cabinCount = Number(sp.cabins)
   return (
     <RentalClient
       // A new area in the URL is a new search: start fresh.
@@ -71,7 +69,6 @@ export default async function TekneKiralamaPage({ searchParams }: Props) {
       initialStart={sp.start ?? ''}
       initialEnd={sp.end ?? ''}
       initialTimes={readTimes(sp.from, sp.to)}
-      initialCabins={Number.isInteger(cabinCount) && cabinCount > 0 && cabinCount <= 20 ? cabinCount : 0}
     />
   )
 }

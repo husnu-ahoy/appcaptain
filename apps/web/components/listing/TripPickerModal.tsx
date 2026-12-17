@@ -21,6 +21,8 @@ interface Props {
   initial: TripValue
   hourly: boolean
   maxGuests: number
+  /** false: misafir satırı gösterilmez (ilan sayfası; misafir rezervasyonun son adımında seçilir). */
+  showGuests?: boolean
   blocked: BlockedRange[]
   confirmLabel: string
   footerNote?: (v: TripValue) => React.ReactNode
@@ -34,7 +36,7 @@ export function tripIsComplete(v: TripValue, hourly: boolean): boolean {
   return true
 }
 
-export default function TripPickerModal({ open, title = 'Tarih ve misafir seçin', initial, hourly, maxGuests, blocked, confirmLabel, footerNote, onClose, onConfirm }: Props) {
+export default function TripPickerModal({ open, title = 'Tarih ve misafir seçin', initial, hourly, maxGuests, showGuests = true, blocked, confirmLabel, footerNote, onClose, onConfirm }: Props) {
   const [v, setV] = useState<TripValue>(initial)
   const [error, setError] = useState('')
 
@@ -85,6 +87,7 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seçin
         </header>
 
         <div className="sh-modal-body">
+          {showGuests && (
           <div className="sh-trip-row">
             <span>
               <b>Misafir</b>
@@ -102,6 +105,7 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seçin
               </button>
             </div>
           </div>
+          )}
 
           <p className="sh-trip-label">{summary}</p>
           <RangeCalendar value={v.range} blocked={blocked} single={hourly} onChange={range => setV(s => ({ ...s, range }))} />

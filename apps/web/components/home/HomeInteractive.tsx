@@ -135,6 +135,8 @@ interface LocationCard {
 }
 
 const DESIGNED_BY_SLUG = new Map(LOCATIONS.map(l => [l.slug, l]))
+/** Tasarım listesinde olmayan yayınlanmış yerler için kapak fotoğrafı (yönetimden kapak seçilmediyse). */
+const PLACE_COVERS: Record<string, string> = { gocek: '/home/loc-gocek.webp' }
 const DEFAULT_LOCATION_IMG = '/home/loc-fethiye.webp'
 
 /**
@@ -151,7 +153,7 @@ function locationCards(destinations?: DestinationCard[] | null): LocationCard[] 
         slug: d.slug,
         name: d.name,
         region: d.subtitle ? `${d.subtitle}, Türkiye` : 'Türkiye',
-        img: d.coverImageUrl ?? designed?.img ?? DEFAULT_LOCATION_IMG,
+        img: d.coverImageUrl ?? designed?.img ?? PLACE_COVERS[d.slug] ?? DEFAULT_LOCATION_IMG,
         thumbs: designed ? [...designed.thumbs] : [],
         rentals: d.boatCount,
         experiences: null,
@@ -166,7 +168,8 @@ function locationCards(destinations?: DestinationCard[] | null): LocationCard[] 
     region: l.region,
     img: l.img,
     thumbs: [...l.thumbs],
-    rentals: l.rentals,
+    // Tasarım listesindeki tekne sayıları gerçek değil; tekne sayısı yalnızca API'den (yayınlanmış yerler) gelir.
+    rentals: null,
     experiences: l.experiences,
     large: !!l.large,
   }))
@@ -206,14 +209,20 @@ export function PopularLocations({ destinations }: { destinations?: DestinationC
                   <span className="sh-loc-region">{l.region}</span>
                 </h3>
                 <TurkishFlag className="sh-flag" />
-                {(l.thumbs.length > 0 || (count != null && count > 0)) && (
+                {(l.thumbs.length > 0 || count != null) && (
                   <div className="sh-thumbs">
                     {l.thumbs.map(t => (
                       <span key={t}>
                         <Image src={t} alt="" fill sizes="56px" />
                       </span>
                     ))}
-                    {count != null && count > 0 && <span className="more">+{count}</span>}
+                    {/* Küçük fotoğrafların yanında beyaz kutu: o yerdeki gerçek tekne (ya da deneyim) sayısı, 0 da yazılır. */}
+                    {count != null && (
+                      <span className="more">
+                        <b>{count.toLocaleString('tr-TR')}</b>
+                        <small>{mode === 'rental' ? 'tekne' : 'deneyim'}</small>
+                      </span>
+                    )}
                   </div>
                 )}
               </Link>
@@ -248,7 +257,7 @@ export function PlanTrip() {
             <h2 className="sh-h2">Seyahatini planla</h2>
             <p className="sh-sub">Sana yakın olan mevcut tekneleri ya da aktiviteleri keşfet.</p>
           </div>
-          <Link href="/#map-section" className="sh-link-arrow">
+          <Link href="/uygulama" className="sh-link-arrow">
             Uygulamamız hakkında daha fazla bilgi al <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
           </Link>
         </div>
@@ -261,8 +270,9 @@ export function PlanTrip() {
               <Navigation size={20} fill="currentColor" style={{ transform: 'rotate(0deg)' }} aria-hidden="true" />
             </Link>
           </div>
-          <div className="sh-app">
-            <Image src="/home/app-card.webp" alt="Ahoy mobil uygulaması ve indirme QR kodu" fill sizes="402px" />
+          {/* QR (görselin içinde): https://www.ahoyboat.com/uygulama — "çok yakında" sayfası. Kart da oraya gider. */}
+          <Link href="/uygulama" className="sh-app" aria-label="Ahoy uygulaması: çok yakında">
+            <Image src="/home/app-card-qr.webp" alt="Ahoy mobil uygulaması ve indirme QR kodu" fill sizes="402px" />
             <p className="sh-app-text">
               Uygulamamız ile
               <br />
@@ -270,7 +280,7 @@ export function PlanTrip() {
               <br />
               plan yap
             </p>
-          </div>
+          </Link>
         </div>
 
         <div className="sh-steps">
@@ -397,17 +407,8 @@ export function BlogRail() {
         <div className="sh-blog-rail" ref={ref}>
           {BLOG_POSTS.map(p => (
             <Link key={p.href} href={p.href} className="sh-post">
-              <div className={`sh-post-img${'partial' in p ? ' sh-post-img--partial' : ''}`}>
-                {'partial' in p ? (
-                  <>
-                    <Image className="sh-post-blur" src={p.img} alt="" fill sizes="510px" />
-                    <span className="sh-post-sharp">
-                      <Image src={p.img} alt="" fill sizes="262px" />
-                    </span>
-                  </>
-                ) : (
-                  <Image src={p.img} alt="" fill sizes="510px" />
-                )}
+              <div className="sh-post-img">
+                <Image src={p.img} alt="" fill sizes="(max-width: 860px) 82vw, 510px" />
               </div>
               <div className="sh-post-body">
                 <h3 className="sh-post-title">{p.title}</h3>

@@ -19,11 +19,8 @@ import {
   MapPin,
   Menu,
   MessageSquare,
-  Minus,
-  Plus,
   Search,
   Settings,
-  Users,
 } from 'lucide-react'
 import { Logo } from '@/components/home/Logo'
 import { displayName, initials } from '@/lib/account'
@@ -51,13 +48,13 @@ const DEFAULT_SUGGESTIONS: LocationSuggestion[] = [
 const NAV_LINKS: { href: string; label: string; match: (path: string) => boolean }[] = [
   { href: '/tekne-kiralama', label: 'Tekneler', match: p => p.startsWith('/tekne-kiralama') || p.startsWith('/listing') },
   { href: '/deneyimler', label: 'Deneyimler', match: p => p.startsWith('/deneyimler') },
-  { href: '/neden-ahoy', label: 'Neden Ahoy', match: p => p.startsWith('/neden-ahoy') },
+  { href: '/neden-ahoy', label: 'Neden Ahoy Boat', match: p => p.startsWith('/neden-ahoy') },
 ]
 
 const USER_MENU_PAGES = [
   { href: '/tekne-kiralama', label: 'Tekneler' },
   { href: '/deneyimler', label: 'Deneyimler' },
-  { href: '/neden-ahoy', label: 'Neden Ahoy' },
+  { href: '/neden-ahoy', label: 'Neden Ahoy Boat' },
   { href: '/hakkimizda', label: 'Hakkımızda' },
 ]
 const USER_MENU_DISCOVER = [
@@ -76,9 +73,11 @@ const USER_MENU_ACCOUNT = [
 
 /** Header yüksekliği; sayfadaki büyük arama bunun altına kayınca kompakt arama görünür. */
 const NAV_HEIGHT = 96
+/** Telefon düzeni (ahoy.css ile aynı kırılım): menü tam genişlikte bir panel olur. */
+const MOBILE = '(max-width: 860px)'
 
 type Mode = 'rental' | 'experience'
-type Field = 'location' | 'date' | 'guests' | null
+type Field = 'location' | 'date' | null
 
 interface NavProps {
   logoUrl?: string | null
@@ -88,6 +87,9 @@ interface NavProps {
 export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGGESTIONS }: NavProps) {
   const router = useRouter()
   const pathname = usePathname() ?? '/'
+  // Ana sayfa: sunucu tarafında bazı ortamlar (Vercel) kök sayfa için '' ya da '/index' verir;
+  // o zaman kapsül başlık (.sh-nav--home) ilk boyamada eksik kalıyordu.
+  const isHome = (pathname.replace(/\/index(\.html)?$/, '') || '/') === '/'
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | null>(null)
@@ -100,7 +102,6 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
   const [mode, setMode] = useState<Mode>('rental')
   const [field, setField] = useState<Field>(null)
   const [location, setLocation] = useState('')
-  const [guests, setGuests] = useState(0)
   const [range, setRange] = useState<DateRangeValue>({ start: null, end: null })
 
   const navRef = useRef<HTMLElement>(null)
@@ -117,6 +118,12 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
     })
     return () => subscription.unsubscribe()
   }, [])
+
+  // Sunucu HTML'i ile istemci farklı sınıf üretirse React üretimde sınıfı düzeltmez;
+  // bu yüzden ana sayfa sınıfı bağlandıktan sonra doğrudan öğeye yazılır.
+  useEffect(() => {
+    navRef.current?.classList.toggle('sh-nav--home', isHome)
+  }, [isHome])
 
   // Sayfada büyük arama kutusu varsa (ana sayfa hero'su) o header'ın altına kayınca,
   // yoksa biraz kaydırınca kompakt aramaya geç.
@@ -144,6 +151,16 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
     closeSearch()
     setUserMenuOpen(false)
   }, [pathname, closeSearch])
+
+  // Telefonda menü açıkken sayfa kaymasın (panel ekranı kaplar)
+  useEffect(() => {
+    if (!userMenuOpen || !window.matchMedia(MOBILE).matches) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [userMenuOpen])
 
   // Dışarı tıklama ve Escape
   useEffect(() => {
@@ -187,7 +204,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
       {searchOpen && <div className="nav-search-overlay" onClick={closeSearch} aria-hidden="true" />}
       <nav
         ref={navRef}
-        className={`sh-nav${pathname === '/' ? ' sh-nav--home' : ''}${compact ? ' sh-nav--compact' : ''}${searchOpen ? ' sh-nav--open' : ''}`}
+        className={`sh-nav${isHome ? ' sh-nav--home' : ''}${compact ? ' sh-nav--compact' : ''}${searchOpen ? ' sh-nav--open' : ''}`}
         role="navigation"
         aria-label="Ana navigasyon"
       >
@@ -198,7 +215,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
               {logoUrl ? (
                 <Image src={logoUrl} alt="Ahoy" width={220} height={44} className="nav-logo-mark" unoptimized priority />
               ) : (
-                <Logo compact />
+                <Logo priority />
               )}
             </Link>
           </div>
@@ -244,11 +261,6 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                     <CalendarDays size={18} aria-hidden="true" />
                     {range.start && range.end ? `${fmtShort(range.start)} – ${fmtShort(range.end)}` : 'Ne zaman?'}
                   </span>
-                  <span className="sh-sp-div" aria-hidden="true" />
-                  <span className="sh-sp-field">
-                    <Users size={18} fill="currentColor" aria-hidden="true" />
-                    {guests > 0 ? `${guests} misafir` : 'Misafir'}
-                  </span>
                   <span className="sh-sp-btn" aria-hidden="true">
                     <Search size={20} strokeWidth={2} />
                   </span>
@@ -259,11 +271,12 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
 
           {/* Sağ: Kaptan Paneli + menü */}
           <div className="sh-nav-right">
-            <a href={CAPTAIN_APP_URL} className="sh-btn sh-btn--navy sh-captain-btn">
+            <a href={CAPTAIN_APP_URL} className="sh-btn sh-captain-btn">
               Kaptan Paneli
             </a>
 
             <div className="nav-user-wrap" ref={userMenuRef}>
+              {userMenuOpen && <div className="nav-menu-overlay" onClick={() => setUserMenuOpen(false)} aria-hidden="true" />}
               <button
                 className={`sh-menu-pill${userMenuOpen ? ' open' : ''}`}
                 onClick={() => setUserMenuOpen(o => !o)}
@@ -420,10 +433,6 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                   <span className="sh-nsf-label">Ne zaman</span>
                   <span className={`sh-nsf-value${dateText ? '' : ' is-empty'}`}>{dateText ?? 'Tarih ekle'}</span>
                 </button>
-                <button type="button" className={`sh-nsf sh-nsf--guests${field === 'guests' ? ' is-active' : ''}`} onClick={() => setField(f => (f === 'guests' ? null : 'guests'))}>
-                  <span className="sh-nsf-label">Kişiler</span>
-                  <span className={`sh-nsf-value${guests ? '' : ' is-empty'}`}>{guests > 0 ? `${guests} misafir` : 'Misafir ekle'}</span>
-                </button>
                 <button type="submit" className="sh-nsb-go" aria-label={mode === 'rental' ? 'Tekne ara' : 'Deneyim ara'}>
                   <Search size={20} strokeWidth={2.4} aria-hidden="true" />
                   <span>Ara</span>
@@ -459,30 +468,9 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                       value={range}
                       onChange={v => {
                         setRange(v)
-                        if (v.start && v.end) setField('guests')
+                        if (v.start && v.end) setField(null)
                       }}
                     />
-                  </div>
-                )}
-                {field === 'guests' && (
-                  <div className="sh-pop sh-nsb-pop sh-nsb-pop--guests">
-                    <div className="sh-nsb-guests">
-                      <span>
-                        <b>Misafir</b>
-                        <small>Teknedeki toplam kişi</small>
-                      </span>
-                      <div className="sh-stepper sh-stepper--sm">
-                        <button type="button" aria-label="Azalt" disabled={guests === 0} onClick={() => setGuests(g => Math.max(0, g - 1))}>
-                          <Minus size={15} />
-                        </button>
-                        <span>
-                          <b>{guests}</b>
-                        </span>
-                        <button type="button" aria-label="Arttır" disabled={guests >= 30} onClick={() => setGuests(g => g + 1)}>
-                          <Plus size={15} />
-                        </button>
-                      </div>
-                    </div>
                   </div>
                 )}
               </form>

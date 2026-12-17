@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CircleCheck, Hourglass, Minus, Moon, Plus, ShieldCheck, Sun, Zap, type LucideIcon } from 'lucide-react'
+import { CircleCheck, Hourglass, Moon, ShieldCheck, Sun, Users, Zap, type LucideIcon } from 'lucide-react'
 import type { SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
@@ -69,6 +69,8 @@ interface Props {
   /** Üst çubuktaki bölüm sekmeleri (sayfadaki section id'leri). */
   sections: ListingSection[]
   maxGuests: number
+  /** Kaptanın girdiği kapasite; fiyat altında "En fazla N kişi" (yoksa yazılmaz). */
+  capacity?: number | null
   approvalLabel: string | null
   cancellationLabel: string | null
   minDuration: string | null
@@ -77,7 +79,7 @@ interface Props {
 /** Üst çubuğun yüksekliği; sekmeye tıklanınca bölüm bu kadar aşağıda durur. */
 const BAR_OFFSET = 78
 
-export default function BookingPanel({ boat, booking, sections, maxGuests, approvalLabel, cancellationLabel, minDuration }: Props) {
+export default function BookingPanel({ boat, booking, sections, maxGuests, capacity = null, approvalLabel, cancellationLabel, minDuration }: Props) {
   const router = useRouter()
   const { prices, price, hourly, trip, setTrip, blocked, selectModel } = booking
 
@@ -177,6 +179,8 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, appro
       text: listingModelLabel(price.listingModelKey, price.listingModelLabel),
     },
     minDuration && { icon: Hourglass, text: `En az ${minDuration}` },
+    // Misafir sayısı bu sayfada sorulmaz (rezervasyonun son adımında seçilir); kapasite burada yazar.
+    capacity && { icon: Users, text: `En fazla ${capacity} kişi` },
     approvalLabel && { icon: approvalLabel === 'Anında rezervasyon' ? Zap : ShieldCheck, text: approvalLabel },
     cancellationLabel && { icon: CircleCheck, text: cancellationLabel },
   ].filter(Boolean) as { icon: LucideIcon; text: string }[]
@@ -264,22 +268,6 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, appro
               </select>
             </div>
           )}
-          <div className="sh-bk-guests">
-            <span>
-              <small>Misafir</small>
-              <b>
-                {trip.guests} kişi <i>· en fazla {maxGuests}</i>
-              </b>
-            </span>
-            <div className="sh-stepper sh-stepper--sm">
-              <button type="button" aria-label="Azalt" disabled={trip.guests <= 1} onClick={() => setTrip(t => ({ ...t, guests: t.guests - 1 }))}>
-                <Minus size={15} />
-              </button>
-              <button type="button" aria-label="Arttır" disabled={trip.guests >= maxGuests} onClick={() => setTrip(t => ({ ...t, guests: t.guests + 1 }))}>
-                <Plus size={15} />
-              </button>
-            </div>
-          </div>
         </div>
 
         <button type="button" className="sh-btn sh-btn--navy sh-bk-cta" onClick={reserve}>
@@ -338,14 +326,21 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, appro
           document.body,
         )}
 
-      {/* ---------- mobil alt çubuk ---------- */}
+      {/* ---------- mobil alt çubuk: sol blok (fiyat + tarih) da tarih seçiciyi açar ---------- */}
       <div className="sh-bk-bar">
-        <div>
-          {priceLine}
-          <button type="button" className="sh-bk-bar-dates" onClick={() => setModal(true)}>
-            {ready ? tripText(trip) : 'Tarih seç'}
-          </button>
-        </div>
+        <button type="button" className="sh-bk-bar-info" onClick={() => setModal(true)} aria-label="Tarih seç">
+          <span className="sh-bk-price">
+            {price ? (
+              <>
+                <b>{formatMoney(price.price, price.currency)}</b>
+                <span> / {unit}</span>
+              </>
+            ) : (
+              <span>Fiyat için iletişime geçin</span>
+            )}
+          </span>
+          <span className="sh-bk-bar-dates">{ready ? tripText(trip) : 'Tarih seç'}</span>
+        </button>
         <button type="button" className="sh-btn sh-btn--navy" onClick={() => setModal(true)}>
           Rezervasyon yap
         </button>
@@ -353,6 +348,8 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, appro
 
       <TripPickerModal
         open={modal}
+        title={hourly ? 'Gün ve saat seçin' : 'Tarih seçin'}
+        showGuests={false}
         initial={trip}
         hourly={hourly}
         maxGuests={maxGuests}

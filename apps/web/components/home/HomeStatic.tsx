@@ -34,15 +34,16 @@ export function CashbackCard() {
     <div className="sh-cash-wrap">
       <div className="sh-container">
         <div className="sh-cash">
-          <div className="sh-cash-yacht">
-            {/* Fotoğraf: Unsplash (soxqIsAezP8) — Unsplash Lisansı */}
-            <Image
-              src="/home/cashback-boat.webp"
-              alt="Kekova’da yeşil kıyının önünde turkuaz suda demirli küçük beyaz bir motorbot"
-              fill
-              sizes="(max-width: 1199px) 100vw, 725px"
-            />
-          </div>
+          {/* Fotoğraf: kullanıcının gönderdiği ahşap gezi teknesi (12-17). Karadaki tekne kesildi, gövdedeki ad ve numara
+              silindi; su çizgisinin altına eski cashback görselinin pruva dalgası (aynalanmış) ve koyu su eklendi. */}
+          <Image
+            className="sh-cash-yacht"
+            src="/home/cashback-tekne.webp"
+            alt="Turkuaz suda ahşap bir gezi teknesi"
+            width={1511}
+            height={739}
+            sizes="(max-width: 860px) 100vw, (max-width: 1199px) 50vw, 780px"
+          />
           <div className="sh-cash-copy">
             <div className="sh-cash-brand">
               <Logo />
@@ -74,10 +75,10 @@ export function DiscoverBanner() {
     <div className="sh-disc-wrap" id="neden-ahoy">
       <div className="sh-container">
         <div className="sh-disc sh-disc--trust">
-          <Image src="/home/discover.webp" alt="" fill sizes="1280px" />
+          <Image src="/home/discover.webp" alt="" fill sizes="(max-width: 860px) 100vw, 1280px" />
           <div className="sh-disc-body">
             <h2 className="sh-disc-title">
-              Ahoy ile yeni
+              Ahoy Boat ile yeni
               <br />
               deneyimlere yelken aç
             </h2>
@@ -87,7 +88,7 @@ export function DiscoverBanner() {
                 Hemen aramıza katıl <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
               </Link>
               <Link href="/neden-ahoy" className="sh-btn sh-btn--glass">
-                Neden Ahoy
+                Neden Ahoy Boat
               </Link>
             </div>
           </div>
@@ -123,7 +124,7 @@ export function TrustBlock() {
               zahmetsiz hale getiriyoruz.
             </h2>
             <p className="sh-trust-desc">
-              <b>Güvenli Rezervasyon, Sorunsuz Deneyim —</b> Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile Ahoy’da
+              <b>Güvenli Rezervasyon, Sorunsuz Deneyim —</b> Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile Ahoy Boat’ta
               rezervasyonunu gönül rahatlığıyla tamamla.
             </p>
           </div>

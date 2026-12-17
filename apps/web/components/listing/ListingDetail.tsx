@@ -7,16 +7,22 @@ import {
   Anchor,
   Award,
   CalendarCheck,
+  CalendarDays,
+  CalendarX2,
   CircleCheck,
   Cigarette,
+  CreditCard,
   FileCheck2,
   FileText,
   Fuel,
   Gift,
   Heart,
+  Hourglass,
   MapPin,
   MessageCircleMore,
+  Moon,
   Navigation,
+  NotebookPen,
   PartyPopper,
   PawPrint,
   Sailboat,
@@ -24,8 +30,10 @@ import {
   ShieldCheck,
   Ship,
   ShipWheel,
+  Snowflake,
   SprayCan,
   Star,
+  Sun,
   Utensils,
   Wine,
   X,
@@ -37,10 +45,9 @@ import type { PublicBoatSummary } from '@/lib/api'
 import BoatListCard from '@/components/boats/BoatListCard'
 import AuthModal from '@/components/auth/AuthModal'
 import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
-import Art3D from '@/components/sh/Art3D'
 import ShareModal from '@/components/sh/ShareModal'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
-import { boatTypeLabel, cleanText, formatDayMonth, formatMoney, prettyValue } from '@/lib/boatFormat'
+import { boatTypeLabel, cleanText, formatDayMonth, formatMoney, listingRef, prettyValue } from '@/lib/boatFormat'
 import { staticMapUrl } from '@/lib/googleMaps'
 import { estimatePrice, parseDate } from '@/lib/bookingPrice'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
@@ -75,8 +82,6 @@ interface Row {
 /** Başlık + açıklama (öne çıkanlar, koşullar, kurallar). */
 interface Note {
   icon?: AnyIcon
-  /** Renkli 3D ikon (/public/icons/3d/<ad>.webp). */
-  art?: string
   title: string
   text: string
 }
@@ -164,6 +169,8 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
   }
   const capacityRaw = Number(feature('capacity') ?? 8)
   const maxGuests = Number.isFinite(capacityRaw) && capacityRaw > 0 ? capacityRaw : 8
+  // Fiyat altındaki "En fazla N kişi" yalnızca kaptanın girdiği kapasiteyle (varsayılan 8 yazılmaz).
+  const capacityKnown = feature('capacity') != null && Number.isFinite(capacityRaw) && capacityRaw > 0 ? capacityRaw : null
   const year = feature('year_of_manufacture')
   const refit = feature('year_of_refit')
   const type = boatTypeLabel(boat.boatType) ?? model.boatTypeLabel
@@ -249,23 +256,23 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
 
   /* ---------- ücret ve koşullar ---------- */
   const terms: Note[] = [
-    minDuration && { art: 'hourglass', title: `Minimum kiralama: ${minDuration}`, text: `Bu tekne en az ${minDuration} için kiralanabilir.` },
-    weeklyDay && { art: 'spiral-calendar', title: `Haftalık teslim günü: ${weeklyDay}`, text: `Haftalık kiralamalarda giriş ve çıkış ${weeklyDay} günü yapılır.` },
+    minDuration && { icon: Hourglass, title: `Minimum kiralama: ${minDuration}`, text: `Bu tekne en az ${minDuration} için kiralanabilir.` },
+    weeklyDay && { icon: CalendarDays, title: `Haftalık teslim günü: ${weeklyDay}`, text: `Haftalık kiralamalarda giriş ve çıkış ${weeklyDay} günü yapılır.` },
     model.contactForFuelCost
-      ? { art: 'fuel-pump', title: 'Yakıt: kaptanla netleştirilir', text: 'Yakıt ücreti rotaya ve seyir süresine göre kaptanla birlikte belirlenir.' }
+      ? { icon: Fuel, title: 'Yakıt: kaptanla netleştirilir', text: 'Yakıt ücreti rotaya ve seyir süresine göre kaptanla birlikte belirlenir.' }
       : model.fuelCostNote
-        ? { art: 'fuel-pump', title: `Yakıt: ${model.fuelCostNote}`, text: 'Yakıt ücreti kullanıma göre hesaplanır.' }
+        ? { icon: Fuel, title: `Yakıt: ${model.fuelCostNote}`, text: 'Yakıt ücreti kullanıma göre hesaplanır.' }
         : null,
-    acUsage && { art: 'snowflake', title: `Klima kullanımı: ${acUsage}`, text: 'Kaptanın belirlediği günlük klima kullanım süresidir.' },
+    acUsage && { icon: Snowflake, title: `Klima kullanımı: ${acUsage}`, text: 'Kaptanın belirlediği günlük klima kullanım süresidir.' },
     {
-      art: 'credit-card',
+      icon: CreditCard,
       title: model.depositLabel ? `Ödeme: ${model.depositLabel}` : 'Ödeme',
       text: model.depositLabel
         ? `Kaptan talebini onayladıktan sonra ${model.depositLabel.toLocaleLowerCase('tr')} alınır; o zamana kadar ödeme yapmazsın.`
         : 'Kaptan talebini onayladıktan sonra ödeme alınır; o zamana kadar ödeme yapmazsın.',
     },
     model.cancellationLabel && {
-      art: 'calendar',
+      icon: CalendarX2,
       title: `İptal politikası: ${model.cancellationLabel.replace(/ iptal$/, '')}`,
       text: 'Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana sorabilirsin.',
     },
@@ -327,7 +334,13 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
         {/* ---------- başlık + galeri ---------- */}
         <div className="sh-ld-top">
           <header className="sh-ld-head">
-            <h1 className="sh-ld-title">{model.title}</h1>
+            <div className="sh-ld-titlewrap">
+              <h1 className="sh-ld-title">{model.title}</h1>
+              {/* /tekne-kiralama'daki "İlan no ile ara" bu numarayı arar. */}
+              <p className="sh-ld-ref">
+                İlan no: <b>{listingRef(boat.id)}</b>
+              </p>
+            </div>
             <div className="sh-ld-actions">
               <button type="button" className="sh-ld-act" onClick={() => setShareOpen(true)} aria-label="Paylaş">
                 <Share size={18} strokeWidth={2} aria-hidden="true" />
@@ -531,6 +544,7 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
               booking={booking}
               sections={sections}
               maxGuests={maxGuests}
+              capacity={capacityKnown}
               approvalLabel={model.approvalLabel}
               cancellationLabel={model.cancellationLabel}
               minDuration={minDuration}
@@ -568,39 +582,48 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
             {r.schedules.length > 0 && (
               <section className="sh-ld-sec sh-ld-wide">
                 <h2 className="sh-ld-h2">Giriş ve çıkış saatleri</h2>
-                <div className="sh-ld-cols">
-                  {r.schedules.map(s => (
-                    <div key={s.title}>
-                      <Art3D name={s.title.startsWith('Günlük') ? 'sun' : 'moon'} size={44} className="sh-ld-art" />
-                      <b>{s.title}</b>
-                      <p>Giriş: {s.checkIn ?? '—'}</p>
-                      <p>Çıkış: {s.checkOut ?? '—'}</p>
-                    </div>
-                  ))}
+                <ul className="sh-ld-cols sh-ld-cols--ico">
+                  {r.schedules.map(s => {
+                    const Icon = s.title.startsWith('Günlük') ? Sun : Moon
+                    return (
+                      <li key={s.title}>
+                        <Icon size={28} strokeWidth={1.4} aria-hidden="true" />
+                        <div>
+                          <b>{s.title}</b>
+                          <p>Giriş: {s.checkIn ?? '—'}</p>
+                          <p>Çıkış: {s.checkOut ?? '—'}</p>
+                        </div>
+                      </li>
+                    )
+                  })}
                   {(boat.checkInNotes || boat.checkOutNotes) && (
-                    <div>
-                      <Art3D name="memo" size={44} className="sh-ld-art" />
-                      <b>Kaptandan not</b>
-                      {boat.checkInNotes && <p>{boat.checkInNotes}</p>}
-                      {boat.checkOutNotes && <p>{boat.checkOutNotes}</p>}
-                    </div>
+                    <li>
+                      <NotebookPen size={28} strokeWidth={1.4} aria-hidden="true" />
+                      <div>
+                        <b>Kaptandan not</b>
+                        {boat.checkInNotes && <p>{boat.checkInNotes}</p>}
+                        {boat.checkOutNotes && <p>{boat.checkOutNotes}</p>}
+                      </div>
+                    </li>
                   )}
-                </div>
+                </ul>
               </section>
             )}
 
             {terms.length > 0 && (
               <section className="sh-ld-sec sh-ld-wide">
                 <h2 className="sh-ld-h2">Ücret ve koşullar</h2>
-                <div className="sh-ld-cols">
-                  {terms.map(t => (
-                    <div key={t.title}>
-                      {t.art && <Art3D name={t.art} size={44} className="sh-ld-art" />}
-                      <b>{t.title}</b>
-                      <p>{t.text}</p>
-                    </div>
+                <ul className="sh-ld-cols sh-ld-cols--ico">
+                  {terms.map(({ icon: Icon, title, text }) => (
+                    <li key={title}>
+                      {Icon && <Icon size={28} strokeWidth={1.4} aria-hidden="true" />}
+                      <div>
+                        <b>{title}</b>
+                        <p>{text}</p>
+                      </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
                 <button type="button" className="sh-ld-ask" onClick={openMessage}>
                   <MessageCircleMore size={22} strokeWidth={1.6} aria-hidden="true" />
                   <span>

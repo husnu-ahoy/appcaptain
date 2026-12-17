@@ -18,10 +18,14 @@ import {
   Gauge,
   Heater,
   Layers,
+  Plug,
+  PlugZap,
+  Refrigerator,
   Ruler,
   ShipWheel,
   ShowerHead,
   Sofa,
+  Umbrella,
   Users,
   Wrench,
   type LucideIcon,
@@ -57,12 +61,9 @@ import {
   IconMap2,
   IconMicrowave,
   IconMusic,
-  IconOutlet,
-  IconPillow,
   IconPropeller,
   IconRadar,
   IconRadio,
-  IconSnowflake,
   IconSolarPanel,
   IconSos,
   IconSpeedboat,
@@ -244,15 +245,6 @@ const Sprayhood = custom(
   'Sprayhood',
 )
 
-const Bimini = custom(
-  <>
-    <path d="M3 8.5C6 6 9 5 12 5s6 1 9 3.5z" />
-    <path d="M6 7.4V19M18 7.4V19" />
-    <path d="M2.5 19h19" />
-  </>,
-  'Bimini',
-)
-
 const Winch = custom(
   <>
     <circle cx="11" cy="13.5" r="7" />
@@ -321,7 +313,7 @@ export const AMENITY_ICONS: Record<string, FeatureIcon> = {
   coffee_machine: tb(IconCoffee, 'Coffee'),
   cooker: Cooktop,
   dishwasher: Dishwasher,
-  freezer: tb(IconSnowflake, 'Freezer'),
+  freezer: lc(Refrigerator, 'Freezer'),
   fridge: tb(IconFridge, 'Fridge'),
   ice_maker: IceMaker,
   kitchen_utensils: tb(IconToolsKitchen2, 'KitchenUtensils'),
@@ -341,22 +333,22 @@ export const AMENITY_ICONS: Record<string, FeatureIcon> = {
   usb_mp3: tb(IconMusic, 'Mp3'),
   // Güverte
   lazy_bag: LazyBag,
-  cockpit_cushion: tb(IconPillow, 'Cushion'),
+  cockpit_cushion: lc(Sofa, 'Cushion'),
   teak_cockpit: TeakPlanks,
   cockpit_table: tb(IconDesk, 'CockpitTable'),
   teak_deck: TeakPlanks,
-  '220v_power_outlet': tb(IconOutlet, 'PowerOutlet'),
+  '220v_power_outlet': lc(Plug, 'PowerOutlet'),
   sun_deck: tb(IconSunHigh, 'SunDeck'),
   bathing_ladder: tb(IconLadder, 'Ladder'),
   swim_platform: tb(IconSwimming, 'SwimPlatform'),
   // Navigasyon
   autopilot: lc(ShipWheel, 'Autopilot'),
-  bimini: Bimini,
+  bimini: lc(Umbrella, 'Bimini'),
   bow_thruster: tb(IconPropeller, 'BowThruster'),
   dinghy: tb(IconSpeedboat, 'Dinghy'),
   electric_winches: Winch,
   flybridge: Flybridge,
-  generator: tb(IconBolt, 'Generator'),
+  generator: lc(PlugZap, 'Generator'),
   inverter: tb(IconBatteryCharging, 'Inverter'),
   outside_gps_plotter: tb(IconMap2, 'Plotter'),
   radar: tb(IconRadar, 'Radar'),

@@ -15,22 +15,29 @@ export const HERO = {
 export const HERO_C = {
   chip: 'Ege ve Akdeniz kıyılarında',
   title: ['Mavi koylara', 'bugün demir at.'],
-  lede: 'Saatlik tekne kiralama, gün batımı turları ve haftalık mavi tur. Hepsi kaptanıyla, tek yerde.',
-  img: '/deneyimler/ornek/koy.webp',
+  lede: 'Saatlik tekne kiralama ve gün batımı turları. Hepsi kaptanıyla, tek yerde.',
+  /**
+   * Arka planda sırayla değişen fotoğraflar (2880 px, 1440 px retina ekranı karşılar).
+   * İlki sayfayla yüklenir; diğerleri sonradan. pos: masaüstü, mob: telefon (≤860 px) kadrajı.
+   */
+  slides: [
+    // Unsplash RR9Hb83E_fw (Kaan Kosemen), Kissebükü Koyu, Bodrum — Unsplash Lisansı. Yatayda aynalandı.
+    { img: '/home/hero-bodrum-koy.webp', pos: '50% 50%', mob: '65% 50%' },
+    // Pexels 34762532, Boğaz'da Türk bayraklı yat; yalılar ve köprü arkada — Pexels Lisansı.
+    { img: '/home/hero-istanbul-bogaz.webp', pos: '50% 55%', mob: '82% 50%' },
+    // Pexels 13353070, Kekova tekne turu: tekneden atlayan ve çevresinde yüzenler — Pexels Lisansı.
+    { img: '/home/hero-kekova-tekne-turu.webp', pos: '50% 40%', mob: '85% 50%' },
+  ],
   places: ['Bodrum', 'Göcek', 'Fethiye', 'Marmaris', 'Kaş', 'Çeşme'],
   trust: ['Doğrulanmış kaptanlar', 'Kaptan onaylamadan ödeme yok', '7/24 destek'],
 } as const
 
 export const HERO_TABS = [
-  { key: 'rental', label: 'Tekne Kiralama', search: 'Tekne ara', place: 'İstanbul' },
+  { key: 'rental', label: 'Tekneler', search: 'Tekne ara', place: 'İstanbul' },
   { key: 'experience', label: 'Deneyimler', search: 'Deneyim ara', place: 'İstanbul' },
-  { key: 'cruise', label: 'Mavi Tur', badge: 'Şubat 2027', search: 'Mavi tur ara', place: 'Ege kıyıları' },
 ] as const
 
 export type HeroTab = (typeof HERO_TABS)[number]['key']
-
-/** Mavi tur kabin seçenekleri; 0 = tüm tekne (kabin süzgeci yok). */
-export const CRUISE_CABINS = [1, 2, 3, 4, 0] as const
 
 export const HERO_SUGGESTIONS = [
   { label: 'İstanbul', sub: 'Boğaz, Haliç, Adalar' },
@@ -43,9 +50,11 @@ export const HERO_SUGGESTIONS = [
 ]
 
 export const PROMOS = [
-  { img: '/home/promo-boat-v2.webp', title: ['Özgürce keşfet,', 'tatilini değerli kıl.'], cta: 'Hemen tekne kirala', href: '/tekne-kiralama' },
-  { img: '/home/blog-2.webp', title: ['Sıra dışı anlara', 'şahit ol.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
-  { img: '/home/promo-oludeniz.webp', title: ['Görmediğin', 'mekanları gör.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
+  // Fotoğraflar (Pexels Lisansı, 1600 px): 17580433 Antalya'da koyda demirli yelkenli (drone, 90° çevrildi),
+  // 32591534 Kelebekler Vadisi'nde tur teknesi ve yüzenler, 28542713 Göcek Yassıca adaları.
+  { img: '/home/promo-tekne-koy.webp', title: ['Tekneni kirala,', 'koyunu sen seç.'], cta: 'Hemen tekne kirala', href: '/tekne-kiralama' },
+  { img: '/home/promo-deneyim-kelebekler.webp', title: ['Unutulmaz bir', 'deniz günü yaşa.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
+  { img: '/home/promo-gocek-koylar.webp', title: ['En güzel koylar', 'seni bekliyor.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
 ]
 
 /** Kampanya bandı (tanıtım kartlarının altında). Oran ve tarih yürürlükteki kampanyayla aynı olmalı. */
@@ -81,6 +90,11 @@ export interface HomeLocation {
   large?: boolean
 }
 
+/*
+ * Kapak fotoğrafları: loc-kas.webp — Unsplash vZLwx1pBk3A (Arthur Shuraev, Kaş); loc-aksu.webp — Unsplash U_9jy9LZzBI
+ * (Sara Calado, Antalya limanı); ikisi de Unsplash Lisansı. loc-fethiye.webp — Ölüdeniz (home/hero-mobile-oludeniz.webp'den),
+ * loc-gocek.webp — partner/gocek-marina.webp. Eski dosyalarda tasarım dışa aktarımından kalan bulanık kutular vardı.
+ */
 export const LOCATIONS: HomeLocation[] = [
   { slug: 'marmaris', name: 'Marmaris', region: 'Muğla, Türkiye', img: '/home/blog-1.webp', thumbs: ['/home/loc-fethiye-t1.webp', '/home/loc-kas-t2.webp'], rentals: 287, experiences: 64, large: true },
   { slug: 'bodrum', name: 'Bodrum', region: 'Muğla, Türkiye', img: '/pages/sailboat.webp', thumbs: ['/home/loc-kas-t1.webp', '/home/loc-bodrum-t2.webp'], rentals: 113, experiences: 48, large: true },
@@ -162,8 +176,8 @@ export const TESTIMONIALS = [
 export const BLOG_POSTS = [
   { img: '/home/blog-1.webp', title: 'İlk Kez Yelkenli Kiralayacaklar İçin 10 Altın İpucu', date: '24 Nisan 2026', href: '/blog/yelkenli-kiralama-ipuclari' },
   { img: '/home/blog-2.webp', title: "Bodrum'dan Göcek'e:\nEge'nin 15 Gizli Koyu", date: '30 Nisan 2026', href: '/blog/ege-gizli-koylar' },
-  // Tasarımda bu kartın yalnızca sol kısmı görünüyor; görsel o yüzden kısmi (partial).
-  { img: '/home/blog-3.webp', title: "Kaş'ta Dalış:\nAkdeniz'in En İyi Dalış Noktaları", date: '12 Mayıs 2026', href: '/blog/kas-dalis', partial: true },
+  // Fotoğraf: Unsplash (SEpYd2sr0xM, Pawel Kostelnik) — Unsplash Lisansı. Eskisi küçük bir parçaydı, kartın sağı bulanık dolgu kalıyordu.
+  { img: '/home/blog-kas-dalis.webp', title: "Kaş'ta Dalış:\nAkdeniz'in En İyi Dalış Noktaları", date: '12 Mayıs 2026', href: '/blog/kas-dalis' },
 ]
 
 export type LinkItem = { title: string; sub: string; href: string }

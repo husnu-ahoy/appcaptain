@@ -38,7 +38,7 @@ export default function HakkimizdaPage() {
         image="/pages/sailboat.webp"
         alt="Yeşil bir tepenin önünden geçen Türk bayraklı yelkenli"
         primary={{ href: '/tekne-kiralama', label: 'Tekneleri keşfet' }}
-        secondary={{ href: '/neden-ahoy', label: 'Neden Ahoy?' }}
+        secondary={{ href: '/neden-ahoy', label: 'Neden Ahoy Boat?' }}
       />
 
       {/* ---------- neden varız ---------- */}

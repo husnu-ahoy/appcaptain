@@ -9,7 +9,7 @@ const TOP_LINKS = [
   { label: 'Keşfet', href: '/#lokasyonlar' },
   { label: 'Tekne Kirala', href: '/tekne-kiralama' },
   { label: 'Deneyimler', href: '/deneyimler' },
-  { label: 'Neden Ahoy', href: '/neden-ahoy' },
+  { label: 'Neden Ahoy Boat', href: '/neden-ahoy' },
   { label: 'Kaptan Paneli', href: CAPTAIN_APP_URL },
 ]
 
@@ -17,7 +17,7 @@ const COLUMNS = [
   {
     title: 'Ahoy',
     links: [
-      { label: 'Neden Ahoy?', href: '/neden-ahoy' },
+      { label: 'Neden Ahoy Boat?', href: '/neden-ahoy' },
       { label: 'Basında Biz', href: '#' },
       { label: 'Kariyer', href: '#' },
       { label: 'Tekne Sahipleri', href: '/charter-firmalari' },
@@ -54,12 +54,42 @@ const COLUMNS = [
   },
 ]
 
-const SOCIAL = [
-  { label: 'Facebook', icon: 'fb' },
-  { label: 'Instagram', icon: 'ig' },
-  { label: 'X', icon: 'x' },
-  { label: 'LinkedIn', icon: 'in' },
-  { label: 'YouTube', icon: 'yt' },
+/* Sosyal medya simgeleri çizgi SVG: eski PNG'ler açık renkliydi ve krem zeminde görünmüyordu. */
+const SOCIAL: { label: string; icon: React.ReactNode }[] = [
+  {
+    label: 'Facebook',
+    icon: <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />,
+  },
+  {
+    label: 'Instagram',
+    icon: (
+      <>
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+      </>
+    ),
+  },
+  { label: 'X', icon: <path d="M4 4l16 16M20 4 4 20" /> },
+  {
+    label: 'LinkedIn',
+    icon: (
+      <>
+        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+        <rect x="2" y="9" width="4" height="12" />
+        <circle cx="4" cy="4" r="2" />
+      </>
+    ),
+  },
+  {
+    label: 'YouTube',
+    icon: (
+      <>
+        <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+        <path d="m10 15 5-3-5-3z" />
+      </>
+    ),
+  },
 ]
 
 function WhatsAppIcon() {
@@ -87,8 +117,10 @@ export default function Footer() {
           </div>
           <div className="sh-ft-social">
             {SOCIAL.map(s => (
-              <a key={s.icon} href="#" aria-label={s.label}>
-                <Image src={`/home/social-${s.icon}.png`} alt="" fill sizes="25px" />
+              <a key={s.label} href="#" aria-label={s.label}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {s.icon}
+                </svg>
               </a>
             ))}
           </div>

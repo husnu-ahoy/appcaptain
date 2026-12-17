@@ -14,6 +14,8 @@ import {
   Gift,
   Loader2,
   Lock,
+  Minus,
+  Plus,
   Sailboat,
   ShieldCheck,
   Star,
@@ -570,9 +572,21 @@ export default function CheckoutClient({ boat, search }: Props) {
             <dt>Tarihler</dt>
             <dd>{dateText}</dd>
           </div>
-          <div>
-            <dt>Misafirler</dt>
-            <dd>{trip.guests} misafir</dd>
+          {/* Misafir sayısı ilan sayfasında sorulmaz; burada, son adımda seçilir (kaptana iletilir). */}
+          <div className="sh-co-guests">
+            <dt>Misafir sayısı</dt>
+            <dd>
+              <span className="sh-co-guests-ctl">
+                <button type="button" aria-label="Misafir azalt" disabled={trip.guests <= 1} onClick={() => setTrip(t => ({ ...t, guests: t.guests - 1 }))}>
+                  <Minus size={15} strokeWidth={2.2} />
+                </button>
+                <b aria-live="polite">{trip.guests} kişi</b>
+                <button type="button" aria-label="Misafir arttır" disabled={trip.guests >= maxGuests} onClick={() => setTrip(t => ({ ...t, guests: t.guests + 1 }))}>
+                  <Plus size={15} strokeWidth={2.2} />
+                </button>
+              </span>
+              <small>En fazla {maxGuests} kişi</small>
+            </dd>
           </div>
           <div>
             <dt>Ödeme</dt>

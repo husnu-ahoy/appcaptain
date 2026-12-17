@@ -4,13 +4,13 @@ import { EdHero, FaqList, LinedColumns, PhotoBanner } from '@/components/pages/E
 import HowItWorks from '@/components/pages/HowItWorks'
 
 export const metadata: Metadata = {
-  title: 'Neden Ahoy? — Güvenle tekne kirala',
+  title: 'Neden Ahoy Boat? — Güvenle tekne kirala',
   description:
-    'Doğrulanmış kaptanlar, incelenmiş ilanlar, kaptan onayından sonra ödeme ve %15’e varan cashback ile Ahoy’da tekne kiralamak neden daha kolay ve güvenli?',
+    'Doğrulanmış kaptanlar, incelenmiş ilanlar, kaptan onayından sonra ödeme ve %15’e varan cashback ile Ahoy Boat’ta tekne kiralamak neden daha kolay ve güvenli?',
 }
 
 const PROMISES = [
-  { title: 'İncelenmiş ilanlar', text: 'Her ilan yayına girmeden önce ekibimiz tarafından incelenir; ruhsat ve sigorta belgeleri Ahoy’a yüklenir.' },
+  { title: 'İncelenmiş ilanlar', text: 'Her ilan yayına girmeden önce ekibimiz tarafından incelenir; ruhsat ve sigorta belgeleri Ahoy Boat’a yüklenir.' },
   { title: 'Ödeme onaydan sonra', text: 'Talep gönderirken hiçbir ücret ödemezsin. Ödeme, kaptan talebini onayladıktan sonra alınır.' },
   { title: 'Açık koşullar', text: 'Fiyat, fiyata dahil olanlar, iptal politikası ve tekne kuralları rezervasyondan önce ilanda yazar.' },
 ]
@@ -26,7 +26,7 @@ const FAQ = [
   },
   {
     q: 'Kaptanlar ve tekneler nasıl doğrulanıyor?',
-    a: 'Kaptanlar ilan yayınlanmadan önce ruhsat ve sigorta gibi tekne belgelerini Ahoy’a yükler. İlanlar ekibimiz tarafından incelendikten sonra yayına alınır.',
+    a: 'Kaptanlar ilan yayınlanmadan önce ruhsat ve sigorta gibi tekne belgelerini Ahoy Boat’a yükler. İlanlar ekibimiz tarafından incelendikten sonra yayına alınır.',
   },
   {
     q: 'İptal etmem gerekirse ne olur?',
@@ -34,7 +34,7 @@ const FAQ = [
   },
   {
     q: 'Cashback nasıl çalışıyor?',
-    a: 'Onaylanan rezervasyonlarda tutarın %5 ile %15 arası Ahoy bakiyene eklenir; bir sonraki kiralamanda kullanabilirsin.',
+    a: 'Onaylanan rezervasyonlarda tutarın %5 ile %15 arası Ahoy Boat bakiyene eklenir; bir sonraki kiralamanda kullanabilirsin.',
   },
   {
     q: 'Rezervasyondan önce kaptanla konuşabilir miyim?',
@@ -60,7 +60,7 @@ export default function NedenAhoyPage() {
         <div className="sh-container">
           <p className="sh-ed-statement">
             Tekne kiralamak; doğru kaptanı bulmak, fiyatı netleştirmek ve içinin rahat etmesi demek.{' '}
-            <span>Ahoy bu üçünü tek yerde topluyor.</span>
+            <span>Ahoy Boat bu üçünü tek yerde topluyor.</span>
           </p>
           <LinedColumns items={PROMISES} />
         </div>

@@ -40,10 +40,11 @@ export default function BoatListCard({
   const meta = [boat.brand ? cleanText(boat.brand) : type, boat.productionYear, boat.city ? cleanText(boat.city) : null]
     .filter(Boolean)
     .join(' • ')
+  // Kısa teknik satır: misafir · kabin · yatak · boy (her madde tek parça kalır, satır sonunda nokta kalmaz)
   const specs = [
-    boat.berths ? `Konaklama ${boat.berths} kişi` : null,
+    boat.capacity ? `${boat.capacity} misafir` : null,
     boat.cabinCount ? `${boat.cabinCount} kabin` : null,
-    boat.capacity ? `Seyir ${boat.capacity} kişi` : null,
+    boat.berths ? `${boat.berths} yatak` : null,
     boat.length ? `${boat.length} m` : null,
   ].filter(Boolean) as string[]
   const chips = [
@@ -157,11 +158,8 @@ export default function BoatListCard({
         )}
         {specs.length > 0 && (
           <p className="sh-bc-specs">
-            {specs.map((s, i) => (
-              <span key={s}>
-                {s}
-                {i < specs.length - 1 && <i aria-hidden="true">•</i>}
-              </span>
+            {specs.map(s => (
+              <span key={s}>{s}</span>
             ))}
           </p>
         )}
@@ -179,14 +177,11 @@ export default function BoatListCard({
         </Link>
         {fav.user ? (
           <p className="sh-bc-perk">
-            <Gift size={17} strokeWidth={1.8} aria-hidden="true" /> %15’e varan cashback
+            <Gift size={15} strokeWidth={1.9} aria-hidden="true" /> %15’e varan cashback
           </p>
         ) : (
-          <button type="button" className="sh-bc-cta" onClick={() => setAuth(true)}>
-            <Gift size={17} strokeWidth={1.8} aria-hidden="true" />
-            <span>
-              Cashback için <u>giriş yap</u>
-            </span>
+          <button type="button" className="sh-bc-perk sh-bc-perk--btn" onClick={() => setAuth(true)}>
+            <Gift size={15} strokeWidth={1.9} aria-hidden="true" /> Cashback için giriş yap
           </button>
         )}
       </div>
