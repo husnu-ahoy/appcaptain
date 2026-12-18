@@ -59,13 +59,29 @@ export default function HomeHero({
   const [tab, setTab] = useState<HeroTab>('rental')
   const [field, setField] = useState<Field>(null)
   const [sheet, setSheet] = useState<Sheet | null>(null)
+  // Alttan açılan pencere kapanınca klavye odağı onu açan alana döner (yoksa sayfanın başına düşüyordu).
+  const sheetOpener = useRef<HTMLElement | null>(null)
+  const returningFocus = useRef(false)
+  const openSheet = useCallback((next: Sheet) => {
+    sheetOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setSheet(next)
+  }, [])
   // Telefon düzeni: yer ve tarih seçimleri alttan açılan pencerede (ilk boyamada masaüstü varsayılır).
   const [mobile, setMobile] = useState(false)
   const [location, setLocation] = useState('')
   const [day, setDay] = useState<Date | null>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const placeRef = useRef<HTMLInputElement>(null)
-  const closeSheet = useCallback(() => setSheet(null), [])
+  const closeSheet = useCallback(() => {
+    setSheet(null)
+    const el = sheetOpener.current
+    if (!el) return
+    returningFocus.current = true // yer alanına odak dönünce pencere yeniden açılmasın
+    requestAnimationFrame(() => {
+      el.focus({ preventScroll: true })
+      setTimeout(() => (returningFocus.current = false), 0)
+    })
+  }, [])
 
   // Hero C fotoğrafları: ilki sayfayla gelir (LCP); diğerleri biraz sonra yüklenir ve yüklenince sıraya girer.
   // Yeni fotoğraf öncekinin üstünde belirir (önceki altta tam görünür kalır, arada koyu zemin görünmez).
@@ -128,7 +144,7 @@ export default function HomeHero({
   const openPicker = (p: Picker) => {
     if (window.matchMedia(MOBILE).matches) {
       setField(null)
-      setSheet(p)
+      openSheet(p)
     } else {
       setField(f => (f === p ? null : p))
     }
@@ -265,7 +281,7 @@ export default function HomeHero({
       <div className="sh-hb-bar" ref={barRef} role="search" aria-label={active.search}>
         <div
           className={`sh-hb-field sh-hb-field--place${field === 'location' ? ' is-active' : ''}`}
-          onClick={() => (mobile ? setSheet('place') : placeRef.current?.focus())}
+          onClick={() => (mobile ? openSheet('place') : placeRef.current?.focus())}
         >
           <MapPin className="sh-hb-ico" size={24} fill="currentColor" stroke="#fff" strokeWidth={1.6} aria-hidden="true" />
           <span className="sh-hb-text">
@@ -279,7 +295,9 @@ export default function HomeHero({
               value={location}
               onChange={e => setLocation(e.target.value)}
               onFocus={() => {
+                if (returningFocus.current) return
                 if (mobile) {
+                  sheetOpener.current = placeRef.current
                   placeRef.current?.blur()
                   setSheet('place')
                 } else setField('location')
@@ -491,7 +509,9 @@ export default function HomeHero({
 
 /** Telefonda tarih seçimi: alttan açılan pencere. */
 function PickerSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true }) // odak pencereye girer; kapanınca açan alana döner
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
@@ -506,7 +526,7 @@ function PickerSheet({ title, onClose, children }: { title: string; onClose: () 
       <div className="sh-modal sh-hsheet" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
         <header className="sh-hsheet-head">
           <h2>{title}</h2>
-          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label="Kapat">
+          <button ref={closeRef} type="button" className="sh-icon-btn" onClick={onClose} aria-label="Kapat">
             <X size={20} />
           </button>
         </header>

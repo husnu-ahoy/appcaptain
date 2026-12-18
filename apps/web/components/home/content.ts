@@ -71,10 +71,26 @@ export const DEAL = {
  * 13680386, gulet 33196774, katamaran 4784477, yelkenli 4600769 — zemin Pexels 4783700 (Pexels lisansı).
  */
 export const BOAT_TYPES = [
-  { img: '/home/tip-motoryat.webp', title: 'Motoryat', meta: '850 tekne mevcut', href: '/tekne-kiralama?type=motoryacht' },
-  { img: '/home/tip-gulet.webp', title: 'Gulet', meta: '400 tekne mevcut', href: '/tekne-kiralama?type=gulet' },
-  { img: '/home/tip-katamaran.webp', title: 'Katamaran', meta: '275 tekne mevcut', href: '/tekne-kiralama?type=catamaran' },
-  { img: '/home/tip-yelkenli.webp', title: 'Yelkenli', meta: '380 tekne mevcut', href: '/tekne-kiralama?type=sailboat' },
+  {
+    key: 'motoryacht', img: '/home/tip-motoryat.webp', title: 'Motoryat', meta: '850 tekne mevcut', href: '/tekne-kiralama?type=motoryacht',
+    back: 'Hızlı ve konforlu: kısa sürede koydan koya, geniş güneşlenme alanı ve kamaralarla.',
+    facts: ['Hız ve konfor bir arada', 'Günlük ve saatlik kiralama', 'Kalabalık gruplara uygun'],
+  },
+  {
+    key: 'gulet', img: '/home/tip-gulet.webp', title: 'Gulet', meta: '400 tekne mevcut', href: '/tekne-kiralama?type=gulet',
+    back: 'Geleneksel ahşap tekne: mavi yolculuğun klasiği, geniş güverte ve mürettebatlı seyir.',
+    facts: ['Mürettebatlı mavi yolculuk', 'Geniş güverte, çok kamara', 'Haftalık kiralama'],
+  },
+  {
+    key: 'catamaran', img: '/home/tip-katamaran.webp', title: 'Katamaran', meta: '275 tekne mevcut', href: '/tekne-kiralama?type=catamaran',
+    back: 'Çift gövde, az yalpa: sakin seyir, geniş yaşam alanı ve sığ koylara girebilme.',
+    facts: ['Dengeli ve geniş', 'Aileler için rahat', 'Sığ koylara girebilir'],
+  },
+  {
+    key: 'sailboat', img: '/home/tip-yelkenli.webp', title: 'Yelkenli', meta: '380 tekne mevcut', href: '/tekne-kiralama?type=sailboat',
+    back: 'Rüzgârla seyir: sessiz, sportif ve ekonomik; denizi hissetmek isteyenlere.',
+    facts: ['Rüzgârla sessiz seyir', 'Sportif ve ekonomik', 'Kaptanlı ya da kaptansız'],
+  },
 ]
 
 export const EXPERIENCES = [
@@ -241,3 +257,21 @@ export const POPULAR_RENTAL_LOCATIONS: LinkItem[] = [
   city('Kaş', 'Antalya'), city('Fethiye', 'Marmaris'), city('Bodrum', 'Marmaris'), city('Gökçeada', 'Çanakkale'),
   city('İzmir', 'Çeşme'), city('Datça', 'Bodrum'), city('Didim', 'Kuşadası'), city('Ayvalık', 'Midilli'),
 ]
+
+/**
+ * Ana sayfa haritasındaki Boğaz durakları: yönetim panelindeki İstanbul lokasyonlarından seçilenler
+ * (koordinatlar panelde tanımlı merkezler). Yalnızca yayında olanlar çizilir; bağlantı lokasyon sayfasına gider.
+ */
+export const BOSPHORUS_PLACES = [
+  // side: etiketin noktaya göre yeri (komşular çakışmasın); phone: dar ekranda da gösterilsin mi
+  { slug: 'sariyer', name: 'Sarıyer', lat: 41.16716, lng: 29.05768, side: 'left', phone: true },
+  { slug: 'beykoz', name: 'Beykoz', lat: 41.13465, lng: 29.09037, side: 'right', phone: true },
+  { slug: 'istinye', name: 'İstinye', lat: 41.11352, lng: 29.06076, side: 'left', phone: true },
+  { slug: 'anadolu-hisari', name: 'Anadolu Hisarı', lat: 41.08323, lng: 29.06664, side: 'right', phone: false },
+  { slug: 'bebek', name: 'Bebek', lat: 41.077, lng: 29.0435, side: 'left', phone: true },
+  { slug: 'ortakoy', name: 'Ortaköy', lat: 41.04728, lng: 29.02562, side: 'left', phone: true },
+  { slug: 'beylerbeyi', name: 'Beylerbeyi', lat: 41.04497, lng: 29.04462, side: 'right', phone: false },
+  { slug: 'karakoy', name: 'Karaköy', lat: 41.02143, lng: 28.97673, side: 'left', phone: false },
+  { slug: 'uskudar', name: 'Üsküdar', lat: 41.02814, lng: 29.01529, side: 'right', phone: true },
+] as const
+

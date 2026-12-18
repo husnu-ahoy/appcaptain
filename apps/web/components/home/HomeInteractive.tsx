@@ -253,7 +253,7 @@ export function PopularLocations({
 
 /* ---------- seyahatini planla ---------- */
 
-export function PlanTrip({ boats = [] }: { boats?: PublicBoatSummary[] }) {
+export function PlanTrip({ boats = [], publishedSlugs = [] }: { boats?: PublicBoatSummary[]; publishedSlugs?: string[] }) {
   const [active, setActive] = useState(0)
   useEffect(() => {
     const t = setInterval(() => setActive(a => (a + 1) % PLAN_STEPS.length), 6000)
@@ -275,7 +275,7 @@ export function PlanTrip({ boats = [] }: { boats?: PublicBoatSummary[] }) {
 
         <div className="sh-plan-grid">
           {/* İstanbul haritası, üstünde yayındaki teknelerin konumları; Google Maps anahtarı yoksa eski görsel. */}
-          <HomeMap boats={boats}>
+          <HomeMap boats={boats} publishedSlugs={publishedSlugs}>
             <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">
               Seyahatini şimdi planla
               <Navigation size={20} fill="currentColor" style={{ transform: 'rotate(0deg)' }} aria-hidden="true" />

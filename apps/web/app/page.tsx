@@ -37,7 +37,7 @@ export default async function HomePage() {
   const experienceCounts = Object.fromEntries(placeNames.map(n => [n, real.filter(e => experienceMatchesText(e, n)).length]))
 
   return (
-    <div className="sh-home">
+    <div className="sh-home sh-home--index">
       <HomeHero ticket={heroTicket(cards)} variant="c" destinations={published.map(d => ({ name: d.name, slug: d.slug }))} />
 
       <section className="sh-sect sh-sect--white" aria-label="Kiralama ve deneyimler">
@@ -61,7 +61,7 @@ export default async function HomePage() {
       <PopularLocations destinations={homeDestinations} experienceCounts={experienceCounts} />
 
       <section className="sh-sect sh-sect--white" aria-label="Seyahatini planla">
-        <PlanTrip boats={boatList.items} />
+        <PlanTrip boats={boatList.items} publishedSlugs={published.map(d => d.slug)} />
         <DiscoverBanner />
       </section>
 

@@ -1,27 +1,62 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Headset, ShieldCheck, Ship, UserRoundCheck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Headset, ShieldCheck, Ship, UserRoundCheck } from 'lucide-react'
+import { BOAT_TYPE_ART, DEFAULT_BOAT_ART } from '@/app/tekne-kiralama/BoatTypeArt'
 import { Logo } from './Logo'
 import { BOAT_TYPES, EXPERIENCES, TRUST_FEATURES } from './content'
 
+/**
+ * Tekne tipi kartı: üzerine gelince hafifçe kalkar, sonra arkası döner; arkada tipin kısa tanımı,
+ * üç madde ve çizgi tekne (arama filtresindeki çizimlerle aynı). Dokunmatikte ve "hareketi azalt"
+ * ayarında dönmez, ön yüz kalır; kartın tamamı yine bağlantıdır.
+ */
 export function BoatTypeCards() {
-  return BOAT_TYPES.map(b => (
-    <Link key={b.title} href={b.href} className="sh-tcard">
-      <div className="sh-tcard-img">
-        <Image src={b.img} alt={b.title} fill sizes="(max-width: 860px) 78vw, 296px" />
-      </div>
-      <h3 className="sh-tcard-title">{b.title}</h3>
-      <p className="sh-tcard-meta">{b.meta}</p>
-    </Link>
-  ))
+  return BOAT_TYPES.map(b => {
+    const Art = BOAT_TYPE_ART[b.key] ?? DEFAULT_BOAT_ART
+    return (
+      <Link key={b.title} href={b.href} className="sh-tcard sh-tcard--flip">
+        <div className="sh-tcard-3d">
+          <div className="sh-tcard-face sh-tcard-front">
+            <div className="sh-tcard-img">
+              <Image src={b.img} alt={b.title} fill sizes="(max-width: 860px) 78vw, 296px" />
+            </div>
+            <h3 className="sh-tcard-title">{b.title}</h3>
+            <p className="sh-tcard-meta">{b.meta}</p>
+          </div>
+          <div className="sh-tcard-face sh-tcard-back" aria-hidden="true">
+            <span className="sh-tcard-art">
+              <Art />
+            </span>
+            <p className="sh-tcard-back-title">{b.title}</p>
+            <p className="sh-tcard-back-text">{b.back}</p>
+            <ul className="sh-tcard-facts">
+              {b.facts.map(f => (
+                <li key={f}>
+                  <Check size={14} strokeWidth={2.4} aria-hidden="true" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <span className="sh-tcard-cta">
+              Tekneleri gör <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+            </span>
+          </div>
+        </div>
+      </Link>
+    )
+  })
 }
 
+/** Deneyim kartı: üzerine gelince fotoğraf yavaşça yaklaşır ve kayar, rozet öne çıkar, başlığın yanında ok belirir. */
 export function ExperienceCards() {
   return EXPERIENCES.map(x => (
-    <Link key={x.title} href={x.href} className="sh-tcard">
+    <Link key={x.title} href={x.href} className="sh-tcard sh-tcard--xp">
       <div className="sh-tcard-img">
         <span className="sh-badge">{x.badge}</span>
         <Image src={x.img} alt={x.title} fill sizes="(max-width: 860px) 78vw, 296px" />
+        <span className="sh-tcard-go" aria-hidden="true">
+          <ArrowUpRight size={18} strokeWidth={2.2} />
+        </span>
       </div>
       <h3 className="sh-tcard-title">{x.title}</h3>
       <p className="sh-tcard-desc">{x.desc}</p>

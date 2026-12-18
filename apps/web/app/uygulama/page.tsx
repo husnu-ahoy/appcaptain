@@ -3,57 +3,17 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import AppNotifyForm from '@/components/home/AppNotifyForm'
-import {
-  ArrowRight,
-  CalendarDays,
-  Compass,
-  Gift,
-  Heart,
-  Home,
-  MapPin,
-  MessageCircle,
-  Search,
-  ShieldCheck,
-  Ticket,
-  UserRound,
-  Zap,
-} from 'lucide-react'
+import { ArrowRight, CalendarDays, Compass, Gift, Heart, Home, MapPin, MessageCircle, Search, ShieldCheck, UserRound, Zap } from 'lucide-react'
 
 /**
  * /uygulama — ana sayfadaki uygulama kartının QR kodu buraya açılır.
- * Uygulama henüz mağazalarda değil: rozetler ve mağaza sayfaları "çok yakında" önizlemesidir,
- * hiçbir mağaza bağlantısı yoktur. Telefon ekranları HTML/CSS ile çizilir (sitenin fotoğraflarıyla).
+ * Uygulama henüz mağazalarda değil: rozetler "çok yakında" önizlemesidir, hiçbir mağaza bağlantısı yoktur.
+ * Telefon ekranları HTML/CSS ile çizilir (sitenin fotoğraflarıyla). Hero'nun altında "haber ver" e-posta kutusu.
  */
 export const metadata: Metadata = {
   title: 'Ahoy uygulaması — Çok yakında',
   description:
     'Ahoy Boat mobil uygulaması iPhone ve Android için hazırlanıyor: tekne kirala, deneyim rezerve et, kaptanınla mesajlaş ve cashback bakiyeni cebinden takip et.',
-}
-
-const FEATURES = [
-  { icon: Zap, title: 'Birkaç dokunuşta rezervasyon', text: 'Yerini ve gününü seç, tekneni ya da deneyimini telefonundan ayırt.' },
-  { icon: MessageCircle, title: 'Kaptanınla mesajlaş', text: 'Rota, saat ve ekstraları kaptanınla doğrudan konuş; yanıtlar bildirim olarak gelsin.' },
-  { icon: Ticket, title: 'Biletin cebinde', text: 'Onaylanan rezervasyonların, tarih ve buluşma noktası tek ekranda.' },
-  { icon: Gift, title: 'Cashback bakiyen', text: 'Kazandığın cashback’i gör, bir sonraki rotanda tek dokunuşla kullan.' },
-]
-
-const SHOTS = [
-  { img: '/home/promo-tekne-koy.webp', caption: 'Tekneni kirala, koyunu sen seç', pill: 'Tekne ara' },
-  { img: '/home/promo-deneyim-kelebekler.webp', caption: 'Denizde unutulmaz deneyimler', pill: 'Deneyimleri gör' },
-  { img: '/home/hero-istanbul-bogaz.webp', caption: 'Kaptanınla anında mesajlaş', pill: 'Mesaj gönder' },
-]
-
-/** Sitenin ikonuyla aynı (app/icon.svg): lacivert kare, "a" ve dalga. */
-function AppIcon({ size }: { size: number }) {
-  return (
-    <svg className="sh-ap-icon" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="15" fill="#183D85" />
-      <text x="31" y="41" textAnchor="middle" fontFamily="Manrope, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fontSize="40" fontWeight="800" letterSpacing="-2" fill="#fff">
-        a
-      </text>
-      <path d="M15 50c4-3 8-3 12 0s8 3 12 0 8-3 12 0" fill="none" stroke="#7CCBEA" strokeWidth="3.2" strokeLinecap="round" />
-    </svg>
-  )
 }
 
 function AppleGlyph() {
@@ -213,52 +173,6 @@ function BoatScreen() {
   )
 }
 
-function StoreMock({ store }: { store: 'ios' | 'android' }) {
-  const ios = store === 'ios'
-  return (
-    <article className={`sh-ap-store sh-ap-store--${store}`} aria-label={`${ios ? 'App Store' : 'Google Play'} sayfası önizlemesi`}>
-      <p className="sh-ap-store-top">
-        {ios ? <AppleGlyph /> : <PlayGlyph />}
-        {ios ? 'App Store' : 'Google Play'}
-        <em>Önizleme</em>
-      </p>
-      <div className="sh-ap-store-app">
-        <AppIcon size={ios ? 92 : 84} />
-        <div>
-          <b>Ahoy Boat</b>
-          <span>{ios ? 'Tekne kiralama ve deniz deneyimleri' : 'Ahoy · Seyahat ve Yerel'}</span>
-          <span className="sh-ap-store-btn">Çok yakında</span>
-        </div>
-      </div>
-      <dl className="sh-ap-store-meta">
-        <div>
-          <dt>Kategori</dt>
-          <dd>Seyahat</dd>
-        </div>
-        <div>
-          <dt>Dil</dt>
-          <dd>Türkçe</dd>
-        </div>
-        <div>
-          <dt>Cihaz</dt>
-          <dd>{ios ? 'iPhone' : 'Android'}</dd>
-        </div>
-      </dl>
-      <div className="sh-ap-shots">
-        {SHOTS.map(s => (
-          <figure key={s.caption} className="sh-ap-shot">
-            <figcaption>{s.caption}</figcaption>
-            <span className="sh-ap-shot-img">
-              <Image src={s.img} alt="" fill sizes="(max-width: 860px) 30vw, 160px" />
-              <i>{s.pill}</i>
-            </span>
-          </figure>
-        ))}
-      </div>
-    </article>
-  )
-}
-
 export default function AppComingSoonPage() {
   return (
     <div className="sh-home sh-ap">
@@ -296,42 +210,6 @@ export default function AppComingSoonPage() {
               <HomeScreen />
             </Phone>
           </div>
-        </div>
-      </section>
-
-      <section className="sh-ap-stores" aria-labelledby="ap-stores-title">
-        <div className="sh-container">
-          <div className="sh-ap-head">
-            <h2 id="ap-stores-title" className="sh-h2">
-              Mağazalarda böyle görünecek
-            </h2>
-            <p className="sh-sub">App Store ve Google Play sayfalarımız hazırlanıyor. Yayına girdiğinde bu sayfadan doğrudan indirebileceksin.</p>
-          </div>
-          <div className="sh-ap-store-grid">
-            <StoreMock store="ios" />
-            <StoreMock store="android" />
-          </div>
-        </div>
-      </section>
-
-      <section className="sh-ap-features" aria-labelledby="ap-feat-title">
-        <div className="sh-container">
-          <div className="sh-ap-head">
-            <h2 id="ap-feat-title" className="sh-h2">
-              Uygulamada seni neler bekliyor?
-            </h2>
-          </div>
-          <ul className="sh-ap-feat-grid">
-            {FEATURES.map(f => (
-              <li key={f.title}>
-                <span className="sh-ap-feat-ico">
-                  <f.icon size={22} strokeWidth={1.9} aria-hidden="true" />
-                </span>
-                <b>{f.title}</b>
-                <p>{f.text}</p>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
