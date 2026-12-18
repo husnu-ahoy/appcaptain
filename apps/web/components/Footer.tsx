@@ -49,7 +49,7 @@ const COLUMNS = [
       { label: 'Güvenlik', href: '#' },
       { label: 'Ahoy Cashback', href: '/cashback' },
       { label: 'İptal Politikası', href: '#' },
-      { label: 'KVKK Aydınlatma', href: '#' },
+      { label: 'KVKK Aydınlatma', href: '/gizlilik' },
     ],
   },
 ]
@@ -167,7 +167,7 @@ export default function Footer() {
         <div className="sh-ft-bottom">
           <p className="sh-ft-legal">
             © 2026 Ahoy Boats, Inc. <i>·</i>
-            <Link href="#">Gizlilik Politikası</Link> <i>·</i>
+            <Link href="/gizlilik">Gizlilik Politikası</Link> <i>·</i>
             <Link href="#">Kullanım Koşulları</Link> <i>·</i>
             <Link href="/site-haritasi">Site Haritası</Link> <i>·</i>
             <Link href="#">Çerez Tercihleri</Link>

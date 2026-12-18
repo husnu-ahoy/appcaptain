@@ -80,6 +80,7 @@ export default async function SiteHaritasiPage() {
         { href: '/hakkimizda#iletisim', label: 'İletişim' },
         { href: '/cashback', label: 'Cashback programı' },
         { href: '/site-haritasi', label: 'Site haritası' },
+        { href: '/gizlilik', label: 'Gizlilik politikası ve KVKK' },
       ],
     },
     {

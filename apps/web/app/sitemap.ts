@@ -19,6 +19,7 @@ const STATIC_PAGES: Array<{ path: string; priority: number }> = [
   { path: '/blog', priority: 0.4 },
   { path: '/forum', priority: 0.3 },
   { path: '/site-haritasi', priority: 0.3 },
+  { path: '/gizlilik', priority: 0.2 },
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

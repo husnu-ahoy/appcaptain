@@ -1835,6 +1835,14 @@ body:has(.sh-pt) .sh-nav { display: none; }
 .sh-prose-img img { object-fit: cover; }
 .sh-prose figcaption { margin-top: 12px; font-size: 14px; line-height: 21px; color: var(--sh-muted); }
 .sh-prose hr { margin: 48px 0; border: 0; border-top: 1px solid var(--sh-line); }
+/* Yasal metinler (/gizlilik): iç içe listeler, başlık altı tarih satırı, dönüş bağlantısı */
+.sh-legal ul ul { margin: 10px 0 6px; }
+.sh-legal ul ul li { margin-bottom: 6px; font-size: 17px; }
+.sh-legal a { color: var(--sh-navy); text-decoration: underline; text-underline-offset: 3px; }
+.sh-legal h2:first-of-type { margin-top: 40px; }
+.sh-legal-meta { margin-top: 16px; font-family: var(--sh-sans); font-size: 16px; color: #5C5853; }
+.sh-legal-meta a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.sh-legal-back { margin-top: 40px; font-weight: 600; }
 
 @media (max-width: 1199px) {
   .sh-bl-h1 { font-size: 60px; }
@@ -2459,13 +2467,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-xh-top { padding: 20px 0 0; font-family: var(--sh-sans); }
 .sh-xh-title-row { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 18px; }
 .sh-xh-title-row h1 { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.035em; color: var(--sh-ink); }
-.sh-xh-search { display: flex; flex: 0 1 560px; align-items: center; gap: 10px; height: 56px; padding: 0 6px 0 20px; border: 1.5px solid #D6D1CB; border-radius: 999px; background: #fff; transition: border-color 0.15s, box-shadow 0.15s; }
-.sh-xh-search:focus-within { border-color: var(--sh-navy); box-shadow: 0 0 0 3px rgba(24, 61, 133, 0.12); }
-.sh-xh-search > svg { flex-shrink: 0; color: #6A6A6A; }
-.sh-xh-search input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--sh-ink); }
-.sh-xh-search input::placeholder { color: #8A8A8A; }
-.sh-xh-search-clear { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 30px; height: 30px; border: none; border-radius: 50%; background: #F2EFEB; color: var(--sh-ink); cursor: pointer; }
-.sh-xh-search .sh-btn { flex-shrink: 0; height: 44px; padding: 0 24px; }
 .sh-xh-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
 .sh-xh-card { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: 150px; padding: 0; overflow: hidden; border: none; border-radius: 14px; background: #1D3A5F; font: inherit; text-align: left; color: #fff; cursor: pointer; }
 .sh-xh-card img { z-index: -2; object-fit: cover; transition: transform 0.4s ease; }
@@ -2780,8 +2781,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-xh-top { padding-top: 12px; }
   .sh-xh-title-row { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 12px; }
   .sh-xh-title-row h1 { font-size: 30px; }
-  .sh-xh-search { flex: none; height: 52px; padding-left: 16px; }
-  .sh-xh-search .sh-btn { height: 40px; padding: 0 18px; }
   .sh-xh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
   .sh-xh-card { height: 104px; border-radius: 12px; }
   .sh-xh-card-text { padding: 10px 12px; }
