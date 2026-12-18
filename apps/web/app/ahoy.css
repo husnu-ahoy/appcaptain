@@ -651,7 +651,7 @@ a.sh-arrow { text-decoration: none; }
 .sh-rail, .sh-testi-rail, .sh-blog-rail { overflow-y: hidden; }
 .sh-rail > *, .sh-tcards-xp > * { scroll-snap-align: start; }
 .sh-tcard { display: block; }
-.sh-tcard-img { position: relative; aspect-ratio: 293 / 218; border-radius: 16px; overflow: hidden; }
+.sh-tcard-img { position: relative; aspect-ratio: 293 / 218; border-radius: 16px; overflow: hidden; isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(#fff, #000); } /* Safari: büyüyen fotoğraf köşelerden taşmasın */
 .sh-tcard-img img { object-fit: cover; transition: transform 0.5s ease; }
 .sh-tcard:hover .sh-tcard-img img { transform: scale(1.04); }
 /* Raylar dikeyde kırpar: kartlar kalkarken üstleri kesilmesin diye raya nefes payı (dış ölçü değişmez). */
@@ -660,25 +660,27 @@ a.sh-arrow { text-decoration: none; }
 /* ---- tekne tipi kartı: kalk, sonra arkası dönsün ---- */
 .sh-tcard--flip { perspective: 1400px; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .sh-tcard--flip:hover { transform: translateY(-6px); }
-.sh-tcard-3d { position: relative; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1); }
+.sh-tcard-3d { position: relative; display: grid; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1); }
+/* iki yüz aynı hücrede üst üste: kartın boyu hangisi uzunsa odur, arka yüz hiçbir ekranda kırpılmaz */
+.sh-tcard-face { grid-area: 1 / 1; min-width: 0; }
 /* önce hafif kıpırdar (0,25 sn), sonra döner */
 .sh-tcard--flip:hover .sh-tcard-3d, .sh-tcard--flip:focus-visible .sh-tcard-3d { transform: rotateY(180deg); transition-delay: 0.25s; }
 .sh-tcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .sh-tcard-front { position: relative; }
 .sh-tcard-back {
-  position: absolute; inset: 0; display: flex; flex-direction: column; padding: 22px 22px 20px;
+  position: relative; display: flex; flex-direction: column; padding: 22px 22px 20px;
   border-radius: 16px; overflow: hidden; transform: rotateY(180deg);
-  background: linear-gradient(160deg, #1E4794 0%, var(--sh-navy) 55%, #0E2C47 100%); color: #fff; font-family: var(--sh-sans);
-  box-shadow: 0 18px 40px -22px rgba(16, 24, 40, 0.5);
+  background: var(--sh-cream); color: var(--sh-ink); font-family: var(--sh-sans); /* sitenin krem zemini; yazılar lacivert/koyu */
+  box-shadow: inset 0 0 0 1px #E8E2DA, 0 18px 40px -22px rgba(16, 24, 40, 0.35);
 }
-.sh-tcard-art { position: absolute; right: -14px; bottom: -10px; width: 58%; color: rgba(255, 255, 255, 0.16); pointer-events: none; }
+.sh-tcard-art { position: absolute; right: 12px; bottom: 10px; width: 50%; color: rgba(16, 42, 90, 0.09); pointer-events: none; } /* çizim kartın içinde kalır, kenardan taşmaz */
 .sh-tcard-art svg { width: 100%; height: auto; }
 .sh-tcard-back-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-.sh-tcard-back-text { margin-top: 8px; font-size: 14.5px; line-height: 21px; color: rgba(255, 255, 255, 0.86); }
+.sh-tcard-back-text { margin-top: 8px; font-size: 14.5px; line-height: 21px; color: #5D6470; }
 .sh-tcard-facts { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; padding: 0; list-style: none; }
 .sh-tcard-facts li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
-.sh-tcard-facts svg { flex-shrink: 0; color: #7CD4F0; }
-.sh-tcard-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; font-size: 14px; font-weight: 800; color: #fff; }
+.sh-tcard-facts svg { flex-shrink: 0; color: var(--sh-navy); }
+.sh-tcard-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; font-size: 14px; font-weight: 800; color: var(--sh-navy); }
 .sh-tcard-cta svg { transition: transform 0.2s; }
 .sh-tcard--flip:hover .sh-tcard-cta svg { transform: translateX(3px); }
 
@@ -705,8 +707,8 @@ a.sh-arrow { text-decoration: none; }
   .sh-tcard--flip:hover, .sh-tcard--xp:hover { transform: none; }
   .sh-tcard--flip.is-open { transform: translateY(-6px); }
   .sh-tcard--flip.is-open .sh-tcard-3d { transform: rotateY(180deg); transition-delay: 0.25s; }
-  .sh-tcard--xp.is-live { transform: translateY(-6px); }
-  .sh-tcard--xp.is-live .sh-tcard-img img { transform: scale(1.1) translate(-1.5%, -1%); }
+  .sh-tcard--xp.is-live { transform: none; } /* telefonda kart yerinden oynamaz; kayma ve oran bozulması buradan geliyordu */
+  .sh-tcard--xp.is-live .sh-tcard-img img { transform: scale(1.06); }
   .sh-tcard--xp.is-live .sh-badge { transform: translateY(-2px) scale(1.04); box-shadow: 0 8px 20px -8px rgba(16, 24, 40, 0.5); }
   .sh-tcard--xp.is-live .sh-tcard-go { opacity: 1; transform: none; }
   .sh-tcard--xp.is-live .sh-tcard-title { color: var(--sh-navy); }
@@ -1429,16 +1431,19 @@ a.sh-arrow { text-decoration: none; }
    dosyanın sonunda olduğu için yukarıdaki eşit öncelikli mobil kuralların yerine geçer.
    ========================================================================== */
 /* telefonda yer seçimi penceresi (hero araması) */
-.sh-hb-place-input { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 10px 0 14px; border: 1.5px solid #DED8D1; border-radius: 14px; background: #fff; color: var(--sh-ink); }
+.sh-hb-place-input { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 10px 0 14px; border: 1.5px solid #DED8D1; border-radius: 14px; background: #fff; color: var(--sh-ink); }
 .sh-hb-place-input:focus-within { border-color: var(--sh-navy); }
 .sh-hb-place-input input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: var(--sh-sans); font-size: 16px; font-weight: 600; color: var(--sh-ink); }
 .sh-hb-place-input input::placeholder { color: #8C8781; font-weight: 500; }
 .sh-hb-place-clear { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border: none; border-radius: 50%; background: #F1EDE8; color: var(--sh-ink); cursor: pointer; }
-.sh-hb-place-title { margin: 18px 0 4px; font-family: var(--sh-sans); font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #8C8781; }
+.sh-hb-place-title { margin: 14px 0 2px; font-family: var(--sh-sans); font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #8C8781; }
 .sh-hb-place-list { display: flex; flex-direction: column; }
-.sh-hb-place-list .sh-pop-item { display: flex; align-items: center; gap: 14px; padding: 12px 10px; }
+.sh-hb-place-list .sh-pop-item { display: flex; align-items: center; gap: 12px; padding: 9px 8px; }
 .sh-hb-place-list .sh-pop-item > svg { flex-shrink: 0; color: var(--sh-navy); }
-.sh-hb-place-list .sh-pop-item > span > span { display: block; }
+/* ad ve açıklama tek satırda (pencere ekranın yarısını geçmesin) */
+.sh-hb-place-list .sh-pop-item > span { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.sh-hb-place-list .sh-pop-item > span > b { flex-shrink: 0; font-size: 16px; }
+.sh-hb-place-list .sh-pop-item > span > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13.5px; }
 /* telefonda menü: panelin arkasındaki karartma (masaüstünde yok) */
 .nav-menu-overlay { display: none; }
 
@@ -1511,6 +1516,13 @@ a.sh-arrow { text-decoration: none; }
   .sh-rail { grid-auto-columns: 70%; gap: 14px; }
   .sh-tcard-title { margin-top: 12px; font-size: 18px; }
   .sh-tcard-meta, .sh-tcard-desc { font-size: 14px; }
+  /* çevrilen tekne kartının arka yüzü dar karta sığar */
+  .sh-tcard-back { padding: 14px 14px 14px; }
+  .sh-tcard-back-title { font-size: 17px; }
+  .sh-tcard-back-text { margin-top: 5px; font-size: 12.5px; line-height: 17px; }
+  .sh-tcard-facts { gap: 4px; margin-top: 8px; }
+  .sh-tcard-facts li { font-size: 12px; }
+  .sh-tcard-cta { padding-top: 8px; font-size: 13px; }
 
   /* cashback */
   .sh-cash-wrap { padding: 40px 0 calc(40px + var(--sh-radius-sect)); }
@@ -1540,8 +1552,8 @@ a.sh-arrow { text-decoration: none; }
   .sh-plan-wrap .sh-link-arrow { display: none; }
   .sh-plan-wrap .sh-map { height: 240px; }
   /* telefon: Boğaz kuzey-güney uzandığı için kutu dikey; düğme haritanın altında, tam genişlik */
-  .sh-hmap-canvas { height: 340px; border-radius: 18px; }
-  .sh-hmap .sh-btn { position: static; width: 100%; height: 48px; margin-top: 10px; box-shadow: var(--sh-shadow-btn); }
+  .sh-hmap-canvas { height: 340px; border-radius: 18px 18px 0 0; border-bottom: 0; }
+  .sh-hmap .sh-btn { position: static; width: 100%; height: 50px; margin-top: 0; border: 1px solid #E3E8EE; border-top: 0; border-radius: 0 0 18px 18px; box-shadow: none; } /* haritaya bitişik alt şerit */
   .sh-hmap-place { height: 26px; padding: 0 8px 0 4px; gap: 4px; font-size: 11px; }
   .sh-hmap-place img { height: 16px; }
   .sh-hmap-place--lg { display: none; }
