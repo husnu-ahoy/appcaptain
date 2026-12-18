@@ -210,6 +210,17 @@ export interface ExperienceCard {
   sample: boolean
 }
 
+/**
+ * /deneyimler arama kutusunun (ve ana sayfadan gelen ?city=) eşleşme kuralı: başlık, kısa açıklama,
+ * yer ya da kategori adı aranan metni içeriyorsa. Ana sayfadaki lokasyon sayıları da bunu kullanır,
+ * böylece kartta yazan sayı tıklayınca listelenen deneyim sayısıyla aynı olur.
+ */
+export function experienceMatchesText(e: ExperienceCard, query: string): boolean {
+  const nq = query.toLocaleLowerCase('tr').trim()
+  if (!nq) return true
+  return [e.title, e.shortDescription, e.place ?? '', categoryLabel(e.category) ?? ''].some(t => t.toLocaleLowerCase('tr').includes(nq))
+}
+
 const uniq = <T,>(list: (T | null | undefined)[]) => [...new Set(list.filter((v): v is T => v != null))]
 
 export function cardFromDetail(e: ExperienceDTO): ExperienceCard {

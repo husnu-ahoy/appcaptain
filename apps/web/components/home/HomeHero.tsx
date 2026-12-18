@@ -378,7 +378,7 @@ export default function HomeHero({
         </div>
       )}
       <div className="sh-container sh-hc-inner">
-        {/* Telefonda bu blok fotoğraf kartının yüksekliğini verir; arama kartı altında krem zeminde durur. */}
+        {/* Telefonda da fotoğraf bütün bloğun arkasındadır: başlık, arama kartı ve popüler rotalar fotoğrafın üstünde. */}
         <div className="sh-hc-copy">
           <h1 className="sh-hc-title">
             <span className="l1">{HERO_C.title[0]}</span> <span className="l2">{HERO_C.title[1]}</span>

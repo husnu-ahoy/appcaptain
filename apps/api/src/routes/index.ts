@@ -14,6 +14,7 @@ import { paymentsModule } from "../modules/payments/index.js";
 import { adminModule } from "../modules/admin/index.js";
 import { publicModule } from "../modules/public/index.js";
 import { chatModule } from "../modules/chat/index.js";
+import { subscribeModule } from "../modules/subscribe/index.js";
 import { env } from "../config/env.js";
 import { captainUrl, linksLookLocal, webUrl } from "../lib/mail/links.js";
 import { logMailConfig } from "../lib/mail/send.js";
@@ -22,6 +23,7 @@ export async function registerRoutes(app: FastifyInstance) {
   await app.register(healthRoutes);
   await app.register(publicModule, { prefix: "/api/v1" });
   await app.register(chatModule, { prefix: "/api/v1" });
+  await app.register(subscribeModule, { prefix: "/api/v1" });
   await app.register(captainAuthModule, { prefix: "/api/v1" });
   await app.register(profileModule, { prefix: "/api/v1" });
   await app.register(boatOnboardingModule, { prefix: "/api/v1" });

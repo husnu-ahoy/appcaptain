@@ -118,6 +118,30 @@ export async function fetchBoatsInArea(bbox: string, signal?: AbortSignal): Prom
   return res.json();
 }
 
+/** Lists a visitor can join from the website (API: POST /public/subscribe). */
+export type SubscribeSource = "app" | "newsletter";
+
+/**
+ * Leaves an e-mail on a list: "app" (uygulama çıkınca haber ver) or "newsletter"
+ * (Deniz Bülteni). Resolves on success; throws with a Turkish message otherwise.
+ */
+export async function subscribeEmail(email: string, source: SubscribeSource, turnstileToken?: string | null): Promise<void> {
+  const res = await fetch(`${BASE}/public/subscribe`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, source, ...(turnstileToken ? { turnstileToken } : {}) }),
+  });
+  if (res.ok) return;
+  let message = "Kayıt alınamadı. Lütfen biraz sonra tekrar dene.";
+  try {
+    const data = (await res.json()) as { message?: string };
+    if (res.status === 429 || res.status === 400) message = data.message ?? message;
+  } catch {
+    // body yoksa genel mesaj kalır
+  }
+  throw new Error(message);
+}
+
 export async function fetchBoat(id: string): Promise<SerializedBoatDTO | null> {
   return safeGet(`/public/boats/${id}`, 60, null);
 }

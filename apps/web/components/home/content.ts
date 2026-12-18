@@ -65,11 +65,16 @@ export const DEAL = {
   href: '/tekne-kiralama',
 }
 
+/**
+ * Ana sayfa "Tekne seçenekleri" kartları. Fotoğraflar tek tip: her tekne aynı turkuaz su zemininde, yukarıdan
+ * yarı yandan, aynı boyda ve aynı gölgeyle (2026-12-17). Tekneler Pexels fotoğraflarından kesildi — motoryat
+ * 13680386, gulet 33196774, katamaran 4784477, yelkenli 4600769 — zemin Pexels 4783700 (Pexels lisansı).
+ */
 export const BOAT_TYPES = [
-  { img: '/home/boat-motoryat.webp', title: 'Motoryat', meta: '850 tekne mevcut', href: '/tekne-kiralama?type=motoryacht' },
-  { img: '/home/boat-gulet.webp', title: 'Gulet', meta: '400 tekne mevcut', href: '/tekne-kiralama?type=gulet' },
-  { img: '/home/boat-katamaran.webp', title: 'Katamaran', meta: '275 tekne mevcut', href: '/tekne-kiralama?type=catamaran' },
-  { img: '/home/boat-yelkenli.webp', title: 'Yelkenli', meta: '380 tekne mevcut', href: '/tekne-kiralama?type=sailboat' },
+  { img: '/home/tip-motoryat.webp', title: 'Motoryat', meta: '850 tekne mevcut', href: '/tekne-kiralama?type=motoryacht' },
+  { img: '/home/tip-gulet.webp', title: 'Gulet', meta: '400 tekne mevcut', href: '/tekne-kiralama?type=gulet' },
+  { img: '/home/tip-katamaran.webp', title: 'Katamaran', meta: '275 tekne mevcut', href: '/tekne-kiralama?type=catamaran' },
+  { img: '/home/tip-yelkenli.webp', title: 'Yelkenli', meta: '380 tekne mevcut', href: '/tekne-kiralama?type=sailboat' },
 ]
 
 export const EXPERIENCES = [

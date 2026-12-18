@@ -5,6 +5,9 @@ import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Navigation, Send } from 'lucide-react'
 import type { DestinationCard } from '@/lib/destinations'
+import { subscribeEmail, type PublicBoatSummary } from '@/lib/api'
+import { useTurnstile } from '@/components/sh/Turnstile'
+import HomeMap from './HomeMap'
 import {
   BLOG_POSTS,
   LOCATIONS,
@@ -144,7 +147,7 @@ const DEFAULT_LOCATION_IMG = '/home/loc-fethiye.webp'
  * real boat counts; the designed list until the first one is published. A destination
  * without a cover keeps the designer's photo for that place, if there is one.
  */
-function locationCards(destinations?: DestinationCard[] | null): LocationCard[] {
+function locationCards(destinations?: DestinationCard[] | null, experienceCounts: Record<string, number> = {}): LocationCard[] {
   if (destinations && destinations.length > 0) {
     return destinations.slice(0, 5).map((d, i) => {
       const designed = DESIGNED_BY_SLUG.get(d.slug)
@@ -156,7 +159,7 @@ function locationCards(destinations?: DestinationCard[] | null): LocationCard[] 
         img: d.coverImageUrl ?? designed?.img ?? PLACE_COVERS[d.slug] ?? DEFAULT_LOCATION_IMG,
         thumbs: designed ? [...designed.thumbs] : [],
         rentals: d.boatCount,
-        experiences: null,
+        experiences: experienceCounts[d.name] ?? null,
         large: i < 2,
       }
     })
@@ -168,17 +171,25 @@ function locationCards(destinations?: DestinationCard[] | null): LocationCard[] 
     region: l.region,
     img: l.img,
     thumbs: [...l.thumbs],
-    // Tasarım listesindeki tekne sayıları gerçek değil; tekne sayısı yalnızca API'den (yayınlanmış yerler) gelir.
+    // Tasarım listesindeki sayılar gerçek değil: tekne sayısı yalnızca API'den (yayınlanmış yerler),
+    // deneyim sayısı yayındaki gerçek deneyimlerden (ana sayfa hesaplar) gelir.
     rentals: null,
-    experiences: l.experiences,
+    experiences: experienceCounts[l.name] ?? null,
     large: !!l.large,
   }))
 }
 
-export function PopularLocations({ destinations }: { destinations?: DestinationCard[] | null }) {
+export function PopularLocations({
+  destinations,
+  experienceCounts,
+}: {
+  destinations?: DestinationCard[] | null
+  /** Yer adı → yayındaki gerçek deneyim sayısı (0 da yazılır). */
+  experienceCounts?: Record<string, number>
+}) {
   const [mode, setMode] = useState<'rental' | 'experience'>('rental')
   const base = mode === 'rental' ? '/tekne-kiralama' : '/deneyimler'
-  const cards = useMemo(() => locationCards(destinations), [destinations])
+  const cards = useMemo(() => locationCards(destinations, experienceCounts), [destinations, experienceCounts])
   return (
     <section className="sh-sect sh-sect--cream sh-locs-wrap" id="lokasyonlar" aria-labelledby="lok-title">
       <div className="sh-container">
@@ -189,7 +200,7 @@ export function PopularLocations({ destinations }: { destinations?: DestinationC
           </div>
           <div className="sh-toggle" role="tablist" aria-label="Lokasyon türü">
             <button type="button" role="tab" aria-selected={mode === 'rental'} onClick={() => setMode('rental')}>
-              Tekne kiralama
+              Tekneler
             </button>
             <button type="button" role="tab" aria-selected={mode === 'experience'} onClick={() => setMode('experience')}>
               Deneyimler
@@ -242,7 +253,7 @@ export function PopularLocations({ destinations }: { destinations?: DestinationC
 
 /* ---------- seyahatini planla ---------- */
 
-export function PlanTrip() {
+export function PlanTrip({ boats = [] }: { boats?: PublicBoatSummary[] }) {
   const [active, setActive] = useState(0)
   useEffect(() => {
     const t = setInterval(() => setActive(a => (a + 1) % PLAN_STEPS.length), 6000)
@@ -263,13 +274,13 @@ export function PlanTrip() {
         </div>
 
         <div className="sh-plan-grid">
-          <div className="sh-map">
-            <Image src="/home/map.webp" alt="Kıyı şeridindeki tekne ve deneyim noktalarını gösteren harita" fill sizes="(max-width: 1199px) 100vw, 842px" />
+          {/* İstanbul haritası, üstünde yayındaki teknelerin konumları; Google Maps anahtarı yoksa eski görsel. */}
+          <HomeMap boats={boats}>
             <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">
               Seyahatini şimdi planla
               <Navigation size={20} fill="currentColor" style={{ transform: 'rotate(0deg)' }} aria-hidden="true" />
             </Link>
-          </div>
+          </HomeMap>
           {/* QR (görselin içinde): https://www.ahoyboat.com/uygulama — "çok yakında" sayfası. Kart da oraya gider. */}
           <Link href="/uygulama" className="sh-app" aria-label="Ahoy uygulaması: çok yakında">
             <Image src="/home/app-card-qr.webp" alt="Ahoy mobil uygulaması ve indirme QR kodu" fill sizes="402px" />
@@ -494,13 +505,26 @@ export function PopularSearches({ destinations }: { destinations?: DestinationCa
 export function Newsletter() {
   const [email, setEmail] = useState('')
   const [done, setDone] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const captcha = useTurnstile('subscribe', { appearance: 'interaction-only' })
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!email) return
-    // TODO: bülten API'si bağlanınca buraya istek eklenecek (önceki bölümde de taslaktı).
-    setDone(true)
-    setEmail('')
+    if (!email || sending) return
+    if (!captcha.check()) return
+    setSending(true)
+    setError(null)
+    try {
+      await subscribeEmail(email, 'newsletter', captcha.token)
+      setDone(true)
+      setEmail('')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Kayıt alınamadı. Lütfen biraz sonra tekrar dene.')
+    } finally {
+      setSending(false)
+      captcha.reset()
+    }
   }
 
   return (
@@ -511,7 +535,7 @@ export function Newsletter() {
           {/* Mobil bant fotoğrafı: Bernd Dittrich, Unsplash (Sagres, Portekiz) — Unsplash Lisansı */}
           <Image className="sh-nl-mimg" src="/home/newsletter-mobile.webp" alt="" fill sizes="(max-width: 860px) 100vw, 1px" />
           <div className="sh-nl-card">
-            <span className="sh-nl-badge">HABER BÜLTENİ</span>
+            <span className="sh-nl-badge">DENİZ BÜLTENİ</span>
             <h2 className="sh-nl-title">
               Yeni rotaları, ilham veren{' '}
               <br />
@@ -529,12 +553,13 @@ export function Newsletter() {
                 placeholder="E-posta adresinizi girin"
                 aria-label="E-posta adresi"
               />
-              <button type="submit" aria-label="Abone ol">
+              <button type="submit" aria-label="Abone ol" disabled={sending}>
                 <Send size={22} fill="currentColor" strokeWidth={1.4} aria-hidden="true" />
               </button>
+              {captcha.widget}
             </form>
             <p className="sh-nl-note" role="status">
-              {done ? 'Teşekkürler! Bültenimize kaydınız alındı.' : 'Spam yok. İstediğiniz zaman çıkabilirsiniz. Gizliliğinize saygı duyuyoruz.'}
+              {error ?? (done ? 'Teşekkürler! Deniz Bülteni’ne kaydınız alındı.' : 'Spam yok. İstediğiniz zaman çıkabilirsiniz. Gizliliğinize saygı duyuyoruz.')}
             </p>
           </div>
         </div>

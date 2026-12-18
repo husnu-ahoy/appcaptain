@@ -11,22 +11,30 @@ import {
   RailSection,
   Testimonials,
 } from '@/components/home/HomeInteractive'
-import { fetchExperiences } from '@/lib/api'
+import { fetchBoats, fetchExperiences, MAP_RESULT_LIMIT } from '@/lib/api'
 import { fetchHomepageDestinations, fetchPublishedDestinations } from '@/lib/destinations'
 import { SAMPLE_EXPERIENCES } from '@/lib/content/sampleExperiences'
-import { cardFromDetail, cardFromListItem } from '@/lib/experienceFormat'
+import { cardFromDetail, cardFromListItem, experienceMatchesText } from '@/lib/experienceFormat'
+import { LOCATIONS } from '@/components/home/content'
 
 export const revalidate = 60
 
 export default async function HomePage() {
   // Hero kartındaki bilet fiyatı /deneyimler ile aynı kaynaktan: yayındakiler, yoksa örnekler.
-  const [{ items }, homeDestinations, published] = await Promise.all([
+  const [{ items }, homeDestinations, published, boatList] = await Promise.all([
     fetchExperiences({ limit: 100 }),
     // Destinations an admin published for the homepage; null keeps the designed lists.
     fetchHomepageDestinations(),
     fetchPublishedDestinations(),
+    // "Seyahatini planla" haritası: yayındaki tüm teknelerin konumları (API en çok 300 verir).
+    fetchBoats({ limit: MAP_RESULT_LIMIT }),
   ])
-  const cards = items.length > 0 ? items.map(cardFromListItem) : SAMPLE_EXPERIENCES.map(cardFromDetail)
+  const real = items.map(cardFromListItem)
+  const cards = real.length > 0 ? real : SAMPLE_EXPERIENCES.map(cardFromDetail)
+  // Popüler lokasyonlardaki deneyim sayıları: yalnızca yayındaki gerçek deneyimler (örnekler sayılmaz),
+  // /deneyimler?city= ile aynı eşleşme kuralıyla. Hiç yoksa 0 yazılır.
+  const placeNames = [...(homeDestinations ?? []).map(d => d.name), ...LOCATIONS.map(l => l.name)]
+  const experienceCounts = Object.fromEntries(placeNames.map(n => [n, real.filter(e => experienceMatchesText(e, n)).length]))
 
   return (
     <div className="sh-home">
@@ -50,10 +58,10 @@ export default async function HomePage() {
         <CashbackCard />
       </section>
 
-      <PopularLocations destinations={homeDestinations} />
+      <PopularLocations destinations={homeDestinations} experienceCounts={experienceCounts} />
 
       <section className="sh-sect sh-sect--white" aria-label="Seyahatini planla">
-        <PlanTrip />
+        <PlanTrip boats={boatList.items} />
         <DiscoverBanner />
       </section>
 

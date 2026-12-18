@@ -35,13 +35,15 @@ export function CashbackCard() {
       <div className="sh-container">
         <div className="sh-cash">
           {/* Fotoğraf: kullanıcının gönderdiği ahşap gezi teknesi (12-17). Karadaki tekne kesildi, gövdedeki ad ve numara
-              silindi; su çizgisinin altına eski cashback görselinin pruva dalgası (aynalanmış) ve koyu su eklendi. */}
+              silindi; su çizgisinin altına eski cashback görselinin pruva dalgası (aynalanmış) ve koyu su eklendi.
+              12-18: fotoğrafın kenarında kesik kalan baş platformu/korkuluk temizlendi (pruva bandında biter); başka
+              teknenin arkasında kalan kıç, içe kıvrılan gölgeli bir ayna kıçla kapatıldı. */}
           <Image
             className="sh-cash-yacht"
             src="/home/cashback-tekne.webp"
             alt="Turkuaz suda ahşap bir gezi teknesi"
             width={1511}
-            height={739}
+            height={747}
             sizes="(max-width: 860px) 100vw, (max-width: 1199px) 50vw, 780px"
           />
           <div className="sh-cash-copy">

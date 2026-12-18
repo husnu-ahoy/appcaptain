@@ -225,9 +225,9 @@ a.sh-arrow { text-decoration: none; }
   flex-shrink: 0;
 }
 
-/* Kaptan Paneli: krem düğme (lacivert yazı) */
-.sh-captain-btn { height: 48px; padding: 0 24px; font-size: 16px; background: var(--sh-cream); color: var(--sh-navy); box-shadow: inset 0 0 0 1px #E6DFD6; }
-.sh-captain-btn:hover { background: #F1EBE3; }
+/* Kaptan Paneli: çerçevesiz beyaz düğme, yazı rengi menü bağlantılarıyla aynı (.sh-nav-links a) */
+.sh-captain-btn { height: 48px; padding: 0 24px; font-size: 16px; background: #fff; color: #5C5853; box-shadow: none; }
+.sh-captain-btn:hover { background: #fff; color: var(--sh-ink); box-shadow: none; }
 .sh-menu-pill {
   display: inline-flex; align-items: center; gap: 12px;
   height: 48px;
@@ -373,23 +373,34 @@ a.sh-arrow { text-decoration: none; }
 
 /* sekmeler */
 .sh-hb-search { margin-top: 36px; }
-/* kartın üstüne yapışık klasör sekmeleri: seçili sekme beyaz ve alt köşeleri kavisle karta bağlanır */
-.sh-hb-tabs { display: flex; align-items: flex-end; gap: 4px; }
+/* bindirmeli sekmeler (tasarım referansı): soldaki sekme sağdakinin üstünde durur ve sağ alt köşesindeki
+   kavisle ona bağlanır; seçili sekme beyazdır, en üste çıkar ve karta kesintisiz birleşir. Seçili olmayanlar
+   neredeyse beyaz, altta hafif gölgeli. Sekme grubu kartın altında kalır (z-index: 0): gölgeler karta düşmez.
+   --tab-r: köşe ve kavis yarıçapı (bir sonraki sekme bu kadar altına girer), --tab-px: yatay iç boşluk. */
+.sh-hb-tabs { --tab-r: 22px; --tab-px: 40px; position: relative; z-index: 0; display: flex; align-items: flex-end; margin-bottom: -1px; }
 .sh-hb-tabs button {
+  --tab-bg: #FFFCFB;
   position: relative;
   display: inline-flex; align-items: center; justify-content: center;
-  height: 46px; min-width: 150px; padding: 0 30px;
-  border: none; border-radius: 20px 20px 0 0; background: rgba(255, 255, 255, 0.72);
-  font-family: var(--sh-sans); font-size: 16px; font-weight: 500; letter-spacing: -0.015em; color: #6B6762;
+  height: 54px; min-width: 190px; padding: 0 var(--tab-px) 1px;
+  margin-right: calc(-1 * var(--tab-r));
+  border: none; border-radius: var(--tab-r) var(--tab-r) 0 0; background: var(--tab-bg);
+  box-shadow: inset 0 -9px 9px -9px rgba(60, 44, 28, 0.1);
+  filter: drop-shadow(3px 0 7px rgba(60, 44, 28, 0.1));
+  font-family: var(--sh-sans); font-size: 16.5px; font-weight: 500; letter-spacing: -0.015em; color: #6B6762;
   white-space: nowrap; cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition: color 0.15s;
 }
-.sh-hb-tabs button:hover:not(.is-active) { color: var(--sh-ink); background: rgba(255, 255, 255, 0.9); }
-.sh-hb-tabs button.is-active { z-index: 1; background: #fff; color: var(--sh-ink); font-weight: 700; }
-.sh-hb-tabs button.is-active::before, .sh-hb-tabs button.is-active::after { content: ''; position: absolute; bottom: 0; width: 20px; height: 20px; pointer-events: none; }
-.sh-hb-tabs button.is-active::before { left: -20px; background: radial-gradient(circle at 0 0, transparent 20px, #fff 20.5px); }
-.sh-hb-tabs button.is-active::after { right: -20px; background: radial-gradient(circle at 100% 0, transparent 20px, #fff 20.5px); }
-.sh-hb-tabs button.is-active:first-child::before { display: none; }
+.sh-hb-tabs button + button { padding-left: calc(var(--tab-px) + var(--tab-r)); }
+.sh-hb-tabs button:last-child { margin-right: 0; }
+.sh-hb-tabs button::after, .sh-hb-tabs button.is-active:not(:first-child)::before { content: ''; position: absolute; bottom: 0; width: var(--tab-r); height: var(--tab-r); pointer-events: none; }
+.sh-hb-tabs button::after { right: calc(-1 * var(--tab-r)); background: radial-gradient(circle at 100% 0, transparent calc(var(--tab-r) - 0.5px), var(--tab-bg) var(--tab-r)); }
+.sh-hb-tabs button.is-active:not(:first-child)::before { left: calc(-1 * var(--tab-r)); background: radial-gradient(circle at 0 0, transparent calc(var(--tab-r) - 0.5px), var(--tab-bg) var(--tab-r)); }
+.sh-hb-tabs button:nth-child(1) { z-index: 3; }
+.sh-hb-tabs button:nth-child(2) { z-index: 2; }
+.sh-hb-tabs button:nth-child(3) { z-index: 1; }
+.sh-hb-tabs button:hover:not(.is-active) { color: var(--sh-ink); }
+.sh-hb-tabs button.is-active { --tab-bg: #fff; z-index: 4; box-shadow: none; color: var(--sh-ink); font-weight: 700; }
 
 /* arama çubuğu: yer · tarih + yuvarlak ara butonu (iki sekmede aynı) */
 .sh-hb-bar {
@@ -489,7 +500,8 @@ a.sh-arrow { text-decoration: none; }
   .sh-hb { grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); column-gap: 48px; }
   .sh-hb-title { font-size: 56px; }
   .sh-hb-lede { max-width: 460px; font-size: 18px; line-height: 28px; }
-  .sh-hb-tabs button { min-width: 130px; padding: 0 24px; }
+  .sh-hb-tabs { --tab-px: 30px; }
+  .sh-hb-tabs button { min-width: 150px; }
   .sh-hb-field { gap: 12px; padding: 0 12px 0 18px; }
   .sh-hb-field:first-child { padding-left: 22px; }
   .sh-hb-value { font-size: 17px; }
@@ -510,7 +522,8 @@ a.sh-arrow { text-decoration: none; }
   .sh-hb-search { margin-top: 24px; }
   /* iki sekme tam genişlikte, eşit pay */
   .sh-hb-tabs { margin-top: 8px; }
-  .sh-hb-tabs button { min-width: 0; height: 44px; padding: 0 22px; font-size: 15px; border-radius: 18px 18px 0 0; }
+  .sh-hb-tabs { --tab-r: 16px; --tab-px: 24px; }
+  .sh-hb-tabs button { min-width: 0; height: 46px; font-size: 15px; }
   .sh-hb-bar { display: flex; flex-direction: column; height: auto; padding: 6px; border-radius: 0 24px 24px 24px; }
   .sh-hb-field, .sh-hb-field:first-child { height: 64px; padding: 0 16px; }
   .sh-hb-field + .sh-hb-field { border-left: none; border-top: 1px solid #EEEAE5; }
@@ -658,18 +671,19 @@ a.sh-arrow { text-decoration: none; }
   height: 409px;
   border-radius: 20px;
   border: 1px solid #D8D8D8;
-  background: linear-gradient(90deg, #FFFFFF 0%, #F0F3F7 70%);
+  background: linear-gradient(270deg, #FFFFFF 0%, #F0F3F7 70%);
 }
-/* Arka planı kesilmiş tekne: kartın solundan ve altından taşar (eski motoryatlı tasarımın düzeni). */
-.sh-cash-yacht { position: absolute; left: -56px; bottom: 0; width: 780px; height: auto; pointer-events: none; }
-/* yazı kartın sağ sütununda akar; uzarsa kart da uzar (dar masaüstünde taşmıyordu) */
-.sh-cash { min-height: 409px; height: auto; padding: 62px 40px 44px 750px; }
+/* Arka planı kesilmiş tekne: kartın sağından ve altından taşar (12-18: yazı solda, tekne sağda; tekne
+   aynalanır ki pruva yine kartın dışına baksın). */
+.sh-cash-yacht { position: absolute; right: -56px; bottom: 0; width: 780px; height: auto; pointer-events: none; transform: scaleX(-1); }
+/* yazı kartın sol sütununda akar; uzarsa kart da uzar */
+.sh-cash { min-height: 409px; height: auto; padding: 62px 750px 44px 40px; }
 /* akışta kalır (kart uzar) ama teknenin üstünde çizilir: tekne yazıyı hiçbir genişlikte örtmez */
 .sh-cash-copy { position: relative; z-index: 1; }
 /* 1200–1279: kart daha dar; yazı iki satıra sığsın, kart dışına taşmasın */
 @media (min-width: 1200px) and (max-width: 1399px) {
   .sh-cash-yacht { width: 700px; }
-  .sh-cash { padding-left: 676px; }
+  .sh-cash { padding-right: 676px; }
   .sh-cash-title { font-size: 32px; line-height: 40px; }
 }
 .sh-cash-brand { display: flex; align-items: center; gap: 12px; }
@@ -750,6 +764,9 @@ a.sh-arrow { text-decoration: none; }
 .sh-map { position: relative; height: 436px; border-radius: 22px; overflow: hidden; border: 1px solid #E3E8EE; }
 .sh-map > img { object-fit: cover; }
 .sh-map .sh-btn { position: absolute; left: 36.6%; top: 44.4%; height: 51px; font-size: 15px; }
+/* etkileşimli ana sayfa haritası: düğme sol altta durur ki harita kullanılabilsin; iğne/kart stilleri arama sayfasıyla ortak */
+.sh-map.sh-hmap .sh-btn { left: 20px; top: auto; bottom: 20px; transform: none; z-index: 5; box-shadow: 0 8px 24px -8px rgba(16, 24, 40, 0.45); }
+.sh-hmap .sh-map-canvas { position: absolute; inset: 0; }
 .sh-app { position: relative; display: block; height: 436px; border-radius: 22px; overflow: hidden; border: 1px solid #E6E2DF; transition: box-shadow 0.2s, transform 0.2s; }
 .sh-app:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -24px rgba(16, 24, 40, 0.35); }
 .sh-app > img { object-fit: cover; }
@@ -1040,9 +1057,9 @@ a.sh-arrow { text-decoration: none; }
   .sh-promo .sh-btn { left: 24px; top: auto; bottom: 24px; }
 
   .sh-rail { grid-auto-columns: calc((100% - 64px) / 3); }
-  /* tablet: tekne solda, yazı sağda (alt alta dizince teknenin iki yanı boş kalıyordu) */
-  .sh-cash { height: auto; min-height: 380px; padding: 48px 32px 48px 50%; }
-  .sh-cash-yacht { left: -32px; top: 50%; bottom: auto; width: 50%; transform: translateY(-46%); }
+  /* tablet: yazı solda, tekne sağda (alt alta dizince teknenin iki yanı boş kalıyordu) */
+  .sh-cash { height: auto; min-height: 380px; padding: 48px 50% 48px 32px; }
+  .sh-cash-yacht { right: -32px; top: 50%; bottom: auto; width: 50%; transform: translateY(-46%) scaleX(-1); }
   .sh-trust { grid-template-columns: 1fr; padding: 360px 24px 24px; }
   .sh-trust-copy { padding: 0 0 24px; }
   .sh-trust-list { grid-template-rows: none; }
@@ -1071,13 +1088,14 @@ a.sh-arrow { text-decoration: none; }
   .sh-section-head { flex-direction: column; align-items: flex-start; }
   .sh-rail { grid-auto-columns: 78%; }
   .sh-cash { min-height: 0; padding: 250px 32px 40px; }
-  .sh-cash-yacht { left: 50%; top: 8px; bottom: auto; width: min(calc(100% + 24px), 640px); transform: translateX(-50%); }
+  .sh-cash-yacht { left: 50%; right: auto; top: 8px; bottom: auto; width: min(calc(100% + 24px), 640px); transform: translateX(-50%); }
   .sh-cash-title { font-size: 28px; line-height: 34px; }
   .sh-loc-grid { grid-template-columns: 1fr; }
   .sh-loc, .sh-loc--lg { grid-column: auto; height: 260px; }
   .sh-steps { grid-template-columns: 1fr; }
   .sh-map { height: 320px; }
   .sh-map .sh-btn { left: 50%; transform: translateX(-50%); }
+  .sh-map.sh-hmap .sh-btn { left: 50%; transform: translateX(-50%); }
   .sh-disc { height: 560px; }
   .sh-disc-body { top: 80px; padding: 0 20px; }
   .sh-disc-title { font-size: 32px; line-height: 38px; }
@@ -1239,8 +1257,6 @@ a.sh-arrow { text-decoration: none; }
 .sh-hc-title .l2 { font-weight: 800; letter-spacing: -0.012em; }
 .sh-hc-lede { margin-top: 22px; max-width: 520px; font-family: var(--sh-sans); font-size: 19px; line-height: 30px; font-weight: 500; letter-spacing: -0.015em; color: rgba(255, 255, 255, 0.92); }
 .sh-hero--c .sh-hb-search { max-width: 780px; margin-top: 34px; }
-.sh-hero--c .sh-hb-tabs button:not(.is-active) { background: rgba(255, 255, 255, 0.74); color: #4E4A45; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.sh-hero--c .sh-hb-tabs button:hover:not(.is-active) { background: rgba(255, 255, 255, 0.9); color: var(--sh-ink); }
 .sh-hero--c .sh-hb-bar { box-shadow: 0 18px 40px -20px rgba(5, 20, 45, 0.55); }
 .sh-hc-places { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
 .sh-hc-places-label { margin-right: 4px; font-family: var(--sh-sans); font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
@@ -1327,36 +1343,53 @@ a.sh-arrow { text-decoration: none; }
   }
   .sh-nav .nav-ud-item { padding: 13px 20px; font-size: 16px; }
 
-  /* --- hero: fotoğraf kartı (başlık + tekne), altında krem zeminde arama kartı ve popüler rotalar --- */
-  .sh-hero--c { padding-top: 8px; }
-  .sh-hc { margin: 0 12px; padding: 0 0 4px; }
-  .sh-hc-media { inset: 0 0 auto 0; height: 300px; border-radius: 26px; }
-  .sh-hc-dots { top: 150px; right: 6px; } /* fotoğraf kartının dikey ortası */
+  /* --- hero (12-17 konsepti): kenardan kenara fotoğraf; üstte manzara, alt yarıda ortalanmış başlık, cam hap
+     sekmeler, tek satırlık beyaz arama hapı ve popüler rotalar. Bileşenler masaüstüyle aynı. --- */
+  .sh-hero--c { padding-top: 0; }
+  .sh-hc { margin: 0; padding: 210px 0 22px; }
+  .sh-hc-inner { width: calc(100% - 32px); text-align: center; }
+  .sh-hc-media { inset: 0; border-radius: 0; }
+  .sh-hc-dots { top: 84px; right: 10px; } /* manzaranın yanında, yazıların üstünde */
   .sh-hc-media img { object-position: var(--pos-m, 65% 50%); } /* her fotoğrafın telefon kadrajı content.ts'de */
-  .sh-hc-media::after { background: linear-gradient(180deg, rgba(9, 27, 56, 0.56) 0%, rgba(9, 27, 56, 0.3) 40%, rgba(9, 27, 56, 0) 72%); }
-  .sh-hc-copy { display: flex; flex-direction: column; min-height: 300px; padding: 22px 0 0; }
-  .sh-hc-title { margin-top: 0; font-size: 36px; line-height: 1.06; letter-spacing: -0.025em; }
-  .sh-hc-lede { margin-top: 12px; max-width: 250px; font-size: 15.5px; line-height: 22px; }
-  .sh-hero--c .sh-hb-search { margin-top: 14px; }
-  .sh-hb-tabs { margin-top: 0; }
-  .sh-hb-tabs button { height: 44px; font-size: 15px; }
-  /* krem zeminde: seçili olmayan sekme açık bej, seçili sekme kartla birleşir */
-  .sh-hero--c .sh-hb-tabs button:not(.is-active) { background: var(--sh-tab); color: #5F5B56; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .sh-hero--c .sh-hb-tabs button:hover:not(.is-active) { background: #E4E0DA; color: var(--sh-ink); }
-  .sh-hero--c .sh-hb-bar { margin-top: 0; padding: 8px; border-radius: 0 22px 22px 22px; box-shadow: 0 14px 34px -22px rgba(16, 24, 40, 0.35); }
-  .sh-hb-field, .sh-hb-field:first-child { height: 62px; padding: 0 14px; }
-  .sh-hb-value { font-size: 16px; }
-  .sh-hb-go { height: 52px; margin-top: 8px; }
-  /* popüler rotalar: krem zeminde, ekran kenarına kadar kayan satır */
-  .sh-hc-places { margin: 16px -36px 0; padding: 0 36px; }
-  .sh-hc-places-label { font-size: 13.5px; color: var(--sh-muted); }
-  .sh-hc-places button {
-    height: 40px; padding: 0 14px 0 12px;
-    border-color: #E3DED7; background: #fff; color: var(--sh-ink);
-    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--sh-shadow-pill);
+  /* üstte manzara açık kalır, yazıların olduğu alt yarı lacivertle koyulaşır */
+  .sh-hc-media::after { background: linear-gradient(180deg, rgba(9, 27, 56, 0.2) 0%, rgba(9, 27, 56, 0.06) 20%, rgba(9, 27, 56, 0.4) 42%, rgba(9, 27, 56, 0.72) 70%, rgba(9, 27, 56, 0.84) 100%); }
+  .sh-hc-copy { display: block; min-height: 0; padding: 0; }
+  .sh-hc-title { margin: 0 auto; font-size: 38px; line-height: 1.05; letter-spacing: -0.025em; }
+  .sh-hc-lede { margin: 12px auto 0; max-width: 330px; font-size: 16px; line-height: 23px; }
+  .sh-hero--c .sh-hb-search { margin-top: 22px; }
+  /* sekmeler: beyaz çerçeveli cam hap, iki eşit sekme; seçili olan koyu lacivert ve beyaz çerçeveli */
+  .sh-hero--c .sh-hb-tabs {
+    gap: 4px; margin: 0 0 14px; padding: 5px;
+    border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   }
-  .sh-hc-places button svg { color: var(--sh-navy); }
-  .sh-hc-places button:hover { background: #fff; border-color: var(--sh-navy); }
+  .sh-hero--c .sh-hb-tabs button,
+  .sh-hero--c .sh-hb-tabs button + button {
+    flex: 1; height: 44px; min-width: 0; margin: 0; padding: 0 12px;
+    border-radius: 999px; background: transparent; box-shadow: none; filter: none;
+    font-size: 16px; font-weight: 600; color: #fff;
+  }
+  .sh-hero--c .sh-hb-tabs button::before, .sh-hero--c .sh-hb-tabs button::after { display: none; }
+  .sh-hero--c .sh-hb-tabs button:hover:not(.is-active) { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  .sh-hero--c .sh-hb-tabs button.is-active { background: rgba(14, 30, 66, 0.92); box-shadow: inset 0 0 0 2px #fff; color: #fff; font-weight: 700; }
+  /* arama: tek satır beyaz hap — yer | tarih + yuvarlak lacivert ara düğmesi */
+  .sh-hero--c .sh-hb-bar {
+    flex-direction: row; align-items: center; height: 64px; margin-top: 0; padding: 6px;
+    border-radius: 999px; box-shadow: 0 16px 36px -18px rgba(5, 20, 45, 0.6);
+  }
+  .sh-hero--c .sh-hb-field, .sh-hero--c .sh-hb-field:first-child { flex: 1; height: 52px; gap: 8px; padding: 0 6px 0 12px; }
+  .sh-hero--c .sh-hb-field + .sh-hb-field { border-top: none; border-left: 1px solid #E5E7EB; }
+  .sh-hero--c .sh-hb-field.is-active::before, .sh-hero--c .sh-hb-field:focus-visible::before, .sh-hero--c .sh-hb-field:first-child.is-active::before { inset: 0; border-radius: 999px; }
+  .sh-hero--c .sh-hb-ico { width: 20px; height: 20px; }
+  .sh-hero--c .sh-hb-label { font-size: 12px; line-height: 15px; }
+  .sh-hero--c .sh-hb-value { margin-top: 1px; font-size: 15px; line-height: 20px; }
+  .sh-hero--c .sh-hb-go { flex-shrink: 0; width: 52px; height: 52px; margin: 0; padding: 0; border-radius: 50%; }
+  .sh-hero--c .sh-hb-go svg { width: 22px; height: 22px; }
+  .sh-hero--c .sh-hb-go span { display: none; }
+  /* popüler rotalar: fotoğrafın üstünde cam çipler; satır ekran kenarına kadar kayar */
+  .sh-hc-places { margin: 16px -16px 0; padding: 0 16px; }
+  .sh-hc-places-label { font-size: 13.5px; }
+  .sh-hc-places button { height: 38px; padding: 0 14px 0 12px; }
   .sh-hc + .sh-promos { margin-top: 28px; }
   .sh-promo { height: 200px; }
   .sh-promo-title { top: 40px; font-size: 26px; line-height: 32px; }
@@ -1379,7 +1412,7 @@ a.sh-arrow { text-decoration: none; }
   /* cashback */
   .sh-cash-wrap { padding: 40px 0 calc(40px + var(--sh-radius-sect)); }
   /* teknenin yüksekliği genişliğine bağlı (1600×566): üst boşluk da ona göre */
-  .sh-cash { padding: calc(min(48.9%, 274px) + 22px) 20px 28px; border-radius: 20px; } /* üst boşluk = teknenin boyu (oran 0,489) */
+  .sh-cash { padding: calc(min(49.4%, 277px) + 22px) 20px 28px; border-radius: 20px; } /* üst boşluk = teknenin boyu (oran 747/1511 = 0,494) */
   .sh-cash-yacht { top: 10px; width: min(calc(100% + 16px), 560px); }
   .sh-cash-brand .sh-logo { font-size: 26px; }
   .sh-cash-title { margin-top: 18px; font-size: 25px; line-height: 31px; }
@@ -1501,5 +1534,7 @@ a.sh-arrow { text-decoration: none; }
   .sh-nav-logo .sh-logo { font-size: 27px; }
   .sh-hc-title { font-size: 33px; }
   .sh-h2 { font-size: 24px; }
-  .sh-hb-tabs button { padding: 0 16px; font-size: 14px; }
+  .sh-hb-tabs { --tab-px: 18px; }
+  .sh-hb-tabs button { font-size: 14px; }
+  .sh-hero--c .sh-hb-ico { display: none; }
 }

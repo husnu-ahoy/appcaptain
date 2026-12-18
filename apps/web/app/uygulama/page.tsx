@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import AppNotifyForm from '@/components/home/AppNotifyForm'
 import {
   ArrowRight,
   CalendarDays,
@@ -333,6 +334,8 @@ export default function AppComingSoonPage() {
           </ul>
         </div>
       </section>
+
+      <AppNotifyForm />
 
       <section className="sh-ap-cta" aria-label="Web’den devam et">
         <div className="sh-container">

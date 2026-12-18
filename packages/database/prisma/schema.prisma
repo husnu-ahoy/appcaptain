@@ -1484,3 +1484,17 @@ model Destination {
   @@index([parentId], map: "destinations_parentId_idx")
   @@map("destinations")
 }
+
+/// E-mail addresses left on the website: the app-launch list (/uygulama) and
+/// Deniz Bülteni. One row per address and list; nothing is sent automatically.
+model EmailSubscriber {
+  id        String   @id @default(cuid())
+  email     String
+  /// Which list: "app" (uygulama çıkınca haber ver) or "newsletter" (Deniz Bülteni).
+  source    String
+  createdAt DateTime @default(now())
+
+  @@unique([email, source], map: "email_subscribers_email_source_key")
+  @@map("email_subscribers")
+}
+

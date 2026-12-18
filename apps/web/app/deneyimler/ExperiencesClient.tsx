@@ -17,7 +17,7 @@ import {
   typeBySlug,
   type ExperienceType,
 } from '@/lib/content/experienceTypes'
-import { categoryLabel, type ExperienceCard } from '@/lib/experienceFormat'
+import { experienceMatchesText, type ExperienceCard } from '@/lib/experienceFormat'
 import { CheckRow, Counter, RangeFilter, Toggle, niceBounds, type Range } from '../tekne-kiralama/RentalClient'
 
 type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'duration'
@@ -176,7 +176,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
     const nq = norm(q)
     const dur = DURATIONS.find(d => d.value === f.duration) ?? DURATIONS[0]!
     const list = scoped.filter(e => {
-      if (nq && ![e.title, e.shortDescription, e.place ?? '', categoryLabel(e.category) ?? ''].some(t => norm(t).includes(nq))) return false
+      if (nq && !experienceMatchesText(e, nq)) return false
       if (!dur.test(e.durationMinutes)) return false
       if (!isFull(f.price, bounds.price) && (e.basePrice < f.price[0] || e.basePrice > f.price[1])) return false
       if (f.freeCancel && !e.freeCancellation) return false

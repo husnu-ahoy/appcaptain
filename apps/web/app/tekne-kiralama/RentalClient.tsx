@@ -33,14 +33,12 @@ import MapErrorBoundary from '@/components/map/MapErrorBoundary'
 import MapsProvider, { hasGoogleMaps } from '@/components/map/MapsProvider'
 import PlaceSearchBox from '@/components/map/PlaceSearchBox'
 import { formatBBox, type BBox, type GeoArea } from '@/lib/geoArea'
-import { useMediaQuery } from '@/lib/useMediaQuery'
 import BoatListCard from '@/components/boats/BoatListCard'
 import { CashbackCard } from '@/components/home/HomeStatic'
 import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
 import { boatTypeLabel, formatDayMonth, listingModelLabel, lowestPrice, toISODate } from '@/lib/boatFormat'
 import { IconPaw, IconSnowflake } from '@tabler/icons-react'
 import { AMENITY_ICONS, DEFAULT_AMENITY_ICON } from '@/components/listing/featureIcons'
-import { MODEL_ICONS } from './filterIcons'
 import { BOAT_TYPE_ART, CORE_BOAT_TYPES, DEFAULT_BOAT_ART } from './BoatTypeArt'
 import { parseDate } from '@/lib/bookingPrice'
 import { placeMatches } from '@/lib/places'
@@ -53,8 +51,6 @@ const BoatMap = dynamic(() => import('@/components/map/BoatMap'), {
   loading: () => <div className="sh-map sh-map--loading" aria-hidden="true" />,
 })
 
-/** Wide screens show the list and the map side by side. */
-const SPLIT_QUERY = '(min-width: 1100px)'
 const NO_BOATS: PublicBoatSummary[] = []
 
 type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'newest' | 'capacity'
@@ -74,8 +70,6 @@ const WINTER_AMENITY_KEYS = ['heating_isinma_webasto']
 const TOP_RATING = 4.5
 /** İmkanlar listesinde baştan görünen madde sayısı; kalanı "Devamını gör" ile açılır. */
 const AMENITY_PREVIEW = 6
-/** Kaptanlı / kaptansız seçenekleri bu sayfanın filtrelerinde gösterilmez (ne mürettebat ne kiralama türü olarak). */
-const CAPTAIN_MODEL_KEYS = ['captain_included', 'bareboat']
 const isWinterReady = (b: PublicBoatSummary) => (b.amenities ?? []).some(a => WINTER_AMENITY_KEYS.includes(a.key))
 const amenityLabel = (key: string, fallback: string) => AMENITIES[key]?.label ?? fallback
 
@@ -218,14 +212,14 @@ export default function RentalClient({
     return () => controller.abort()
   }, [areaKey])
 
-  // List and map: side by side on wide screens (unless the person hides the map); a toggle on phones.
-  const wide = useMediaQuery(SPLIT_QUERY)
+  // Sayfa her ekranda haritasız (liste) açılır; harita "Haritada göster" / "Harita" butonuyla açılır:
+  // geniş ekranda listenin yanında, telefonda tam ekran.
   // A key Google rejects (wrong domain, API off) behaves like no key: the list as before.
   const mapsRejected = useGoogleMapsAuthFailed()
   const mapsOn = hasGoogleMaps && !mapsRejected
-  const [viewChoice, setViewChoice] = useState<'list' | 'map' | null>(null)
-  const layout: 'list' | 'map' | 'auto' = mapsOn ? (viewChoice ?? 'auto') : 'list'
-  const mapVisible = mapsOn && (viewChoice === 'map' || (viewChoice === null && wide === true))
+  const [viewChoice, setViewChoice] = useState<'list' | 'map'>('list')
+  const layout: 'list' | 'map' = mapsOn ? viewChoice : 'list'
+  const mapVisible = mapsOn && viewChoice === 'map'
   const toggleMap = () => setViewChoice(mapVisible ? 'list' : 'map')
   const [activeId, setActiveId] = useState<string | null>(null)
   const bounds = useMemo<Bounds>(() => {
@@ -343,13 +337,6 @@ export default function RentalClient({
     for (const t of f.types) if (!m.has(t)) m.set(t, { label: boatTypeLabel({ key: t, label: t }) ?? t, count: 0 })
     return [...m.entries()]
   }, [source, f.types])
-
-  const modelOptions = useMemo(() => {
-    const m = new Map<string, string>()
-    for (const b of source)
-      for (const lm of b.listingModels) if (!CAPTAIN_MODEL_KEYS.includes(lm.key)) m.set(lm.key, listingModelLabel(lm.key, lm.label))
-    return [...m.entries()]
-  }, [source])
 
   // İmkanlar: bu teknelerde gerçekten olanlar, en yaygından aza; seçili olup listede kalmayan da görünür.
   const amenityOptions = useMemo(() => {
@@ -471,7 +458,6 @@ export default function RentalClient({
       toggleIn={toggleIn}
       cities={cities}
       types={types}
-      modelOptions={modelOptions}
       amenityOptions={amenityOptions}
       onRefSearch={searchByRef}
       totalBoats={source.length}
@@ -760,7 +746,6 @@ interface PanelProps {
   toggleIn: <K extends 'types' | 'models' | 'amenities'>(key: K, value: Filters[K][number]) => void
   cities: [string, number][]
   types: [string, { label: string; count: number }][]
-  modelOptions: [string, string][]
   amenityOptions: [string, { label: string; count: number }][]
   /** İlan no ile ara: hata metni döner, bulursa ilana gider (null). */
   onRefSearch: (raw: string) => string | null
@@ -770,7 +755,7 @@ interface PanelProps {
   money: (n: number) => string
 }
 
-function FilterPanel({ f, bounds, set, toggleIn, cities, types, modelOptions, amenityOptions, onRefSearch, totalBoats, hasPower, hasLength, money }: PanelProps) {
+function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, onRefSearch, totalBoats, hasPower, hasLength, money }: PanelProps) {
   const [allAmenities, setAllAmenities] = useState(false)
   const [ref, setRef] = useState('')
   const [refError, setRefError] = useState<string | null>(null)
@@ -907,20 +892,6 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, modelOptions, am
               <ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" />
             </button>
           )}
-        </section>
-      )}
-
-      {modelOptions.length > 0 && (
-        <section className="sh-flt-sec">
-          <h3>Kiralama türü</h3>
-          <div className="sh-check-list">
-            {modelOptions.map(([k, label]) => {
-              const Icon = MODEL_ICONS[k]
-              return (
-                <CheckRow key={k} on={f.models.includes(k)} icon={Icon ? <Icon size={22} /> : undefined} label={label} onClick={() => toggleIn('models', k)} />
-              )
-            })}
-          </div>
         </section>
       )}
 
