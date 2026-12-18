@@ -434,8 +434,8 @@ a.sh-arrow { text-decoration: none; }
 .sh-hb-field:first-child { padding-left: 28px; }
 .sh-hb-field + .sh-hb-field { border-left: 1px solid #E5E7EB; }
 .sh-hb-field.is-active::before, .sh-hb-field:focus-visible::before, .sh-hb-field--place:focus-within::before { content: ''; position: absolute; inset: 10px 6px; z-index: -1; border-radius: 18px; background: #F6F3EF; }
-/* klavye odağı: beyaz üstünde bej hap görünmüyordu; lacivert iç çerçeve */
-.sh-hb-field:focus-visible::before, .sh-hb-field--place:focus-within::before { box-shadow: inset 0 0 0 2px var(--sh-navy); }
+/* klavye odağı (Tab ile gelen düğme alanları): lacivert iç çerçeve. Yer kutusu tıklanınca çerçeve yok, yalnız bej hap. */
+.sh-hb-field:focus-visible::before { box-shadow: inset 0 0 0 2px var(--sh-navy); }
 .sh-hb-field:first-child.is-active::before { left: 10px; }
 .sh-hb-field:focus-visible { outline: none; }
 .sh-hb-ico { flex-shrink: 0; color: #7A7F87; }
@@ -649,7 +649,7 @@ a.sh-arrow { text-decoration: none; }
 /* Yatay kayan satırlar dikeyde kaydırılamaz: overflow-x:auto dikeyi de 'auto' yapar; içerik 1 px taşınca
    fare tekerleği/dokunma sayfa yerine satıra kilitleniyordu (sayfa aşağı yukarı gitmiyordu). */
 .sh-rail, .sh-testi-rail, .sh-blog-rail { overflow-y: hidden; }
-.sh-rail > * { scroll-snap-align: start; }
+.sh-rail > *, .sh-tcards-xp > * { scroll-snap-align: start; }
 .sh-tcard { display: block; }
 .sh-tcard-img { position: relative; aspect-ratio: 293 / 218; border-radius: 16px; overflow: hidden; }
 .sh-tcard-img img { object-fit: cover; transition: transform 0.5s ease; }
@@ -698,15 +698,23 @@ a.sh-arrow { text-decoration: none; }
 .sh-tcard--xp .sh-tcard-title { transition: color 0.2s; }
 .sh-tcard--xp:hover .sh-tcard-title { color: var(--sh-navy); }
 
-/* dokunmatik ekranda üzerine gelme yok: kartlar düz kalır; hareketi azalt ayarında hiçbiri oynamaz */
+/* dokunmatik ekranda üzerine gelme yok: tekne kartı dokununca çevrilir (.is-open), deneyim kartı ekranın
+   ortasına gelince canlanır (.is-live) — ikisi de TypeCards.tsx'te sınıf olarak eklenir */
 @media (hover: none) {
-  .sh-tcard--flip:hover .sh-tcard-3d { transform: none; }
+  .sh-tcard--flip:hover .sh-tcard-3d { transform: none; transition-delay: 0s; }
   .sh-tcard--flip:hover, .sh-tcard--xp:hover { transform: none; }
+  .sh-tcard--flip.is-open { transform: translateY(-6px); }
+  .sh-tcard--flip.is-open .sh-tcard-3d { transform: rotateY(180deg); transition-delay: 0.25s; }
+  .sh-tcard--xp.is-live { transform: translateY(-6px); }
+  .sh-tcard--xp.is-live .sh-tcard-img img { transform: scale(1.1) translate(-1.5%, -1%); }
+  .sh-tcard--xp.is-live .sh-badge { transform: translateY(-2px) scale(1.04); box-shadow: 0 8px 20px -8px rgba(16, 24, 40, 0.5); }
+  .sh-tcard--xp.is-live .sh-tcard-go { opacity: 1; transform: none; }
+  .sh-tcard--xp.is-live .sh-tcard-title { color: var(--sh-navy); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sh-tcard--flip, .sh-tcard-3d, .sh-tcard--xp, .sh-tcard--xp .sh-tcard-img img, .sh-badge, .sh-tcard-go { transition: none; }
   .sh-tcard--flip:hover .sh-tcard-3d { transform: none; }
-  .sh-tcard--flip:hover, .sh-tcard--xp:hover { transform: none; }
+  .sh-tcard--flip:hover, .sh-tcard--xp:hover, .sh-tcard--flip.is-open, .sh-tcard--xp.is-live { transform: none; }
 }
 .sh-tcard-title { margin-top: 24px; font-family: var(--sh-sans); font-weight: 600; font-size: 22px; letter-spacing: -0.02em; color: var(--sh-ink-serif); }
 .sh-tcard-meta { margin-top: 6px; font-family: var(--sh-sans); font-size: 15px; font-weight: 500; color: #6B7280; line-height: 1.45; }
@@ -791,10 +799,16 @@ a.sh-arrow { text-decoration: none; }
 }
 .sh-toggle button[aria-selected='true'] { background: #fff; color: var(--sh-ink); font-weight: 600; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.10); }
 .sh-loc-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 33px 32px; }
-.sh-loc { position: relative; display: block; border-radius: 16px; overflow: hidden; isolation: isolate; grid-column: span 2; height: 256px; }
+.sh-loc { position: relative; display: block; grid-column: span 2; height: 256px; perspective: 1600px; }
 .sh-loc--lg { grid-column: span 3; height: 397px; }
-.sh-loc > img { object-fit: cover; z-index: -1; transition: transform 0.6s ease; }
-.sh-loc:hover > img { transform: scale(1.03); }
+/* iki yüzlü kart: "Deneyimler"e geçince arkasını döner; yüzler kendi köşe yuvarlaması ve kırpmasıyla */
+.sh-loc-3d { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1); transition-delay: calc(var(--i, 0) * 70ms); }
+.sh-loc.is-flipped .sh-loc-3d { transform: rotateY(180deg); }
+.sh-loc-face { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; isolation: isolate; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sh-loc-face--experience { transform: rotateY(180deg); }
+.sh-loc-face > img { object-fit: cover; z-index: -1; transition: transform 0.6s ease; }
+.sh-loc:hover .sh-loc-face > img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { .sh-loc-3d { transition: none; } }
 .sh-loc-name { position: absolute; left: 24px; top: 26px; font-family: var(--sh-sans); font-weight: 700; color: #fff; letter-spacing: -0.02em; font-size: 26px; line-height: 1.1; text-shadow: 0 1px 10px rgba(0,0,0,.15); }
 .sh-loc-region { display: block; margin-top: 6px; font-family: var(--sh-sans); font-weight: 600; font-size: 22px; letter-spacing: -0.02em; }
 .sh-loc--lg .sh-loc-name { font-size: 34px; top: 30px; }
@@ -1012,7 +1026,7 @@ a.sh-arrow { text-decoration: none; }
    ========================================================================== */
 .sh-blog-wrap {
   position: relative;
-  padding: 85px 0 calc(64px + var(--sh-radius-sect));
+  padding: 64px 0 calc(52px + var(--sh-radius-sect));
   background: var(--sh-sky);
   overflow: hidden;
   isolation: isolate;
@@ -1030,8 +1044,8 @@ a.sh-arrow { text-decoration: none; }
 .sh-blog-rail {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 510px;
-  gap: 32px;
+  grid-auto-columns: 400px; /* 12-18: bölüm genel olarak küçültüldü (510 → 400) */
+  gap: 24px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -1039,22 +1053,24 @@ a.sh-arrow { text-decoration: none; }
   margin-right: calc(-1 * max(24px, (100vw - 1280px) / 2));
   /* kayan şerit üst/alt taşmayı keser: kartın beyaz halkası ve gölgesi için pay (yerleşim aynı kalır) */
   padding-top: 4px; padding-bottom: 22px; margin-top: -4px; margin-bottom: -22px;
+  /* soldaki ilk kartın beyaz halkası da kesilmesin */
+  padding-left: 4px; margin-left: -4px;
 }
 .sh-blog-rail::-webkit-scrollbar { display: none; }
 .sh-post {
   scroll-snap-align: start;
   display: flex; flex-direction: column;
-  height: 422px;
-  border-radius: 24px;
+  height: 340px;
+  border-radius: 20px;
   background: #fff;
   overflow: hidden;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 8px 20px -12px rgba(0, 40, 70, 0.35);
 }
-.sh-post-img { position: relative; height: 236px; flex-shrink: 0; }
+.sh-post-img { position: relative; height: 186px; flex-shrink: 0; }
 .sh-post-img img { object-fit: cover; }
-.sh-post-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 30px 32px 32px; }
-.sh-post-title { white-space: pre-line; font-family: var(--sh-sans); font-weight: 500; font-size: 25px; line-height: 32px; letter-spacing: -0.03em; color: var(--sh-ink); }
-.sh-post-date { align-self: flex-start; padding: 3px 6px; border-radius: 4px; background: var(--sh-dark-badge); color: #fff; font-family: var(--sh-sans); font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.sh-post-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 24px 22px; }
+.sh-post-title { white-space: pre-line; font-family: var(--sh-sans); font-weight: 500; font-size: 20px; line-height: 26px; letter-spacing: -0.03em; color: var(--sh-ink); }
+.sh-post-date { align-self: flex-start; padding: 3px 6px; border-radius: 4px; background: var(--sh-dark-badge); color: #fff; font-family: var(--sh-sans); font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
 
 /* ==========================================================================
    POPÜLER ARAMALAR
@@ -1317,7 +1333,7 @@ a.sh-arrow { text-decoration: none; }
 .sh-hc-slide { position: absolute; inset: 0; opacity: 0; }
 .sh-hc-slide.is-prev { z-index: 1; opacity: 1; }
 .sh-hc-slide.is-active { z-index: 2; opacity: 1; transition: opacity 1.2s ease; }
-.sh-hc-media img { object-fit: cover; object-position: var(--pos, 50% 50%); }
+.sh-hc-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
 .sh-hc-media::after {
   content: '';
   position: absolute;
@@ -1352,7 +1368,9 @@ a.sh-arrow { text-decoration: none; }
 .sh-hc-lede { margin-top: 22px; max-width: 520px; text-wrap: balance; font-family: var(--sh-sans); font-size: 19px; line-height: 30px; font-weight: 500; letter-spacing: -0.015em; color: rgba(255, 255, 255, 0.92); }
 .sh-hero--c .sh-hb-search { max-width: 780px; margin-top: 34px; }
 .sh-hero--c .sh-hb-bar { box-shadow: 0 18px 40px -20px rgba(5, 20, 45, 0.55); }
-.sh-hc-places { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
+.sh-hc-places { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; transition: opacity 0.18s ease; }
+/* yer listesi açıkken rota çipleri listenin altından görünmesin */
+.sh-hc-places.is-dim { opacity: 0; pointer-events: none; }
 .sh-hc-places-label { margin-right: 4px; font-family: var(--sh-sans); font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
 .sh-hc-places button {
   display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 11px;
@@ -1451,34 +1469,25 @@ a.sh-arrow { text-decoration: none; }
   .sh-hc-title { margin: 0 auto; font-size: 38px; line-height: 1.05; letter-spacing: -0.025em; }
   .sh-hc-lede { margin: 12px auto 0; max-width: 330px; font-size: 16px; line-height: 23px; }
   .sh-hero--c .sh-hb-search { margin-top: 22px; }
-  /* sekmeler: beyaz çerçeveli cam hap, iki eşit sekme; seçili olan koyu lacivert ve beyaz çerçeveli */
-  .sh-hero--c .sh-hb-tabs {
-    gap: 4px; margin: 0 0 14px; padding: 5px;
-    border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  }
-  .sh-hero--c .sh-hb-tabs button,
-  .sh-hero--c .sh-hb-tabs button + button {
-    flex: 1; height: 44px; min-width: 0; margin: 0; padding: 0 12px;
-    border-radius: 999px; background: transparent; box-shadow: none; filter: none;
-    font-size: 16px; font-weight: 600; color: #fff;
-  }
-  .sh-hero--c .sh-hb-tabs button::before, .sh-hero--c .sh-hb-tabs button::after { display: none; }
-  .sh-hero--c .sh-hb-tabs button:hover:not(.is-active) { background: rgba(255, 255, 255, 0.12); color: #fff; }
-  .sh-hero--c .sh-hb-tabs button.is-active { background: rgba(14, 30, 66, 0.92); box-shadow: inset 0 0 0 2px #fff; color: #fff; font-weight: 700; }
-  /* arama: tek satır beyaz hap — yer | tarih + yuvarlak lacivert ara düğmesi */
+  /* sekmeler ve arama kartı: masaüstündekinin aynısı (karta yapışık bindirmeli sekmeler, beyaz kart,
+     yan yana Yer | Tarih, sağda kartın dışına taşan yuvarlak lacivert ara düğmesi); yalnız ölçüler telefon için küçük */
+  .sh-hero--c .sh-hb-tabs { --tab-r: 18px; --tab-px: 22px; margin: 0; }
+  .sh-hero--c .sh-hb-tabs button { height: 46px; min-width: 0; font-size: 15px; }
   .sh-hero--c .sh-hb-bar {
-    flex-direction: row; align-items: center; height: 64px; margin-top: 0; padding: 6px;
-    border-radius: 999px; box-shadow: 0 16px 36px -18px rgba(5, 20, 45, 0.6);
+    display: grid; grid-template-columns: 1fr 1fr; height: 72px; margin-top: 0; padding: 0 64px 0 0;
+    border-radius: 0 24px 24px 24px; box-shadow: 0 16px 36px -18px rgba(5, 20, 45, 0.6);
   }
-  .sh-hero--c .sh-hb-field, .sh-hero--c .sh-hb-field:first-child { flex: 1; height: 52px; gap: 8px; padding: 0 6px 0 12px; }
+  .sh-hero--c .sh-hb-field, .sh-hero--c .sh-hb-field:first-child { height: 72px; gap: 8px; padding: 0 8px 0 14px; }
   .sh-hero--c .sh-hb-field + .sh-hb-field { border-top: none; border-left: 1px solid #E5E7EB; }
-  .sh-hero--c .sh-hb-field.is-active::before, .sh-hero--c .sh-hb-field:focus-visible::before, .sh-hero--c .sh-hb-field:first-child.is-active::before { inset: 0; border-radius: 999px; }
+  .sh-hero--c .sh-hb-field.is-active::before, .sh-hero--c .sh-hb-field:focus-visible::before, .sh-hero--c .sh-hb-field:first-child.is-active::before { inset: 8px 4px; border-radius: 14px; }
   .sh-hero--c .sh-hb-ico { width: 20px; height: 20px; }
-  .sh-hero--c .sh-hb-label { font-size: 12px; line-height: 15px; }
-  .sh-hero--c .sh-hb-value { margin-top: 1px; font-size: 15px; line-height: 20px; }
-  .sh-hero--c .sh-hb-go { flex-shrink: 0; width: 52px; height: 52px; margin: 0; padding: 0; border-radius: 50%; }
-  .sh-hero--c .sh-hb-go svg { width: 22px; height: 22px; }
+  .sh-hero--c .sh-hb-label { font-size: 12.5px; line-height: 15px; }
+  .sh-hero--c .sh-hb-value { margin-top: 2px; font-size: 16px; line-height: 21px; }
+  .sh-hero--c .sh-hb-go {
+    position: absolute; right: -4px; top: 50%; transform: translateY(-50%);
+    width: 60px; height: 60px; margin: 0; padding: 0; border-radius: 50%; box-shadow: 0 0 0 6px #fff;
+  }
+  .sh-hero--c .sh-hb-go svg { width: 24px; height: 24px; }
   .sh-hero--c .sh-hb-go span { display: none; }
   /* popüler rotalar: fotoğrafın üstünde cam çipler; satır ekran kenarına kadar kayar */
   .sh-hc-places { margin: 16px -16px 0; padding: 0 16px; }
@@ -1506,8 +1515,9 @@ a.sh-arrow { text-decoration: none; }
   /* cashback */
   .sh-cash-wrap { padding: 40px 0 calc(40px + var(--sh-radius-sect)); }
   /* teknenin yüksekliği genişliğine bağlı (1600×566): üst boşluk da ona göre */
-  .sh-cash { padding: calc(min(49.4%, 277px) + 22px) 20px 28px; border-radius: 20px; } /* üst boşluk = teknenin boyu (oran 747/1511 = 0,494) */
-  .sh-cash-yacht { top: 10px; width: min(calc(100% + 16px), 560px); }
+  /* telefon: tekne fotoğrafı yok, kart masaüstüyle aynı (açık zemin, koyu yazı) */
+  .sh-cash { padding: 26px 20px 28px; border-radius: 20px; }
+  .sh-cash-yacht { display: none; }
   .sh-cash-brand .sh-logo { font-size: 26px; }
   .sh-cash-title { margin-top: 18px; font-size: 25px; line-height: 31px; }
   .sh-cash-desc { margin-top: 12px; font-size: 14.5px; line-height: 21px; }
@@ -1582,7 +1592,7 @@ a.sh-arrow { text-decoration: none; }
 
   /* blog */
   .sh-blog-wrap { padding: 44px 0 calc(40px + var(--sh-radius-sect)); }
-  .sh-blog-rail { grid-auto-columns: 78%; padding-top: 4px; padding-bottom: 22px; margin-top: -4px; margin-bottom: -22px; }
+  .sh-blog-rail { grid-auto-columns: 78%; padding: 4px 0 22px 4px; margin: -4px 0 -22px -4px; }
   .sh-post-img { height: 170px; }
   .sh-post-body { gap: 14px; padding: 18px; }
   .sh-post-title { font-size: 18px; line-height: 24px; }

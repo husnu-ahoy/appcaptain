@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Navigation, Send } from 'lucide-react'
 import type { DestinationCard } from '@/lib/destinations'
 import { subscribeEmail, type PublicBoatSummary } from '@/lib/api'
@@ -10,7 +10,7 @@ import { useTurnstile } from '@/components/sh/Turnstile'
 import HomeMap from './HomeMap'
 import {
   BLOG_POSTS,
-  LOCATIONS,
+  ISTANBUL_LOCATIONS,
   PLAN_STEPS,
   POPULAR_RENTAL_LOCATIONS,
   POPULAR_SEARCH_TABS,
@@ -113,17 +113,6 @@ export function RailSection({
 
 /* ---------- popüler lokasyonlar ---------- */
 
-function TurkishFlag({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 40 40" aria-label="Türkiye" role="img">
-      <circle cx="20" cy="20" r="20" fill="#E30A17" />
-      <circle cx="16.5" cy="20" r="8.2" fill="#fff" />
-      <circle cx="18.6" cy="20" r="6.6" fill="#E30A17" />
-      <path fill="#fff" d="m24.2 20 5.95-1.93-3.68 5.06V16.87l3.68 5.06z" />
-    </svg>
-  )
-}
-
 interface LocationCard {
   key: string
   /** A managed destination's page; null for the designed list. */
@@ -131,58 +120,41 @@ interface LocationCard {
   name: string
   region: string
   img: string
-  thumbs: string[]
+  /** "Deneyimler" sekmesinde kartın arkasında görünen fotoğraf. */
+  imgExperience: string
   rentals: number | null
   experiences: number | null
   large: boolean
 }
 
-const DESIGNED_BY_SLUG = new Map(LOCATIONS.map(l => [l.slug, l]))
-/** Tasarım listesinde olmayan yayınlanmış yerler için kapak fotoğrafı (yönetimden kapak seçilmediyse). */
-const PLACE_COVERS: Record<string, string> = { gocek: '/home/loc-gocek.webp' }
-const DEFAULT_LOCATION_IMG = '/home/loc-fethiye.webp'
-
 /**
- * Published destinations an admin chose for the homepage, in the admin's order, with
- * real boat counts; the designed list until the first one is published. A destination
- * without a cover keeps the designer's photo for that place, if there is one.
+ * Popüler Lokasyonlar: panelde tanımlı İstanbul semtleri (content.ts ISTANBUL_LOCATIONS). Tekne sayısı yayındaki
+ * lokasyonun API sayısı (yayında değilse yok), deneyim sayısı ana sayfanın hesapladığı gerçek sayı. Yayında olan
+ * semt kendi lokasyon sayfasına, olmayan şehir filtresine gider.
  */
-function locationCards(destinations?: DestinationCard[] | null, experienceCounts: Record<string, number> = {}): LocationCard[] {
-  if (destinations && destinations.length > 0) {
-    return destinations.slice(0, 5).map((d, i) => {
-      const designed = DESIGNED_BY_SLUG.get(d.slug)
-      return {
-        key: d.slug,
-        slug: d.slug,
-        name: d.name,
-        region: d.subtitle ? `${d.subtitle}, Türkiye` : 'Türkiye',
-        img: d.coverImageUrl ?? designed?.img ?? PLACE_COVERS[d.slug] ?? DEFAULT_LOCATION_IMG,
-        thumbs: designed ? [...designed.thumbs] : [],
-        rentals: d.boatCount,
-        experiences: experienceCounts[d.name] ?? null,
-        large: i < 2,
-      }
-    })
-  }
-  return LOCATIONS.map(l => ({
-    key: l.slug,
-    slug: null,
-    name: l.name,
-    region: l.region,
-    img: l.img,
-    thumbs: [...l.thumbs],
-    // Tasarım listesindeki sayılar gerçek değil: tekne sayısı yalnızca API'den (yayınlanmış yerler),
-    // deneyim sayısı yayındaki gerçek deneyimlerden (ana sayfa hesaplar) gelir.
-    rentals: null,
-    experiences: experienceCounts[l.name] ?? null,
-    large: !!l.large,
-  }))
+function locationCards(published: DestinationCard[] | null | undefined, experienceCounts: Record<string, number> = {}): LocationCard[] {
+  const live = new Map((published ?? []).map(d => [d.slug, d]))
+  return ISTANBUL_LOCATIONS.map(l => {
+    const d = live.get(l.slug)
+    return {
+      key: l.slug,
+      slug: d ? l.slug : null,
+      name: l.name,
+      region: l.region,
+      img: l.img,
+      imgExperience: l.imgExperience,
+      rentals: d ? d.boatCount : null,
+      experiences: experienceCounts[l.name] ?? null,
+      large: l.large,
+    }
+  })
 }
 
 export function PopularLocations({
   destinations,
   experienceCounts,
 }: {
+  /** Yayındaki lokasyonlar (tekne sayıları ve lokasyon sayfası bağlantıları için). */
   destinations?: DestinationCard[] | null
   /** Yer adı → yayındaki gerçek deneyim sayısı (0 da yazılır). */
   experienceCounts?: Record<string, number>
@@ -209,33 +181,45 @@ export function PopularLocations({
         </div>
 
         <div className="sh-loc-grid">
-          {cards.map(l => {
-            const count = mode === 'rental' ? l.rentals : l.experiences
+          {cards.map((l, i) => {
             const href = mode === 'rental' && l.slug ? `/tekne-kiralama/${l.slug}` : `${base}?city=${encodeURIComponent(l.name)}`
             return (
-              <Link key={l.key} href={href} className={`sh-loc${l.large ? ' sh-loc--lg' : ''}`}>
-                <Image src={l.img} alt={`${l.name}, ${l.region}`} fill sizes={l.large ? '(max-width: 860px) 100vw, 624px' : '(max-width: 860px) 100vw, 402px'} />
-                <h3 className="sh-loc-name">
-                  {l.name}
-                  <span className="sh-loc-region">{l.region}</span>
-                </h3>
-                <TurkishFlag className="sh-flag" />
-                {(l.thumbs.length > 0 || count != null) && (
-                  <div className="sh-thumbs">
-                    {l.thumbs.map(t => (
-                      <span key={t}>
-                        <Image src={t} alt="" fill sizes="56px" />
-                      </span>
-                    ))}
-                    {/* Küçük fotoğrafların yanında beyaz kutu: o yerdeki gerçek tekne (ya da deneyim) sayısı, 0 da yazılır. */}
-                    {count != null && (
-                      <span className="more">
-                        <b>{count.toLocaleString('tr-TR')}</b>
-                        <small>{mode === 'rental' ? 'tekne' : 'deneyim'}</small>
-                      </span>
-                    )}
-                  </div>
-                )}
+              /* İki yüzlü kart: "Deneyimler"e geçince arkasını döner, ikinci fotoğraf ve deneyim sayısı arkadan gelir.
+                 --i: kartlar sırayla (70 ms arayla) dönsün. */
+              <Link
+                key={l.key}
+                href={href}
+                className={`sh-loc${l.large ? ' sh-loc--lg' : ''}${mode === 'experience' ? ' is-flipped' : ''}`}
+                style={{ '--i': i } as CSSProperties}
+              >
+                <div className="sh-loc-3d">
+                  {(['rental', 'experience'] as const).map(face => {
+                    const count = face === 'rental' ? l.rentals : l.experiences
+                    return (
+                      <div key={face} className={`sh-loc-face sh-loc-face--${face}`} aria-hidden={face !== mode}>
+                        <Image
+                          src={face === 'rental' ? l.img : l.imgExperience}
+                          alt={`${l.name}, ${l.region}`}
+                          fill
+                          sizes={l.large ? '(max-width: 860px) 100vw, 624px' : '(max-width: 860px) 100vw, 402px'}
+                        />
+                        <h3 className="sh-loc-name">
+                          {l.name}
+                          <span className="sh-loc-region">{l.region}</span>
+                        </h3>
+                        {/* Beyaz kutu: o yerdeki gerçek tekne (ya da deneyim) sayısı, 0 da yazılır. */}
+                        {count != null && (
+                          <div className="sh-thumbs">
+                            <span className="more">
+                              <b>{count.toLocaleString('tr-TR')}</b>
+                              <small>{face === 'rental' ? 'tekne' : 'deneyim'}</small>
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
               </Link>
             )
           })}

@@ -18,15 +18,17 @@ export const HERO_C = {
   lede: 'Saatlik tekne kiralama ve gün batımı turları. Hepsi kaptanıyla, tek yerde.',
   /**
    * Arka planda sırayla değişen fotoğraflar (2880 px, 1440 px retina ekranı karşılar).
-   * İlki sayfayla yüklenir; diğerleri sonradan. pos: masaüstü, mob: telefon (≤860 px) kadrajı.
+   * İlki sayfayla yüklenir; diğerleri sonradan. pos: masaüstü kadrajı. Telefonda (≤860 px) her slaytın kendi
+   * DİKEY fotoğrafı vardır (imgMobile, 1080×1620); mob o fotoğrafın kadrajı. Tarayıcı yalnız ekranına uyanı indirir.
    */
   slides: [
-    // Unsplash RR9Hb83E_fw (Kaan Kosemen), Kissebükü Koyu, Bodrum — Unsplash Lisansı. Yatayda aynalandı.
-    { img: '/home/hero-bodrum-koy.webp', pos: '50% 50%', mob: '65% 50%' },
-    // Pexels 34762532, Boğaz'da Türk bayraklı yat; yalılar ve köprü arkada — Pexels Lisansı.
-    { img: '/home/hero-istanbul-bogaz.webp', pos: '50% 55%', mob: '82% 50%' },
-    // Pexels 13353070, Kekova tekne turu: tekneden atlayan ve çevresinde yüzenler — Pexels Lisansı.
-    { img: '/home/hero-kekova-tekne-turu.webp', pos: '50% 40%', mob: '85% 50%' },
+    // Masaüstü: Unsplash RR9Hb83E_fw (Kaan Kosemen), Kissebükü Koyu, Bodrum — Unsplash Lisansı, yatayda aynalandı.
+    // Telefon: Ölüdeniz (tasarımcının görseli, hero-mobile-oludeniz.webp).
+    { img: '/home/hero-bodrum-koy.webp', pos: '50% 50%', imgMobile: '/home/hero-mobile-oludeniz.webp', mob: '50% 40%' },
+    // Masaüstü: Pexels 34762532, Boğaz'da Türk bayraklı yat. Telefon: Pexels 34230163, Boğaz'da yat ve yamaçtaki yalılar (dikey).
+    { img: '/home/hero-istanbul-bogaz.webp', pos: '50% 55%', imgMobile: '/home/hero-m-istanbul.webp', mob: '50% 50%' },
+    // Masaüstü: Pexels 13353070, Kekova tekne turu. Telefon: Pexels 10955637, teknenin pruvasında üç arkadaş (dikey).
+    { img: '/home/hero-kekova-tekne-turu.webp', pos: '50% 40%', imgMobile: '/home/hero-m-deneyim.webp', mob: '50% 45%' },
   ],
   places: ['Bodrum', 'Göcek', 'Fethiye', 'Marmaris', 'Kaş', 'Çeşme'],
   trust: ['Doğrulanmış kaptanlar', 'Kaptan onaylamadan ödeme yok', '7/24 destek'],
@@ -53,7 +55,8 @@ export const PROMOS = [
   // Fotoğraflar (Pexels Lisansı, 1600 px): 17580433 Antalya'da koyda demirli yelkenli (drone, 90° çevrildi),
   // 32591534 Kelebekler Vadisi'nde tur teknesi ve yüzenler, 28542713 Göcek Yassıca adaları.
   { img: '/home/promo-tekne-koy.webp', title: ['Tekneni kirala,', 'koyunu sen seç.'], cta: 'Hemen tekne kirala', href: '/tekne-kiralama' },
-  { img: '/home/promo-deneyim-kelebekler.webp', title: ['Unutulmaz bir', 'deniz günü yaşa.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
+  // Pexels 5046354: yelkenlide kutlama yapan arkadaş grubu (Pexels lisansı) — 12-18, önceki Kelebekler Vadisi görseli yerine
+  { img: '/home/promo-deneyim-kutlama.webp', title: ['Unutulmaz bir', 'deniz günü yaşa.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
   { img: '/home/promo-gocek-koylar.webp', title: ['En güzel koylar', 'seni bekliyor.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
 ]
 
@@ -273,5 +276,21 @@ export const BOSPHORUS_PLACES = [
   { slug: 'beylerbeyi', name: 'Beylerbeyi', lat: 41.04497, lng: 29.04462, side: 'right', phone: false },
   { slug: 'karakoy', name: 'Karaköy', lat: 41.02143, lng: 28.97673, side: 'left', phone: false },
   { slug: 'uskudar', name: 'Üsküdar', lat: 41.02814, lng: 29.01529, side: 'right', phone: true },
+] as const
+
+/**
+ * Ana sayfa "Popüler Lokasyonlar": İstanbul semtleri (panelde yayında olan lokasyonlar). Fotoğraflar semt
+ * manzaraları (tekne fotoğrafı değil), Pexels lisansı: Ortaköy 12708069, Bebek 40802199, Üsküdar 10858556 (Kız Kulesi),
+ * Sarıyer 17043646, Kadıköy 15135011 (Moda sahili). "Deneyimler" sekmesinde kart arkasını döner ve ikinci fotoğraf
+ * görünür (imgExperience): Ortaköy gün batımı 19632405, Bebek sahil yürüyüşü 32435403, Kız Kulesi gün batımı 8848483,
+ * Rumeli Feneri 11414160, Moda İskelesi 31159965. Tekne sayısı API'den (yayındaki lokasyon), deneyim sayısı yayındaki
+ * gerçek deneyimlerden gelir; ikisi de yoksa 0 yazılır.
+ */
+export const ISTANBUL_LOCATIONS = [
+  { slug: 'ortakoy', name: 'Ortaköy', region: 'Beşiktaş, İstanbul', img: '/home/loc-ortakoy.webp', imgExperience: '/home/loc-ortakoy-deneyim.webp', large: true },
+  { slug: 'bebek', name: 'Bebek', region: 'Beşiktaş, İstanbul', img: '/home/loc-bebek.webp', imgExperience: '/home/loc-bebek-deneyim.webp', large: true },
+  { slug: 'uskudar', name: 'Üsküdar', region: 'İstanbul', img: '/home/loc-uskudar.webp', imgExperience: '/home/loc-uskudar-deneyim.webp', large: false },
+  { slug: 'sariyer', name: 'Sarıyer', region: 'İstanbul', img: '/home/loc-sariyer.webp', imgExperience: '/home/loc-sariyer-deneyim.webp', large: false },
+  { slug: 'kadikoy', name: 'Kadıköy', region: 'İstanbul', img: '/home/loc-kadikoy.webp', imgExperience: '/home/loc-kadikoy-deneyim.webp', large: false },
 ] as const
 

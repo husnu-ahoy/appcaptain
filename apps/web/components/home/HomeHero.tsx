@@ -22,6 +22,10 @@ type Field = 'location' | Picker | null
 /** Bu genişlikte tarih seçimi alttan açılan pencerede yapılır (ahoy.css ile aynı kırılım). */
 const MOBILE = '(max-width: 860px)'
 /** Hero C: her fotoğraf bu kadar ekranda kalır; diğer fotoğraflar ilk fotoğraftan bu kadar sonra yüklenir. */
+/** next/image'ın küçültme uç noktası: sayfadaki diğer fotoğraflarla aynı önbellek ve biçim. */
+const optimized = (src: string, w: number) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`
+const optimizedSet = (src: string, widths: number[]) => widths.map(w => `${optimized(src, w)} ${w}w`).join(', ')
+
 const SLIDE_MS = 6500
 const SLIDES_AFTER_MS = 2500
 
@@ -362,16 +366,23 @@ export default function HomeHero({
               className={`sh-hc-slide${i === slide ? ' is-active' : i === prevSlide ? ' is-prev' : ''}`}
               style={{ '--pos': s.pos, '--pos-m': s.mob } as CSSProperties}
             >
-              <Image
-                src={s.img}
-                alt=""
-                fill
-                priority={i === 0}
-                sizes="(max-width: 600px) 600px, (max-width: 860px) 100vw, (max-width: 1023px) 120vw, 100vw"
-                onLoad={() => {
-                  slideReady.current[i] = true
-                }}
-              />
+              {/* Telefon ve masaüstü için ayrı fotoğraf (sanat yönetimi): <picture> yalnız uyan kaynağı indirir.
+                  Boyutlar next/image'ın optimize edici uç noktasından gelir (aynı önbellek, aynı biçim). */}
+              <picture>
+                <source media="(max-width: 860px)" srcSet={optimizedSet(s.imgMobile, [750, 1080])} sizes="100vw" />
+                <img
+                  src={optimized(s.img, 1920)}
+                  srcSet={optimizedSet(s.img, [1200, 1920, 3840])}
+                  sizes="100vw"
+                  alt=""
+                  decoding="async"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={i === 0 ? 'high' : undefined}
+                  onLoad={() => {
+                    slideReady.current[i] = true
+                  }}
+                />
+              </picture>
             </div>
           ) : null,
         )}
@@ -406,7 +417,11 @@ export default function HomeHero({
 
         {search}
 
-        <div className="sh-hc-places" role="group" aria-label="Popüler rotalar">
+        <div
+          className={`sh-hc-places${!mobile && field === 'location' && suggestions.length > 0 ? ' is-dim' : ''}`}
+          role="group"
+          aria-label="Popüler rotalar"
+        >
           <span className="sh-hc-places-label">Popüler rotalar</span>
           {HERO_C.places.map(place => (
             <button key={place} type="button" onClick={() => submit(place)}>

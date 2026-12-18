@@ -15,7 +15,7 @@ import { fetchBoats, fetchExperiences, MAP_RESULT_LIMIT } from '@/lib/api'
 import { fetchHomepageDestinations, fetchPublishedDestinations } from '@/lib/destinations'
 import { SAMPLE_EXPERIENCES } from '@/lib/content/sampleExperiences'
 import { cardFromDetail, cardFromListItem, experienceMatchesText } from '@/lib/experienceFormat'
-import { LOCATIONS } from '@/components/home/content'
+import { ISTANBUL_LOCATIONS } from '@/components/home/content'
 
 export const revalidate = 60
 
@@ -33,7 +33,7 @@ export default async function HomePage() {
   const cards = real.length > 0 ? real : SAMPLE_EXPERIENCES.map(cardFromDetail)
   // Popüler lokasyonlardaki deneyim sayıları: yalnızca yayındaki gerçek deneyimler (örnekler sayılmaz),
   // /deneyimler?city= ile aynı eşleşme kuralıyla. Hiç yoksa 0 yazılır.
-  const placeNames = [...(homeDestinations ?? []).map(d => d.name), ...LOCATIONS.map(l => l.name)]
+  const placeNames = ISTANBUL_LOCATIONS.map(l => l.name)
   const experienceCounts = Object.fromEntries(placeNames.map(n => [n, real.filter(e => experienceMatchesText(e, n)).length]))
 
   return (
@@ -58,7 +58,7 @@ export default async function HomePage() {
         <CashbackCard />
       </section>
 
-      <PopularLocations destinations={homeDestinations} experienceCounts={experienceCounts} />
+      <PopularLocations destinations={published} experienceCounts={experienceCounts} />
 
       <section className="sh-sect sh-sect--white" aria-label="Seyahatini planla">
         <PlanTrip boats={boatList.items} publishedSlugs={published.map(d => d.slug)} />
