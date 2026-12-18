@@ -105,7 +105,7 @@ export default function HomeMap({
           style={{ left: pl.left, top: pl.top }}
           onClick={e => e.stopPropagation()}
         >
-          <Image src="/brand/ahoy-mark.png" alt="" width={1244} height={513} sizes="40px" />
+          <Image src="/brand/ahoy-mark.png" alt="" width={1244} height={547} sizes="40px" />
           <span>{pl.name}</span>
         </Link>
       ))}

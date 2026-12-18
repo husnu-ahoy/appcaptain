@@ -15,7 +15,7 @@ export default function AhoyGuarantee({ className }: { className?: string }) {
           src="/brand/ahoy-mark.png"
           alt=""
           width={1244}
-          height={513}
+          height={547}
           sizes="140px"
         />
         <span className="sh-ag-word" aria-hidden="true">

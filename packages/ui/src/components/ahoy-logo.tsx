@@ -20,10 +20,10 @@ export function AhoyLogo({ size = 30, tone = "brand", tag, compact = false, clas
   const height = size * 1.317;
   const light = tone === "light";
   const file = compact
-    ? { src: "/brand/ahoy-mark.png", width: 259, height: 120 }
+    ? { src: "/brand/ahoy-mark.png", width: 259, height: 114 }
     : light
-      ? { src: "/brand/ahoy-boat-horizontal-light.png", width: 332, height: 80 }
-      : { src: "/brand/ahoy-boat-horizontal.png", width: 398, height: 96 };
+      ? { src: "/brand/ahoy-boat-horizontal-light.png", width: 332, height: 82 }
+      : { src: "/brand/ahoy-boat-horizontal.png", width: 398, height: 99 };
   return (
     <span className={cn("inline-flex items-center gap-2.5 align-top", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- statik logo dosyası */}
