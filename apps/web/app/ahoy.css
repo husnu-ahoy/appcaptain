@@ -286,7 +286,7 @@ a.sh-arrow { text-decoration: none; }
 .sh-nav-center { display: grid; justify-items: center; align-items: center; min-width: 0; }
 .sh-nav-center > * { grid-area: 1 / 1; }
 .sh-nav-links { display: flex; align-items: center; gap: 6px; transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s; }
-.sh-nav-links a { position: relative; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 999px; font-size: 16px; font-weight: 600; color: #5C5853; letter-spacing: -0.01em; white-space: nowrap; transition: color 0.15s, background-color 0.15s; }
+.sh-nav-links a { position: relative; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 999px; font-size: 16px; font-weight: 600; color: var(--sh-ink); letter-spacing: -0.01em; white-space: nowrap; transition: color 0.15s, background-color 0.15s; }
 .sh-nav-links a:hover { color: var(--sh-ink); background: rgba(30, 36, 48, 0.05); }
 .sh-nav-links a.is-active { color: var(--sh-ink); }
 .sh-nav-links a.is-active::after { content: ''; position: absolute; left: 18px; right: 18px; bottom: 4px; height: 2.5px; border-radius: 2px; background: var(--sh-ink); }

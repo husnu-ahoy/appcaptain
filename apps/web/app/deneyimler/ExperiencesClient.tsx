@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Info, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Info, RotateCcw, SlidersHorizontal, X } from 'lucide-react'
 import ExperienceListCard from '@/components/experience/ExperienceListCard'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 import {
@@ -249,18 +249,6 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
 
           <div className="sh-xh-title-row">
             <h1>Deneyimler</h1>
-            <form className="sh-xh-search" role="search" onSubmit={e => e.preventDefault()}>
-              <Search size={20} strokeWidth={2} aria-hidden="true" />
-              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Deneyim, koy ya da şehir ara" aria-label="Deneyim, koy ya da şehir ara" />
-              {q && (
-                <button type="button" className="sh-xh-search-clear" onClick={() => setQ('')} aria-label="Aramayı temizle">
-                  <X size={16} strokeWidth={2.4} />
-                </button>
-              )}
-              <button type="submit" className="sh-btn sh-btn--navy">
-                Ara
-              </button>
-            </form>
           </div>
 
           <div className="sh-xh-cards" ref={tabsRef} role="tablist" aria-label="Deneyim başlıkları">
