@@ -14,6 +14,7 @@ import {
   Testimonials,
 } from '@/components/home/HomeInteractive'
 import { fetchBoats, fetchChatEnabled, fetchExperiences, MAP_RESULT_LIMIT } from '@/lib/api'
+import { fetchBlogList } from '@/lib/blog'
 import { fetchHomepageDestinations, fetchPublishedDestinations } from '@/lib/destinations'
 import { SAMPLE_EXPERIENCES } from '@/lib/content/sampleExperiences'
 import { cardFromDetail, cardFromListItem, experienceMatchesText } from '@/lib/experienceFormat'
@@ -26,7 +27,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
   // Hero kartındaki bilet fiyatı /deneyimler ile aynı kaynaktan: yayındakiler, yoksa örnekler.
-  const [{ items }, homeDestinations, published, boatList, chatEnabled] = await Promise.all([
+  const [{ items }, homeDestinations, published, boatList, chatEnabled, blog] = await Promise.all([
     fetchExperiences({ limit: 100 }),
     // Destinations an admin published for the homepage; null keeps the designed lists.
     fetchHomepageDestinations(),
@@ -35,7 +36,10 @@ export default async function HomePage() {
     fetchBoats({ limit: MAP_RESULT_LIMIT }),
     // Ahoy Asistan deneyimlerin altında; API'de kapalıysa bölüm hiç çizilmez.
     fetchChatEnabled(),
+    // Deniz Rehberi'nin en yeni yazıları; hiç yazı yoksa bölüm çizilmez.
+    fetchBlogList({ limit: 8 }),
   ])
+  const blogPosts = blog.items.map(p => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, coverImageUrl: p.coverImageUrl, publishedAt: p.publishedAt }))
   const real = items.map(cardFromListItem)
   const cards = real.length > 0 ? real : SAMPLE_EXPERIENCES.map(cardFromDetail)
   // Popüler lokasyonlardaki deneyim sayıları: yalnızca yayındaki gerçek deneyimler (örnekler sayılmaz),
@@ -75,7 +79,7 @@ export default async function HomePage() {
       </section>
 
       <Testimonials />
-      <BlogRail />
+      {blogPosts.length > 0 && <BlogRail posts={blogPosts} />}
 
       <section className="sh-sect sh-sect--white" aria-label="Popüler aramalar">
         <PopularSearches destinations={homeDestinations} />

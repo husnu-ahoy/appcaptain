@@ -44,47 +44,6 @@ export interface Testimonial {
   logoUrl?: string
 }
 
-export interface BlogPost {
-  id: string
-  slug: string
-  tag: string
-  categoryId: string
-  title: string
-  excerpt: string
-  image: string
-  date: string
-  readTime: string
-  href: string
-  featured?: boolean
-  author: {
-    name: string
-    avatar: string
-    title: string
-  }
-}
-
-export interface BlogCategory {
-  id: string
-  label: string
-  count: number
-}
-
-// Full post for detail page (TODO: comes from Sanity Portable Text)
-export interface BlogPostFull extends BlogPost {
-  content: BlogSection[]
-  relatedSlugs: string[]
-  tags: string[]
-}
-
-export type BlogSection =
-  | { type: 'heading'; level: 2 | 3; text: string }
-  | { type: 'paragraph'; html: string }
-  | { type: 'quote'; text: string; attribution?: string }
-  | { type: 'callout'; icon: string; title: string; body: string }
-  | { type: 'image'; src: string; alt: string; caption?: string }
-  | { type: 'list'; items: string[] }
-  | { type: 'divider' }
-
 export interface EcosystemFeature {
   id: string
   icon: string

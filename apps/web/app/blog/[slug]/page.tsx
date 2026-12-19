@@ -3,180 +3,170 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
+import { blogOutline, parseBlogMarkdown } from '@ahoy/shared'
 import ArticleProgress from '@/components/blog/ArticleProgress'
-import TableOfContents from '@/components/blog/TableOfContents'
 import ArticleShare from '@/components/blog/ArticleShare'
-import BlogRow from '@/components/blog/BlogRow'
-import { getBlogPostBySlug, getBlogPosts, isBlogPostPublished } from '@/lib/data'
-import type { BlogPostFull, BlogSection } from '@/types/content'
+import BlogBody from '@/components/blog/BlogBody'
+import BlogCrumbs from '@/components/blog/BlogCrumbs'
+import BlogNav from '@/components/blog/BlogNav'
+import { PostGrid } from '@/components/blog/PostCard'
+import TableOfContents from '@/components/blog/TableOfContents'
+import { fetchBlogPost, fetchRelatedPosts } from '@/lib/blog'
+import { canOptimizeImage, categoryHref, categoryName, formatBlogDate, postHref } from '@/lib/blogFormat'
+import { blogPostingLd, breadcrumbLd, ldJson } from '@/lib/structuredData'
 
-export async function generateStaticParams() {
-  return getBlogPosts().map(p => ({ slug: p.slug }))
+/**
+ * A Deniz Rehberi post. The body is the post's Markdown, parsed into blocks and drawn
+ * as React elements. `?onizleme=` is an admin preview link: the draft is read fresh and
+ * the page stays out of search engines.
+ */
+
+interface Props {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<{ onizleme?: string | string[] }>
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+const readToken = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() || undefined
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
-  const post = getBlogPostBySlug(slug)
-  if (!post) return { title: 'Yazı bulunamadı — Ahoy Blog' }
+  const preview = readToken((await searchParams).onizleme)
+  const noindex = { index: false, follow: false }
+  let post
+  try {
+    post = await fetchBlogPost(slug, preview)
+  } catch {
+    return { title: 'Deniz Rehberi | Ahoy Boat', robots: noindex }
+  }
+  if (!post) return { title: 'Yazı bulunamadı | Ahoy Boat', robots: noindex }
+
+  const headline = post.seoTitle ?? post.title
+  const description = post.seoDescription ?? post.excerpt
+  const url = postHref(post.slug)
+  const section = categoryName(post.category)
   return {
-    title: `${post.title} — Ahoy Blog`,
-    description: post.excerpt,
-    openGraph: { title: post.title, description: post.excerpt, images: [post.image] },
+    title: `${headline} | Ahoy Boat`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'article',
+      url,
+      siteName: 'Ahoy Boat',
+      locale: 'tr_TR',
+      title: headline,
+      description,
+      ...(post.publishedAt ? { publishedTime: post.publishedAt } : {}),
+      modifiedTime: post.updatedAt,
+      ...(section ? { section } : {}),
+      images: post.coverImageUrl
+        ? [{ url: post.coverImageUrl, alt: post.coverImageAlt ?? post.title }]
+        : [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'Ahoy Boat: Türkiye\'de tekne kiralama' }],
+    },
+    twitter: { card: 'summary_large_image', title: headline, description },
+    ...(preview ? { robots: noindex } : {}),
   }
 }
 
-const headingId = (text: string) =>
-  text.toLowerCase().replace(/[^a-z0-9ğüşıöç ]/gi, '').replace(/\s+/g, '-')
-
-/** İçerik blokları: kartsız, okumaya odaklı. Not kutularındaki emoji ikonları gösterilmez. */
-function renderSection(section: BlogSection, idx: number) {
-  switch (section.type) {
-    case 'heading': {
-      const Tag = `h${section.level}` as 'h2' | 'h3'
-      return (
-        <Tag key={idx} id={headingId(section.text)}>
-          {section.text}
-        </Tag>
-      )
-    }
-    case 'paragraph':
-      return <div key={idx} dangerouslySetInnerHTML={{ __html: section.html }} />
-    case 'quote':
-      return (
-        <blockquote key={idx} className="sh-prose-quote">
-          <p>{section.text}</p>
-          {section.attribution && <cite>{section.attribution}</cite>}
-        </blockquote>
-      )
-    case 'callout':
-      return (
-        <aside key={idx} className="sh-prose-note">
-          <b>{section.title}</b>
-          <p>{section.body}</p>
-        </aside>
-      )
-    case 'image':
-      return (
-        <figure key={idx}>
-          <div className="sh-prose-img">
-            <Image src={section.src} alt={section.alt} fill sizes="(max-width: 860px) 100vw, 720px" />
-          </div>
-          {section.caption && <figcaption>{section.caption}</figcaption>}
-        </figure>
-      )
-    case 'list':
-      return (
-        <ul key={idx}>
-          {section.items.map((item, i) => (
-            <li key={i}>{item}</li>
-          ))}
-        </ul>
-      )
-    case 'divider':
-      return <hr key={idx} />
-    default:
-      return null
-  }
-}
-
-function extractToc(content: BlogSection[]) {
-  let num = 0
-  const result: { id: string; text: string; num: number }[] = []
-  for (const s of content) {
-    if (s.type === 'heading' && s.level === 2) {
-      num++
-      result.push({ id: headingId(s.text), text: s.text.replace(/^\d+\.\s*/, ''), num })
-    }
-  }
-  return result
-}
-
-export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BlogPostPage({ params, searchParams }: Props) {
   const { slug } = await params
-  const post: BlogPostFull | null = getBlogPostBySlug(slug)
+  const preview = readToken((await searchParams).onizleme)
+  const post = await fetchBlogPost(slug, preview)
   if (!post) notFound()
 
-  const published = isBlogPostPublished(post.slug)
-  const allPosts = getBlogPosts()
-  const related = post.relatedSlugs.map(s => allPosts.find(p => p.slug === s)).filter(Boolean) as typeof allPosts
-  const toc = extractToc(post.content)
+  const blocks = parseBlogMarkdown(post.body)
+  const toc = blogOutline(blocks).filter(h => h.level === 2)
+  const related = await fetchRelatedPosts(post)
+  const category = categoryName(post.category)
+  const date = formatBlogDate(post.publishedAt)
+  const crumbs = [
+    { name: 'Ahoy Boat', path: '/' },
+    { name: 'Deniz Rehberi', path: '/blog' },
+    ...(category ? [{ name: category, path: categoryHref(post.category) }] : []),
+  ]
 
   return (
-    <div className="sh-home sh-ar">
+    <>
       <ArticleProgress />
-
-      {/* başlık */}
-      <header className="sh-ar-head">
-        <div className="sh-container">
-          <nav className="sh-crumbs" aria-label="Sayfa yolu">
-            <Link href="/">Ana sayfa</Link>
-            <span aria-hidden="true">/</span>
-            <Link href="/blog">Blog</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{post.tag}</span>
-          </nav>
-          <div className="sh-ar-headtext">
-            <p className="sh-bl-meta sh-bl-meta--row">
-              <span className="sh-bl-tag">{post.tag}</span>
-              <span>{post.readTime}</span>
-              {!published && <span className="sh-bl-soon">Yakında</span>}
+      {post.preview && (
+        <p className="sh-mag-preview" role="status">
+          Önizleme: bu yazı henüz yayında değil
+        </p>
+      )}
+      <div className="sh-mag">
+        <BlogNav active={post.category} inSection />
+        <article className={`sh-container sh-mag-article${toc.length > 1 ? '' : ' sh-mag-article--solo'}`}>
+          <header className="sh-mag-ahead">
+            <BlogCrumbs items={crumbs} linkLast />
+            {category && (
+              <p className="sh-mag-kicker">
+                <Link href={categoryHref(post.category)}>{category}</Link>
+              </p>
+            )}
+            <h1 className="sh-mag-atitle">{post.title}</h1>
+            <p className="sh-mag-standfirst">{post.excerpt}</p>
+            <p className="sh-mag-ameta">
+              <b>{post.authorName}</b>
+              {date && <time dateTime={post.publishedAt ?? undefined}>{date}</time>}
+              <span>{post.readingMinutes} dk okuma</span>
             </p>
-            <h1 className="sh-ar-title">{post.title}</h1>
-            <p className="sh-ar-lede">{post.excerpt}</p>
-            <p className="sh-ar-byline">
-              <b>{post.author.name}</b>
-              <span>{post.author.title}</span>
-              <span>{post.date}</span>
-            </p>
-          </div>
-          <div className="sh-ar-cover">
-            <Image src={post.image} alt={post.title} fill priority sizes="(max-width: 1320px) 100vw, 1280px" />
-          </div>
-        </div>
-      </header>
+          </header>
 
-      {/* yazı */}
-      <section className="sh-sect sh-sect--white sh-ar-sect">
-        <div className={`sh-container sh-ar-grid${toc.length ? '' : ' sh-ar-grid--solo'}`}>
-          {toc.length > 0 && (
-            <div className="sh-ar-side">
-              <TableOfContents items={toc} />
+          {post.coverImageUrl && (
+            <div className="sh-mag-cover">
+              <Image
+                src={post.coverImageUrl}
+                alt={post.coverImageAlt ?? ''}
+                fill
+                priority
+                sizes="(max-width: 1328px) 100vw, 1280px"
+                unoptimized={!canOptimizeImage(post.coverImageUrl)}
+              />
             </div>
           )}
-          <article className="sh-ar-body">
-            <div className="sh-prose">{post.content.map((section, idx) => renderSection(section, idx))}</div>
 
-            <footer className="sh-ar-end">
-              <p className="sh-ar-tags">{post.tags.join(' · ')}</p>
+          {toc.length > 1 && (
+            <aside className="sh-mag-aside">
+              <TableOfContents items={toc} />
+            </aside>
+          )}
+
+          <div className="sh-mag-abody">
+            <BlogBody blocks={blocks} />
+            <footer className="sh-mag-aend">
               <ArticleShare title={post.title} />
-              <p className="sh-ar-author">
-                Yazan <b>{post.author.name}</b>, {post.author.title}
-              </p>
+              <div className="sh-mag-rent">
+                <p>
+                  <b>Denize açılmak için tekne mi arıyorsun?</b> Saatlik, günlük ya da haftalık kiralık tekneleri karşılaştırabilirsin.
+                </p>
+                <Link href="/tekne-kiralama" className="sh-mag-more">
+                  Tekneleri gör <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </div>
             </footer>
-          </article>
-        </div>
-      </section>
-
-      {/* okumaya devam et */}
-      {related.length > 0 && (
-        <section className="sh-sect sh-sect--cream sh-ar-more" aria-labelledby="ar-more">
-          <div className="sh-container">
-            <div className="sh-ar-more-head">
-              <h2 id="ar-more" className="sh-ar-more-title">
-                Okumaya devam et
-              </h2>
-              <Link href="/blog" className="sh-link-arrow">
-                Tüm yazılar <ArrowRight size={18} strokeWidth={1.9} aria-hidden="true" />
-              </Link>
-            </div>
-            <ul className="sh-bl-list">
-              {related.map(p => (
-                <BlogRow key={p.id} post={p} published={isBlogPostPublished(p.slug)} />
-              ))}
-            </ul>
           </div>
-        </section>
-      )}
-    </div>
+        </article>
+
+        {related.length > 0 && (
+          <section className="sh-mag-related" aria-labelledby="mag-related">
+            <div className="sh-container">
+              <div className="sh-mag-shelf-head">
+                <h2 id="mag-related" className="sh-mag-shelf-title">
+                  Okumaya devam et
+                </h2>
+                <Link href="/blog" className="sh-mag-more">
+                  Tüm yazılar <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </div>
+              <PostGrid posts={related} />
+            </div>
+          </section>
+        )}
+      </div>
+      {!post.preview && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(blogPostingLd(post, category)) }} />}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd([...crumbs, { name: post.title, path: postHref(post.slug) }])) }}
+      />
+    </>
   )
 }

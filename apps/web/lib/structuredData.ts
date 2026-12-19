@@ -1,4 +1,4 @@
-import type { SerializedBoatDTO } from '@ahoy/shared'
+import { BLOG_DEFAULT_AUTHOR, type BlogPostPublic, type SerializedBoatDTO } from '@ahoy/shared'
 import { SITE_URL } from '@/lib/siteLinks'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { boatTypeLabel, lowestPrice } from '@/lib/boatFormat'
@@ -97,6 +97,39 @@ export function listingLd(boat: SerializedBoatDTO) {
     itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })),
   }
   return [product, breadcrumb]
+}
+
+/** A breadcrumb trail; paths are site paths ("/blog"). */
+export function breadcrumbLd(items: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: `${SITE_URL}${c.path}` })),
+  }
+}
+
+const absoluteUrl = (src: string) => (src.startsWith('/') ? `${SITE_URL}${src}` : src)
+
+/** A Deniz Rehberi post. Posts signed "Ahoy Boat" are the organisation's own; other names are people. */
+export function blogPostingLd(post: BlogPostPublic, section: string) {
+  const pageUrl = `${SITE_URL}/blog/${post.slug}`
+  const org = { '@type': 'Organization', '@id': ORG_ID, name: 'Ahoy Boat', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/ahoy-boat-primary.png` } }
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${pageUrl}#article`,
+    headline: post.title,
+    description: post.seoDescription ?? post.excerpt,
+    ...(post.coverImageUrl ? { image: [absoluteUrl(post.coverImageUrl)] } : {}),
+    datePublished: post.publishedAt ?? post.updatedAt,
+    dateModified: post.updatedAt,
+    author: post.authorName === BLOG_DEFAULT_AUTHOR ? org : { '@type': 'Person', name: post.authorName },
+    publisher: org,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+    isPartOf: { '@type': 'Blog', name: 'Deniz Rehberi', url: `${SITE_URL}/blog` },
+    ...(section ? { articleSection: section } : {}),
+    inLanguage: 'tr-TR',
+  }
 }
 
 /** Safe for an inline <script>: "<" cannot close the tag. */
