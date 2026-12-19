@@ -2,6 +2,7 @@
 import HomeHero from '@/components/home/HomeHero'
 import { heroTicket } from '@/components/home/heroTicket'
 import { BoatTypeCards, CashbackCard, DiscoverBanner, ExperienceCards } from '@/components/home/HomeStatic'
+import HomeAssistant from '@/components/chat/HomeAssistant'
 import {
   BlogRail,
   Newsletter,
@@ -11,7 +12,7 @@ import {
   RailSection,
   Testimonials,
 } from '@/components/home/HomeInteractive'
-import { fetchBoats, fetchExperiences, MAP_RESULT_LIMIT } from '@/lib/api'
+import { fetchBoats, fetchChatEnabled, fetchExperiences, MAP_RESULT_LIMIT } from '@/lib/api'
 import { fetchHomepageDestinations, fetchPublishedDestinations } from '@/lib/destinations'
 import { SAMPLE_EXPERIENCES } from '@/lib/content/sampleExperiences'
 import { cardFromDetail, cardFromListItem, experienceMatchesText } from '@/lib/experienceFormat'
@@ -21,13 +22,15 @@ export const revalidate = 60
 
 export default async function HomePage() {
   // Hero kartındaki bilet fiyatı /deneyimler ile aynı kaynaktan: yayındakiler, yoksa örnekler.
-  const [{ items }, homeDestinations, published, boatList] = await Promise.all([
+  const [{ items }, homeDestinations, published, boatList, chatEnabled] = await Promise.all([
     fetchExperiences({ limit: 100 }),
     // Destinations an admin published for the homepage; null keeps the designed lists.
     fetchHomepageDestinations(),
     fetchPublishedDestinations(),
     // "Seyahatini planla" haritası: yayındaki tüm teknelerin konumları (API en çok 300 verir).
     fetchBoats({ limit: MAP_RESULT_LIMIT }),
+    // Ahoy Asistan deneyimlerin altında; API'de kapalıysa bölüm hiç çizilmez.
+    fetchChatEnabled(),
   ])
   const real = items.map(cardFromListItem)
   const cards = real.length > 0 ? real : SAMPLE_EXPERIENCES.map(cardFromDetail)
@@ -55,6 +58,7 @@ export default async function HomePage() {
         >
           <ExperienceCards />
         </RailSection>
+        {chatEnabled && <HomeAssistant />}
         <CashbackCard />
       </section>
 

@@ -52,32 +52,6 @@ export class ChatRequestError extends Error {
   }
 }
 
-const STATUS_CACHE_KEY = 'ahoy-chat-status'
-const STATUS_TTL_MS = 10 * 60 * 1000
-
-/** Asistan açık mı? (ANTHROPIC_API_KEY API'de tanımlı mı.) Hata olursa kapalı sayılır. */
-export async function fetchChatEnabled(): Promise<boolean> {
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(STATUS_CACHE_KEY) ?? 'null') as { enabled: boolean; at: number } | null
-    if (cached && Date.now() - cached.at < STATUS_TTL_MS) return cached.enabled
-  } catch {
-    /* bozuk önbellek: yeniden sor */
-  }
-  try {
-    const res = await fetch(`${BASE}/public/chat/status`)
-    if (!res.ok) return false
-    const enabled = Boolean(((await res.json()) as { enabled?: unknown }).enabled)
-    try {
-      sessionStorage.setItem(STATUS_CACHE_KEY, JSON.stringify({ enabled, at: Date.now() }))
-    } catch {
-      /* gizli sekme vb. */
-    }
-    return enabled
-  } catch {
-    return false
-  }
-}
-
 const SAFE_PAGE = /^\/[A-Za-z0-9\-._~%/]*$/
 
 /**

@@ -95,6 +95,15 @@ async function safeGet<T>(path: string, revalidate: number, fallback: T): Promis
   }
 }
 
+/**
+ * Ahoy Asistan açık mı (API'de ANTHROPIC_API_KEY tanımlı mı)? Sunucuda, beş dakika
+ * önbellekle sorulur; ana sayfadaki asistan kapalıyken hiç çizilmez. Hata = kapalı.
+ */
+export async function fetchChatEnabled(): Promise<boolean> {
+  const data = await safeGet<{ enabled?: unknown }>("/public/chat/status", 300, { enabled: false });
+  return data.enabled === true;
+}
+
 export async function fetchBoats(
   params?: PublicBoatListParams
 ): Promise<Paginated<PublicBoatSummary>> {

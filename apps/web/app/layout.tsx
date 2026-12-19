@@ -7,7 +7,6 @@ import './ahoy-pages.css'
 import './ahoy-chat.css'
 import NavWrapper from '@/components/NavWrapper'
 import Footer from '@/components/Footer'
-import ChatWidget from '@/components/chat/ChatWidget'
 import { SITE_URL } from '@/lib/siteLinks'
 
 const inter = Inter({
@@ -59,7 +58,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NavWrapper />
         <main>{children}</main>
         <Footer />
-        <ChatWidget />
       </body>
     </html>
   )
