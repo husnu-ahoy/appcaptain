@@ -3334,3 +3334,44 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-legal ul ul li { font-size: 15.5px; }
   .sh-ar-more-title { font-size: 26px; }
 }
+
+/* ==========================================================================
+   /tekne-kiralama telefonda bir kademe daha sıkı (2026-12-19, sahibin isteği:
+   "bu sayfayı da kartları da mobilde bi tık küçültelim"). Tekne kartı (.sh-bc) ve
+   ızgarası destinasyon sayfalarında, ilandaki benzer teknelerde ve Favorilerim'de de
+   kullanılır; hepsinde aynı ölçü.
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* sayfa başı */
+  .sh-rl-page { padding-top: 12px; }
+  .sh-rl-head { margin: 8px 0 16px; }
+  .sh-rl-title { font-size: 25px; }
+  .sh-rl-sub, .sh-rl-page--dest .sh-rl-sub { margin-top: 6px; font-size: 14.5px; line-height: 21px; }
+  .sh-rl-sheet { padding-top: 22px; }
+  .sh-rl-bar { gap: 12px; margin-bottom: 16px; }
+  .sh-rl-count { font-size: 20px; }
+  .sh-rl-note { font-size: 13px; }
+  .sh-rl-actions .sh-pill-btn { height: 42px; font-size: 14px; }
+  .sh-bgrid { gap: 16px; }
+
+  /* tekne kartı */
+  .sh-bc { border-radius: 16px; }
+  .sh-bc-media { aspect-ratio: 16 / 10; }
+  .sh-bc-badges { top: 10px; left: 10px; }
+  .sh-bc-badge { height: 24px; padding: 0 9px; font-size: 11px; }
+  .sh-bc-heart { top: 4px; right: 4px; }
+  .sh-bc-dots { bottom: 9px; }
+  .sh-bc-body { gap: 8px; padding: 12px 14px; }
+  .sh-bc-meta { font-size: 15px; }
+  .sh-bc-rate { font-size: 13.5px; }
+  .sh-bc-chips { gap: 6px; }
+  .sh-bc-chips li { gap: 5px; height: 29px; padding: 0 10px; font-size: 13px; }
+  .sh-bc-chips li svg { width: 14px; height: 14px; }
+  .sh-bc-specs { font-size: 13.5px; line-height: 19px; }
+  .sh-bc-specs span + span::before { margin: 0 5px; }
+  .sh-bc-foot { gap: 6px 10px; padding: 10px 14px 12px; }
+  .sh-bc-price { font-size: 13px; }
+  .sh-bc-price b { font-size: 17px; }
+  .sh-bc-perk { height: 30px; padding: 0 11px 0 9px; font-size: 12.5px; }
+  .sh-bc-perk svg { width: 14px; height: 14px; }
+}
