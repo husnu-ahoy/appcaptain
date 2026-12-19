@@ -3221,3 +3221,116 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 @media (max-width: 380px) {
   .sh-ap-phones { margin-bottom: -282px; transform: scale(0.56); }
 }
+
+/* ==========================================================================
+   TELEFON YAZI ÖLÇEĞİ (≤640px) — iç sayfalar ana sayfanın telefon ölçeğini kullanır
+   Ana sayfa (telefon): en büyük başlık 38px (hero), bölüm başlığı .sh-h2 26px, kutu başlıkları 23–28px,
+   kart başlığı 18px, liste maddesi başlığı 16–17px, metin 15.5px (.sh-sub), açıklama 14.5px,
+   künye 14px, düğme 15–16px, çip/sekme 14–15px, fiyat 19px (bilet kartındaki fiyat).
+   Yalnız ana sayfadakinden büyük olan yazılar küçültülür; küçük olanlara dokunulmaz.
+   Tablet ve masaüstü değişmez. Dosyanın sonunda olduğu için yukarıdaki 860px kurallarının yerine geçer.
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* --- tekne kiralama + destinasyon sayfaları --- */
+  .sh-rl-title { font-size: 28px; }
+  .sh-rl-sub, .sh-rl-page--dest .sh-rl-sub { font-size: 15.5px; line-height: 23px; }
+  .sh-dst-body p, .sh-dst-body li { font-size: 15.5px; }
+  /* tekne kartı: üst satır kart başlığı yerine geçer; fiyat ana sayfadaki bilet fiyatıyla aynı */
+  .sh-bc-meta { font-size: 16px; }
+  .sh-bc-price { font-size: 14px; }
+  .sh-bc-price b { font-size: 19px; }
+
+  /* --- tekne sayfası --- */
+  .sh-ld-place h2 { font-size: 18px; }
+  .sh-ld-facts { font-size: 15.5px; line-height: 23px; }
+  .sh-ld-new { font-size: 15.5px; }
+  .sh-ld-host-text b { font-size: 16px; }
+  .sh-ld-host-text p { font-size: 14.5px; }
+  .sh-ld-hl b { font-size: 16px; }
+  .sh-ld-hl p { font-size: 14.5px; line-height: 21px; }
+  .sh-ld-text { font-size: 15.5px; line-height: 24px; }
+  .sh-ld-more { font-size: 15px; }
+  .sh-ld-sub { font-size: 15.5px; line-height: 23px; }
+  .sh-ld-outline, .sh-ls-btn { font-size: 15px; }
+  .sh-ld-promo p { font-size: 15.5px; line-height: 23px; }
+  .sh-ld-list li { font-size: 15.5px; line-height: 23px; }
+  .sh-ld-list small { font-size: 14px; }
+  .sh-ld-cols b { font-size: 16px; }
+  .sh-ld-cols p { font-size: 14.5px; line-height: 21px; }
+  /* alt rezervasyon çubuğu */
+  .sh-bk-bar .sh-bk-price { font-size: 14px; }
+  .sh-bk-bar .sh-bk-price b { font-size: 19px; }
+
+  /* --- deneyimler listesi + deneyim sayfası --- */
+  .sh-xh-title-row h1 { font-size: 28px; }
+  .sh-xp-title { font-size: 25px; line-height: 1.2; }
+  .sh-xp-lede { font-size: 16px; line-height: 24px; }
+  .sh-xp-feats b { font-size: 16px; }
+  .sh-xp-feats p { font-size: 14.5px; line-height: 21px; }
+  .sh-xp-h2 { font-size: 22px; }
+  .sh-xp-row-body { font-size: 15.5px; line-height: 24px; }
+  .sh-xp-bullets li::before { top: 9px; }
+  .sh-xp-more { font-size: 15px; }
+  .sh-xp-steps b { font-size: 16px; }
+  .sh-xp-steps p { font-size: 14.5px; line-height: 21px; }
+  .sh-xp-map-fallback { font-size: 15.5px; }
+  .sh-xb-price small { font-size: 14px; }
+  .sh-xb-price p { font-size: 14px; }
+  .sh-xb-price b { font-size: 24px; }
+  .sh-xb-cta { font-size: 16px; }
+  /* benzer deneyimler kartı (yatay liste kartı .sh-xc-grid kendi küçük ölçüsünde kalır) */
+  .sh-xc-meta { font-size: 14px; }
+  .sh-xc-amount b { font-size: 19px; }
+  .sh-xp-bar b { font-size: 19px; }
+
+  /* --- Neden Ahoy, Hakkımızda --- */
+  .sh-ed-title { font-size: 36px; } /* serif ikinci satır 1.06em = 38px, ana sayfa hero başlığı kadar */
+  .sh-ed-lede { font-size: 16px; line-height: 24px; }
+  .sh-ed-statement { font-size: 22px; line-height: 1.36; }
+  .sh-ed-cols small { font-size: 15px; }
+  .sh-ed-cols h3 { font-size: 18px; }
+  .sh-ed-cols p { font-size: 14.5px; line-height: 21px; }
+  .sh-trust-title { font-size: 26px; line-height: 32px; }
+  .sh-trust-desc { font-size: 15.5px; line-height: 23px; }
+  .sh-ed-help { font-size: 15.5px; line-height: 24px; }
+  .sh-ed-faq-list summary { font-size: 16px; }
+  .sh-ed-faq-list p { font-size: 15.5px; line-height: 24px; }
+  .sh-ed-big { font-size: 18px; line-height: 27px; }
+  .sh-ed-story-text p:not(.sh-ed-big):not(.sh-ed-sign) { font-size: 15.5px; line-height: 24px; }
+  .sh-ed-sign { font-size: 18px; }
+  .sh-ed-numbers b { font-size: 28px; }
+  .sh-ed-numbers small { font-size: 14px; }
+  .sh-ed-numbers span { font-size: 14.5px; }
+  .sh-ed-side-title { font-size: 26px; }
+  .sh-ed-routes-list { font-size: 24px; }
+
+  /* --- Cashback, Blog ve sayfa başlıkları (forum, kaptanlar) --- */
+  .sh-cb-title, .sh-bl-h1, .sh-pg-h1 { font-size: 36px; } /* serif ikinci satır 1.04em ≈ 37px */
+  .sh-cb-cap { font-size: 15.5px; }
+  .sh-cb-aside p { font-size: 15.5px; line-height: 24px; }
+  .sh-cb-sentence { font-size: 20px; }
+  .sh-cb-step { font-size: 22px; }
+  .sh-cb-step-note { font-size: 15.5px; line-height: 23px; }
+  .sh-cb-terms li { font-size: 16px; line-height: 22px; }
+  .sh-cb-faq > h2 { font-size: 26px; }
+  .sh-cb-end-sub { font-size: 16px; }
+  .sh-cb-end-link { font-size: 32px; }
+  .sh-cb-end-link svg { width: 28px; height: 28px; }
+  .sh-bl-feature-title { font-size: 24px; }
+  .sh-bl-feature-excerpt { font-size: 15.5px; line-height: 24px; }
+  .sh-bl-label { font-size: 26px; }
+  .sh-bl-tab { font-size: 15px; }
+  .sh-bl-row .sh-bl-title { font-size: 18px; }
+
+  /* --- blog yazısı --- */
+  .sh-ar-title { font-size: 30px; line-height: 1.12; }
+  .sh-ar-lede { font-size: 16px; line-height: 25px; }
+  .sh-prose { font-size: 16px; line-height: 27px; }
+  .sh-prose ul li::before { top: 10px; }
+  .sh-prose h2 { font-size: 22px; }
+  .sh-prose h3 { font-size: 18px; }
+  .sh-prose-quote { font-size: 20px; }
+  .sh-prose-note p { font-size: 15.5px; line-height: 24px; }
+  .sh-legal ul ul li { font-size: 15.5px; }
+  .sh-ar-more-title { font-size: 26px; }
+}
