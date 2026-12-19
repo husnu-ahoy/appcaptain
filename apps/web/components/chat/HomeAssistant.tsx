@@ -9,10 +9,10 @@ import { useAhoyChat, WHATSAPP_URL } from './useAhoyChat'
 
 /**
  * Ana sayfadaki Ahoy Asistan: deneyimlerin altında, sayfanın içinde duran sohbet.
- * Görünüm keiki.studio'daki giriş çubuğundan esinlendi (2026-12-19): koyu kart,
- * kıvılcım simgesi, odakta yeşilden mora parıltı, yuvarlak gönder düğmesi ve
- * odaklanınca kendi kendine yazılan örnek sorular. Sorulan soru ve yanıtlar
- * çubuğun üstünde, kartın içinde açılır. Eski sağ alt düğme kaldırıldı.
+ * Görünüm keiki.studio'daki giriş çubuğundan esinlendi (2026-12-19), sade hâli:
+ * beyaz zeminde başlıksız tek bir çubuk; kıvılcım simgesi, odakta yeşilden mora
+ * parıltı, yuvarlak gönder düğmesi ve odaklanınca kendi kendine yazılan örnek
+ * sorular. Sorulan soru ve yanıtlar çubuğun üstünde açılır. Eski sağ alt düğme kaldırıldı.
  */
 
 const IDLE_PLACEHOLDER = 'Nereye, kaç kişi, ne zaman? Ahoy Asistan’a sor…'
@@ -138,30 +138,16 @@ export default function HomeAssistant() {
   return (
     <div className="sh-ask-wrap">
       <div className="sh-container">
-        <div className="sh-ask" ref={cardRef} onPointerDown={chat.arm}>
-          <div className="sh-ask-head">
-            <p className="sh-ask-kicker">
-              <Sparkles size={15} strokeWidth={2} aria-hidden="true" />
-              Ahoy Asistan
-            </p>
-            <h2 className="sh-ask-title" id="sh-ask-title">
-              Aklındaki tatili anlat,{' '}
-              <br />
-              sana uygun tekneyi birlikte bulalım.
-            </h2>
-            {!started && <p className="sh-ask-sub">Tekne ve deneyim önerir; rezervasyon, ödeme ve iptal sorularını yanıtlar.</p>}
-          </div>
-
+        <section className="sh-ask" ref={cardRef} onPointerDown={chat.arm} aria-label="Ahoy Asistan">
           {started && (
             <div className="sh-ask-convo">
               <div className="sh-ask-convo-bar">
-                <span>Sohbet</span>
                 <button type="button" className="sh-ask-reset" onClick={() => { chat.reset(); inputRef.current?.focus() }}>
                   <RotateCcw size={14} strokeWidth={2.2} aria-hidden="true" />
                   Yeni sohbet
                 </button>
               </div>
-              <div className="sh-ask-log" ref={logRef} onScroll={onScroll} aria-labelledby="sh-ask-title">
+              <div className="sh-ask-log" ref={logRef} onScroll={onScroll}>
                 {messages.map(m =>
                   m.role === 'user' ? (
                     <div key={m.id} className="sh-chat-row sh-chat-row--user">
@@ -283,13 +269,16 @@ export default function HomeAssistant() {
             </p>
           )}
           {chat.turnstileWidget && <div className="sh-ask-check">{chat.turnstileWidget}</div>}
-          <p className="sh-ask-legal">
-            Yapay zekâ hata yapabilir; önemli bilgileri ilan sayfasından teyit et. Kart, şifre gibi bilgilerini paylaşma.{' '}
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-              Canlı destek
-            </a>
-          </p>
-        </div>
+          {/* Sade görünüm: uyarı yalnızca sohbet başlayınca, çubuğun altında küçük. */}
+          {started && (
+            <p className="sh-ask-legal">
+              Yapay zekâ hata yapabilir; önemli bilgileri ilan sayfasından teyit et. Kart, şifre gibi bilgilerini paylaşma.{' '}
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                Canlı destek
+              </a>
+            </p>
+          )}
+        </section>
       </div>
     </div>
   )

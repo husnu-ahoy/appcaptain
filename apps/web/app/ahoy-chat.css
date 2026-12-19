@@ -125,74 +125,27 @@
 .sh-chat-card-price { font-size: 13px; font-weight: 700; color: var(--sh-ink); }
 .sh-chat-card-badge { padding: 2px 7px; border-radius: 999px; background: #E6F2EF; color: #2F6B5F; font-size: 11.5px; font-weight: 700; }
 
-/* ---------- ana sayfa asistanı (keiki.studio giriş çubuğundan esinlendi) ---------- */
-.sh-ask-wrap { padding: 72px 0 0; }
-.sh-ask {
-  position: relative;
-  padding: 64px 40px 40px;
-  border-radius: 28px;
-  background:
-    radial-gradient(60% 80% at 15% 0%, rgba(85, 169, 157, 0.16) 0%, rgba(85, 169, 157, 0) 70%),
-    radial-gradient(55% 75% at 90% 10%, rgba(124, 92, 246, 0.14) 0%, rgba(124, 92, 246, 0) 70%),
-    linear-gradient(180deg, #0D1726 0%, #0A111C 100%);
-  color: #fff;
-  text-align: center;
-  font-family: var(--sh-sans);
-}
-.sh-ask-head { max-width: 820px; margin: 0 auto; }
-.sh-ask-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 7px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  color: #9FD8CE;
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-.sh-ask-title {
-  margin: 20px 0 0;
-  color: #fff;
-  font-size: clamp(28px, 3.3vw, 44px);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.025em;
-}
-.sh-ask-sub { margin: 16px auto 0; max-width: 620px; color: rgba(255, 255, 255, 0.64); font-size: 17px; line-height: 1.5; }
+/* ---------- ana sayfa asistanı (keiki.studio giriş çubuğundan esinlendi; beyaz, başlıksız) ---------- */
+.sh-ask-wrap { padding: 64px 0 0; }
+.sh-ask { font-family: var(--sh-sans); }
 
 /* konuşma */
-.sh-ask-convo { max-width: 860px; margin: 32px auto 0; text-align: left; }
-.sh-ask-convo-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 4px 10px;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
+.sh-ask-convo { max-width: 860px; margin: 0 auto 16px; }
+.sh-ask-convo-bar { display: flex; justify-content: flex-end; margin: 0 4px 10px; }
 .sh-ask-reset {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--sh-line);
   border-radius: 999px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.82);
+  background: #fff;
+  color: var(--sh-ink);
   font: 700 12.5px var(--sh-sans);
-  letter-spacing: 0;
-  text-transform: none;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
-.sh-ask-reset:hover { border-color: rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.06); }
+.sh-ask-reset:hover { border-color: #CFC8BF; background: var(--sh-cream); }
 .sh-ask-reset:focus-visible { outline: 2px solid var(--sh-teal); outline-offset: 2px; }
 .sh-ask-log {
   display: flex;
@@ -202,21 +155,12 @@
   padding: 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--sh-line);
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.03);
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  background: #fff;
 }
 .sh-ask .sh-chat-bubble { font-size: 15px; }
-.sh-ask .sh-chat-row--user .sh-chat-bubble { background: var(--sh-teal); color: #07121D; font-weight: 600; }
-.sh-ask .sh-chat-row--bot .sh-chat-bubble { border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.07); color: #EEF2F7; }
-.sh-ask .sh-chat-bubble a { color: #8FD8CC; }
-.sh-ask .sh-chat-bubble code { background: rgba(255, 255, 255, 0.1); }
-.sh-ask .sh-chat-status-text,
-.sh-ask .sh-chat-status,
-.sh-ask .sh-chat-notice { color: rgba(255, 255, 255, 0.6); }
-.sh-ask .sh-chat-dots span { background: rgba(255, 255, 255, 0.55); }
-.sh-ask .sh-chat-card { border-color: rgba(255, 255, 255, 0.08); color: var(--sh-ink); }
+.sh-ask .sh-chat-row--user .sh-chat-bubble { background: var(--sh-teal); color: #fff; font-weight: 600; }
 
 /* giriş çubuğu */
 .sh-ask-bar {
@@ -224,22 +168,20 @@
   align-items: center;
   gap: 14px;
   max-width: 860px;
-  margin: 36px auto 0;
+  margin: 0 auto;
   padding: 10px 10px 10px 26px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid #E3DED7;
   border-radius: 34px;
-  background: linear-gradient(90deg, #0F1D2B 0%, #121A2E 100%);
-  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.8);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  background: #fff;
+  box-shadow: 0 10px 30px -18px rgba(16, 24, 40, 0.28);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
-.sh-ask-convo + .sh-chat-sr + .sh-ask-bar { margin-top: 16px; }
 .sh-ask-bar:focus-within {
-  border-color: rgba(255, 255, 255, 0.26);
-  background: linear-gradient(90deg, #0F2A28 0%, #16173A 100%);
+  border-color: #CFE3DF;
   box-shadow:
-    -26px 0 46px -10px rgba(85, 169, 157, 0.55),
-    26px 0 46px -10px rgba(124, 92, 246, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.05);
+    -24px 0 44px -14px rgba(85, 169, 157, 0.45),
+    24px 0 44px -14px rgba(124, 92, 246, 0.38),
+    0 10px 30px -18px rgba(16, 24, 40, 0.28);
 }
 .sh-ask-spark { flex: none; color: var(--sh-teal); }
 .sh-ask-input {
@@ -252,12 +194,12 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #fff;
+  color: var(--sh-ink);
   caret-color: var(--sh-teal);
   font: 500 19px/1.45 var(--sh-sans);
   resize: none;
 }
-.sh-ask-input::placeholder { overflow: hidden; color: rgba(255, 255, 255, 0.5); white-space: nowrap; text-overflow: ellipsis; }
+.sh-ask-input::placeholder { overflow: hidden; color: #9A948C; white-space: nowrap; text-overflow: ellipsis; }
 .sh-ask-send {
   flex: none;
   display: grid;
@@ -266,38 +208,30 @@
   height: 52px;
   border: 0;
   border-radius: 50%;
-  background: rgba(85, 169, 157, 0.22);
+  background: #E5F2EF;
   color: var(--sh-teal);
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 .sh-ask-bar:focus-within .sh-ask-send,
-.sh-ask-send.is-active { background: var(--sh-teal); color: #07121D; }
+.sh-ask-send.is-active { background: var(--sh-teal); color: #fff; }
 .sh-ask-send.is-active:hover { transform: translateX(2px); }
 .sh-ask-send:disabled { cursor: default; }
-.sh-ask-send:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.sh-ask-counter { margin: 8px auto 0; max-width: 860px; color: rgba(255, 255, 255, 0.55); font-size: 12px; text-align: right; }
+.sh-ask-send:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: 2px; }
+.sh-ask-counter { margin: 8px auto 0; max-width: 860px; color: var(--sh-muted); font-size: 12px; text-align: right; }
 .sh-ask-check { display: flex; justify-content: center; max-width: 860px; margin: 12px auto 0; }
 .sh-ask-check .sh-turnstile { margin: 0; }
-.sh-ask-check .sh-turnstile-note { color: #FFD7CC; }
-.sh-ask-legal { max-width: 720px; margin: 18px auto 0; color: rgba(255, 255, 255, 0.42); font-size: 12.5px; line-height: 1.45; }
-.sh-ask-legal a { color: #8FD8CC; white-space: nowrap; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.sh-ask-legal { max-width: 720px; margin: 12px auto 0; color: var(--sh-gray); font-size: 12px; line-height: 1.45; text-align: center; }
+.sh-ask-legal a { color: var(--sh-navy); font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
 
 @media (max-width: 860px) {
-  .sh-ask-wrap { padding-top: 56px; }
-  .sh-ask { padding: 48px 24px 28px; border-radius: 24px; }
+  .sh-ask-wrap { padding-top: 48px; }
 }
 @media (max-width: 640px) {
-  .sh-ask-wrap { padding-top: 44px; }
-  .sh-ask { padding: 36px 16px 22px; border-radius: 22px; }
-  .sh-ask-kicker { font-size: 12.5px; padding: 6px 12px; }
-  .sh-ask-title { margin-top: 16px; font-size: 26px; }
-  .sh-ask-title br { display: none; }
-  .sh-ask-sub { font-size: 15px; }
-  .sh-ask-convo { margin-top: 24px; }
+  .sh-ask-wrap { padding-top: 36px; }
   .sh-ask-log { max-height: 58vh; padding: 12px; border-radius: 18px; }
   .sh-ask .sh-chat-turn { max-width: 96%; }
-  .sh-ask-bar { gap: 10px; margin-top: 26px; padding: 6px 6px 6px 16px; border-radius: 28px; }
+  .sh-ask-bar { gap: 10px; padding: 6px 6px 6px 16px; border-radius: 28px; }
   .sh-ask-spark { width: 20px; height: 20px; }
   /* 16px altı yazı tipinde iOS, odaklanınca sayfayı büyütür */
   .sh-ask-input { height: 40px; font-size: 16px; padding: 8px 0; }
