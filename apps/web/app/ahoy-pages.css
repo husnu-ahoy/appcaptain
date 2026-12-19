@@ -3503,3 +3503,139 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-rl-page--market .sh-rl-actions .sh-pill-btn,
   .sh-rl-page--market .sh-rl-actions .sh-sort { flex: none; }
 }
+
+/* ==========================================================================
+   Tekne kiralama + bölge sayfaları: kontroller kartlarla aynı oranda küçük
+   (2026-12-20, sahibin isteği: "filtreler vs bütün butonlar biraz daha küçült,
+   kartları küçülttüğümüz orana yakın"). Yaklaşık %85 ölçek. Yalnız bu sayfaları
+   etkiler: .sh-rl-page (sayfa) ve .sh-rl-drawer (sayfa dışında açılan filtre
+   çekmecesi). Deneyimler sayfası ve site başlığı değişmez.
+   Telefonda yazı kutularının yazısı 16px kalır (iOS odaklanınca sayfayı büyütmesin).
+   ========================================================================== */
+/* arama çubuğu + başlık */
+.sh-rl-page .sh-mk-head { padding: 4px 0 16px; }
+.sh-rl-page .sh-mk-search { max-width: 580px; height: 52px; padding: 0 6px 0 6px; }
+.sh-rl-page .sh-mk-field { gap: 7px; font-size: 14.5px; }
+.sh-rl-page .sh-mk-field svg { width: 16px; height: 16px; }
+.sh-rl-page .sh-mk-sep { height: 22px; }
+.sh-rl-page .sh-mk-go { width: 40px; height: 40px; }
+.sh-rl-page .sh-mk-go svg { width: 18px; height: 18px; }
+.sh-rl-page .sh-mk-title { margin-top: 20px; }
+.sh-rl-page .sh-mk-title button { gap: 6px; font-size: 26px; }
+.sh-rl-page .sh-mk-title button svg { width: 20px; height: 20px; }
+.sh-rl-page .sh-mk-count { margin-top: 6px; font-size: 15px; }
+.sh-rl-page .sh-rl-count { font-size: 21px; }
+.sh-rl-page .sh-rl-note { font-size: 13px; }
+
+/* Haritada göster / Filtreler / sıralama */
+.sh-rl-page .sh-rl-actions .sh-pill-btn { gap: 6px; height: 40px; padding: 0 16px; font-size: 14.5px; }
+.sh-rl-page .sh-rl-actions .sh-pill-btn svg { width: 16px; height: 16px; }
+.sh-rl-page .sh-sort-list { min-width: 240px; padding: 8px; }
+.sh-rl-page .sh-sort-item b { font-size: 14px; }
+.sh-rl-page .sh-count { min-width: 20px; height: 20px; padding: 0 5px; font-size: 11.5px; }
+
+/* seçili filtre çipleri */
+.sh-rl-page .sh-fchip { gap: 5px; height: 30px; padding: 0 12px; font-size: 13px; }
+.sh-rl-page .sh-fchip svg { width: 13px; height: 13px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-link-btn { font-size: 14px; }
+
+/* filtre paneli (yan sütun ve çekmece) */
+.sh-rl-page .sh-flt-top { padding-bottom: 12px; }
+.sh-rl-page .sh-flt-top h2 { font-size: 17px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-sec { padding: 18px 0; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-sec h3 { margin-bottom: 10px; font-size: 15px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-sec h3 small { font-size: 13px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-ico { width: 20px; height: 20px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-ico svg { width: 20px; height: 20px; }
+/* kişi sayısı */
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-count { padding: 4px 0; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-count-label { gap: 10px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-count > span { font-size: 14.5px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-mini-stepper { gap: 6px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-mini-stepper button { width: 30px; height: 30px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-mini-stepper button svg { width: 14px; height: 14px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-mini-stepper output { min-width: 34px; font-size: 14px; }
+/* lokasyon + imkanlar listesi */
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt .sh-check { gap: 10px; padding: 6px 0; font-size: 14px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-check-box { width: 19px; height: 19px; border-radius: 6px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-check--radio .sh-check-box { border-radius: 50%; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-check-box svg { width: 13px; height: 13px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-check-dot { width: 7px; height: 7px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-check-count { font-size: 12.5px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-more { margin-top: 10px; font-size: 14px; }
+/* tekne tipi çizimli kutular */
+:is(.sh-rl-page, .sh-rl-drawer) .sh-bt-grid { gap: 6px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-bt { gap: 3px; padding: 9px 4px 8px; border-radius: 12px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-bt.is-on { padding: 8px 3px 7px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-bt svg { max-width: 58px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-bt span { font-size: 12.5px; }
+/* fiyat / boy kaydırıcıları */
+:is(.sh-rl-page, .sh-rl-drawer) .sh-range input::-webkit-slider-thumb { width: 20px; height: 20px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-range input::-moz-range-thumb { width: 17px; height: 17px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-range-inputs { gap: 8px; margin-top: 14px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-range-inputs label { padding: 6px 10px; border-radius: 10px; font-size: 11.5px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-range-inputs i { font-size: 14px; }
+/* anında rezervasyon, esnek iptal… anahtarları */
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-toggle { gap: 12px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-toggle + .sh-flt-toggle { margin-top: 14px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-toggle b { font-size: 14.5px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-toggle small { margin-top: 2px; font-size: 12.5px; line-height: 17px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-switch { width: 40px; height: 24px; margin-top: 0; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-switch::after { width: 18px; height: 18px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-switch[aria-checked='true']::after { transform: translateX(16px); }
+/* ilan no ile ara */
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-ref { gap: 6px; height: 42px; padding: 0 5px 0 12px; border-radius: 12px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-ref > span { font-size: 15px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-ref button { gap: 5px; height: 32px; padding: 0 12px; border-radius: 9px; font-size: 13.5px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-ref button svg { width: 14px; height: 14px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-ref-hint { font-size: 12.5px; }
+/* filtrelerin altındaki iletişim */
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-contact p { font-size: 13px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-contact a { gap: 10px; padding: 8px 10px; border-radius: 12px; font-size: 14px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-contact a svg { width: 18px; height: 18px; }
+:is(.sh-rl-page, .sh-rl-drawer) .sh-flt-contact small { font-size: 11.5px; }
+/* yazı kutuları: masaüstünde küçük; telefonda 16px kalır */
+@media (min-width: 641px) {
+  :is(.sh-rl-page, .sh-rl-drawer) .sh-range-inputs input { font-size: 14.5px; }
+  :is(.sh-rl-page, .sh-rl-drawer) .sh-flt-ref input { font-size: 14.5px; }
+}
+/* bölge sayfası: yer arama kutusu ve tekne tipi düğmeleri */
+.sh-rl-page .sh-plc-field { gap: 8px; height: 46px; padding: 0 10px 0 16px; }
+.sh-rl-page .sh-plc-ico { width: 18px; height: 18px; }
+.sh-rl-page .sh-plc-clear { width: 26px; height: 26px; }
+.sh-rl-page .sh-rl-types { font-size: 13px; }
+.sh-rl-page .sh-rl-types button { padding: 4px 11px; }
+@media (min-width: 641px) { .sh-rl-page .sh-plc-input { font-size: 15px; } }
+/* harita: "Bu alanda ara" ve telefondaki Harita/Liste düğmesi */
+.sh-rl-page .sh-map-here { gap: 6px; height: 36px; padding: 0 15px; font-size: 13px; }
+.sh-rl-page .sh-map-here svg { width: 15px; height: 15px; }
+@media (max-width: 1099px) {
+  .sh-rl-page .sh-rl-float { gap: 6px; height: 40px; padding: 0 17px; font-size: 14px; }
+  .sh-rl-page .sh-rl-float svg { width: 16px; height: 16px; }
+}
+/* filtre çekmecesi */
+.sh-rl-drawer .sh-drawer-head { padding: 16px 20px; }
+.sh-rl-drawer .sh-drawer-head h2 { font-size: 18px; }
+.sh-rl-drawer .sh-drawer-body { padding: 4px 20px 20px; }
+.sh-rl-drawer .sh-drawer-body section { padding: 18px 0; }
+.sh-rl-drawer .sh-drawer-body h3 { margin-bottom: 10px; font-size: 15px; }
+.sh-rl-drawer .sh-drawer-foot { gap: 12px; padding: 12px 20px; }
+.sh-rl-drawer .sh-drawer-foot .sh-btn { height: 42px; padding: 0 20px; font-size: 15px; }
+
+@media (max-width: 640px) {
+  .sh-rl-page .sh-mk-search { height: 48px; padding: 0 4px 0 4px; }
+  .sh-rl-page .sh-mk-field { gap: 5px; font-size: 14px; }
+  .sh-rl-page .sh-mk-field svg { width: 15px; height: 15px; }
+  .sh-rl-page .sh-mk-go { width: 38px; height: 38px; }
+  .sh-rl-page .sh-mk-go svg { width: 17px; height: 17px; }
+  .sh-rl-page .sh-mk-title { margin-top: 16px; }
+  .sh-rl-page .sh-mk-title button { font-size: 20px; }
+  .sh-rl-page .sh-mk-title button svg { width: 18px; height: 18px; }
+  .sh-rl-page .sh-mk-count { font-size: 14px; }
+  .sh-rl-page .sh-rl-count { font-size: 18px; }
+  .sh-rl-page .sh-rl-actions .sh-pill-btn { height: 38px; padding: 0 14px; font-size: 13.5px; }
+  .sh-rl-page .sh-rl-actions .sh-pill-btn svg { width: 15px; height: 15px; }
+  .sh-rl-drawer .sh-drawer-head { padding: 14px 18px; }
+  .sh-rl-drawer .sh-drawer-body { padding: 2px 18px 18px; }
+  .sh-rl-drawer .sh-drawer-foot { padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px)); }
+}

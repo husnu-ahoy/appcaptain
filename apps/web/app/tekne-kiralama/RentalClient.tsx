@@ -861,7 +861,7 @@ export default function RentalClient({
       {/* ---------- mobil filtre çekmecesi ---------- */}
       {drawer &&
         createPortal(
-          <div className="sh-drawer-overlay" onClick={() => setDrawer(false)}>
+          <div className="sh-drawer-overlay sh-rl-drawer" onClick={() => setDrawer(false)}>
             <aside className="sh-drawer" role="dialog" aria-modal="true" aria-label="Filtreler" onClick={e => e.stopPropagation()}>
               <header className="sh-drawer-head">
                 <h2>Filtreler</h2>
