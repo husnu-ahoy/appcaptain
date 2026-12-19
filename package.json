@@ -26,9 +26,12 @@
     "typescript": "^5.6.3"
   },
   "pnpm": {
+    "overrides": {
+      "fast-uri@3": "^3.1.9",
+      "ws@8": "^8.23.4"
+    },
     "patchedDependencies": {
-      "next@15.5.29": "patches/next@15.5.29.patch",
-      "next@15.5.19": "patches/next@15.5.19.patch"
+      "next@15.5.29": "patches/next@15.5.29.patch"
     }
   }
 }

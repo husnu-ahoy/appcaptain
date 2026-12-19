@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import { env } from "../../config/env.js";
 import type { RenderedEmail } from "./layout.js";
 
@@ -52,9 +52,9 @@ export function isEmailAddress(value: string | null | undefined): value is strin
   return typeof value === "string" && value.length <= 254 && EMAIL.test(value.trim());
 }
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 
-function smtpTransport(): nodemailer.Transporter {
+function smtpTransport(): Transporter {
   transporter ??= nodemailer.createTransport({
     host: env.SMTP_HOST,
     port: env.SMTP_PORT,

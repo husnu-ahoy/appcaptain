@@ -14,7 +14,7 @@
     "@ahoy/boat-wizard": "workspace:*",
     "@ahoy/shared": "workspace:*",
     "@ahoy/ui": "workspace:*",
-    "next": "^15.1.2",
+    "next": "^15.5.29",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
