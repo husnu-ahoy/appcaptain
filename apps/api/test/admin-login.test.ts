@@ -74,6 +74,23 @@ test("a successful sign-in sets a Lax, HttpOnly cookie and returns the token", a
   assert.match(cookie, /HttpOnly/i);
 });
 
+test("the cookie is Lax only when panel and API share a site (production)", async () => {
+  const { adminCookieSameSite } = await import("../src/modules/admin/auth/admin-auth.controller.ts");
+  const { env } = await import("../src/config/env.ts");
+  const saved = env.NODE_ENV;
+  (env as { NODE_ENV: string }).NODE_ENV = "production";
+  try {
+    assert.equal(adminCookieSameSite("https://admin.ahoyboat.com", "api.ahoyboat.com"), "lax");
+    // The live panel used the vercel.app alias on 2026-12-19: Lax broke login there.
+    assert.equal(adminCookieSameSite("https://admin.ahoyboat.com", "ahoy-boat.vercel.app"), "none");
+    assert.equal(adminCookieSameSite("https://ahoy-admin.vercel.app", "ahoy-boat.vercel.app"), "none");
+    assert.equal(adminCookieSameSite(undefined, "api.ahoyboat.com"), "none");
+  } finally {
+    (env as { NODE_ENV: string }).NODE_ENV = saved;
+  }
+  assert.equal(adminCookieSameSite("https://evil.example", "api.ahoyboat.com"), "lax", "dev/test always Lax");
+});
+
 test("five failures lock the e-mail for 15 minutes, a success clears the count", async () => {
   // The success above reset the counter for this address: five fresh failures are allowed.
   for (let i = 0; i < 5; i++) {

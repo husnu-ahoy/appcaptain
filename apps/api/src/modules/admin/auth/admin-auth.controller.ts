@@ -50,6 +50,33 @@ async function withRetryAfter<T>(reply: FastifyReply, step: Promise<T>): Promise
   }
 }
 
+/** Registrable site of a host, e.g. "admin.ahoyboat.com" → "ahoyboat.com". vercel.app is a public suffix. */
+function siteOf(host: string): string {
+  const h = host.toLowerCase().replace(/:\d+$/, "");
+  const labels = h.split(".");
+  if (h.endsWith(".vercel.app")) return labels.slice(-3).join(".");
+  return labels.slice(-2).join(".");
+}
+
+/**
+ * Lax when the admin panel and the API are on the same site (admin.ahoyboat.com →
+ * api.ahoyboat.com), so the session cookie never rides on cross-site requests
+ * (audit A-04). When the panel talks to the API on another site (e.g. the
+ * ahoy-boat.vercel.app alias), a Lax cookie would never be sent back and login
+ * would silently fail, so production falls back to None there; CSRF is still
+ * covered by the origin guard in app.ts and framing by the panel's headers.
+ */
+export function adminCookieSameSite(origin: string | undefined, apiHost: string): "lax" | "none" {
+  if (env.NODE_ENV !== "production") return "lax";
+  let originHost: string;
+  try {
+    originHost = new URL(origin ?? "").hostname;
+  } catch {
+    return "none";
+  }
+  return siteOf(originHost) === siteOf(apiHost) ? "lax" : "none";
+}
+
 export async function adminAuthRoutes(app: FastifyInstance) {
   app.post("/auth/login", async (req, reply) => {
     const parsed = loginSchema.safeParse(req.body);
@@ -81,9 +108,7 @@ export async function adminAuthRoutes(app: FastifyInstance) {
     reply.setCookie(ADMIN_TOKEN_COOKIE, token, {
       httpOnly: true,
       secure: env.NODE_ENV === "production",
-      // admin.ahoyboat.com and api.ahoyboat.com are same-site, so Lax is enough and
-      // the cookie no longer rides on cross-site requests (audit A-04).
-      sameSite: "lax",
+      sameSite: adminCookieSameSite(req.headers.origin, req.hostname),
       path: "/",
       maxAge: ADMIN_TOKEN_MAX_AGE,
     });
