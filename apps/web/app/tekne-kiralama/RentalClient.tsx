@@ -4,16 +4,18 @@ import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ArrowDownWideNarrow,
   CalendarCheck,
+  CalendarDays,
   Check,
   ChevronDown,
   ListIcon,
   Mail,
   MapIcon,
+  MapPin,
   MessageCircle,
   Minus,
   Phone,
@@ -44,6 +46,8 @@ import { parseDate } from '@/lib/bookingPrice'
 import { placeMatches } from '@/lib/places'
 import { AMENITIES } from '@/components/listing/amenityCatalog'
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_WHATSAPP } from '@/lib/contact'
+import PickerSheet from '@/components/sh/PickerSheet'
+import RangeCalendar from '@/components/sh/RangeCalendar'
 
 // The map loads only where it is shown (Google bills each map load).
 const BoatMap = dynamic(() => import('@/components/map/BoatMap'), {
@@ -272,6 +276,9 @@ export default function RentalClient({
     : undefined
   const [sort, setSort] = useState<Sort>('recommended')
   const [drawer, setDrawer] = useState(false)
+  /** Pazaryeri başlığındaki seçim pencereleri (yalnız ana liste; destinasyon sayfalarında yok). */
+  const [pick, setPick] = useState<'place' | 'date' | 'type' | null>(null)
+  const closePick = useCallback(() => setPick(null), [])
   const [sortOpen, setSortOpen] = useState(false)
   const sortRef = useRef<HTMLDivElement>(null)
 
@@ -467,10 +474,158 @@ export default function RentalClient({
     />
   )
 
+  // Pazaryeri başlığı (ana liste): seçili tek tip başlığa yazılır, "Gulet Kiralama" gibi.
+  const typeTitle =
+    f.types.length === 1 ? `${types.find(([k]) => k === f.types[0])?.[1].label ?? 'Tekne'} Kiralama` : 'Tekne Kiralama'
+  const placeLabel = area ? area.label : f.city || null
+  const dateLabel = dates.start
+    ? dates.end && dates.end.getTime() !== dates.start.getTime()
+      ? `${formatDayMonth(dates.start)} – ${formatDayMonth(dates.end)}`
+      : formatDayMonth(dates.start)
+    : null
+  const toResults = () => {
+    setPick(null)
+    requestAnimationFrame(() => document.getElementById('rl-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
+  const countLine = searching ? 'Aranıyor…' : filtered.length > 0 ? `${filtered.length} tekne` : 'Uygun tekne yok'
+
+  const market = !destination && (
+    <header className="sh-mk-head">
+      <div className="sh-mk-search" role="search" aria-label="Tekne ara">
+        <button type="button" className="sh-mk-field" onClick={() => setPick('place')} aria-haspopup="dialog">
+          <MapPin size={18} strokeWidth={2} aria-hidden="true" />
+          <span className={placeLabel ? undefined : 'is-empty'}>{placeLabel ?? 'Lokasyon seç'}</span>
+        </button>
+        <span className="sh-mk-sep" aria-hidden="true" />
+        <button type="button" className="sh-mk-field" onClick={() => setPick('date')} aria-haspopup="dialog">
+          <CalendarDays size={18} strokeWidth={2} aria-hidden="true" />
+          <span className={dateLabel ? undefined : 'is-empty'}>{dateLabel ?? 'Tarih seç'}</span>
+        </button>
+        <button type="button" className="sh-mk-go" onClick={toResults} aria-label="Tekneleri göster">
+          <Search size={20} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+      </div>
+      <h1 className="sh-mk-title">
+        <button type="button" onClick={() => setPick('type')} aria-haspopup="dialog" aria-label={`${typeTitle}: tekne tipini değiştir`}>
+          {typeTitle}
+          <ChevronDown size={22} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      </h1>
+      <p className="sh-mk-count" aria-live="polite">
+        {searching || filtered.length === 0 ? countLine : (
+          <>
+            <b>{countLine}</b> mevcut.
+          </>
+        )}
+        {chips.length > 0 && (
+          <button type="button" className="sh-mk-clear" onClick={reset}>
+            Filtreleri temizle
+          </button>
+        )}
+      </p>
+    </header>
+  )
+
+  const marketSheets =
+    !destination &&
+    (pick === 'place' ? (
+      <PickerSheet title="Lokasyon seç" onClose={closePick}>
+        {mapsOn && (
+          <div className="sh-mk-placebox">
+            <PlaceSearchBox
+              area={area}
+              onPick={next => {
+                pickArea(next)
+                toResults()
+              }}
+              onClear={clearArea}
+            />
+          </div>
+        )}
+        <p className="sh-mk-sheet-title">Teknelerin bulunduğu yerler</p>
+        <div className="sh-mk-options">
+          <button
+            type="button"
+            className={`sh-mk-option${!f.city && !area ? ' is-on' : ''}`}
+            onClick={() => {
+              set('city', '')
+              setArea(null)
+              toResults()
+            }}
+          >
+            <span>Tüm lokasyonlar</span>
+            <small>{boats.length}</small>
+          </button>
+          {cities.map(([c, n]) => (
+            <button
+              key={c}
+              type="button"
+              className={`sh-mk-option${f.city === c ? ' is-on' : ''}`}
+              onClick={() => {
+                setArea(null)
+                set('city', c)
+                toResults()
+              }}
+            >
+              <span>{c}</span>
+              <small>{n}</small>
+            </button>
+          ))}
+        </div>
+      </PickerSheet>
+    ) : pick === 'date' ? (
+      <PickerSheet title="Tarih seç" onClose={closePick}>
+        <RangeCalendar value={{ start: dates.start, end: dates.end }} onChange={r => setDates({ start: r.start, end: r.end })} />
+        <div className="sh-hb-pick-foot sh-mk-pick-foot">
+          {dates.start && (
+            <button type="button" className="sh-link-btn" onClick={() => setDates({ start: null, end: null })}>
+              Tarihi temizle
+            </button>
+          )}
+          <button type="button" className="sh-btn sh-btn--navy" onClick={toResults}>
+            Tamam
+          </button>
+        </div>
+      </PickerSheet>
+    ) : pick === 'type' ? (
+      <PickerSheet title="Tekne tipi" onClose={closePick}>
+        <div className="sh-mk-options">
+          <button
+            type="button"
+            className={`sh-mk-option${f.types.length === 0 ? ' is-on' : ''}`}
+            onClick={() => {
+              set('types', [])
+              toResults()
+            }}
+          >
+            <span>Tüm tekneler</span>
+            <small>{source.length}</small>
+          </button>
+          {types.map(([k, t]) => (
+            <button
+              key={k}
+              type="button"
+              className={`sh-mk-option${f.types.length === 1 && f.types[0] === k ? ' is-on' : ''}`}
+              onClick={() => {
+                set('types', [k])
+                toResults()
+              }}
+            >
+              <span>{t.label}</span>
+              <small>{t.count}</small>
+            </button>
+          ))}
+        </div>
+      </PickerSheet>
+    ) : null)
+
   return (
     <MapsProvider>
-    <div className={`sh-home sh-rl-page${destination ? ' sh-rl-page--dest' : ''}`}>
+    <div className={`sh-home sh-rl-page${destination ? ' sh-rl-page--dest' : ' sh-rl-page--market'}`}>
       <div className="sh-container">
+        {market}
+        {destination && (
+        <>
         <nav className="sh-crumbs" aria-label="Sayfa yolu">
           <Link href="/">Ana sayfa</Link>
           <span aria-hidden="true">/</span>
@@ -546,6 +701,8 @@ export default function RentalClient({
             </div>
           )}
         </header>
+        </>
+        )}
       </div>
 
       {/* beyaz tabaka: filtreler + sonuçlar */}
@@ -564,9 +721,9 @@ export default function RentalClient({
             {panel}
           </aside>
 
-          <section className="sh-rl-main" aria-labelledby="rl-count">
+          <section className="sh-rl-main" id="rl-results" aria-labelledby={destination ? 'rl-count' : undefined} aria-label={destination ? undefined : 'Tekneler'}>
             <div className="sh-rl-bar">
-              <div>
+              <div className="sh-rl-bar-text">
                 <h2 className="sh-rl-count" id="rl-count" aria-live="polite">
                   {searching ? 'Aranıyor…' : filtered.length > 0 ? `${filtered.length} tekne mevcut` : 'Uygun tekne yok'}
                 </h2>
@@ -725,6 +882,8 @@ export default function RentalClient({
           </div>,
           document.body,
         )}
+
+      {marketSheets}
 
       {mapsOn && (
         <button type="button" className="sh-rl-float" onClick={toggleMap}>

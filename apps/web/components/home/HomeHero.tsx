@@ -4,12 +4,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { ArrowRight, CalendarDays, Headset, Lock, MapPin, Search, ShieldCheck, X } from 'lucide-react'
 import RangeCalendar from '@/components/sh/RangeCalendar'
 import { toISODate } from '@/lib/boatFormat'
 import { HERO, HERO_C, HERO_SUGGESTIONS, HERO_TABS, PROMOS, type HeroTab } from './content'
 import DealBanner from './DealBanner'
+import PickerSheet from '@/components/sh/PickerSheet'
 import type { HeroTicket } from './heroTicket'
 import { destinationByName } from '@/lib/destinations'
 
@@ -519,35 +519,5 @@ export default function HomeHero({
         </PickerSheet>
       )}
     </section>
-  )
-}
-
-/** Telefonda tarih seçimi: alttan açılan pencere. */
-function PickerSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const closeRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    closeRef.current?.focus({ preventScroll: true }) // odak pencereye girer; kapanınca açan alana döner
-    document.body.style.overflow = 'hidden'
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = ''
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [onClose])
-
-  return createPortal(
-    <div className="sh-modal-overlay" onClick={onClose}>
-      <div className="sh-modal sh-hsheet" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
-        <header className="sh-hsheet-head">
-          <h2>{title}</h2>
-          <button ref={closeRef} type="button" className="sh-icon-btn" onClick={onClose} aria-label="Kapat">
-            <X size={20} />
-          </button>
-        </header>
-        <div className="sh-modal-body sh-hb-sheet-body">{children}</div>
-      </div>
-    </div>,
-    document.body,
   )
 }
