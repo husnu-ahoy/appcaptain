@@ -41,7 +41,8 @@ export async function request<T>(
     throw new ApiError(res.status, (data && data.message) || `Request failed (${res.status})`, {
       code: data?.code,
       fields: Array.isArray(data?.fields) ? data.fields : undefined,
-      details: data?.details,
+      // Blog publish answers 400 NOT_READY with a top-level `problems` list.
+      details: data?.details ?? (Array.isArray(data?.problems) ? { problems: data.problems } : undefined),
     });
   }
   return data as T;
