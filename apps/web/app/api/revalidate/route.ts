@@ -1,14 +1,15 @@
 import { timingSafeEqual } from 'node:crypto'
 import { revalidateTag } from 'next/cache'
 import { NextResponse, type NextRequest } from 'next/server'
+import { BLOG_CACHE_TAG } from '@ahoy/shared'
 import { DESTINATIONS_TAG } from '@/lib/destinations'
 
 /**
- * The API calls this right after an admin publishes or edits a destination, so
- * the change is live at once instead of within five minutes. WEB_REVALIDATE_SECRET
- * is shared with the API (server-only; never NEXT_PUBLIC_).
+ * The API calls this right after an admin publishes or edits a destination or a
+ * blog post, so the change is live at once instead of within five minutes.
+ * WEB_REVALIDATE_SECRET is shared with the API (server-only; never NEXT_PUBLIC_).
  */
-const KNOWN_TAGS = new Set([DESTINATIONS_TAG])
+const KNOWN_TAGS = new Set([DESTINATIONS_TAG, BLOG_CACHE_TAG])
 
 export async function POST(req: NextRequest) {
   const secret = process.env.WEB_REVALIDATE_SECRET?.trim()

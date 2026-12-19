@@ -1,8 +1,14 @@
 import type { MetadataRoute } from 'next'
+import { BLOG_CATEGORIES } from '@ahoy/shared'
+import { fetchAllBlogPosts } from '@/lib/blog'
+import { categoryHref, postHref } from '@/lib/blogFormat'
 import { fetchSitemapData } from '@/lib/destinations'
 import { SITE_URL } from '@/lib/siteLinks'
 
-/** sitemap.xml: public pages, destinations with boats (the indexable ones) and every active listing. */
+/**
+ * sitemap.xml: public pages, destinations with boats (the indexable ones), every active
+ * listing, Deniz Rehberi posts and the blog categories that have posts.
+ */
 export const revalidate = 3600
 
 const STATIC_PAGES: Array<{ path: string; priority: number }> = [
@@ -23,12 +29,15 @@ const STATIC_PAGES: Array<{ path: string; priority: number }> = [
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const data = await fetchSitemapData()
+  const [data, posts] = await Promise.all([fetchSitemapData(), fetchAllBlogPosts()])
+  const usedCategories = BLOG_CATEGORIES.filter(c => posts.some(p => p.category === c.slug))
   return [
     ...STATIC_PAGES.map(p => ({ url: `${SITE_URL}${p.path}`, changeFrequency: 'weekly' as const, priority: p.priority })),
     ...data.destinations
       .filter(d => d.boatCount > 0)
       .map(d => ({ url: `${SITE_URL}/tekne-kiralama/${d.slug}`, lastModified: d.updatedAt, changeFrequency: 'daily' as const, priority: 0.8 })),
     ...data.boats.map(b => ({ url: `${SITE_URL}/listing/${b.id}`, lastModified: b.updatedAt, changeFrequency: 'weekly' as const, priority: 0.6 })),
+    ...usedCategories.map(c => ({ url: `${SITE_URL}${categoryHref(c.slug)}`, changeFrequency: 'weekly' as const, priority: 0.4 })),
+    ...posts.map(p => ({ url: `${SITE_URL}${postHref(p.slug)}`, lastModified: p.publishedAt ?? undefined, changeFrequency: 'monthly' as const, priority: 0.5 })),
   ]
 }

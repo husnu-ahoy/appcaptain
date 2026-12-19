@@ -8,8 +8,8 @@ import type { DestinationCard } from '@/lib/destinations'
 import { subscribeEmail, type PublicBoatSummary } from '@/lib/api'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import HomeMap from './HomeMap'
+import { canOptimizeImage, formatBlogDate, postHref } from '@/lib/blogFormat'
 import {
-  BLOG_POSTS,
   ISTANBUL_LOCATIONS,
   PLAN_STEPS,
   POPULAR_RENTAL_LOCATIONS,
@@ -387,27 +387,42 @@ export function Testimonials() {
 
 /* ---------- blog ---------- */
 
-export function BlogRail() {
+export interface BlogRailPost {
+  slug: string
+  title: string
+  excerpt: string
+  coverImageUrl: string | null
+  publishedAt: string | null
+}
+
+/** Deniz Rehberi's newest posts (app/page.tsx reads them from the API and hides the section when there are none). */
+export function BlogRail({ posts }: { posts: BlogRailPost[] }) {
   const { ref, edges, scroll } = useRail()
   return (
     <section className="sh-blog-wrap" aria-labelledby="blog-title">
       <div className="sh-container">
         <div className="sh-section-head">
           <div>
-            <h2 className="sh-h2" id="blog-title">Blogumuzdan popüler yayınlar</h2>
+            <h2 className="sh-h2" id="blog-title">Deniz Rehberi&apos;nden son yazılar</h2>
             <p className="sh-sub">Rota önerileri, kiralama ipuçları ve denizden hikâyeler.</p>
           </div>
           <Arrows edges={edges} scroll={scroll} moreHref="/blog" />
         </div>
         <div className="sh-blog-rail" ref={ref}>
-          {BLOG_POSTS.map(p => (
-            <Link key={p.href} href={p.href} className="sh-post">
-              <div className="sh-post-img">
-                <Image src={p.img} alt="" fill sizes="(max-width: 860px) 82vw, 510px" />
-              </div>
+          {posts.map(p => (
+            // A post without a cover shows its excerpt where the photo would be, never an empty box.
+            <Link key={p.slug} href={postHref(p.slug)} className={`sh-post${p.coverImageUrl ? '' : ' sh-post--text'}`}>
+              {p.coverImageUrl && (
+                <div className="sh-post-img">
+                  <Image src={p.coverImageUrl} alt="" fill sizes="(max-width: 860px) 82vw, 400px" unoptimized={!canOptimizeImage(p.coverImageUrl)} />
+                </div>
+              )}
               <div className="sh-post-body">
-                <h3 className="sh-post-title">{p.title}</h3>
-                <span className="sh-post-date">{p.date}</span>
+                <div>
+                  <h3 className="sh-post-title">{p.title}</h3>
+                  {!p.coverImageUrl && <p className="sh-post-excerpt">{p.excerpt}</p>}
+                </div>
+                {p.publishedAt && <span className="sh-post-date">{formatBlogDate(p.publishedAt)}</span>}
               </div>
             </Link>
           ))}

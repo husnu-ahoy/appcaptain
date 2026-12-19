@@ -108,6 +108,7 @@ const T = {
     experiencesNote: (live: boolean) =>
       live ? '' : 'Experience listings are being added by captains; the ones on the site now are labelled examples.',
     guidesTitle: 'Guides (in Turkish)',
+    allGuides: 'Deniz Rehberi, the Ahoy Boat blog: routes, bays and harbours, life on board, seamanship, renting a boat',
     aboutTitle: 'About Ahoy Boat',
     about: [
       link('Why Ahoy Boat', url('/neden-ahoy')),
@@ -159,6 +160,7 @@ const T = {
     allExperiences: 'Tüm deniz deneyimleri',
     experiencesNote: (live: boolean) => (live ? '' : 'Deneyim ilanları kaptanlar tarafından ekleniyor; sitede şu an görünenler örnek olarak etiketlidir.'),
     guidesTitle: 'Rehberler',
+    allGuides: 'Deniz Rehberi: rotalar, koylar ve limanlar, teknede yaşam, denizcilik ve tekne kiralama yazıları',
     aboutTitle: 'Ahoy Boat hakkında',
     about: [
       link('Neden Ahoy Boat', url('/neden-ahoy')),
@@ -190,6 +192,7 @@ function linkSections(locale: LlmsLocale, data: LlmsData): string[] {
   for (const c of data.experienceCategories) out.push(link(locale === 'en' ? (EXPERIENCE_CATEGORY_EN[c.slug] ?? c.label) : c.label, url(c.href)))
   if (data.blog.length > 0) {
     out.push('', `## ${t.guidesTitle}`, '')
+    out.push(link(t.allGuides, url('/blog')))
     for (const p of data.blog) out.push(link(p.title, url(`/blog/${p.slug}`), p.excerpt))
   }
   out.push('', `## ${t.aboutTitle}`, '', ...t.about)

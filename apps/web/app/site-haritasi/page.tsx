@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { BLOG_CATEGORIES } from '@ahoy/shared'
 import { fetchBoats, fetchExperiences, fetchLocations } from '@/lib/api'
-import { getBlogPosts, isBlogPostPublished } from '@/lib/data'
+import { fetchAllBlogPosts } from '@/lib/blog'
+import { categoryHref, categoryName, postHref } from '@/lib/blogFormat'
 import { SAMPLE_EXPERIENCES } from '@/lib/content/sampleExperiences'
 import { EXPERIENCE_TYPES, typeHref } from '@/lib/content/experienceTypes'
 import { CAPTAIN_APP_URL, CAPTAIN_SIGNUP_URL } from '@/lib/siteLinks'
@@ -32,7 +34,12 @@ interface Group {
 }
 
 export default async function SiteHaritasiPage() {
-  const [boats, experiences, locations] = await Promise.all([fetchBoats({ limit: 100 }), fetchExperiences({ limit: 100 }), fetchLocations()])
+  const [boats, experiences, locations, posts] = await Promise.all([
+    fetchBoats({ limit: 100 }),
+    fetchExperiences({ limit: 100 }),
+    fetchLocations(),
+    fetchAllBlogPosts(),
+  ])
   const expItems: Item[] =
     experiences.items.length > 0
       ? experiences.items.map(e => ({ href: `/deneyimler/${e.id}`, label: e.title }))
@@ -88,10 +95,9 @@ export default async function SiteHaritasiPage() {
       title: 'Topluluk ve deniz rehberi',
       items: [
         { href: '/forum', label: 'Denizci forumu' },
-        { href: '/blog', label: 'Deniz rehberi' },
-        ...getBlogPosts()
-          .filter(p => isBlogPostPublished(p.slug))
-          .map(p => ({ href: `/blog/${p.slug}`, label: p.title })),
+        { href: '/blog', label: 'Deniz Rehberi' },
+        ...BLOG_CATEGORIES.filter(c => posts.some(p => p.category === c.slug)).map(c => ({ href: categoryHref(c.slug), label: c.name, note: 'Kategori' })),
+        ...posts.map(p => ({ href: postHref(p.slug), label: p.title, note: categoryName(p.category) || undefined })),
       ],
     },
     {

@@ -1072,6 +1072,12 @@ a.sh-arrow { text-decoration: none; }
 .sh-post-img img { object-fit: cover; }
 .sh-post-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 24px 22px; }
 .sh-post-title { white-space: pre-line; font-family: var(--sh-sans); font-weight: 500; font-size: 20px; line-height: 26px; letter-spacing: -0.03em; color: var(--sh-ink); }
+/* Deniz Rehberi'nden gelen uzun başlıklar kartın dışına taşmasın: en çok üç satır */
+.sh-post-title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+/* Kapak fotoğrafı olmayan yazı: fotoğrafın yerinde özet (boş kutu yok) */
+.sh-post--text .sh-post-body { padding-top: 26px; }
+.sh-post--text .sh-post-title { font-weight: 700; font-size: 22px; line-height: 28px; }
+.sh-post-excerpt { display: -webkit-box; overflow: hidden; margin-top: 12px; font-family: var(--sh-sans); font-size: 15.5px; line-height: 23px; font-weight: 500; color: var(--sh-text); -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
 .sh-post-date { align-self: flex-start; padding: 3px 6px; border-radius: 4px; background: var(--sh-dark-badge); color: #fff; font-family: var(--sh-sans); font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
 
 /* ==========================================================================

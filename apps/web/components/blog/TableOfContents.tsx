@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 interface TocItem {
   id: string
   text: string
-  num: number
 }
 
 /** İçindekiler: okunan bölüm vurgulanır; tıklayınca o başlığa kayar. */

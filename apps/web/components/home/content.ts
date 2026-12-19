@@ -197,13 +197,6 @@ export const TESTIMONIALS = [
   },
 ] as const
 
-export const BLOG_POSTS = [
-  { img: '/home/blog-1.webp', title: 'İlk Kez Yelkenli Kiralayacaklar İçin 10 Altın İpucu', date: '24 Nisan 2026', href: '/blog/yelkenli-kiralama-ipuclari' },
-  { img: '/home/blog-2.webp', title: "Bodrum'dan Göcek'e:\nEge'nin 15 Gizli Koyu", date: '30 Nisan 2026', href: '/blog/ege-gizli-koylar' },
-  // Fotoğraf: Unsplash (SEpYd2sr0xM, Pawel Kostelnik) — Unsplash Lisansı. Eskisi küçük bir parçaydı, kartın sağı bulanık dolgu kalıyordu.
-  { img: '/home/blog-kas-dalis.webp', title: "Kaş'ta Dalış:\nAkdeniz'in En İyi Dalış Noktaları", date: '12 Mayıs 2026', href: '/blog/kas-dalis' },
-]
-
 export type LinkItem = { title: string; sub: string; href: string }
 
 const boat = (title: string, sub: string): LinkItem => ({ title, sub, href: '/tekne-kiralama' })
