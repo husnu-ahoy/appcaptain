@@ -14,7 +14,9 @@ import { CHAT_LIMITS, ChatRequestError, streamChat, type ChatCard, type ChatStre
  */
 
 export const WHATSAPP_URL = 'https://wa.me/908504339071'
-const STORAGE_KEY = 'ahoy-chat-v1'
+/** Konuşmalar sayfa başına ayrı tutulur (ana sayfa, her tekne ilanı); oturum anahtarı ortaktır. */
+const STORAGE_PREFIX = 'ahoy-chat-v2:'
+const SESSION_KEY = 'ahoy-chat-session'
 const MAX_STORED_MESSAGES = 60
 
 export interface UiMessage {
@@ -43,28 +45,33 @@ interface Stored {
 
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
-function loadStored(): Stored {
+function loadStored(page: string): Stored {
+  let messages: UiMessage[] = []
+  let session: Session | null = null
   try {
-    const raw = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null') as Stored | null
+    const raw = JSON.parse(sessionStorage.getItem(STORAGE_PREFIX + page) ?? 'null') as { messages?: UiMessage[] } | null
     if (raw && Array.isArray(raw.messages)) {
-      const messages = raw.messages
+      messages = raw.messages
         .filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string')
         .map(m => ({ ...m, streaming: false, status: null, error: null }))
-      return { messages, session: raw.session ?? null }
     }
+    session = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null') as Session | null
   } catch {
     /* bozuk kayıt: temiz başla */
   }
-  return { messages: [], session: null }
+  return { messages, session }
 }
 
-function saveStored(messages: UiMessage[], session: Session | null) {
+function saveStored(page: string, messages: UiMessage[], session: Session | null) {
   try {
     const keep = messages
       .filter(m => !m.streaming)
       .slice(-MAX_STORED_MESSAGES)
       .map(({ id, role, text, cards, notice, failed }) => ({ id, role, text, cards, notice, failed }))
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ messages: keep, session }))
+    if (keep.length > 0) sessionStorage.setItem(STORAGE_PREFIX + page, JSON.stringify({ messages: keep }))
+    else sessionStorage.removeItem(STORAGE_PREFIX + page)
+    if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session))
+    else sessionStorage.removeItem(SESSION_KEY)
   } catch {
     /* gizli sekme, dolu depolama: sohbet yine çalışır */
   }
@@ -112,17 +119,17 @@ export function useAhoyChat() {
 
   // --- kayıt -----------------------------------------------------------------
   useEffect(() => {
-    const stored = loadStored()
+    const stored = loadStored(pathname)
     setMessages(stored.messages)
     setSession(stored.session)
     setRestored(true)
-  }, [])
+  }, [pathname])
 
   useEffect(() => {
     messagesRef.current = messages
     sessionRef.current = session
-    if (restored) saveStored(messages, session)
-  }, [messages, session, restored])
+    if (restored) saveStored(pathname, messages, session)
+  }, [messages, session, restored, pathname])
 
   useEffect(() => () => abortRef.current?.abort(), [])
 

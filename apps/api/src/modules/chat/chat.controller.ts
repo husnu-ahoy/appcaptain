@@ -100,7 +100,9 @@ function describeFailure(err: unknown, log: FastifyInstance["log"]): { code: str
     return { code: "CHAT_UNAVAILABLE", message: FAILURE_TEXT };
   }
   if (err instanceof Anthropic.APIError) {
-    log.error({ status: err.status, name: err.name }, "chat: Anthropic API error");
+    // The SDK message carries the API's error type and text (never the key); it is what
+    // explains a failing assistant without opening the Anthropic Console.
+    log.error({ status: err.status, name: err.name, message: err.message }, "chat: Anthropic API error");
     return { code: "CHAT_UNAVAILABLE", message: FAILURE_TEXT };
   }
   log.error({ err }, "chat: turn failed");

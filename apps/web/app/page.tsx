@@ -2,7 +2,7 @@
 import HomeHero from '@/components/home/HomeHero'
 import { heroTicket } from '@/components/home/heroTicket'
 import { BoatTypeCards, CashbackCard, DiscoverBanner, ExperienceCards } from '@/components/home/HomeStatic'
-import HomeAssistant from '@/components/chat/HomeAssistant'
+import AhoyAssistant from '@/components/chat/AhoyAssistant'
 import {
   BlogRail,
   Newsletter,
@@ -58,7 +58,7 @@ export default async function HomePage() {
         >
           <ExperienceCards />
         </RailSection>
-        {chatEnabled && <HomeAssistant />}
+        {chatEnabled && <AhoyAssistant variant="home" />}
         <CashbackCard />
       </section>
 

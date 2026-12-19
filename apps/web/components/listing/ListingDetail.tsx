@@ -55,6 +55,7 @@ import ListingGallery from './ListingGallery'
 import BookingPanel, { useBookingState, type ListingSection } from './BookingPanel'
 import HostAvatar from './HostAvatar'
 import MessageCaptainModal from './MessageCaptainModal'
+import AhoyAssistant from '@/components/chat/AhoyAssistant'
 import { groupAmenities, missingAmenities, type AmenityGroup, type MissingAmenity } from './amenityCatalog'
 import { DEFAULT_SPEC_ICON, SPEC_GROUPS, SPEC_ICONS, type FeatureIcon } from './featureIcons'
 import { buildRules } from './listingRules'
@@ -67,6 +68,8 @@ interface Props {
   initialEnd?: string
   /** Aramadan gelen saatlik kiralama saatleri; tek günlük aramada saatlik fiyatla dolu açılır. */
   initialTimes?: { from: string; to: string } | null
+  /** Ahoy Asistan açık mı (API'de anahtar var mı): "Kaptana mesaj gönder"in altında soru çubuğu. */
+  assistant?: boolean
 }
 
 type AnyIcon = FeatureIcon | LucideIcon
@@ -115,7 +118,7 @@ const MISSING_PREVIEW = 2
 const SERVICE_PREVIEW = 5
 const SPEC_PREVIEW = 6
 
-export default function ListingDetail({ boat, similar, initialStart, initialEnd, initialTimes = null }: Props) {
+export default function ListingDetail({ boat, similar, initialStart, initialEnd, initialTimes = null, assistant = false }: Props) {
   const model = useMemo(() => toBoatDetailViewModel(boat), [boat])
   const booking = useBookingState(boat, searchRange(initialStart, initialEnd), initialTimes)
   // "Tümünü göster" listeleri sayfayı uzatmak yerine popup'ta açılır.
@@ -409,6 +412,12 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
                   <MessageCircleMore size={19} strokeWidth={1.8} aria-hidden="true" />
                   Kaptana mesaj gönder
                 </button>
+                {assistant && <AhoyAssistant variant="listing" />}
+              </section>
+            )}
+            {!owner && assistant && (
+              <section className="sh-ld-sec" aria-label="Ahoy Asistan">
+                <AhoyAssistant variant="listing" />
               </section>
             )}
 

@@ -224,6 +224,21 @@
 .sh-ask-legal { max-width: 720px; margin: 12px auto 0; color: var(--sh-gray); font-size: 12px; line-height: 1.45; text-align: center; }
 .sh-ask-legal a { color: var(--sh-navy); font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
 
+/* tekne ilanı: "Kaptana mesaj gönder"in altında, bölümün tüm genişliğinde, daha küçük */
+.sh-ld-host:has(.sh-ask--listing) { flex-wrap: wrap; }
+.sh-ask--listing { flex: 1 0 100%; min-width: 0; }
+.sh-ask--listing .sh-ask-convo,
+.sh-ask--listing .sh-ask-bar,
+.sh-ask--listing .sh-ask-check,
+.sh-ask--listing .sh-ask-counter,
+.sh-ask--listing .sh-ask-legal { max-width: none; }
+.sh-ask--listing .sh-ask-bar { gap: 12px; padding: 7px 7px 7px 18px; border-radius: 28px; box-shadow: 0 8px 24px -18px rgba(16, 24, 40, 0.3); }
+.sh-ask--listing .sh-ask-spark { width: 20px; height: 20px; }
+.sh-ask--listing .sh-ask-input { height: 40px; padding: 8px 0; font-size: 16px; }
+.sh-ask--listing .sh-ask-send { width: 42px; height: 42px; }
+.sh-ask--listing .sh-ask-log { max-height: 400px; }
+.sh-ask--listing .sh-ask-legal { text-align: left; }
+
 @media (max-width: 860px) {
   .sh-ask-wrap { padding-top: 48px; }
 }

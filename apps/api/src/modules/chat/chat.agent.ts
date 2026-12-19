@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { FastifyBaseLogger } from "fastify";
 import { env } from "../../config/env.js";
-import { SYSTEM_PROMPT, contextMessage } from "./chat.prompt.js";
+import { SYSTEM_PROMPT, contextMessage, pageSubject } from "./chat.prompt.js";
 import { TOOLS, TOOL_STATUS, isToolName, runTool, type ChatCard, type ToolOutcome } from "./chat.tools.js";
 
 /**
@@ -37,6 +37,8 @@ const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 const MAX_ROUNDS = 4;
 /** Each tool call gets this long before it reports a timeout to the model. */
 const TOOL_TIMEOUT_MS = 8_000;
+/** The listing prefetch must not hold up the answer for long. */
+const PAGE_DATA_TIMEOUT_MS = 3_000;
 /** After this, no new tool round starts; the next request must answer. */
 const SOFT_DEADLINE_MS = 35_000;
 /** The whole turn is aborted here, inside the function's 60 s limit. */
@@ -108,7 +110,7 @@ type MessageParam = Anthropic.Beta.BetaMessageParam;
 type ContentBlock = Anthropic.Beta.BetaContentBlock;
 
 /** Turns the browser's text history into API messages plus the per-request system note. */
-export function buildMessages(history: ChatTurn[], page: string | null, now: Date): MessageParam[] {
+export function buildMessages(history: ChatTurn[], page: string | null, now: Date, pageData?: string | null): MessageParam[] {
   const messages: MessageParam[] = history.map((turn, index) => {
     if (turn.role === "assistant") return { role: "assistant", content: [{ type: "text", text: turn.content }] };
     // Cache breakpoint on the newest question: the next turn (and this turn's
@@ -119,8 +121,28 @@ export function buildMessages(history: ChatTurn[], page: string | null, now: Dat
       content: [{ type: "text", text: turn.content, ...(last ? { cache_control: { type: "ephemeral" as const } } : {}) }],
     };
   });
-  messages.push({ role: "system", content: contextMessage(now, page) });
+  messages.push({ role: "system", content: contextMessage(now, page, pageData) });
   return messages;
+}
+
+/** Longest listing summary put into the per-request note (≈1.5k tokens). */
+const PAGE_DATA_MAX_CHARS = 6_000;
+
+/**
+ * On a listing or experience page, loads that listing's details up front (the
+ * same output as get_boat_details / get_experience_details) so the first answer
+ * about "this boat" needs no extra model round and cannot pick the wrong boat.
+ * Any failure just leaves the note without it; the model can still call the tool.
+ */
+export async function loadPageData(page: string | null, run: typeof runTool = runTool): Promise<string | null> {
+  const subject = pageSubject(page);
+  if (!subject) return null;
+  const outcome = await withTimeout(
+    subject.kind === "boat" ? run("get_boat_details", { boat_id: subject.id }) : run("get_experience_details", { experience_id: subject.id }),
+    PAGE_DATA_TIMEOUT_MS
+  ).catch(() => null);
+  if (!outcome || outcome.isError || !outcome.content) return null;
+  return outcome.content.length > PAGE_DATA_MAX_CHARS ? null : outcome.content;
 }
 
 /**
@@ -150,7 +172,8 @@ export async function runChatTurn(options: ChatRunOptions): Promise<ChatRunResul
   const client = options.client ?? defaultClient();
   const model = chatModel();
   const startedAt = Date.now();
-  const messages = buildMessages(options.history, options.page, options.now ?? new Date());
+  const pageData = await loadPageData(options.page);
+  const messages = buildMessages(options.history, options.page, options.now ?? new Date(), pageData);
 
   let answer = "";
   let stopReason: string | null = null;

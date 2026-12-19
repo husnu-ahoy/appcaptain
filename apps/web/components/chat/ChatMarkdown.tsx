@@ -5,15 +5,28 @@ import { Fragment, type ReactNode } from 'react'
  * Asistan yanıtları için küçük ve güvenli bir Markdown çizici: paragraf, madde
  * listesi, **kalın**, *italik*, `kod` ve [bağlantı](adres). HTML hiç
  * yorumlanmaz (dangerouslySetInnerHTML yok); bağlantılar yalnızca site içi
- * yollar, https, tel: ve mailto: olabilir, gerisi düz metin kalır.
+ * yollar, Ahoy'un kendi alan adları ile WhatsApp destek hattı (https), tel: ve
+ * mailto: olabilir, gerisi düz metin kalır: bir ilan metni modele başka bir
+ * site adresi yazdırsa bile tıklanabilir bir oltalama bağlantısı oluşmaz.
  */
+
+const EXTERNAL_HOSTS = new Set(['ahoyboat.com', 'www.ahoyboat.com', 'wa.me', 'api.whatsapp.com'])
+
+function allowedHttps(href: string): boolean {
+  try {
+    const url = new URL(href)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port && EXTERNAL_HOSTS.has(url.hostname.toLowerCase())
+  } catch {
+    return false
+  }
+}
 
 type LinkTarget = { kind: 'internal' | 'external'; href: string }
 
 export function safeHref(raw: string): LinkTarget | null {
   const href = raw.trim()
   if (/^\/(?!\/)[^\s]*$/.test(href) || /^#[\w-]*$/.test(href)) return { kind: 'internal', href }
-  if (/^https:\/\/[^\s]+$/i.test(href) || /^tel:\+?[\d\s-]+$/i.test(href) || /^mailto:[^\s@]+@[^\s@]+$/i.test(href)) {
+  if ((/^https:\/\/[^\s]+$/i.test(href) && allowedHttps(href)) || /^tel:\+?[\d\s-]+$/i.test(href) || /^mailto:[^\s@]+@[^\s@]+$/i.test(href)) {
     return { kind: 'external', href }
   }
   return null
