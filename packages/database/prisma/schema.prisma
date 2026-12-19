@@ -1512,3 +1512,41 @@ model EmailSubscriber {
   @@map("email_subscribers")
 }
 
+
+enum BlogPostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Blog posts ("Deniz Rehberi") written in the admin panel, shown at /blog/{slug}.
+/// The body is Markdown (the subset in @ahoy/shared blog.ts), never HTML.
+model BlogPost {
+  id             String         @id @default(cuid())
+  /// URL segment: /blog/{slug} (a-z, 0-9 and single hyphens).
+  slug           String         @unique(map: "blog_posts_slug_key")
+  title          String
+  excerpt        String
+  body           String         @default("")
+  /// One of BLOG_CATEGORIES in @ahoy/shared ("rota-onerileri", "denizcilik", ...).
+  category       String
+  coverImageUrl  String?
+  coverImagePath String?
+  coverImageAlt  String?
+  authorName     String         @default("Ahoy Boat")
+  seoTitle       String?
+  seoDescription String?
+  /// Shown large at the top of /blog (the newest featured post wins).
+  featured       Boolean        @default(false)
+  status         BlogPostStatus @default(DRAFT)
+  /// Kept in step with the body on every save.
+  readingMinutes Int            @default(1)
+  /// Set on the first publish and kept when a post is taken down and published again.
+  publishedAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  updatedById    String?
+
+  @@index([status, publishedAt(sort: Desc)], map: "blog_posts_status_publishedAt_idx")
+  @@index([category, status, publishedAt(sort: Desc)], map: "blog_posts_category_status_publishedAt_idx")
+  @@map("blog_posts")
+}

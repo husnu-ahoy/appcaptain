@@ -12,7 +12,7 @@ import { FIRMS } from '../charter-firmalari/data'
 
 export const metadata: Metadata = {
   title: 'Site haritası — Ahoy',
-  description: 'Ahoy Boats sitesindeki tüm sayfalar: tekne kiralama, deneyimler, bölgeler, deniz rehberi, kaptanlar ve hesap sayfaları.',
+  description: 'Ahoy Boat sitesindeki tüm sayfalar: tekne kiralama, deneyimler, bölgeler, deniz rehberi, kaptanlar ve hesap sayfaları.',
 }
 
 // Tekneler, deneyimler ve bölgeler canlı API'den gelir.

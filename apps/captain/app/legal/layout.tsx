@@ -36,7 +36,7 @@ export default function LegalLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
           <span className="ml-auto">
-            © {new Date().getFullYear()} Ahoy Boats. Tüm hakları saklıdır.
+            © {new Date().getFullYear()} Ahoy Boat. Tüm hakları saklıdır.
           </span>
         </div>
       </footer>

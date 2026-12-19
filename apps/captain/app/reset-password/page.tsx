@@ -115,7 +115,7 @@ export default function ResetPasswordPage() {
       subtitle="Kaptan hesabın için yeni bir şifre seç."
       imageTitle="Teknen denizde, işin bizde."
       imageText="Ahoy ile ilanlarını yayınla, rezervasyon taleplerini onayla ve misafirlerinle doğrudan iletişim kur."
-      footer={<>© {new Date().getFullYear()} Ahoy Boats</>}
+      footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
       {body}
       <p className="mt-6 text-center text-body-sm text-gray-500">

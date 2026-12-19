@@ -34,7 +34,7 @@ const sourceSerif = Source_Serif_4({
 export const metadata: Metadata = {
   // Absolute canonical links and share images everywhere.
   metadataBase: new URL(SITE_URL),
-  title: 'Ahoy Boats — Tekne Kiralama ve Deniz Deneyimleri',
+  title: 'Ahoy Boat — Tekne Kiralama ve Deniz Deneyimleri',
   description: 'Lüks yatlar, yelkenliler ve eşsiz deniz deneyimleri. Hayalinizdeki deniz tatilini rezerve edin.',
   keywords: 'tekne kiralama, yelkenli, yat kiralama, deniz deneyimi, bodrum, marmaris',
   openGraph: {

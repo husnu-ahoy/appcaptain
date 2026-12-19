@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
       subtitle="E-posta adresini yaz, sana yeni şifre belirleme bağlantısı gönderelim."
       imageTitle="Teknen denizde, işin bizde."
       imageText="Ahoy ile ilanlarını yayınla, rezervasyon taleplerini onayla ve misafirlerinle doğrudan iletişim kur."
-      footer={<>© {new Date().getFullYear()} Ahoy Boats</>}
+      footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
       {sent ? (
         <div className="space-y-4" role="status">

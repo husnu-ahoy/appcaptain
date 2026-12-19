@@ -63,7 +63,7 @@ export default function SignupPage() {
       imageTitle="Tekneni denize açılmak isteyenlerle buluştur."
       imageText="İlanını oluştur, takvimini yönet ve her onaylı rezervasyonda kazancını takip et."
       highlights={["Ücretsiz kayıt", "Adım adım ilan sihirbazı", "Kazanç takibi"]}
-      footer={<>© {new Date().getFullYear()} Ahoy Boats</>}
+      footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
     <form onSubmit={handleSubmit} className="space-y-4">
       {error ? <Alert variant="danger">{error}</Alert> : null}

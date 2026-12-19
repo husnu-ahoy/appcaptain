@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Ahoy Boats panel temeli — krem zemin, mürekkep metin, Manrope */
+/* Ahoy Boat panel temeli — krem zemin, mürekkep metin, Manrope */
 @layer base {
   body {
     @apply bg-cream font-sans text-ink antialiased;

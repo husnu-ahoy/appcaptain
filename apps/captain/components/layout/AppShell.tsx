@@ -37,7 +37,7 @@ export function AppShell({
                 {l.label}
               </Link>
             ))}
-            <span className="ml-auto">© {new Date().getFullYear()} Ahoy Boats</span>
+            <span className="ml-auto">© {new Date().getFullYear()} Ahoy Boat</span>
           </div>
         </footer>
       </div>

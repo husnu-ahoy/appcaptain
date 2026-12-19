@@ -13,7 +13,7 @@ export interface AhoyLogoProps {
 }
 
 /**
- * Ahoy Boats logosu — marka kitindeki logo dosyası (her uygulamanın public/brand klasöründe).
+ * Ahoy Boat logosu — marka kitindeki logo dosyası (her uygulamanın public/brand klasöründe).
  */
 export function AhoyLogo({ size = 30, tone = "brand", tag, compact = false, className }: AhoyLogoProps) {
   // Eski yazı logosunun kutu yüksekliği: (0.8 + 0.1×0.47 + 0.47) × size = 1.317 × size (yuvarlanmadan).
@@ -31,7 +31,7 @@ export function AhoyLogo({ size = 30, tone = "brand", tag, compact = false, clas
         src={file.src}
         width={Math.round((file.width * height) / file.height)}
         height={Math.round(height)}
-        alt="Ahoy Boats"
+        alt="Ahoy Boat"
         className="block max-w-none shrink-0"
         style={{ height, width: "auto" }}
       />

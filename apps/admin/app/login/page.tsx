@@ -31,10 +31,10 @@ export default function AdminLoginPage() {
       tag="Admin"
       title="Yönetim paneline giriş"
       subtitle="İlan onayları, rezervasyonlar, kullanıcılar ve finans tek yerde."
-      imageTitle="Ahoy Boats operasyon merkezi"
+      imageTitle="Ahoy Boat operasyon merkezi"
       imageText="Platformdaki ilanları denetle, kaptanları onayla ve rezervasyon akışını yönet."
       highlights={["İlan moderasyonu", "Finans raporları", "Denetim kaydı"]}
-      footer={<>© {new Date().getFullYear()} Ahoy Boats · Yalnızca yetkili personel</>}
+      footer={<>© {new Date().getFullYear()} Ahoy Boat · Yalnızca yetkili personel</>}
     >
       <form onSubmit={onSubmit} className="space-y-4">
         {error ? <Alert variant="danger">{error}</Alert> : null}

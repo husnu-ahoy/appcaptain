@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import AccountSettingsShell from '@/components/account/AccountSettingsShell'
 
 export const metadata: Metadata = {
-  title: 'Hesap ayarları | Ahoy Boats',
+  title: 'Hesap ayarları | Ahoy Boat',
   robots: { index: false, follow: false },
 }
 

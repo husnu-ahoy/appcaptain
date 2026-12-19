@@ -1,7 +1,7 @@
 import panel from "@ahoy/config/tailwind/panel";
 
 /**
- * Admin paneli — Ahoy Boats panel ön ayarı (lacivert/gök mavisi/krem, Manrope).
+ * Admin paneli — Ahoy Boat panel ön ayarı (lacivert/gök mavisi/krem, Manrope).
  * @type {import("tailwindcss").Config}
  */
 const config = {

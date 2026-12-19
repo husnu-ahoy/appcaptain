@@ -15,10 +15,10 @@ const TYPES = [
 const TYPE_MAP = Object.fromEntries(TYPES.map((t) => [t.value, t]));
 
 const STARTER_TEMPLATES = [
-  { name: "Tekne Onay Bildirimi", type: "APPROVAL", subject: "Tekneniz onaylandı 🎉", body: "Merhaba,\n\nTekneniz inceleme sürecini tamamladı ve yayına alındı.\n\nAhoy Boats platformunda başarılı kiralama diliyoruz!\n\nSaygılarımızla,\nAhoy Boats Ekibi" },
-  { name: "Tekne Red Bildirimi", type: "REJECTION", subject: "Tekne ilanınız hakkında bilgi", body: "Merhaba,\n\nTekne ilanınız incelenmiş olup eksik/uygunsuz bilgiler tespit edildiğinden yayına alınamamıştır.\n\nLütfen ilanınızı düzenleyerek yeniden gönderiniz.\n\nSaygılarımızla,\nAhoy Boats Ekibi" },
-  { name: "Rezervasyon Hatırlatması", type: "REMINDER", subject: "Yaklaşan rezervasyon hatırlatması", body: "Merhaba,\n\nYakında başlayacak bir rezervasyonunuz bulunmaktadır. Teknenizin hazır olduğundan emin olunuz.\n\nSaygılarımızla,\nAhoy Boats Ekibi" },
-  { name: "Sezon Kampanyası", type: "CAMPAIGN", subject: "Ahoy Boats Yaz Kampanyası 🌊", body: "Merhaba,\n\nBu yaz Ahoy Boats'ta özel fırsatlar sizi bekliyor! Teknenizi listeleyerek daha fazla kazanç elde edin.\n\nSaygılarımızla,\nAhoy Boats Ekibi" },
+  { name: "Tekne Onay Bildirimi", type: "APPROVAL", subject: "Tekneniz onaylandı 🎉", body: "Merhaba,\n\nTekneniz inceleme sürecini tamamladı ve yayına alındı.\n\nAhoy Boat platformunda başarılı kiralama diliyoruz!\n\nSaygılarımızla,\nAhoy Boat Ekibi" },
+  { name: "Tekne Red Bildirimi", type: "REJECTION", subject: "Tekne ilanınız hakkında bilgi", body: "Merhaba,\n\nTekne ilanınız incelenmiş olup eksik/uygunsuz bilgiler tespit edildiğinden yayına alınamamıştır.\n\nLütfen ilanınızı düzenleyerek yeniden gönderiniz.\n\nSaygılarımızla,\nAhoy Boat Ekibi" },
+  { name: "Rezervasyon Hatırlatması", type: "REMINDER", subject: "Yaklaşan rezervasyon hatırlatması", body: "Merhaba,\n\nYakında başlayacak bir rezervasyonunuz bulunmaktadır. Teknenizin hazır olduğundan emin olunuz.\n\nSaygılarımızla,\nAhoy Boat Ekibi" },
+  { name: "Sezon Kampanyası", type: "CAMPAIGN", subject: "Ahoy Boat Yaz Kampanyası 🌊", body: "Merhaba,\n\nBu yaz Ahoy Boat'ta özel fırsatlar sizi bekliyor! Teknenizi listeleyerek daha fazla kazanç elde edin.\n\nSaygılarımızla,\nAhoy Boat Ekibi" },
 ];
 
 export default function NotificationTemplatesPage() {

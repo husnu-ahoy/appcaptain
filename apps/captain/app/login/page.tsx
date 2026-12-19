@@ -74,7 +74,7 @@ export default function LoginPage() {
       imageTitle="Teknen denizde, işin bizde."
       imageText="Ahoy ile ilanlarını yayınla, rezervasyon taleplerini onayla ve misafirlerinle doğrudan iletişim kur."
       highlights={["Rezervasyon talepleri", "Müsaitlik takvimi", "Misafir mesajları"]}
-      footer={<>© {new Date().getFullYear()} Ahoy Boats</>}
+      footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
     <form onSubmit={handleSubmit} className="space-y-4">
       {sessionExpired ? (

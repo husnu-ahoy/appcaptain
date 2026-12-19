@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import FavoritesClient from '@/components/account/FavoritesClient'
 
 export const metadata: Metadata = {
-  title: 'Favoriler | Ahoy Boats',
+  title: 'Favoriler | Ahoy Boat',
   robots: { index: false, follow: false },
 }
 

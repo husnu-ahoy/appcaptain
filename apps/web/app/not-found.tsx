@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Sayfa bulunamadı | Ahoy Boats',
+  title: 'Sayfa bulunamadı | Ahoy Boat',
 }
 
 /** 404: tasarımcının "Bu koy haritada yok." sayfası; sağda rotadan çıkmış bir teknenin deniz haritası. */

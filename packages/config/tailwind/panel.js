@@ -1,5 +1,5 @@
 /**
- * Ahoy Boats — Kaptan ve Admin panelleri için tasarım ön ayarı.
+ * Ahoy Boat — Kaptan ve Admin panelleri için tasarım ön ayarı.
  *
  * Müşteri web sitesindeki (apps/web) yeni tasarım dilini panellere taşır:
  * lacivert birincil renk, gök mavisi vurgu, krem tonlu sıcak griler, Manrope,

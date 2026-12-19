@@ -2,7 +2,7 @@ import type { Config } from "tailwindcss";
 import panel from "@ahoy/config/tailwind/panel";
 
 /**
- * Kaptan paneli — Ahoy Boats panel ön ayarı (lacivert/gök mavisi/krem, Manrope).
+ * Kaptan paneli — Ahoy Boat panel ön ayarı (lacivert/gök mavisi/krem, Manrope).
  * Renk ve tipografi tokenları packages/config/tailwind/panel.js içinde.
  */
 const config: Config = {

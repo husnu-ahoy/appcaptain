@@ -137,7 +137,7 @@ ${preheader}
       </td></tr>
       <tr><td style="padding:18px 8px 0;font:12px/1.6 ${raw(SANS)};color:${C.muted};text-align:center;">
         ${body.footer ? html`${body.footer}<br>` : ""}
-        Ahoy Boats · <a href="mailto:${SUPPORT_EMAIL}" style="color:${C.muted};">${SUPPORT_EMAIL}</a> · ${SUPPORT_PHONE}
+        Ahoy Boat · <a href="mailto:${SUPPORT_EMAIL}" style="color:${C.muted};">${SUPPORT_EMAIL}</a> · ${SUPPORT_PHONE}
       </td></tr>
     </table>
   </td></tr>
@@ -165,7 +165,7 @@ function renderText(body: EmailBody): string {
   for (const note of body.notes ?? []) out.push(note, "");
   out.push("—");
   if (body.footer) out.push(body.footer);
-  out.push(`Ahoy Boats · ${SUPPORT_EMAIL} · ${SUPPORT_PHONE}`);
+  out.push(`Ahoy Boat · ${SUPPORT_EMAIL} · ${SUPPORT_PHONE}`);
   return out.join("\n");
 }
 

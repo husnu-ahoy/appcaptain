@@ -166,7 +166,7 @@ export default function Footer() {
 
         <div className="sh-ft-bottom">
           <p className="sh-ft-legal">
-            © 2026 Ahoy Boats, Inc. <i>·</i>
+            © 2026 Ahoy Boat, Inc. <i>·</i>
             <Link href="/gizlilik">Gizlilik Politikası</Link> <i>·</i>
             <Link href="#">Kullanım Koşulları</Link> <i>·</i>
             <Link href="/site-haritasi">Site Haritası</Link> <i>·</i>

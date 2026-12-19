@@ -5,7 +5,7 @@ import { AuthProvider } from "../components/auth-provider";
 import { QueryProvider } from "../lib/providers/QueryProvider";
 import "./globals.css";
 
-// Ahoy Boats — web sitesiyle aynı yazı tipi (logo için 800 ağırlığı dahil).
+// Ahoy Boat — web sitesiyle aynı yazı tipi (logo için 800 ağırlığı dahil).
 const manrope = Manrope({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700", "800"],

@@ -4,7 +4,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import { AdminAppLayout } from "../components/AdminAppLayout";
 import "./globals.css";
 
-// Ahoy Boats — web sitesiyle aynı yazı tipi (logo için 800 ağırlığı dahil).
+// Ahoy Boat — web sitesiyle aynı yazı tipi (logo için 800 ağırlığı dahil).
 const manrope = Manrope({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700", "800"],
@@ -14,7 +14,7 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: "Ahoy Admin",
-  description: "Ahoy Boats moderasyon ve yönetim paneli",
+  description: "Ahoy Boat moderasyon ve yönetim paneli",
 };
 
 export default function RootLayout({
