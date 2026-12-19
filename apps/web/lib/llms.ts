@@ -9,7 +9,8 @@
  *  - no cashback figures (the programme is marketing copy, not yet a balance in the product);
  *  - destinations are listed only when they have boats (the sitemap's rule); empty ones would
  *    send people to empty pages;
- *  - the API section documents the real public, read-only endpoints of api.ahoyboat.com.
+ *  - the API section documents the real public, read-only endpoints of api.ahoyboat.com;
+ *  - the MCP section documents the read-only MCP server at /mcp (app/mcp/route.ts, lib/mcp).
  */
 import { SITE_URL, CAPTAIN_APP_URL } from '@/lib/siteLinks'
 import { SUPPORT_EMAIL } from '@/lib/contact'
@@ -17,6 +18,9 @@ import { SUPPORT_EMAIL } from '@/lib/contact'
 export type LlmsLocale = 'en' | 'tr'
 
 export const API_BASE = 'https://api.ahoyboat.com/api/v1'
+
+/** Protocol versions the /mcp endpoint answers (lib/mcp/server.ts). */
+const MCP_VERSIONS = '2026-07-28 (server/discover); 2025-11-25, 2025-06-18, 2025-03-26 (initialize)'
 
 export interface LlmsDestination {
   slug: string
@@ -97,6 +101,17 @@ const T = {
       link('Destinations', `${API_BASE}/public/destinations`, 'published regions and districts with slug and name; use the slug as destination in the boat search.'),
       link('Experiences', `${API_BASE}/public/experiences`, 'published sea experiences (limit, offset); details at /public/experiences/{id}.'),
     ],
+    mcpTitle: 'MCP server',
+    mcpIntro:
+      'A read-only Model Context Protocol server over the same data. Transport: Streamable HTTP (one JSON-RPC message per POST, JSON responses), no authentication, no sessions.',
+    mcp: [
+      link('MCP endpoint', url('/mcp'), `protocol versions ${MCP_VERSIONS}.`),
+      '- search_boats: search published boats by place, boat type, rental type, guests and dates; prices as listed and listing links.',
+      '- get_boat_details: the full public listing of one boat.',
+      '- check_availability: whether a boat\'s calendar is free for a date range; the captain still confirms.',
+      '- get_booking_link: the listing link with the dates, where the user completes the booking request.',
+      '- list_destinations: destinations and whether boats depart from each.',
+    ],
     boatsTitle: 'Boat rental',
     allBoats: 'All boats for rent',
     destinationsTitle: 'Destinations',
@@ -150,6 +165,17 @@ const T = {
       link('Destinasyonlar', `${API_BASE}/public/destinations`, 'yayındaki bölge ve ilçeler (slug ve ad); slug\'ı tekne aramasında destination olarak kullan.'),
       link('Deneyimler', `${API_BASE}/public/experiences`, 'yayındaki deniz deneyimleri (limit, offset); ayrıntı /public/experiences/{id}.'),
     ],
+    mcpTitle: 'MCP sunucusu',
+    mcpIntro:
+      'Aynı veriler için salt okunur bir Model Context Protocol sunucusu. Aktarım: Streamable HTTP (her POST\'ta tek JSON-RPC mesajı, JSON yanıt), kimlik doğrulamasız, oturumsuz.',
+    mcp: [
+      link('MCP uç noktası', url('/mcp'), `protokol sürümleri ${MCP_VERSIONS}.`),
+      '- search_boats: yayındaki tekneleri yere, tekne tipine, kiralama türüne, kişi sayısına ve tarihe göre arar; ilandaki fiyatlar ve ilan bağlantıları.',
+      '- get_boat_details: bir teknenin herkese açık ilanının tamamı.',
+      '- check_availability: teknenin takviminin bir tarih aralığında boş olup olmadığı; kesin onayı kaptan verir.',
+      '- get_booking_link: tarihlerle açılan ilan bağlantısı; rezervasyon talebini kullanıcı sitede tamamlar.',
+      '- list_destinations: destinasyonlar ve her birinden tekne kalkıp kalkmadığı.',
+    ],
     boatsTitle: 'Tekne kiralama',
     allBoats: 'Tüm kiralık tekneler',
     destinationsTitle: 'Destinasyonlar',
@@ -202,6 +228,7 @@ export function buildLlmsTxt(locale: LlmsLocale, data: LlmsData): string {
   const lines: string[] = ['# Ahoy Boat', '', `> ${t.summary}`, '', t.notesTitle, '']
   for (const n of t.notes(false)) lines.push(`- ${n}`)
   lines.push('', `## ${t.apiTitle}`, '', t.apiIntro, '', ...t.api, '')
+  lines.push(`## ${t.mcpTitle}`, '', t.mcpIntro, '', ...t.mcp, '')
   lines.push(...linkSections(locale, data))
   lines.push('', `## ${t.optionalTitle}`, '', ...t.optional, '')
   return lines.join('\n')
@@ -345,6 +372,7 @@ export function buildLlmsFull(locale: LlmsLocale, data: LlmsData): string {
   lines.push('', `## ${locale === 'tr' ? 'Sık sorulanlar' : 'Frequently asked questions'}`, '')
   for (const [q, a] of FAQ[locale]) lines.push(`- ${q}`, `  ${a}`)
   lines.push('', `## ${t.apiTitle}`, '', t.apiIntro, '', ...t.api, '')
+  lines.push(`## ${t.mcpTitle}`, '', t.mcpIntro, '', ...t.mcp, '')
   lines.push(...linkSections(locale, data), '')
   return lines.join('\n')
 }
