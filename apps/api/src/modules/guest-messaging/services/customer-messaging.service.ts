@@ -3,6 +3,14 @@ import { guestConversationRepository, prisma } from "@ahoy/database";
 import type { CustomerUser } from "../../../plugins/customer-auth.js";
 import { badRequest, notFound } from "../../../lib/errors.js";
 import { notifyGuestMessage } from "../../../lib/mail/notify.js";
+import { sanitizeMessageBody } from "../../../lib/sanitize.js";
+
+/** Tags stripped; a message that was nothing but markup is refused. */
+export function cleanContent(content: string): string {
+  const clean = sanitizeMessageBody(content);
+  if (!clean) throw badRequest("Mesaj boş olamaz");
+  return clean;
+}
 
 /** Misafirin görünen adı: hesap adı → e-postanın @ öncesi → "Misafir". */
 function displayName(customer: CustomerUser) {
@@ -31,12 +39,13 @@ export async function getThread(id: string, customer: CustomerUser) {
 }
 
 export async function sendMessage(id: string, customer: CustomerUser, content: string) {
+  const clean = cleanContent(content);
   await loadOwned(id, customer);
   const message = await guestConversationRepository.createMessage({
     conversationId: id,
     senderType: GuestSenderType.GUEST,
     senderName: displayName(customer),
-    content,
+    content: clean,
   });
   await notifyGuestMessage(id, message.id);
   return message;
@@ -44,6 +53,7 @@ export async function sendMessage(id: string, customer: CustomerUser, content: s
 
 /** İlan sayfasından kaptana ilk mesaj: aynı tekne için açık konuşma varsa ona eklenir. */
 export async function startInquiry(boatId: string, customer: CustomerUser, content: string) {
+  const clean = cleanContent(content);
   const email = requireEmail(customer);
   const boat = await prisma.boat.findFirst({
     where: { id: boatId, status: "ACTIVE" },
@@ -61,7 +71,7 @@ export async function startInquiry(boatId: string, customer: CustomerUser, conte
     conversationId: conversation.id,
     senderType: GuestSenderType.GUEST,
     senderName: displayName(customer),
-    content,
+    content: clean,
   });
   await notifyGuestMessage(conversation.id, message.id);
   return { conversationId: conversation.id, message };

@@ -1,10 +1,22 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { sendGuestMessageSchema } from "@ahoy/shared";
 import { prisma } from "@ahoy/database";
+import { RateLimiter } from "../../../lib/rate-limit.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import * as service from "../services/guest-messaging.service.js";
+import { cleanContent } from "../services/customer-messaging.service.js";
 
 const idParam = (req: FastifyRequest) => (req.params as { id: string }).id;
+
+const MINUTE = 60 * 1000;
+const DAY = 24 * 60 * MINUTE;
+
+/** Per captain, shared by every API instance (audit A-17). */
+const captainMessageLimiter = new RateLimiter("guest-message:captain", [
+  { limit: 30, ms: MINUTE },
+  { limit: 500, ms: DAY },
+]);
+const TOO_MANY_MESSAGES = "Çok hızlı mesaj gönderiyorsun. Biraz sonra tekrar dene.";
 /** Misafire görünen kaptan adı: profildeki ilk ad (ilan sayfasıyla aynı), yoksa e-posta öneki. */
 async function captainName(req: FastifyRequest): Promise<string> {
   const profile = await prisma.profile.findUnique({
@@ -43,7 +55,15 @@ export async function guestMessagingRoutes(app: FastifyInstance) {
   });
 
   app.post("/guest-conversations/:id/messages", async (req, reply) => {
-    const { content } = parseDetailed(sendGuestMessageSchema, req.body);
+    // Markup-only bodies are refused here, so they do not count against the limit.
+    const content = cleanContent(parseDetailed(sendGuestMessageSchema, req.body).content);
+    try {
+      await captainMessageLimiter.assert(req.authUser!.id, TOO_MANY_MESSAGES);
+    } catch (err) {
+      const seconds = (err as { retryAfterSeconds?: number }).retryAfterSeconds;
+      if (seconds) reply.header("retry-after", String(seconds));
+      throw err;
+    }
     const message = await service.sendCaptainMessage(
       idParam(req),
       req.authUser!.id,

@@ -43,6 +43,13 @@ function applyDiscountRules(
       message: "Yüzde 100'den fazla olamaz",
     });
   }
+  if (data.type === DiscountType.FIXED && typeof data.value === "number" && data.value > 1_000_000) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["value"],
+      message: "Sabit indirim 1.000.000 TL'yi aşamaz",
+    });
+  }
   if (data.target === DiscountTarget.BOAT && !data.boatId) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,

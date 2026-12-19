@@ -5,18 +5,18 @@ import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { sendTicketReplyEmail, sendTicketConfirmationEmail } from "../../../lib/email.js";
 import { assertTurnstile } from "../../../lib/turnstile.js";
-import { SlidingWindowLimiter } from "../../chat/chat.limits.js";
+import { RateLimiter } from "../../../lib/rate-limit.js";
 
 /**
  * The public ticket form needs no account, so it is limited per network
  * address, and its confirmation e-mail per recipient: otherwise it could flood
- * the queue, or someone's inbox with mail from Ahoy.
+ * the queue, or someone's inbox with mail from Ahoy. Shared by every API instance.
  */
-const ticketIpLimiter = new SlidingWindowLimiter([
+const ticketIpLimiter = new RateLimiter("support-ticket:ip", [
   { limit: 5, ms: 60 * 60 * 1000 },
   { limit: 20, ms: 24 * 60 * 60 * 1000 },
 ]);
-const ticketMailLimiter = new SlidingWindowLimiter([{ limit: 3, ms: 24 * 60 * 60 * 1000 }]);
+const ticketMailLimiter = new RateLimiter("support-ticket:email", [{ limit: 3, ms: 24 * 60 * 60 * 1000 }]);
 
 const TICKET_LIST_SELECT = {
   id: true,
@@ -64,9 +64,9 @@ export async function adminSupportRoutes(app: FastifyInstance) {
   app.post("/support/tickets", async (req, reply) => {
     // Bot check first (a no-op while TURNSTILE_SECRET_KEY is unset), then the per-address limit.
     await assertTurnstile(req, "support");
-    const wait = ticketIpLimiter.take(req.ip);
-    if (wait) {
-      reply.header("retry-after", String(wait));
+    const verdict = await ticketIpLimiter.hit(req.ip);
+    if (!verdict.ok) {
+      reply.header("retry-after", String(Math.ceil(verdict.retryAfterMs / 1000)));
       throw new HttpError(429, "Çok fazla destek talebi gönderildi. Lütfen daha sonra tekrar dene.", "RATE_LIMITED");
     }
 
@@ -97,7 +97,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
     });
 
     // Awaited: a Vercel function may stop right after the response. At most three a day per address.
-    if (!ticketMailLimiter.take(guestEmail.trim().toLowerCase())) {
+    if ((await ticketMailLimiter.hit(guestEmail.trim().toLowerCase())).ok) {
       await sendTicketConfirmationEmail({ to: guestEmail, name: guestName, subject, ticketId: ticket.id });
     }
 

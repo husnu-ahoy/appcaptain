@@ -51,6 +51,7 @@ export async function sendCaptainInvite(
       role: true,
       passwordHash: true,
       isVerified: true,
+      suspendedAt: true,
       boats: { select: { title: true, status: true }, orderBy: { createdAt: "asc" }, take: 10 },
     },
   });
@@ -60,8 +61,8 @@ export async function sendCaptainInvite(
   if (profile.passwordHash) {
     throw conflict("Kaptan hesabını zaten etkinleştirmiş; şifresini kendisi belirledi.");
   }
-  // isVerified=false is the admin panel's "Askıya al".
-  if (!profile.isVerified) throw conflict("Hesap askıda. Davet göndermeden önce askıyı kaldır.");
+  // The admin panel's "Askıya al" sets suspendedAt (and, historically, isVerified=false).
+  if (profile.suspendedAt || !profile.isVerified) throw conflict("Hesap askıda. Davet göndermeden önce askıyı kaldır.");
 
   const now = Date.now();
   const token = passwordReset.issueInviteToken({ id: profile.id, email: profile.email }, now);
@@ -109,9 +110,15 @@ async function loadInvited(token: string) {
   if (!data) throw inviteInvalid();
   const profile = await prisma.profile.findUnique({
     where: { id: data.profileId },
-    select: { id: true, email: true, fullName: true, role: true, passwordHash: true, isVerified: true },
+    select: { id: true, email: true, fullName: true, role: true, passwordHash: true, isVerified: true, suspendedAt: true },
   });
-  if (!profile || profile.role !== "OWNER" || !profile.isVerified || !passwordReset.inviteMatches(data.fp, profile)) {
+  if (
+    !profile ||
+    profile.role !== "OWNER" ||
+    profile.suspendedAt ||
+    !profile.isVerified ||
+    !passwordReset.inviteMatches(data.fp, profile)
+  ) {
     throw inviteInvalid();
   }
   return { ...profile, email: profile.email! };
@@ -134,7 +141,7 @@ export async function activateAccount(token: string, password: string): Promise<
   });
   if (updated.count !== 1) throw inviteInvalid();
 
-  clearLoginLock(profile.email);
+  await clearLoginLock(profile.email);
   await sendMail({ to: profile.email, tag: "captain-account-activated", ...captainAccountActivated({ name: profile.fullName }) });
   return { email: profile.email };
 }

@@ -46,6 +46,9 @@ export default function BoatDetailPage() {
   // Photo management
   const [photoBusy, setPhotoBusy] = useState<string | null>(null);
 
+  // Documents (private bucket: the API mints a 60-second signed URL per view)
+  const [docBusy, setDocBusy] = useState<string | null>(null);
+
   const load = useCallback(async () => {
     try {
       const res = await api.getBoat(id);
@@ -142,6 +145,19 @@ export default function BoatDetailPage() {
       alert(err instanceof ApiError ? err.message : "Kapak fotoğrafı ayarlanamadı");
     } finally {
       setPhotoBusy(null);
+    }
+  }
+
+  async function openDocument(documentId: string) {
+    if (!boat) return;
+    setDocBusy(documentId);
+    try {
+      const { url } = await api.getBoatDocumentUrl(boat.id, documentId);
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      alert(err instanceof ApiError ? err.message : "Belge açılamadı");
+    } finally {
+      setDocBusy(null);
     }
   }
 
@@ -496,12 +512,14 @@ export default function BoatDetailPage() {
               <div key={doc.id} className="flex items-center justify-between text-sm">
                 <span className="text-gray-700">{doc.documentTypeKey}</span>
                 <div className="flex items-center gap-2">
-                  {doc.publicUrl && (
-                    <a href={doc.publicUrl} target="_blank" rel="noopener noreferrer"
-                      className="text-xs text-blue-600 hover:underline">
-                      Görüntüle
-                    </a>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => openDocument(doc.id)}
+                    disabled={docBusy !== null}
+                    className="text-xs text-blue-600 hover:underline disabled:opacity-50"
+                  >
+                    {docBusy === doc.id ? "Açılıyor…" : "Belgeyi aç"}
+                  </button>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                     doc.status === "APPROVED" ? "bg-green-100 text-green-700"
                       : doc.status === "REJECTED" ? "bg-red-100 text-red-700"

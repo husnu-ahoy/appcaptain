@@ -8,16 +8,35 @@ import {
   bookingRepository,
   guestConversationRepository,
 } from "@ahoy/database";
-import { conflict, forbidden, notFound } from "../../../lib/errors.js";
+import { conflict, forbidden, HttpError, notFound } from "../../../lib/errors.js";
 import { notifyBookingApproved, notifyBookingRejected, notifyBookingRequested } from "../../../lib/mail/notify.js";
 
 const fmtDay = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * Open (PENDING) requests one guest may hold: every one of them blocks a
+ * boat's calendar until the captain answers (audit A-17).
+ */
+export const MAX_OPEN_REQUESTS_PER_BOAT = 2;
+export const MAX_OPEN_REQUESTS_TOTAL = 10;
 
 export async function createBooking(input: CreateBookingInput) {
   // Only published listings take requests; drafts, suspended and rejected boats look missing.
   const boat = await bookingRepository.getBoatForBooking(input.boatId);
   if (!boat || boat.status !== BoatStatus.ACTIVE) throw notFound("Tekne bulunamadı");
   const captainId = boat.ownerId;
+
+  const open = await bookingRepository.countOpenRequests(input.guestEmail, input.boatId);
+  if (open.forBoat >= MAX_OPEN_REQUESTS_PER_BOAT) {
+    throw new HttpError(409, "Bu tekne için bekleyen talebin zaten var", "TOO_MANY_OPEN_REQUESTS");
+  }
+  if (open.total >= MAX_OPEN_REQUESTS_TOTAL) {
+    throw new HttpError(
+      409,
+      "Çok sayıda bekleyen talebin var. Kaptanlar yanıtlayana kadar yeni talep gönderemezsin.",
+      "TOO_MANY_OPEN_REQUESTS"
+    );
+  }
 
   const result = await bookingRepository.createIfAvailable(input, captainId);
   if (!result.ok) {

@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { prisma } from "@ahoy/database";
+import { authRepository, prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { sendPasswordResetEmail, sendOwnerWarningEmail } from "../../../lib/email.js";
@@ -432,7 +432,8 @@ export async function adminUsersRoutes(app: FastifyInstance) {
 
   // ── Captain (Profile) endpoints ───────────────────────────────────────
 
-  // Suspend / unsuspend a captain (toggle isVerified as suspension flag)
+  // Suspend / unsuspend a captain. suspendedAt is what sign-in, refresh and every
+  // captain request check (audit A-05); isVerified keeps mirroring it for the panel's lists.
   app.patch("/users/:id/suspend", { onRequest: [app.requireSuperAdmin] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = suspendSchema.safeParse(req.body);
@@ -443,9 +444,13 @@ export async function adminUsersRoutes(app: FastifyInstance) {
 
     const updated = await prisma.profile.update({
       where: { id },
-      data: { isVerified: !parsed.data.suspend },
-      select: { id: true, email: true, isVerified: true },
+      data: parsed.data.suspend
+        ? { isVerified: false, suspendedAt: new Date() }
+        : { isVerified: true, suspendedAt: null },
+      select: { id: true, email: true, isVerified: true, suspendedAt: true },
     });
+    // Signed-in devices lose their session at once; access tokens expire within 30 minutes.
+    if (parsed.data.suspend) await authRepository.revokeAllRefreshTokens(id);
 
     await createAuditLog({
       adminId: req.adminUser!.id,

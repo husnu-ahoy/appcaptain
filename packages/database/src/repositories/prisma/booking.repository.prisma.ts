@@ -253,4 +253,16 @@ export class PrismaBookingRepository implements BookingRepository {
     });
     return rows.map(toBookingDTO);
   }
+
+  async countOpenRequests(guestEmail: string, boatId: string) {
+    const pending = {
+      guestEmail: { equals: guestEmail, mode: "insensitive" as const },
+      status: BookingStatus.PENDING,
+    };
+    const [forBoat, total] = await Promise.all([
+      prisma.booking.count({ where: { ...pending, boatId } }),
+      prisma.booking.count({ where: pending }),
+    ]);
+    return { forBoat, total };
+  }
 }

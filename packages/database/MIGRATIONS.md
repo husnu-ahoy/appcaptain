@@ -60,6 +60,15 @@ Before the first `migrate deploy`:
 
 Rollback of the lock-down: `prisma/security/001_lock_down_data_api.down.sql` (run by hand).
 
+## Deploy order matters
+
+Code that reads new columns must not reach production before the migration that adds them.
+`20261219130000_suspension_sessions_ratelimit` adds `profiles.suspendedAt`,
+`admin_users.sessionsRevokedAt` and `rate_limit_counters`; the API selects the first two on
+every captain/admin request, so run `migrate deploy` **before** the commit that ships them is
+deployed (rate limits alone would only degrade: on a missing table the limiter logs and lets
+requests through).
+
 ## Known diff noise
 
 `prisma migrate dev` / `migrate diff` will propose `DROP INDEX "destinations_area_gix"`: the GiST

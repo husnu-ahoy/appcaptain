@@ -138,6 +138,7 @@ describe("booking e-mails", () => {
     stub(db.prisma.booking).findUnique = async () => bookingRow();
     const repo = stub(db.bookingRepository);
     repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE" });
+    repo.countOpenRequests = async () => ({ forBoat: 0, total: 0 });
     repo.createIfAvailable = async () => ({ ok: true, booking: { ...bookingRow(), captainId: "cap_1", boatId: "boat_1" } });
     repo.getById = async () => ({ ...bookingRow(), captainId: "cap_1" });
     repo.approveIfPending = async () => ({ ok: true, booking: { ...bookingRow(), captainId: "cap_1", boat: { name: "x" } } });

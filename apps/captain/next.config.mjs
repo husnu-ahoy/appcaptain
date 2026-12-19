@@ -18,6 +18,8 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)" },
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  // The captain panel must not be indexed (audit A-04; see app/robots.ts).
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
 ];
 
 /** @type {import('next').NextConfig} */

@@ -10,6 +10,8 @@ const DEFAULTS: Record<string, string> = {
   DATABASE_URL: "postgresql://test:test@127.0.0.1:9/test",
   JWT_SECRET: "test-captain-secret-0123456789abcdef0123456789",
   ADMIN_JWT_SECRET: "test-admin-secret-0123456789abcdef0123456789ab",
+  // Rate limits count in memory here (no database); production uses rate_limit_counters.
+  RATE_LIMIT_STORE: "memory",
 };
 
 for (const [key, value] of Object.entries(DEFAULTS)) {

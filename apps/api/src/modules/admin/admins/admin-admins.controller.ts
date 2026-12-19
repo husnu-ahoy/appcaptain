@@ -108,6 +108,14 @@ export async function adminAdminsRoutes(app: FastifyInstance) {
     if (parsed.data.role) data.role = parsed.data.role;
     if (parsed.data.isActive !== undefined) data.isActive = parsed.data.isActive;
     if (parsed.data.password) data.passwordHash = await bcrypt.hash(parsed.data.password, 12);
+    // A role change, deactivation or new password ends the target's current sessions (A-15).
+    if (
+      (parsed.data.role && parsed.data.role !== existing.role) ||
+      parsed.data.isActive === false ||
+      parsed.data.password
+    ) {
+      data.sessionsRevokedAt = new Date();
+    }
 
     const admin = await prisma.adminUser.update({ where: { id }, data, select: ADMIN_SELECT });
 
@@ -132,7 +140,7 @@ export async function adminAdminsRoutes(app: FastifyInstance) {
     const existing = await prisma.adminUser.findUnique({ where: { id } });
     if (!existing) throw new HttpError(404, "Admin not found", "NOT_FOUND");
 
-    await prisma.adminUser.update({ where: { id }, data: { isActive: false } });
+    await prisma.adminUser.update({ where: { id }, data: { isActive: false, sessionsRevokedAt: new Date() } });
 
     await createAuditLog({
       adminId: req.adminUser!.id,

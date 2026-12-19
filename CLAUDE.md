@@ -13,7 +13,7 @@
 
 ## Admin Panel
 - Branch: super-admin-panel
-- Login: admin@getyourboat.com / Admin1234!
+- Login: the SUPER_ADMIN account created by `scripts/create-admin.mjs` (credentials live only in the password manager, never in this repo)
 - Token stored as httpOnly cookie — never localStorage
 - All admin fetch calls use `credentials: "include"`
 - FontAwesome: `autoAddCss = false` in packages/ui — every app layout MUST import `@fortawesome/fontawesome-svg-core/styles.css`
@@ -56,7 +56,7 @@
 - For local dev: `apps/admin/.env.local` must set `NEXT_PUBLIC_API_URL=http://localhost:4000` so admin app talks to local API instead of Vercel
 
 ### Admin user seed
-- Run `pnpm --filter @ahoy/database exec tsx seeds/seed-admin-user.ts` to create admin@getyourboat.com
+- Run `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm --filter @ahoy/database exec tsx seeds/seed-admin-user.ts` to create the first SUPER_ADMIN (both variables required; nothing is printed)
 - Script is idempotent (safe to re-run)
 
 ### Vercel build pipeline

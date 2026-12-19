@@ -8,6 +8,7 @@ function toCaptain(row: {
   fullName: string | null;
   role: string;
   passwordHash: string | null;
+  suspendedAt: Date | null;
 }): CaptainAuthProfile | null {
   if (!row.email) return null;
   return {
@@ -16,6 +17,7 @@ function toCaptain(row: {
     fullName: row.fullName,
     role: row.role as ProfileRole,
     passwordHash: row.passwordHash,
+    suspendedAt: row.suspendedAt,
   };
 }
 
@@ -60,6 +62,13 @@ export class PrismaAuthRepository implements AuthRepository {
   async revokeRefreshToken(tokenHash: string) {
     await prisma.refreshToken.updateMany({
       where: { tokenHash },
+      data: { revoked: true },
+    });
+  }
+
+  async revokeAllRefreshTokens(userId: string) {
+    await prisma.refreshToken.updateMany({
+      where: { userId, revoked: false },
       data: { revoked: true },
     });
   }

@@ -91,7 +91,8 @@ export async function buildApp() {
   // internal messages through Fastify's default handler).
   app.setErrorHandler((error: FastifyError, req, reply) => {
     if (error instanceof HttpError) {
-      const enriched = error as HttpError & { details?: unknown; fields?: unknown };
+      const enriched = error as HttpError & { details?: unknown; fields?: unknown; retryAfterSeconds?: number };
+      if (enriched.retryAfterSeconds) reply.header("Retry-After", String(enriched.retryAfterSeconds));
       return reply.code(error.statusCode).send({
         message: error.message,
         code: error.code,

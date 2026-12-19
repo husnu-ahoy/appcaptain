@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
+import { isProjectStorageUrl, STORAGE_URL_MESSAGE } from "./storage-url.js";
 
 const KYC_DOC_SELECT = {
   id: true,
@@ -86,6 +87,9 @@ export async function adminKycRoutes(app: FastifyInstance) {
       notes: z.string().max(1000).optional(),
     }).safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (parsed.data.publicUrl !== undefined && !isProjectStorageUrl(parsed.data.publicUrl)) {
+      throw new HttpError(400, STORAGE_URL_MESSAGE, "BAD_REQUEST");
+    }
 
     const profile = await prisma.profile.findUnique({ where: { id: profileId } });
     if (!profile) throw new HttpError(404, "Profile not found", "NOT_FOUND");

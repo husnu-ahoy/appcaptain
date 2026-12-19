@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
   BookingStatus,
   type BookingListQuery,
@@ -7,11 +7,37 @@ import {
   createBookingSchema,
   rejectBookingSchema,
 } from "@ahoy/shared";
+import { RateLimiter } from "../../../lib/rate-limit.js";
 import { assertTurnstile } from "../../../lib/turnstile.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import * as service from "../services/booking.service.js";
 
 const idParam = (req: FastifyRequest) => (req.params as { id: string }).id;
+
+const MINUTE = 60 * 1000;
+const DAY = 24 * 60 * MINUTE;
+
+/**
+ * Anonymous requests, shared by every API instance (audit A-17). A family
+ * comparing boats sends a handful; a script blocking calendars sends hundreds.
+ */
+const bookingIpLimiter = new RateLimiter("booking:ip", [
+  { limit: 5, ms: 10 * MINUTE },
+  { limit: 20, ms: DAY },
+]);
+const bookingEmailLimiter = new RateLimiter("booking:email", [{ limit: 5, ms: DAY }]);
+const TOO_MANY_BOOKINGS = "Çok fazla rezervasyon talebi gönderildi. Lütfen daha sonra tekrar dene.";
+
+/** The limiter's 429 carries the wait in seconds; browsers read it from this header. */
+async function withRetryAfter<T>(reply: FastifyReply, step: Promise<T>): Promise<T> {
+  try {
+    return await step;
+  } catch (err) {
+    const seconds = (err as { retryAfterSeconds?: number }).retryAfterSeconds;
+    if (seconds) reply.header("retry-after", String(seconds));
+    throw err;
+  }
+}
 
 function listQuery(req: FastifyRequest): BookingListQuery {
   const q = req.query as { status?: string; page?: string; limit?: string };
@@ -32,6 +58,9 @@ export async function publicBookingRoutes(app: FastifyInstance) {
     // Anonymous, and every PENDING request blocks the boat's calendar: the prime target for scripts.
     await assertTurnstile(req, "booking");
     const body = parseDetailed(createBookingSchema, req.body) as CreateBookingInput;
+    // Before anything is written: per address, then per guest e-mail.
+    await withRetryAfter(reply, bookingIpLimiter.assert(req.ip, TOO_MANY_BOOKINGS));
+    await withRetryAfter(reply, bookingEmailLimiter.assert(body.guestEmail.toLowerCase(), TOO_MANY_BOOKINGS));
     const booking = await service.createBooking(body);
     return reply.code(201).send({ booking });
   });

@@ -6,6 +6,8 @@ export interface CaptainAuthProfile {
   fullName: string | null;
   role: ProfileRole;
   passwordHash: string | null;
+  /** Set by the admin "Askıya al" action: a suspended captain cannot sign in, refresh or call the API. */
+  suspendedAt: Date | null;
 }
 
 export interface AuthRepository {
@@ -24,6 +26,8 @@ export interface AuthRepository {
     revoked: boolean;
   } | null>;
   revokeRefreshToken(tokenHash: string): Promise<void>;
+  /** Signs the captain out of every device (suspension, password change). */
+  revokeAllRefreshTokens(userId: string): Promise<void>;
 }
 
 export function toAuthUser(profile: Pick<CaptainAuthProfile, "id" | "email" | "fullName" | "role">) {

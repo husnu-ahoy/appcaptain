@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
-import { getSupabaseAdmin, PHOTOS_BUCKET } from "../../../lib/supabase.js";
+import { DOCUMENTS_BUCKET, getSupabaseAdmin, PHOTOS_BUCKET } from "../../../lib/supabase.js";
 import { sendBoatRejectionEmail, sendBoatApprovalEmail } from "../../../lib/email.js";
 
 const statusSchema = z.object({
@@ -34,6 +34,9 @@ const editPricingSchema = z.object({
   price: z.number().positive(),
   currency: z.string().length(3).default("TRY"),
 });
+
+/** Signed document links live just long enough to open the file. */
+const DOCUMENT_URL_TTL_SECONDS = 60;
 
 const reorderPhotosSchema = z.object({
   photos: z.array(z.object({ id: z.string(), sortOrder: z.number().int() })).min(1),
@@ -308,6 +311,37 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
     });
 
     return { ok: true };
+  });
+
+  // Short-lived signed URL for a private boat document (insurance, licence…).
+  // The bucket is private and documents carry no public URL, so this is the
+  // only way a reviewer can see the file before approving it (audit A-19).
+  app.get("/boats/:id/documents/:documentId/url", { onRequest: [app.requireAdminAuth] }, async (req) => {
+    const { id, documentId } = req.params as { id: string; documentId: string };
+
+    const doc = await prisma.boatDocument.findFirst({
+      where: { id: documentId, boatId: id },
+      select: { id: true, documentTypeKey: true, storagePath: true },
+    });
+    if (!doc) throw new HttpError(404, "Document not found", "NOT_FOUND");
+
+    const { data, error } = await getSupabaseAdmin()
+      .storage.from(DOCUMENTS_BUCKET)
+      .createSignedUrl(doc.storagePath, DOCUMENT_URL_TTL_SECONDS);
+    if (error || !data?.signedUrl) {
+      throw new HttpError(502, "Belge bağlantısı oluşturulamadı", "STORAGE_ERROR");
+    }
+
+    await createAuditLog({
+      adminId: req.adminUser!.id,
+      action: "DOCUMENT_VIEWED",
+      targetType: "BoatDocument",
+      targetId: doc.id,
+      metadata: { boatId: id, documentTypeKey: doc.documentTypeKey },
+      ip: req.ip,
+    });
+
+    return { url: data.signedUrl, expiresIn: DOCUMENT_URL_TTL_SECONDS };
   });
 
   // Delete a photo

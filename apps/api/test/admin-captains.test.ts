@@ -129,6 +129,12 @@ beforeEach(() => {
   revokedFor = [];
 
   stub(db.prisma.systemSetting).findUnique = async () => null;
+  // Admin tokens are re-validated against admin_users on every request (A-15).
+  stub(db.prisma.adminUser).findUnique = async (args: never) => {
+    const { where } = args as unknown as { where: { id: string } };
+    const known = [ADMIN, MODERATOR].find((a) => a.id === where.id);
+    return known ? { ...known, isActive: true, sessionsRevokedAt: null } : null;
+  };
   stub(db.prisma.auditLog).create = async (args: never) => {
     audit.push((args as { data: (typeof audit)[number] }).data);
     return {};

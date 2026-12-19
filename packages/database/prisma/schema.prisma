@@ -288,6 +288,8 @@ model Profile {
   address      String?
   language     String?     @default("tr")
   isVerified   Boolean     @default(true)
+  /// Set by the admin "Askıya al" action; a suspended captain cannot log in, refresh or call the API.
+  suspendedAt  DateTime?
   kycStatus    KycStatus?
   role         ProfileRole @default(OWNER)
   badge        String?
@@ -1223,6 +1225,16 @@ model CalendarMockReservation {
   @@map("calendar_mock_reservations")
 }
 
+/// Fixed-window counters shared by every API instance (apps/api/src/lib/rate-limit.ts).
+model RateLimitCounter {
+  key         String   @id
+  windowStart DateTime
+  count       Int
+
+  @@index([windowStart])
+  @@map("rate_limit_counters")
+}
+
 /* ======================== System Settings ========================== */
 
 model SystemSetting {
@@ -1242,6 +1254,8 @@ model AdminUser {
   fullName     String
   role         AdminRole @default(MODERATOR)
   isActive     Boolean   @default(true)
+  /// Admin tokens issued before this instant are rejected (set on deactivation, role or password change).
+  sessionsRevokedAt DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 

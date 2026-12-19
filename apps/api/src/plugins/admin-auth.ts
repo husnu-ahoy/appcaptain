@@ -36,7 +36,7 @@ function extractCookie(req: FastifyRequest): string | null {
 }
 
 export async function verifyAdminToken(token: string): Promise<AdminAuthUser | null> {
-  let payload: { sub: string; email: string; role: AdminRole; jti?: string };
+  let payload: { sub: string; email: string; role: AdminRole; jti?: string; iat?: number };
   try {
     payload = jwt.verify(token, env.ADMIN_JWT_SECRET) as typeof payload;
   } catch {
@@ -44,15 +44,29 @@ export async function verifyAdminToken(token: string): Promise<AdminAuthUser | n
   }
   if (!payload.sub) return null;
 
-  // Check JTI revocation — O(1) PK lookup in system_settings
-  if (payload.jti) {
-    const revoked = await prisma.systemSetting.findUnique({
-      where: { key: `revoked_jti_${payload.jti}` },
-    });
-    if (revoked) return null;
+  // Role and active state come from the database, not from a token that may be
+  // up to an hour old (security audit 2026-12-19, A-15). Deactivation, a role or
+  // password change sets sessionsRevokedAt and invalidates every earlier token.
+  const [admin, revoked] = await Promise.all([
+    prisma.adminUser.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, email: true, role: true, isActive: true, sessionsRevokedAt: true },
+    }),
+    payload.jti
+      ? prisma.systemSetting.findUnique({ where: { key: `revoked_jti_${payload.jti}` } })
+      : Promise.resolve(null),
+  ]);
+  if (!admin || !admin.isActive || revoked) return null;
+  if (admin.sessionsRevokedAt && (payload.iat ?? 0) < Math.floor(admin.sessionsRevokedAt.getTime() / 1000)) {
+    return null;
   }
 
-  return { id: payload.sub, email: payload.email, role: payload.role };
+  return { id: admin.id, email: admin.email, role: admin.role as AdminRole };
+}
+
+/** Invalidates every token the admin holds (used on deactivation, role and password changes). */
+export async function revokeAdminSessions(adminId: string): Promise<void> {
+  await prisma.adminUser.update({ where: { id: adminId }, data: { sessionsRevokedAt: new Date() } });
 }
 
 /** Decode a token (without verifying) and store its JTI in the revocation list. */
@@ -67,6 +81,11 @@ export async function revokeAdminToken(token: string): Promise<void> {
       where: { key: `revoked_jti_${payload.jti}` },
       create: { key: `revoked_jti_${payload.jti}`, value: expiresAt.toISOString() },
       update: { value: expiresAt.toISOString() },
+    });
+    // Entries whose token has expired are useless; drop them so the table stays small
+    // (ISO timestamps compare correctly as text).
+    await prisma.systemSetting.deleteMany({
+      where: { key: { startsWith: "revoked_jti_" }, value: { lt: new Date().toISOString() } },
     });
   } catch {
     // Silently ignore — revocation is best-effort on decode failure

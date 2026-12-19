@@ -1,39 +1,32 @@
 import { PrismaClient } from "../generated/client/index.js";
-import bcrypt from "bcryptjs";
 
+/**
+ * Shows whether an admin account exists and is active. Usage:
+ *   ADMIN_EMAIL=... pnpm --filter @ahoy/database exec tsx seeds/check-admin-user.ts
+ * It never takes or prints a password.
+ */
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = "admin@getyourboat.com";
-
-  const admin = await prisma.adminUser.findUnique({ where: { email } });
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!email) {
+    console.error("ADMIN_EMAIL is required");
+    process.exit(1);
+  }
+  const admin = await prisma.adminUser.findUnique({
+    where: { email },
+    select: { id: true, fullName: true, role: true, isActive: true, createdAt: true, sessionsRevokedAt: true },
+  });
   if (!admin) {
     console.log("No admin user found with that email.");
     return;
   }
-
-  console.log("Admin user found:");
-  console.log("  id:", admin.id);
-  console.log("  email:", admin.email);
-  console.log("  fullName:", admin.fullName);
-  console.log("  role:", admin.role);
-  console.log("  isActive:", admin.isActive);
-
-  const passwordMatch = await bcrypt.compare("Admin1234!", admin.passwordHash);
-  console.log("  password 'Admin1234!' matches:", passwordMatch);
-
-  // Check rate limit lock
-  const rlKey = `rl_admin_${email.toLowerCase()}`;
-  const rl = await prisma.systemSetting.findUnique({ where: { key: rlKey } });
-  if (rl) {
-    const data = JSON.parse(rl.value) as { count: number; resetAt: string };
-    const locked = new Date(data.resetAt) > new Date() && data.count >= 5;
-    console.log("  rate limit entry:", data, "| locked:", locked);
-  } else {
-    console.log("  no rate limit lock");
-  }
+  console.log("Admin user found:", admin);
 }
 
 main()
-  .catch((e) => { console.error(e); process.exit(1); })
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
   .finally(() => prisma.$disconnect());

@@ -1,8 +1,7 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { captainLoginSchema, logoutSchema, captainSignupSchema, passwordSchema } from "@ahoy/shared";
 import { z } from "zod";
-import { HttpError } from "../../../lib/errors.js";
-import { SlidingWindowLimiter } from "../../chat/chat.limits.js";
+import { RateLimiter } from "../../../lib/rate-limit.js";
 import * as captainInvite from "../services/captain-invite.service.js";
 import * as passwordReset from "../services/password-reset.service.js";
 import { parseDetailed } from "../../../lib/validate.js";
@@ -24,25 +23,40 @@ const changePasswordSchema = z.object({
   newPassword: passwordSchema,
 });
 
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+
+// Shared by every API instance (audit A-14).
 // Reset e-mails go to the address owner only, but each one is mail sent from
 // Ahoy: keep the form from being used to flood an inbox or to guess tokens.
-const forgotIpLimiter = new SlidingWindowLimiter([
-  { limit: 5, ms: 15 * 60 * 1000 },
-  { limit: 30, ms: 24 * 60 * 60 * 1000 },
+const forgotIpLimiter = new RateLimiter("captain-forgot:ip", [
+  { limit: 5, ms: 15 * MINUTE },
+  { limit: 30, ms: 24 * HOUR },
 ]);
-const forgotEmailLimiter = new SlidingWindowLimiter([{ limit: 3, ms: 60 * 60 * 1000 }]);
-const resetIpLimiter = new SlidingWindowLimiter([{ limit: 10, ms: 15 * 60 * 1000 }]);
+const forgotEmailLimiter = new RateLimiter("captain-forgot:email", [{ limit: 3, ms: HOUR }]);
+const resetIpLimiter = new RateLimiter("captain-reset:ip", [{ limit: 10, ms: 15 * MINUTE }]);
 // Invitation links: the page reads the link once, then posts the new password.
-const inviteIpLimiter = new SlidingWindowLimiter([{ limit: 20, ms: 15 * 60 * 1000 }]);
+const inviteIpLimiter = new RateLimiter("captain-invite:ip", [{ limit: 20, ms: 15 * MINUTE }]);
 // Wrong current passwords per signed-in captain: no guessing through this form.
-const changePasswordLimiter = new SlidingWindowLimiter([{ limit: 5, ms: 15 * 60 * 1000 }]);
+const changePasswordLimiter = new RateLimiter("captain-change-password:user", [{ limit: 5, ms: 15 * MINUTE }]);
 
-function tooMany(reply: import("fastify").FastifyReply, seconds: number) {
-  reply.header("retry-after", String(seconds));
-  return new HttpError(429, "Çok fazla deneme. Biraz sonra tekrar dene.", "RATE_LIMITED");
+const TOO_MANY = "Çok fazla deneme. Biraz sonra tekrar dene.";
+
+/**
+ * Runs a step that may throw the limiter's 429 and copies the wait into the
+ * Retry-After header (the error object only carries the seconds).
+ */
+async function withRetryAfter<T>(reply: FastifyReply, step: Promise<T>): Promise<T> {
+  try {
+    return await step;
+  } catch (err) {
+    const seconds = (err as { retryAfterSeconds?: number }).retryAfterSeconds;
+    if (seconds) reply.header("retry-after", String(seconds));
+    throw err;
+  }
 }
 
-function setRefreshCookie(reply: import("fastify").FastifyReply, token: string, maxAgeDays = 30) {
+function setRefreshCookie(reply: FastifyReply, token: string, maxAgeDays = 30) {
   reply.setCookie(service.REFRESH_COOKIE, token, {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
@@ -52,12 +66,12 @@ function setRefreshCookie(reply: import("fastify").FastifyReply, token: string, 
   });
 }
 
-function clearRefreshCookie(reply: import("fastify").FastifyReply) {
+function clearRefreshCookie(reply: FastifyReply) {
   reply.clearCookie(service.REFRESH_COOKIE, { path: "/" });
 }
 
 function sessionResponse(
-  reply: import("fastify").FastifyReply,
+  reply: FastifyReply,
   session: Awaited<ReturnType<typeof service.signup>>,
   rememberMe?: boolean
 ) {
@@ -72,13 +86,13 @@ function sessionResponse(
 export async function captainAuthRoutes(app: FastifyInstance) {
   app.post("/auth/signup", async (req, reply) => {
     const body = parseDetailed(captainSignupSchema, req.body);
-    const session = await service.signup(app, body);
+    const session = await withRetryAfter(reply, service.signup(app, body, req.ip));
     return reply.code(201).send(sessionResponse(reply, session));
   });
 
   app.post("/auth/login", async (req, reply) => {
     const body = parseDetailed(captainLoginSchema, req.body);
-    const session = await service.login(app, body);
+    const session = await withRetryAfter(reply, service.login(app, body, req.ip));
     return sessionResponse(reply, session, body.rememberMe);
   });
 
@@ -89,7 +103,7 @@ export async function captainAuthRoutes(app: FastifyInstance) {
     if (!token) {
       return reply.code(401).send({ message: "Oturum süresi doldu" });
     }
-    const session = await service.refresh(app, token);
+    const session = await withRetryAfter(reply, service.refresh(app, token, req.ip));
     return sessionResponse(reply, session);
   });
 
@@ -105,9 +119,8 @@ export async function captainAuthRoutes(app: FastifyInstance) {
   // Always the same answer, whether or not a captain has this e-mail.
   app.post("/auth/forgot-password", async (req, reply) => {
     const { email } = parseDetailed(forgotSchema, req.body);
-    const ipWait = forgotIpLimiter.take(req.ip);
-    if (ipWait) throw tooMany(reply, ipWait);
-    if (!forgotEmailLimiter.take(email.toLowerCase())) {
+    await withRetryAfter(reply, forgotIpLimiter.assert(req.ip, TOO_MANY));
+    if ((await forgotEmailLimiter.hit(email.toLowerCase())).ok) {
       // A reset link, or a fresh invitation for a captain who never set a password.
       await captainInvite.requestAccountEmail(email);
     }
@@ -115,8 +128,7 @@ export async function captainAuthRoutes(app: FastifyInstance) {
   });
 
   app.post("/auth/reset-password", async (req, reply) => {
-    const ipWait = resetIpLimiter.take(req.ip);
-    if (ipWait) throw tooMany(reply, ipWait);
+    await withRetryAfter(reply, resetIpLimiter.assert(req.ip, TOO_MANY));
     const { token, password } = parseDetailed(resetSchema, req.body);
     await passwordReset.resetPassword(token, password);
     return { ok: true };
@@ -124,16 +136,14 @@ export async function captainAuthRoutes(app: FastifyInstance) {
 
   // Activation page: whose account is this link for? (name and sign-in address)
   app.post("/auth/invite/inspect", async (req, reply) => {
-    const ipWait = inviteIpLimiter.take(req.ip);
-    if (ipWait) throw tooMany(reply, ipWait);
+    await withRetryAfter(reply, inviteIpLimiter.assert(req.ip, TOO_MANY));
     const { token } = parseDetailed(inviteTokenSchema, req.body);
     return captainInvite.inspectInvite(token);
   });
 
   // Sets the first password of an account the Ahoy team opened.
   app.post("/auth/activate", async (req, reply) => {
-    const ipWait = inviteIpLimiter.take(req.ip);
-    if (ipWait) throw tooMany(reply, ipWait);
+    await withRetryAfter(reply, inviteIpLimiter.assert(req.ip, TOO_MANY));
     const { token, password } = parseDetailed(activateSchema, req.body);
     const { email } = await captainInvite.activateAccount(token, password);
     return { ok: true, email };
@@ -141,8 +151,7 @@ export async function captainAuthRoutes(app: FastifyInstance) {
 
   app.post("/auth/change-password", { onRequest: [app.requireAuth] }, async (req, reply) => {
     const body = parseDetailed(changePasswordSchema, req.body);
-    const wait = changePasswordLimiter.take(req.authUser!.id);
-    if (wait) throw tooMany(reply, wait);
+    await withRetryAfter(reply, changePasswordLimiter.assert(req.authUser!.id, TOO_MANY));
     const session = await service.changePassword(app, req.authUser!.id, body);
     return sessionResponse(reply, session);
   });

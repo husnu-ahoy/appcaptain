@@ -1,6 +1,7 @@
 /**
  * One-time script: create a SUPER_ADMIN user in the database.
- * Usage: node scripts/create-admin.mjs
+ * Usage: ADMIN_EMAIL=... ADMIN_PASSWORD=... [ADMIN_NAME=...] node scripts/create-admin.mjs
+ * Both variables are required; the password is never printed or stored in the repo.
  *
  * Reads DATABASE_URL / DIRECT_URL from the root .env file.
  */
@@ -15,8 +16,21 @@ config({ path: resolve(__dirname, "../.env") });
 const { PrismaClient } = await import("../packages/database/generated/client/index.js");
 const prisma = new PrismaClient();
 
-const EMAIL = process.env.ADMIN_EMAIL ?? "admin@getyourboat.com";
-const PASSWORD = process.env.ADMIN_PASSWORD ?? "Admin1234!";
+function required(name) {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    console.error(`${name} is required`);
+    process.exit(1);
+  }
+  return value;
+}
+
+const EMAIL = required("ADMIN_EMAIL").toLowerCase();
+const PASSWORD = required("ADMIN_PASSWORD");
+if (PASSWORD.length < 12) {
+  console.error("ADMIN_PASSWORD must be at least 12 characters");
+  process.exit(1);
+}
 const FULL_NAME = process.env.ADMIN_NAME ?? "Super Admin";
 
 const existing = await prisma.adminUser.findUnique({ where: { email: EMAIL } });
@@ -39,6 +53,5 @@ console.log(`Created admin user:`);
 console.log(`  ID:    ${admin.id}`);
 console.log(`  Email: ${admin.email}`);
 console.log(`  Role:  ${admin.role}`);
-console.log(`  Password: ${PASSWORD}`);
 
 await prisma.$disconnect();

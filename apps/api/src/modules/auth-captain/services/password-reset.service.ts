@@ -140,6 +140,6 @@ export async function resetPassword(token: string, password: string): Promise<vo
   // Then every device signs in again; access tokens already issued expire within 30 minutes.
   await prisma.refreshToken.updateMany({ where: { userId: profile.id, revoked: false }, data: { revoked: true } });
 
-  clearLoginLock(profile.email);
+  await clearLoginLock(profile.email);
   await sendMail({ to: profile.email, tag: "captain-password-changed", ...captainPasswordChanged({ name: profile.fullName }) });
 }

@@ -38,7 +38,14 @@ export interface BookingRepository {
   listAvailability(boatId: string): Promise<BookingBlockedRange[]>;
   /** Logged-in customer's own bookings — matched by account email (no customerId column exists). */
   listByGuestEmail(email: string): Promise<BookingDTO[]>;
+  /**
+   * PENDING requests this guest (by e-mail, case-insensitive) already has: for
+   * one boat and across all boats. Used to cap open requests per guest.
+   */
+  countOpenRequests(guestEmail: string, boatId: string): Promise<OpenRequestCounts>;
 }
+
+export type OpenRequestCounts = { forBoat: number; total: number };
 
 export type BookingRange = { startDate: Date; endDate: Date };
 

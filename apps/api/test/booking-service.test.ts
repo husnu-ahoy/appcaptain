@@ -36,6 +36,7 @@ const input = {
 beforeEach(() => {
   calls.length = 0;
   repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE" });
+  repo.countOpenRequests = async () => ({ forBoat: 0, total: 0 });
   repo.createIfAvailable = async () => ({ ok: true, booking: booking() });
   repo.getById = async () => booking();
   (guestConversationRepository as unknown as Stubbed).getOrCreateForBooking = async () => {

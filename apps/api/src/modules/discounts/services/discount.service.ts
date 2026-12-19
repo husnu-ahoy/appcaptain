@@ -1,11 +1,12 @@
 import {
   DiscountTarget,
+  DiscountType,
   type CreateDiscountInput,
   type DiscountListQuery,
   type UpdateDiscountInput,
 } from "@ahoy/shared";
 import { discountRepository } from "@ahoy/database";
-import { forbidden, notFound } from "../../../lib/errors.js";
+import { badRequest, forbidden, notFound } from "../../../lib/errors.js";
 
 /** Who is acting — admins manage everything, captains only their own. */
 export interface DiscountActor {
@@ -53,8 +54,20 @@ async function assertTargetOwnership(
 }
 
 export async function createDiscount(input: CreateDiscountInput, actor: DiscountActor) {
+  assertValueBounds(input.type, input.value);
   await assertTargetOwnership(input, actor);
   return discountRepository.create(input, actor.userId);
+}
+
+/** Upper bound for a FIXED amount (TRY); percentages stop at 100. */
+export const MAX_FIXED_DISCOUNT = 1_000_000;
+
+function assertValueBounds(type: DiscountType, value: number) {
+  if (!Number.isFinite(value) || value <= 0) throw badRequest("İndirim değeri sıfırdan büyük olmalı");
+  if (type === DiscountType.PERCENTAGE && value > 100) throw badRequest("Yüzde 100'den fazla olamaz");
+  if (type === DiscountType.FIXED && value > MAX_FIXED_DISCOUNT) {
+    throw badRequest(`Sabit indirim ${MAX_FIXED_DISCOUNT.toLocaleString("tr-TR")} TL'yi aşamaz`);
+  }
 }
 
 export async function updateDiscount(
@@ -63,17 +76,30 @@ export async function updateDiscount(
   actor: DiscountActor
 ) {
   const existing = await getDiscount(id, actor);
-  if (input.target !== undefined) {
-    await assertTargetOwnership(
-      {
-        target: input.target,
-        boatId: input.boatId ?? existing.boatId,
-        experienceId: input.experienceId ?? existing.experienceId,
-      },
-      actor
-    );
+  // A partial PATCH is validated as the row it produces, not field by field
+  // (security audit 2026-12-19, A-16): a captain could previously move their own
+  // discount onto another captain's boat by sending boatId without target, and
+  // send value=500 without type.
+  const merged = {
+    type: input.type ?? existing.type,
+    value: input.value ?? existing.value,
+    target: input.target ?? existing.target,
+    boatId: input.boatId !== undefined ? input.boatId : existing.boatId,
+    experienceId: input.experienceId !== undefined ? input.experienceId : existing.experienceId,
+  };
+  if (merged.target === DiscountTarget.BOAT && !merged.boatId) throw badRequest("Tekne indirimi için tekne seçmelisin");
+  if (merged.target === DiscountTarget.EXPERIENCE && !merged.experienceId) {
+    throw badRequest("Deneyim indirimi için deneyim seçmelisin");
   }
-  return discountRepository.update(id, input);
+  assertValueBounds(merged.type, merged.value);
+  await assertTargetOwnership(merged, actor);
+  // The repository only resets the ids when `target` is present: always send the merged target.
+  return discountRepository.update(id, {
+    ...input,
+    target: merged.target,
+    boatId: merged.target === DiscountTarget.BOAT ? merged.boatId : null,
+    experienceId: merged.target === DiscountTarget.EXPERIENCE ? merged.experienceId : null,
+  });
 }
 
 export async function toggleDiscount(id: string, actor: DiscountActor) {

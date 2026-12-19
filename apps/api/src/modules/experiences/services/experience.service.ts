@@ -14,7 +14,11 @@ import {
   getSupabaseAdmin,
   publicUrl,
 } from "../../../lib/supabase.js";
+import { assertOwnedStoragePath } from "../../boat-onboarding/storage-paths.js";
 import { assertEditableStatus, assertStatusToggle } from "../authorization.js";
+
+/** Upload paths are minted as `${captainId}/${experienceId}/…` (createPhotoUploadUrl). */
+export const experienceFolder = (captainId: string, experienceId: string) => `${captainId}/${experienceId}/`;
 
 const REVIEW_RESET_STATUSES = new Set<string>([
   ExperienceStatus.APPROVED,
@@ -159,6 +163,9 @@ export async function registerPhoto(
 ) {
   const exp = await getOwnedOrThrow(id, captainId);
   assertEditableStatus(exp.status);
+  // The browser sends the path back; only the experience's own folder is
+  // accepted so a captain cannot attach another captain's object (audit A-20).
+  assertOwnedStoragePath(storagePath, experienceFolder(captainId, id));
   const url = publicUrl(EXPERIENCE_PHOTOS_BUCKET, storagePath);
   const photoUrls = exp.photoUrls.includes(url) ? exp.photoUrls : [...exp.photoUrls, url];
   const data: { photoUrls: string[]; coverPhotoUrl?: string } = { photoUrls };

@@ -146,6 +146,8 @@ export const api = {
     ),
   updateBoatPricing: (id: string, listingModelKey: string, body: { price: number; currency: string }) =>
     request<{ ok: boolean }>(`/admin/boats/${id}/pricing/${listingModelKey}`, { method: "PATCH", body }),
+  getBoatDocumentUrl: (boatId: string, documentId: string) =>
+    request<{ url: string; expiresIn: number }>(`/admin/boats/${boatId}/documents/${documentId}/url`),
   deleteBoatPhoto: (boatId: string, photoId: string) =>
     request<{ deleted: string }>(`/admin/boats/${boatId}/photos/${photoId}`, { method: "DELETE" }),
   reorderBoatPhotos: (boatId: string, photos: { id: string; sortOrder: number }[]) =>

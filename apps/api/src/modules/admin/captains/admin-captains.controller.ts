@@ -4,7 +4,7 @@ import { Prisma, prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { badRequest, conflict, HttpError, notFound } from "../../../lib/errors.js";
 import { parseDetailed } from "../../../lib/validate.js";
-import { SlidingWindowLimiter } from "../../chat/chat.limits.js";
+import { RateLimiter } from "../../../lib/rate-limit.js";
 import { sendCaptainInvite } from "../../auth-captain/services/captain-invite.service.js";
 import * as onboarding from "../../boat-onboarding/services/onboarding.service.js";
 import { requireCaptainManager } from "./access.js";
@@ -47,7 +47,7 @@ const updateCaptainSchema = z
 const inviteSchema = z.object({ note: optionalText(1, 1000, "Not boş olamaz") });
 
 // A slip of the finger should not mail a captain ten times.
-const invitePerCaptain = new SlidingWindowLimiter([{ limit: 5, ms: 60 * 60 * 1000 }]);
+const invitePerCaptain = new RateLimiter("admin-captain-invite:captain", [{ limit: 5, ms: 60 * 60 * 1000 }]);
 
 const PROFILE_SELECT = {
   id: true,
@@ -214,9 +214,9 @@ export async function adminCaptainsRoutes(app: FastifyInstance) {
     const { profile, activated } = await loadCaptain(id);
     if (activated) throw conflict("Kaptan hesabını zaten etkinleştirmiş; şifresini kendisi belirledi.");
     if (!profile.isVerified) throw conflict("Hesap askıda. Davet göndermeden önce askıyı kaldır.");
-    const wait = invitePerCaptain.take(id);
-    if (wait) {
-      reply.header("retry-after", String(wait));
+    const verdict = await invitePerCaptain.hit(id);
+    if (!verdict.ok) {
+      reply.header("retry-after", String(Math.ceil(verdict.retryAfterMs / 1000)));
       throw new HttpError(429, "Bu kaptana son bir saatte çok sayıda davet gönderildi. Biraz sonra tekrar dene.", "RATE_LIMITED");
     }
 

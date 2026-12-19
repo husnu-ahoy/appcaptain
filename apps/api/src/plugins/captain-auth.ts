@@ -25,7 +25,10 @@ function extractBearer(req: FastifyRequest): string | null {
   return header.slice("Bearer ".length).trim();
 }
 
-async function resolveUser(req: FastifyRequest): Promise<AuthUser | null> {
+/** A valid token whose profile the admin panel has suspended (audit A-05). */
+const SUSPENDED = Symbol("suspended");
+
+async function resolveUser(req: FastifyRequest): Promise<AuthUser | typeof SUSPENDED | null> {
   const token = extractBearer(req);
   if (!token) return null;
 
@@ -34,6 +37,8 @@ async function resolveUser(req: FastifyRequest): Promise<AuthUser | null> {
     if (!payload.sub) return null;
     const profile = await authRepository.findById(payload.sub);
     if (!profile) return null;
+    // Access tokens live 30 minutes; the suspension must bite on the next request, not the next sign-in.
+    if (profile.suspendedAt) return SUSPENDED;
     return {
       id: profile.id,
       email: profile.email,
@@ -44,15 +49,25 @@ async function resolveUser(req: FastifyRequest): Promise<AuthUser | null> {
   }
 }
 
+function refuse(reply: FastifyReply, user: AuthUser | typeof SUSPENDED | null): user is AuthUser {
+  if (user === SUSPENDED) {
+    void reply.code(403).send({ message: "Hesabınız askıya alındı. Destek ile iletişime geçin.", code: "ACCOUNT_SUSPENDED" });
+    return false;
+  }
+  if (!user) {
+    void reply.code(401).send({ message: "Unauthorized" });
+    return false;
+  }
+  return true;
+}
+
 /** Verifies captain-issued JWT access tokens and attaches the profile to the request. */
 export const captainAuthPlugin = fp(async (app) => {
   app.decorate(
     "requireAuth",
     async (req: FastifyRequest, reply: FastifyReply) => {
       const user = await resolveUser(req);
-      if (!user) {
-        return reply.code(401).send({ message: "Unauthorized" });
-      }
+      if (!refuse(reply, user)) return reply;
       req.authUser = user;
     }
   );
@@ -61,9 +76,7 @@ export const captainAuthPlugin = fp(async (app) => {
     "requireAdmin",
     async (req: FastifyRequest, reply: FastifyReply) => {
       const user = await resolveUser(req);
-      if (!user) {
-        return reply.code(401).send({ message: "Unauthorized" });
-      }
+      if (!refuse(reply, user)) return reply;
       if (user.role !== "ADMIN") {
         return reply.code(403).send({ message: "Forbidden: admin only" });
       }

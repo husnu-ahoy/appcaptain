@@ -4,7 +4,7 @@ import { prisma } from "@ahoy/database";
 import { HttpError } from "../../lib/errors.js";
 import { parseDetailed } from "../../lib/validate.js";
 import { assertTurnstile } from "../../lib/turnstile.js";
-import { SlidingWindowLimiter } from "../chat/chat.limits.js";
+import { RateLimiter } from "../../lib/rate-limit.js";
 
 /** Lists a visitor can join. The web sends the same values. */
 export const SUBSCRIBE_SOURCES = ["app", "newsletter"] as const;
@@ -17,8 +17,8 @@ export const subscribeSchema = z.object({
 });
 
 const MINUTE = 60_000;
-/** Per visitor: a few sign-ups a minute, a handful an hour (two lists × retries). */
-export const subscribeLimiter = new SlidingWindowLimiter([
+/** Per visitor, shared by every API instance: a few sign-ups a minute, a handful an hour (two lists × retries). */
+export const subscribeLimiter = new RateLimiter("subscribe:ip", [
   { limit: 5, ms: MINUTE },
   { limit: 20, ms: 60 * MINUTE },
 ]);
@@ -37,8 +37,8 @@ export async function subscribeRoutes(app: FastifyInstance) {
   app.post("/public/subscribe", { bodyLimit: 8 * 1024 }, async (req, reply) => {
     const body = parseDetailed(subscribeSchema, req.body) as z.infer<typeof subscribeSchema>;
 
-    const wait = subscribeLimiter.take(req.ip);
-    if (wait) throw tooMany(reply, wait);
+    const verdict = await subscribeLimiter.hit(req.ip);
+    if (!verdict.ok) throw tooMany(reply, Math.ceil(verdict.retryAfterMs / 1000));
 
     await assertTurnstile(req, "subscribe");
 

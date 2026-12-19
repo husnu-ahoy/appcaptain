@@ -1,5 +1,6 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import bcrypt from "bcryptjs";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@ahoy/database";
 import {
@@ -9,6 +10,7 @@ import {
   ADMIN_TOKEN_MAX_AGE,
 } from "../../../plugins/admin-auth.js";
 import { HttpError } from "../../../lib/errors.js";
+import { RateLimiter } from "../../../lib/rate-limit.js";
 import { env } from "../../../config/env.js";
 
 const loginSchema = z.object({
@@ -16,47 +18,36 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-const RL_WINDOW_MS = 15 * 60 * 1000;
-const RL_MAX = 5;
+const MINUTE = 60 * 1000;
 
-function rlKey(email: string) {
-  return `rl_admin_${email.toLowerCase()}`;
-}
+/**
+ * Brute-force guards shared by every API instance (audit A-14). Per address
+ * every attempt counts; per e-mail only failures do: the attempt is counted up
+ * front, so the attempt over the limit is refused before the password is
+ * compared, and a successful sign-in wipes the count again.
+ */
+const loginIpLimiter = new RateLimiter("admin-login:ip", [{ limit: 20, ms: 15 * MINUTE }]);
+const loginEmailLimiter = new RateLimiter("admin-login:email", [{ limit: 5, ms: 15 * MINUTE }]);
+const LOGIN_LOCKED = "Çok fazla deneme. 15 dakika sonra tekrar dene.";
 
-async function assertNotLocked(email: string) {
-  const row = await prisma.systemSetting.findUnique({ where: { key: rlKey(email) } });
-  if (!row) return;
-  const data = JSON.parse(row.value) as { count: number; resetAt: string };
-  if (new Date(data.resetAt) > new Date() && data.count >= RL_MAX) {
-    throw new HttpError(429, "Çok fazla deneme. 15 dakika sonra tekrar dene.", "RATE_LIMITED");
+/**
+ * bcrypt hash of a random string nobody knows. An unknown e-mail still pays
+ * for one comparison, so the response time does not tell addresses with an
+ * admin account from those without.
+ */
+const NO_SUCH_ADMIN_HASH = bcrypt.hashSync(randomUUID(), 10); // computed at start-up, never a committed literal
+
+const wrongCredentials = () => new HttpError(401, "E-posta veya şifre hatalı", "UNAUTHORIZED");
+
+/** The limiter's 429 carries the wait in seconds; browsers read it from this header. */
+async function withRetryAfter<T>(reply: FastifyReply, step: Promise<T>): Promise<T> {
+  try {
+    return await step;
+  } catch (err) {
+    const seconds = (err as { retryAfterSeconds?: number }).retryAfterSeconds;
+    if (seconds) reply.header("retry-after", String(seconds));
+    throw err;
   }
-}
-
-async function recordFailed(email: string) {
-  const key = rlKey(email);
-  const now = Date.now();
-  const row = await prisma.systemSetting.findUnique({ where: { key } });
-
-  let count = 1;
-  let resetAt = new Date(now + RL_WINDOW_MS).toISOString();
-
-  if (row) {
-    const prev = JSON.parse(row.value) as { count: number; resetAt: string };
-    if (new Date(prev.resetAt) > new Date()) {
-      count = prev.count + 1;
-      resetAt = prev.resetAt;
-    }
-  }
-
-  await prisma.systemSetting.upsert({
-    where: { key },
-    create: { key, value: JSON.stringify({ count, resetAt }) },
-    update: { value: JSON.stringify({ count, resetAt }) },
-  });
-}
-
-async function clearFailed(email: string) {
-  await prisma.systemSetting.deleteMany({ where: { key: rlKey(email) } });
 }
 
 export async function adminAuthRoutes(app: FastifyInstance) {
@@ -65,22 +56,21 @@ export async function adminAuthRoutes(app: FastifyInstance) {
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
 
     const { email, password } = parsed.data;
+    const emailKey = email.toLowerCase();
 
-    await assertNotLocked(email);
+    await withRetryAfter(reply, loginIpLimiter.assert(req.ip, LOGIN_LOCKED));
+    await withRetryAfter(reply, loginEmailLimiter.assert(emailKey, LOGIN_LOCKED));
 
     const admin = await prisma.adminUser.findUnique({ where: { email } });
     if (!admin || !admin.isActive) {
-      await recordFailed(email);
-      throw new HttpError(401, "E-posta veya şifre hatalı", "UNAUTHORIZED");
+      await bcrypt.compare(password, NO_SUCH_ADMIN_HASH);
+      throw wrongCredentials();
     }
 
     const ok = await bcrypt.compare(password, admin.passwordHash);
-    if (!ok) {
-      await recordFailed(email);
-      throw new HttpError(401, "E-posta veya şifre hatalı", "UNAUTHORIZED");
-    }
+    if (!ok) throw wrongCredentials();
 
-    await clearFailed(email);
+    await loginEmailLimiter.reset(emailKey);
 
     const token = signAdminToken({
       id: admin.id,
@@ -91,7 +81,9 @@ export async function adminAuthRoutes(app: FastifyInstance) {
     reply.setCookie(ADMIN_TOKEN_COOKIE, token, {
       httpOnly: true,
       secure: env.NODE_ENV === "production",
-      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
+      // admin.ahoyboat.com and api.ahoyboat.com are same-site, so Lax is enough and
+      // the cookie no longer rides on cross-site requests (audit A-04).
+      sameSite: "lax",
       path: "/",
       maxAge: ADMIN_TOKEN_MAX_AGE,
     });

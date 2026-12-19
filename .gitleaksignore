@@ -3,3 +3,6 @@
 5815601415086796bc4bf548de54af96bfe7218e:apps/api/test/captain-reset.test.ts:generic-api-key:109
 # The same kind in the admin captain test; the constant was renamed in the next commit.
 750d99775c570552ea412c2b41e2b16dbece7b80:apps/api/test/admin-captains.test.ts:generic-api-key:28
+
+# apps/api/test/setup.ts: made-up JWT signing value for the test run (flagged by the keyword JWT_SECRET)
+c1d7f1d514dcb51f65b28d7923b3bd9b7fdc7dfa:apps/api/test/setup.ts:generic-api-key:11
