@@ -14,8 +14,8 @@ const MAX_PHOTOS = 5
 
 /**
  * Tekne kartı — kaydırmalı fotoğraf galerisi (noktalar + masaüstünde oklar),
- * rozetler, favori kalbi, marka · yıl · şehir satırı, özellik etiketleri,
- * kapasite satırı ve fiyat alanı.
+ * rozetler, favori kalbi, marka · yıl · şehir satırı, kapasite satırı,
+ * küçük özellik etiketleri ve fiyat alanı (Airbnb tarzı sade düzen).
  */
 export default function BoatListCard({
   boat,
@@ -39,7 +39,7 @@ export default function BoatListCard({
 
   const meta = [boat.brand ? cleanText(boat.brand) : type, boat.productionYear, boat.city ? cleanText(boat.city) : null]
     .filter(Boolean)
-    .join(' • ')
+    .join(' · ')
   // Kısa teknik satır: misafir · kabin · yatak · boy (her madde tek parça kalır, satır sonunda nokta kalmaz)
   const specs = [
     boat.capacity ? `${boat.capacity} misafir` : null,
@@ -48,9 +48,9 @@ export default function BoatListCard({
     boat.length ? `${boat.length} m` : null,
   ].filter(Boolean) as string[]
   const chips = [
-    boat.crewCount ? { key: 'crew', icon: <ShipWheel size={16} strokeWidth={1.7} aria-hidden="true" />, text: 'Mürettebatlı' } : null,
+    boat.crewCount ? { key: 'crew', icon: <ShipWheel size={14} strokeWidth={1.8} aria-hidden="true" />, text: 'Mürettebatlı' } : null,
     boat.cancellationPolicy === 'flexible'
-      ? { key: 'cancel', icon: <Check size={16} strokeWidth={2.2} className="sh-bc-ok" aria-hidden="true" />, text: 'Esnek iptal' }
+      ? { key: 'cancel', icon: <Check size={14} strokeWidth={2.4} className="sh-bc-ok" aria-hidden="true" />, text: 'Esnek iptal' }
       : null,
   ].filter(Boolean) as { key: string; icon: ReactNode; text: string }[]
 
@@ -103,10 +103,10 @@ export default function BoatListCard({
         )}
 
         <div className="sh-bc-badges">
-          {type && <span className="sh-bc-badge sh-bc-badge--type">{type.toLocaleUpperCase('tr')}</span>}
+          {type && <span className="sh-bc-badge sh-bc-badge--type">{type}</span>}
           {boat.instantBooking && (
             <span className="sh-bc-badge">
-              <Zap size={13} strokeWidth={2.4} aria-hidden="true" /> ANINDA REZERVASYON
+              <Zap size={12} strokeWidth={2.4} aria-hidden="true" /> Anında rezervasyon
             </span>
           )}
         </div>
@@ -142,10 +142,17 @@ export default function BoatListCard({
         <div className="sh-bc-row">
           <p className="sh-bc-meta">{meta || title}</p>
           <span className="sh-bc-rate">
-            <Star size={16} strokeWidth={0} fill="currentColor" aria-hidden="true" />
+            <Star size={14} strokeWidth={0} fill="currentColor" aria-hidden="true" />
             {boat.rating ? boat.rating.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : 'Yeni'}
           </span>
         </div>
+        {specs.length > 0 && (
+          <p className="sh-bc-specs">
+            {specs.map(s => (
+              <span key={s}>{s}</span>
+            ))}
+          </p>
+        )}
         {chips.length > 0 && (
           <ul className="sh-bc-chips">
             {chips.map(c => (
@@ -155,13 +162,6 @@ export default function BoatListCard({
               </li>
             ))}
           </ul>
-        )}
-        {specs.length > 0 && (
-          <p className="sh-bc-specs">
-            {specs.map(s => (
-              <span key={s}>{s}</span>
-            ))}
-          </p>
         )}
       </Link>
 
@@ -177,11 +177,11 @@ export default function BoatListCard({
         </Link>
         {fav.user ? (
           <p className="sh-bc-perk">
-            <Gift size={15} strokeWidth={1.9} aria-hidden="true" /> %15’e varan cashback
+            <Gift size={14} strokeWidth={1.9} aria-hidden="true" /> %15’e varan cashback
           </p>
         ) : (
           <button type="button" className="sh-bc-perk sh-bc-perk--btn" onClick={() => setAuth(true)}>
-            <Gift size={15} strokeWidth={1.9} aria-hidden="true" /> Cashback için giriş yap
+            <Gift size={14} strokeWidth={1.9} aria-hidden="true" /> Cashback için giriş yap
           </button>
         )}
       </div>

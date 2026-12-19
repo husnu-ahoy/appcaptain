@@ -134,18 +134,18 @@
 
 .sh-bgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
 /* tekne kartı — kaydırmalı galeri, rozetler, favori kalbi, etiketler, gri fiyat alanı */
-.sh-bc { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid #E3E3E3; border-radius: 18px; background: #fff; overflow: hidden; font-family: var(--sh-sans); color: var(--sh-ink); transition: box-shadow 0.2s, border-color 0.2s; }
-.sh-bc:hover { border-color: #D3D3D3; box-shadow: 0 12px 30px -20px rgba(16, 24, 40, 0.4); }
+.sh-bc { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid #EBEBEB; border-radius: 24px; background: #fff; overflow: hidden; font-family: var(--sh-sans); color: var(--sh-ink); transition: box-shadow 0.2s, border-color 0.2s; }
+.sh-bc:hover { border-color: #DDDDDD; box-shadow: 0 14px 32px -22px rgba(16, 24, 40, 0.38); }
 .sh-bc-media { position: relative; aspect-ratio: 3 / 2; background: #EEF1F5; isolation: isolate; }
 .sh-bc-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .sh-bc-track::-webkit-scrollbar { display: none; }
 .sh-bc-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; }
 .sh-bc-slide img { object-fit: cover; }
 .sh-bc-noimg { position: absolute; inset: 0; background: linear-gradient(135deg, #DCE7F5, #F0F3F7); }
-.sh-bc-badges { position: absolute; top: 14px; left: 14px; right: 64px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
-.sh-bc-badge { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; color: var(--sh-ink); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
-.sh-bc-badge svg { color: #E5484D; }
-.sh-bc-badge--type { background: var(--sh-navy); color: #fff; }
+.sh-bc-badges { position: absolute; top: 12px; left: 12px; right: 60px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.sh-bc-badge { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.96); font-size: 12px; font-weight: 600; color: var(--sh-ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14); }
+.sh-bc-badge svg { color: var(--sh-navy); }
+.sh-bc-badge--type { font-weight: 700; color: var(--sh-navy); }
 .sh-bc-heart { position: absolute; top: 9px; right: 9px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: none; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35)); transition: transform 0.15s; }
 .sh-bc-heart:hover { transform: scale(1.08); }
 .sh-bc-heart.is-saved { color: #E5484D; }
@@ -159,31 +159,27 @@
 .sh-bc-dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 2px rgba(0, 0, 0, 0.25); transition: background-color 0.2s, transform 0.2s; }
 .sh-bc-dots span.is-active { background: #fff; transform: scale(1.15); }
 
-.sh-bc-body { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; color: var(--sh-ink); }
+.sh-bc-body { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 0; color: var(--sh-ink); }
 .sh-bc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.sh-bc-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 500; }
-@media (max-width: 600px) { .sh-bc-meta { font-size: 17px; } }
-.sh-bc-rate { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 15px; font-weight: 700; }
+.sh-bc-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.sh-bc-rate { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: 14px; font-weight: 600; }
 .sh-bc-rate svg { color: #E5484D; }
-.sh-bc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.sh-bc-chips li { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 1px solid #DEDEDE; border-radius: 999px; font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+.sh-bc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.sh-bc-chips li { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #F5F3F0; font-size: 12.5px; font-weight: 600; color: #4A4A4A; white-space: nowrap; }
 .sh-bc-ok { color: #1F8A5B; }
-.sh-bc-specs { display: flex; flex-wrap: wrap; row-gap: 2px; font-size: 14.5px; line-height: 21px; color: #6A6A6A; }
+.sh-bc-specs { display: flex; flex-wrap: wrap; row-gap: 2px; font-size: 14px; line-height: 20px; color: #6A6A6A; }
 .sh-bc-specs span { white-space: nowrap; }
-.sh-bc-specs span + span::before { content: '·'; margin: 0 7px; color: #B5B5B5; }
-/* alt alan: fiyat solda, cashback notu sakin bir rozet (satıra sığmazsa alta iner) */
-.sh-bc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding: 14px 18px 16px; border-top: 1px solid #EFEFEF; background: #fff; }
-.sh-bc-price { font-size: 15px; color: var(--sh-ink); }
-.sh-bc-price b { margin: 0 2px; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
-.sh-bc-perk { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border: none; border-radius: 999px; background: #EAF6FB; font-family: var(--sh-sans); font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--sh-navy); }
+.sh-bc-specs span + span::before { content: '·'; margin: 0 6px; color: #B5B5B5; }
+/* alt alan (Airbnb tarzı): fiyat satırı, altında küçük ve sakin cashback notu; ayırıcı çizgi yok */
+.sh-bc-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: auto; padding: 12px 16px 16px; background: #fff; }
+.sh-bc-price { font-size: 14px; color: #6A6A6A; }
+.sh-bc-price b { margin: 0 2px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--sh-ink); }
+.sh-bc-perk { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: none; background: none; font-family: var(--sh-sans); font-size: 12.5px; font-weight: 600; line-height: 18px; white-space: nowrap; color: var(--sh-navy); }
 .sh-bc-perk svg { flex-shrink: 0; color: #2E9BC6; }
-.sh-bc-perk--btn { cursor: pointer; transition: background-color 0.15s; }
-.sh-bc-perk--btn:hover { background: #DCEFF8; }
-@media (max-width: 860px) {
-  .sh-bc-perk { height: 36px; padding: 0 14px 0 12px; font-size: 13.5px; }
-  .sh-bc-perk--btn { position: relative; }
-  .sh-bc-perk--btn::after { content: ''; position: absolute; inset: -4px 0; }
-}
+.sh-bc-perk--btn { position: relative; cursor: pointer; }
+.sh-bc-perk--btn:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* küçük yazı ama telefonda parmakla rahat basılsın: dokunma alanı görünenden büyük */
+.sh-bc-perk--btn::after { content: ''; position: absolute; inset: -6px -8px -10px; }
 
 /* ---------- tekne kiralama: filtre paneli + sonuçlar ---------- */
 .sh-rl-page { padding: 28px 0 0; }
@@ -3236,9 +3232,9 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-rl-sub, .sh-rl-page--dest .sh-rl-sub { font-size: 15.5px; line-height: 23px; }
   .sh-dst-body p, .sh-dst-body li { font-size: 15.5px; }
   /* tekne kartı: üst satır kart başlığı yerine geçer; fiyat ana sayfadaki bilet fiyatıyla aynı */
-  .sh-bc-meta { font-size: 16px; }
-  .sh-bc-price { font-size: 14px; }
-  .sh-bc-price b { font-size: 19px; }
+  .sh-bc-meta { font-size: 15px; }
+  .sh-bc-price { font-size: 13px; }
+  .sh-bc-price b { font-size: 16px; }
 
   /* --- tekne sayfası --- */
   .sh-ld-place h2 { font-size: 18px; }
@@ -3355,25 +3351,25 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-bgrid { gap: 16px; }
 
   /* tekne kartı */
-  .sh-bc { border-radius: 16px; }
+  .sh-bc { border-radius: 20px; }
   .sh-bc-media { aspect-ratio: 16 / 10; }
   .sh-bc-badges { top: 10px; left: 10px; }
-  .sh-bc-badge { height: 24px; padding: 0 9px; font-size: 11px; }
+  .sh-bc-badge { height: 24px; padding: 0 9px; font-size: 11.5px; }
   .sh-bc-heart { top: 4px; right: 4px; }
   .sh-bc-dots { bottom: 9px; }
-  .sh-bc-body { gap: 8px; padding: 12px 14px; }
+  .sh-bc-body { gap: 3px; padding: 12px 14px 0; }
   .sh-bc-meta { font-size: 15px; }
   .sh-bc-rate { font-size: 13.5px; }
-  .sh-bc-chips { gap: 6px; }
-  .sh-bc-chips li { gap: 5px; height: 29px; padding: 0 10px; font-size: 13px; }
-  .sh-bc-chips li svg { width: 14px; height: 14px; }
+  .sh-bc-chips { gap: 5px; margin-top: 5px; }
+  .sh-bc-chips li { gap: 4px; height: 24px; padding: 0 9px; font-size: 12px; }
+  .sh-bc-chips li svg { width: 13px; height: 13px; }
   .sh-bc-specs { font-size: 13.5px; line-height: 19px; }
   .sh-bc-specs span + span::before { margin: 0 5px; }
-  .sh-bc-foot { gap: 6px 10px; padding: 10px 14px 12px; }
+  .sh-bc-foot { gap: 3px; padding: 10px 14px 14px; }
   .sh-bc-price { font-size: 13px; }
-  .sh-bc-price b { font-size: 17px; }
-  .sh-bc-perk { height: 30px; padding: 0 11px 0 9px; font-size: 12.5px; }
-  .sh-bc-perk svg { width: 14px; height: 14px; }
+  .sh-bc-price b { font-size: 16px; }
+  .sh-bc-perk { font-size: 12px; }
+  .sh-bc-perk svg { width: 13px; height: 13px; }
 }
 
 /* ==========================================================================
