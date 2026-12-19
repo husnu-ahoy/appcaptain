@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 // Ana sayfa — Figma tasarımı (components/home). İçerik: components/home/content.ts
 import HomeHero from '@/components/home/HomeHero'
 import { heroTicket } from '@/components/home/heroTicket'
@@ -17,8 +18,11 @@ import { fetchHomepageDestinations, fetchPublishedDestinations } from '@/lib/des
 import { SAMPLE_EXPERIENCES } from '@/lib/content/sampleExperiences'
 import { cardFromDetail, cardFromListItem, experienceMatchesText } from '@/lib/experienceFormat'
 import { ISTANBUL_LOCATIONS } from '@/components/home/content'
+import { ldJson, organizationLd } from '@/lib/structuredData'
 
 export const revalidate = 60
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
   // Hero kartındaki bilet fiyatı /deneyimler ile aynı kaynaktan: yayındakiler, yoksa örnekler.
@@ -41,6 +45,7 @@ export default async function HomePage() {
 
   return (
     <div className="sh-home sh-home--index">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(organizationLd()) }} />
       <HomeHero ticket={heroTicket(cards)} variant="c" destinations={published.map(d => ({ name: d.name, slug: d.slug }))} />
 
       <section className="sh-sect sh-sect--white" aria-label="Kiralama ve deneyimler">

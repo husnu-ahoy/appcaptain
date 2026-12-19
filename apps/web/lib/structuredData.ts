@@ -1,0 +1,103 @@
+import type { SerializedBoatDTO } from '@ahoy/shared'
+import { SITE_URL } from '@/lib/siteLinks'
+import { SUPPORT_EMAIL } from '@/lib/contact'
+import { boatTypeLabel, lowestPrice } from '@/lib/boatFormat'
+
+/**
+ * schema.org JSON-LD for search engines and AI answer engines (one consistent "Ahoy Boat"
+ * entity across the site). Only facts the page itself shows; no ratings or reviews, since
+ * the site has none yet.
+ */
+
+export const ORG_ID = `${SITE_URL}/#organization`
+
+/** Homepage: who Ahoy Boat is and how to reach it, plus the site's search. */
+export function organizationLd() {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      '@id': ORG_ID,
+      name: 'Ahoy Boat',
+      alternateName: ['Ahoy', 'ahoyboat.com'],
+      url: SITE_URL,
+      logo: `${SITE_URL}/brand/ahoy-boat-primary.png`,
+      description: 'Türkiye\'de tekne kiralama ve deniz deneyimleri pazaryeri: gulet, yelkenli, katamaran, motoryat ve RIB; saatlik, günlük, konaklamalı ve haftalık kiralama.',
+      email: SUPPORT_EMAIL,
+      areaServed: { '@type': 'Country', name: 'Türkiye' },
+      contactPoint: [
+        { '@type': 'ContactPoint', contactType: 'customer service', telephone: '+90-850-433-9070', email: SUPPORT_EMAIL, availableLanguage: ['Turkish', 'English'] },
+        { '@type': 'ContactPoint', contactType: 'customer support', telephone: '+90-850-433-9071', url: 'https://wa.me/908504339071', availableLanguage: ['Turkish', 'English'] },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: 'Ahoy Boat',
+      url: SITE_URL,
+      inLanguage: 'tr-TR',
+      publisher: { '@id': ORG_ID },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/tekne-kiralama?city={search_term_string}` },
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ]
+}
+
+const UNIT: Record<string, string> = { hourly: 'HUR', daily: 'DAY', overnight: 'DAY', weekly_charter: 'WEE' }
+
+/** A boat listing: the rental offer (lowest price the captain set) and the breadcrumb trail. */
+export function listingLd(boat: SerializedBoatDTO) {
+  const pageUrl = `${SITE_URL}/listing/${boat.id}`
+  const city = boat.features.find(f => f.key === 'city')?.value ?? null
+  const photos = boat.photos
+    .filter(p => p.publicUrl)
+    .sort((a, b) => Number(b.isCover) - Number(a.isCover) || a.sortOrder - b.sortOrder)
+    .slice(0, 6)
+    .map(p => p.publicUrl as string)
+  const low = lowestPrice(boat.pricing)
+  const type = boatTypeLabel(boat.boatType)
+  const name = boat.title?.trim() || `${type ?? 'Tekne'} kiralama`
+  const product: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${pageUrl}#product`,
+    name,
+    url: pageUrl,
+    sku: boat.id,
+    category: type ? `${type} kiralama` : 'Tekne kiralama',
+    ...(boat.description ? { description: boat.description.trim().slice(0, 500) } : {}),
+    ...(photos.length ? { image: photos } : {}),
+  }
+  if (low) {
+    product.offers = {
+      '@type': 'Offer',
+      url: pageUrl,
+      price: low.price,
+      priceCurrency: low.currency,
+      availability: 'https://schema.org/InStock',
+      seller: { '@id': ORG_ID },
+      ...(UNIT[low.listingModelKey]
+        ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: low.price, priceCurrency: low.currency, unitCode: UNIT[low.listingModelKey] } }
+        : {}),
+    }
+  }
+  const crumbs = [
+    { name: 'Ana sayfa', item: SITE_URL },
+    { name: 'Tekne kiralama', item: `${SITE_URL}/tekne-kiralama` },
+    ...(city ? [{ name: `${city} tekne kiralama`, item: `${SITE_URL}/tekne-kiralama?city=${encodeURIComponent(city)}` }] : []),
+    { name, item: pageUrl },
+  ]
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })),
+  }
+  return [product, breadcrumb]
+}
+
+/** Safe for an inline <script>: "<" cannot close the tag. */
+export const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')

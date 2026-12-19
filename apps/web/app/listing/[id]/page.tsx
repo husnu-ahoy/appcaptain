@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import ListingDetail from '@/components/listing/ListingDetail'
 import { fetchBoat, fetchBoats, fetchChatEnabled } from '@/lib/api'
 import { readTimes } from '@/lib/bookingPrice'
+import { ldJson, listingLd } from '@/lib/structuredData'
 
 type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ start?: string; end?: string; from?: string; to?: string }> }
 
@@ -13,9 +14,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const boat = await fetchBoat(id)
   if (!boat) return { title: 'İlan bulunamadı — Ahoy' }
   const title = boat.title ? `${boat.title} — Ahoy` : 'Ahoy — Tekne kiralama'
+  const description = boat.description?.slice(0, 160) ?? `${boat.title ?? 'Tekne'} — Türkiye tekne kiralama`
+  const cover = boat.photos.find(p => p.isCover && p.publicUrl)?.publicUrl ?? boat.photos.find(p => p.publicUrl)?.publicUrl
   return {
     title,
-    description: boat.description?.slice(0, 160) ?? `${boat.title ?? 'Tekne'} — Türkiye tekne kiralama`,
+    description,
+    // Dates in the query (?start=…) open the same listing: one canonical page for search engines.
+    alternates: { canonical: `/listing/${id}` },
+    openGraph: { title, description, type: 'website', url: `/listing/${id}`, ...(cover ? { images: [{ url: cover }] } : {}) },
+    twitter: { card: cover ? 'summary_large_image' : 'summary', title, description, ...(cover ? { images: [cover] } : {}) },
   }
 }
 
@@ -35,6 +42,8 @@ export default async function ListingIdPage({ params, searchParams }: Props) {
     .slice(0, 6)
 
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(listingLd(boat)) }} />
     <ListingDetail
       boat={boat}
       similar={similar}
@@ -43,5 +52,6 @@ export default async function ListingIdPage({ params, searchParams }: Props) {
       initialTimes={readTimes(from, to)}
       assistant={assistant}
     />
+    </>
   )
 }
