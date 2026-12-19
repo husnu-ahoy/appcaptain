@@ -318,6 +318,10 @@ a.sh-arrow { text-decoration: none; }
   .sh-nav--home:not(.sh-nav--compact):not(.sh-nav--open) .sh-menu-pill { height: 44px; padding: 0 6px 0 16px; gap: 10px; box-shadow: 0 2px 10px rgba(16, 24, 40, 0.09); }
   .sh-nav--home:not(.sh-nav--compact):not(.sh-nav--open) .sh-menu-pill > svg:first-child { width: 21px; height: 21px; }
   .sh-nav--home:not(.sh-nav--compact):not(.sh-nav--open) .sh-menu-pill > svg:last-child { width: 29px; height: 29px; }
+  /* kaydırınca logo en üsttekinin yalnız %15 fazlası (28px × 1.15); diğer sayfalardaki 36px değişmez
+     (2026-12-20, sahibin isteği: "aşağı kaydırınca çok büyüyor") */
+  .sh-nav--home.sh-nav--compact .sh-nav-logo .sh-logo,
+  .sh-nav--home.sh-nav--open .sh-nav-logo .sh-logo { font-size: 32.2px; }
 }
 @media (min-width: 861px) and (prefers-reduced-motion: reduce) {
   .sh-nav--home, .sh-nav--home .sh-nav-inner { transition: none; }
