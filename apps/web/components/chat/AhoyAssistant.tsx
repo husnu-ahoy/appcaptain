@@ -41,7 +41,7 @@ const COPY: Record<Variant, { placeholder: string; short: string; examples: stri
   },
 }
 
-/** Odaktayken örnek soruları harf harf yazıp silen yer tutucu. */
+/** Örnek soruları harf harf yazıp silen yer tutucu (ana sayfada hep, tekne sayfasında odakta). */
 function useTypewriter(active: boolean, examples: string[]): string {
   const [text, setText] = useState('')
   useEffect(() => {
@@ -55,6 +55,11 @@ function useTypewriter(active: boolean, examples: string[]): string {
     let deleting = false
     let timer = 0
     const tick = () => {
+      // Sekme arka plandayken bekle: görünmeyen yazı için durum güncellemesi yapılmaz.
+      if (document.hidden) {
+        timer = window.setTimeout(tick, 600)
+        return
+      }
       const target = examples[example]!
       if (!deleting) {
         length += 1
@@ -95,7 +100,23 @@ export default function AhoyAssistant({ variant = 'home' }: { variant?: Variant 
   const logRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLElement>(null)
   const stickToBottom = useRef(true)
-  const typed = useTypewriter(focused && input.length === 0, copy.examples)
+
+  // Ana sayfada çubuk hep canlı (sahibin isteği, 2026-12-19): örnek sorular odak beklemeden yazılır,
+  // parıltı sürekli nefes alır. Sayfayı yormamak için yalnız çubuk ekrandayken ve sekme açıkken;
+  // hareket azaltma tercihinde sabit kalır. Tekne sayfasında yalnız odakta.
+  const live = variant === 'home'
+  const [onScreen, setOnScreen] = useState(false)
+  const [calm, setCalm] = useState(false)
+  useEffect(() => {
+    if (!live) return
+    setCalm(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    const el = cardRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setOnScreen(Boolean(entry?.isIntersecting)), { rootMargin: '120px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [live])
+  const typed = useTypewriter(input.length === 0 && (focused || (live && onScreen && !calm)), copy.examples)
   const started = messages.length > 0
 
   // Yanıt akarken konuşma alanı aşağıda kalsın (kullanıcı yukarı kaydırmadıysa).
@@ -155,10 +176,11 @@ export default function AhoyAssistant({ variant = 'home' }: { variant?: Variant 
     }
   }
 
-  const placeholder = focused ? typed : narrow ? copy.short : copy.placeholder
+  const animating = input.length === 0 && (focused || (live && onScreen && !calm))
+  const placeholder = animating ? typed : narrow ? copy.short : copy.placeholder
 
   const body = (
-    <section className={`sh-ask sh-ask--${variant}`} ref={cardRef} onPointerDown={chat.arm} aria-label={copy.label}>
+    <section className={`sh-ask sh-ask--${variant}${live ? ' sh-ask--live' : ''}`} ref={cardRef} onPointerDown={chat.arm} aria-label={copy.label}>
       {started && (
         <div className="sh-ask-convo">
           <div className="sh-ask-convo-bar">

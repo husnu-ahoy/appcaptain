@@ -224,6 +224,23 @@
 .sh-ask-legal { max-width: 720px; margin: 12px auto 0; color: var(--sh-gray); font-size: 12px; line-height: 1.45; text-align: center; }
 .sh-ask-legal a { color: var(--sh-navy); font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
 
+/* ana sayfa: parıltı hep açık ve yavaşça yer değiştirir (yeşil ↔ mor); odak beklemez */
+.sh-ask--live .sh-ask-bar { border-color: #CFE3DF; animation: shAskGlow 5s ease-in-out infinite; }
+@keyframes shAskGlow {
+  0%, 100% {
+    box-shadow:
+      -24px 0 44px -14px rgba(85, 169, 157, 0.45),
+      24px 0 44px -14px rgba(124, 92, 246, 0.38),
+      0 10px 30px -18px rgba(16, 24, 40, 0.28);
+  }
+  50% {
+    box-shadow:
+      -24px 0 50px -12px rgba(124, 92, 246, 0.4),
+      24px 0 50px -12px rgba(85, 169, 157, 0.5),
+      0 10px 30px -18px rgba(16, 24, 40, 0.28);
+  }
+}
+
 /* tekne ilanı: "Kaptana mesaj gönder"in altında, bölümün tüm genişliğinde, daha küçük */
 .sh-ld-host:has(.sh-ask--listing) { flex-wrap: wrap; }
 .sh-ask--listing { flex: 1 0 100%; min-width: 0; }
@@ -256,6 +273,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sh-chat-dots span { animation: none; }
+  .sh-ask--live .sh-ask-bar {
+    animation: none;
+    box-shadow:
+      -24px 0 44px -14px rgba(85, 169, 157, 0.45),
+      24px 0 44px -14px rgba(124, 92, 246, 0.38),
+      0 10px 30px -18px rgba(16, 24, 40, 0.28);
+  }
   .sh-ask-bar,
   .sh-ask-send,
   .sh-chat-card { transition: none; }
