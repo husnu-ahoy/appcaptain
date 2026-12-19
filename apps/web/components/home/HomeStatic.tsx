@@ -11,16 +11,14 @@ export function CashbackCard() {
     <div className="sh-cash-wrap">
       <div className="sh-container">
         <div className="sh-cash">
-          {/* Fotoğraf: kullanıcının gönderdiği ahşap gezi teknesi (12-17). Karadaki tekne kesildi, gövdedeki ad ve numara
-              silindi; su çizgisinin altına eski cashback görselinin pruva dalgası (aynalanmış) ve koyu su eklendi.
-              12-18: fotoğrafın kenarında kesik kalan baş platformu/korkuluk temizlendi (pruva bandında biter); başka
-              teknenin arkasında kalan kıç, içe kıvrılan gölgeli bir ayna kıçla kapatıldı. */}
+          {/* Görsel: kullanıcının Figma'da ürettirdiği flybridge motoryat (12-19), şeffaf PNG'den webp'e çevrildi;
+              pruva dosyada sola bakar, CSS aynalar. Önceki sürümler (ahşap tekne, Pexels kesimi) git'te. */}
           <Image
             className="sh-cash-yacht"
             src="/home/cashback-tekne.webp"
-            alt="Turkuaz suda ahşap bir gezi teknesi"
-            width={1511}
-            height={747}
+            alt="Denizde seyreden flybridge motoryat"
+            width={2640}
+            height={1132}
             sizes="(max-width: 860px) 100vw, (max-width: 1199px) 50vw, 780px"
           />
           <div className="sh-cash-copy">

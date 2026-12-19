@@ -748,15 +748,15 @@ a.sh-arrow { text-decoration: none; }
 }
 /* Arka planı kesilmiş tekne: kartın sağından ve altından taşar (12-18: yazı solda, tekne sağda; tekne
    aynalanır ki pruva yine kartın dışına baksın). */
-.sh-cash-yacht { position: absolute; right: -56px; bottom: 0; width: 780px; height: auto; pointer-events: none; transform: scaleX(-1); }
+.sh-cash-yacht { position: absolute; right: -56px; bottom: -30px; width: 860px; height: auto; pointer-events: none; transform: scaleX(-1); }
 /* yazı kartın sol sütununda akar; uzarsa kart da uzar */
 .sh-cash { min-height: 409px; height: auto; padding: 62px 750px 44px 40px; }
 /* akışta kalır (kart uzar) ama teknenin üstünde çizilir: tekne yazıyı hiçbir genişlikte örtmez */
 .sh-cash-copy { position: relative; z-index: 1; }
 /* 1200–1279: kart daha dar; yazı iki satıra sığsın, kart dışına taşmasın */
 @media (min-width: 1200px) and (max-width: 1399px) {
-  .sh-cash-yacht { width: 700px; }
-  .sh-cash { padding-right: 676px; }
+  .sh-cash-yacht { width: 760px; }
+  .sh-cash { padding-right: 700px; }
   .sh-cash-title { font-size: 32px; line-height: 40px; }
 }
 .sh-cash-brand { display: flex; align-items: center; gap: 12px; }
@@ -1171,7 +1171,7 @@ a.sh-arrow { text-decoration: none; }
   .sh-rail { grid-auto-columns: calc((100% - 64px) / 3); }
   /* tablet: yazı solda, tekne sağda (alt alta dizince teknenin iki yanı boş kalıyordu) */
   .sh-cash { height: auto; min-height: 380px; padding: 48px 50% 48px 32px; }
-  .sh-cash-yacht { right: -32px; top: 50%; bottom: auto; width: 50%; transform: translateY(-46%) scaleX(-1); }
+  .sh-cash-yacht { right: -32px; bottom: -20px; width: 56%; transform: scaleX(-1); }
   .sh-trust { grid-template-columns: 1fr; padding: 360px 24px 24px; }
   .sh-trust-copy { padding: 0 0 24px; }
   .sh-trust-list { grid-template-rows: none; }
