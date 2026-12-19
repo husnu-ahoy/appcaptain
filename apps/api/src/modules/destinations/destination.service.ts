@@ -11,6 +11,7 @@ import { webUrl } from "../../lib/mail/links.js";
 import type { MailLogger } from "../../lib/mail/send.js";
 import { storageFileName } from "../../lib/sanitize.js";
 import { getSupabaseAdmin, PHOTOS_BUCKET, publicUrl } from "../../lib/supabase.js";
+import { refreshWebsite } from "../../lib/website-refresh.js";
 import { assertOwnedStoragePath } from "../boat-onboarding/storage-paths.js";
 
 /**
@@ -417,22 +418,7 @@ export async function sitemapEntries() {
 
 /* ---------------------------- website cache ---------------------------- */
 
-/**
- * Asks the website to refresh destination pages now (best effort, never awaited by
- * the admin action). Without WEB_REVALIDATE_SECRET the pages refresh by themselves
- * within five minutes.
- */
+/** Asks the website to refresh destination pages now (best effort, never awaited by the admin action). */
 export function notifyWebsite(log?: MailLogger) {
-  const secret = env.WEB_REVALIDATE_SECRET;
-  if (!secret) return;
-  void fetch(webUrl("/api/revalidate"), {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${secret}` },
-    body: JSON.stringify({ tags: ["destinations"] }),
-    signal: AbortSignal.timeout(5000),
-  })
-    .then((res) => {
-      if (!res.ok) log?.warn({ status: res.status }, "website refresh refused");
-    })
-    .catch((err: unknown) => log?.warn({ err }, "website refresh failed"));
+  refreshWebsite(["destinations"], log);
 }

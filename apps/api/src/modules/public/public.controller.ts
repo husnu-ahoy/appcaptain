@@ -1,8 +1,12 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import { assertValidGeoFilter, GeoFilterError, type GeoFilter } from "@ahoy/database";
+import { BLOG_CATEGORY_SLUGS, BLOG_LIMITS } from "@ahoy/shared";
 import { HttpError } from "../../lib/errors.js";
+import { parseTyped } from "../../lib/validate.js";
 import * as service from "./services/public.service.js";
 import * as destinationService from "../destinations/destination.service.js";
+import * as blogService from "../blog/blog.service.js";
 
 const DEFAULT_RADIUS_KM = 25;
 
@@ -38,6 +42,21 @@ export function parseGeoQuery(q: { bbox?: string; near?: string; radiusKm?: stri
   }
   return filter;
 }
+
+/** GET /public/blog: an unknown category or a bad number is a 400, never an empty list. */
+const blogListQuery = z.object({
+  category: z
+    .enum(BLOG_CATEGORY_SLUGS as unknown as [string, ...string[]], { errorMap: () => ({ message: "Bilinmeyen kategori" }) })
+    .optional(),
+  q: z.string().optional(),
+  featured: z
+    .enum(["true", "false", "1", "0"])
+    .optional()
+    .transform((v) => v === "true" || v === "1"),
+  exclude: z.string().trim().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(BLOG_LIMITS.pageSize).default(12),
+  offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
+});
 
 /**
  * Public (unauthenticated) marketplace endpoints — consumed by apps/web.
@@ -84,6 +103,16 @@ export async function publicRoutes(app: FastifyInstance) {
     const { slug } = req.params as { slug: string };
     const { preview } = req.query as { preview?: string };
     return destinationService.getPublic(slug, preview);
+  });
+
+  /** Published blog posts, newest first: lists, category pages, search, related posts. */
+  app.get("/blog", async (req) => blogService.listPublished(parseTyped(blogListQuery, req.query)));
+
+  /** One post; a draft only with its admin preview link (`preview`). */
+  app.get("/blog/:slug", async (req) => {
+    const { slug } = req.params as { slug: string };
+    const { preview } = req.query as { preview?: string };
+    return blogService.getPublic(slug, typeof preview === "string" ? preview : undefined);
   });
 
   /** What the web's sitemap.xml lists from the database. */
