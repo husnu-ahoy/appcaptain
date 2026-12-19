@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Info, RotateCcw, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, RotateCcw, SlidersHorizontal, X } from 'lucide-react'
 import ExperienceListCard from '@/components/experience/ExperienceListCard'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 import {
@@ -223,7 +223,6 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
     setQ('')
     setTypeSlug(null)
   }
-  const hasSample = experiences.some(e => e.sample)
   /** Başlık kartlarındaki sayılar: tüm deneyimler üzerinden, filtrelerden bağımsız. */
   const headingCounts = useMemo(() => {
     const counts: Record<string, number> = { [ALL_EXPERIENCES.slug]: experiences.length }
@@ -387,16 +386,6 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
                   )}
                 </div>
               </div>
-
-              {hasSample && (
-                <div className="sh-xh-note" role="note">
-                  <Info size={18} strokeWidth={2} aria-hidden="true" />
-                  <p>
-                    Yayında henüz deneyim yok. Aşağıdaki <b>örnek deneyimler</b>, kaptanların ekleyeceği deneyimlerin nasıl görüneceğini gösterir;
-                    rezervasyona kapalıdır.
-                  </p>
-                </div>
-              )}
 
               {filtered.length > 0 ? (
                 <div className="sh-xc-grid">
