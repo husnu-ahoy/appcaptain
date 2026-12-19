@@ -13,6 +13,7 @@ import {
   faCircleQuestion,
   faClipboardList,
   faCommentDots,
+  faFileLines,
   faGaugeHigh,
   faGear,
   faGlobe,
@@ -247,6 +248,7 @@ const NAV_GROUPS: { title: string; items: NavLinkItem[] }[] = [
     title: "Katalog",
     items: [
       { href: "/destinations", label: "Destinasyonlar", icon: faLocationDot },
+      { href: "/blog", label: "Blog", icon: faFileLines },
       { href: "/brands", label: "Markalar", icon: faTags },
       { href: "/brand-model-requests", label: "Marka Talepleri", icon: faBuilding },
     ],
