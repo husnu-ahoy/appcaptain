@@ -25,8 +25,10 @@ before(async () => {
 
 after(() => app?.close());
 
+// Captain login: an unsafe route without a Turnstile check (a deployed API without
+// TURNSTILE_SECRET_KEY refuses the Turnstile-protected forms with 503, see turnstile-missing-deployed.test.ts).
 const post = (headers: Record<string, string>) =>
-  app.inject({ method: "POST", url: "/api/v1/bookings", payload: {}, headers });
+  app.inject({ method: "POST", url: "/api/v1/auth/login", payload: {}, headers });
 
 test("cross-site POST carrying cookies is refused before any handler runs", async () => {
   const res = await post({ origin: "https://evil.example", cookie: "admin_token=stolen" });

@@ -11,6 +11,7 @@ import type {
   CreateBookingResult,
 } from "../booking.repository.js";
 import { toBookingDTO } from "../booking.repository.js";
+import { blockCoversBooking, type BookingWindow } from "../occupancy.js";
 
 /** Overlap test used everywhere: dates are inclusive, as in the original check. */
 function overlapping(boatId: string, startDate: Date, endDate: Date) {
@@ -18,6 +19,30 @@ function overlapping(boatId: string, startDate: Date, endDate: Date) {
     boatId,
     AND: [{ startDate: { lte: endDate } }, { endDate: { gte: startDate } }],
   } satisfies Prisma.BookingWhereInput;
+}
+
+type Db = Prisma.TransactionClient | typeof prisma;
+
+/**
+ * The captain's side of the calendar: manual blocks and mock ("offline")
+ * reservations. Both make the dates unavailable to guests, exactly as a
+ * PENDING/APPROVED booking does (see ../occupancy.ts).
+ */
+async function findCalendarConflict(db: Db, boatId: string, booking: BookingWindow) {
+  const range = { startDate: { lte: booking.endDate }, endDate: { gte: booking.startDate } };
+  const blocks = await db.calendarBlock.findMany({
+    where: { boatId, ...range },
+    select: { model: true, startDate: true, endDate: true, startTime: true, endTime: true },
+    orderBy: { startDate: "asc" },
+  });
+  const block = blocks.find((b) => blockCoversBooking(b, booking));
+  if (block) return { startDate: block.startDate, endDate: block.endDate };
+  const mock = await db.calendarMockReservation.findFirst({
+    where: { boatId, ...range },
+    select: { startDate: true, endDate: true },
+    orderBy: { startDate: "asc" },
+  });
+  return mock ?? null;
 }
 
 /**
@@ -51,7 +76,8 @@ export class PrismaBookingRepository implements BookingRepository {
       where: { ...overlapping(boatId, startDate, endDate), status: { in: ACTIVE_STATUSES } },
       select: { startDate: true, endDate: true },
     });
-    return row ?? null;
+    if (row) return row;
+    return findCalendarConflict(prisma, boatId, { rentalType: "DAILY", startDate, endDate });
   }
 
   async createIfAvailable(input: CreateBookingInput, captainId: string): Promise<CreateBookingResult> {
@@ -59,10 +85,18 @@ export class PrismaBookingRepository implements BookingRepository {
     const endDate = new Date(input.endDate);
     return prisma.$transaction(async (tx) => {
       await lockBoat(tx, input.boatId);
-      const clash = await tx.booking.findFirst({
-        where: { ...overlapping(input.boatId, startDate, endDate), status: { in: ACTIVE_STATUSES } },
-        select: { startDate: true, endDate: true },
-      });
+      const clash =
+        (await tx.booking.findFirst({
+          where: { ...overlapping(input.boatId, startDate, endDate), status: { in: ACTIVE_STATUSES } },
+          select: { startDate: true, endDate: true },
+        })) ??
+        (await findCalendarConflict(tx, input.boatId, {
+          rentalType: input.rentalType,
+          startDate,
+          endDate,
+          startTime: input.startTime,
+          endTime: input.endTime,
+        }));
       if (clash) return { ok: false as const, conflict: clash };
 
       const row = await tx.booking.create({
@@ -129,19 +163,21 @@ export class PrismaBookingRepository implements BookingRepository {
     return prisma.$transaction(async (tx) => {
       const current = await tx.booking.findUnique({
         where: { id },
-        select: { boatId: true, startDate: true, endDate: true },
+        select: { boatId: true, startDate: true, endDate: true, rentalType: true, startTime: true, endTime: true },
       });
       if (!current) return { ok: false as const, reason: "not_found" as const };
 
       await lockBoat(tx, current.boatId);
-      const clash = await tx.booking.findFirst({
-        where: {
-          ...overlapping(current.boatId, current.startDate, current.endDate),
-          id: { not: id },
-          status: BookingStatus.APPROVED,
-        },
-        select: { startDate: true, endDate: true },
-      });
+      // Another APPROVED booking, or a block/mock reservation the captain added after the request came in.
+      const clash =
+        (await tx.booking.findFirst({
+          where: {
+            ...overlapping(current.boatId, current.startDate, current.endDate),
+            id: { not: id },
+            status: BookingStatus.APPROVED,
+          },
+          select: { startDate: true, endDate: true },
+        })) ?? (await findCalendarConflict(tx, current.boatId, current));
       if (clash) return { ok: false as const, reason: "conflict" as const, conflict: clash };
 
       // Conditional transition: a REJECTED/CANCELLED booking can no longer be approved.
@@ -187,20 +223,26 @@ export class PrismaBookingRepository implements BookingRepository {
   }
 
   async listAvailability(boatId: string) {
-    const rows = await prisma.booking.findMany({
-      where: {
-        boatId,
-        status: { in: ACTIVE_STATUSES },
-        endDate: { gte: new Date() },
-      },
-      select: { startDate: true, endDate: true, status: true },
-      orderBy: { startDate: "asc" },
-    });
-    return rows.map((r) => ({
+    const today = new Date();
+    const future = { boatId, endDate: { gte: today } };
+    const [rows, blocks, mocks] = await Promise.all([
+      prisma.booking.findMany({
+        where: { ...future, status: { in: ACTIVE_STATUSES } },
+        select: { startDate: true, endDate: true, status: true },
+      }),
+      // The captain's own blocks and offline reservations are just as unavailable to guests.
+      prisma.calendarBlock.findMany({ where: future, select: { startDate: true, endDate: true } }),
+      prisma.calendarMockReservation.findMany({ where: future, select: { startDate: true, endDate: true } }),
+    ]);
+    const iso = (r: { startDate: Date; endDate: Date }) => ({
       startDate: r.startDate.toISOString(),
       endDate: r.endDate.toISOString(),
-      status: r.status as BookingStatus,
-    }));
+    });
+    return [
+      ...rows.map((r) => ({ ...iso(r), status: r.status as BookingStatus })),
+      ...blocks.map((b) => ({ ...iso(b), status: "BLOCKED" as const })),
+      ...mocks.map((m) => ({ ...iso(m), status: "BLOCKED" as const })),
+    ].sort((a, b) => a.startDate.localeCompare(b.startDate));
   }
 
   async listByGuestEmail(email: string) {

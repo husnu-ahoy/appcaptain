@@ -64,14 +64,17 @@ export class PrismaBookingCalendarRepository
   }
 
   async getActiveBookingsByBoatAndRange(boatId: string, start: Date, end: Date) {
-    const rows = await prisma.reservation.findMany({
+    // Guest requests live in `bookings` (modules/bookings). PENDING counts as taken,
+    // exactly as it does for guests on the public availability endpoint.
+    const rows = await prisma.booking.findMany({
       where: {
         boatId,
-        status: { in: ["PENDING", "CONFIRMED"] },
+        status: { in: ["PENDING", "APPROVED"] },
         startDate: { lte: end },
         endDate: { gte: start },
       },
       select: { id: true, startDate: true, endDate: true },
+      orderBy: { startDate: "asc" },
     });
     return rows;
   }

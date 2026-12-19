@@ -4,7 +4,8 @@ import type { FastifyInstance } from "fastify";
 
 // This file runs in its own process: a deployed API that was given Cloudflare's
 // public test secret by mistake. That secret passes any token, so trusting it
-// would let every script through: the key is ignored and requests behave as before.
+// would let every script through: the key is ignored and, because the API is
+// deployed, the protected forms fail closed with 503 until the real key is set.
 Object.assign(process.env, {
   NODE_ENV: "production",
   JWT_SECRET: "c".repeat(40),
@@ -28,12 +29,13 @@ before(async () => {
 
 after(() => app?.close());
 
-test("a deployed API ignores Cloudflare's test secret", async () => {
-  const { turnstileMode } = await import("../src/lib/turnstile.ts");
+test("a deployed API ignores Cloudflare's test secret and refuses the protected forms", async () => {
+  const { turnstileMode, turnstileFailClosed } = await import("../src/lib/turnstile.ts");
   assert.equal(turnstileMode, "test-key-ignored");
+  assert.equal(turnstileFailClosed, true);
 
-  const res = await app.inject({ method: "POST", url: "/api/v1/bookings", payload: {} });
-  assert.equal(res.statusCode, 400);
-  assert.equal(res.json().code, "VALIDATION_ERROR");
-  assert.equal(fetchCalls, 0);
+  const res = await app.inject({ method: "POST", url: "/api/v1/bookings", payload: { turnstileToken: "anything" } });
+  assert.equal(res.statusCode, 503);
+  assert.equal(res.json().code, "TURNSTILE_NOT_CONFIGURED");
+  assert.equal(fetchCalls, 0, "the test secret is never sent to Cloudflare");
 });

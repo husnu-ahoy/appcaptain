@@ -27,9 +27,13 @@ export async function buildApp() {
   });
 
   if (isDeployed && turnstileMode === "off") {
-    app.log.warn("TURNSTILE_SECRET_KEY is not set: booking requests and first messages are accepted without a Turnstile check");
+    app.log.error(
+      "TURNSTILE_SECRET_KEY is not set on a deployed API: booking requests, first messages, support tickets, newsletter sign-ups and assistant sessions are REFUSED (503 TURNSTILE_NOT_CONFIGURED) until the widget's secret key is set"
+    );
   } else if (turnstileMode === "test-key-ignored") {
-    app.log.error("TURNSTILE_SECRET_KEY is a Cloudflare test key, which lets any script through: Turnstile checks stay off until the widget's real secret key is set");
+    app.log.error(
+      "TURNSTILE_SECRET_KEY is a Cloudflare test key, which would let any script through: on a deployed API the protected requests are REFUSED (503) until the widget's real secret key is set"
+    );
   }
 
   // Known production/local origins that are always allowed, merged with the

@@ -65,9 +65,12 @@ export interface BookingListResponse {
   pendingCount: number;
 }
 
-/** A busy date range for availability calendars. */
+/**
+ * A busy date range for availability calendars: a PENDING/APPROVED guest booking,
+ * or BLOCKED for the captain's own calendar blocks and offline reservations.
+ */
 export interface BookingBlockedRange {
   startDate: string;
   endDate: string;
-  status: BookingStatus;
+  status: BookingStatus | "BLOCKED";
 }

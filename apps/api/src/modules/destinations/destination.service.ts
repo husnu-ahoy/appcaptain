@@ -9,7 +9,7 @@ import { env } from "../../config/env.js";
 import { badRequest, HttpError, notFound } from "../../lib/errors.js";
 import { webUrl } from "../../lib/mail/links.js";
 import type { MailLogger } from "../../lib/mail/send.js";
-import { sanitizeStorageFileName } from "../../lib/sanitize.js";
+import { storageFileName } from "../../lib/sanitize.js";
 import { getSupabaseAdmin, PHOTOS_BUCKET, publicUrl } from "../../lib/supabase.js";
 import { assertOwnedStoragePath } from "../boat-onboarding/storage-paths.js";
 
@@ -233,7 +233,7 @@ async function removeStorageObject(path: string) {
 export async function createCoverUploadUrl(id: string, fileName: string) {
   const exists = await prisma.destination.count({ where: { id } });
   if (!exists) throw notFound("Destinasyon bulunamadı");
-  const path = `${coverFolder(id)}${randomUUID()}-${sanitizeStorageFileName(fileName)}`;
+  const path = `${coverFolder(id)}${randomUUID()}-${storageFileName(fileName, "photo")}`;
   const { data, error } = await getSupabaseAdmin().storage.from(PHOTOS_BUCKET).createSignedUploadUrl(path);
   if (error) throw badRequest(error.message);
   return { bucket: PHOTOS_BUCKET, path, token: data.token, signedUrl: data.signedUrl };

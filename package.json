@@ -17,7 +17,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "db:generate": "turbo run db:generate",
     "db:migrate": "pnpm --filter @ahoy/database db:migrate",
-    "db:push": "pnpm --filter @ahoy/database db:push",
+    "db:deploy": "pnpm --filter @ahoy/database db:deploy",
     "db:studio": "pnpm --filter @ahoy/database db:studio"
   },
   "devDependencies": {

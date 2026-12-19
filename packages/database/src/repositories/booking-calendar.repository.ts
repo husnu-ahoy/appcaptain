@@ -21,7 +21,7 @@ export interface UpdateBlockData {
   endTime?: string | null;
 }
 
-/** Minimal shape returned from the Reservation table for availability checks. */
+/** Minimal shape of a PENDING/APPROVED guest booking (table `bookings`) for availability checks. */
 export interface ReservationDateRange {
   id: string;
   startDate: Date;

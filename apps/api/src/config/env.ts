@@ -84,8 +84,9 @@ const envSchema = z.object({
   API_URL: z.string().default("http://localhost:4000"),
 
   // Cloudflare Turnstile secret key (bot check on public forms, see lib/turnstile.ts).
-  // Optional: while it is empty, booking requests and first messages are accepted
-  // without a token, so the web can ship the widget before the API enforces it.
+  // Optional locally: while it is empty, booking requests and first messages are
+  // accepted without a token. On a deployed API (production or Vercel) an empty or
+  // test key makes those requests fail with 503 until the real secret is set.
   TURNSTILE_SECRET_KEY: z
     .string()
     .optional()

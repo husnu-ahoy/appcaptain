@@ -15,7 +15,7 @@ before(async () => {
       values ('boat_1', '00000000-0000-0000-0000-000000000001', now()),
              ('boat_2', '00000000-0000-0000-0000-000000000001', now());
   `);
-  await db.exec(sqlFile("security/002_booking_overlap_guard.sql"));
+  await db.exec(sqlFile("migrations/20261219120100_booking_overlap_guard/migration.sql"));
 });
 
 const book = (boat: string, start: string, end: string, status: string) =>

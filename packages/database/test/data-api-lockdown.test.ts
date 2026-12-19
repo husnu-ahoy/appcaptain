@@ -5,7 +5,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { asRole, createSupabaseLikeDb, outcome, publicTables, sqlFile } from "./supabase-sandbox.ts";
 
 const UID = "6f0c9b2e-2a7e-4a59-9a8e-1f6d3c2b1a00";
-const LOCKDOWN = sqlFile("security/001_lock_down_data_api.sql");
+const LOCKDOWN = sqlFile("migrations/20261219120000_lock_down_data_api/migration.sql");
 const POLICIES = sqlFile("supabase-policies.sql");
 const POLICIES_BEFORE_001 = readFileSync(new URL("./fixtures/supabase-policies.before-001.sql", import.meta.url), "utf8");
 
@@ -113,7 +113,7 @@ describe("storage buckets (supabase-policies.sql + 003)", () => {
   test("buckets keep their privacy and get size/type limits", async () => {
     const db = await createSupabaseLikeDb();
     await db.exec(POLICIES);
-    await db.exec(sqlFile("security/003_storage_bucket_limits.sql"));
+    await db.exec(sqlFile("migrations/20261219120200_storage_bucket_limits/migration.sql"));
     const { rows } = await db.query<{ id: string; public: boolean; svg: boolean; pdf: boolean; limited: boolean }>(`
       select id, public, 'image/svg+xml' = any(allowed_mime_types) as svg,
              'application/pdf' = any(allowed_mime_types) as pdf, file_size_limit > 0 as limited

@@ -16,7 +16,7 @@
     "build": "node scripts/build.mjs",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:push": "prisma db push",
+    "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:seed": "tsx seeds/seed.ts",
     "db:seed:messaging": "tsx seeds/messaging-demo.seed.ts",

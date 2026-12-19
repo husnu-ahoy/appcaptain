@@ -71,6 +71,13 @@ export const turnstileMode: "on" | "off" | "test-key-ignored" = config
     : "off";
 
 /**
+ * A deployed API without a usable secret fails closed: the forms that need a
+ * human check answer 503 instead of silently accepting every script (security
+ * audit 2026-12-19, A-13). Locally the check simply stays off.
+ */
+export const turnstileFailClosed = deployed && !config;
+
+/**
  * POSTs one token to siteverify. Network errors, timeouts and `internal-error`
  * are retried once with the same idempotency key, so the retry cannot fail as
  * a duplicate. Throws when Cloudflare cannot be reached at all.
@@ -109,12 +116,21 @@ export async function siteverify(
 
 /**
  * Rejects the request unless its JSON body carries `turnstileToken`, a fresh
- * token issued for `action`. Does nothing while TURNSTILE_SECRET_KEY is unset.
+ * token issued for `action`. Locally it does nothing while TURNSTILE_SECRET_KEY
+ * is unset; on a deployed API a missing or test secret refuses the request.
  * Call it before any other work, so a script without a token never reaches
  * the database.
  */
 export async function assertTurnstile(req: FastifyRequest, action: TurnstileAction): Promise<void> {
-  if (!config) return;
+  if (!config) {
+    if (!turnstileFailClosed) return;
+    req.log.error({ action, mode: turnstileMode }, "turnstile: no usable TURNSTILE_SECRET_KEY on a deployed API; request refused");
+    throw new HttpError(
+      503,
+      "Güvenlik doğrulaması şu an yapılandırılmamış. Lütfen daha sonra tekrar dene.",
+      "TURNSTILE_NOT_CONFIGURED"
+    );
+  }
 
   const body = req.body as { turnstileToken?: unknown } | null | undefined;
   const token = body?.turnstileToken;

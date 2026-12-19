@@ -43,7 +43,7 @@ import {
   draftPricingSchema,
 } from "@ahoy/shared";
 import { badRequest, conflict, notFound } from "../../../lib/errors.js";
-import { sanitizeStorageFileName } from "../../../lib/sanitize.js";
+import { storageFileName } from "../../../lib/sanitize.js";
 import {
   DOCUMENTS_BUCKET,
   PHOTOS_BUCKET,
@@ -249,7 +249,7 @@ export async function deleteExtra(boatId: string, extraId: string) {
 /* --------------------------- Step 5: Photos ------------------------ */
 
 export async function createPhotoUploadUrl(boatId: string, fileName: string) {
-  const path = `${boatId}/${randomUUID()}-${sanitizeStorageFileName(fileName)}`;
+  const path = `${boatId}/${randomUUID()}-${storageFileName(fileName, "photo")}`;
   const { data, error } = await getSupabaseAdmin()
     .storage.from(PHOTOS_BUCKET)
     .createSignedUploadUrl(path);
@@ -302,7 +302,7 @@ export async function deletePhoto(boatId: string, photoId: string) {
 /* ---------------------- Boat plan (Stay Included) ------------------ */
 
 export async function createBoatPlanUploadUrl(boatId: string, fileName: string) {
-  const path = `${boatId}/boat-plan/${randomUUID()}-${sanitizeStorageFileName(fileName)}`;
+  const path = `${boatId}/boat-plan/${randomUUID()}-${storageFileName(fileName, "boat-plan")}`;
   const { data, error } = await getSupabaseAdmin()
     .storage.from(PHOTOS_BUCKET)
     .createSignedUploadUrl(path);
@@ -346,7 +346,7 @@ export async function createDocumentUploadUrl(
   if (!(await boatRepository.documentTypeExists(documentTypeKey))) {
     throw badRequest("Unknown document type");
   }
-  const path = `${boatId}/${documentTypeKey}/${randomUUID()}-${sanitizeStorageFileName(fileName)}`;
+  const path = `${boatId}/${documentTypeKey}/${randomUUID()}-${storageFileName(fileName, "document")}`;
   const { data, error } = await getSupabaseAdmin()
     .storage.from(DOCUMENTS_BUCKET)
     .createSignedUploadUrl(path);

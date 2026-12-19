@@ -118,3 +118,30 @@ test("public experience list item fills safe defaults when the row lacks card fi
     childDiscountPercent: null,
   });
 });
+
+test("upload URLs are only minted for the file types each slot accepts", async () => {
+  const { storageFileName } = await import("../src/lib/sanitize.ts");
+  assert.equal(storageFileName("IMG 0001.HEIC", "photo"), "img-0001.heic");
+  assert.equal(storageFileName("plan.pdf", "boat-plan"), "plan.pdf");
+  assert.equal(storageFileName("sigorta 2026.PDF", "document"), "sigorta-2026.pdf");
+  const code = (fn: () => unknown) => {
+    try {
+      fn();
+      return "ok";
+    } catch (e) {
+      return (e as { statusCode?: number; code?: string }).code ?? "thrown";
+    }
+  };
+  // HTML, SVG and scripts never reach the bucket, whatever Content-Type the browser sends.
+  for (const [name, kind] of [
+    ["index.html", "photo"],
+    ["logo.svg", "photo"],
+    ["payload.jpg.html", "photo"],
+    ["x.exe", "document"],
+    ["noext", "photo"],
+    ["plan.pdf", "photo"],
+    ["avatar.svg", "avatar"],
+  ] as const) {
+    assert.equal(code(() => storageFileName(name, kind)), "UNSUPPORTED_FILE_TYPE", `${kind}:${name}`);
+  }
+});
