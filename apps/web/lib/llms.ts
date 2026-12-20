@@ -126,8 +126,8 @@ const T = {
     allGuides: 'Deniz Rehberi, the Ahoy Boat blog: routes, bays and harbours, life on board, seamanship, renting a boat',
     aboutTitle: 'About Ahoy Boat',
     about: [
-      link('Why Ahoy Boat', url('/neden-ahoy')),
-      link('About us and contact', url('/hakkimizda')),
+      link('Why Ahoy Boat and contact', url('/neden-ahoy')),
+      link('About us: how it works and FAQ', url('/hakkimizda')),
       link('List your boat or tour (Ahoy Partner)', url('/partner'), 'for captains and boat owners; listings are reviewed before they go live.'),
       link('Captain panel', CAPTAIN_APP_URL, 'where captains manage listings, calendars and requests.'),
       link('Privacy policy', url('/gizlilik')),
@@ -189,8 +189,8 @@ const T = {
     allGuides: 'Deniz Rehberi: rotalar, koylar ve limanlar, teknede yaşam, denizcilik ve tekne kiralama yazıları',
     aboutTitle: 'Ahoy Boat hakkında',
     about: [
-      link('Neden Ahoy Boat', url('/neden-ahoy')),
-      link('Hakkımızda ve iletişim', url('/hakkimizda')),
+      link('Neden Ahoy Boat ve iletişim', url('/neden-ahoy')),
+      link('Hakkımızda: nasıl çalışır ve sık sorulanlar', url('/hakkimizda')),
       link('Tekneni ya da turunu listele (Ahoy Partner)', url('/partner'), 'kaptanlar ve tekne sahipleri için; ilanlar yayına girmeden önce incelenir.'),
       link('Kaptan Paneli', CAPTAIN_APP_URL, 'kaptanların ilan, takvim ve taleplerini yönettiği panel.'),
       link('Gizlilik politikası', url('/gizlilik')),

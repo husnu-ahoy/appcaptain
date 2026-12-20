@@ -87,7 +87,7 @@ export function DiscoverBanner() {
   )
 }
 
-/** Güven bölümü (/neden-ahoy). Ana sayfada bu maddeler keşfet bandının altında. */
+/** Güven bölümü (eskiden /neden-ahoy). Ana sayfada bu maddeler keşfet bandının altında. */
 export function TrustBlock() {
   return (
     <section className="sh-sect sh-sect--cream sh-trust-wrap" id="neden-ahoy" aria-labelledby="trust-title">

@@ -709,7 +709,7 @@ export default function CheckoutClient({ boat, search }: Props) {
           <div className="sh-co-guard">
             <ShieldCheck size={22} strokeWidth={1.8} aria-hidden="true" />
             <p>
-              Kaptan onaylamadan ödeme alınmaz; ilanlar yayına girmeden önce incelenir. <Link href="/neden-ahoy">Nasıl çalışır?</Link>
+              Kaptan onaylamadan ödeme alınmaz; ilanlar yayına girmeden önce incelenir. <Link href="/hakkimizda#nasil-calisir">Nasıl çalışır?</Link>
             </p>
           </div>
           {summary}

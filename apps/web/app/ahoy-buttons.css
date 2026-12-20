@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Düğme dili (tüm site, 2026-12-20). Örnek: ana sayfadaki beyaz düğme ("Cashback'i keşfet",
+   "Haritada tümünü gör", "Hikayeyi Oku"): yuvarlak, ince gri kenar, altında 3px gölge.
+   Ana eylemler aynı biçimin lacivert eşi (altta koyu lacivert kenar). Siyah dolgulu ana düğmeler
+   (ödeme adımı, kaydet, tamam) de laciverte geçti.
+
+   Burada yalnız görünüm var (renk, kenar, gölge, köşe, yazı ağırlığı); boyut ve konum her düğmenin
+   kendi kuralında kalır. Bu dosya en son yüklenir (app/layout.tsx), aynı güçteki eski kuralları ezer. Üzerine gelince /
+   basılınca hareket `translate` ile: konumu transform'la ortalanan düğmeler (ör. harita) kaymaz.
+   Kapsam dışı: ikon/ok/kapat düğmeleri, sekmeler, filtre çipleri, metin bağlantıları, arama
+   çubuklarının içindeki ara düğmeleri, başlıktaki Kaptan Paneli.
+   ========================================================================== */
+:root {
+  --sh-btn-white-shadow: inset 0 0 0 1px #E4E1DD, 0 3px 0 rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --sh-btn-white-shadow-hover: inset 0 0 0 1px #DAD6D1, 0 6px 16px rgba(16, 24, 40, 0.12);
+  --sh-btn-navy-shadow: 0 3px 0 #0E2557, 0 1px 3px rgba(16, 24, 40, 0.18);
+  --sh-btn-navy-shadow-hover: 0 3px 0 #0E2557, 0 8px 18px -6px rgba(14, 37, 87, 0.5);
+}
+
+/* ---- lacivert (ana eylem) ---- */
+:is(.sh-btn--navy, .sh-xb-cta, .sh-xa-cta, .sh-acc-cta, .sh-ibd-btn, .sh-auth-submit, .sh-co-next, .sh-set-save, .sh-xb-done) {
+  border: 0;
+  border-radius: 999px;
+  background: var(--sh-navy);
+  color: #fff;
+  box-shadow: var(--sh-btn-navy-shadow);
+  font-family: var(--sh-sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: translate 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+:is(.sh-btn--navy, .sh-xb-cta, .sh-xa-cta, .sh-acc-cta, .sh-ibd-btn, .sh-auth-submit, .sh-co-next, .sh-set-save, .sh-xb-done):hover:not(:disabled) {
+  background: #12316D;
+  color: #fff;
+  translate: 0 -1px;
+  box-shadow: var(--sh-btn-navy-shadow-hover);
+}
+
+/* ---- beyaz (ikincil); lacivert kuraldan sonra: .sh-acc-cta--ghost hem iki sınıfı taşıyor ---- */
+:is(.sh-btn--white, .sh-btn--glass, .sh-pill-btn, .sh-ld-outline, .sh-ls-btn, .sh-acc-cta--ghost, .sh-rsv-btn, .sh-pt-pill, .sh-auth-soc, .sh-co-pill, .sh-xpg-all, .sh-map-here, .sh-pc-btn-ghost, .sh-ap-btn-ghost, .sh-pt-btn-sky) {
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sh-ink);
+  box-shadow: var(--sh-btn-white-shadow);
+  font-family: var(--sh-sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: translate 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+:is(.sh-btn--white, .sh-btn--glass, .sh-pill-btn, .sh-ld-outline, .sh-ls-btn, .sh-acc-cta--ghost, .sh-rsv-btn, .sh-pt-pill, .sh-auth-soc, .sh-co-pill, .sh-xpg-all, .sh-map-here, .sh-pc-btn-ghost, .sh-ap-btn-ghost, .sh-pt-btn-sky):hover:not(:disabled) {
+  background: #fff;
+  color: var(--sh-ink);
+  translate: 0 -1px;
+  box-shadow: var(--sh-btn-white-shadow-hover);
+}
+
+/* ---- eski, sayfaya özel kurallar: köşeli / kenarlı / şeffaf sürümleri aynı dile çek ---- */
+.sh-ld .sh-gal-all {
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--sh-btn-white-shadow);
+}
+.sh-ld-promo .sh-ld-outline { background: #fff; }
+:is(.sh-co-done-ctas, .sh-bk-top, .sh-msg-actions) .sh-btn { border-radius: 999px; }
+
+/* ---- basılınca alt kenar içeri girer; pasif düğme düz durur ---- */
+:is(.sh-btn--navy, .sh-xb-cta, .sh-xa-cta, .sh-acc-cta, .sh-ibd-btn, .sh-auth-submit, .sh-co-next, .sh-set-save, .sh-xb-done, .sh-btn--white, .sh-btn--glass, .sh-pill-btn, .sh-ld-outline, .sh-ls-btn, .sh-rsv-btn, .sh-pt-pill, .sh-auth-soc, .sh-co-pill, .sh-xpg-all, .sh-map-here, .sh-pc-btn-ghost, .sh-ap-btn-ghost, .sh-pt-btn-sky):active {
+  translate: 0 2px;
+}
+:is(.sh-btn--navy, .sh-xb-cta, .sh-xa-cta, .sh-acc-cta, .sh-ibd-btn, .sh-auth-submit, .sh-co-next, .sh-set-save, .sh-xb-done, .sh-btn--white, .sh-pill-btn, .sh-ld-outline, .sh-ls-btn, .sh-auth-soc, .sh-co-pill):disabled {
+  translate: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.sh-btn, .sh-xb-cta, .sh-xa-cta, .sh-acc-cta, .sh-ibd-btn, .sh-auth-submit, .sh-co-next, .sh-set-save, .sh-xb-done, .sh-pill-btn, .sh-ld-outline, .sh-ls-btn, .sh-rsv-btn, .sh-pt-pill, .sh-auth-soc, .sh-co-pill, .sh-xpg-all, .sh-map-here, .sh-pc-btn-ghost):is(:hover, :active) { translate: none; }
+}

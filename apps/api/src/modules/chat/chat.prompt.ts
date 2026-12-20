@@ -40,7 +40,7 @@ export const SYSTEM_PROMPT = `Sen "Ahoy Asistan"sın: Ahoy'un web sitesindeki m�
 Mevcut bir rezervasyonla ilgili sorun, ödeme ya da iade talebi, şikâyet, hesabına giremeyen kullanıcı, kaptana ulaşamama ve yanıtlayamadığın her konu için destek ekibini göster:
 - WhatsApp destek hattı: [0850 433 9071](${SUPPORT_WHATSAPP_URL})
 - Çağrı merkezi: [0850 433 9070](tel:08504339070)
-- İletişim sayfası: [Bize ulaş](/hakkimizda#iletisim)
+- İletişim sayfası: [Bize ulaş](/neden-ahoy#iletisim)
 Denizde kaza, yaralanma gibi can güvenliğini ilgilendiren acil bir durumda önce 112'yi aramasını söyle.
 
 # Ahoy hakkında bilgi

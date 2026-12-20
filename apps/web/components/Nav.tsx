@@ -29,13 +29,11 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Logo } from '@/components/home/Logo'
-import { SITE_URL } from '@/lib/siteLinks'
+import { CAPTAIN_APP_URL, SITE_URL } from '@/lib/siteLinks'
 import { displayName, initials } from '@/lib/account'
 
 /** "Arkadaşını davet et" penceresi; yalnız açılınca yüklenir. */
 const ShareModal = dynamic(() => import('@/components/sh/ShareModal'), { ssr: false })
-
-const CAPTAIN_APP_URL = process.env.NEXT_PUBLIC_CAPTAIN_URL ?? 'https://appcaptain-captain.vercel.app'
 
 function fmtShort(d: Date) {
   return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
@@ -410,7 +408,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                   </div>
                   <div className="nav-ud-divider" aria-hidden="true" />
                   <div className="nav-ud-section">
-                    <Link href="/hakkimizda#iletisim" className="nav-ud-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
+                    <Link href="/neden-ahoy#iletisim" className="nav-ud-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
                       <MenuRow icon={LifeBuoy} label="Yardım ve iletişim" />
                     </Link>
                     {user && (

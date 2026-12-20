@@ -2,8 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Globe, Headset } from 'lucide-react'
 import { Logo } from '@/components/home/Logo'
-
-const CAPTAIN_APP_URL = process.env.NEXT_PUBLIC_CAPTAIN_URL ?? 'https://appcaptain-captain.vercel.app'
+import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 
 const TOP_LINKS = [
   { label: 'Keşfet', href: '/#lokasyonlar' },
@@ -30,7 +29,7 @@ const COLUMNS = [
       { label: 'Arkadaşını Davet Et', href: '#' },
       { label: 'Müşteri Yorumları', href: '#' },
       { label: 'Blog', href: '/blog' },
-      { label: 'İletişim', href: '/hakkimizda#iletisim' },
+      { label: 'İletişim', href: '/neden-ahoy#iletisim' },
     ],
   },
   {

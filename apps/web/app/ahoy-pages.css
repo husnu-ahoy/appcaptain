@@ -3729,144 +3729,573 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 }
 
 /* ==========================================================================
-   /neden-ahoy — sayfanın kendi sade düzeni (ana sayfa bileşenleri yok).
-   Beyaz zemin, büyük başlık + tek geniş fotoğraf, söz kartları, numaralı adımlar,
-   yazıyla cashback, sık sorulanlar, lacivert kapanış. Sınıflar sh-na- önekli.
+   /neden-ahoy + /hakkimizda — sade, asil panel dili. Kenardan 16px içeride,
+   32px köşeli paneller: İstanbul panoraması, beyaza eriyen fotoğraflar,
+   ince çizgili ikon sütunları, soluk logolu lacivert panel, açık deniz paneli,
+   iki büyük fotoğraflı kart, iletişim kartı.
+   Sınıflar sh-pc- önekli (panorama: components/pages/WhyPanorama.tsx).
    ========================================================================== */
-.sh-na { background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); overflow-x: clip; }
+.sh-pc { padding: 12px 0 16px; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); overflow-x: clip; }
 
-.sh-na-eyebrow { display: inline-flex; align-items: center; height: 30px; margin: 0; padding: 0 12px; border-radius: 999px; background: #EEF2FA; font-size: 13.5px; font-weight: 700; letter-spacing: -0.005em; color: var(--sh-navy); }
-.sh-na-h2 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: var(--sh-ink); text-wrap: balance; }
-.sh-na-sub { margin: 12px 0 0; font-size: 17px; line-height: 26px; font-weight: 500; color: var(--sh-muted); }
+.sh-pc-panel { position: relative; isolation: isolate; margin: 0 16px; border-radius: var(--sh-radius-sect); overflow: hidden; }
+.sh-pc-panel + .sh-pc-panel { margin-top: 16px; }
+.sh-pc-sect { padding: 120px 0; }
+.sh-pc-sect--tight { padding: 88px 0 104px; }
 
-/* başlık */
-.sh-na-hero { padding: 56px 0 0; }
-.sh-na-hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: end; margin-top: 20px; }
-.sh-na-h1 { max-width: 720px; margin: 0; font-size: 68px; line-height: 1.02; font-weight: 800; letter-spacing: -0.045em; color: var(--sh-ink); text-wrap: balance; }
-.sh-na-hero-side { padding-bottom: 6px; }
-.sh-na-lede { max-width: 480px; margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; color: var(--sh-muted); }
-.sh-na-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
-.sh-na-ctas--center { justify-content: center; }
-.sh-na-textlink { font-size: 16px; font-weight: 700; color: var(--sh-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
-.sh-na-textlink:hover { color: var(--sh-navy); }
-.sh-na-photo { position: relative; aspect-ratio: 21 / 9; margin-top: 48px; overflow: hidden; border-radius: 28px; background: #EEF2F4; }
-.sh-na-photo img { object-fit: cover; }
-.sh-na-photo-note { position: absolute; bottom: 24px; left: 24px; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 10px 16px 10px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 8px 24px -8px rgba(16, 24, 40, 0.3); font-size: 15px; font-weight: 700; color: var(--sh-ink); backdrop-filter: blur(6px); }
-.sh-na-photo-note span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sh-navy); color: #fff; }
+/* ---- yazı ---- */
+.sh-pc-kicker { margin: 0 0 18px; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0.01em; color: var(--sh-navy); }
+.sh-pc-h1 { margin: 0; font-size: 68px; line-height: 1.02; font-weight: 700; letter-spacing: -0.04em; color: var(--sh-ink); text-wrap: balance; }
+.sh-pc-h2 { margin: 0; font-size: 48px; line-height: 1.06; font-weight: 700; letter-spacing: -0.035em; color: var(--sh-ink); text-wrap: balance; }
+.sh-pc-lede { max-width: 560px; margin: 24px 0 0; font-size: 19px; line-height: 30px; font-weight: 400; color: var(--sh-muted); text-wrap: pretty; }
+.sh-pc-sub { max-width: 560px; margin: 16px 0 0; font-size: 17.5px; line-height: 28px; font-weight: 400; color: var(--sh-muted); text-wrap: pretty; }
+.sh-pc-big { max-width: 640px; margin: 22px 0 0; font-size: 24px; line-height: 36px; font-weight: 500; letter-spacing: -0.01em; text-wrap: pretty; }
+.sh-pc-head { margin-bottom: 56px; }
+.sh-pc-head--center { text-align: center; }
+.sh-pc-head--center :is(.sh-pc-sub, .sh-pc-lede) { margin-left: auto; margin-right: auto; }
 
-/* bölümler */
-.sh-na-sect { padding: 104px 0; }
-.sh-na-sect--cream { background: var(--sh-cream); }
-.sh-na-hero + .sh-na-sect { padding-top: 96px; }
-.sh-na-head { max-width: 640px; margin-bottom: 48px; }
+.sh-pc-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 36px; }
+.sh-pc-ctas--center { justify-content: center; }
+.sh-pc-ctas .sh-btn { gap: 10px; }
+.sh-pc-textlink { font-size: 16px; font-weight: 600; color: var(--sh-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.sh-pc-textlink:hover { text-decoration-thickness: 2px; }
+.sh-pc-btn-ghost { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 999px; font-size: 16px; font-weight: 600; color: #fff; transition: background-color 0.2s ease; }
+.sh-pc-btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
 
-/* üç söz */
-.sh-na-statement { max-width: 980px; margin: 0; font-size: 36px; line-height: 1.22; font-weight: 700; letter-spacing: -0.028em; color: var(--sh-ink); text-wrap: pretty; }
-.sh-na-statement span { color: var(--sh-navy); }
-.sh-na-promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 56px 0 0; padding: 0; list-style: none; }
-.sh-na-promise { padding: 28px 28px 30px; border-radius: 22px; background: var(--sh-cream); }
-.sh-na-promise-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #fff; color: var(--sh-navy); box-shadow: var(--sh-shadow-pill); }
-.sh-na-promise h3 { margin: 22px 0 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; color: var(--sh-ink); }
-.sh-na-promise p { margin: 8px 0 0; font-size: 15.5px; line-height: 24px; font-weight: 500; color: var(--sh-muted); }
+/* koyu paneller: yazılar beyaz */
+:is(.sh-pc-brand, .sh-pc-sea) { color: #fff; }
+:is(.sh-pc-brand, .sh-pc-sea) :is(.sh-pc-h1, .sh-pc-h2, .sh-pc-textlink) { color: #fff; }
+:is(.sh-pc-brand, .sh-pc-sea) :is(.sh-pc-lede, .sh-pc-sub) { color: rgba(255, 255, 255, 0.8); }
+:is(.sh-pc-brand, .sh-pc-sea) .sh-pc-kicker { color: #9FD3EA; }
 
-/* numaralı adımlar: numaralar ince bir çizgiyle bağlı */
-.sh-na-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
-.sh-na-step { position: relative; }
-.sh-na-step:not(:last-child)::after { content: ''; position: absolute; top: 22px; right: -32px; left: 60px; height: 1px; background: #D9D2C9; }
-.sh-na-step-num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--sh-navy); font-size: 17px; font-weight: 800; color: #fff; }
-.sh-na-step h3 { margin: 22px 0 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; color: var(--sh-ink); }
-.sh-na-step p { margin: 8px 0 0; font-size: 15.5px; line-height: 24px; font-weight: 500; color: var(--sh-muted); }
+/* ---- İstanbul panoraması (Neden Ahoy açılışı): üç kareli kaydırmalı görsel ---- */
+.sh-pc-pano { background: #0D1A25; }
+.sh-pc-pano-track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.sh-pc-pano-track::-webkit-scrollbar { display: none; }
+.sh-pc-pano-track:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.sh-pc-pano-slide { position: relative; flex: 0 0 100%; aspect-ratio: 2.4; container-type: inline-size; color: #fff; }
+.sh-pc-pano-slide img { object-fit: cover; }
+.sh-pc-pano-slide::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, rgba(8, 18, 32, 0.26) 0%, rgba(8, 18, 32, 0) 36%, rgba(8, 18, 32, 0) 64%, rgba(8, 18, 32, 0.24) 100%); pointer-events: none; }
+.sh-pc-pano-snap { position: absolute; top: 0; left: 0; width: 1px; height: 1px; scroll-snap-align: start; }
+.sh-pc-pano-snap--2 { left: 33.333%; scroll-snap-align: none; }
+.sh-pc-pano-snap--3 { left: 66.667%; scroll-snap-align: none; }
+.sh-pc-pano-left, .sh-pc-pano-right { position: absolute; z-index: 2; top: 8.5%; margin: 0; }
+.sh-pc-pano-left { left: 2.6%; max-width: 30%; }
+.sh-pc-pano-right { left: 69%; max-width: 28%; }
+.sh-pc-pano-left, .sh-pc-pano-right-title { margin: 0; font-size: clamp(30px, 2.9cqw, 50px); line-height: 1.08; font-weight: 800; letter-spacing: -0.035em; text-shadow: 0 2px 22px rgba(0, 0, 0, 0.22); text-wrap: balance; }
+.sh-pc-pano-sub { margin: 14px 0 0; font-size: clamp(14px, 1.15cqw, 18px); line-height: 1.5; font-weight: 500; color: rgba(255, 255, 255, 0.95); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25); }
+.sh-pc-pano-sub span { display: block; }
+.sh-pc-pano-route { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sh-pc-pano-boat { position: absolute; z-index: 3; left: 52.42%; top: 77.2%; display: grid; place-items: center; width: clamp(38px, 3.1cqw, 60px); aspect-ratio: 1; border-radius: 50%; background: #14B0DB; color: #0D2140; box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45); transform: translate(-50%, -50%); animation: sh-pc-bob 3.2s ease-in-out infinite; }
+.sh-pc-pano-boat svg { width: 52%; height: 52%; }
+@keyframes sh-pc-bob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 3px)); } }
+.sh-pc-pano-next { position: absolute; z-index: 4; left: 27%; bottom: 8%; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 16px; font-weight: 600; color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35); cursor: pointer; transition: background-color 0.2s ease; }
+@media (hover: hover) { .sh-pc-pano-next:hover { background: rgba(255, 255, 255, 0.16); } }
+.sh-pc-pano-next:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-/* cashback: yazı + büyük rakam */
-.sh-na-cash { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 56px 64px; border-radius: 28px; background: #EEF2FA; }
-.sh-na-cash-copy .sh-na-eyebrow { background: #fff; }
-.sh-na-cash-copy .sh-na-h2 { max-width: 520px; margin-top: 18px; }
-.sh-na-cash-copy .sh-na-sub { max-width: 500px; }
-.sh-na-cash-copy .sh-btn { margin-top: 28px; }
-.sh-na-cash-figure { justify-self: end; margin: 0; font-size: 200px; line-height: 0.85; font-weight: 800; letter-spacing: -0.06em; color: var(--sh-navy); }
-.sh-na-cash-figure small { margin-right: 4px; font-size: 0.5em; vertical-align: 0.62em; letter-spacing: 0; }
+/* ---- ikon sütunları ---- */
+.sh-pc-cols { display: grid; margin: 72px 0 0; padding: 0; list-style: none; }
+.sh-pc-cols--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sh-pc-cols > li { padding: 4px 36px; border-left: 1px solid var(--sh-line); }
+.sh-pc-cols > li:first-child { padding-left: 0; border-left: 0; }
+.sh-pc-cols--center > li, .sh-pc-cols--center > li:first-child { padding: 4px 28px; text-align: center; }
+.sh-pc-cols-ico { display: block; color: var(--sh-navy); }
+.sh-pc-cols--center .sh-pc-cols-ico { margin: 0 auto; }
+.sh-pc-cols-num { display: block; margin-top: 18px; font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: #8A8A8A; }
+.sh-pc-cols h3 { margin: 22px 0 0; font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.015em; color: var(--sh-navy); }
+.sh-pc-cols .sh-pc-cols-num + h3 { margin-top: 6px; }
+.sh-pc-cols p { margin: 10px 0 0; font-size: 16px; line-height: 25px; color: var(--sh-muted); text-wrap: pretty; }
 
-/* sık sorulanlar */
-.sh-na-faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 72px; align-items: start; }
-.sh-na-help { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-.sh-na-help a { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #E4E1DD; font-size: 15px; font-weight: 600; color: var(--sh-ink); text-decoration: none; }
-.sh-na-help a:hover { box-shadow: inset 0 0 0 1px #CFC9C1; }
-.sh-na-faq-list details { border-bottom: 1px solid #E3DED7; }
-.sh-na-faq-list details:first-child { border-top: 1px solid #E3DED7; }
-.sh-na-faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 0; list-style: none; cursor: pointer; font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -0.015em; color: var(--sh-ink); }
-.sh-na-faq-list summary::-webkit-details-marker { display: none; }
-.sh-na-faq-list summary svg { flex-shrink: 0; color: var(--sh-navy); transition: transform 0.25s ease; }
-.sh-na-faq-list details[open] summary svg { transform: rotate(45deg); }
-.sh-na-faq-list summary:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: 4px; border-radius: 6px; }
-.sh-na-faq-list p { max-width: 640px; margin: 0; padding: 0 0 26px; font-size: 16px; line-height: 26px; font-weight: 500; color: var(--sh-text); }
+/* ---- Neden Ahoy girişi: kumsal fotoğrafı + buzlu cam kart ---- */
+.sh-pc-frost { padding: 112px 0 128px; background: #DDEFF0; }
+.sh-pc-frost-photo { position: absolute; z-index: -1; inset: 0; }
+.sh-pc-frost-photo img { object-fit: cover; object-position: 50% 45%; }
+.sh-pc-frost-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.72) 100%); }
+.sh-pc-frost-card { max-width: 860px; margin: 0 auto; padding: 52px 64px 56px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 32px; background: rgba(255, 255, 255, 0.6); -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15); box-shadow: 0 30px 70px -36px rgba(12, 40, 60, 0.45); text-align: center; }
+.sh-pc-frost-card .sh-pc-lede { max-width: 600px; margin: 0 auto; color: var(--sh-text); }
+.sh-pc-wave-rule { display: block; width: min(560px, 100%); height: 12px; margin: 30px auto 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 6q5-5.5 10 0t10 0' fill='none' stroke='%23222830' stroke-width='1.5'/%3E%3C/svg%3E") 0 50% / 20px 12px repeat-x; opacity: 0.6; animation: sh-pc-wave-rule 2.4s linear infinite; }
+@keyframes sh-pc-wave-rule { to { background-position: 20px 50%; } }
 
-/* kapanış */
-.sh-na-end { padding: 80px 32px; border-radius: 28px; background: var(--sh-navy); text-align: center; color: #fff; }
-.sh-na-end-title { margin: 0; font-size: 48px; line-height: 1.08; font-weight: 800; letter-spacing: -0.035em; color: #fff; text-wrap: balance; }
-.sh-na-end p { max-width: 520px; margin: 14px auto 0; text-wrap: balance; font-size: 17px; line-height: 26px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
-.sh-na-end .sh-na-ctas { margin-top: 32px; }
-.sh-na-btn-ghost { display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); font-size: 16px; font-weight: 600; color: #fff; text-decoration: none; transition: background-color 0.15s; }
-.sh-na-btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+/* ---- Neden Ahoy üç söz: mavi şerit + canlı sitenin telefon ekranları ---- */
+.sh-pc-band-wrap { padding: 112px 0 0; }
+.sh-pc-band { margin: 0 16px; border-radius: var(--sh-radius-sect); background: linear-gradient(120deg, #1B56B4 0%, #2A6FCB 100%); color: #fff; }
+.sh-pc-band-grid { display: grid; grid-template-columns: 400px minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 56px; padding: 88px 0; }
+.sh-pc-band-phones { position: relative; align-self: stretch; min-height: 440px; margin: -200px 0 -88px; clip-path: inset(0 -120px 0 -120px); }
+.sh-pc-mini-phone { position: absolute; display: block; width: 210px; padding: 7px; border-radius: 36px; background: #fff; box-shadow: 0 26px 50px -22px rgba(5, 20, 50, 0.6); }
+.sh-pc-mini-phone-screen { position: relative; display: block; overflow: hidden; padding-top: 22px; border-radius: 29px; background: #FAF7F3; }
+.sh-pc-mini-phone-screen img { display: block; width: 100%; height: auto; }
+.sh-pc-mini-phone-island { position: absolute; top: 7px; left: 50%; width: 62px; height: 18px; border-radius: 999px; background: #0B1530; transform: translateX(-50%); }
+.sh-pc-mini-phone.is-back { top: 150px; left: -6px; transform: rotate(-15deg); }
+.sh-pc-mini-phone.is-mid { z-index: 1; top: 10px; left: 106px; transform: rotate(-4deg); animation: sh-pc-mini-float 6s ease-in-out infinite; }
+.sh-pc-mini-phone.is-front { z-index: 2; top: 300px; left: 196px; transform: rotate(9deg); }
+@keyframes sh-pc-mini-float { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-8px); } }
+.sh-pc-band-icon { display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: 28px; border-radius: 22px; background: #fff; box-shadow: 0 14px 30px -14px rgba(5, 20, 50, 0.55); }
+.sh-pc-band-icon img { width: 62px; height: auto; }
+.sh-pc-band-title { margin: 0; font-size: 26px; line-height: 1.34; font-weight: 600; letter-spacing: -0.015em; color: #fff; text-wrap: pretty; }
+.sh-pc-band-title span { color: #A9D8F5; }
+.sh-pc-band-list { display: grid; gap: 30px; margin: 0; padding: 0; list-style: none; }
+.sh-pc-band-list li { display: flex; align-items: flex-start; gap: 18px; }
+.sh-pc-band-ico { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.14); color: #fff; }
+.sh-pc-band-list h3 { margin: 2px 0 6px; font-size: 20px; line-height: 26px; font-weight: 700; color: #fff; }
+.sh-pc-band-list p { margin: 0; font-size: 16px; line-height: 25px; color: rgba(255, 255, 255, 0.86); text-wrap: pretty; }
+
+/* ---- fotoğraf beyaza erir ---- */
+.sh-pc-fade { background: #fff; }
+.sh-pc-fade-photo { position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 640px; }
+.sh-pc-fade-photo img { object-fit: cover; object-position: 50% 45%; }
+.sh-pc-fade-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0.82) 66%, #fff 88%); }
+.sh-pc-fade-body { position: relative; padding: 440px 0 96px; }
+.sh-pc-fade--hero .sh-pc-fade-photo { height: 600px; }
+.sh-pc-fade--hero .sh-pc-fade-photo img { object-position: 50% 60%; }
+.sh-pc-fade--hero .sh-pc-fade-body { padding: 380px 0 32px; }
+.sh-pc-fade--hero .sh-pc-head { margin-bottom: 0; }
+
+/* ---- soluk logolu lacivert panel ---- */
+.sh-pc-brand { background: linear-gradient(120deg, #0F2A60 0%, #183D85 58%, #2050A6 100%); }
+.sh-pc-brand-mark { position: absolute; z-index: -1; left: -3%; top: 50%; width: min(760px, 60%); height: auto; opacity: 0.11; transform: translateY(-50%); pointer-events: none; }
+.sh-pc-brand-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 64px; min-height: 520px; padding: 88px 0; }
+.sh-pc-brand-copy { grid-column: 2; }
+
+/* ---- açık deniz paneli ---- */
+.sh-pc-sea { background: #0D1A25; }
+.sh-pc-sea-photo { position: absolute; z-index: -1; inset: 0; }
+.sh-pc-sea-photo img { object-fit: cover; }
+.sh-pc-sea-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 16, 28, 0) 46%, rgba(6, 16, 28, 0.3) 66%, rgba(6, 16, 28, 0.62) 100%); }
+.sh-pc-sea .sh-pc-kicker { color: rgba(255, 255, 255, 0.86); }
+.sh-pc-sea-body { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; min-height: 820px; padding: 0 0 80px; }
+.sh-pc-sea-body--center { align-items: center; text-align: center; }
+.sh-pc-sea--end .sh-pc-sea-body { min-height: 560px; padding-bottom: 72px; }
+
+/* ---- gri şerit: metin + hareketli resimli rakamlar (Hakkımızda) ---- */
+.sh-pc-facts { padding: 88px 0 92px; background: #F5F6F8; }
+.sh-pc-facts-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 4fr); align-items: center; }
+.sh-pc-facts-story { align-self: stretch; display: flex; flex-direction: column; justify-content: center; margin-right: 48px; padding-right: 48px; background: radial-gradient(circle, #B6BFCC 1.4px, transparent 1.9px) right top / 4px 10px repeat-y; }
+.sh-pc-facts-story p { margin: 0 0 14px; font-size: 16.5px; line-height: 27px; color: var(--sh-text); text-wrap: pretty; }
+.sh-pc-facts-story .sh-pc-facts-sign { margin: 8px 0 0; font-weight: 600; color: var(--sh-navy); }
+.sh-pc-facts-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; }
+.sh-pc-facts-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.sh-pc-facts-list p { margin: 0; font-size: 17px; line-height: 27px; color: var(--sh-text); text-wrap: pretty; }
+.sh-pc-facts-list strong { font-weight: 700; color: var(--sh-ink); }
+
+/* yuvarlak resimler (components/pages/AboutArt.tsx) ve hareketleri */
+.sh-pc-art { display: block; width: 160px; height: 160px; margin: -8px 0 0 -12px; overflow: visible; }
+.sh-pc-art :is(.art-float, .art-rock, .art-pin, .art-spark, .art-sun, .art-dot, .art-wave) { transform-box: fill-box; }
+.sh-pc-art .art-swirl { animation: sh-art-dash 5s linear infinite; }
+.sh-pc-art .art-float { transform-origin: center; animation: sh-art-float 4.2s ease-in-out infinite; }
+.sh-pc-art .art-rock { transform-origin: 50% 100%; animation: sh-art-rock 4.6s ease-in-out infinite; }
+.sh-pc-art .art-wave { animation: sh-art-wave 2.6s linear infinite; }
+.sh-pc-art .art-wave--slow { animation-duration: 4s; }
+.sh-pc-art .art-route { animation: sh-art-route 1.8s linear infinite; }
+.sh-pc-art .art-pin { transform-origin: 50% 100%; animation: sh-art-pin 2.4s ease-in-out infinite; }
+.sh-pc-art .art-spin { transform-box: view-box; animation: sh-art-spin 8s linear infinite; }
+.sh-pc-art .art-swing { transform-box: view-box; animation: sh-art-swing 3.8s ease-in-out infinite; }
+.sh-pc-art .art-dot { animation: sh-art-blink 1.4s ease-in-out infinite; }
+.sh-pc-art .art-dot:nth-of-type(2) { animation-delay: 0.2s; }
+.sh-pc-art .art-dot:nth-of-type(3) { animation-delay: 0.4s; }
+.sh-pc-art .art-spark { animation: sh-art-twinkle 2.8s ease-in-out infinite; }
+.sh-pc-art .art-sun { transform-origin: center; animation: sh-art-sun 5s ease-in-out infinite; }
+@keyframes sh-art-dash { to { stroke-dashoffset: -76; } }
+@keyframes sh-art-float { 50% { transform: translateY(-6px); } }
+@keyframes sh-art-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes sh-art-wave { to { transform: translateX(-60px); } }
+@keyframes sh-art-route { to { stroke-dashoffset: -18; } }
+@keyframes sh-art-pin { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-7px); } }
+@keyframes sh-art-spin { to { transform: rotate(360deg); } }
+@keyframes sh-art-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes sh-art-blink { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
+@keyframes sh-art-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes sh-art-sun { 50% { transform: scale(1.08); } }
+
+/* ---- değerler: kartlar + eğik telefon (Hakkımızda) ---- */
+.sh-pc-vals { padding: 112px 0; background: linear-gradient(180deg, #EEF3FB 0%, #F6F8FC 100%); }
+.sh-pc-vals-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: center; gap: 72px; }
+.sh-pc-kicker--caps { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #2B6CC4; }
+.sh-pc-vals .sh-pc-sub { max-width: 520px; }
+.sh-pc-vals-side { display: flex; justify-content: center; }
+/* ---- değerler: sade ikili ızgara (Airbnb düzeni: çerçevesiz ikon, kalın başlık, gri metin) ---- */
+.sh-pc-vgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 48px; margin: 48px 0 0; padding: 0; list-style: none; }
+.sh-pc-vgrid li { display: flex; flex-direction: column; align-items: flex-start; }
+.sh-pc-vgrid svg { flex: none; margin-bottom: 18px; color: var(--sh-ink); }
+.sh-pc-vgrid h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--sh-ink); }
+.sh-pc-vgrid p { max-width: 340px; margin: 6px 0 0; font-size: 15px; line-height: 23px; color: var(--sh-muted); text-wrap: pretty; }
+
+/* eğik telefon: canlı sitenin gerçek ekranı */
+
+.sh-pc-phone { width: 330px; padding: 11px; border-radius: 54px; background: #fff; box-shadow: 0 0 0 1px rgba(24, 61, 133, 0.07), 0 44px 80px -34px rgba(24, 61, 133, 0.5); transform: rotate(6deg); animation: sh-pc-phone 7s ease-in-out infinite; }
+@keyframes sh-pc-phone { 0%, 100% { transform: rotate(6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-8px); } }
+.sh-pc-phone-screen { overflow: hidden; border-radius: 44px; background: #FAF7F3; }
+.sh-pc-phone-bar { display: flex; justify-content: center; padding: 10px 0 6px; background: #FAF7F3; }
+.sh-pc-phone-screen img { display: block; width: 100%; height: auto; }
+.sh-pc-phone-island { display: block; width: 92px; height: 26px; border-radius: 999px; background: #0B1530; }
+
+/* ---- iki büyük fotoğraflı kart ---- */
+.sh-pc-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.sh-pc-duo-card { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 580px; padding: 44px; border-radius: 28px; overflow: hidden; color: #fff; }
+.sh-pc-duo-card img { z-index: -2; object-fit: cover; transition: transform 0.7s ease; }
+.sh-pc-duo-card::after { content: ''; position: absolute; z-index: -1; inset: 0; }
+.sh-pc-duo-card:hover img { transform: scale(1.03); }
+.sh-pc-duo-card:focus-visible { outline: 3px solid var(--sh-navy); outline-offset: 4px; }
+.sh-pc-duo-body { display: flex; flex-direction: column; gap: 12px; }
+.sh-pc-duo-label { font-size: 14.5px; line-height: 20px; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
+.sh-pc-duo-title { max-width: 420px; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.sh-pc-duo-text { max-width: 380px; font-size: 16.5px; line-height: 26px; color: rgba(255, 255, 255, 0.86); text-wrap: pretty; }
+/* misafir: yazı fotoğrafın boş kalan su tarafında, sol altta */
+.sh-pc-duo-card--photo { justify-content: flex-end; }
+.sh-pc-duo-card--photo img { object-position: 0% 50%; }
+.sh-pc-duo-card--photo::after { background: linear-gradient(180deg, rgba(8, 18, 32, 0) 42%, rgba(8, 18, 32, 0.7) 100%); }
+.sh-pc-duo-card--photo .sh-pc-duo-body { align-items: flex-start; }
+.sh-pc-duo-card--photo .sh-pc-duo-title { max-width: 330px; }
+/* kaptan: lacivert tonlu, büyük başlık üstte */
+.sh-pc-duo-card--tint { justify-content: flex-start; }
+.sh-pc-duo-card--tint::after { background: linear-gradient(180deg, rgba(15, 42, 96, 0.94) 0%, rgba(24, 61, 133, 0.72) 42%, rgba(24, 61, 133, 0.18) 100%); }
+.sh-pc-duo-card--tint .sh-pc-duo-body { align-items: flex-start; }
+.sh-pc-duo-card--tint .sh-pc-duo-title { max-width: 460px; font-size: 44px; line-height: 1.04; letter-spacing: -0.035em; }
+
+/* ---- iletişim: başlıklı satırlar + beyaz kart ---- */
+
+/* ---- Hakkımızda iletişim: dalgalı gri şerit + alttan yükselen telefon çizimi ---- */
+.sh-pc-call { position: relative; margin-top: 40px; padding: 64px 0 0; background: #F4F5F7; }
+.sh-pc-call::before { content: ''; position: absolute; right: 0; bottom: calc(100% - 1px); left: 0; height: 70px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath d='M0 44C220 8 420 6 640 40s440 34 620 4c80-12 140-8 180 2V70H0Z' fill='%23F4F5F7'/%3E%3C/svg%3E") 50% 100% / 100% 100% no-repeat; }
+.sh-pc-call-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); align-items: end; gap: 48px; }
+.sh-pc-call-art { line-height: 0; }
+.sh-pc-contact-art { display: block; width: 100%; height: auto; }
+.sh-pc-call-copy { display: flex; flex-direction: column; align-items: center; padding: 12px 0 96px; text-align: center; }
+.sh-pc-buoy { width: 60px; height: 60px; margin-bottom: 22px; animation: sh-art-spin 16s linear infinite; }
+.sh-pc-call-copy .sh-pc-sub { max-width: 560px; margin: 16px auto 0; }
+.sh-pc-call-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
+.sh-pc-call-captain { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; font-size: 16px; color: var(--sh-muted); }
+.sh-pc-call-captain b { font-weight: 700; color: var(--sh-navy); }
+.sh-pc-call-captain:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.sh-pc-contact-art .art-msg { animation: sh-art-msg 6s ease-in-out infinite; }
+.sh-pc-contact-art .art-msg--2 { animation-delay: 0.6s; }
+.sh-pc-contact-art .art-msg--3 { animation-delay: 1.2s; }
+.sh-pc-contact-art .art-heart { transform-box: fill-box; transform-origin: center; animation: sh-art-heart 2.2s ease-in-out infinite; }
+.sh-pc-contact-art :is(.art-spark, .art-dot) { transform-box: fill-box; }
+.sh-pc-contact-art .art-swirl { animation: sh-art-dash 5s linear infinite; }
+.sh-pc-contact-art .art-swing { transform-box: view-box; animation: sh-art-swing 3.8s ease-in-out infinite; }
+.sh-pc-contact-art .art-dot { animation: sh-art-blink 1.4s ease-in-out infinite; }
+.sh-pc-contact-art .art-dot:nth-of-type(2) { animation-delay: 0.2s; }
+.sh-pc-contact-art .art-dot:nth-of-type(3) { animation-delay: 0.4s; }
+.sh-pc-contact-art .art-spark { animation: sh-art-twinkle 2.8s ease-in-out infinite; }
+@keyframes sh-art-msg { 0%, 8% { opacity: 0; transform: translateY(6px); } 18%, 86% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(0); } }
+@keyframes sh-art-heart { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-6px) scale(1.08); } }
+
+
+/* ---- uzun rota kartları ---- */
+.sh-pc-routes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.sh-pc-route { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; align-items: center; aspect-ratio: 3 / 4.2; padding: 40px 18px 28px; border-radius: 22px; overflow: hidden; text-align: center; color: #fff; }
+.sh-pc-route img { z-index: -2; object-fit: cover; transition: transform 0.6s ease; }
+.sh-pc-route::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(10, 20, 35, 0.42) 0%, rgba(10, 20, 35, 0) 40%, rgba(10, 20, 35, 0) 62%, rgba(10, 20, 35, 0.42) 100%); }
+.sh-pc-route:hover img { transform: scale(1.04); }
+.sh-pc-route-text { display: flex; flex-direction: column; gap: 4px; }
+.sh-pc-route-name { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.25); }
+.sh-pc-route-region { font-size: 15px; line-height: 20px; font-weight: 500; color: rgba(255, 255, 255, 0.9); }
+.sh-pc-routes-more { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 22px; margin: 36px 0 0; font-size: 16px; color: var(--sh-muted); }
+.sh-pc-routes-more a { font-weight: 600; color: var(--sh-ink); }
+.sh-pc-routes-more a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---- sık sorulanlar ---- */
+.sh-pc-faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 80px; }
+.sh-pc-help { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 32px; }
+.sh-pc-help a { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: var(--sh-navy); }
+.sh-pc-help a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.sh-pc-faq-list { border-top: 1px solid var(--sh-line); }
+.sh-pc-faq-list details { border-bottom: 1px solid var(--sh-line); }
+.sh-pc-faq-list summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 26px 0; font-size: 19px; line-height: 27px; font-weight: 600; letter-spacing: -0.01em; color: var(--sh-ink); list-style: none; cursor: pointer; }
+.sh-pc-faq-list summary::-webkit-details-marker { display: none; }
+.sh-pc-faq-list summary:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: 4px; border-radius: 6px; }
+.sh-pc-faq-list summary svg { flex: none; color: var(--sh-navy); transition: transform 0.25s ease; }
+.sh-pc-faq-list details[open] summary svg { transform: rotate(45deg); }
+.sh-pc-faq-list p { margin: 0; padding: 0 48px 26px 0; font-size: 16.5px; line-height: 27px; color: var(--sh-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-pc :is(.sh-pc-duo-card, .sh-pc-route) img { transition: none; }
+  .sh-pc-pano-boat { animation: none; }
+  .sh-pc :is(.sh-pc-art, .sh-pc-contact-art) *, .sh-pc :is(.sh-pc-phone, .sh-pc-mini-phone, .sh-pc-buoy, .sh-pc-wave-rule) { animation: none; }
+}
 
 @media (max-width: 1199px) {
-  .sh-na-h1 { font-size: 56px; }
-  .sh-na-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
-  .sh-na-step:not(:last-child)::after { display: none; }
-  .sh-na-cash { padding: 48px; }
-  .sh-na-cash-figure { font-size: 160px; }
+  .sh-pc-h1 { font-size: 56px; }
+  .sh-pc-h2 { font-size: 42px; }
+  .sh-pc-cols--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 56px; }
+  .sh-pc-cols--4 > li:nth-child(odd) { border-left: 0; }
+  .sh-pc-faq { gap: 56px; }
+  .sh-pc-route-name { font-size: 26px; }
+  .sh-pc-duo-card { min-height: 520px; padding: 36px; }
+  .sh-pc-duo-card--tint .sh-pc-duo-title { font-size: 38px; }
+  /* çubuk iki satır: üstte başlık + düğme, altta adımlar */
+  /* rakam şeridi: metin üstte, altında noktalı çizgi, sonra dört resim */
+  .sh-pc-facts-grid { grid-template-columns: minmax(0, 1fr); }
+  .sh-pc-facts-story { max-width: 760px; margin: 0 0 44px; padding: 0 0 36px; background: radial-gradient(circle, #B6BFCC 1.4px, transparent 1.9px) left bottom / 10px 4px repeat-x; }
+  .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; }
+  .sh-pc-phone { width: 300px; }
+  .sh-pc-band-grid { grid-template-columns: 330px minmax(0, 1fr); gap: 32px 48px; }
+  .sh-pc-band-phones { grid-row: span 2; margin-bottom: -88px; }
+  .sh-pc-mini-phone { width: 180px; padding: 6px; border-radius: 31px; }
+  .sh-pc-mini-phone-screen { padding-top: 19px; border-radius: 25px; }
+  .sh-pc-mini-phone.is-back { top: 170px; left: -10px; }
+  .sh-pc-mini-phone.is-mid { top: 20px; left: 80px; }
+  .sh-pc-mini-phone.is-front { top: 300px; left: 150px; }
+  .sh-pc-call-grid { grid-template-columns: 300px minmax(0, 1fr); gap: 32px; }
+}
+
+@media (max-width: 900px) {
+  .sh-pc-panel { margin: 0 10px; border-radius: 24px; }
+  .sh-pc-panel + .sh-pc-panel { margin-top: 10px; }
+  .sh-pc-sect { padding: 80px 0; }
+  .sh-pc-sect--tight { padding: 64px 0 72px; }
+  .sh-pc-h1 { font-size: 44px; }
+  .sh-pc-h2 { font-size: 34px; }
+  .sh-pc-lede { font-size: 17px; line-height: 27px; }
+  .sh-pc-sub { font-size: 16px; line-height: 25px; }
+  .sh-pc-big { font-size: 20px; line-height: 30px; }
+  .sh-pc-head { margin-bottom: 40px; }
+
+  /* tablet: sahne 1,5 ekran genişliğinde; iki duraklı kaydırma */
+  .sh-pc-pano-slide { flex-basis: 150%; }
+  .sh-pc-pano-snap--2 { scroll-snap-align: start; }
+  .sh-pc-pano-next { left: auto; right: 16px; bottom: 6%; }
+
+  .sh-pc-cols { margin-top: 48px; }
+
+  .sh-pc-fade-photo { height: 460px; }
+  .sh-pc-fade-body { padding: 320px 0 72px; }
+  .sh-pc-fade--hero .sh-pc-fade-photo { height: 440px; }
+  .sh-pc-fade--hero .sh-pc-fade-body { padding-top: 270px; }
+
+  .sh-pc-brand-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; min-height: 0; padding: 72px 0; }
+  .sh-pc-brand-copy { grid-column: 1; }
+  .sh-pc-brand-mark { left: -8%; top: 8%; width: 110%; transform: none; }
+
+  /* ufukta gulet: telefonda/tablette fotoğraf üstte, yazı altında */
+  .sh-pc-sea--story .sh-pc-sea-photo { position: relative; z-index: auto; inset: auto; aspect-ratio: 4 / 3; }
+  .sh-pc-sea--story .sh-pc-sea-photo img { object-position: 78% 50%; }
+  .sh-pc-sea--story .sh-pc-sea-photo::after { background: linear-gradient(180deg, rgba(13, 26, 37, 0) 62%, #0D1A25 100%); }
+  .sh-pc-sea--story .sh-pc-sea-body { min-height: 0; padding: 8px 0 52px; }
+  .sh-pc-sea--end .sh-pc-sea-body { min-height: 480px; padding-bottom: 56px; }
+
+  .sh-pc-routes { gap: 12px; }
+  .sh-pc-route-name { font-size: 24px; }
+  .sh-pc-faq { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .sh-pc-duo { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .sh-pc-duo-card { min-height: 460px; padding: 32px; border-radius: 24px; }
+  .sh-pc-facts { padding: 72px 0 76px; }
+  .sh-pc-facts-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 28px; }
+  .sh-pc-vals { padding: 80px 0 88px; }
+  .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .sh-pc-vals-side { padding-bottom: 8px; }
+  .sh-pc-frost { padding: 80px 0 96px; }
+  .sh-pc-frost-card { padding: 44px 36px 46px; border-radius: 28px; }
+  .sh-pc-band-wrap { padding-top: 120px; }
+  .sh-pc-band { margin: 0 10px; border-radius: 24px; }
+  .sh-pc-band-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 0 0 64px; }
+  .sh-pc-band-phones { grid-row: auto; width: 400px; max-width: 100%; height: 520px; min-height: 0; margin: -120px auto 0; }
+  .sh-pc-mini-phone.is-back { top: 120px; left: 20px; }
+  .sh-pc-mini-phone.is-mid { top: 0; left: 110px; }
+  .sh-pc-mini-phone.is-front { top: 190px; left: 200px; }
+  .sh-pc-call { padding-top: 48px; }
+  .sh-pc-call-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .sh-pc-call-art { order: 2; width: 300px; margin: 0 auto; }
+  .sh-pc-call-copy { padding-bottom: 32px; }
+}
+
+/* telefon yazı ölçeği: başlık 38, h2 26, kutu başlığı 23–28, kart başlığı 18, metin 15,5 */
+@media (max-width: 640px) {
+  .sh-pc { padding-top: 8px; }
+  .sh-pc-panel { margin: 0 8px; border-radius: 22px; }
+  .sh-pc-panel + .sh-pc-panel { margin-top: 8px; }
+  .sh-pc-sect { padding: 64px 0; }
+  .sh-pc-sect--tight { padding: 48px 0 56px; }
+  .sh-pc-kicker { margin-bottom: 12px; font-size: 14px; }
+  .sh-pc-h1 { font-size: 38px; line-height: 1.06; letter-spacing: -0.035em; }
+  .sh-pc-h2 { font-size: 26px; line-height: 1.15; letter-spacing: -0.03em; }
+  .sh-pc-lede { margin-top: 16px; font-size: 16px; line-height: 25px; }
+  .sh-pc-sub { margin-top: 12px; font-size: 15.5px; line-height: 24px; }
+  .sh-pc-big { margin-top: 16px; font-size: 18px; line-height: 28px; }
+  .sh-pc-head { margin-bottom: 32px; }
+  .sh-pc-ctas { gap: 12px 22px; margin-top: 26px; }
+  .sh-pc-ctas .sh-btn, .sh-pc-btn-ghost { height: 46px; font-size: 15px; }
+  .sh-pc-textlink { font-size: 15px; }
+
+  /* telefon: her ekran bir kare (4:5): sol başlık → tekne → sağ başlık */
+  .sh-pc-pano-slide { flex-basis: 300%; }
+  .sh-pc-pano-snap--3 { scroll-snap-align: start; }
+  .sh-pc-pano-left, .sh-pc-pano-right { top: 7%; }
+  .sh-pc-pano-left { left: 1.9%; }
+  .sh-pc-pano-right { left: 68.5%; }
+  .sh-pc-pano-left, .sh-pc-pano-right-title { font-size: 32px; }
+  .sh-pc-pano-sub { margin-top: 10px; font-size: 15px; }
+  .sh-pc-pano-next { right: 10px; height: 38px; font-size: 15px; }
+
+  .sh-pc-cols { margin-top: 36px; }
+  .sh-pc-cols h3 { margin-top: 16px; font-size: 17px; line-height: 23px; }
+  .sh-pc-cols p { font-size: 15px; line-height: 23px; }
+  .sh-pc-cols--4 { grid-template-columns: minmax(0, 1fr); row-gap: 36px; }
+  .sh-pc-cols--4 > li, .sh-pc-cols--center > li:first-child { padding: 0 8px; border-left: 0; }
+  .sh-pc-cols-ico { width: 30px; height: 30px; }
+
+  .sh-pc-fade-photo { height: 340px; }
+  .sh-pc-fade-body { padding: 232px 0 56px; }
+  .sh-pc-fade--hero .sh-pc-fade-photo { height: 360px; }
+  .sh-pc-fade--hero .sh-pc-fade-body { padding: 214px 0 16px; }
+
+  .sh-pc-brand-grid { gap: 32px; padding: 56px 0; }
+
+  .sh-pc-sea--story .sh-pc-sea-body { padding-bottom: 40px; }
+  .sh-pc-sea--end .sh-pc-sea-body { min-height: 580px; padding-bottom: 40px; }
+  .sh-pc-sea--end .sh-pc-ctas { gap: 10px; }
+  .sh-pc-btn-ghost { padding: 0 18px; }
+
+  .sh-pc-sea--story .sh-pc-sea-photo { aspect-ratio: 1; }
+  .sh-pc-routes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sh-pc-route { padding: 24px 10px 16px; border-radius: 18px; }
+  .sh-pc-route-name { font-size: 20px; }
+  .sh-pc-route-region { font-size: 13px; line-height: 18px; }
+  .sh-pc-routes-more { gap: 6px 16px; margin-top: 28px; font-size: 15px; }
+
+  .sh-pc-faq-list summary { padding: 20px 0; font-size: 16.5px; line-height: 24px; }
+  .sh-pc-faq-list p { padding: 0 0 20px; font-size: 15px; line-height: 24px; }
+  .sh-pc-help a { font-size: 15px; }
+  .sh-pc-duo-card { min-height: 420px; padding: 24px; border-radius: 20px; }
+  .sh-pc-duo-body { gap: 10px; }
+  .sh-pc-duo-label { font-size: 14px; }
+  .sh-pc-duo-title { font-size: 23px; }
+  .sh-pc-duo-card--photo .sh-pc-duo-title { max-width: 230px; }
+  .sh-pc-duo-card--photo img { object-position: 24% 50%; }
+  .sh-pc-duo-card--tint .sh-pc-duo-title { font-size: 28px; }
+  .sh-pc-duo-text { font-size: 15px; line-height: 23px; }
+  .sh-pc-facts { padding: 52px 0 56px; }
+  .sh-pc-facts-story { margin-bottom: 36px; padding-bottom: 30px; }
+  .sh-pc-facts-story p { font-size: 15.5px; line-height: 25px; }
+  .sh-pc-facts-list { gap: 32px 18px; }
+  .sh-pc-facts-list li { gap: 14px; }
+  .sh-pc-facts-list p { font-size: 15px; line-height: 23px; }
+  .sh-pc-art { width: 124px; height: 124px; margin: -6px 0 0 -10px; }
+  .sh-pc-vals { padding: 56px 0 64px; }
+  .sh-pc-kicker--caps { font-size: 13px; }
+  .sh-pc-vals-grid { gap: 44px; }
+  .sh-pc-phone { width: 272px; padding: 9px; border-radius: 46px; }
+  .sh-pc-phone-screen { border-radius: 38px; }
+  /* telefonda yalnızca son adımın adı görünür (öbürleri ekran okuyucu için kalır) */
+  .sh-pc-frost { padding: 56px 0 72px; }
+  .sh-pc-frost-card { padding: 32px 20px 34px; border-radius: 24px; }
+  .sh-pc-wave-rule { margin: 20px auto 18px; }
+  .sh-pc-band-wrap { padding-top: 96px; }
+  .sh-pc-band-grid { gap: 32px; padding-bottom: 48px; }
+  .sh-pc-band-phones { width: 320px; height: 400px; margin-top: -96px; }
+  .sh-pc-mini-phone { width: 150px; padding: 5px; border-radius: 27px; }
+  .sh-pc-mini-phone-screen { border-radius: 22px; }
+  .sh-pc-mini-phone-island { top: 5px; width: 44px; height: 13px; }
+  .sh-pc-mini-phone-screen { padding-top: 17px; }
+  .sh-pc-mini-phone.is-back { top: 96px; left: 4px; }
+  .sh-pc-mini-phone.is-mid { top: 0; left: 86px; }
+  .sh-pc-mini-phone.is-front { top: 150px; left: 162px; }
+  .sh-pc-band-icon { width: 64px; height: 64px; margin-bottom: 20px; border-radius: 18px; }
+  .sh-pc-band-icon img { width: 48px; }
+  .sh-pc-band-title { font-size: 21px; line-height: 1.38; }
+  .sh-pc-band-list { gap: 24px; }
+  .sh-pc-band-list li { gap: 14px; }
+  .sh-pc-band-ico { width: 42px; height: 42px; border-radius: 12px; }
+  .sh-pc-band-list h3 { font-size: 18px; line-height: 24px; }
+  .sh-pc-band-list p { font-size: 15px; line-height: 23px; }
+  .sh-pc-call { margin-top: 24px; padding-top: 36px; }
+  .sh-pc-call::before { height: 40px; }
+  .sh-pc-buoy { width: 50px; height: 50px; margin-bottom: 16px; }
+  .sh-pc-call-actions { flex-direction: column; align-self: stretch; margin-top: 26px; }
+  .sh-pc-call-captain { font-size: 15px; }
+  .sh-pc-call-art { width: 250px; }
+  .sh-pc-vgrid { grid-template-columns: minmax(0, 1fr); gap: 30px; margin-top: 32px; }
+  .sh-pc-vgrid svg { width: 28px; height: 28px; margin-bottom: 12px; }
+  .sh-pc-vgrid h3 { font-size: 17px; line-height: 23px; }
+  .sh-pc-vgrid p { max-width: none; font-size: 15px; line-height: 23px; }
+}
+
+/* ==========================================================================
+   /neden-ahoy: ana sayfayla aynı ölçü (sh-pc--compact). Masaüstünde %97 ölçek ve 24px kenar payı
+   (ana sayfa), başlık 36, açıklama 17, giriş başlığı 68 (500/800), kart başlıkları 34 ve 26/22,
+   düğmeler ana sayfanın .sh-btn'i (lacivert / beyaz, okla, 15px). /hakkimizda eski ölçüde kalır.
+   ========================================================================== */
+@media (min-width: 1200px) {
+  body:has(.sh-pc--compact) { zoom: 0.97; }
+}
+.sh-pc--compact .sh-pc-panel { margin-left: 24px; margin-right: 24px; }
+.sh-pc--compact .sh-pc-sect { padding: 88px 0; }
+.sh-pc--compact .sh-pc-sect--routes { padding: 0 0 56px; }
+.sh-pc--compact .sh-pc-kicker { margin-bottom: 14px; font-size: 14px; }
+.sh-pc--compact .sh-pc-h1 { font-size: 68px; line-height: 1; letter-spacing: -0.03em; }
+.sh-pc-h1--duo :is(.l1, .l2) { display: block; }
+.sh-pc-h1--duo .l1 { font-weight: 500; }
+.sh-pc-h1--duo .l2 { font-weight: 800; letter-spacing: -0.012em; }
+.sh-pc--compact .sh-pc-h2 { font-size: 36px; line-height: 1.15; letter-spacing: -0.02em; }
+.sh-pc--compact .sh-pc-lede { max-width: 540px; margin-top: 22px; font-size: 19px; line-height: 30px; font-weight: 500; letter-spacing: -0.015em; }
+.sh-pc--compact .sh-pc-sub { margin-top: 6px; font-size: 17px; line-height: 1.5; letter-spacing: -0.01em; }
+.sh-pc--compact .sh-pc-big { max-width: 560px; margin-top: 16px; font-size: 19px; line-height: 30px; }
+.sh-pc--compact .sh-pc-head { margin-bottom: 42px; }
+.sh-pc--compact .sh-pc-ctas { gap: 12px; margin-top: 34px; }
+.sh-pc--compact .sh-btn { font-size: 15px; }
+.sh-pc-btn-note { font-weight: 500; opacity: 0.8; }
+.sh-pc--compact .sh-pc-facts-story p { font-size: 15.5px; line-height: 25px; }
+.sh-pc--compact .sh-pc-facts-list p { font-size: 15.5px; line-height: 24px; }
+.sh-pc--compact .sh-pc-duo-label { font-size: 14px; }
+.sh-pc--compact .sh-pc-duo-title { font-size: 34px; line-height: 41px; letter-spacing: -0.03em; }
+.sh-pc--compact .sh-pc-duo-text { font-size: 15.5px; line-height: 24px; }
+.sh-pc-duo-cta { align-self: flex-start; margin-top: 12px; }
+.sh-pc-route-cta { height: 44px; padding: 0 22px; }
+.sh-pc--compact .sh-pc-route-name { font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; }
+.sh-pc--compact .sh-pc-route-region { margin-top: 2px; font-size: 22px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+.sh-pc--compact .sh-pc-routes-more { margin-top: 28px; font-size: 15px; }
+.sh-pc--compact .sh-pc-sect--routes .sh-center { margin-top: 32px; }
+.sh-pc--compact .sh-pc-buoy { width: 52px; height: 52px; margin-bottom: 18px; }
+.sh-pc--compact .sh-pc-call-captain { font-size: 15px; }
+.sh-pc--compact .sh-pc-vals { padding: 88px 0; }
+.sh-pc--compact .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr) 340px; }
+.sh-pc--compact .sh-pc-phone { width: 290px; }
+@media (max-width: 1199px) {
+  .sh-pc--compact .sh-pc-panel { margin-left: 16px; margin-right: 16px; }
+  .sh-pc--compact .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr) 300px; }
+  .sh-pc--compact .sh-pc-phone { width: 270px; }
+  .sh-pc--compact .sh-pc-h1 { font-size: 58px; }
+  .sh-pc--compact .sh-pc-lede { font-size: 18px; line-height: 28px; }
+  .sh-pc--compact .sh-pc-duo-title { font-size: 28px; line-height: 34px; }
 }
 @media (max-width: 900px) {
-  .sh-na-hero { padding-top: 40px; }
-  .sh-na-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .sh-na-photo { aspect-ratio: 16 / 9; margin-top: 36px; border-radius: 22px; }
-  .sh-na-sect { padding: 80px 0; }
-  .sh-na-hero + .sh-na-sect { padding-top: 72px; }
-  .sh-na-statement { font-size: 30px; }
-  .sh-na-promises { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 40px; }
-  .sh-na-h2 { font-size: 34px; }
-  .sh-na-cash { grid-template-columns: minmax(0, 1fr); }
-  .sh-na-cash-figure { display: none; }
-  .sh-na-faq { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .sh-na-end-title { font-size: 40px; }
+  .sh-pc--compact .sh-pc-panel { margin-left: 10px; margin-right: 10px; }
+  .sh-pc--compact .sh-pc-sect { padding: 72px 0; }
+  .sh-pc--compact .sh-pc-sect--routes { padding: 0 0 40px; }
+  .sh-pc--compact .sh-pc-vals { padding: 72px 0 80px; }
+  .sh-pc--compact .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr); }
+  .sh-pc--compact .sh-pc-h1 { font-size: 40px; line-height: 1.04; }
+  .sh-pc--compact .sh-pc-h2 { font-size: 28px; }
+  .sh-pc--compact .sh-pc-lede { font-size: 16px; line-height: 24px; }
+  .sh-pc--compact .sh-pc-sub { font-size: 15.5px; line-height: 1.45; }
+  .sh-pc--compact .sh-pc-big { font-size: 17.5px; line-height: 28px; }
+  .sh-pc--compact .sh-pc-head { margin-bottom: 28px; }
+  .sh-pc--compact .sh-pc-route-name { font-size: 24px; }
+  .sh-pc--compact .sh-pc-route-region { font-size: 17px; }
 }
 @media (max-width: 640px) {
-  .sh-na-hero { padding-top: 28px; }
-  .sh-na-eyebrow { height: 28px; font-size: 13px; }
-  .sh-na-hero-grid { margin-top: 16px; }
-  .sh-na-h1 { font-size: 38px; line-height: 1.05; letter-spacing: -0.04em; }
-  .sh-na-lede { font-size: 15.5px; line-height: 23px; }
-  .sh-na-ctas { gap: 12px 20px; margin-top: 20px; }
-  .sh-na-ctas .sh-btn, .sh-na-btn-ghost { height: 46px; font-size: 15px; }
-  .sh-na-textlink { font-size: 15px; }
-  .sh-na-photo { aspect-ratio: 4 / 3; margin-top: 28px; border-radius: 18px; }
-  .sh-na-photo-note { bottom: 14px; left: 14px; padding: 8px 14px 8px 8px; font-size: 14px; }
-  .sh-na-photo-note span { width: 24px; height: 24px; }
-  .sh-na-sect { padding: 64px 0; }
-  .sh-na-hero + .sh-na-sect { padding-top: 56px; }
-  .sh-na-head { margin-bottom: 32px; }
-  .sh-na-h2 { font-size: 26px; }
-  .sh-na-sub { margin-top: 8px; font-size: 15.5px; line-height: 23px; }
-  .sh-na-statement { font-size: 23px; line-height: 1.28; }
-  .sh-na-promises { margin-top: 32px; }
-  .sh-na-promise { padding: 22px 20px 24px; border-radius: 18px; }
-  .sh-na-promise-ico { width: 44px; height: 44px; border-radius: 12px; }
-  .sh-na-promise h3 { margin-top: 16px; font-size: 17px; }
-  .sh-na-promise p { font-size: 14.5px; line-height: 22px; }
-  /* adımlar alt alta, numaralar soldaki çizgiyle bağlı */
-  .sh-na-steps { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .sh-na-step { padding-left: 58px; }
-  .sh-na-step-num { position: absolute; top: 0; left: 0; width: 40px; height: 40px; font-size: 16px; }
-  .sh-na-step:not(:last-child)::after { display: block; top: 48px; right: auto; bottom: -24px; left: 19.5px; width: 1px; height: auto; }
-  .sh-na-step h3 { margin-top: 8px; font-size: 17px; }
-  .sh-na-step p { font-size: 14.5px; line-height: 22px; }
-  .sh-na-cash { padding: 32px 22px; border-radius: 22px; }
-  .sh-na-cash-copy .sh-na-h2 { margin-top: 14px; }
-  .sh-na-cash-copy .sh-btn { margin-top: 22px; }
-  .sh-na-help { margin-top: 20px; }
-  .sh-na-help a { height: 42px; padding: 0 16px; font-size: 14.5px; }
-  .sh-na-faq-list summary { padding: 18px 0; font-size: 16px; }
-  .sh-na-faq-list p { padding-bottom: 20px; font-size: 15.5px; line-height: 24px; }
-  .sh-na-end { padding: 48px 22px; border-radius: 22px; }
-  .sh-na-end-title { font-size: 28px; }
-  .sh-na-end p { font-size: 15.5px; line-height: 23px; }
+  .sh-pc--compact .sh-pc-panel { margin-left: 8px; margin-right: 8px; }
+  .sh-pc--compact .sh-pc-sect { padding: 56px 0; }
+  .sh-pc--compact .sh-pc-sect--routes { padding: 0 0 28px; }
+  .sh-pc--compact .sh-pc-vals { padding: 52px 0 60px; }
+  .sh-pc--compact .sh-pc-phone { width: 250px; padding: 8px; border-radius: 42px; }
+  .sh-pc--compact .sh-pc-phone-screen { border-radius: 34px; }
+  .sh-pc--compact .sh-pc-kicker { margin-bottom: 10px; font-size: 13px; }
+  .sh-pc--compact .sh-pc-h1 { font-size: 38px; line-height: 1.05; letter-spacing: -0.025em; }
+  .sh-pc--compact .sh-pc-h2 { font-size: 26px; line-height: 1.15; }
+  .sh-pc--compact .sh-pc-lede { margin-top: 12px; font-size: 16px; line-height: 23px; }
+  .sh-pc--compact .sh-pc-sub { font-size: 15.5px; line-height: 1.45; }
+  .sh-pc--compact .sh-pc-big { font-size: 16.5px; line-height: 26px; }
+  .sh-pc--compact .sh-pc-head { margin-bottom: 20px; }
+  .sh-pc--compact .sh-pc-ctas { margin-top: 24px; }
+  .sh-pc--compact .sh-pc-facts-story p { font-size: 15px; line-height: 24px; }
+  .sh-pc--compact .sh-pc-facts-list p { font-size: 14.5px; line-height: 22px; }
+  .sh-pc--compact .sh-pc-duo-title { font-size: 26px; line-height: 32px; }
+  .sh-pc--compact .sh-pc-duo-text { font-size: 14.5px; line-height: 22px; }
+  .sh-pc-duo-cta { height: 44px; margin-top: 8px; }
+  .sh-pc-route-cta { height: 38px; padding: 0 16px; font-size: 14px; }
+  .sh-pc--compact .sh-btn.sh-pc-route-cta { font-size: 14px; }
+  .sh-pc--compact .sh-pc-route-name { font-size: 22px; }
+  .sh-pc--compact .sh-pc-route-region { font-size: 15px; }
+  .sh-pc--compact .sh-pc-buoy { width: 46px; height: 46px; margin-bottom: 14px; }
+  .sh-pc--compact .sh-pc-call-actions .sh-btn { width: 100%; }
 }
