@@ -4,6 +4,7 @@ import { AuthLayout, Button } from "@ahoy/ui";
 import { signupFormSchema } from "@ahoy/shared";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AuthTabs, GoogleEntry } from "../../components/auth/AuthEntry";
 import { useAuth } from "../../components/auth-provider";
 import { Alert, Field, Input } from "../../components/ui";
 
@@ -65,7 +66,9 @@ export default function SignupPage() {
       highlights={["Ücretsiz kayıt", "Adım adım ilan sihirbazı", "Kazanç takibi"]}
       footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <AuthTabs active="signup" />
+    <GoogleEntry disabled={busy} onError={setError} />
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {error ? <Alert variant="danger">{error}</Alert> : null}
       <Field label="Ad Soyad" error={fieldErrors.fullName}>
         <Input

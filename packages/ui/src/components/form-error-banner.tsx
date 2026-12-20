@@ -31,14 +31,21 @@ export function FormErrorBanner({
       <div className="space-y-2">
         <p className="font-medium">{title}</p>
         <ul className="list-disc space-y-1 pl-4">
-          {entries.map(([field, message]) => (
-            <li key={field}>
-              <span className="font-medium">
-                {fieldLabels?.[field] ?? field.replace(/_/g, " ")}:
-              </span>{" "}
-              {message}
-            </li>
-          ))}
+          {entries.map(([field, message]) => {
+            const label = fieldLabels?.[field] ?? field.replace(/_/g, " ");
+            // "Yakıt Ücreti: Yakıt Ücreti zorunludur." gibi tekrarları önler.
+            const named = message.toLocaleLowerCase("tr").startsWith(label.toLocaleLowerCase("tr"));
+            return (
+              <li key={field}>
+                {named ? null : (
+                  <>
+                    <span className="font-medium">{label}:</span>{" "}
+                  </>
+                )}
+                {message}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </Alert>

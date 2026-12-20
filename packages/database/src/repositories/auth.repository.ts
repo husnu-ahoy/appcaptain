@@ -11,10 +11,11 @@ export interface CaptainAuthProfile {
 }
 
 export interface AuthRepository {
+  /** `passwordHash: null` — Google ile açılan hesap; şifresini sonradan e-postayla belirleyebilir. */
   createCaptain(input: {
     email: string;
-    passwordHash: string;
-    fullName: string;
+    passwordHash: string | null;
+    fullName: string | null;
   }): Promise<CaptainAuthProfile>;
   findByEmail(email: string): Promise<CaptainAuthProfile | null>;
   findById(id: string): Promise<CaptainAuthProfile | null>;

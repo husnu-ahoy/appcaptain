@@ -395,6 +395,99 @@ export function ChoiceTiles<V extends string>({
   );
 }
 
+export interface OptionRow<V extends string> {
+  value: V;
+  label: string;
+  description?: ReactNode;
+  icon?: IconDefinition;
+  /** Başlığın yanında küçük etiket (örn. "%20"). */
+  tag?: string;
+}
+
+/**
+ * Alt alta dizilen geniş seçenek satırları: solda başlık ve açıklama, sağda ikon.
+ * `multiple` verilmezse tek seçimlidir (radio), verilirse çok seçimli (checkbox).
+ */
+export function OptionRows<V extends string>({
+  options,
+  selected,
+  onSelect,
+  multiple,
+  ariaLabel,
+  error,
+  columns = 1,
+}: {
+  options: OptionRow<V>[];
+  selected: readonly V[];
+  onSelect: (value: V) => void;
+  multiple?: boolean;
+  ariaLabel?: string;
+  error?: boolean;
+  columns?: 1 | 2 | 3;
+}) {
+  return (
+    <div
+      role={multiple ? "group" : "radiogroup"}
+      aria-label={ariaLabel}
+      className={cn(
+        "grid gap-3",
+        columns === 3 ? "sm:grid-cols-3" : columns === 2 ? "sm:grid-cols-2" : "grid-cols-1"
+      )}
+    >
+      {options.map((o) => {
+        const on = selected.includes(o.value);
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role={multiple ? "checkbox" : "radio"}
+            aria-checked={on}
+            onClick={() => onSelect(o.value)}
+            className={cn(
+              "group flex w-full items-center gap-4 rounded-2xl border bg-white px-5 py-[18px] text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2",
+              on
+                ? "border-ink bg-[#F7F8FB] shadow-[inset_0_0_0_1px_#0B1F4B]"
+                : error
+                  ? "border-danger-400 hover:border-danger-500"
+                  : "border-gray-300 hover:border-ink"
+            )}
+          >
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-[16px] font-bold leading-snug text-ink">{o.label}</span>
+                {o.tag ? (
+                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[12px] font-bold text-gray-600">{o.tag}</span>
+                ) : null}
+              </span>
+              {o.description ? (
+                <span className="mt-1 block text-[14px] leading-relaxed text-gray-500">{o.description}</span>
+              ) : null}
+            </span>
+            {o.icon ? (
+              <FontAwesomeIcon
+                icon={o.icon}
+                className={cn("shrink-0 text-[24px] transition-colors", on ? "text-ink" : "text-gray-400 group-hover:text-gray-600")}
+                aria-hidden
+              />
+            ) : (
+              <span
+                aria-hidden
+                className={cn(
+                  "grid h-6 w-6 shrink-0 place-items-center border transition",
+                  multiple ? "rounded-md" : "rounded-full",
+                  on ? "border-ink bg-ink text-white" : "border-gray-300 bg-white text-transparent"
+                )}
+              >
+                <FontAwesomeIcon icon={faCheck} className="text-[11px]" />
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Çok seçimli kart (ikincil kategori, erişilebilirlik …). */
 export function ToggleTile({
   on,

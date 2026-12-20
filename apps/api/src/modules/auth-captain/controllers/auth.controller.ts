@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { captainLoginSchema, logoutSchema, captainSignupSchema, passwordSchema } from "@ahoy/shared";
+import { captainGoogleSchema, captainLoginSchema, logoutSchema, captainSignupSchema, passwordSchema } from "@ahoy/shared";
 import { z } from "zod";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import * as captainInvite from "../services/captain-invite.service.js";
@@ -94,6 +94,13 @@ export async function captainAuthRoutes(app: FastifyInstance) {
     const body = parseDetailed(captainLoginSchema, req.body);
     const session = await withRetryAfter(reply, service.login(app, body, req.ip));
     return sessionResponse(reply, session, body.rememberMe);
+  });
+
+  // "Google ile devam et": signs an existing captain in or opens a new account.
+  app.post("/auth/google", async (req, reply) => {
+    const { accessToken } = parseDetailed(captainGoogleSchema, req.body);
+    const session = await withRetryAfter(reply, service.googleSignIn(app, accessToken, req.ip));
+    return sessionResponse(reply, session, true);
   });
 
   app.post("/auth/refresh", async (req, reply) => {

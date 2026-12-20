@@ -4,12 +4,14 @@ import { AuthLayout, Button } from "@ahoy/ui";
 import { captainLoginSchema, safeRedirectPath } from "@ahoy/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AuthTabs, GoogleEntry } from "../../components/auth/AuthEntry";
 import { useAuth } from "../../components/auth-provider";
 import { Alert, Checkbox, Field, Input } from "../../components/ui";
+import { dropGoogleSession, finishGoogleSignIn, isGoogleReturn, takeGoogleRedirect } from "../../lib/auth/google";
 
 export default function LoginPage() {
-  const { signIn, isAuthenticated, loading, redirectAfterAuth } = useAuth();
+  const { signIn, signInWithGoogle, isAuthenticated, loading, redirectAfterAuth } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,9 +21,35 @@ export default function LoginPage() {
   const [sessionExpired, setSessionExpired] = useState(false);
   const [activated, setActivated] = useState(false);
   const [redirectTo, setRedirectTo] = useState<string | null>(null);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const googleHandled = useRef(false);
+
+  // Google'dan dönüş: Supabase oturumu panelin kendi oturumuna çevrilir.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!isGoogleReturn(params) || googleHandled.current) return;
+    googleHandled.current = true;
+    setGoogleBusy(true);
+    const wanted = safeRedirectPath(takeGoogleRedirect(), window.location.origin);
+    if (wanted) setRedirectTo(wanted);
+    (async () => {
+      try {
+        const accessToken = await finishGoogleSignIn(params);
+        await signInWithGoogle(accessToken);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Google ile giriş tamamlanamadı.");
+      } finally {
+        // Koddan arındırılmış adres: sayfa yenilenirse aynı kod ikinci kez denenmez.
+        window.history.replaceState(null, "", "/login");
+        await dropGoogleSession();
+        setGoogleBusy(false);
+      }
+    })();
+  }, [signInWithGoogle]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if (isGoogleReturn(params)) return;
     setSessionExpired(params.get("expired") === "1");
     // Coming from the activation page: the account is ready, fill in its address.
     if (params.get("activated") === "1") {
@@ -52,7 +80,8 @@ export default function LoginPage() {
     setError(null);
     const parsed = captainLoginSchema.safeParse({ email, password, rememberMe });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Geçersiz giriş");
+      const field = parsed.error.issues[0]?.path[0];
+      setError(field === "email" ? "Geçerli bir e-posta adresi yaz." : "Şifreni yaz.");
       return;
     }
     setBusy(true);
@@ -76,7 +105,14 @@ export default function LoginPage() {
       highlights={["Rezervasyon talepleri", "Müsaitlik takvimi", "Misafir mesajları"]}
       footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <AuthTabs active="login" />
+    {googleBusy ? (
+      <p role="status" className="mb-4 rounded-xl bg-gray-100 px-4 py-3 text-center text-body-sm font-medium text-gray-700">
+        Google ile giriş yapılıyor…
+      </p>
+    ) : null}
+    <GoogleEntry redirect={redirectTo} disabled={busy || googleBusy} onError={setError} />
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {sessionExpired ? (
         <Alert variant="warning">
           Oturumunuz sona erdi. Lütfen tekrar giriş yapın.
@@ -116,7 +152,7 @@ export default function LoginPage() {
           Şifremi unuttum
         </Link>
       </div>
-      <Button type="submit" size="lg" className="w-full" loading={busy}>
+      <Button type="submit" size="lg" className="w-full" loading={busy} disabled={googleBusy}>
         Giriş yap
       </Button>
     </form>

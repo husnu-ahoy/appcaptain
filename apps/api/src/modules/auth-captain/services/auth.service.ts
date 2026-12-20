@@ -8,6 +8,7 @@ import { env } from "../../../config/env.js";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { sendMail } from "../../../lib/mail/send.js";
 import { captainPasswordChanged, captainWelcome } from "../../../lib/mail/templates/captain.js";
+import { googleIdentity } from "./google-identity.js";
 
 function unauthorized(message: string) {
   return new HttpError(401, message, "UNAUTHORIZED");
@@ -129,6 +130,52 @@ export async function login(app: FastifyInstance, input: CaptainLoginInput, ip: 
 
   await loginEmailLimiter.reset(email);
   return issueSession(app, profile, input.rememberMe);
+}
+
+/** Each attempt costs a call to Supabase; a browser needs one per sign-in. */
+const googleIpLimiter = new RateLimiter("captain-google:ip", [{ limit: 20, ms: 15 * MINUTE }]);
+
+/**
+ * "Google ile devam et" in the captain panel. The panel signs the person in with
+ * Google through Supabase and sends the resulting access token here; it is
+ * exchanged for the panel's own session (see google-identity.ts for what is
+ * accepted). One button for both cases:
+ *  - an existing captain with that address is signed in (Google has verified the
+ *    address, which is the same proof a password-reset e-mail gives);
+ *  - otherwise a captain account is opened without a password. Its owner can set
+ *    one later through "Şifremi unuttum".
+ * Team accounts (any role other than OWNER) keep to their password.
+ */
+export async function googleSignIn(app: FastifyInstance, accessToken: string, ip: string) {
+  await googleIpLimiter.assert(ip, LOGIN_LOCKED);
+
+  const identity = await googleIdentity.verify(accessToken);
+  if (!identity) throw unauthorized("Google ile giriş doğrulanamadı. Lütfen tekrar dene.");
+
+  const existing = await authRepository.findByEmail(identity.email);
+  if (existing) {
+    if (existing.role !== "OWNER") {
+      throw new HttpError(403, "Bu hesap Google ile giriş yapamaz. E-posta ve şifrenle giriş yap.", "GOOGLE_NOT_ALLOWED");
+    }
+    if (existing.suspendedAt) throw accountSuspended();
+    return issueSession(app, existing, true);
+  }
+
+  // A new account: the same sign-up limits as the form.
+  await signupIpLimiter.assert(ip);
+  await signupEmailLimiter.assert(identity.email);
+  const profile = await authRepository.createCaptain({
+    email: identity.email,
+    passwordHash: null,
+    fullName: identity.fullName,
+  });
+  await sendMail({
+    to: profile.email,
+    tag: "captain-welcome",
+    idempotencyKey: `captain-welcome:${profile.id}`,
+    ...captainWelcome({ name: profile.fullName }),
+  });
+  return issueSession(app, profile, true);
 }
 
 export async function refresh(app: FastifyInstance, refreshToken: string, ip: string) {

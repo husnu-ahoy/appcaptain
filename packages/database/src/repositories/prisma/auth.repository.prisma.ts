@@ -22,7 +22,7 @@ function toCaptain(row: {
 }
 
 export class PrismaAuthRepository implements AuthRepository {
-  async createCaptain(input: { email: string; passwordHash: string; fullName: string }) {
+  async createCaptain(input: { email: string; passwordHash: string | null; fullName: string | null }) {
     const profile = await prisma.profile.create({
       data: {
         email: input.email.toLowerCase(),

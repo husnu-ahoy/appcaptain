@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AhoyLogo, Button, cn, FontAwesomeIcon, faArrowRight, faCheck } from "@ahoy/ui";
+import { AhoyLogo, Button, cn, FontAwesomeIcon, faArrowRight } from "@ahoy/ui";
 import type { BoatMarket } from "@ahoy/shared";
 import { Protected } from "../../../components/protected";
 import { Alert } from "../../../components/ui";
@@ -17,13 +17,13 @@ const REGIONS: { market: BoatMarket; title: string; text: string; Art: typeof Is
   {
     market: "istanbul",
     title: "İstanbul",
-    text: "Boğaz, Haliç ve Marmara'da saatlik turlar: yemekli tur, organizasyon, yüzme turu.",
+    text: "Boğaz, Haliç ve Marmara'da saatlik turlar, yemekli davetler ve organizasyonlar.",
     Art: IstanbulArt,
   },
   {
     market: "coastal",
     title: "Ege ve Akdeniz",
-    text: "Bodrum, Göcek, Fethiye, Kaş ve diğer kıyılarda günlük tur, konaklamalı ve haftalık kiralama.",
+    text: "Bodrum, Göcek, Fethiye, Kaş ve diğer kıyılarda günlük, konaklamalı ve haftalık kiralama.",
     Art: CoastArt,
   },
 ];
@@ -31,12 +31,12 @@ const REGIONS: { market: BoatMarket; title: string; text: string; Art: typeof Is
 /** İstanbul akışının giriş ekranı maddeleri. */
 const ISTANBUL_STEPS = [
   {
-    title: "Tekneni ve kalkış limanlarını anlat",
-    text: "Tekne tipini, özelliklerini ve donanımlarını gir; misafiri aldığın iskeleleri seç.",
+    title: "Tekneni ve kalkış limanını anlat",
+    text: "Tekne tipini, özelliklerini ve donanımlarını gir; misafiri aldığın limanı seç.",
   },
   {
     title: "Tur düzenini ve koşullarını belirle",
-    text: "Çalışma saatlerin, en kısa tur süresi, yüzme turu ve teknede nelerin serbest olduğu.",
+    text: "Çalışma saatlerin, en kısa tur süresi ve teknede nelerin serbest olduğu.",
   },
   {
     title: "Fotoğraf, fiyat ve ekstralarla öne çık",
@@ -104,7 +104,7 @@ function NewBoatIntro() {
       </header>
 
       {stage === "region" ? (
-        <main className="mx-auto max-w-[880px] px-5 pb-40 pt-12 sm:px-8 sm:pt-16">
+        <main className="mx-auto max-w-[920px] px-5 pb-40 pt-12 sm:px-8 sm:pt-16">
           <p className="text-[14px] font-semibold text-accent-600 sm:text-center">Yeni tekne ilanı</p>
           <h1 className="mt-3 text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink sm:text-center sm:text-[44px]">
             Teknen hangi bölgede hizmet veriyor?
@@ -113,7 +113,7 @@ function NewBoatIntro() {
             İlan adımlarını bölgene göre hazırlıyoruz.
           </p>
 
-          <div role="radiogroup" aria-label="Bölge" className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5">
+          <div role="radiogroup" aria-label="Bölge" className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6">
             {REGIONS.map(({ market: value, title, text, Art }) => {
               const on = market === value;
               return (
@@ -128,27 +128,20 @@ function NewBoatIntro() {
                     setStage("intro");
                   }}
                   className={cn(
-                    "group relative flex items-center gap-5 rounded-[24px] border bg-white p-5 text-left transition sm:flex-col sm:items-stretch sm:gap-0 sm:p-7",
+                    "group flex items-center gap-5 rounded-[28px] border bg-white p-5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:min-h-[400px] sm:flex-col sm:justify-center sm:gap-0 sm:px-8 sm:py-12 sm:text-center",
                     on
-                      ? "border-ink shadow-[0_0_0_1px_#0B1F4B,0_10px_30px_-12px_rgba(11,31,75,0.35)]"
-                      : "border-gray-200 hover:border-gray-400 hover:shadow-[0_8px_24px_-14px_rgba(11,31,75,0.3)]"
+                      ? "border-ink bg-[#F7F8FB] shadow-[inset_0_0_0_1px_#0B1F4B]"
+                      : "border-gray-300 hover:border-ink"
                   )}
                 >
-                  <Art className="h-[92px] w-[92px] shrink-0 transition-transform duration-300 group-hover:-rotate-2 group-hover:scale-[1.04] sm:mx-auto sm:h-[168px] sm:w-[168px]" />
-                  <span className="min-w-0 sm:mt-7">
-                    <span className="block text-[20px] font-extrabold leading-tight tracking-[-0.015em] text-ink sm:text-[23px]">
+                  <Art className="h-[96px] w-[96px] shrink-0 transition-transform duration-300 ease-out group-hover:scale-[1.06] sm:h-[176px] sm:w-[176px]" />
+                  <span className="min-w-0 sm:mt-9">
+                    <span className="block text-[20px] font-bold leading-tight tracking-[-0.015em] text-ink sm:text-[24px]">
                       {title}
                     </span>
-                    <span className="mt-1.5 block text-[14.5px] leading-relaxed text-gray-500 sm:text-[15.5px]">{text}</span>
-                  </span>
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "absolute right-4 top-4 grid h-6 w-6 place-items-center rounded-full border transition sm:right-5 sm:top-5",
-                      on ? "border-ink bg-ink text-white" : "border-gray-300 bg-white text-transparent"
-                    )}
-                  >
-                    <FontAwesomeIcon icon={faCheck} className="text-[11px]" />
+                    <span className="mt-1.5 block text-[14.5px] leading-relaxed text-gray-500 sm:mx-auto sm:mt-2.5 sm:max-w-[280px] sm:text-[15px]">
+                      {text}
+                    </span>
                   </span>
                 </button>
               );

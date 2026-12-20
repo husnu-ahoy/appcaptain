@@ -12,14 +12,23 @@ if (!url || !anonKey) {
 }
 
 /**
- * Browser-side Supabase client. Persists the session in localStorage so the
- * captain stays logged in across reloads. Used only for auth — all data goes
- * through our own API with the resulting access token.
+ * Browser-side Supabase client. Two uses: file uploads to signed Storage URLs,
+ * and "Google ile devam et" — Supabase runs the Google sign-in and the panel
+ * exchanges the result for its own session (see lib/auth/google.ts). The
+ * panel's session itself never lives here: all data goes through our own API.
+ *
+ * PKCE: Google returns to the panel with a one-time code in the address, not
+ * with tokens.
  */
 export const supabase = createClient(url ?? "", anonKey ?? "", {
   auth: {
+    flowType: "pkce",
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
   },
 });
+
+export const supabaseConfigured = !!url && !!anonKey;
+export const supabaseUrl = url ?? "";
+export const supabaseAnonKey = anonKey ?? "";

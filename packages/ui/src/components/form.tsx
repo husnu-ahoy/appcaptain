@@ -121,7 +121,7 @@ export function Field({
   children,
 }: {
   label?: string;
-  hint?: string;
+  hint?: React.ReactNode;
   error?: string;
   required?: boolean;
   children: React.ReactNode;

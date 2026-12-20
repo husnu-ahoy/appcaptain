@@ -25,6 +25,26 @@ const VALIDATION_FIELD_LABELS: Record<string, string> = {
   marina: "Marina",
   manufacturer_brand: "Marka",
   model: "Model",
+  // Kaptan hesabı ve profil
+  email: "E-posta",
+  password: "Şifre",
+  fullName: "Ad soyad",
+  phone: "Telefon",
+  companyName: "Şirket / işletme adı",
+  avatarUrl: "Profil fotoğrafı / logo",
+  address: "Adres / konum",
+  language: "Dil",
+  // İstanbul tekne akışı
+  ports: "Kalkış limanı",
+  startTime: "İlk tur saati",
+  endTime: "Son tur saati",
+  minHours: "En kısa tur",
+  specialDayMinHours: "Özel günlerde en kısa tur",
+  dining: "Yemekli kapasite",
+  remainingMethods: "Kalan tutarın ödeme yolu",
+  depositType: "Ön ödeme oranı",
+  name: "Ad",
+  price: "Fiyat",
   // Experience (deneyim) fields
   category: "Kategori",
   referenceCode: "Referans kodu",
@@ -132,8 +152,19 @@ function issueMessageToTurkish(issue: ZodIssue, label: string): string {
     if (issue.type === "number") return `${label} ${issue.minimum} veya daha büyük olmalıdır.`;
   }
 
+  if (issue.code === "too_big") {
+    if (issue.type === "string") return `${label} en fazla ${issue.maximum} karakter olabilir.`;
+    if (issue.type === "array") return `${label} için en fazla ${issue.maximum} seçim yapılabilir.`;
+    if (issue.type === "number") return `${label} en fazla ${issue.maximum} olabilir.`;
+  }
+
+  if (issue.code === "invalid_type" && issue.received === "undefined") {
+    return issue.message === "Required" ? `${label} zorunludur.` : issue.message;
+  }
+
   if (issue.code === "invalid_enum_value") {
-    return `${label} geçerli bir değer olmalıdır.`;
+    // Şemanın kendi Türkçe mesajı varsa o daha açıklayıcıdır ("Ön ödeme oranını seç").
+    return issue.message.startsWith("Invalid") ? `${label} geçerli bir değer olmalıdır.` : issue.message;
   }
 
   if (issue.message.toLowerCase().includes("required")) {
@@ -170,6 +201,17 @@ export function zodErrorToValidationFields(error: ZodError): ValidationFieldErro
   return fields;
 }
 
+/**
+ * Tek satırlık Türkçe özet. Alan hatalarını ayrı gösteremeyen ekranlar yalnız bu metni
+ * basar; o yüzden neyin eksik olduğunu söylemeli ("Validation failed" yetmez).
+ */
+export function validationSummary(fields: ValidationFieldError[]): string {
+  if (fields.length === 0) return "Bilgileri kontrol edip tekrar dene.";
+  const shown = fields.slice(0, 3).map((f) => f.message);
+  const rest = fields.length - shown.length;
+  return rest > 0 ? `${shown.join(" ")} (+${rest} alan daha)` : shown.join(" ");
+}
+
 /** Builds the full validation error payload for HTTP responses. */
 export function buildValidationErrorResponse(error: ZodError): {
   error: "VALIDATION_ERROR";
@@ -179,7 +221,7 @@ export function buildValidationErrorResponse(error: ZodError): {
   const fields = zodErrorToValidationFields(error);
   return {
     error: "VALIDATION_ERROR",
-    message: "Validation failed",
+    message: validationSummary(fields),
     fields,
   };
 }

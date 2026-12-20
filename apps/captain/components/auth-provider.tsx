@@ -13,6 +13,7 @@ import {
 } from "react";
 import { api } from "../lib/api";
 import {
+  googleLogin as authGoogleLogin,
   login as authLogin,
   logoutSession,
   refreshSession,
@@ -26,6 +27,8 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   signIn: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<void>;
+  /** Google dönüşünde: Supabase erişim anahtarını panel oturumuna çevirir. */
+  signInWithGoogle: (accessToken: string) => Promise<void>;
   signOut: () => Promise<void>;
   redirectAfterAuth: () => Promise<void>;
 }
@@ -98,6 +101,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signUp(email, password, fullName) {
         const session = await authSignup({ email, password, fullName });
+        setUser(session.user);
+        setIsAuthenticated(true);
+      },
+      async signInWithGoogle(accessToken) {
+        const session = await authGoogleLogin(accessToken);
         setUser(session.user);
         setIsAuthenticated(true);
       },

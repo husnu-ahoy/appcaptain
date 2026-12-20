@@ -1,5 +1,6 @@
 import type { OnboardingFieldDTO } from "../dto/onboarding";
 import { getFeatureFieldLabel } from "./feature-labels";
+import { AMENITY_LABELS_TR } from "./labels-tr";
 
 export interface FieldBehavior {
   /** Captain-facing form renders this field. */
@@ -29,7 +30,7 @@ export const FIELD_BEHAVIOR: Record<string, FieldBehavior> = {
   hot_water: {
     ownerInput: true,
     customerVisible: true,
-    labelOverride: "Hot Drinking Water",
+    labelOverride: "Sıcak içme suyu",
   },
   boat_plan: {
     ownerInput: true,
@@ -55,6 +56,9 @@ export function getFieldBehavior(key: string): FieldBehavior {
 export function getFieldLabel(field: Pick<OnboardingFieldDTO, "key" | "label">): string {
   const override = FIELD_BEHAVIOR[field.key]?.labelOverride;
   if (override) return override;
+  // Donanım adları veritabanında İngilizce durur; panelde Türkçe karşılığı gösterilir.
+  const amenity = AMENITY_LABELS_TR[field.key];
+  if (amenity) return amenity;
   return getFeatureFieldLabel(field);
 }
 

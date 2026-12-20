@@ -8,7 +8,7 @@
  */
 
 import { Alert, Button, FontAwesomeIcon, faPaperPlane } from "@ahoy/ui";
-import { missingIstanbulSections, readIstanbulProfile, type IstanbulProfile } from "@ahoy/shared";
+import { isIstanbulPaymentAnswered, missingIstanbulSections, readIstanbulProfile, type IstanbulProfile } from "@ahoy/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "../api";
@@ -24,7 +24,6 @@ import {
   IstanbulPortsScreen,
   IstanbulScheduleScreen,
   IstanbulSummary,
-  IstanbulSwimScreen,
   type IstanbulScreenProps,
 } from "./istanbul-screens";
 import {
@@ -44,7 +43,6 @@ type ScreenId =
   | "amenities"
   | "ports"
   | "schedule"
-  | "swim"
   | "conditions"
   | "description"
   | "photos"
@@ -71,9 +69,8 @@ const stepDone = (key: OnboardingStep) => (boat: SerializedBoat) => boat.progres
 const SCREENS: ScreenDef[] = [
   { id: "features", label: "Tekne", step: { key: "BOAT_TYPE_FEATURES", component: BoatTypeFeaturesStep }, done: stepDone("BOAT_TYPE_FEATURES") },
   { id: "amenities", label: "Donanımlar", step: { key: "AMENITIES", component: AmenitiesStep }, done: stepDone("AMENITIES") },
-  { id: "ports", label: "Kalkış limanları", screen: IstanbulPortsScreen, done: (_b, p) => p.ports !== undefined },
+  { id: "ports", label: "Kalkış limanı", screen: IstanbulPortsScreen, done: (_b, p) => p.ports !== undefined },
   { id: "schedule", label: "Tur düzeni", screen: IstanbulScheduleScreen, done: (_b, p) => p.schedule !== undefined },
-  { id: "swim", label: "Yüzme turu", screen: IstanbulSwimScreen, done: (_b, p) => p.swim !== undefined },
   { id: "conditions", label: "Tekne koşulları", screen: IstanbulConditionsScreen, done: (_b, p) => p.conditions !== undefined },
   { id: "description", label: "Başlık ve açıklama", step: { key: "DESCRIPTION_RULES", component: DescriptionRulesStep }, done: stepDone("DESCRIPTION_RULES") },
   { id: "photos", label: "Fotoğraflar", step: { key: "PHOTOS", component: PhotosStep }, done: stepDone("PHOTOS") },
@@ -85,7 +82,13 @@ const SCREENS: ScreenDef[] = [
     done: (_b, p) => p.menus !== undefined || p.packages !== undefined || p.extras !== undefined,
     optional: true,
   },
-  { id: "payment", label: "Rezervasyon ve ödeme", screen: IstanbulPaymentScreen, done: (_b, p) => p.payment !== undefined },
+  {
+    id: "payment",
+    label: "Rezervasyon ve ödeme",
+    screen: IstanbulPaymentScreen,
+    // Ön ödeme oranı ve iptal koşulu bu ekrandan kural anahtarlarına yazılır.
+    done: (b, p) => p.payment !== undefined && isIstanbulPaymentAnswered(b.structuredRules),
+  },
   { id: "documents", label: "Belgeler", step: { key: "DOCUMENTS", component: DocumentsStep }, done: stepDone("DOCUMENTS") },
 ];
 
@@ -157,7 +160,7 @@ export function IstanbulWizard({
     boat.status === "ACTIVE" ||
     boat.status === "PENDING_REVIEW";
   const canSubmit = boat.status === "DRAFT" || boat.status === "REJECTED";
-  const ready = boat.progress.isReadyForReview && missingIstanbulSections(profile).length === 0;
+  const ready = boat.progress.isReadyForReview && missingIstanbulSections(profile, boat.structuredRules).length === 0;
   const atEnd = isPreview || active === "documents";
 
   const lockedHint = allDone
@@ -275,7 +278,7 @@ export function IstanbulWizard({
                 <div className="max-w-md">
                   <p className="text-[16px] font-bold text-ink">Bütün adımlar tamam</p>
                   <p className="mt-1 text-[13.5px] leading-relaxed text-gray-500">
-                    Göndermeden önce limanları, tur düzenini, menüleri ve ilanın görünümünü tek sayfada kontrol et.
+                    Göndermeden önce limanı, tur düzenini, menüleri ve ilanın görünümünü tek sayfada kontrol et.
                   </p>
                 </div>
                 <Button variant="secondary" className="sm:shrink-0" onClick={() => setActive(PREVIEW)}>

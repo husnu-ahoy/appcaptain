@@ -32,6 +32,11 @@ export const captainLoginSchema = z.object({
 
 export type CaptainLoginInput = z.infer<typeof captainLoginSchema>;
 
+/** "Google ile devam et": Supabase'in Google girişinden sonra verdiği erişim anahtarı. */
+export const captainGoogleSchema = z.object({
+  accessToken: z.string().min(20).max(8192),
+});
+
 export const refreshTokenSchema = z.object({
   refreshToken: z.string().min(1),
 });

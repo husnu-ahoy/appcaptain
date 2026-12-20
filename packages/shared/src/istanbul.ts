@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * İstanbul tekneleri: saatlik, limandan limana çalışan tekneler için ilan bilgileri
- * (kalkış limanları, çalışma saatleri, yüzme turu, menüler, paketler …).
+ * (kalkış limanı, çalışma saatleri, koşullar, menüler, paketler …).
  *
  * Veritabanı değişikliği yok: teknenin `structuredRules` JSON'unda iki anahtar tutulur.
  *  - `market`: "istanbul" | "coastal" (yoksa: eski, bölge sorulmadan açılmış ilan)
@@ -20,15 +20,28 @@ export const ISTANBUL_LISTING_MODEL_KEY = "hourly";
 
 export const ISTANBUL_MIN_DURATION_RULE_KEY = "min_rental_duration";
 export const ISTANBUL_SERVICES_RULE_KEY = "services_dj_photoshoot_decoration_birthday_laser_show_etc";
+export const ISTANBUL_DEPOSIT_RULE_KEY = "deposit_type_payment_before";
+export const ISTANBUL_CANCELLATION_RULE_KEY = "cancellation_policy";
 /**
- * Genel akışta "Fiyat" adımında sorulan, İstanbul akışında ise profilden yazılan kural
- * anahtarları: en kısa süre "Tur düzeni"nden, ek hizmetler metni menü / paket / ekstra
- * listesinden gelir. Fiyat adımı bunları İstanbul teknesinde ne sorar ne de yazar.
+ * Genel akışta "Fiyat" adımında sorulan, İstanbul akışında ise kendi ekranlarından yazılan
+ * kural anahtarları: en kısa süre "Tur düzeni"nden, ek hizmetler metni menü / paket /
+ * ekstra listesinden, ön ödeme oranı ve iptal koşulu "Rezervasyon ve ödeme"den gelir.
+ * Fiyat adımı bunları İstanbul teknesinde ne sorar ne de yazar.
  */
 export const ISTANBUL_PROFILE_OWNED_RULE_KEYS: readonly string[] = [
   ISTANBUL_MIN_DURATION_RULE_KEY,
   ISTANBUL_SERVICES_RULE_KEY,
+  ISTANBUL_DEPOSIT_RULE_KEY,
+  ISTANBUL_CANCELLATION_RULE_KEY,
 ];
+
+/** Ön ödeme oranı; değerler genel akıştaki "Depozito Tipi" alanıyla aynıdır. */
+export const ISTANBUL_DEPOSIT_TYPES = ["percent_20", "percent_50", "full"] as const;
+export type IstanbulDepositType = (typeof ISTANBUL_DEPOSIT_TYPES)[number];
+
+/** İptal koşulu; değerler genel akıştaki "İptal Politikası" alanıyla aynıdır. */
+export const ISTANBUL_CANCELLATION_POLICIES = ["flexible", "moderate", "strict"] as const;
+export type IstanbulCancellationPolicy = (typeof ISTANBUL_CANCELLATION_POLICIES)[number];
 
 /** Yeni tekne isteği: bölge sorusunun cevabı (eski panel sürümleri göndermez). */
 export const createBoatSchema = z.object({ market: z.enum(BOAT_MARKETS).optional() });
@@ -104,18 +117,6 @@ export const ISTANBUL_HARBOURS: IstanbulHarbour[] = [
 
 const HARBOUR_BY_SLUG = new Map(ISTANBUL_HARBOURS.map((h) => [h.slug, h]));
 export const getIstanbulHarbour = (slug: string) => HARBOUR_BY_SLUG.get(slug);
-
-/** Yüzme turlarının gittiği bölgeler; kaptan listede olmayanı kendi yazabilir. */
-export const ISTANBUL_SWIM_AREAS = [
-  "Poyrazköy",
-  "Garipçe",
-  "Riva",
-  "Anadolu Kavağı",
-  "Beykoz Koyu",
-  "Prens Adaları",
-  "Sedef Adası",
-  "Tuzla Koyları",
-] as const;
 
 /* ------------------------------------------------------------------ */
 /* Koşullar                                                            */
@@ -237,7 +238,10 @@ export const ISTANBUL_PAYMENT_METHOD_LABELS: Record<IstanbulPaymentMethod, strin
 };
 
 export const ISTANBUL_LIMITS = {
-  ports: 8,
+  /** Kaptan tek bir kalkış limanı seçer. */
+  ports: 1,
+  /** Eski kayıtlarda birden fazla liman olabilir; okurken kabul edilir. */
+  storedPorts: 8,
   swimAreas: 10,
   offersPerKind: 30,
   offerName: 80,
@@ -272,11 +276,15 @@ const offerListSchema = z.array(istanbulOfferSchema).max(ISTANBUL_LIMITS.offersP
  * yerine geçer, gönderilmeyen olduğu gibi kalır.
  */
 export const istanbulProfileSchema = z.object({
-  /** Kalkış limanları; ilki ana liman (haritadaki konum). */
+  /**
+   * Kalkış limanı (haritadaki konum). Liste olarak saklanır: ilk sürümde birden fazla
+   * liman seçilebiliyordu, o kayıtlar okunmaya devam eder. Yeni kayıtta tek liman
+   * yazılır (bkz. `istanbulProfilePatchSchema`).
+   */
   ports: z
     .array(z.string().refine((slug) => HARBOUR_BY_SLUG.has(slug), "Bilinmeyen liman"))
-    .min(1, "En az bir liman seç")
-    .max(ISTANBUL_LIMITS.ports)
+    .min(1, "Kalkış limanını seç")
+    .max(ISTANBUL_LIMITS.storedPorts)
     .optional(),
   schedule: z
     .object({
@@ -293,6 +301,7 @@ export const istanbulProfileSchema = z.object({
       dining: guestsSchema.nullable().optional(),
     })
     .optional(),
+  /** Yüzme turu ekranı kaldırıldı; alan yalnız eski kayıtlar okunabilsin diye duruyor. */
   swim: z
     .object({
       enabled: z.boolean(),
@@ -316,6 +325,28 @@ export const istanbulProfileSchema = z.object({
 });
 
 export type IstanbulProfile = z.infer<typeof istanbulProfileSchema>;
+
+/**
+ * Kaydetme isteği: kayıttakinden dar. Tek liman; yüzme turu artık yazılmaz. Ödeme
+ * bölümü ön ödeme oranını ve iptal koşulunu da taşır; sunucu bu ikisini profile değil,
+ * ilan sayfasının ve rezervasyonun zaten okuduğu kural anahtarlarına yazar.
+ */
+export const istanbulProfilePatchSchema = istanbulProfileSchema.omit({ swim: true }).extend({
+  ports: z
+    .array(z.string().refine((slug) => HARBOUR_BY_SLUG.has(slug), "Bilinmeyen liman"))
+    .length(ISTANBUL_LIMITS.ports, "Tek bir kalkış limanı seç")
+    .optional(),
+  payment: z
+    .object({
+      remainingMethods: z.array(z.enum(ISTANBUL_PAYMENT_METHODS)).min(1, "En az bir ödeme yolu seç"),
+      depositType: z.enum(ISTANBUL_DEPOSIT_TYPES, { errorMap: () => ({ message: "Ön ödeme oranını seç" }) }),
+      cancellationPolicy: z.enum(ISTANBUL_CANCELLATION_POLICIES, {
+        errorMap: () => ({ message: "İptal koşulunu seç" }),
+      }),
+    })
+    .optional(),
+});
+export type IstanbulProfilePatch = z.infer<typeof istanbulProfilePatchSchema>;
 export type IstanbulProfileSection = keyof IstanbulProfile;
 
 /** Kayıttaki profil; bozuk ya da eksik veri boş profile düşer (ilan açılmaya devam eder). */
@@ -335,19 +366,32 @@ export function serializeIstanbulProfile(profile: IstanbulProfile): string {
 }
 
 /** İlan incelemeye gitmeden önce dolu olması gereken İstanbul bölümleri. */
-export const ISTANBUL_REQUIRED_SECTIONS = ["ports", "schedule", "swim", "conditions", "payment"] as const;
+export const ISTANBUL_REQUIRED_SECTIONS = ["ports", "schedule", "conditions", "payment"] as const;
 
 export const ISTANBUL_SECTION_LABELS: Record<(typeof ISTANBUL_REQUIRED_SECTIONS)[number], string> = {
-  ports: "Kalkış limanları",
+  ports: "Kalkış limanı",
   schedule: "Tur düzeni",
-  swim: "Yüzme turu",
   conditions: "Tekne koşulları",
-  payment: "Ödeme ve rezervasyon",
+  payment: "Rezervasyon ve ödeme",
 };
 
-export function missingIstanbulSections(profile: IstanbulProfile): string[] {
-  return ISTANBUL_REQUIRED_SECTIONS.filter((key) => profile[key] === undefined).map(
-    (key) => ISTANBUL_SECTION_LABELS[key]
+/**
+ * Eksik bölümlerin adları. `rules` verilirse ödeme bölümünün kural anahtarlarına yazdığı
+ * iki cevap (ön ödeme oranı, iptal koşulu) da aranır.
+ */
+export function missingIstanbulSections(profile: IstanbulProfile, rules?: RulesLike): string[] {
+  const missing = new Set<(typeof ISTANBUL_REQUIRED_SECTIONS)[number]>(
+    ISTANBUL_REQUIRED_SECTIONS.filter((key) => profile[key] === undefined)
+  );
+  if (rules !== undefined && !isIstanbulPaymentAnswered(rules)) missing.add("payment");
+  return ISTANBUL_REQUIRED_SECTIONS.filter((key) => missing.has(key)).map((key) => ISTANBUL_SECTION_LABELS[key]);
+}
+
+/** Ön ödeme oranı ve iptal koşulu seçilmiş mi? */
+export function isIstanbulPaymentAnswered(rules: RulesLike): boolean {
+  return (
+    (ISTANBUL_DEPOSIT_TYPES as readonly unknown[]).includes(rules?.[ISTANBUL_DEPOSIT_RULE_KEY]) &&
+    (ISTANBUL_CANCELLATION_POLICIES as readonly unknown[]).includes(rules?.[ISTANBUL_CANCELLATION_RULE_KEY])
   );
 }
 

@@ -16,6 +16,13 @@ export { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 export type { IconDefinition };
 
 export {
+  faBuildingColumns,
+  faCreditCard,
+  faGasPump,
+  faGift,
+  faMoneyBillWave,
+  faUtensils,
+  faWandMagicSparkles,
   faCheck,
   faChevronDown,
   faChevronLeft,

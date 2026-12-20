@@ -7,3 +7,4 @@ export * from "./feature-labels";
 export * from "./field-values";
 export * from "./filter-config";
 export * from "./pricing-fields";
+export * from "./labels-tr";

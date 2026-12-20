@@ -10,6 +10,11 @@ import { Alert, Field, Input, Select, Spinner } from "../../../components/ui";
 import { api, ApiError, uploadToStorage } from "../../../lib/api";
 import { useProfile } from "../../../lib/hooks";
 
+type FieldKey = "fullName" | "phone" | "companyName" | "avatarUrl" | "address";
+
+/** Kutuların sırası; ilk hatalı alana bu sırayla gidilir. */
+const FIELD_ORDER: FieldKey[] = ["fullName", "phone", "companyName", "avatarUrl", "address"];
+
 const LANGUAGES = [
   { value: "tr", label: "Türkçe" },
   { value: "en", label: "English" },
@@ -28,6 +33,38 @@ function ProfileSetupForm() {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
+
+  const clear = (key: FieldKey) =>
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+
+  /** Eksikler sunucuya gitmeden, alanın altında söylenir (sınırlar profileSetupSchema ile aynı). */
+  function findErrors(): Partial<Record<FieldKey, string>> {
+    const errors: Partial<Record<FieldKey, string>> = {};
+    if (fullName.trim().length < 2) errors.fullName = "Adını ve soyadını yaz.";
+    if (phone.trim().length < 6) errors.phone = "Telefon numaranı yaz (en az 6 hane).";
+    if (companyName.trim().length < 2) errors.companyName = "Şirket ya da işletme adını yaz.";
+    if (!avatarUrl.trim()) errors.avatarUrl = "Bir profil fotoğrafı ya da logo yükle.";
+    if (address.trim().length < 3) errors.address = "Adresini ya da bulunduğun yeri yaz.";
+    return errors;
+  }
+
+  function showErrors(errors: Partial<Record<FieldKey, string>>) {
+    setFieldErrors(errors);
+    const first = FIELD_ORDER.find((key) => errors[key]);
+    if (first) {
+      requestAnimationFrame(() => {
+        const box = document.querySelector<HTMLElement>(`[data-field="${first}"]`);
+        box?.scrollIntoView({ behavior: "smooth", block: "center" });
+        box?.querySelector<HTMLElement>("input")?.focus({ preventScroll: true });
+      });
+    }
+  }
 
   useEffect(() => {
     if (!profile) return;
@@ -46,6 +83,7 @@ function ProfileSetupForm() {
       const upload = await api.profileAvatarUploadUrl(file.name);
       await uploadToStorage(upload, file);
       setAvatarUrl(upload.publicUrl);
+      clear("avatarUrl");
     } catch (err) {
       setSaveError(err instanceof ApiError ? err.message : "Fotoğraf yüklenemedi");
     } finally {
@@ -54,8 +92,14 @@ function ProfileSetupForm() {
   }
 
   async function save() {
-    setBusy(true);
     setSaveError(null);
+    const errors = findErrors();
+    if (Object.keys(errors).length > 0) {
+      showErrors(errors);
+      return;
+    }
+    setFieldErrors({});
+    setBusy(true);
     try {
       await api.updateProfile({
         fullName: fullName.trim(),
@@ -68,11 +112,21 @@ function ProfileSetupForm() {
       await reload();
       router.push("/boats");
     } catch (err) {
-      setSaveError(err instanceof ApiError ? err.message : "Kaydedilemedi");
+      // Sunucunun alan bazlı hataları da kutusunun altında gösterilir.
+      const fromApi: Partial<Record<FieldKey, string>> = {};
+      if (err instanceof ApiError) {
+        for (const entry of err.fields ?? []) {
+          if ((FIELD_ORDER as string[]).includes(entry.field)) fromApi[entry.field as FieldKey] = entry.message;
+        }
+      }
+      if (Object.keys(fromApi).length > 0) showErrors(fromApi);
+      else setSaveError(err instanceof ApiError ? err.message : "Kaydedilemedi");
     } finally {
       setBusy(false);
     }
   }
+
+  const errorCount = Object.keys(fieldErrors).length;
 
   if (loading) {
     return (
@@ -101,25 +155,68 @@ function ProfileSetupForm() {
           <Alert>{error ?? saveError}</Alert>
         </div>
       ) : null}
+      {errorCount > 0 ? (
+        <div className="mb-4" role="alert">
+          <Alert variant="warning">
+            {errorCount === 1 ? "1 alan eksik." : `${errorCount} alan eksik.`} Aşağıda işaretli yerleri doldurup tekrar kaydet.
+          </Alert>
+        </div>
+      ) : null}
 
       <div className="space-y-6">
         <Field label="E-posta">
           <Input value={user?.email ?? profile?.email ?? ""} disabled />
         </Field>
 
-        <Field label="Ad Soyad *">
-          <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
-        </Field>
+        <div data-field="fullName">
+          <Field label="Ad Soyad *" error={fieldErrors.fullName}>
+            <Input
+              value={fullName}
+              error={!!fieldErrors.fullName}
+              maxLength={120}
+              autoComplete="name"
+              onChange={(e) => {
+                setFullName(e.target.value);
+                clear("fullName");
+              }}
+            />
+          </Field>
+        </div>
 
-        <Field label="Telefon *">
-          <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
-        </Field>
+        <div data-field="phone">
+          <Field label="Telefon *" error={fieldErrors.phone}>
+            <Input
+              type="tel"
+              value={phone}
+              error={!!fieldErrors.phone}
+              maxLength={40}
+              autoComplete="tel"
+              placeholder="05xx xxx xx xx"
+              onChange={(e) => {
+                setPhone(e.target.value);
+                clear("phone");
+              }}
+            />
+          </Field>
+        </div>
 
-        <Field label="Şirket / işletme adı *">
-          <Input value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
-        </Field>
+        <div data-field="companyName">
+          <Field label="Şirket / işletme adı *" error={fieldErrors.companyName}>
+            <Input
+              value={companyName}
+              error={!!fieldErrors.companyName}
+              maxLength={160}
+              autoComplete="organization"
+              onChange={(e) => {
+                setCompanyName(e.target.value);
+                clear("companyName");
+              }}
+            />
+          </Field>
+        </div>
 
-        <Field label="Profil fotoğrafı / logo *">
+        <div data-field="avatarUrl">
+        <Field label="Profil fotoğrafı / logo *" error={fieldErrors.avatarUrl}>
           <div className="flex items-center gap-4">
             {avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -147,10 +244,21 @@ function ProfileSetupForm() {
             {uploading ? <Spinner /> : null}
           </div>
         </Field>
+        </div>
 
-        <Field label="Adres / konum *">
-          <Input value={address} onChange={(e) => setAddress(e.target.value)} />
-        </Field>
+        <div data-field="address">
+          <Field label="Adres / konum *" error={fieldErrors.address}>
+            <Input
+              value={address}
+              error={!!fieldErrors.address}
+              maxLength={300}
+              onChange={(e) => {
+                setAddress(e.target.value);
+                clear("address");
+              }}
+            />
+          </Field>
+        </div>
 
         <Field label="Dil *">
           <Select value={language} onChange={(e) => setLanguage(e.target.value)}>

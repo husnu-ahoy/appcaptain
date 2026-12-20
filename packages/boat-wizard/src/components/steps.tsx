@@ -37,6 +37,7 @@ import {
   buildValidationErrorResponse,
   BOOLEAN_BOOKING_FIELD_KEYS,
   filterFeatureGroupsBySubTab,
+  getBoatTypeLabel,
   getFieldLabel,
   getListingModelPriceLabel,
   describeListingModelPackages,
@@ -57,12 +58,15 @@ import {
   type FeatureSubTabId,
   type FieldValueMap,
   ISTANBUL_PROFILE_OWNED_RULE_KEYS,
+  getFieldBehavior,
+  readIstanbulProfile,
 } from "@ahoy/shared";
 import { useMemo, useRef, useState, useEffect, useCallback, type ReactNode } from "react";
 import { api, ApiError, uploadToStorage } from "../api";
 import {
   featureFieldSubTab,
   firstSubTabWithErrors,
+  focusFirstFieldError,
   useStepSaver,
 } from "../validation-errors";
 import { useStepDraftAutosave } from "../hooks/useAutosaveDraft";
@@ -71,6 +75,7 @@ import type { OnboardingConfig, ResolvedOnboardingConfig, SerializedBoat } from 
 import { Alert, Field, Input, Modal, Spinner, Textarea } from "@ahoy/ui";
 import {
   DynamicOnboardingFields,
+  FuelField,
   FeatureFieldsGrid,
   CrewFieldsSection,
   SPECS_NUMERIC_HINT,
@@ -636,7 +641,7 @@ export function BoatTypeFeaturesStep({
         <section className="space-y-8">
           <div data-field="boatTypeKey">
             <SectionTitle hint="Teknenin tipini, markasını ve modelini seç. Bu bilgiler ilanının kimliğini oluşturur.">
-              Teknenizi en iyi hangisi tanımlıyor?
+              Tekneni en iyi hangisi tanımlıyor?
               <span className="ml-0.5 text-danger-500" aria-hidden>
                 *
               </span>
@@ -649,7 +654,7 @@ export function BoatTypeFeaturesStep({
                 setBoatTypeKey(v);
                 clearFieldError("boatTypeKey");
               }}
-              options={config.boatTypes.map((t) => ({ value: t.key, label: t.label }))}
+              options={config.boatTypes.map((t) => ({ value: t.key, label: getBoatTypeLabel(t.key, t.label) }))}
             />
             {fieldErrors.boatTypeKey ? (
               <p className="mt-2 text-caption text-danger-600">{fieldErrors.boatTypeKey}</p>
@@ -1371,6 +1376,23 @@ function RuleYesNoToggle({
   );
 }
 
+/** Başlık ve açıklama sınırları; sunucudaki şemayla aynı (buildDescriptionRulesSchema). */
+const TITLE_MIN = 3;
+const TITLE_MAX = 120;
+const DESCRIPTION_MAX = 5000;
+
+/** Alanın altındaki sınır yazısı ve sağda yazılan / en fazla sayacı. */
+function CharHint({ text, count, max }: { text: string; count: number; max: number }) {
+  return (
+    <span className="flex items-start justify-between gap-4">
+      <span>{text}</span>
+      <span className={cn("shrink-0 tabular-nums", count >= max ? "font-semibold text-danger-600" : undefined)}>
+        {count.toLocaleString("tr-TR")}/{max.toLocaleString("tr-TR")}
+      </span>
+    </span>
+  );
+}
+
 export function DescriptionRulesStep({
   boat,
   config,
@@ -1387,7 +1409,7 @@ export function DescriptionRulesStep({
     [boat, stepFields]
   );
   const [values, setValues] = useState<FieldValueMap>(initialValues);
-  const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
+  const { busy, fieldErrors, errorSummary, run, clearFieldError, setFieldErrors } = useStepSaver(onSaved);
 
   useStepDraftAutosave({
     boatId: boat.id,
@@ -1404,6 +1426,7 @@ export function DescriptionRulesStep({
 
   function setValue(key: string, value: string | boolean) {
     setValues((v) => ({ ...v, [key]: value }));
+    clearFieldError(key);
   }
 
   // Rule toggles are tri-state: `null` removes the key entirely so the rule is
@@ -1445,10 +1468,34 @@ export function DescriptionRulesStep({
 
   const hasTitle = stepFields.some((f) => f.key === "listing_title");
   const hasDescription = stepFields.some((f) => f.key === "description");
+  const descriptionRequired =
+    isResolvedConfig(config) &&
+    getRequiredDescriptionFieldKeys(config.fields, boat.listingModels.map((m) => m.key)).includes("description");
 
-  const canSave =
-    boat.listingModels.length > 0 &&
-    (!hasTitle || String(values.listing_title ?? "").trim().length >= 3);
+  const titleText = String(values.listing_title ?? "");
+  const descriptionText = String(values.description ?? "");
+  const canSave = boat.listingModels.length > 0;
+
+  /** Eksikler sunucuya gitmeden, alanın altında söylenir. */
+  function check(): boolean {
+    const errors: Record<string, string> = {};
+    if (hasTitle) {
+      const length = titleText.trim().length;
+      if (length === 0) errors.listing_title = "İlan başlığını yaz.";
+      else if (length < TITLE_MIN) errors.listing_title = `Başlık en az ${TITLE_MIN} karakter olmalı.`;
+      else if (length > TITLE_MAX) errors.listing_title = `Başlık en fazla ${TITLE_MAX} karakter olabilir.`;
+    }
+    if (hasDescription) {
+      if (descriptionRequired && descriptionText.trim().length === 0) errors.description = "Açıklamayı yaz.";
+      else if (descriptionText.length > DESCRIPTION_MAX) {
+        errors.description = `Açıklama en fazla ${DESCRIPTION_MAX.toLocaleString("tr-TR")} karakter olabilir.`;
+      }
+    }
+    if (Object.keys(errors).length === 0) return true;
+    setFieldErrors(errors);
+    requestAnimationFrame(() => focusFirstFieldError(errors));
+    return false;
+  }
 
   const ruleErrors = BOAT_RULE_TOGGLES.map((r) => fieldErrors[r.key]).find(Boolean);
 
@@ -1463,13 +1510,25 @@ export function DescriptionRulesStep({
       footer={
         <>
           <BackButton onClick={goBack} show />
-          <Button size="lg" disabled={busy || !canSave} onClick={() => run(save)}>
+          <Button
+            size="lg"
+            disabled={busy || !canSave}
+            onClick={() => {
+              if (check()) void run(save);
+            }}
+          >
             <SaveLabel busy={busy} />
           </Button>
         </>
       }
     >
-      <StepValidationAlert fieldErrors={fieldErrors} errorSummary={errorSummary} />
+      {/* Başlık ve açıklama hataları alanın altında yazar; üstte yalnız diğerleri özetlenir. */}
+      <StepValidationAlert
+        fieldErrors={Object.fromEntries(
+          Object.entries(fieldErrors).filter(([key]) => key !== "listing_title" && key !== "description")
+        )}
+        errorSummary={errorSummary}
+      />
       {boat.listingModels.length === 0 ? (
         <Alert variant="info">Önce 1. adımda kiralama modeli seçmelisin.</Alert>
       ) : null}
@@ -1482,13 +1541,15 @@ export function DescriptionRulesStep({
               <Field
                 label="İlan Başlığı"
                 required
-                hint="En az 3, en fazla 120 karakter."
+                hint={
+                  <CharHint text={`En az ${TITLE_MIN}, en fazla ${TITLE_MAX} karakter.`} count={titleText.length} max={TITLE_MAX} />
+                }
                 error={fieldErrors.listing_title}
               >
                 <Input
-                  value={String(values.listing_title ?? "")}
+                  value={titleText}
                   error={!!fieldErrors.listing_title}
-                  maxLength={120}
+                  maxLength={TITLE_MAX}
                   onChange={(e) => setValue("listing_title", e.target.value)}
                   placeholder={
                     istanbul ? "Örn. Boğaz'da 12 kişilik motoryat" : "Örn. Bodrum'da 4 kabinli lüks gulet"
@@ -1499,12 +1560,23 @@ export function DescriptionRulesStep({
           ) : null}
           {hasDescription ? (
             <div data-field="description">
-              <Field label="Açıklama" error={fieldErrors.description}>
+              <Field
+                label="Açıklama"
+                required={descriptionRequired}
+                hint={
+                  <CharHint
+                    text={`En fazla ${DESCRIPTION_MAX.toLocaleString("tr-TR")} karakter.`}
+                    count={descriptionText.length}
+                    max={DESCRIPTION_MAX}
+                  />
+                }
+                error={fieldErrors.description}
+              >
                 <Textarea
                   rows={6}
-                  value={String(values.description ?? "")}
+                  value={descriptionText}
                   error={!!fieldErrors.description}
-                  maxLength={5000}
+                  maxLength={DESCRIPTION_MAX}
                   onChange={(e) => setValue("description", e.target.value)}
                   placeholder="Tekneni, sunduğun deneyimi ve öne çıkan özellikleri anlat."
                 />
@@ -1865,8 +1937,9 @@ export function PricingStep({
 
   // Split booking fields into base pricing vs. extra services (port fee,
   // cleaning, transit log, fuel, daily A/C) for the two-section layout.
-  // Istanbul boats answer two of these on their own screens (minimum duration on
-  // "Tur düzeni", extra services on "Menü ve ekstralar"): not asked and not sent here.
+  // Istanbul boats answer some of these on their own screens (minimum duration on
+  // "Tur düzeni", extra services on "Menü ve ekstralar", prepayment and cancellation
+  // on "Rezervasyon ve ödeme"): not asked and not sent here.
   const ownedByProfile = (key: string) =>
     variant === "istanbul" && ISTANBUL_PROFILE_OWNED_RULE_KEYS.includes(key);
   const basePricingFields = useMemo(
@@ -1897,7 +1970,7 @@ export function PricingStep({
   const [contactForFuelCost, setContactForFuelCost] = useState(
     boat.structuredRules?.contactForFuelCost === true
   );
-  const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
+  const { busy, fieldErrors, errorSummary, run, clearFieldError } = useStepSaver(onSaved);
   const models = boat.listingModels;
   const timeOrderErrors = getInvalidCheckTimeGroupTitles(bookingValues);
   const hasTimeOrderError = timeOrderErrors.length > 0;
@@ -1958,17 +2031,124 @@ export function PricingStep({
     );
   }
 
-  const onBookingChange = (key: string, value: string | boolean) =>
+  // Bir alan düzeltilince o alanın uyarısı hemen kalkar.
+  const onBookingChange = (key: string, value: string | boolean) => {
     setBookingValues((v) => ({ ...v, [key]: value }));
+    clearFieldError(key);
+  };
+
+  if (variant === "istanbul") {
+    const hourly = models[0];
+    const priceKey = hourly?.key ?? "hourly";
+    const priceText = prices[priceKey] ?? "";
+    const priceNumber = Number(priceText || 0);
+    const minHours = readIstanbulProfile(boat.structuredRules).schedule?.minHours;
+    const fuelField = extraServiceFields.find((f) => getFieldBehavior(f.key).special === "fuel_contact_flag");
+    const otherExtraFields = extraServiceFields.filter((f) => f !== fuelField);
+    const money = (n: number) => `₺${Math.round(n).toLocaleString("tr-TR")}`;
+
+    return (
+      <StepShell
+        title="Saatlik fiyatını belirle"
+        description="İstediğin zaman değiştirebilirsin. Menü, paket ve ekstra hizmetleri bir sonraki adımda eklersin."
+        footer={
+          <>
+            <BackButton onClick={goBack} show />
+            <Button size="lg" disabled={busy} onClick={() => run(save)}>
+              <SaveLabel busy={busy} />
+            </Button>
+          </>
+        }
+      >
+        <StepValidationAlert fieldErrors={fieldErrors} errorSummary={errorSummary} />
+
+        <section data-field={priceKey} className="pt-2 text-center sm:pt-6">
+          <label htmlFor="hourly-price" className="sr-only">
+            Saatlik fiyat (₺)
+          </label>
+          <div
+            className={cn(
+              "mx-auto inline-flex max-w-full items-baseline justify-center border-b-2 pb-1 transition-colors focus-within:border-ink",
+              fieldErrors[priceKey] ? "border-danger-500" : "border-transparent"
+            )}
+          >
+            <span className="text-[44px] font-extrabold tracking-[-0.03em] text-ink sm:text-[64px]">₺</span>
+            <input
+              id="hourly-price"
+              inputMode="numeric"
+              autoComplete="off"
+              value={priceText ? Number(priceText).toLocaleString("tr-TR") : ""}
+              placeholder="0"
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 8);
+                setPrices((p) => ({ ...p, [priceKey]: digits }));
+                clearFieldError(priceKey);
+              }}
+              style={{ width: `${Math.max((priceText ? Number(priceText).toLocaleString("tr-TR") : "0").length, 1) + 0.4}ch` }}
+              className="min-w-[1.4ch] max-w-full border-0 bg-transparent p-0 text-[64px] font-extrabold leading-none tracking-[-0.04em] text-ink placeholder:text-gray-300 focus:outline-none focus:ring-0 sm:text-[96px]"
+            />
+          </div>
+          <p className="mt-3 text-[17px] font-medium text-gray-500">saat başı</p>
+          {fieldErrors[priceKey] ? (
+            <p className="mt-3 text-[14px] font-medium text-danger-600">Saatlik fiyatı gir; 0’dan büyük olmalı.</p>
+          ) : null}
+          {priceNumber > 0 && minHours ? (
+            <p className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full border border-gray-200 px-5 py-2.5 text-[14.5px] text-gray-600">
+              En kısa tur ({minHours} saat)
+              <span className="font-bold text-ink">{money(priceNumber * minHours)}</span>
+            </p>
+          ) : null}
+        </section>
+
+        {basePricingFields.length > 0 ? (
+          <section className="space-y-6 border-t border-gray-200 pt-8">
+            <DynamicOnboardingFields
+              fields={basePricingFields}
+              values={bookingValues}
+              onChange={onBookingChange}
+              fieldErrors={fieldErrors}
+              requiredKeys={requiredKeySet}
+            />
+          </section>
+        ) : null}
+
+        {fuelField ? (
+          <section className="border-t border-gray-200 pt-8">
+            <SectionTitle hint="Misafir fiyata bakarken yakıtın dahil olup olmadığını görür.">
+              Yakıt bu fiyata dahil mi?
+            </SectionTitle>
+            <FuelField
+              hideLabel
+              fieldKey={fuelField.key}
+              label="Yakıt"
+              value={String(bookingValues[fuelField.key] ?? "")}
+              contactForFuelCost={contactForFuelCost}
+              onChange={onBookingChange}
+              onContactForFuelCostChange={setContactForFuelCost}
+              fieldError={fieldErrors[fuelField.key]}
+            />
+          </section>
+        ) : null}
+
+        {otherExtraFields.length > 0 ? (
+          <section className="space-y-6 border-t border-gray-200 pt-8">
+            <DynamicOnboardingFields
+              fields={otherExtraFields}
+              values={bookingValues}
+              onChange={onBookingChange}
+              fieldErrors={fieldErrors}
+              requiredKeys={requiredKeySet}
+            />
+          </section>
+        ) : null}
+      </StepShell>
+    );
+  }
 
   return (
     <StepShell
-      title={variant === "istanbul" ? "Saatlik fiyatını belirle" : "Fiyatlar ve Ek Hizmetler"}
-      description={
-        variant === "istanbul"
-          ? "Saatlik fiyatı, ön ödeme oranını, iptal koşulunu ve yakıtı gir. Menü, paket ve ekstra hizmetleri bir sonraki adımda eklersin."
-          : "Model başına fiyatları, rezervasyon kurallarını ve ek hizmet ücretlerini gir."
-      }
+      title="Fiyatlar ve Ek Hizmetler"
+      description="Model başına fiyatları, rezervasyon kurallarını ve ek hizmet ücretlerini gir."
       footer={
         <>
           <BackButton onClick={goBack} show />
@@ -2002,7 +2182,10 @@ export function PricingStep({
                     min={0}
                     value={prices[m.key] ?? ""}
                     error={!!fieldErrors[m.key]}
-                    onChange={(e) => setPrices((p) => ({ ...p, [m.key]: e.target.value }))}
+                    onChange={(e) => {
+                      setPrices((p) => ({ ...p, [m.key]: e.target.value }));
+                      clearFieldError(m.key);
+                    }}
                     placeholder="0"
                     className="pr-10 font-semibold"
                   />
@@ -2027,14 +2210,8 @@ export function PricingStep({
 
       {extraServiceFields.length > 0 ? (
         <section className="space-y-6 border-t border-gray-200 pt-8 [&_input]:text-[16px] [&_label]:text-[15px] [&_label]:text-gray-900 [&_select]:text-[16px] [&_textarea]:text-[16px]">
-          <SectionTitle
-            hint={
-              variant === "istanbul"
-                ? "Yakıt fiyata dahil mi, değilse nasıl ücretlendiriliyor?"
-                : "Her hizmet için fiyata dahil olup olmadığını, dahil değilse tahmini ücreti belirt."
-            }
-          >
-            {variant === "istanbul" ? "Yakıt" : "Ek Hizmetler ve Ücretler"}
+          <SectionTitle hint="Her hizmet için fiyata dahil olup olmadığını, dahil değilse tahmini ücreti belirt.">
+            Ek Hizmetler ve Ücretler
           </SectionTitle>
           <DynamicOnboardingFields
             fields={extraServiceFields}

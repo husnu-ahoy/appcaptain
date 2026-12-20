@@ -5,7 +5,7 @@ import type {
   CabinConfigurationInput,
   CreateBrandModelRequestInput,
   EngineType,
-  IstanbulProfile,
+  IstanbulProfilePatch,
   OnboardingStep,
   ValidationFieldError,
 } from "@ahoy/shared";
@@ -83,8 +83,8 @@ export interface BoatWizardApi {
   ): Promise<SerializedBoat>;
   /** "Anında rezervasyon" switch of the Istanbul flow (the listing-model step sets it elsewhere). */
   updateApprovalType(id: string, approvalType: "INSTANT" | "MANUAL"): Promise<SerializedBoat>;
-  /** Istanbul boats: saves the sections sent (ports, schedule, swim tour, menus …). */
-  updateIstanbulProfile(id: string, body: IstanbulProfile): Promise<SerializedBoat>;
+  /** Istanbul boats: saves the sections sent (port, schedule, conditions, menus, payment …). */
+  updateIstanbulProfile(id: string, body: IstanbulProfilePatch): Promise<SerializedBoat>;
   /** Marina/city names already typed by captains, for the location search. */
   getLocationSuggestions(): Promise<string[]>;
   updateDescriptionRules(

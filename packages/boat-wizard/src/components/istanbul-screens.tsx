@@ -1,32 +1,36 @@
 "use client";
 
 /**
- * İstanbul teknelerine özel sihirbaz ekranları: kalkış limanları, tur düzeni, yüzme
- * turu, tekne koşulları, menü / paket / ekstralar, ödeme ve rezervasyon.
+ * İstanbul teknelerine özel sihirbaz ekranları: kalkış limanı, tur düzeni, tekne
+ * koşulları, menü / paket / ekstralar, rezervasyon ve ödeme.
  * Hepsi `api.updateIstanbulProfile` ile, yalnız kendi bölümünü kaydeder.
  */
 
 import {
-  Alert,
   Button,
   cn,
   Field,
   FontAwesomeIcon,
   faArrowRight,
   faBolt,
+  faBuildingColumns,
   faCheck,
+  faCreditCard,
+  faMoneyBillWave,
   faPenToSquare,
   faPlus,
-  faStar,
   faTrash,
   faUserCheck,
-  faXmark,
   Input,
   Select,
   Textarea,
 } from "@ahoy/ui";
 import {
+  ISTANBUL_CANCELLATION_POLICIES,
+  ISTANBUL_CANCELLATION_RULE_KEY,
   ISTANBUL_CONDITIONS,
+  ISTANBUL_DEPOSIT_RULE_KEY,
+  ISTANBUL_DEPOSIT_TYPES,
   ISTANBUL_HARBOURS,
   ISTANBUL_LIMITS,
   ISTANBUL_OFFER_UNIT_LABELS,
@@ -35,11 +39,12 @@ import {
   ISTANBUL_PAYMENT_METHOD_LABELS,
   ISTANBUL_PAYMENT_METHODS,
   ISTANBUL_SHORE_LABELS,
-  ISTANBUL_SWIM_AREAS,
   getIstanbulHarbour,
   istanbulWorkingHours,
   readIstanbulProfile,
+  type IstanbulCancellationPolicy,
   type IstanbulConditionAnswer,
+  type IstanbulDepositType,
   type IstanbulOffer,
   type IstanbulOfferKind,
   type IstanbulOfferUnit,
@@ -51,13 +56,13 @@ import { useMemo, useState, type ReactNode } from "react";
 import { api } from "../api";
 import type { SerializedBoat } from "../types";
 import { useStepSaver } from "../validation-errors";
+import { CANCELLATION_POLICY_OPTIONS } from "./field-renderer";
 import {
-  ChoiceTiles,
   CounterRow,
+  OptionRows,
   SectionTitle,
   SubStepTabs,
   TileCheck,
-  ToggleTile,
   WizardBackButton,
   WizardFooterBar,
   WizardHeading,
@@ -84,6 +89,7 @@ function Screen({
   goBack,
   busy,
   disabled,
+  disabledHint,
   onSave,
   saveLabel = "Kaydet ve ilerle",
   fieldErrors,
@@ -95,30 +101,45 @@ function Screen({
   goBack: () => void;
   busy: boolean;
   disabled?: boolean;
+  /** Düğme kapalıyken nedenini söyler ("Devam etmek için bir liman seç."). */
+  disabledHint?: string;
   onSave: () => void;
   saveLabel?: string;
   fieldErrors: Record<string, string>;
   errorSummary: string | null;
 }) {
+  const hint = disabled && !busy ? disabledHint : undefined;
   return (
     <div>
       <WizardHeading title={title} description={description} />
       <div className="space-y-10">
         <StepValidationAlert fieldErrors={fieldErrors} errorSummary={errorSummary} />
         {children}
+        {hint ? (
+          <p role="status" className="text-[14px] font-medium text-gray-600 sm:hidden">
+            {hint}
+          </p>
+        ) : null}
       </div>
       <WizardFooterBar>
         <WizardBackButton onClick={goBack} />
-        <Button size="lg" disabled={busy || disabled} onClick={onSave}>
-          {busy ? (
-            "Kaydediliyor…"
-          ) : (
-            <>
-              {saveLabel}
-              <FontAwesomeIcon icon={faArrowRight} className="text-[14px]" aria-hidden />
-            </>
-          )}
-        </Button>
+        <div className="flex items-center gap-5">
+          {hint ? (
+            <span role="status" className="hidden max-w-[320px] text-right text-[13.5px] leading-snug text-gray-500 sm:block">
+              {hint}
+            </span>
+          ) : null}
+          <Button size="lg" disabled={busy || disabled} onClick={onSave}>
+            {busy ? (
+              "Kaydediliyor…"
+            ) : (
+              <>
+                {saveLabel}
+                <FontAwesomeIcon icon={faArrowRight} className="text-[14px]" aria-hidden />
+              </>
+            )}
+          </Button>
+        </div>
       </WizardFooterBar>
     </div>
   );
@@ -168,100 +189,44 @@ function PriceInput({
 const formatPrice = (price: number) => `₺${price.toLocaleString("tr-TR")}`;
 
 /* ------------------------------------------------------------------ */
-/* 1. Kalkış limanları                                                 */
+/* 1. Kalkış limanı                                                    */
 /* ------------------------------------------------------------------ */
 
 const SHORE_ORDER: IstanbulShore[] = ["bosphorus_europe", "bosphorus_asia", "golden_horn", "marmara"];
 
 export function IstanbulPortsScreen({ boat, onSaved, goBack }: IstanbulScreenProps) {
   const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
-  const [ports, setPorts] = useState<string[]>(profile.ports ?? []);
+  // İlk sürümde birden fazla liman seçilebiliyordu; o kayıtlarda ilki (ana liman) seçili gelir.
+  const [port, setPort] = useState<string>(profile.ports?.[0] ?? "");
   const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
-  const full = ports.length >= ISTANBUL_LIMITS.ports;
-
-  function toggle(slug: string) {
-    setPorts((prev) => (prev.includes(slug) ? prev.filter((p) => p !== slug) : full ? prev : [...prev, slug]));
-  }
+  const chosen = port ? getIstanbulHarbour(port) : undefined;
 
   return (
     <Screen
-      title="Teknen hangi limanlardan kalkıyor?"
-      description="Misafiri alabildiğin bütün iskeleleri seç. Misafir rezervasyon yaparken bunlardan birini seçer."
+      title="Teknen hangi limandan kalkıyor?"
+      description="Misafiri aldığın limanı seç. İlanın haritada ve aramalarda bu limanda görünür."
       goBack={goBack}
       busy={busy}
-      disabled={ports.length === 0}
-      onSave={() => run(() => api.updateIstanbulProfile(boat.id, { ports }))}
+      disabled={!chosen}
+      disabledHint="Devam etmek için bir liman seç."
+      onSave={() => run(() => api.updateIstanbulProfile(boat.id, { ports: [port] }))}
       fieldErrors={fieldErrors}
       errorSummary={errorSummary}
     >
-      {ports.length > 0 ? (
-        <section className="rounded-2xl bg-cream/70 p-5">
-          <p className="text-[14px] font-semibold text-ink">
-            Seçtiğin limanlar <span className="font-medium text-gray-500">({ports.length}/{ISTANBUL_LIMITS.ports})</span>
-          </p>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-gray-500">
-            Yıldızlı olan ana limanın: ilanın haritada ve aramalarda orada görünür.
-          </p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {ports.map((slug, i) => {
-              const harbour = getIstanbulHarbour(slug);
-              if (!harbour) return null;
-              const home = i === 0;
-              return (
-                <li
-                  key={slug}
-                  className={cn(
-                    "inline-flex h-10 items-center gap-1 rounded-full border bg-white pl-1.5 pr-1 text-[14px] font-semibold",
-                    home ? "border-brand-500 text-brand-600" : "border-gray-200 text-ink"
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setPorts((prev) => [slug, ...prev.filter((p) => p !== slug)])}
-                    disabled={home}
-                    title={home ? "Ana liman" : "Ana liman yap"}
-                    aria-label={home ? `${harbour.name}: ana liman` : `${harbour.name} limanını ana liman yap`}
-                    className={cn(
-                      "grid h-7 w-7 place-items-center rounded-full transition",
-                      home ? "bg-brand-500 text-white" : "text-gray-300 hover:bg-gray-100 hover:text-gray-500"
-                    )}
-                  >
-                    <FontAwesomeIcon icon={faStar} className="text-[11px]" aria-hidden />
-                  </button>
-                  <span className="px-1">{harbour.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => toggle(slug)}
-                    aria-label={`${harbour.name} limanını kaldır`}
-                    className="grid h-7 w-7 place-items-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-ink"
-                  >
-                    <FontAwesomeIcon icon={faXmark} className="text-[12px]" aria-hidden />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
-
       {SHORE_ORDER.map((shore) => (
-        <section key={shore}>
+        <section key={shore} role="radiogroup" aria-label={ISTANBUL_SHORE_LABELS[shore]}>
           <SectionTitle>{ISTANBUL_SHORE_LABELS[shore]}</SectionTitle>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {ISTANBUL_HARBOURS.filter((h) => h.shore === shore).map((h) => {
-              const on = ports.includes(h.slug);
+              const on = port === h.slug;
               return (
                 <button
                   key={h.slug}
                   type="button"
-                  role="checkbox"
+                  role="radio"
                   aria-checked={on}
-                  disabled={!on && full}
-                  onClick={() => toggle(h.slug)}
-                  className={cn(
-                    tileClass(on),
-                    "flex min-h-[64px] flex-col justify-center py-3 pl-4 pr-9 disabled:cursor-not-allowed disabled:opacity-45"
-                  )}
+                  onClick={() => setPort(h.slug)}
+                  className={cn(tileClass(on), "flex min-h-[64px] flex-col justify-center py-3 pl-4 pr-9")}
                 >
                   <span className="text-[15px] font-bold leading-snug">{h.name}</span>
                   <span className="text-[13px] font-normal text-gray-500">{h.district}</span>
@@ -320,6 +285,7 @@ export function IstanbulScheduleScreen({ boat, onSaved, goBack }: IstanbulScreen
       goBack={goBack}
       busy={busy}
       disabled={min == null || min < 1 || tooLong}
+      disabledHint={tooLong ? "En kısa tur, çalışma saatlerinden uzun olamaz." : "En kısa tur süresini gir."}
       onSave={() => run(save)}
       fieldErrors={fieldErrors}
       errorSummary={errorSummary}
@@ -403,126 +369,7 @@ export function IstanbulScheduleScreen({ boat, onSaved, goBack }: IstanbulScreen
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. Yüzme turu                                                       */
-/* ------------------------------------------------------------------ */
-
-export function IstanbulSwimScreen({ boat, onSaved, goBack }: IstanbulScreenProps) {
-  const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
-  const saved = profile.swim;
-  const [enabled, setEnabled] = useState<"yes" | "no" | "">(saved ? (saved.enabled ? "yes" : "no") : "");
-  const [areas, setAreas] = useState<string[]>(saved?.areas ?? []);
-  const [custom, setCustom] = useState("");
-  const [minHours, setMinHours] = useState(numText(saved?.minHours ?? 6));
-  const [capacity, setCapacity] = useState(numText(saved?.capacity));
-  const [price, setPrice] = useState(numText(saved?.hourlyPrice));
-  const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
-
-  const known = ISTANBUL_SWIM_AREAS as readonly string[];
-  const customAreas = areas.filter((a) => !known.includes(a));
-  const full = areas.length >= ISTANBUL_LIMITS.swimAreas;
-
-  function toggleArea(area: string) {
-    setAreas((prev) => (prev.includes(area) ? prev.filter((a) => a !== area) : full ? prev : [...prev, area]));
-  }
-
-  function addCustom() {
-    const name = custom.trim();
-    if (name.length < 2 || full) return;
-    if (!areas.some((a) => a.toLocaleLowerCase("tr") === name.toLocaleLowerCase("tr"))) {
-      setAreas((prev) => [...prev, name]);
-    }
-    setCustom("");
-  }
-
-  function save() {
-    if (enabled !== "yes") return api.updateIstanbulProfile(boat.id, { swim: { enabled: false, areas: [] } });
-    return api.updateIstanbulProfile(boat.id, {
-      swim: {
-        enabled: true,
-        areas,
-        minHours: toNumber(minHours),
-        capacity: toNumber(capacity),
-        hourlyPrice: toNumber(price),
-      },
-    });
-  }
-
-  return (
-    <Screen
-      title="Yüzme turu yapıyor musun?"
-      description="Yüzme turu, Boğaz'ın dışına ya da adalara gidip denize girilen uzun turdur. Misafir ilanında bunu ayrıca seçer."
-      goBack={goBack}
-      busy={busy}
-      disabled={enabled === "" || (enabled === "yes" && areas.length === 0)}
-      onSave={() => run(save)}
-      fieldErrors={fieldErrors}
-      errorSummary={errorSummary}
-    >
-      <ChoiceTiles
-        ariaLabel="Yüzme turu"
-        columns={2}
-        value={enabled}
-        onChange={setEnabled}
-        options={[
-          { value: "yes", label: "Evet, yapıyorum", description: "Bölgeleri ve koşulları birazdan seçeceksin." },
-          { value: "no", label: "Hayır", description: "Teknem yalnız Boğaz ve şehir turu yapıyor." },
-        ]}
-      />
-
-      {enabled === "yes" ? (
-        <>
-          <section>
-            <SectionTitle hint="Birden fazla seçebilirsin.">Hangi bölgelere gidiyorsun?</SectionTitle>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {[...known, ...customAreas].map((area) => (
-                <ToggleTile key={area} label={area} on={areas.includes(area)} onToggle={() => toggleArea(area)} />
-              ))}
-            </div>
-            <div className="mt-4 flex max-w-[420px] gap-2">
-              <Input
-                value={custom}
-                maxLength={60}
-                placeholder="Listede yoksa yaz"
-                aria-label="Başka bir yüzme bölgesi"
-                onChange={(e) => setCustom(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addCustom();
-                  }
-                }}
-              />
-              <Button variant="secondary" onClick={addCustom} disabled={custom.trim().length < 2 || full}>
-                Ekle
-              </Button>
-            </div>
-          </section>
-
-          <section>
-            <SectionTitle>Yüzme turu koşulları</SectionTitle>
-            <div className="divide-y divide-gray-200 border-y border-gray-200">
-              <CounterRow label="En kısa yüzme turu" hint="Yol süresi dahil.">
-                <div className="flex items-center gap-3">
-                  <NumberStepper value={minHours} onChange={setMinHours} min={1} max={ISTANBUL_LIMITS.maxHours} ariaLabel="En kısa yüzme turu (saat)" />
-                  <span className="w-9 text-[15px] text-gray-500">saat</span>
-                </div>
-              </CounterRow>
-              <CounterRow label="Yüzme turunda en fazla kişi" hint="Normal kapasiteden farklıysa yaz.">
-                <NumberStepper value={capacity} onChange={setCapacity} min={1} max={ISTANBUL_LIMITS.maxGuests} ariaLabel="Yüzme turu kapasitesi" />
-              </CounterRow>
-              <CounterRow label="Yüzme turu saatlik fiyatı" hint="Boş bırakırsan normal saatlik fiyatın geçerli olur.">
-                <PriceInput value={price} onChange={setPrice} ariaLabel="Yüzme turu saatlik fiyatı" placeholder="Aynı fiyat" />
-              </CounterRow>
-            </div>
-          </section>
-        </>
-      ) : null}
-    </Screen>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 4. Tekne koşulları                                                  */
+/* 3. Tekne koşulları                                                  */
 /* ------------------------------------------------------------------ */
 
 const ANSWER_LABELS: Record<IstanbulConditionAnswer, string> = { yes: "Evet", paid: "Ücretli", no: "Hayır" };
@@ -540,6 +387,7 @@ export function IstanbulConditionsScreen({ boat, onSaved, goBack }: IstanbulScre
       goBack={goBack}
       busy={busy}
       disabled={unanswered > 0}
+      disabledHint={`Devam etmek için ${unanswered} soru daha cevapla.`}
       onSave={() => run(() => api.updateIstanbulProfile(boat.id, { conditions: answers }))}
       fieldErrors={fieldErrors}
       errorSummary={errorSummary}
@@ -580,16 +428,18 @@ export function IstanbulConditionsScreen({ boat, onSaved, goBack }: IstanbulScre
           </div>
         ))}
       </div>
-      {unanswered > 0 ? (
-        <p className="text-[14px] text-gray-500">Devam etmek için {unanswered} soru daha cevapla.</p>
-      ) : null}
     </Screen>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. Menü, paket ve ekstralar                                         */
+/* 4. Menü, paket ve ekstralar                                         */
 /* ------------------------------------------------------------------ */
+
+type CatalogItem = { name: string; unit: IstanbulOfferUnit };
+const perPerson = (name: string): CatalogItem => ({ name, unit: "person" });
+const perBooking = (name: string): CatalogItem => ({ name, unit: "booking" });
+const perHour = (name: string): CatalogItem => ({ name, unit: "hour" });
 
 const OFFER_KINDS: Record<
   IstanbulOfferKind,
@@ -599,17 +449,30 @@ const OFFER_KINDS: Record<
     intro: string;
     empty: string;
     units: readonly IstanbulOfferUnit[];
-    ideas: string[];
+    /** İstanbul teknelerinde sık sunulan hizmetler; kaptan fiyatını yazıp listesine ekler. */
+    catalog: CatalogItem[];
     descriptionHint: string;
   }
 > = {
   menus: {
     tab: "Menüler",
     singular: "menü",
-    intro: "Teknede sunduğun menüler. Misafir rezervasyonda bunlardan birini seçebilir.",
+    intro: "Teknede sunduğun yemek menüleri. Fiyat kişi başınadır; misafir rezervasyonda bunlardan birini seçebilir.",
     empty: "Henüz menü eklemedin.",
     units: ["person"],
-    ideas: ["Serpme kahvaltı", "Balık menü", "Izgara menü", "Kokteyl menü", "İftar menüsü"],
+    catalog: [
+      "Klasik Yemek Menü",
+      "Lüks Balık Menü",
+      "Lüks İftar Menü",
+      "Serpme Kahvaltı",
+      "Klasik Kokteyl Menü",
+      "Karışık Izgara Menü",
+      "Mevsim Balığı Izgara Menü",
+      "Tavuk Izgara Menü",
+      "Kokteyl Menü",
+      "Ekonomik Kokteyl Menü",
+      "Lüks Kokteyl Menü",
+    ].map(perPerson),
     descriptionHint: "Menüde neler var? Örn. meze tabağı, ana yemek, tatlı, alkolsüz içecekler.",
   },
   packages: {
@@ -618,7 +481,12 @@ const OFFER_KINDS: Record<
     intro: "Kutlama ve organizasyon paketleri. Fiyat rezervasyon başınadır.",
     empty: "Henüz paket eklemedin.",
     units: ["booking"],
-    ideas: ["Evlilik teklifi", "Doğum günü", "Bekarlığa veda", "Yıl dönümü"],
+    catalog: [
+      "Lüks Evlilik Teklifi Paketi",
+      "Klasik Evlilik Teklifi Paketi",
+      "Ekonomik Evlilik Teklifi Paketi",
+      "Bekarlığa Veda Süsleme Paketi",
+    ].map(perBooking),
     descriptionHint: "Pakete neler dahil? Örn. süsleme, pasta, volkan gösterisi, fotoğraf çekimi.",
   },
   extras: {
@@ -627,7 +495,26 @@ const OFFER_KINDS: Record<
     intro: "Tura eklenebilen tek tek hizmetler.",
     empty: "Henüz ekstra eklemedin.",
     units: ISTANBUL_OFFER_UNITS,
-    ideas: ["DJ", "Canlı müzik", "Fotoğraf ve video çekimi", "Pasta", "Masa süsleme", "Garson hizmeti", "Mangal"],
+    catalog: [
+      perHour("Özel DJ"),
+      perBooking("Barbekü"),
+      perBooking("Rehber"),
+      perBooking("4-6 Kişilik Pasta"),
+      perBooking("8-12 Kişilik Pasta"),
+      perPerson("Doğum Günü Pastası"),
+      perPerson("Düğün Pastası"),
+      perBooking("Masa Süsleme"),
+      perBooking("Balon Süsleme"),
+      perBooking("Balon ve Masa Süsleme"),
+      perBooking("Gül Buketi"),
+      perBooking("Karışık Kır Çiçeği Buketi"),
+      perPerson("Servis Hizmeti"),
+      perHour("Fasıl Ekibi"),
+      perHour("Kemancı"),
+      perBooking("Boğazda Lazer Gösterisi"),
+      perBooking("Volkanlı Karşılama Seremonisi"),
+      perHour("Fotoğraf ve Video Çekimi"),
+    ],
     descriptionHint: "Kısaca anlat. Örn. 2 saat, kendi ekipmanıyla.",
   },
 };
@@ -637,6 +524,8 @@ type OfferDraft = { id: string | null; name: string; description: string; price:
 function newOfferId() {
   return `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
+
+const lower = (text: string) => text.toLocaleLowerCase("tr");
 
 function OfferForm({
   kind,
@@ -653,19 +542,30 @@ function OfferForm({
 }) {
   const def = OFFER_KINDS[kind];
   const price = toNumber(draft.price);
-  const valid = draft.name.trim().length >= 2 && price != null && price >= 0;
+  const nameOk = draft.name.trim().length >= 2;
+  const priceOk = price != null && price >= 0;
+  const [touched, setTouched] = useState(false);
   return (
-    <div className="space-y-4 rounded-2xl border-2 border-brand-500 bg-white p-5">
-      <Field label="Ad" required>
+    <div className="space-y-4 rounded-2xl border border-ink bg-white p-5 shadow-[inset_0_0_0_1px_#0B1F4B]">
+      <Field
+        label="Ad"
+        required
+        hint={`En az 2, en fazla ${ISTANBUL_LIMITS.offerName} karakter.`}
+        error={touched && !nameOk ? "Ad en az 2 karakter olmalı." : undefined}
+      >
         <Input
           autoFocus
           value={draft.name}
+          error={touched && !nameOk}
           maxLength={ISTANBUL_LIMITS.offerName}
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-          placeholder={def.ideas[0]}
+          placeholder={def.catalog[0]?.name}
         />
       </Field>
-      <Field label="Açıklama" hint={def.descriptionHint}>
+      <Field
+        label="Açıklama"
+        hint={`${def.descriptionHint} ${draft.description.length}/${ISTANBUL_LIMITS.offerDescription}`}
+      >
         <Textarea
           rows={3}
           value={draft.description}
@@ -673,9 +573,9 @@ function OfferForm({
           onChange={(e) => setDraft({ ...draft, description: e.target.value })}
         />
       </Field>
-      <div className="flex flex-wrap items-end gap-4">
-        <Field label="Fiyat" required>
-          <PriceInput value={draft.price} onChange={(value) => setDraft({ ...draft, price: value })} />
+      <div className="flex flex-wrap items-start gap-4">
+        <Field label="Fiyat" required error={touched && !priceOk ? "Fiyatı gir." : undefined}>
+          <PriceInput value={draft.price} error={touched && !priceOk} onChange={(value) => setDraft({ ...draft, price: value })} />
         </Field>
         {def.units.length > 1 ? (
           <Field label="Fiyat birimi">
@@ -692,19 +592,64 @@ function OfferForm({
             </Select>
           </Field>
         ) : (
-          <p className="pb-3 text-[14px] text-gray-500">{ISTANBUL_OFFER_UNIT_LABELS[def.units[0] as IstanbulOfferUnit]}</p>
+          <p className="pt-[42px] text-[14px] text-gray-500">{ISTANBUL_OFFER_UNIT_LABELS[def.units[0] as IstanbulOfferUnit]}</p>
         )}
       </div>
       <div className="flex justify-end gap-2 pt-1">
         <Button variant="ghost" onClick={onCancel}>
           Vazgeç
         </Button>
-        <Button onClick={onSubmit} disabled={!valid}>
+        <Button
+          onClick={() => {
+            if (nameOk && priceOk) onSubmit();
+            else setTouched(true);
+          }}
+        >
           <FontAwesomeIcon icon={faCheck} className="text-[13px]" aria-hidden />
           {draft.id ? "Güncelle" : "Listeye ekle"}
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Hazır listedeki bir hizmet: fiyat yazılır, "Ekle" ile kaptanın listesine geçer. */
+function CatalogRow({ item, disabled, onAdd }: { item: CatalogItem; disabled: boolean; onAdd: (price: number) => void }) {
+  const [price, setPrice] = useState("");
+  const value = toNumber(price);
+  const ok = value != null && value >= 0;
+  const add = () => {
+    if (ok && !disabled) onAdd(value);
+  };
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+      <p className="min-w-[150px] flex-1 text-[15px] font-semibold leading-snug text-ink">{item.name}</p>
+      <div className="flex items-center gap-2">
+        <div className="relative w-[124px]">
+          <Input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            value={price}
+            placeholder="Fiyat"
+            aria-label={`${item.name} fiyatı (${ISTANBUL_OFFER_UNIT_LABELS[item.unit]})`}
+            onChange={(e) => setPrice(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                add();
+              }
+            }}
+            className="h-10 pr-8 text-[14.5px] font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          />
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[14px] font-semibold text-gray-400">₺</span>
+        </div>
+        <span className="w-[42px] text-[13px] text-gray-500">{ISTANBUL_OFFER_UNIT_SHORT[item.unit]}</span>
+        <Button variant="secondary" size="sm" disabled={!ok || disabled} onClick={add} aria-label={`${item.name}: listeye ekle`}>
+          Ekle
+        </Button>
+      </div>
+    </li>
   );
 }
 
@@ -723,10 +668,11 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
   const items = lists[kind];
   const total = lists.menus.length + lists.packages.length + lists.extras.length;
   const full = items.length >= ISTANBUL_LIMITS.offersPerKind;
-  const usedNames = new Set(items.map((i) => i.name.toLocaleLowerCase("tr")));
+  const usedNames = new Set(items.map((i) => lower(i.name)));
+  const suggestions = def.catalog.filter((c) => !usedNames.has(lower(c.name)));
 
-  function startNew(name = "") {
-    setDraft({ id: null, name, description: "", price: "", unit: def.units[0] as IstanbulOfferUnit });
+  function startNew() {
+    setDraft({ id: null, name: "", description: "", price: "", unit: def.units[0] as IstanbulOfferUnit });
   }
 
   function submitDraft() {
@@ -745,13 +691,21 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
     setDraft(null);
   }
 
+  function addFromCatalog(item: CatalogItem, price: number) {
+    setLists((prev) => ({
+      ...prev,
+      [kind]: [...prev[kind], { id: newOfferId(), name: item.name, description: "", price, unit: item.unit }],
+    }));
+  }
+
   return (
     <Screen
       title="Menü, paket ve ekstra hizmetlerin"
-      description="Misafir rezervasyon yaparken bunları tura ekleyebilir. Şimdi boş bırakıp sonra da ekleyebilirsin."
+      description="Misafir rezervasyon yaparken bunları tura ekleyebilir. Hazır listeden fiyatını yazıp ekleyebilir ya da kendininkini oluşturabilirsin. Şimdi boş bırakıp sonra da ekleyebilirsin."
       goBack={goBack}
       busy={busy}
       disabled={draft !== null}
+      disabledHint="Önce açık formu listeye ekle ya da vazgeç."
       saveLabel={total === 0 && !draft ? "Şimdilik geç" : "Kaydet ve ilerle"}
       onSave={() => run(() => api.updateIstanbulProfile(boat.id, lists))}
       fieldErrors={fieldErrors}
@@ -776,8 +730,11 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
       <section>
         <p className="mb-5 text-[15px] leading-relaxed text-gray-500">{def.intro}</p>
 
+        <h3 className="mb-3 text-[15px] font-bold text-ink">
+          Senin listen <span className="font-medium text-gray-500">({items.length})</span>
+        </h3>
         {items.length === 0 && !draft ? (
-          <p className="rounded-2xl border border-dashed border-gray-300 px-5 py-8 text-center text-[15px] text-gray-500">
+          <p className="rounded-2xl border border-dashed border-gray-300 px-5 py-7 text-center text-[15px] text-gray-500">
             {def.empty}
           </p>
         ) : null}
@@ -821,7 +778,18 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
                 </div>
                 {offer.description ? (
                   <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-gray-500">{offer.description}</p>
-                ) : null}
+                ) : (
+                  <button
+                    type="button"
+                    disabled={draft !== null}
+                    onClick={() =>
+                      setDraft({ id: offer.id, name: offer.name, description: "", price: String(offer.price), unit: offer.unit })
+                    }
+                    className="mt-1 text-[13.5px] font-semibold text-brand-600 hover:underline disabled:opacity-40"
+                  >
+                    Açıklama ekle
+                  </button>
+                )}
               </li>
             )
           )}
@@ -833,72 +801,105 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
         </ul>
 
         {!draft && !full ? (
-          <div className="mt-5">
-            <Button variant="secondary" onClick={() => startNew()}>
+          <div className="mt-4">
+            <Button variant="secondary" onClick={startNew}>
               <FontAwesomeIcon icon={faPlus} className="text-[13px]" aria-hidden />
-              Yeni {def.singular} ekle
+              Kendi {def.singular === "ekstra" ? "ekstranı" : def.singular === "paket" ? "paketini" : "menünü"} yaz
             </Button>
-            <div className="mt-5">
-              <p className="mb-2 text-[13px] font-semibold text-gray-500">Hızlı başla</p>
-              <div className="flex flex-wrap gap-2">
-                {def.ideas
-                  .filter((idea) => !usedNames.has(idea.toLocaleLowerCase("tr")))
-                  .map((idea) => (
-                    <button
-                      key={idea}
-                      type="button"
-                      onClick={() => startNew(idea)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 text-[14px] font-medium text-ink transition hover:border-gray-400"
-                    >
-                      <FontAwesomeIcon icon={faPlus} className="text-[11px] text-gray-400" aria-hidden />
-                      {idea}
-                    </button>
-                  ))}
-              </div>
-            </div>
           </div>
         ) : null}
-        {draft ? (
-          <p className="mt-4 text-[14px] text-gray-500">Devam etmeden önce açık formu listeye ekle ya da vazgeç.</p>
+        {full ? (
+          <p className="mt-4 text-[14px] text-gray-500">Bu bölüme en fazla {ISTANBUL_LIMITS.offersPerKind} kayıt eklenebilir.</p>
         ) : null}
       </section>
+
+      {suggestions.length > 0 && !full ? (
+        <section className="rounded-2xl bg-cream/70 p-5 sm:p-6">
+          <h3 className="text-[16px] font-bold text-ink">Hazır listeden ekle</h3>
+          <p className="mt-1 text-[14px] leading-relaxed text-gray-500">
+            Sunduğun hizmetin fiyatını yaz, “Ekle”ye bas. Adını ve açıklamasını sonra listenden düzenleyebilirsin.
+          </p>
+          <ul className="mt-3 divide-y divide-gray-200/80">
+            {suggestions.map((item) => (
+              <CatalogRow key={`${kind}-${item.name}`} item={item} disabled={draft !== null} onAdd={(price) => addFromCatalog(item, price)} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </Screen>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Ödeme ve rezervasyon                                             */
+/* 5. Rezervasyon ve ödeme                                             */
 /* ------------------------------------------------------------------ */
+
+const DEPOSIT_OPTIONS: Record<IstanbulDepositType, { label: string; tag: string; share: number; description: string }> = {
+  percent_20: { label: "Yüzde 20", tag: "%20", share: 0.2, description: "Kalan %80 teknede ödenir." },
+  percent_50: { label: "Yarısı", tag: "%50", share: 0.5, description: "Kalan %50 teknede ödenir." },
+  full: { label: "Tamamı", tag: "%100", share: 1, description: "Tutarın hepsi rezervasyonda ödenir." },
+};
+
+const PAYMENT_METHOD_ICONS = { cash: faMoneyBillWave, transfer: faBuildingColumns, card: faCreditCard } as const;
+
+const isOneOf = <T extends string>(list: readonly T[], value: unknown): value is T =>
+  (list as readonly unknown[]).includes(value);
 
 export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenProps) {
   const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
-  const [methods, setMethods] = useState<IstanbulPaymentMethod[]>(profile.payment?.remainingMethods ?? []);
+  const rules = (boat.structuredRules ?? {}) as Record<string, unknown>;
+  const storedDeposit = rules[ISTANBUL_DEPOSIT_RULE_KEY];
+  const storedPolicy = rules[ISTANBUL_CANCELLATION_RULE_KEY];
+
   const [approval, setApproval] = useState<"INSTANT" | "MANUAL" | "">(profile.payment ? boat.approvalType : "");
+  const [deposit, setDeposit] = useState<IstanbulDepositType | "">(isOneOf(ISTANBUL_DEPOSIT_TYPES, storedDeposit) ? storedDeposit : "");
+  const [methods, setMethods] = useState<IstanbulPaymentMethod[]>(profile.payment?.remainingMethods ?? []);
+  const [policy, setPolicy] = useState<IstanbulCancellationPolicy | "">(
+    isOneOf(ISTANBUL_CANCELLATION_POLICIES, storedPolicy) ? storedPolicy : ""
+  );
   const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
+
+  // Örnek hesap: saatlik fiyat ve en kısa tur girilmişse, ön ödemenin kaç lira ettiğini gösterir.
+  const hourly = boat.pricing.find((p) => p.listingModelKey === "hourly")?.price;
+  const hours = profile.schedule?.minHours;
+  const sample = hourly && hours ? Number(hourly) * hours : null;
+
+  const missing = [
+    approval === "" ? "onay biçimini" : null,
+    deposit === "" ? "ön ödeme oranını" : null,
+    methods.length === 0 ? "ödeme yolunu" : null,
+    policy === "" ? "iptal koşulunu" : null,
+  ].filter(Boolean) as string[];
 
   async function save() {
     if (approval && approval !== boat.approvalType) await api.updateApprovalType(boat.id, approval);
-    return api.updateIstanbulProfile(boat.id, { payment: { remainingMethods: methods } });
+    return api.updateIstanbulProfile(boat.id, {
+      payment: {
+        remainingMethods: methods,
+        depositType: deposit as IstanbulDepositType,
+        cancellationPolicy: policy as IstanbulCancellationPolicy,
+      },
+    });
   }
 
   return (
     <Screen
       title="Rezervasyon ve ödeme"
-      description="Rezervasyonların nasıl onaylanacağını ve ön ödemeden kalan tutarı teknede nasıl aldığını seç."
+      description="Rezervasyonların nasıl onaylanacağını, misafirin ne kadar ön ödeme yapacağını ve iptal koşulunu belirle."
       goBack={goBack}
       busy={busy}
-      disabled={methods.length === 0 || approval === ""}
+      disabled={missing.length > 0}
+      disabledHint={`Devam etmek için ${missing.join(", ")} seç.`}
       onSave={() => run(save)}
       fieldErrors={fieldErrors}
       errorSummary={errorSummary}
     >
       <section>
-        <SectionTitle hint="Rezervasyon geldiğinde ne olsun?">Rezervasyon onayı</SectionTitle>
-        <ChoiceTiles
+        <SectionTitle>Rezervasyonlar nasıl onaylansın?</SectionTitle>
+        <OptionRows
           ariaLabel="Rezervasyon onayı"
-          columns={2}
-          value={approval}
-          onChange={setApproval}
+          selected={approval ? [approval] : []}
+          onSelect={setApproval}
           options={[
             {
               value: "INSTANT",
@@ -916,23 +917,70 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
         />
       </section>
 
-      <section>
-        <SectionTitle hint="Birden fazla seçebilirsin.">Kalan tutarı teknede nasıl alıyorsun?</SectionTitle>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {ISTANBUL_PAYMENT_METHODS.map((m) => (
-            <ToggleTile
-              key={m}
-              label={ISTANBUL_PAYMENT_METHOD_LABELS[m]}
-              on={methods.includes(m)}
-              onToggle={() => setMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))}
-            />
-          ))}
-        </div>
+      <section data-field="depositType">
+        <SectionTitle hint="Misafirin rezervasyon sırasında ödediği pay. Kalan tutar teknede ödenir.">
+          Ön ödeme ne kadar olsun?
+        </SectionTitle>
+        <OptionRows
+          ariaLabel="Ön ödeme oranı"
+          columns={3}
+          error={!!fieldErrors.depositType}
+          selected={deposit ? [deposit] : []}
+          onSelect={setDeposit}
+          options={ISTANBUL_DEPOSIT_TYPES.map((value) => ({
+            value,
+            label: DEPOSIT_OPTIONS[value].label,
+            tag: DEPOSIT_OPTIONS[value].tag,
+            description: DEPOSIT_OPTIONS[value].description,
+          }))}
+        />
+        {sample && deposit ? (
+          <dl className="mt-4 grid gap-x-8 gap-y-2 rounded-2xl bg-cream/70 px-5 py-4 text-[14.5px] sm:grid-cols-3">
+            <div>
+              <dt className="text-gray-500">Örnek: {hours} saatlik tur</dt>
+              <dd className="font-bold text-ink">{formatPrice(sample)}</dd>
+            </div>
+            <div>
+              <dt className="text-gray-500">Ön ödeme</dt>
+              <dd className="font-bold text-ink">{formatPrice(Math.round(sample * DEPOSIT_OPTIONS[deposit].share))}</dd>
+            </div>
+            <div>
+              <dt className="text-gray-500">Teknede ödenecek</dt>
+              <dd className="font-bold text-ink">{formatPrice(sample - Math.round(sample * DEPOSIT_OPTIONS[deposit].share))}</dd>
+            </div>
+          </dl>
+        ) : null}
       </section>
 
-      <Alert variant="info">
-        Ön ödeme oranını ve iptal koşulunu bir önceki “Fiyat” adımında belirledin; istediğin zaman oradan değiştirebilirsin.
-      </Alert>
+      <section data-field="remainingMethods">
+        <SectionTitle hint="Birden fazla seçebilirsin. Teknede eklenen ekstralar için de geçerlidir.">
+          Teknede ödemeyi nasıl alıyorsun?
+        </SectionTitle>
+        <OptionRows
+          multiple
+          ariaLabel="Teknede ödeme yolları"
+          columns={3}
+          error={!!fieldErrors.remainingMethods}
+          selected={methods}
+          onSelect={(m) => setMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))}
+          options={ISTANBUL_PAYMENT_METHODS.map((value) => ({
+            value,
+            label: ISTANBUL_PAYMENT_METHOD_LABELS[value],
+            icon: PAYMENT_METHOD_ICONS[value],
+          }))}
+        />
+      </section>
+
+      <section data-field="cancellationPolicy">
+        <SectionTitle hint="Misafir rezervasyondan önce bu koşulu görür.">İptal koşulun hangisi?</SectionTitle>
+        <OptionRows
+          ariaLabel="İptal koşulu"
+          error={!!fieldErrors.cancellationPolicy}
+          selected={policy ? [policy] : []}
+          onSelect={setPolicy}
+          options={CANCELLATION_POLICY_OPTIONS.map((o) => ({ value: o.value, label: o.label, description: o.description }))}
+        />
+      </section>
     </Screen>
   );
 }
@@ -958,12 +1006,12 @@ function offerLine(list: IstanbulOffer[] | undefined) {
 /** Genel önizlemenin göstermediği İstanbul bilgileri. */
 export function IstanbulSummary({ profile }: { profile: IstanbulProfile }) {
   const ports = (profile.ports ?? []).map((slug) => getIstanbulHarbour(slug)?.name).filter(Boolean);
-  const { schedule, swim, conditions, payment } = profile;
+  const { schedule, conditions, payment } = profile;
   return (
     <section className="rounded-card border border-gray-200 p-5 sm:p-7">
       <h2 className="text-[19px] font-bold tracking-[-0.01em] text-ink">İstanbul tur bilgileri</h2>
       <dl className="mt-2 divide-y divide-gray-200">
-        <SummaryRow label="Kalkış limanları">{ports.length ? ports.join(" · ") : "Seçilmedi"}</SummaryRow>
+        <SummaryRow label="Kalkış limanı">{ports.length ? ports.join(" · ") : "Seçilmedi"}</SummaryRow>
         <SummaryRow label="Çalışma saatleri">
           {schedule
             ? `${schedule.startTime} – ${schedule.endTime} · en kısa tur ${schedule.minHours} saat${
@@ -974,20 +1022,6 @@ export function IstanbulSummary({ profile }: { profile: IstanbulProfile }) {
         {profile.capacity?.dining ? (
           <SummaryRow label="Yemekli kapasite">{profile.capacity.dining} kişi</SummaryRow>
         ) : null}
-        <SummaryRow label="Yüzme turu">
-          {swim
-            ? swim.enabled
-              ? [
-                  swim.areas.join(", "),
-                  swim.minHours ? `en kısa ${swim.minHours} saat` : null,
-                  swim.capacity ? `en fazla ${swim.capacity} kişi` : null,
-                  swim.hourlyPrice != null ? `${formatPrice(swim.hourlyPrice)}/saat` : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")
-              : "Yapılmıyor"
-            : "Girilmedi"}
-        </SummaryRow>
         <SummaryRow label="Koşullar">
           {conditions ? (
             <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
@@ -1003,7 +1037,7 @@ export function IstanbulSummary({ profile }: { profile: IstanbulProfile }) {
         <SummaryRow label="Yemek menüleri">{offerLine(profile.menus)}</SummaryRow>
         <SummaryRow label="Paketler">{offerLine(profile.packages)}</SummaryRow>
         <SummaryRow label="Ekstra hizmetler">{offerLine(profile.extras)}</SummaryRow>
-        <SummaryRow label="Kalan ödeme">
+        <SummaryRow label="Teknede ödeme">
           {payment ? payment.remainingMethods.map((m) => ISTANBUL_PAYMENT_METHOD_LABELS[m]).join(" · ") : "Girilmedi"}
         </SummaryRow>
       </dl>

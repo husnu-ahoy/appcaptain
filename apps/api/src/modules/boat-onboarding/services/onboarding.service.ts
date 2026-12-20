@@ -55,6 +55,9 @@ import {
   serializeIstanbulProfile,
   type BoatMarket,
   type IstanbulProfile,
+  type IstanbulProfilePatch,
+  ISTANBUL_CANCELLATION_RULE_KEY,
+  ISTANBUL_DEPOSIT_RULE_KEY,
 } from "@ahoy/shared";
 import { badRequest, conflict, notFound } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
@@ -266,21 +269,29 @@ function conditionRuleMirror(conditions: NonNullable<IstanbulProfile["conditions
 }
 
 /**
- * Saves one or more sections of an Istanbul boat's profile (ports, schedule, swim
- * tour, conditions, menus …). Sections not sent stay as they are. Values that the
+ * Saves one or more sections of an Istanbul boat's profile (departure port, schedule,
+ * conditions, menus, payment …). Sections not sent stay as they are. Values that the
  * rest of the system already understands are mirrored into their usual places:
- * the first port becomes the boat's location, the minimum duration and the house
- * rules land in the keys the listing page reads.
+ * the port becomes the boat's location; the minimum duration, the house rules, the
+ * prepayment share and the cancellation policy land in the keys the listing page and
+ * the checkout read.
  */
-export async function updateIstanbulProfile(boatId: string, patch: IstanbulProfile) {
+export async function updateIstanbulProfile(boatId: string, patch: IstanbulProfilePatch) {
   const boat = await getBoatState(boatId);
   if (!isIstanbulBoat(boat.structuredRules)) {
     throw badRequest("Bu tekne İstanbul akışıyla açılmamış");
   }
 
-  const next: IstanbulProfile = { ...readIstanbulProfile(boat.structuredRules), ...patch };
+  // The profile keeps only how the remainder is paid; the two rule answers go to their keys.
+  const { payment, ...sections } = patch;
+  const next: IstanbulProfile = { ...readIstanbulProfile(boat.structuredRules), ...sections };
+  if (payment) next.payment = { remainingMethods: payment.remainingMethods };
   const rules: StructuredRulesMap = { [ISTANBUL_PROFILE_KEY]: serializeIstanbulProfile(next) };
 
+  if (payment) {
+    rules[ISTANBUL_DEPOSIT_RULE_KEY] = payment.depositType;
+    rules[ISTANBUL_CANCELLATION_RULE_KEY] = payment.cancellationPolicy;
+  }
   if (patch.schedule) rules[ISTANBUL_MIN_DURATION_RULE_KEY] = `${patch.schedule.minHours} saat`;
   if (patch.menus || patch.packages || patch.extras) rules[ISTANBUL_SERVICES_RULE_KEY] = istanbulServicesText(next);
   if (patch.conditions) Object.assign(rules, conditionRuleMirror(patch.conditions));
@@ -501,7 +512,7 @@ export async function assertReadyToSubmit(boatId: string) {
   if (boat.photos.length === 0) throw badRequest("At least one photo is required");
   if (boat.pricing.length === 0) throw badRequest("Pricing is required");
   if (isIstanbulBoat(boat.structuredRules)) {
-    const missing = missingIstanbulSections(readIstanbulProfile(boat.structuredRules));
+    const missing = missingIstanbulSections(readIstanbulProfile(boat.structuredRules), boat.structuredRules);
     if (missing.length > 0) throw badRequest(`Eksik bölümler: ${missing.join(", ")}`);
   }
   return boat;

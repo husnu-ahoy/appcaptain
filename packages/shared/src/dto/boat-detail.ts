@@ -1,5 +1,6 @@
 import type { SerializedBoatDTO } from "./onboarding";
 import { ApprovalType } from "../enums";
+import { getAmenityLabel, getBoatTypeLabel } from "../onboarding/labels-tr";
 import {
   getFieldBehavior,
   getFieldLabel,
@@ -293,7 +294,7 @@ export function toBoatDetailViewModel(boat: SerializedBoatDTO): BoatDetailViewMo
   const amenities: BoatDetailAmenity[] = boat.amenities
     .filter((a) => a.isIncluded || a.isExtra)
     .map((a) => ({
-      label: a.label,
+      label: getAmenityLabel(a.key, a.label),
       isExtra: a.isExtra,
       extraPrice: a.extraPrice,
       currency: a.currency,
@@ -314,7 +315,7 @@ export function toBoatDetailViewModel(boat: SerializedBoatDTO): BoatDetailViewMo
   return {
     title: boat.title ?? "İsimsiz tekne",
     subtitle: readSubtitle(features),
-    boatTypeLabel: boat.boatType?.label ?? null,
+    boatTypeLabel: boat.boatType ? getBoatTypeLabel(boat.boatType.key, boat.boatType.label) : null,
     gallery,
     stats,
     specs,

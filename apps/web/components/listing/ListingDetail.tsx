@@ -40,7 +40,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import { ApprovalType, toBoatDetailViewModel, type SerializedBoatDTO } from '@ahoy/shared'
+import { ApprovalType, FUEL_INCLUDED_NOTE, toBoatDetailViewModel, type SerializedBoatDTO } from '@ahoy/shared'
 import type { PublicBoatSummary } from '@/lib/api'
 import BoatListCard from '@/components/boats/BoatListCard'
 import AuthModal from '@/components/auth/AuthModal'
@@ -264,7 +264,9 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
     model.contactForFuelCost
       ? { icon: Fuel, title: 'Yakıt: kaptanla netleştirilir', text: 'Yakıt ücreti rotaya ve seyir süresine göre kaptanla birlikte belirlenir.' }
       : model.fuelCostNote
-        ? { icon: Fuel, title: `Yakıt: ${model.fuelCostNote}`, text: 'Yakıt ücreti kullanıma göre hesaplanır.' }
+        ? model.fuelCostNote === FUEL_INCLUDED_NOTE
+          ? { icon: Fuel, title: 'Yakıt fiyata dahil', text: 'Yakıt için ayrıca ödeme yapılmaz.' }
+          : { icon: Fuel, title: `Yakıt: ${model.fuelCostNote}`, text: 'Yakıt ücreti kullanıma göre hesaplanır.' }
         : null,
     acUsage && { icon: Snowflake, title: `Klima kullanımı: ${acUsage}`, text: 'Kaptanın belirlediği günlük klima kullanım süresidir.' },
     {

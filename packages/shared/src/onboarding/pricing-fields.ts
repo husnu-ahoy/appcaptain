@@ -86,6 +86,23 @@ export function writeIncludedFeePair(
   return { [includedKey]: "", [notIncludedKey]: fee.trim() };
 }
 
+/**
+ * Yakıt cevabı iki alanda durur: `fuel_cost` (metin) ve `contactForFuelCost` (bayrak).
+ *  - fiyata dahil: fuel_cost = FUEL_INCLUDED_NOTE
+ *  - dahil değil, ücreti belli: fuel_cost = kaptanın yazdığı ücret ("Saat başı ₺1.500")
+ *  - dahil değil, tura göre değişir: contactForFuelCost = true (ilanda "kaptanla netleştirilir")
+ */
+export const FUEL_INCLUDED_NOTE = "Fiyata dahil";
+
+export type FuelMode = "included" | "priced" | "ask" | "";
+
+export function readFuelMode(fuelCost: unknown, contactForFuelCost: boolean | undefined): FuelMode {
+  if (contactForFuelCost) return "ask";
+  const text = String(fuelCost ?? "").trim();
+  if (!text) return "";
+  return text.toLocaleLowerCase("tr") === FUEL_INCLUDED_NOTE.toLocaleLowerCase("tr") ? "included" : "priced";
+}
+
 export const TIME_FIELD_KEYS = new Set([
   "check_in",
   "check_out",

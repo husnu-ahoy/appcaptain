@@ -1,146 +1,178 @@
 /**
- * "Yeni tekne" ekranındaki iki bölge kartının resimleri. Kendi çizimimiz, dosya
- * yüklemeden SVG olarak gelir; süs amaçlıdır (aria-hidden).
+ * "Yeni tekne" ekranındaki iki bölge kartının resimleri: beyaz zemin üzerinde duran,
+ * ışık ve gölgeyle hacim verilmiş tek birer nesne. Kendi çizimimiz, dosya yüklemeden
+ * SVG olarak gelir; süs amaçlıdır (aria-hidden).
  */
 
-const common = { viewBox: "0 0 160 160", "aria-hidden": true, focusable: false } as const;
+const common = { viewBox: "0 0 200 200", "aria-hidden": true, focusable: false } as const;
 
-/** Gün batımında Boğaz: kubbe, minareler, Kız Kulesi ve bir vapur. */
+/** İstanbul: kayalığın üstünde Kız Kulesi. */
 export function IstanbulArt({ className }: { className?: string }) {
   return (
     <svg {...common} className={className}>
       <defs>
-        <linearGradient id="ist-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFC56E" />
-          <stop offset="0.55" stopColor="#FF9A76" />
-          <stop offset="1" stopColor="#F4688A" />
-        </linearGradient>
+        <radialGradient id="ist-shadow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#0B1F4B" stopOpacity="0.32" />
+          <stop offset="1" stopColor="#0B1F4B" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="ist-sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3B6FD4" />
-          <stop offset="1" stopColor="#1F3F94" />
+          <stop offset="0" stopColor="#5FB6E8" />
+          <stop offset="1" stopColor="#2F6FC7" />
         </linearGradient>
-        <clipPath id="ist-clip">
-          <rect width="160" height="160" rx="36" />
-        </clipPath>
+        <linearGradient id="ist-rock" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#B9B3A8" />
+          <stop offset="0.55" stopColor="#8D877C" />
+          <stop offset="1" stopColor="#5F5A52" />
+        </linearGradient>
+        {/* Soldan ışık alan duvar: açık krem → gölgeli taş. */}
+        <linearGradient id="ist-wall" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#FFFDF6" />
+          <stop offset="0.5" stopColor="#F4EBDA" />
+          <stop offset="1" stopColor="#C9B99E" />
+        </linearGradient>
+        <linearGradient id="ist-tower" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#E9DFCB" />
+          <stop offset="0.3" stopColor="#FFFEF9" />
+          <stop offset="0.68" stopColor="#EADDC6" />
+          <stop offset="1" stopColor="#B9A688" />
+        </linearGradient>
+        <linearGradient id="ist-tile" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F08A5B" />
+          <stop offset="0.5" stopColor="#D9623A" />
+          <stop offset="1" stopColor="#A8401F" />
+        </linearGradient>
+        <linearGradient id="ist-dome" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#56657F" />
+          <stop offset="0.32" stopColor="#8E9DB6" />
+          <stop offset="0.62" stopColor="#4B5A75" />
+          <stop offset="1" stopColor="#2B3650" />
+        </linearGradient>
+        <linearGradient id="ist-glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#34496F" />
+          <stop offset="1" stopColor="#16223D" />
+        </linearGradient>
       </defs>
-      <g clipPath="url(#ist-clip)">
-        <rect width="160" height="160" fill="url(#ist-sky)" />
-        <circle cx="112" cy="70" r="24" fill="#FFF1C9" />
-        <circle cx="112" cy="70" r="34" fill="#FFF1C9" opacity="0.28" />
 
-        {/* Kıyı ve cami silueti */}
-        <g fill="#4A2C7A">
-          <path d="M0 108c14-10 30-14 46-13 12 1 20 5 30 6v15H0z" />
-          <path d="M22 96a17 17 0 0 1 34 0z" />
-          <rect x="20" y="94" width="38" height="10" rx="2" />
-          <path d="M37 74h4l-1 8h-2z" />
-          <rect x="11" y="62" width="4.5" height="42" rx="1.5" />
-          <path d="M13.2 50 16 63h-5.5z" />
-          <rect x="62" y="68" width="4.5" height="36" rx="1.5" />
-          <path d="M64.2 56 67 69h-5.5z" />
-          <rect x="9.5" y="76" width="7.5" height="2.6" rx="1.3" />
-          <rect x="60.5" y="80" width="7.5" height="2.6" rx="1.3" />
-        </g>
+      {/* Zemin gölgesi ve deniz */}
+      <ellipse cx="100" cy="178" rx="78" ry="13" fill="url(#ist-shadow)" />
+      <ellipse cx="100" cy="168" rx="74" ry="15" fill="url(#ist-sea)" />
+      <path d="M40 168c7-3 13-3 20 0m78 3c7-3 13-3 20 0M72 178c7-2.5 12-2.5 18 0" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity="0.75" />
 
-        <rect y="110" width="160" height="50" fill="url(#ist-sea)" />
-        <rect x="96" y="111" width="32" height="3" rx="1.5" fill="#FFE2A6" opacity="0.75" />
-        <rect x="102" y="118" width="20" height="2.6" rx="1.3" fill="#FFE2A6" opacity="0.5" />
+      {/* Kayalık */}
+      <path d="M38 164c2-10 9-17 20-19 6-6 16-9 27-8h34c12 0 21 4 27 10 9 2 15 8 17 17-18 8-108 8-125 0z" fill="url(#ist-rock)" />
+      <path d="M48 160c5-7 12-10 20-11M132 148c8 1 14 4 19 10" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.35" />
 
-        {/* Kız Kulesi */}
-        <g>
-          <path d="M118 112h30l-4 6h-22z" fill="#2A1C55" />
-          <rect x="126" y="92" width="14" height="20" fill="#FFF6E5" />
-          <rect x="130" y="98" width="2.6" height="5" rx="1.3" fill="#4A2C7A" />
-          <rect x="134.4" y="98" width="2.6" height="5" rx="1.3" fill="#4A2C7A" />
-          <path d="M124 92h18l-3-7h-12z" fill="#E94F64" />
-          <rect x="131" y="74" width="4" height="11" fill="#FFF6E5" />
-          <path d="M129.500 75 133 67l3.500 8z" fill="#E94F64" />
-          <path d="M133 67V60" stroke="#2A1C55" strokeWidth="1.4" strokeLinecap="round" />
-          <path d="M133 60h7l-2 2.300 2 2.300h-7z" fill="#E94F64" />
-        </g>
+      {/* Alt yapı ve kiremit çatısı */}
+      <path d="M54 118h92v32H54z" fill="url(#ist-wall)" />
+      <path d="M54 146h92v4H54z" fill="#8F7F66" opacity="0.5" />
+      <path d="M46 119 66 99h68l20 20z" fill="url(#ist-tile)" />
+      <path d="M46 119h108v4H46z" fill="#8E3316" opacity="0.6" />
+      <path d="M66 99h68" stroke="#FFC6A3" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+      {[64, 78, 122, 136].map((x) => (
+        <path key={x} d={`M${x - 4} 146v-11a4 4 0 0 1 8 0v11z`} fill="url(#ist-glass)" />
+      ))}
+      <path d="M93 150v-14a7 7 0 0 1 14 0v14z" fill="#6B4A2E" />
+      <path d="M95.5 150v-13.500a4.5 4.5 0 0 1 4.5-4.500v18z" fill="#8A6240" />
 
-        {/* Vapur */}
-        <g>
-          <path d="M26 131h52l-7 11H33z" fill="#FFFFFF" />
-          <rect x="36" y="122" width="30" height="9" rx="2" fill="#FFF6E5" />
-          <rect x="40" y="125" width="4" height="3.4" rx="1" fill="#3B6FD4" />
-          <rect x="47" y="125" width="4" height="3.4" rx="1" fill="#3B6FD4" />
-          <rect x="54" y="125" width="4" height="3.4" rx="1" fill="#3B6FD4" />
-          <rect x="48" y="113" width="6" height="9" rx="1.500" fill="#E94F64" />
-          <path d="M26 131h52l-1.500 2.400H27.500z" fill="#E94F64" />
-        </g>
+      {/* Kule gövdesi */}
+      <path d="M82 104V70h36v34z" fill="url(#ist-tower)" />
+      <ellipse cx="100" cy="104" rx="18" ry="3" fill="#B9A688" opacity="0.55" />
+      {/* Balkon */}
+      <path d="M76 70h48v5H76z" fill="#FFFEF9" />
+      <path d="M76 75h48v2.500H76z" fill="#A9987C" opacity="0.7" />
+      <path d="M77 70V61h46v9M77 61h46" fill="none" stroke="#3A4763" strokeWidth="1.6" strokeLinecap="round" />
+      {[84, 92, 100, 108, 116].map((x) => (
+        <path key={x} d={`M${x} 61v9`} stroke="#3A4763" strokeWidth="1.3" />
+      ))}
+      {[91, 109].map((x) => (
+        <path key={x} d={`M${x - 3.5} 96V85a3.5 3.5 0 0 1 7 0v11z`} fill="url(#ist-glass)" />
+      ))}
 
-        <g stroke="#FFFFFF" strokeWidth="2.200" strokeLinecap="round" fill="none" opacity="0.6">
-          <path d="M8 148c5-3 9-3 14 0s9 3 14 0" />
-          <path d="M92 146c5-3 9-3 14 0s9 3 14 0 9-3 14 0" />
-        </g>
-        <g stroke="#4A2C7A" strokeWidth="1.800" strokeLinecap="round" fill="none">
-          <path d="M80 38c3-3 5-3 7 0 2-3 4-3 7 0" />
-          <path d="M60 28c2-2 3.500-2 5 0 1.500-2 3-2 5 0" />
-        </g>
-      </g>
+      {/* Üst kat ve kubbe */}
+      <path d="M86 61V46h28v15z" fill="url(#ist-tower)" />
+      <path d="M96.5 59V52a3.5 3.5 0 0 1 7 0v7z" fill="url(#ist-glass)" />
+      <path d="M80 47c2-13 9-21 20-25 11 4 18 12 20 25z" fill="url(#ist-dome)" />
+      <path d="M80 47h40v3H80z" fill="#1F2940" opacity="0.55" />
+      <path d="M89 42c2-8 5-13 10-16" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity="0.45" />
+      {/* Alem ve bayrak */}
+      <path d="M100 22V6" stroke="#2B3650" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="100" cy="21" r="2.6" fill="#E9C46A" />
+      <path d="M101 7c6-2 9 2 15 0v9c-6 2-9-2-15 0z" fill="#E63946" />
     </svg>
   );
 }
 
-/** Turkuaz bir koy: çamlı burun, kumsal, güneş ve yelkenli. */
+/** Ege ve Akdeniz: turkuaz suda ahşap bir yelkenli. */
 export function CoastArt({ className }: { className?: string }) {
   return (
     <svg {...common} className={className}>
       <defs>
-        <linearGradient id="cst-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7FD3F7" />
-          <stop offset="1" stopColor="#D9F4FF" />
-        </linearGradient>
+        <radialGradient id="cst-shadow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#0B1F4B" stopOpacity="0.3" />
+          <stop offset="1" stopColor="#0B1F4B" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="cst-sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2FD0C8" />
-          <stop offset="1" stopColor="#0E86B8" />
+          <stop offset="0" stopColor="#5EE0D6" />
+          <stop offset="1" stopColor="#12A4B8" />
         </linearGradient>
-        <clipPath id="cst-clip">
-          <rect width="160" height="160" rx="36" />
-        </clipPath>
+        <linearGradient id="cst-hull" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#C98A4B" />
+          <stop offset="0.55" stopColor="#9C5F2C" />
+          <stop offset="1" stopColor="#6B3D1A" />
+        </linearGradient>
+        <linearGradient id="cst-main" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="0.6" stopColor="#F4F1EA" />
+          <stop offset="1" stopColor="#D8D2C4" />
+        </linearGradient>
+        <linearGradient id="cst-jib" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0" stopColor="#FFF4DC" />
+          <stop offset="0.6" stopColor="#FBE3B4" />
+          <stop offset="1" stopColor="#E7C083" />
+        </linearGradient>
+        <linearGradient id="cst-mast" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#B77A42" />
+          <stop offset="1" stopColor="#6B3D1A" />
+        </linearGradient>
+        <linearGradient id="cst-cabin" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#D5DDE8" />
+        </linearGradient>
       </defs>
-      <g clipPath="url(#cst-clip)">
-        <rect width="160" height="160" fill="url(#cst-sky)" />
-        <circle cx="122" cy="38" r="17" fill="#FFD23F" />
-        <circle cx="122" cy="38" r="26" fill="#FFD23F" opacity="0.25" />
-        <g fill="#FFFFFF" opacity="0.9">
-          <rect x="18" y="30" width="34" height="9" rx="4.500" />
-          <rect x="28" y="24" width="18" height="9" rx="4.500" />
-        </g>
 
-        {/* Uzak dağlar */}
-        <path d="M0 92c18-16 34-22 50-14 12-12 30-14 44-2 16-10 40-8 66 12v12H0z" fill="#8FD6C1" />
+      {/* Zemin gölgesi ve deniz */}
+      <ellipse cx="100" cy="182" rx="80" ry="11" fill="url(#cst-shadow)" />
+      <ellipse cx="100" cy="166" rx="78" ry="17" fill="url(#cst-sea)" />
 
-        <rect y="96" width="160" height="64" fill="url(#cst-sea)" />
+      {/* Direk */}
+      <path d="M98 20h4.500v118H98z" fill="url(#cst-mast)" />
 
-        {/* Çamlı burun ve kumsal */}
-        <path d="M0 84c16-6 34-4 46 6 8 6 12 12 22 16-8 6-24 8-40 6-12-1-22-4-28-8z" fill="#2F9E6B" />
-        <path d="M0 104c10 5 26 9 44 9 12 0 20-2 26-6 4 5-2 12-18 15-20 4-40 1-52-6z" fill="#F7DFA8" />
-        <g>
-          <rect x="20" y="70" width="3.600" height="16" rx="1.500" fill="#7A4B2A" />
-          <path d="M21.800 46 33 72H10.600z" fill="#1F7A52" />
-          <path d="M21.800 56 31 76H12.600z" fill="#249060" />
-          <rect x="41" y="80" width="3" height="12" rx="1.400" fill="#7A4B2A" />
-          <path d="M42.500 62 51 82H34z" fill="#1F7A52" />
-        </g>
+      {/* Ana yelken (sağ) ve flok (sol) */}
+      <path d="M106 28c30 24 46 54 50 92-18 3-34 3-50 1z" fill="url(#cst-main)" />
+      <path d="M106 58c15 3 27 9 37 18M106 90c19 2 35 7 47 15" fill="none" stroke="#C9C2B2" strokeWidth="1.4" opacity="0.9" />
+      <path d="M109 36c22 22 35 46 40 76" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+      <path d="M94 34C70 58 54 86 48 120c16 2.5 31 2.5 46 0z" fill="url(#cst-jib)" />
+      <path d="M94 70c-14 4-25 11-33 20" fill="none" stroke="#D9B271" strokeWidth="1.4" opacity="0.9" />
 
-        {/* Yelkenli */}
-        <g>
-          <path d="M92 124h50l-8 12H99z" fill="#FFFFFF" />
-          <path d="M92 124h50l-1.600 2.600H93.400z" fill="#FF7A59" />
-          <path d="M116 78v46" stroke="#5B4636" strokeWidth="2.400" strokeLinecap="round" />
-          <path d="M119 82c14 10 20 22 22 38h-22z" fill="#FFFFFF" />
-          <path d="M113 88c-9 8-14 18-15 32h15z" fill="#FFE9D6" />
-          <path d="M116 78h8l-2.400 2.600 2.400 2.600h-8z" fill="#FF7A59" />
-        </g>
+      {/* Flama */}
+      <path d="M102.5 20c7-3 11 1 18-2v9c-7 3-11-1-18 2z" fill="#FF6B4A" />
 
-        <g stroke="#FFFFFF" strokeWidth="2.200" strokeLinecap="round" fill="none" opacity="0.65">
-          <path d="M60 146c5-3 9-3 14 0s9 3 14 0" />
-          <path d="M112 150c5-3 9-3 14 0s9 3 14 0" />
-          <path d="M70 118c4-2.400 7-2.400 11 0" />
-        </g>
-      </g>
+      {/* Kamara */}
+      <path d="M84 128h42a5 5 0 0 1 5 5v8H80v-9a4 4 0 0 1 4-4z" fill="url(#cst-cabin)" />
+      {[88, 101, 114].map((x) => (
+        <rect key={x} x={x} y="131.5" width="9" height="6" rx="2" fill="#27456F" />
+      ))}
+
+      {/* Tekne gövdesi */}
+      <path d="M30 138h140c-3 16-13 27-30 30H64c-18-3-30-13-34-30z" fill="url(#cst-hull)" />
+      <path d="M30 138h140l-1.2 5H31.200z" fill="#FFFDF6" />
+      <path d="M36 150h128M44 159h112" fill="none" stroke="#5A3214" strokeWidth="1.3" opacity="0.5" />
+      <path d="M40 146c16 3 40 4 60 4" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.25" />
+
+      {/* Köpük ve dalga */}
+      <path d="M24 170c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0 20-6 30 0c-8 9-30 14-74 14s-68-5-76-14z" fill="url(#cst-sea)" />
+      <path d="M28 170c9-5 17-5 26 0s20 6 30 0 20-6 30 0 20 6 30 0 18-5 26-1" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" opacity="0.85" />
+      <path d="M60 180c7-2.5 12-2.5 19 0m30 1c7-2.5 12-2.5 19 0" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
     </svg>
   );
 }

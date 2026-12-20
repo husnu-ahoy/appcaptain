@@ -4,7 +4,7 @@ import {
   boatDraftPatchSchema,
   documentUploadUrlSchema,
   extraSchema,
-  istanbulProfileSchema,
+  istanbulProfilePatchSchema,
   listingModelSchema,
   photoUploadUrlSchema,
   registerDocumentSchema,
@@ -91,10 +91,10 @@ export function registerBoatStepRoutes(app: FastifyInstance, access: BoatAccess)
     return boat;
   });
 
-  // İstanbul tekneleri: limanlar, tur düzeni, yüzme turu, koşullar, menüler, ödeme.
+  // İstanbul tekneleri: kalkış limanı, tur düzeni, koşullar, menüler, rezervasyon ve ödeme.
   app.put("/boats/:id/istanbul-profile", async (req) => {
     await access.canEdit(req, idParam(req));
-    const boat = await service.updateIstanbulProfile(idParam(req), parseDetailed(istanbulProfileSchema, req.body));
+    const boat = await service.updateIstanbulProfile(idParam(req), parseDetailed(istanbulProfilePatchSchema, req.body));
     await changed(access, req, "istanbul-profile");
     return boat;
   });

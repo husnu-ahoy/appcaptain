@@ -3,6 +3,9 @@
 import {
   formatDailyAcUsage,
   formatMinRentalDuration,
+  FUEL_INCLUDED_NOTE,
+  readFuelMode,
+  type FuelMode,
   getFieldBehavior,
   getFieldLabel,
   getFieldsForWizardStep,
@@ -25,8 +28,10 @@ import {
   type ResolvedOnboardingConfigDTO,
 } from "@ahoy/shared";
 import { FontAwesomeIcon, faClock } from "@ahoy/ui";
+import { useState } from "react";
 import type { OnboardingConfig } from "../types";
 import { Checkbox, Field, Input, Select, Textarea } from "@ahoy/ui";
+import { OptionRows } from "./focus";
 import { TimePicker } from "./TimePicker";
 
 export {
@@ -52,7 +57,7 @@ export function getConfigFieldsForStep(
 }
 
 /** İptal politikası seçenekleri + kaptana gösterilen açıklama metinleri. */
-const CANCELLATION_POLICY_OPTIONS = [
+export const CANCELLATION_POLICY_OPTIONS = [
   {
     value: "flexible",
     label: "Esnek",
@@ -326,6 +331,102 @@ function DailyAcUsageField({
   );
 }
 
+/**
+ * Yakıt: üç açık cevap. Önceki tek kutucuk ("dahil değil, iletişime geçsin") yakıtı
+ * fiyata dahil olan kaptana seçenek bırakmıyor, onu bir açıklama yazmaya zorluyordu.
+ */
+export function FuelField({
+  fieldKey,
+  label,
+  required,
+  value,
+  contactForFuelCost,
+  onChange,
+  onContactForFuelCostChange,
+  fieldError,
+  hideLabel,
+}: {
+  fieldKey: string;
+  label: string;
+  required?: boolean;
+  value: string;
+  contactForFuelCost: boolean;
+  onChange: (key: string, value: string | boolean) => void;
+  onContactForFuelCostChange?: (value: boolean) => void;
+  fieldError?: string;
+  /** Bölüm başlığı zaten "Yakıt" ise alan etiketi tekrar yazılmaz. */
+  hideLabel?: boolean;
+}) {
+  // "Ücreti belli" seçilip henüz bir şey yazılmamışken kayıtlı değerden okunamaz; yerelde tutulur.
+  const [mode, setMode] = useState<FuelMode>(() => readFuelMode(value, contactForFuelCost));
+
+  function choose(next: Exclude<FuelMode, "">) {
+    setMode(next);
+    onContactForFuelCostChange?.(next === "ask");
+    if (next === "included") onChange(fieldKey, FUEL_INCLUDED_NOTE);
+    else if (next === "ask") onChange(fieldKey, "");
+    else if (readFuelMode(value, false) !== "priced") onChange(fieldKey, "");
+  }
+
+  const rows = (
+    <OptionRows
+      ariaLabel={label}
+      error={!!fieldError && mode !== "priced"}
+      selected={mode ? [mode] : []}
+      onSelect={choose}
+      options={[
+        {
+          value: "included",
+          label: "Yakıt fiyata dahil",
+          description: "Misafir yakıt için ayrıca ödeme yapmaz.",
+        },
+        {
+          value: "priced",
+          label: "Dahil değil, ücreti belli",
+          description: "Yakıt ücretini sen yazarsın; ilanda görünür.",
+        },
+        {
+          value: "ask",
+          label: "Dahil değil, tura göre değişir",
+          description: "İlanda “yakıt kaptanla netleştirilir” yazar.",
+        },
+      ]}
+    />
+  );
+
+  return (
+    <div data-field={fieldKey} className="space-y-3">
+      {hideLabel ? (
+        <>
+          {rows}
+          {fieldError && mode !== "priced" ? <p className="text-caption text-danger-600">Yakıt için bir seçenek işaretle.</p> : null}
+        </>
+      ) : (
+        <Field label={label} required={required} error={mode !== "priced" && fieldError ? "Yakıt için bir seçenek işaretle." : undefined}>
+          {rows}
+        </Field>
+      )}
+      {mode === "priced" ? (
+        <Field
+          label="Yakıt ücreti"
+          required
+          hint="Misafirin göreceği biçimde yaz. Örn. “Saat başı ₺1.500” ya da “Seyir saati başına 60 litre”."
+          error={fieldError ? "Yakıt ücretini yaz." : undefined}
+        >
+          <Input
+            value={value === FUEL_INCLUDED_NOTE ? "" : value}
+            error={!!fieldError}
+            maxLength={120}
+            onChange={(e) => onChange(fieldKey, e.target.value)}
+            placeholder="Örn. Saat başı ₺1.500"
+            className="max-w-[420px]"
+          />
+        </Field>
+      ) : null}
+    </div>
+  );
+}
+
 function isRequiredKey(key: string, requiredKeys?: ReadonlySet<string>): boolean {
   return requiredKeys?.has(key) ?? false;
 }
@@ -390,29 +491,17 @@ export function DynamicOnboardingFields({
 
         if (behavior.special === "fuel_contact_flag") {
           return (
-            <div key={field.key} className="space-y-3 border-t border-gray-100 pt-5">
-              <div data-field={field.key}>
-                <Field label={label} required={required} error={fieldError}>
-                  <Checkbox
-                    label="Yakıt dahil değil — müşteri fiyat için bizimle iletişime geçsin"
-                    checked={contactForFuelCost ?? false}
-                    onChange={(e) => onContactForFuelCostChange?.(e.target.checked)}
-                  />
-                </Field>
-              </div>
-              {!contactForFuelCost ? (
-                <div data-field={field.key}>
-                  <Field label="Yakıt maliyeti açıklaması" error={fieldError}>
-                    <Input
-                      value={stringValue}
-                      error={!!fieldError}
-                      onChange={(e) => onChange(field.key, e.target.value)}
-                      placeholder="Örn. saatlik yakıt tüketimi / ücret"
-                    />
-                  </Field>
-                </div>
-              ) : null}
-            </div>
+            <FuelField
+              key={field.key}
+              fieldKey={field.key}
+              label={label}
+              required={required}
+              value={stringValue}
+              contactForFuelCost={contactForFuelCost ?? false}
+              onChange={onChange}
+              onContactForFuelCostChange={onContactForFuelCostChange}
+              fieldError={fieldError}
+            />
           );
         }
 

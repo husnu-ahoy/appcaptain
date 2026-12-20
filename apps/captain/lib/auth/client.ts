@@ -97,6 +97,17 @@ export async function login(body: {
   return data;
 }
 
+/** "Google ile devam et": Supabase'in Google oturumunu panelin kendi oturumuyla değiştirir. */
+export async function googleLogin(accessToken: string): Promise<AuthResponseDTO> {
+  const data = await authFetch<AuthResponseDTO>("/api/auth/google", {
+    method: "POST",
+    body: { accessToken },
+  });
+  setAccessToken(data.accessToken);
+  scheduleProactiveRefresh(data.accessToken);
+  return data;
+}
+
 export function refreshSession(): Promise<AuthResponseDTO | null> {
   // Dedupe concurrent refreshes: each refresh rotates (revokes) the previous
   // refresh token, so parallel calls (Strict Mode double-mount, multiple 401s,

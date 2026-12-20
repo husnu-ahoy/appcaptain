@@ -121,7 +121,7 @@ export const api = {
   /** `market`: the captain's answer to "İstanbul mu, Ege ve Akdeniz mi?" on the first screen. */
   createBoat: (market?: import("@ahoy/shared").BoatMarket) =>
     request<SerializedBoat>("/boats", { method: "POST", body: market ? { market } : undefined }),
-  updateIstanbulProfile: (id: string, body: import("@ahoy/shared").IstanbulProfile) =>
+  updateIstanbulProfile: (id: string, body: import("@ahoy/shared").IstanbulProfilePatch) =>
     request<SerializedBoat>(`/boats/${id}/istanbul-profile`, { method: "PUT", body }),
 
   updateListingModel: (

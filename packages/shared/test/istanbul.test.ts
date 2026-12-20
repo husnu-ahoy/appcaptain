@@ -4,10 +4,13 @@ import {
   ISTANBUL_CONDITIONS,
   ISTANBUL_HARBOURS,
   ISTANBUL_PROFILE_KEY,
+  ISTANBUL_PROFILE_OWNED_RULE_KEYS,
   createBoatSchema,
   getIstanbulHarbour,
   isIstanbulBoat,
+  isIstanbulPaymentAnswered,
   istanbulConditionLines,
+  istanbulProfilePatchSchema,
   istanbulProfileSchema,
   istanbulWorkingHours,
   missingIstanbulSections,
@@ -15,6 +18,7 @@ import {
   readIstanbulProfile,
   serializeIstanbulProfile,
 } from "../src/istanbul.ts";
+import { buildValidationErrorResponse, validationSummary } from "../src/validation/error-format.ts";
 
 test("harbours have unique slugs and sit inside Istanbul", () => {
   const slugs = ISTANBUL_HARBOURS.map((h) => h.slug);
@@ -57,8 +61,6 @@ test("profile sections validate on their own", () => {
   assert.ok(!istanbulProfileSchema.safeParse({ conditions: { alcohol: "maybe" } }).success);
   assert.ok(!istanbulProfileSchema.safeParse({ payment: { remainingMethods: [] } }).success);
   assert.ok(!istanbulProfileSchema.safeParse({ menus: [{ id: "a", name: "Balık menü", price: -1, unit: "person" }] }).success);
-  const swim = istanbulProfileSchema.parse({ swim: { enabled: false } }).swim;
-  assert.deepEqual(swim?.areas, []);
 });
 
 test("a stored profile round-trips; a broken one reads as empty", () => {
@@ -74,24 +76,69 @@ test("a stored profile round-trips; a broken one reads as empty", () => {
   assert.deepEqual(readIstanbulProfile(null), {});
 });
 
-test("missing sections are named; offers are optional", () => {
+test("missing sections are named; offers and the swim tour are not asked", () => {
   assert.deepEqual(missingIstanbulSections({}), [
-    "Kalkış limanları",
+    "Kalkış limanı",
     "Tur düzeni",
-    "Yüzme turu",
     "Tekne koşulları",
-    "Ödeme ve rezervasyon",
+    "Rezervasyon ve ödeme",
   ]);
-  assert.deepEqual(
-    missingIstanbulSections({
-      ports: ["bebek"],
-      schedule: { startTime: "09:00", endTime: "23:00", minHours: 2 },
-      swim: { enabled: false, areas: [] },
-      conditions: { alcohol: "yes" },
-      payment: { remainingMethods: ["cash"] },
-    }),
-    []
-  );
+  const full = {
+    ports: ["bebek"],
+    schedule: { startTime: "09:00", endTime: "23:00", minHours: 2 },
+    conditions: { alcohol: "yes" as const },
+    payment: { remainingMethods: ["cash" as const] },
+  };
+  assert.deepEqual(missingIstanbulSections(full), []);
+  // With the boat's rules: the payment screen's two answers are looked for as well.
+  assert.deepEqual(missingIstanbulSections(full, {}), ["Rezervasyon ve ödeme"]);
+  assert.deepEqual(missingIstanbulSections(full, { deposit_type_payment_before: "other", cancellation_policy: "flexible" }), [
+    "Rezervasyon ve ödeme",
+  ]);
+  const rules = { deposit_type_payment_before: "percent_20", cancellation_policy: "flexible" };
+  assert.ok(isIstanbulPaymentAnswered(rules));
+  assert.deepEqual(missingIstanbulSections(full, rules), []);
+  assert.deepEqual(missingIstanbulSections({}, rules).length, 4, "the section itself is still needed");
+});
+
+test("a save takes one port and the payment answers; stored profiles stay readable", () => {
+  assert.ok(istanbulProfilePatchSchema.safeParse({ ports: ["bebek"] }).success);
+  assert.ok(!istanbulProfilePatchSchema.safeParse({ ports: ["bebek", "kuleli"] }).success, "one port only");
+  assert.ok(!istanbulProfilePatchSchema.safeParse({ ports: [] }).success);
+  assert.ok(istanbulProfileSchema.safeParse({ ports: ["bebek", "kuleli"] }).success, "older drafts still read");
+
+  const payment = { remainingMethods: ["cash"], depositType: "percent_50", cancellationPolicy: "moderate" };
+  assert.ok(istanbulProfilePatchSchema.safeParse({ payment }).success);
+  assert.ok(!istanbulProfilePatchSchema.safeParse({ payment: { remainingMethods: ["cash"] } }).success);
+  assert.ok(!istanbulProfilePatchSchema.safeParse({ payment: { ...payment, depositType: "other" } }).success);
+  assert.ok(!istanbulProfilePatchSchema.safeParse({ payment: { ...payment, cancellationPolicy: "esnek" } }).success);
+
+  // The swim tour is dropped from a save, kept when reading an older profile.
+  assert.equal("swim" in istanbulProfilePatchSchema.parse({ swim: { enabled: true, areas: ["Riva"] } }), false);
+  assert.deepEqual(istanbulProfileSchema.parse({ swim: { enabled: false } }).swim?.areas, []);
+
+  for (const key of ["deposit_type_payment_before", "cancellation_policy", "min_rental_duration"]) {
+    assert.ok(ISTANBUL_PROFILE_OWNED_RULE_KEYS.includes(key), key);
+  }
+});
+
+test("validation errors come back in Turkish, never as a bare \"Validation failed\"", () => {
+  const two = istanbulProfilePatchSchema.safeParse({ ports: ["bebek", "kuleli"] });
+  assert.ok(!two.success);
+  const payload = buildValidationErrorResponse(two.error);
+  assert.equal(payload.message, "Kalkış limanı için en fazla 1 seçim yapılabilir.");
+  assert.deepEqual(payload.fields, [{ field: "ports", message: payload.message }]);
+
+  const pay = istanbulProfilePatchSchema.safeParse({ payment: { remainingMethods: ["cash"], depositType: "x" } });
+  assert.ok(!pay.success);
+  const fields = buildValidationErrorResponse(pay.error).fields;
+  assert.deepEqual(fields.map((f) => f.field), ["depositType", "cancellationPolicy"]);
+  assert.equal(fields[0]?.message, "Ön ödeme oranını seç");
+  assert.equal(fields[1]?.message, "İptal koşulunu seç");
+
+  assert.equal(validationSummary([]), "Bilgileri kontrol edip tekrar dene.");
+  const many = ["a", "b", "c", "d", "e"].map((field) => ({ field, message: `${field} zorunludur.` }));
+  assert.equal(validationSummary(many), "a zorunludur. b zorunludur. c zorunludur. (+2 alan daha)");
 });
 
 test("working hours handle a day that ends after midnight", () => {

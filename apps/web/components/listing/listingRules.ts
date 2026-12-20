@@ -1,4 +1,4 @@
-import { INCLUDED_FEE_FIELD_GROUPS, readIncludedFeePair } from '@ahoy/shared'
+import { FUEL_INCLUDED_NOTE, INCLUDED_FEE_FIELD_GROUPS, readIncludedFeePair } from '@ahoy/shared'
 import {
   CalendarDays,
   Fuel,
@@ -63,7 +63,7 @@ export function buildRules(raw: Rules | null | undefined, contactForFuelCost: bo
   if (str(r.weekly_check_in_out_day)) conditions.push({ icon: CalendarDays, label: 'Haftalık teslim günü', value: str(r.weekly_check_in_out_day) })
   if (str(r.daily_a_c_usage)) conditions.push({ icon: Snowflake, label: 'Günlük klima kullanımı', value: str(r.daily_a_c_usage).replace(/^0+(\d)/, '$1') })
   if (contactForFuelCost) conditions.push({ icon: Fuel, label: 'Yakıt', value: 'Kaptanla netleştirilir' })
-  else if (fuelCostNote) conditions.push({ icon: Fuel, label: 'Yakıt tüketimi', value: fuelCostNote })
+  else if (fuelCostNote) conditions.push({ icon: Fuel, label: fuelCostNote === FUEL_INCLUDED_NOTE ? 'Yakıt' : 'Yakıt tüketimi', value: fuelCostNote })
 
   const included: Fee[] = []
   const extras: Fee[] = []
