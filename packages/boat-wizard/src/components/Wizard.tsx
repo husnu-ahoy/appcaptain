@@ -13,9 +13,11 @@ import {
   stepIndex,
 } from "../onboarding";
 import type { OnboardingStep, SerializedBoat } from "../types";
+import { isIstanbulBoat } from "@ahoy/shared";
 import { Alert, Spinner } from "@ahoy/ui";
 import { AutosaveStatusIndicator } from "./autosave-status";
 import { FocusTopBar, TopBarButton, WizardChromeProvider, type FocusStep } from "./focus";
+import { IstanbulWizard } from "./IstanbulWizard";
 import {
   AmenitiesStep,
   BoatTypeFeaturesStep,
@@ -147,6 +149,26 @@ export function Wizard({
       <div className="flex min-h-screen items-center justify-center">
         <Spinner className="h-6 w-6" />
       </div>
+    );
+  }
+
+  // Istanbul boats (the captain's first answer on "Yeni tekne") have their own flow.
+  if (isIstanbulBoat(boat.structuredRules)) {
+    return (
+      <IstanbulWizard
+        key={boat.id}
+        boat={boat}
+        config={config}
+        setBoat={setBoat}
+        reload={reload}
+        exitHref={exitHref}
+        exitLabel={exitLabel}
+        homeHref={homeHref}
+        homeLabel={homeLabel}
+        notice={notice}
+        renderFinish={renderFinish}
+        statusMessages={statusMessages}
+      />
     );
   }
 

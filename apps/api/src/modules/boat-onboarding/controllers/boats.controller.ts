@@ -1,4 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { createBoatSchema } from "@ahoy/shared";
+import { parseDetailed } from "../../../lib/validate.js";
 import { loadOwnedBoat, ownerBoatAccess } from "../authorization.js";
 import * as service from "../services/onboarding.service.js";
 import { registerBoatStepRoutes } from "./boat-steps.routes.js";
@@ -13,8 +15,10 @@ const idParam = (req: FastifyRequest) => (req.params as { id: string }).id;
 export async function boatOnboardingRoutes(app: FastifyInstance) {
   app.addHook("onRequest", app.requireAuth);
 
+  // Body is optional: older panel builds post nothing and get a plain draft.
   app.post("/boats", async (req, reply) => {
-    const boat = await service.createDraft(req.authUser!.id);
+    const { market } = parseDetailed(createBoatSchema, req.body ?? {});
+    const boat = await service.createDraft(req.authUser!.id, market);
     return reply.code(201).send(boat);
   });
 

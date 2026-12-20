@@ -56,6 +56,7 @@ import {
   LOCATION_FORM_FIELD_KEYS,
   type FeatureSubTabId,
   type FieldValueMap,
+  ISTANBUL_PROFILE_OWNED_RULE_KEYS,
 } from "@ahoy/shared";
 import { useMemo, useRef, useState, useEffect, useCallback, type ReactNode } from "react";
 import { api, ApiError, uploadToStorage } from "../api";
@@ -119,6 +120,11 @@ export interface StepProps {
   syncBoat?: (b: SerializedBoat) => void;
   onAutosaveStatusChange?: (status: import("../hooks/useAutosaveDraft").AutosaveStatus) => void;
   onFeatureSubTabChange?: (tab: FeatureSubTabId) => void;
+  /**
+   * "istanbul": the Istanbul flow asks house rules and the minimum duration on its
+   * own screens, so the shared steps leave those parts out.
+   */
+  variant?: "istanbul";
 }
 
 function StepShell({
@@ -1372,7 +1378,9 @@ export function DescriptionRulesStep({
   goBack,
   syncBoat,
   onAutosaveStatusChange,
+  variant,
 }: StepProps) {
+  const istanbul = variant === "istanbul";
   const stepFields = getConfigFieldsForStep(config, OnboardingStep.DESCRIPTION_RULES);
   const initialValues = useMemo(
     () => readFieldValues(boat, stepFields),
@@ -1446,8 +1454,12 @@ export function DescriptionRulesStep({
 
   return (
     <StepShell
-      title="Açıklama ve Politikalar"
-      description="İlan başlığı, açıklama ve tekne kurallarını gir. Kurallar opsiyoneldir."
+      title={istanbul ? "İlanına bir başlık ve açıklama yaz" : "Açıklama ve Politikalar"}
+      description={
+        istanbul
+          ? "Başlık aramalarda ilk görünen şeydir. Açıklamada tekneni ve turlarını kendi cümlelerinle anlat."
+          : "İlan başlığı, açıklama ve tekne kurallarını gir. Kurallar opsiyoneldir."
+      }
       footer={
         <>
           <BackButton onClick={goBack} show />
@@ -1478,7 +1490,9 @@ export function DescriptionRulesStep({
                   error={!!fieldErrors.listing_title}
                   maxLength={120}
                   onChange={(e) => setValue("listing_title", e.target.value)}
-                  placeholder="Örn. Bodrum'da 4 kabinli lüks gulet"
+                  placeholder={
+                    istanbul ? "Örn. Boğaz'da 12 kişilik motoryat" : "Örn. Bodrum'da 4 kabinli lüks gulet"
+                  }
                 />
               </Field>
             </div>
@@ -1500,6 +1514,7 @@ export function DescriptionRulesStep({
         </section>
       ) : null}
 
+      {istanbul ? null : (
       <section
         className={cn(
           "space-y-4",
@@ -1529,6 +1544,7 @@ export function DescriptionRulesStep({
         </div>
         {ruleErrors ? <p className="text-caption text-danger-600">{ruleErrors}</p> : null}
       </section>
+      )}
     </StepShell>
   );
 }
@@ -1814,6 +1830,7 @@ export function PricingStep({
   goBack,
   syncBoat,
   onAutosaveStatusChange,
+  variant,
 }: StepProps) {
   // "Tekne Kuralları" (boat_rules_and_policies) moved to the Description step as
   // structured Yes/No toggles, so it is filtered out of the Pricing step here.
@@ -1824,9 +1841,11 @@ export function PricingStep({
   const requiredBookingKeys = useMemo(() => {
     if (!isResolvedConfig(config)) return [];
     return getRequiredPricingFieldKeys(config.fields, modelKeys).filter(
-      (key) => key !== "boat_rules_and_policies"
+      (key) =>
+        key !== "boat_rules_and_policies" &&
+        !(variant === "istanbul" && ISTANBUL_PROFILE_OWNED_RULE_KEYS.includes(key))
     );
-  }, [config, modelKeys]);
+  }, [config, modelKeys, variant]);
   const requiredKeySet = useMemo(() => new Set(requiredBookingKeys), [requiredBookingKeys]);
 
   const initialBookingValues = useMemo(() => {
@@ -1846,10 +1865,21 @@ export function PricingStep({
 
   // Split booking fields into base pricing vs. extra services (port fee,
   // cleaning, transit log, fuel, daily A/C) for the two-section layout.
+  // Istanbul boats answer two of these on their own screens (minimum duration on
+  // "Tur düzeni", extra services on "Menü ve ekstralar"): not asked and not sent here.
+  const ownedByProfile = (key: string) =>
+    variant === "istanbul" && ISTANBUL_PROFILE_OWNED_RULE_KEYS.includes(key);
   const basePricingFields = useMemo(
-    () => bookingFields.filter((f) => !isExtraServicePricingField(f)),
-    [bookingFields]
+    () =>
+      bookingFields.filter(
+        (f) =>
+          !isExtraServicePricingField(f) &&
+          !(variant === "istanbul" && ISTANBUL_PROFILE_OWNED_RULE_KEYS.includes(f.key))
+      ),
+    [bookingFields, variant]
   );
+  const outgoingBookingFields = () =>
+    Object.fromEntries(Object.entries(bookingValues).filter(([key]) => !ownedByProfile(key)));
   const extraServiceFields = useMemo(
     () => bookingFields.filter((f) => isExtraServicePricingField(f)),
     [bookingFields]
@@ -1880,7 +1910,7 @@ export function PricingStep({
         listingModelKey: m.key,
         price: Number(prices[m.key] || 0),
       })),
-      bookingFields: bookingValues,
+      bookingFields: outgoingBookingFields(),
       contactForFuelCost,
     }),
     deps: [prices, bookingValues, contactForFuelCost, models],
@@ -1897,7 +1927,7 @@ export function PricingStep({
 
     const payload = {
       pricing,
-      bookingFields: bookingValues,
+      bookingFields: outgoingBookingFields(),
       contactForFuelCost,
     };
 
@@ -1933,8 +1963,12 @@ export function PricingStep({
 
   return (
     <StepShell
-      title="Fiyatlar ve Ek Hizmetler"
-      description="Model başına fiyatları, rezervasyon kurallarını ve ek hizmet ücretlerini gir."
+      title={variant === "istanbul" ? "Saatlik fiyatını belirle" : "Fiyatlar ve Ek Hizmetler"}
+      description={
+        variant === "istanbul"
+          ? "Saatlik fiyatı, ön ödeme oranını, iptal koşulunu ve yakıtı gir. Menü, paket ve ekstra hizmetleri bir sonraki adımda eklersin."
+          : "Model başına fiyatları, rezervasyon kurallarını ve ek hizmet ücretlerini gir."
+      }
       footer={
         <>
           <BackButton onClick={goBack} show />
@@ -1993,8 +2027,14 @@ export function PricingStep({
 
       {extraServiceFields.length > 0 ? (
         <section className="space-y-6 border-t border-gray-200 pt-8 [&_input]:text-[16px] [&_label]:text-[15px] [&_label]:text-gray-900 [&_select]:text-[16px] [&_textarea]:text-[16px]">
-          <SectionTitle hint="Her hizmet için fiyata dahil olup olmadığını, dahil değilse tahmini ücreti belirt.">
-            Ek Hizmetler ve Ücretler
+          <SectionTitle
+            hint={
+              variant === "istanbul"
+                ? "Yakıt fiyata dahil mi, değilse nasıl ücretlendiriliyor?"
+                : "Her hizmet için fiyata dahil olup olmadığını, dahil değilse tahmini ücreti belirt."
+            }
+          >
+            {variant === "istanbul" ? "Yakıt" : "Ek Hizmetler ve Ücretler"}
           </SectionTitle>
           <DynamicOnboardingFields
             fields={extraServiceFields}

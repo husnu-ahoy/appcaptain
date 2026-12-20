@@ -8,8 +8,11 @@ import {
 import {
   calculateWizardListingScore,
   deriveCompletedWizardSteps,
+  isIstanbulBoat,
+  readIstanbulProfile,
   toBoatDetailViewModel,
 } from "@ahoy/shared";
+import { IstanbulSummary } from "@ahoy/boat-wizard";
 import { useAuth } from "../../../../components/auth-provider";
 import { Protected } from "../../../../components/protected";
 import { Alert, Spinner } from "../../../../components/ui";
@@ -71,12 +74,20 @@ export default function BoatPreviewPage({
           ) : error ? (
             <Alert>{error}</Alert>
           ) : model ? (
-            <BoatDetailView
-              model={model}
-              bookingDisabled
-              showPlaceholders
-              bookingLabel="Rezervasyon Yap"
-            />
+            <>
+              <BoatDetailView
+                model={model}
+                bookingDisabled
+                showPlaceholders
+                bookingLabel="Rezervasyon Yap"
+              />
+              {/* Limanlar, tur düzeni, yüzme turu, menüler: genel görünümde yeri olmayan İstanbul bilgileri. */}
+              {boat && isIstanbulBoat(boat.structuredRules) ? (
+                <div className="mt-10">
+                  <IstanbulSummary profile={readIstanbulProfile(boat.structuredRules)} />
+                </div>
+              ) : null}
+            </>
           ) : null}
         </main>
       </div>

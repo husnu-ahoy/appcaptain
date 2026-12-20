@@ -54,6 +54,9 @@ export function adminBoatWizardApi(captainId: string): BoatWizardApi {
     updateBoatTypeFeatures: (id, body) => request(`${boat(id)}/boat-type-features`, { method: "PUT", body }),
     updateAmenities: (id, body) => request(`${boat(id)}/amenities`, { method: "PUT", body }),
     updateLocation: (id, body) => request(`${boat(id)}/location`, { method: "PUT", body }),
+    updateApprovalType: (id, approvalType) =>
+      request(`${boat(id)}/approval-type`, { method: "PATCH", body: { approvalType } }),
+    updateIstanbulProfile: (id, body) => request(`${boat(id)}/istanbul-profile`, { method: "PUT", body }),
     getLocationSuggestions: () => request("/public/location-suggestions", { anonymous: true }),
     updateDescriptionRules: (id, body) => request(`${boat(id)}/description-rules`, { method: "PUT", body }),
     updatePricing: (id, body) => request(`${boat(id)}/pricing`, { method: "PUT", body }),

@@ -41,6 +41,20 @@ import {
   draftListingModelSchema,
   draftLocationSchema,
   draftPricingSchema,
+  BOAT_MARKET_KEY,
+  ISTANBUL_LISTING_MODEL_KEY,
+  ISTANBUL_MIN_DURATION_RULE_KEY,
+  ISTANBUL_PROFILE_KEY,
+  ISTANBUL_PROFILE_OWNED_RULE_KEYS,
+  ISTANBUL_SERVICES_RULE_KEY,
+  istanbulServicesText,
+  getIstanbulHarbour,
+  isIstanbulBoat,
+  missingIstanbulSections,
+  readIstanbulProfile,
+  serializeIstanbulProfile,
+  type BoatMarket,
+  type IstanbulProfile,
 } from "@ahoy/shared";
 import { badRequest, conflict, notFound } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
@@ -119,13 +133,34 @@ export async function buildPricingSchemaForBoat(boatId: string) {
   if (modelKeys.length === 0) return buildPricingSchema([]);
   const fields = await onboardingLookupRepository.getAllFields();
   const required = getRequiredPricingFieldKeys(fields, modelKeys);
+  // An Istanbul boat answers these on its own screens (see updateIstanbulProfile).
+  const boat = await getBoatState(boatId);
+  if (isIstanbulBoat(boat.structuredRules)) {
+    return buildPricingSchema(required.filter((key) => !ISTANBUL_PROFILE_OWNED_RULE_KEYS.includes(key)));
+  }
   return buildPricingSchema(required);
 }
 
 /* ------------------------------ Draft ------------------------------ */
 
-export function createDraft(ownerId: string) {
-  return boatRepository.createDraft(ownerId);
+/**
+ * A new draft. `market` records the captain's first answer ("İstanbul" or "Ege ve
+ * Akdeniz"); an Istanbul boat is hourly by definition, so its listing model is set
+ * here and the wizard never asks for it.
+ */
+export async function createDraft(ownerId: string, market?: BoatMarket) {
+  if (market === "istanbul") {
+    await assertKeysExist("listingModelOption", [ISTANBUL_LISTING_MODEL_KEY]);
+  }
+  const boat = await boatRepository.createDraft(ownerId);
+  if (!market) return boat;
+
+  await boatRepository.mergeStructuredRules(boat.id, { [BOAT_MARKET_KEY]: market });
+  if (market === "istanbul") {
+    await boatRepository.replaceListingModels(boat.id, [ISTANBUL_LISTING_MODEL_KEY], ApprovalType.MANUAL);
+    await applyStepProgress(boat.id, OnboardingStep.LISTING_MODEL);
+  }
+  return getBoatState(boat.id);
 }
 
 export function listOwnerBoats(ownerId: string) {
@@ -212,6 +247,70 @@ export async function updateDescriptionRules(boatId: string, input: DescriptionR
   return getBoatState(boatId);
 }
 
+/* ------------------------ İstanbul tekneleri ----------------------- */
+
+/** Koşul cevaplarının, ilan sayfasının zaten okuduğu kural anahtarlarındaki karşılığı. */
+function conditionRuleMirror(conditions: NonNullable<IstanbulProfile["conditions"]>): StructuredRulesMap {
+  const patch: StructuredRulesMap = {};
+  const allowed = (key: string) => (conditions[key] ? conditions[key] !== "no" : undefined);
+  const set = (ruleKey: string, value: boolean | undefined) => {
+    if (value !== undefined) patch[ruleKey] = value;
+  };
+  set("alcohol_allowed", allowed("alcohol"));
+  set("outside_food_drink_allowed", allowed("outside_food"));
+  set("smoking_outdoor_only", allowed("smoking"));
+  set("music_system_allowed", allowed("music"));
+  const pets = allowed("pets");
+  set("pets_not_allowed", pets === undefined ? undefined : !pets);
+  return patch;
+}
+
+/**
+ * Saves one or more sections of an Istanbul boat's profile (ports, schedule, swim
+ * tour, conditions, menus …). Sections not sent stay as they are. Values that the
+ * rest of the system already understands are mirrored into their usual places:
+ * the first port becomes the boat's location, the minimum duration and the house
+ * rules land in the keys the listing page reads.
+ */
+export async function updateIstanbulProfile(boatId: string, patch: IstanbulProfile) {
+  const boat = await getBoatState(boatId);
+  if (!isIstanbulBoat(boat.structuredRules)) {
+    throw badRequest("Bu tekne İstanbul akışıyla açılmamış");
+  }
+
+  const next: IstanbulProfile = { ...readIstanbulProfile(boat.structuredRules), ...patch };
+  const rules: StructuredRulesMap = { [ISTANBUL_PROFILE_KEY]: serializeIstanbulProfile(next) };
+
+  if (patch.schedule) rules[ISTANBUL_MIN_DURATION_RULE_KEY] = `${patch.schedule.minHours} saat`;
+  if (patch.menus || patch.packages || patch.extras) rules[ISTANBUL_SERVICES_RULE_KEY] = istanbulServicesText(next);
+  if (patch.conditions) Object.assign(rules, conditionRuleMirror(patch.conditions));
+  await boatRepository.mergeStructuredRules(boatId, rules);
+
+  const home = patch.ports?.[0] ? getIstanbulHarbour(patch.ports[0]) : undefined;
+  if (home) {
+    const features: Array<{ key: string; value: string | null }> = [
+      { key: "country", value: "Türkiye" },
+      { key: "region", value: "Marmara" },
+      { key: "city", value: "İstanbul" },
+      { key: "marina", value: home.name },
+      { key: "latitude", value: String(home.latitude) },
+      { key: "longitude", value: String(home.longitude) },
+      { key: "address", value: `${home.name}, ${home.district}, İstanbul` },
+    ];
+    await assertKeysExist("featureDefinition", features.map((f) => f.key));
+    // The pin is the harbour from our own list, not a Google place: clear an older
+    // Google place id. That definition arrived with a later migration than the rest,
+    // so a database without it still saves the port.
+    if ((await onboardingLookupRepository.countByKeys("featureDefinition", ["google_place_id"])) === 1) {
+      features.push({ key: "google_place_id", value: null });
+    }
+    await boatRepository.upsertFeatureValues(boatId, features);
+    await applyStepProgress(boatId, OnboardingStep.LOCATION);
+  }
+
+  return getBoatState(boatId);
+}
+
 /* ----------------------- Step 7: Pricing & extras ------------------ */
 
 export async function updatePricing(boatId: string, input: PricingInput) {
@@ -219,6 +318,13 @@ export async function updatePricing(boatId: string, input: PricingInput) {
   await boatRepository.replacePricing(boatId, input.pricing);
 
   const patch: StructuredRulesMap = { ...(input.bookingFields ?? {}) };
+  // On an Istanbul boat these come from the profile; the price step must not blank them.
+  if (Object.keys(patch).some((key) => ISTANBUL_PROFILE_OWNED_RULE_KEYS.includes(key))) {
+    const boat = await getBoatState(boatId);
+    if (isIstanbulBoat(boat.structuredRules)) {
+      for (const key of ISTANBUL_PROFILE_OWNED_RULE_KEYS) delete patch[key];
+    }
+  }
   if (input.contactForFuelCost !== undefined) {
     patch.contactForFuelCost = input.contactForFuelCost;
   }
@@ -394,6 +500,10 @@ export async function assertReadyToSubmit(boatId: string) {
   }
   if (boat.photos.length === 0) throw badRequest("At least one photo is required");
   if (boat.pricing.length === 0) throw badRequest("Pricing is required");
+  if (isIstanbulBoat(boat.structuredRules)) {
+    const missing = missingIstanbulSections(readIstanbulProfile(boat.structuredRules));
+    if (missing.length > 0) throw badRequest(`Eksik bölümler: ${missing.join(", ")}`);
+  }
   return boat;
 }
 

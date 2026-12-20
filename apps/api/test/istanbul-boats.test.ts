@@ -1,0 +1,445 @@
+import { after, before, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import type { FastifyInstance } from "fastify";
+
+/**
+ * Istanbul boats: the captain's first answer on "Yeni tekne" (`market`), the
+ * Istanbul profile endpoint with its mirrors into the usual places, and the
+ * extra check before a listing goes to review. Real routes and service;
+ * the boat repository is an in-memory stand-in.
+ */
+
+const db = await import("@ahoy/database");
+
+type Stubbed = Record<string, (...args: never[]) => unknown>;
+const stub = (target: unknown) => target as Stubbed;
+
+const ALL_STEPS = [
+  "LISTING_MODEL",
+  "BOAT_TYPE_FEATURES",
+  "AMENITIES",
+  "LOCATION",
+  "DESCRIPTION_RULES",
+  "PHOTOS",
+  "PRICING",
+  "DOCUMENTS",
+];
+
+interface FakeBoat {
+  id: string;
+  ownerId: string;
+  status: string;
+  rules: Record<string, string | boolean | number | null>;
+  features: Map<string, string | null>;
+  listingModels: string[];
+  approvalType: string;
+  completedSteps: string[];
+  ready: boolean;
+  photos: number;
+  pricing: number;
+  prices: Array<{ listingModelKey: string; price: number }>;
+}
+
+/** The "Fiyat" step's fields as the lookup tables describe them for hourly boats. */
+const pricingField = (key: string, sortOrder: number) => ({
+  id: `f_${key}`,
+  key,
+  label: key,
+  type: "booking_rule",
+  sectionKey: "booking_rules_and_pricing",
+  sourceSection: "BOOKING",
+  sortOrder,
+  sourceRow: sortOrder,
+  canBeExtra: false,
+  amenityCategoryKey: null,
+  inclusions: [{ id: `i_${key}`, fieldId: `f_${key}`, packageKey: "seahub_hourly", included: true, note: null }],
+});
+const PRICING_FIELDS = [
+  pricingField("cancellation_policy", 110),
+  pricingField("min_rental_duration", 116),
+  pricingField("services_dj_photoshoot_decoration_birthday_laser_show_etc", 128),
+];
+
+const CAPTAIN = { id: "c0000000-0000-4000-8000-000000000001", email: "kaptan@example.com" };
+const OTHER = { id: "c0000000-0000-4000-8000-000000000002", email: "baska@example.com" };
+
+let boats: Map<string, FakeBoat>;
+let knownKeys: Set<string>;
+let nextId = 0;
+
+function boatState(b: FakeBoat) {
+  return {
+    id: b.id,
+    ownerId: b.ownerId,
+    status: b.status,
+    title: null,
+    approvalType: b.approvalType,
+    structuredRules: { ...b.rules },
+    listingModelKeys: [...b.listingModels],
+    features: [...b.features].map(([key, value]) => ({ key, value })),
+    progress: { isReadyForReview: b.ready, completedSteps: [...b.completedSteps], currentStep: "LISTING_MODEL", activeStep: "LISTING_MODEL" },
+    photos: Array.from({ length: b.photos }, (_, i) => ({ id: `ph${i}` })),
+    pricing: Array.from({ length: b.pricing }, () => ({ listingModelKey: "hourly", price: 100 })),
+  };
+}
+
+let app: FastifyInstance;
+let token: string;
+let otherToken: string;
+
+before(async () => {
+  const { buildApp } = await import("../src/app.ts");
+  app = await buildApp();
+  await app.ready();
+  token = app.jwt.sign({ sub: CAPTAIN.id, role: "OWNER" });
+  otherToken = app.jwt.sign({ sub: OTHER.id, role: "OWNER" });
+});
+after(async () => {
+  await app?.close();
+});
+
+beforeEach(() => {
+  boats = new Map();
+  knownKeys = new Set(["hourly", "country", "region", "city", "marina", "latitude", "longitude", "address", "google_place_id"]);
+
+  stub(db.prisma.systemSetting).findUnique = async () => null;
+  stub(db.prisma.profile).findUnique = async () => null;
+
+  const auth = stub(db.authRepository);
+  auth.findById = async (id: never) => {
+    const known = [CAPTAIN, OTHER].find((c) => c.id === (id as string));
+    return known ? { ...known, fullName: "Kemal Reis", role: "OWNER", passwordHash: null, suspendedAt: null } : null;
+  };
+
+  stub(db.onboardingLookupRepository).countByKeys = async (_model: never, keys: never) =>
+    (keys as string[]).filter((k) => knownKeys.has(k)).length;
+
+  const repo = stub(db.boatRepository);
+  const get = (id: never) => boats.get(id as string)!;
+  repo.getOwnership = async (id: never) => {
+    const b = boats.get(id as string);
+    return b ? { id: b.id, ownerId: b.ownerId, status: b.status } : null;
+  };
+  repo.getState = async (id: never) => {
+    const b = boats.get(id as string);
+    return b ? boatState(b) : null;
+  };
+  repo.createDraft = async (ownerId: never) => {
+    const b: FakeBoat = {
+      id: `boat${++nextId}`,
+      ownerId: ownerId as string,
+      status: "DRAFT",
+      rules: {},
+      features: new Map(),
+      listingModels: [],
+      approvalType: "MANUAL",
+      completedSteps: [],
+      ready: false,
+      photos: 0,
+      pricing: 0,
+      prices: [],
+    };
+    boats.set(b.id, b);
+    return boatState(b);
+  };
+  repo.mergeStructuredRules = async (id: never, patch: never) => {
+    Object.assign(get(id).rules, patch as object);
+  };
+  repo.replaceListingModels = async (id: never, keys: never, approval: never) => {
+    get(id).listingModels = keys as string[];
+    get(id).approvalType = approval as string;
+  };
+  repo.getCompletedSteps = async (id: never) => [...get(id).completedSteps];
+  repo.updateProgress = async (id: never, progress: never) => {
+    const p = progress as { completedSteps: string[]; isReadyForReview: boolean };
+    get(id).completedSteps = [...p.completedSteps];
+    get(id).ready = p.isReadyForReview;
+  };
+  repo.upsertFeatureValues = async (id: never, features: never) => {
+    for (const f of features as Array<{ key: string; value?: string | null }>) get(id).features.set(f.key, f.value ?? null);
+  };
+  repo.getListingModelKeys = async (id: never) => [...get(id).listingModels];
+  repo.replacePricing = async (id: never, pricing: never) => {
+    get(id).prices = pricing as FakeBoat["prices"];
+    get(id).pricing = get(id).prices.length;
+  };
+  stub(db.onboardingLookupRepository).getAllFields = async () => PRICING_FIELDS;
+  repo.markSubmitted = async (id: never) => {
+    get(id).status = "PENDING_REVIEW";
+  };
+});
+
+let ip = 0;
+const call = (method: "GET" | "POST" | "PUT", url: string, opts: { token?: string; payload?: unknown } = {}) =>
+  app.inject({
+    method,
+    url,
+    payload: opts.payload as object | undefined,
+    headers: opts.token ? { authorization: `Bearer ${opts.token}` } : {},
+    remoteAddress: `10.8.0.${++ip % 250}`,
+  });
+
+async function newBoat(market?: string) {
+  const res = await call("POST", "/api/v1/boats", { token, payload: market ? { market } : undefined });
+  assert.equal(res.statusCode, 201, res.body);
+  return res.json() as ReturnType<typeof boatState>;
+}
+const save = (id: string, payload: unknown, as = token) =>
+  call("PUT", `/api/v1/boats/${id}/istanbul-profile`, { token: as, payload });
+const profileOf = (id: string) => JSON.parse(boats.get(id)!.rules.istanbul_profile as string);
+
+const FULL = {
+  ports: ["bebek", "kuleli"],
+  schedule: { startTime: "09:00", endTime: "23:00", minHours: 2, specialDayMinHours: 4 },
+  capacity: { dining: 10 },
+  swim: { enabled: true, areas: ["Poyrazköy"], minHours: 6, capacity: 8, hourlyPrice: null },
+  conditions: { alcohol: "yes", outside_food: "paid", pets: "no", smoking: "no", music: "yes" },
+  payment: { remainingMethods: ["cash", "transfer"] },
+};
+
+/* ------------------------------ Create ------------------------------ */
+
+test("a boat created without a market is a plain draft, as before", async () => {
+  const noBody = await newBoat();
+  assert.deepEqual(boats.get(noBody.id)!.rules, {});
+  assert.deepEqual(boats.get(noBody.id)!.listingModels, []);
+  assert.deepEqual(boats.get(noBody.id)!.completedSteps, []);
+
+  const empty = await call("POST", "/api/v1/boats", { token, payload: {} });
+  assert.equal(empty.statusCode, 201, empty.body);
+  assert.deepEqual(boats.get(empty.json().id)!.rules, {});
+});
+
+test("an Ege/Akdeniz boat records the answer and keeps the general flow", async () => {
+  const boat = await newBoat("coastal");
+  assert.deepEqual(boat.structuredRules, { market: "coastal" });
+  assert.deepEqual(boats.get(boat.id)!.listingModels, [], "the captain still picks the rental model");
+  assert.deepEqual(boats.get(boat.id)!.completedSteps, []);
+});
+
+test("an Istanbul boat is hourly from the start", async () => {
+  const boat = await newBoat("istanbul");
+  assert.deepEqual(boat.structuredRules, { market: "istanbul" });
+  assert.deepEqual(boat.listingModelKeys, ["hourly"]);
+  assert.deepEqual(boat.progress.completedSteps, ["LISTING_MODEL"]);
+  assert.equal(boats.get(boat.id)!.approvalType, "MANUAL");
+});
+
+test("an unknown market is refused and no boat is created", async () => {
+  const res = await call("POST", "/api/v1/boats", { token, payload: { market: "antalya" } });
+  assert.equal(res.statusCode, 400, res.body);
+  assert.equal(boats.size, 0);
+  assert.equal((await call("POST", "/api/v1/boats", { payload: { market: "istanbul" } })).statusCode, 401);
+});
+
+test("no Istanbul draft is left behind when the hourly model is not set up", async () => {
+  knownKeys.delete("hourly");
+  const res = await call("POST", "/api/v1/boats", { token, payload: { market: "istanbul" } });
+  assert.equal(res.statusCode, 400, res.body);
+  assert.equal(boats.size, 0);
+});
+
+/* ------------------------------ Profile ----------------------------- */
+
+test("the ports section sets the boat's location from the first port", async () => {
+  const boat = await newBoat("istanbul");
+  const res = await save(boat.id, { ports: ["bebek", "kuleli"] });
+  assert.equal(res.statusCode, 200, res.body);
+
+  const stored = boats.get(boat.id)!;
+  assert.deepEqual(profileOf(boat.id), { ports: ["bebek", "kuleli"] });
+  assert.equal(stored.features.get("city"), "İstanbul");
+  assert.equal(stored.features.get("country"), "Türkiye");
+  assert.equal(stored.features.get("marina"), "Bebek");
+  assert.ok(Number(stored.features.get("latitude")) > 41 && Number(stored.features.get("latitude")) < 41.2);
+  assert.ok(Number(stored.features.get("longitude")) > 29 && Number(stored.features.get("longitude")) < 29.1);
+  assert.equal(stored.features.get("google_place_id"), null);
+  assert.ok(stored.completedSteps.includes("LOCATION"));
+  assert.equal(stored.rules.market, "istanbul", "the market answer survives every save");
+
+  // Changing the home port moves the pin.
+  assert.equal((await save(boat.id, { ports: ["kuleli", "bebek"] })).statusCode, 200);
+  assert.equal(stored.features.get("marina"), "Kuleli");
+});
+
+test("ports still save on a database without the Google place id definition", async () => {
+  knownKeys.delete("google_place_id");
+  const boat = await newBoat("istanbul");
+  const res = await save(boat.id, { ports: ["bebek"] });
+  assert.equal(res.statusCode, 200, res.body);
+  const stored = boats.get(boat.id)!;
+  assert.equal(stored.features.get("marina"), "Bebek");
+  assert.ok(!stored.features.has("google_place_id"));
+  assert.ok(stored.completedSteps.includes("LOCATION"));
+
+  // The coordinates are not optional: without them the port cannot become the location.
+  knownKeys.delete("latitude");
+  assert.equal((await save(boat.id, { ports: ["kuleli"] })).statusCode, 400);
+});
+
+test("sections are saved one at a time and do not erase each other", async () => {
+  const boat = await newBoat("istanbul");
+  assert.equal((await save(boat.id, { ports: FULL.ports })).statusCode, 200);
+  assert.equal((await save(boat.id, { schedule: FULL.schedule, capacity: FULL.capacity })).statusCode, 200);
+  assert.equal((await save(boat.id, { swim: FULL.swim })).statusCode, 200);
+
+  const stored = profileOf(boat.id);
+  assert.deepEqual(stored.ports, FULL.ports);
+  assert.deepEqual(stored.schedule, FULL.schedule);
+  assert.deepEqual(stored.capacity, FULL.capacity);
+  assert.deepEqual(stored.swim, FULL.swim);
+  assert.equal(boats.get(boat.id)!.rules.min_rental_duration, "2 saat");
+
+  // A section sent again replaces the stored one as a whole.
+  assert.equal((await save(boat.id, { swim: { enabled: false, areas: [] } })).statusCode, 200);
+  assert.deepEqual(profileOf(boat.id).swim, { enabled: false, areas: [] });
+  assert.deepEqual(profileOf(boat.id).ports, FULL.ports);
+});
+
+test("condition answers reach the rule keys the listing page already reads", async () => {
+  const boat = await newBoat("istanbul");
+  assert.equal((await save(boat.id, { conditions: FULL.conditions })).statusCode, 200);
+  const rules = boats.get(boat.id)!.rules;
+  assert.equal(rules.alcohol_allowed, true);
+  assert.equal(rules.outside_food_drink_allowed, true, "allowed for a fee is still allowed");
+  assert.equal(rules.pets_not_allowed, true);
+  assert.equal(rules.smoking_outdoor_only, false);
+  assert.equal(rules.music_system_allowed, true);
+  assert.deepEqual(profileOf(boat.id).conditions, FULL.conditions);
+});
+
+test("menus, packages and extras are stored with their price unit", async () => {
+  const boat = await newBoat("istanbul");
+  const offers = {
+    menus: [{ id: "m1", name: "Balık menü", description: "Meze, levrek, tatlı", price: 2500, unit: "person" }],
+    packages: [{ id: "p1", name: "Evlilik teklifi", description: "", price: 15000, unit: "booking" }],
+    extras: [{ id: "e1", name: "DJ", description: "", price: 3000, unit: "hour" }],
+  };
+  const res = await save(boat.id, offers);
+  assert.equal(res.statusCode, 200, res.body);
+  assert.deepEqual(profileOf(boat.id), offers);
+  assert.equal(
+    boats.get(boat.id)!.rules.services_dj_photoshoot_decoration_birthday_laser_show_etc,
+    "Balık menü, Evlilik teklifi, DJ",
+    "the listing's services line is written from the lists"
+  );
+  assert.equal((await save(boat.id, { menus: [] })).statusCode, 200);
+  assert.deepEqual(profileOf(boat.id).menus, []);
+  assert.equal(profileOf(boat.id).extras.length, 1);
+  assert.equal(boats.get(boat.id)!.rules.services_dj_photoshoot_decoration_birthday_laser_show_etc, "Evlilik teklifi, DJ");
+  assert.equal((await save(boat.id, { packages: [], extras: [] })).statusCode, 200);
+  assert.equal(boats.get(boat.id)!.rules.services_dj_photoshoot_decoration_birthday_laser_show_etc, null);
+});
+
+test("the price step neither asks for nor overwrites what the Istanbul screens own", async () => {
+  const price = (id: string, bookingFields: Record<string, unknown>) =>
+    call("PUT", `/api/v1/boats/${id}/pricing`, {
+      token,
+      payload: { pricing: [{ listingModelKey: "hourly", price: 12000, currency: "TRY" }], bookingFields },
+    });
+
+  const boat = await newBoat("istanbul");
+  assert.equal((await save(boat.id, { schedule: FULL.schedule })).statusCode, 200);
+  assert.equal((await save(boat.id, { extras: [{ id: "e1", name: "DJ", description: "", price: 3000, unit: "hour" }] })).statusCode, 200);
+
+  const missing = await price(boat.id, {});
+  assert.equal(missing.statusCode, 400, "the fields that stay on the step are still required");
+  assert.deepEqual(missing.json().fields.map((f: { field: string }) => f.field), ["cancellation_policy"]);
+
+  // An older panel build may still send the two keys, empty: they must not blank the stored values.
+  const ok = await price(boat.id, {
+    cancellation_policy: "48 saat öncesine kadar ücretsiz",
+    min_rental_duration: "",
+    services_dj_photoshoot_decoration_birthday_laser_show_etc: "",
+  });
+  assert.equal(ok.statusCode, 200, ok.body);
+  const rules = boats.get(boat.id)!.rules;
+  assert.equal(rules.cancellation_policy, "48 saat öncesine kadar ücretsiz");
+  assert.equal(rules.min_rental_duration, "2 saat");
+  assert.equal(rules.services_dj_photoshoot_decoration_birthday_laser_show_etc, "DJ");
+  assert.deepEqual(boats.get(boat.id)!.prices, [{ listingModelKey: "hourly", price: 12000, currency: "TRY" }]);
+
+  // The general flow is unchanged: both fields are asked on the price step and stored from it.
+  const coastal = await newBoat("coastal");
+  boats.get(coastal.id)!.listingModels = ["hourly"];
+  const refused = await price(coastal.id, { cancellation_policy: "Esnek" });
+  assert.equal(refused.statusCode, 400);
+  assert.deepEqual(
+    refused.json().fields.map((f: { field: string }) => f.field).sort(),
+    ["min_rental_duration", "services_dj_photoshoot_decoration_birthday_laser_show_etc"]
+  );
+  const stored = await price(coastal.id, {
+    cancellation_policy: "Esnek",
+    min_rental_duration: "3 saat",
+    services_dj_photoshoot_decoration_birthday_laser_show_etc: "DJ talep üzerine",
+  });
+  assert.equal(stored.statusCode, 200, stored.body);
+  assert.equal(boats.get(coastal.id)!.rules.min_rental_duration, "3 saat");
+  assert.equal(boats.get(coastal.id)!.rules.services_dj_photoshoot_decoration_birthday_laser_show_etc, "DJ talep üzerine");
+});
+
+test("bad values are refused and nothing is written", async () => {
+  const boat = await newBoat("istanbul");
+  const bad: unknown[] = [
+    { ports: [] },
+    { ports: ["gocek"] },
+    { schedule: { startTime: "25:00", endTime: "23:00", minHours: 2 } },
+    { schedule: { startTime: "09:00", endTime: "23:00", minHours: 0 } },
+    { conditions: { alcohol: "maybe" } },
+    { payment: { remainingMethods: [] } },
+    { payment: { remainingMethods: ["crypto"] } },
+    { menus: [{ id: "m1", name: "B", price: 100, unit: "person" }] },
+    { extras: [{ id: "e1", name: "DJ", price: -5, unit: "hour" }] },
+    { extras: [{ id: "e1", name: "DJ", price: 100, unit: "day" }] },
+  ];
+  for (const payload of bad) {
+    const res = await save(boat.id, payload);
+    assert.equal(res.statusCode, 400, `${JSON.stringify(payload)} → ${res.statusCode} ${res.body}`);
+  }
+  assert.deepEqual(boats.get(boat.id)!.rules, { market: "istanbul" });
+});
+
+test("only the owner can save, and only on an Istanbul boat", async () => {
+  const istanbul = await newBoat("istanbul");
+  assert.equal((await save(istanbul.id, { ports: ["bebek"] }, otherToken)).statusCode, 403);
+  assert.equal((await call("PUT", `/api/v1/boats/${istanbul.id}/istanbul-profile`, { payload: { ports: ["bebek"] } })).statusCode, 401);
+  assert.equal((await save("no-such-boat", { ports: ["bebek"] })).statusCode, 404);
+
+  for (const market of ["coastal", undefined]) {
+    const other = await newBoat(market);
+    const res = await save(other.id, { ports: ["bebek"] });
+    assert.equal(res.statusCode, 400, res.body);
+    assert.equal(boats.get(other.id)!.rules.istanbul_profile, undefined);
+    assert.equal(boats.get(other.id)!.features.size, 0);
+  }
+});
+
+/* ------------------------------ Submit ------------------------------ */
+
+test("an Istanbul listing cannot go to review with sections missing", async () => {
+  const boat = await newBoat("istanbul");
+  const stored = boats.get(boat.id)!;
+  Object.assign(stored, { completedSteps: [...ALL_STEPS], ready: true, photos: 1, pricing: 1 });
+
+  await save(boat.id, { ports: FULL.ports });
+  stored.ready = true; // the fake recomputes readiness; the general steps are done
+  const early = await call("POST", `/api/v1/boats/${boat.id}/submit`, { token });
+  assert.equal(early.statusCode, 400, early.body);
+  assert.match(early.json().message, /Tur düzeni/);
+  assert.match(early.json().message, /Ödeme ve rezervasyon/);
+  assert.doesNotMatch(early.json().message, /Kalkış limanları/);
+  assert.equal(stored.status, "DRAFT");
+
+  assert.equal((await save(boat.id, FULL)).statusCode, 200);
+  stored.ready = true;
+  const done = await call("POST", `/api/v1/boats/${boat.id}/submit`, { token });
+  assert.equal(done.statusCode, 200, done.body);
+  assert.equal(stored.status, "PENDING_REVIEW");
+});
+
+test("a boat from the general flow is not asked for Istanbul sections", async () => {
+  const boat = await newBoat("coastal");
+  Object.assign(boats.get(boat.id)!, { ready: true, photos: 1, pricing: 1 });
+  const res = await call("POST", `/api/v1/boats/${boat.id}/submit`, { token });
+  assert.equal(res.statusCode, 200, res.body);
+});
