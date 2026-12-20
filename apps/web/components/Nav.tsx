@@ -13,7 +13,6 @@ import {
   BadgePercent,
   CalendarDays,
   ChevronRight,
-  CircleUserRound,
   Heart,
   Info,
   LifeBuoy,
@@ -26,6 +25,7 @@ import {
   Search,
   Settings,
   UserPlus,
+  UserRound,
   type LucideIcon,
 } from 'lucide-react'
 import { Logo } from '@/components/home/Logo'
@@ -303,13 +303,15 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                 aria-expanded={userMenuOpen}
                 aria-label="Kullanıcı menüsü"
               >
-                <Menu size={26} strokeWidth={2} aria-hidden="true" />
+                <Menu size={18} strokeWidth={2} aria-hidden="true" />
                 {user ? (
                   <span className="sh-menu-avatar" aria-hidden="true">
                     {initials(user)}
                   </span>
                 ) : (
-                  <CircleUserRound size={30} strokeWidth={1.8} aria-hidden="true" />
+                  <span className="sh-menu-avatar sh-menu-avatar--guest" aria-hidden="true">
+                    <UserRound size={18} strokeWidth={2} />
+                  </span>
                 )}
               </button>
 
