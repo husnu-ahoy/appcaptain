@@ -253,30 +253,49 @@ a.sh-arrow { text-decoration: none; }
   font-size: 13px; font-weight: 700;
 }
 
+/* menü: büyük başlık, ikonlu geniş satırlar, sağda ok; üstüne gelince açık lacivert şerit */
 .sh-nav .nav-user-dropdown {
-  top: calc(100% + 10px);
-  min-width: 272px;
+  top: calc(100% + 12px);
+  width: 340px;
+  min-width: 0;
   max-height: calc(100vh - 120px);
   overflow-y: auto;
-  border-radius: 20px;
+  padding: 8px 0;
+  border-radius: 22px;
   border: 1px solid #ECE7E1;
-  box-shadow: 0 22px 50px -18px rgba(16, 24, 40, 0.3);
+  box-shadow: 0 24px 56px -20px rgba(16, 24, 40, 0.32);
   font-family: var(--sh-sans);
 }
-.sh-nav .nav-ud-section { padding: 6px 0; }
-.sh-nav .nav-ud-item { padding: 12px 20px; font-family: var(--sh-sans); font-size: 15px; font-weight: 500; color: var(--sh-text); letter-spacing: -0.01em; }
-.sh-nav .nav-ud-item:hover { background: #F6F3EF; color: var(--sh-ink); }
-.sh-nav .nav-ud-item--bold { font-weight: 700; color: var(--sh-ink); }
-.sh-nav .nav-ud-item--icon { display: flex; align-items: center; gap: 14px; }
-.sh-nav .nav-ud-item--icon svg { flex-shrink: 0; color: var(--sh-ink); }
-.sh-nav .nav-ud-item.is-current { background: #F6F3EF; }
-.sh-nav .nav-ud-divider { background: #EFEAE4; }
-/* giriş yapmış kullanıcı: ad ve e-posta */
-.sh-nav .nav-ud-me { display: flex; align-items: center; gap: 12px; padding: 16px 20px 14px; }
-.sh-nav .nav-ud-me-ava { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: var(--sh-navy); color: #fff; font-size: 15px; font-weight: 700; }
+.sh-nav .nav-ud-title { margin: 0; padding: 16px 24px 8px; font-size: 24px; line-height: 1.2; font-weight: 800; letter-spacing: -0.03em; color: var(--sh-ink); }
+.sh-nav .nav-ud-section { padding: 4px 0; }
+.sh-nav .nav-ud-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  margin: 0 8px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-family: var(--sh-sans);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--sh-ink);
+  text-align: left;
+}
+.sh-nav .nav-ud-item--button { width: calc(100% - 16px); }
+.sh-nav .nav-ud-item:hover, .sh-nav .nav-ud-item.is-current { background: #EEF2FA; color: var(--sh-ink); }
+.sh-nav .nav-ud-item:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: -2px; }
+.sh-nav .nav-ud-item svg { flex-shrink: 0; color: var(--sh-ink); }
+.sh-nav .nav-ud-label { flex: 1; min-width: 0; }
+.sh-nav .nav-ud-item .nav-ud-chev { color: #8C8C8C; }
+.sh-nav .nav-ud-divider { margin: 6px 16px; background: #EFEAE4; }
+/* giriş yapmış kullanıcı: ad ve e-posta (başlığın yerinde) */
+.sh-nav .nav-ud-me { display: flex; align-items: center; gap: 14px; padding: 14px 24px 12px; }
+.sh-nav .nav-ud-me-ava { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: var(--sh-navy); color: #fff; font-size: 16px; font-weight: 700; }
 .sh-nav .nav-ud-me > span:last-child { min-width: 0; }
-.sh-nav .nav-ud-me b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; color: var(--sh-ink); }
-.sh-nav .nav-ud-me small { display: block; max-width: 196px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #6A6A6A; }
+.sh-nav .nav-ud-me b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--sh-ink); }
+.sh-nav .nav-ud-me small { display: block; max-width: 236px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: #6A6A6A; }
 .sh-nav-left { grid-column: 1; grid-row: 1; }
 .sh-nav-right { grid-column: 3; grid-row: 1; }
 /* "Neden Ahoy" bağlantısı: bölüm yapışkan header'ın altında kalmasın */
@@ -1468,7 +1487,7 @@ a.sh-arrow { text-decoration: none; }
     width: auto; min-width: 0; max-height: calc(100dvh - 84px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .sh-nav .nav-ud-item { padding: 13px 20px; font-size: 16px; }
+  .sh-nav .nav-ud-item { min-height: 50px; }
 
   /* --- hero (12-17 konsepti): kenardan kenara fotoğraf; üstte manzara, alt yarıda ortalanmış başlık, cam hap
      sekmeler, tek satırlık beyaz arama hapı ve popüler rotalar. Bileşenler masaüstüyle aynı. --- */

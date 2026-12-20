@@ -20,11 +20,13 @@ interface Props {
   /** Önizleme satırı (ilan görseli + başlık + alt satır). */
   image?: string | null
   subtitle?: string | null
+  /** Pencere başlığı; varsayılan "Bu ilanı paylaş". */
+  heading?: string
   onClose: () => void
 }
 
-/** "Bu ilanı paylaş" penceresi — bağlantı kopyalama, e-posta ve sosyal ağlar. */
-export default function ShareModal({ url, title, image, subtitle, onClose }: Props) {
+/** "Bu ilanı paylaş" penceresi (menüde "Arkadaşını davet et") — bağlantı kopyalama, e-posta ve sosyal ağlar. */
+export default function ShareModal({ url, title, image, subtitle, heading = 'Bu ilanı paylaş', onClose }: Props) {
   const [copied, setCopied] = useState(false)
   const [canNativeShare, setCanNativeShare] = useState(false)
 
@@ -82,7 +84,7 @@ export default function ShareModal({ url, title, image, subtitle, onClose }: Pro
           </button>
         </div>
         <div className="sh-share-body">
-          <h2 id="share-title">Bu ilanı paylaş</h2>
+          <h2 id="share-title">{heading}</h2>
 
           <div className="sh-share-item">
             {image && (

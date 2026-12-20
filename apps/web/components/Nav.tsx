@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -9,11 +10,14 @@ import { supabase } from '@/lib/supabase'
 import AuthModal from '@/components/auth/AuthModal'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import {
-  Anchor,
+  BadgePercent,
   CalendarDays,
+  ChevronRight,
   CircleUserRound,
   Heart,
+  Info,
   LifeBuoy,
+  LogIn,
   LogOut,
   Luggage,
   MapPin,
@@ -21,9 +25,15 @@ import {
   MessageSquare,
   Search,
   Settings,
+  UserPlus,
+  type LucideIcon,
 } from 'lucide-react'
 import { Logo } from '@/components/home/Logo'
+import { SITE_URL } from '@/lib/siteLinks'
 import { displayName, initials } from '@/lib/account'
+
+/** "Arkadaşını davet et" penceresi; yalnız açılınca yüklenir. */
+const ShareModal = dynamic(() => import('@/components/sh/ShareModal'), { ssr: false })
 
 const CAPTAIN_APP_URL = process.env.NEXT_PUBLIC_CAPTAIN_URL ?? 'https://appcaptain-captain.vercel.app'
 
@@ -51,25 +61,31 @@ const NAV_LINKS: { href: string; label: string; match: (path: string) => boolean
   { href: '/neden-ahoy', label: 'Neden Ahoy Boat', match: p => p.startsWith('/neden-ahoy') },
 ]
 
-const USER_MENU_PAGES = [
-  { href: '/tekne-kiralama', label: 'Tekneler' },
-  { href: '/deneyimler', label: 'Deneyimler' },
-  { href: '/neden-ahoy', label: 'Neden Ahoy Boat' },
-  { href: '/hakkimizda', label: 'Hakkımızda' },
-]
-const USER_MENU_DISCOVER = [
-  { href: '/forum', label: 'Forum' },
-  { href: '/blog', label: 'Deniz Rehberi' },
-  { href: '/#map-section', label: 'Rota Haritası' },
-  { href: '/kaptanlar', label: 'Kaptanlar' },
-  { href: '/cashback', label: 'Cashback Programı' },
+/**
+ * Menünün orta bölümü (ikonlu, sağda ok). Tekneler, Deneyimler, Neden Ahoy Boat, Forum, Deniz Rehberi,
+ * Rota Haritası, Kaptanlar ve Kaptan Paneli menüde yok (sahibin isteği, 12-20).
+ */
+const USER_MENU_LINKS = [
+  { href: '/cashback', label: 'Cashback Programı', icon: BadgePercent },
+  { href: '/hakkimizda', label: 'Hakkımızda', icon: Info },
 ]
 /** Giriş yapmış müşterinin hesap bağlantıları (menünün üstünde, ikonlu). */
 const USER_MENU_ACCOUNT = [
-  { href: '/favorilerim', label: 'Favoriler', icon: Heart },
+  { href: '/favorilerim', label: 'İstek listesi', icon: Heart },
   { href: '/mesajlarim', label: 'Mesajlar', icon: MessageSquare },
   { href: '/rezervasyonlarim', label: 'Rezervasyonlarım', icon: Luggage },
 ]
+
+/** Menü satırının içi: solda ikon, yazı, istenirse sağda ok. */
+function MenuRow({ icon: Icon, label, chevron = false }: { icon: LucideIcon; label: string; chevron?: boolean }) {
+  return (
+    <>
+      <Icon size={22} strokeWidth={1.7} aria-hidden="true" />
+      <span className="nav-ud-label">{label}</span>
+      {chevron && <ChevronRight className="nav-ud-chev" size={20} strokeWidth={1.8} aria-hidden="true" />}
+    </>
+  )
+}
 
 /** Header yüksekliği; sayfadaki büyük arama bunun altına kayınca kompakt arama görünür. */
 const NAV_HEIGHT = 96
@@ -94,6 +110,9 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
   const [user, setUser] = useState<User | null>(null)
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | null>(null)
   const closeAuth = useCallback(() => setAuthModalMode(null), [])
+  // menüdeki "Arkadaşını davet et": sitenin bağlantısını paylaşma penceresi
+  const [inviteOpen, setInviteOpen] = useState(false)
+  const closeInvite = useCallback(() => setInviteOpen(false), [])
 
   // üstteyken bağlantılar, kaydırınca kompakt arama
   const [compact, setCompact] = useState(false)
@@ -309,99 +328,103 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                       </div>
                       <div className="nav-ud-divider" aria-hidden="true" />
                       <div className="nav-ud-section">
-                        {USER_MENU_ACCOUNT.map(({ href, label, icon: Icon }) => (
+                        {USER_MENU_ACCOUNT.map(({ href, label, icon }) => (
                           <Link
                             key={href}
                             href={href}
-                            className={`nav-ud-item nav-ud-item--icon nav-ud-item--bold${pathname === href ? ' is-current' : ''}`}
+                            className={`nav-ud-item${pathname === href ? ' is-current' : ''}`}
                             role="menuitem"
                             onClick={() => setUserMenuOpen(false)}
                           >
-                            <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
-                            {label}
+                            <MenuRow icon={icon} label={label} chevron />
                           </Link>
                         ))}
                       </div>
-                      <div className="nav-ud-divider" aria-hidden="true" />
-                      <div className="nav-ud-section">
-                        <Link href="/hesabim" className="nav-ud-item nav-ud-item--icon" role="menuitem" onClick={() => setUserMenuOpen(false)}>
-                          <Settings size={20} strokeWidth={1.7} aria-hidden="true" />
-                          Hesap ayarları
-                        </Link>
-                        <a href={CAPTAIN_APP_URL} className="nav-ud-item nav-ud-item--icon" role="menuitem" onClick={() => setUserMenuOpen(false)}>
-                          <Anchor size={20} strokeWidth={1.7} aria-hidden="true" />
-                          Kaptan Paneli
-                        </a>
-                      </div>
                     </>
                   ) : (
-                    <div className="nav-ud-section">
-                      <button
-                        type="button"
-                        className="nav-ud-item nav-ud-item--button nav-ud-item--bold"
+                    <>
+                      <p className="nav-ud-title" role="none">
+                        Profil
+                      </p>
+                      <div className="nav-ud-section">
+                        <button
+                          type="button"
+                          className="nav-ud-item nav-ud-item--button"
+                          role="menuitem"
+                          onClick={() => {
+                            setUserMenuOpen(false)
+                            setAuthModalMode('signin')
+                          }}
+                        >
+                          <MenuRow icon={LogIn} label="Giriş yap veya kayıt ol" />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  <div className="nav-ud-divider" aria-hidden="true" />
+                  <div className="nav-ud-section">
+                    {user && (
+                      <Link
+                        href="/hesabim"
+                        className={`nav-ud-item${pathname === '/hesabim' ? ' is-current' : ''}`}
                         role="menuitem"
-                        onClick={() => {
-                          setUserMenuOpen(false)
-                          setAuthModalMode('signin')
-                        }}
+                        onClick={() => setUserMenuOpen(false)}
                       >
-                        Giriş yap
-                      </button>
+                        <MenuRow icon={Settings} label="Hesap ayarları" chevron />
+                      </Link>
+                    )}
+                    {!user && (
+                      <Link
+                        href="/favorilerim"
+                        className={`nav-ud-item${pathname === '/favorilerim' ? ' is-current' : ''}`}
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        <MenuRow icon={Heart} label="İstek listesi" chevron />
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      className="nav-ud-item nav-ud-item--button"
+                      role="menuitem"
+                      onClick={() => {
+                        setUserMenuOpen(false)
+                        setInviteOpen(true)
+                      }}
+                    >
+                      <MenuRow icon={UserPlus} label="Arkadaşını davet et" chevron />
+                    </button>
+                    {USER_MENU_LINKS.map(({ href, label, icon }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        className={`nav-ud-item${pathname === href ? ' is-current' : ''}`}
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        <MenuRow icon={icon} label={label} chevron />
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="nav-ud-divider" aria-hidden="true" />
+                  <div className="nav-ud-section">
+                    <Link href="/hakkimizda#iletisim" className="nav-ud-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
+                      <MenuRow icon={LifeBuoy} label="Yardım ve iletişim" />
+                    </Link>
+                    {user && (
                       <button
                         type="button"
                         className="nav-ud-item nav-ud-item--button"
                         role="menuitem"
                         onClick={() => {
                           setUserMenuOpen(false)
-                          setAuthModalMode('signup')
+                          void supabase.auth.signOut()
                         }}
                       >
-                        Kayıt ol
+                        <MenuRow icon={LogOut} label="Çıkış yap" />
                       </button>
-                      <a href={CAPTAIN_APP_URL} className="nav-ud-item nav-ud-item--bold" role="menuitem" onClick={() => setUserMenuOpen(false)}>
-                        Kaptan Paneli
-                      </a>
-                    </div>
-                  )}
-                  <div className="nav-ud-divider" aria-hidden="true" />
-                  <div className="nav-ud-section">
-                    {USER_MENU_PAGES.map(item => (
-                      <Link key={item.href} href={item.href} className="nav-ud-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
-                        {item.label}
-                      </Link>
-                    ))}
+                    )}
                   </div>
-                  <div className="nav-ud-divider" aria-hidden="true" />
-                  <div className="nav-ud-section">
-                    {USER_MENU_DISCOVER.map(item => (
-                      <Link key={item.href} href={item.href} className="nav-ud-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
-                        {item.label}
-                      </Link>
-                    ))}
-                    <Link href="/hakkimizda#iletisim" className="nav-ud-item nav-ud-item--icon" role="menuitem" onClick={() => setUserMenuOpen(false)}>
-                      <LifeBuoy size={20} strokeWidth={1.7} aria-hidden="true" />
-                      Yardım ve iletişim
-                    </Link>
-                  </div>
-                  {user && (
-                    <>
-                      <div className="nav-ud-divider" aria-hidden="true" />
-                      <div className="nav-ud-section">
-                        <button
-                          type="button"
-                          className="nav-ud-item nav-ud-item--button nav-ud-item--icon"
-                          role="menuitem"
-                          onClick={() => {
-                            setUserMenuOpen(false)
-                            void supabase.auth.signOut()
-                          }}
-                        >
-                          <LogOut size={20} strokeWidth={1.7} aria-hidden="true" />
-                          Çıkış yap
-                        </button>
-                      </div>
-                    </>
-                  )}
                 </div>
               )}
             </div>
@@ -480,6 +503,16 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
       </nav>
 
       {authModalMode ? <AuthModal initialMode={authModalMode} onClose={closeAuth} /> : null}
+      {inviteOpen ? (
+        <ShareModal
+          heading="Arkadaşını davet et"
+          url={SITE_URL}
+          title="Ahoy Boat"
+          subtitle="Türkiye’de tekne kiralama ve deniz deneyimleri"
+          image="/og-default.jpg"
+          onClose={closeInvite}
+        />
+      ) : null}
     </>
   )
 }
