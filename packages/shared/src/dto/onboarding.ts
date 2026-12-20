@@ -216,6 +216,10 @@ export interface BoatListItemDTO {
   photos: BoatPhotoDTO[];
   boatType: BoatTypeOptionDTO | null;
   updatedAt: string | Date;
+  /** Sihirbazın kaydedilmiş adımları; kartta "sıradaki adım" ve yüzde için. */
+  completedSteps: OnboardingStep[];
+  /** Bölge (İstanbul / Ege ve Akdeniz) ve İstanbul profili buradan okunur. */
+  structuredRules: Record<string, string | boolean | number | null> | null;
 }
 
 export interface UploadUrlDTO {

@@ -17,6 +17,9 @@ const timeStr = z.string().regex(/^\d{2}:\d{2}$/).refine(
 export const createBlockSchema = z
   .object({
     boatId: z.string().min(1),
+    // Saatlik blok (date + saatler) ya da tam gün kapatma (startDate–endDate).
+    // Şemada olmadığı için eskiden ayıklanıyor, servis her isteği "model is required" diye reddediyordu.
+    model: z.nativeEnum(BookingModel).optional(),
     reason: z.nativeEnum(BlockReason).default(BlockReason.MANUAL),
     note: z.string().max(500).optional(),
     startDate: dateStr.optional(),

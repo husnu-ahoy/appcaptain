@@ -211,6 +211,8 @@ export class PrismaBoatRepository implements BoatRepository {
       photos: b.photos.map(toPhotoDTO),
       boatType: b.boatType,
       updatedAt: b.updatedAt,
+      completedSteps: b.completedSteps,
+      structuredRules: (b.structuredRules as Record<string, string | boolean | number | null> | null) ?? null,
     }));
   }
 

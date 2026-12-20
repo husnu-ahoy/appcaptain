@@ -193,7 +193,11 @@ export async function createBlock(
   input: CreateBlockInput,
   user: AuthUser,
 ): Promise<BlockResponseDTO> {
-  if (!input.model) throw badRequest("model is required");
+  // Model gönderilmediyse biçiminden çıkar: tarih + saat = saatlik blok, tarih aralığı = tam gün.
+  const model =
+    input.model ?? (input.date ? BookingModel.HOURLY : input.startDate ? BookingModel.DAILY : undefined);
+  if (!model) throw badRequest("model is required");
+  input = { ...input, model };
   validateModelFields(input);
 
   // Reject past-date blocks server-side (UI already prevents this, but guard the API too).
@@ -204,10 +208,14 @@ export async function createBlock(
     throw badRequest("Cannot create a block in the past");
   }
 
-  const enabledKeys = await bookingCalendarRepository.getBoatListingModelKeys(input.boatId);
-  const requiredKey = BOOKING_MODEL_TO_LISTING_KEY[input.model!];
-  if (!enabledKeys.includes(requiredKey)) {
-    throw badRequest(`This boat does not support the ${input.model} booking model`);
+  // Saat aralığı kapatmak yalnızca saatlik kiralanan teknede anlamlıdır. Tam gün kapatma
+  // ise her kiralama modelini kapatır (müsaitlik hesabı onu tüm gün sayar), o yüzden
+  // tekne yalnızca saatlik kiralansa da kabul edilir.
+  if (input.model === BookingModel.HOURLY) {
+    const enabledKeys = await bookingCalendarRepository.getBoatListingModelKeys(input.boatId);
+    if (!enabledKeys.includes(BOOKING_MODEL_TO_LISTING_KEY[BookingModel.HOURLY])) {
+      throw badRequest(`This boat does not support the ${input.model} booking model`);
+    }
   }
 
   let startDate: Date;

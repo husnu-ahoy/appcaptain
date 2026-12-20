@@ -29,3 +29,5 @@ export type {
   SerializedBoat,
   UploadUrlResponse,
 } from "./types";
+
+export { wizardProgress, ISTANBUL_SCREEN_CHECKS, type WizardProgress, type ProgressSource } from "./progress";

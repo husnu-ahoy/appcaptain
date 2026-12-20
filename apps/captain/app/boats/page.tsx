@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   FontAwesomeIcon,
@@ -16,11 +16,14 @@ import {
   faPlus,
   faTrash,
 } from "@ahoy/ui";
+import { readBoatMarket } from "@ahoy/shared";
+import { wizardProgress } from "@ahoy/boat-wizard/progress";
 import { useAuth } from "../../components/auth-provider";
+import { CoastArt, IstanbulArt } from "../../components/boats/RegionArt";
 import { AppShell } from "../../components/layout/AppShell";
 import { api, ApiError } from "../../lib/api";
 import { useMyBoats } from "../../lib/hooks";
-import { STATUS_LABELS, STEP_LABELS, STEP_ORDER, stepIndex } from "../../lib/onboarding";
+import { STATUS_LABELS } from "../../lib/onboarding";
 import type { ApprovalType, BoatListItem, BoatStatus } from "../../lib/types";
 
 /** Kapak üzerindeki durum rozeti (nokta + etiket). */
@@ -48,11 +51,17 @@ const BOAT_TYPE_TR: Record<string, string> = {
   trawler: "Trawler",
 };
 
-/** Taslaklar için kabaca tamamlanma oranı (sihirbazdaki adıma göre). */
-function draftPercent(currentStep: BoatListItem["currentStep"]): number {
-  const done = stepIndex(currentStep);
-  return Math.max(5, Math.round((done / STEP_ORDER.length) * 100));
-}
+const MARKET_LABEL = { istanbul: "İstanbul", coastal: "Ege ve Akdeniz" } as const;
+
+/** Liste filtreleri; yalnızca o durumda teknesi olan sekmeler gösterilir. */
+const FILTERS: { id: "ALL" | BoatStatus; label: string }[] = [
+  { id: "ALL", label: "Tümü" },
+  { id: "ACTIVE", label: "Yayında" },
+  { id: "PENDING_REVIEW", label: "İncelemede" },
+  { id: "DRAFT", label: "Taslak" },
+  { id: "REJECTED", label: "Reddedildi" },
+  { id: "SUSPENDED", label: "Askıda" },
+];
 
 function updatedLabel(value: string | Date): string {
   const date = new Date(value);
@@ -60,8 +69,8 @@ function updatedLabel(value: string | Date): string {
   const hour = 60 * 60 * 1000;
   const day = 24 * hour;
   if (Number.isNaN(diff)) return "";
-  if (diff < hour) return "Az önce güncellendi";
-  if (diff < day) return "Bugün güncellendi";
+  if (diff < hour) return "az önce güncellendi";
+  if (diff < day) return "bugün güncellendi";
   const days = Math.floor(diff / day);
   if (days < 30) return `${days} gün önce güncellendi`;
   return `${date.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" })} güncellendi`;
@@ -107,14 +116,14 @@ function CardMenu({
         aria-expanded={open}
         disabled={busy}
         onClick={() => setOpen((o) => !o)}
-        className="grid h-9 w-9 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-ink disabled:opacity-50"
+        className="grid h-9 w-9 place-items-center rounded-full bg-white/95 text-ink shadow-sm transition hover:bg-white disabled:opacity-50"
       >
-        <FontAwesomeIcon icon={faEllipsis} className="text-[16px]" aria-hidden />
+        <FontAwesomeIcon icon={faEllipsis} className="text-[15px]" aria-hidden />
       </button>
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-10 z-20 w-52 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-modal"
+          className="absolute right-0 top-11 z-20 w-52 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-modal"
         >
           <a
             role="menuitem"
@@ -127,10 +136,12 @@ function CardMenu({
             <FontAwesomeIcon icon={faEye} className="w-4 text-gray-400" aria-hidden />
             Önizle
           </a>
-          <Link role="menuitem" href={`/boats/${boat.id}/calendar`} className={cn(item, "text-ink")}>
-            <FontAwesomeIcon icon={faCalendarDays} className="w-4 text-gray-400" aria-hidden />
-            Takvim
-          </Link>
+          {boat.status !== "DRAFT" ? (
+            <Link role="menuitem" href={`/calendar?boat=${boat.id}`} className={cn(item, "text-ink")}>
+              <FontAwesomeIcon icon={faCalendarDays} className="w-4 text-gray-400" aria-hidden />
+              Takvim
+            </Link>
+          ) : null}
           <div className="my-1 border-t border-gray-100" />
           <button
             type="button"
@@ -152,9 +163,9 @@ function CardMenu({
 
 function InstantSwitch({ on, busy, onToggle }: { on: boolean; busy: boolean; onToggle: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-cream px-3.5 py-2.5">
-      <span className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
-        <FontAwesomeIcon icon={faBolt} className={cn("text-[13px]", on ? "text-amber-500" : "text-gray-400")} aria-hidden />
+    <div className="flex items-center justify-between gap-3">
+      <span className="flex items-center gap-2 text-[13.5px] font-medium text-gray-600">
+        <FontAwesomeIcon icon={faBolt} className={cn("text-[12px]", on ? "text-amber-500" : "text-gray-400")} aria-hidden />
         Anında rezervasyon
       </span>
       <button
@@ -194,81 +205,118 @@ function BoatCard({
 }) {
   const cover = boat.photos?.find((p) => p.isCover)?.publicUrl ?? boat.photos?.[0]?.publicUrl;
   const isDraft = boat.status === "DRAFT";
-  const percent = draftPercent(boat.currentStep);
-  const type = boat.boatType ? BOAT_TYPE_TR[boat.boatType.key] ?? boat.boatType.label : "Tekne tipi seçilmedi";
+  const market = readBoatMarket(boat.structuredRules);
+  const progress = wizardProgress({ completedSteps: boat.completedSteps ?? [], structuredRules: boat.structuredRules });
+  const type = boat.boatType ? BOAT_TYPE_TR[boat.boatType.key] ?? boat.boatType.label : null;
   const href = `/boats/${boat.id}`;
+  const title = boat.title || "İsimsiz taslak";
+  const Art = market === "istanbul" ? IstanbulArt : CoastArt;
+  // Silinmiş ya da açılamayan fotoğrafta boş kutu yerine bölge çizimi gösterilir.
+  const [broken, setBroken] = useState(false);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-card border border-gray-200/80 bg-white shadow-card transition-shadow duration-200 hover:shadow-card-hover">
-      <Link href={href} className="relative block aspect-[16/10] overflow-hidden bg-cream-100" tabIndex={-1}>
-        {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={cover}
-            alt={boat.title ?? "Tekne"}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <span className="flex h-full flex-col items-center justify-center gap-2 text-gray-400">
-            <FontAwesomeIcon icon={faAnchor} className="text-[28px]" aria-hidden />
-            <span className="text-[13px] font-medium">Fotoğraf eklenmedi</span>
-          </span>
-        )}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[12.5px] font-semibold text-ink shadow-sm">
+    <article className="group relative flex flex-col">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#EEF3F8]">
+        <Link href={href} aria-label={`${title}: ${isDraft ? "düzenlemeye devam et" : "ilanı düzenle"}`} className="absolute inset-0">
+          {cover && !broken ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cover}
+              alt=""
+              onError={() => setBroken(true)}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <span className="flex h-full flex-col items-center justify-center gap-1">
+              <Art className="h-[46%] w-auto opacity-90" />
+              <span className="text-[13px] font-medium text-gray-500">Fotoğraf eklenmedi</span>
+            </span>
+          )}
+        </Link>
+        <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[12.5px] font-semibold text-ink shadow-sm">
           <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[boat.status])} aria-hidden />
           {STATUS_LABELS[boat.status]}
         </span>
-      </Link>
-
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h3 className={cn("truncate text-[17px] font-bold tracking-[-0.01em]", boat.title ? "text-ink" : "text-gray-400")}>
-              <Link href={href} className="hover:underline">
-                {boat.title || "İsimsiz taslak"}
-              </Link>
-            </h3>
-            <p className="mt-0.5 truncate text-[13.5px] text-gray-500">
-              {type} · {updatedLabel(boat.updatedAt)}
-            </p>
-          </div>
+        <div className="absolute right-3 top-3">
           <CardMenu boat={boat} busy={busy} onRemove={onRemove} />
         </div>
+      </div>
+
+      <div className="flex flex-1 flex-col px-1 pt-3.5">
+        <h3 className={cn("truncate text-[16.5px] font-bold tracking-[-0.01em]", boat.title ? "text-ink" : "text-gray-500")}>
+          <Link href={href} className="hover:underline">
+            {title}
+          </Link>
+        </h3>
+        <p className="mt-0.5 truncate text-[13.5px] text-gray-500">
+          {[market ? MARKET_LABEL[market] : null, type, updatedLabel(boat.updatedAt)].filter(Boolean).join(" · ")}
+        </p>
 
         {isDraft ? (
-          <div className="mt-4">
-            <div className="flex items-center justify-between text-[12.5px]">
-              <span className="truncate text-gray-500">
-                Sıradaki adım: <b className="font-semibold text-ink">{STEP_LABELS[boat.currentStep]}</b>
-              </span>
-              <span className="shrink-0 font-semibold tabular-nums text-gray-500">%{percent}</span>
+          <div className="mt-3.5">
+            <div className="flex items-center gap-1" aria-hidden>
+              {Array.from({ length: progress.total }, (_, i) => (
+                <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < progress.done ? "bg-brand-500" : "bg-gray-200")} />
+              ))}
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
-              <div className="h-full rounded-full bg-brand-500" style={{ width: `${percent}%` }} />
+            <div className="mt-2.5 flex items-center justify-between gap-3 text-[13.5px]">
+              <span className="min-w-0 truncate text-gray-600">
+                <span className="font-semibold text-ink">
+                  {progress.done}/{progress.total} adım
+                </span>
+                {progress.nextLabel ? <> · Sıradaki: {progress.nextLabel}</> : " · Göndermeye hazır"}
+              </span>
+              <Link
+                href={href}
+                className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-ink underline-offset-4 hover:underline"
+              >
+                Devam et
+                <FontAwesomeIcon icon={faArrowRight} className="text-[11px]" aria-hidden />
+              </Link>
             </div>
           </div>
         ) : (
-          <div className="mt-4">
-            <InstantSwitch on={boat.approvalType === "INSTANT"} busy={busy} onToggle={onToggleInstant} />
+          <div className="mt-3 space-y-3">
+            {boat.status === "ACTIVE" ? (
+              <InstantSwitch on={boat.approvalType === "INSTANT"} busy={busy} onToggle={onToggleInstant} />
+            ) : boat.status === "PENDING_REVIEW" ? (
+              <p className="text-[13.5px] text-gray-600">Ekibimiz ilanını inceliyor. Sonucu e-postayla bildireceğiz.</p>
+            ) : null}
+            <div className="flex gap-2">
+              <Link
+                href={href}
+                className="inline-flex h-10 flex-1 items-center justify-center rounded-full border border-gray-300 bg-white text-[14px] font-semibold text-ink transition hover:border-ink"
+              >
+                İlanı düzenle
+              </Link>
+              <Link
+                href={`/calendar?boat=${boat.id}`}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-gray-300 bg-white text-[14px] font-semibold text-ink transition hover:border-ink"
+              >
+                <FontAwesomeIcon icon={faCalendarDays} className="text-[13px] text-gray-500" aria-hidden />
+                Takvim
+              </Link>
+            </div>
           </div>
         )}
-
-        <div className="mt-auto pt-5">
-          <Link
-            href={href}
-            className={cn(
-              "flex h-11 w-full items-center justify-center gap-2 rounded-full text-[14.5px] font-semibold transition-colors",
-              isDraft
-                ? "bg-brand-500 text-white hover:bg-brand-600"
-                : "border border-gray-300 text-ink hover:border-ink"
-            )}
-          >
-            {isDraft ? "Kaldığın yerden devam et" : "İlanı düzenle"}
-            {isDraft ? <FontAwesomeIcon icon={faArrowRight} className="text-[12px]" aria-hidden /> : null}
-          </Link>
-        </div>
       </div>
     </article>
+  );
+}
+
+/** Listenin sonunda duran "yeni tekne" kutusu. */
+function AddBoatTile() {
+  return (
+    <Link
+      href="/boats/new"
+      className="group flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-gray-300 bg-white/60 text-center transition hover:border-ink hover:bg-white"
+    >
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-500 text-white transition group-hover:scale-105">
+        <FontAwesomeIcon icon={faPlus} className="text-[16px]" aria-hidden />
+      </span>
+      <span className="text-[15px] font-semibold text-ink">Yeni tekne ekle</span>
+      <span className="max-w-[220px] text-[13px] text-gray-500">İstanbul ya da Ege ve Akdeniz için birkaç adımda ilan hazırla.</span>
+    </Link>
   );
 }
 
@@ -281,6 +329,7 @@ function BoatsContent() {
   const [items, setItems] = useState<BoatListItem[] | null>(null);
 
   const list = items ?? boats;
+  const [filter, setFilter] = useState<"ALL" | BoatStatus>("ALL");
 
   async function toggleInstantBooking(boat: BoatListItem) {
     setBusyId(boat.id);
@@ -319,15 +368,23 @@ function BoatsContent() {
     }
   }
 
+  const counts = useMemo(() => {
+    const map: Record<string, number> = { ALL: list?.length ?? 0 };
+    for (const b of list ?? []) map[b.status] = (map[b.status] ?? 0) + 1;
+    return map;
+  }, [list]);
+  const visibleFilters = FILTERS.filter((f) => f.id === "ALL" || (counts[f.id] ?? 0) > 0);
+  const shown = filter === "ALL" ? list : list?.filter((b) => b.status === filter);
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-[34px]">
             Teknelerim
           </h1>
           <p className="mt-1.5 text-[15px] text-gray-500">
-            İlanlarını düzenle, anında rezervasyonu yönet ve taslaklarını tamamla.
+            İlanlarını düzenle, takvimini yönet, taslaklarını tamamla.
           </p>
         </div>
         <Link
@@ -338,6 +395,32 @@ function BoatsContent() {
           Yeni tekne ekle
         </Link>
       </div>
+
+      {list && list.length > 0 && visibleFilters.length > 2 ? (
+        <div role="tablist" aria-label="Tekne durumu" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {visibleFilters.map((f) => {
+            const on = filter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setFilter(f.id)}
+                className={cn(
+                  "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition",
+                  on ? "border-ink bg-ink text-white" : "border-gray-300 bg-white text-ink hover:border-ink"
+                )}
+              >
+                {f.label}
+                <span className={cn("text-[12.5px] tabular-nums", on ? "text-white/70" : "text-gray-400")}>
+                  {counts[f.id] ?? 0}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
 
       {!authLoading && !isAuthenticated ? (
         <Alert variant="info">
@@ -366,9 +449,9 @@ function BoatsContent() {
 
       {loading ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <Skeleton className="h-[380px] rounded-card" />
-          <Skeleton className="h-[380px] rounded-card" />
-          <Skeleton className="h-[380px] rounded-card" />
+          <Skeleton className="aspect-[4/3] rounded-[20px]" />
+          <Skeleton className="aspect-[4/3] rounded-[20px]" />
+          <Skeleton className="aspect-[4/3] rounded-[20px]" />
         </div>
       ) : !list || list.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-gray-300 bg-white px-6 py-20 text-center">
@@ -388,8 +471,8 @@ function BoatsContent() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((boat) => (
+        <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {(shown ?? []).map((boat) => (
             <BoatCard
               key={boat.id}
               boat={boat}
@@ -398,6 +481,7 @@ function BoatsContent() {
               onRemove={() => void removeBoat(boat)}
             />
           ))}
+          {filter === "ALL" || filter === "DRAFT" ? <AddBoatTile /> : null}
         </div>
       )}
     </div>

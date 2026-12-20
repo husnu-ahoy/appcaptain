@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./api": "./src/api.ts",
     "./onboarding": "./src/onboarding.ts",
+    "./progress": "./src/progress.ts",
     "./focus": "./src/components/focus.tsx"
   },
   "scripts": {

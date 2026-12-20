@@ -8,12 +8,13 @@
  */
 
 import { Alert, Button, FontAwesomeIcon, faPaperPlane } from "@ahoy/ui";
-import { isIstanbulPaymentAnswered, missingIstanbulSections, readIstanbulProfile, type IstanbulProfile } from "@ahoy/shared";
+import { missingIstanbulSections, readIstanbulProfile, type IstanbulProfile } from "@ahoy/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "../api";
 import type { AutosaveStatus } from "../hooks/useAutosaveDraft";
 import { STATUS_LABELS } from "../onboarding";
+import { ISTANBUL_SCREEN_CHECKS, type IstanbulScreenId } from "../progress";
 import type { OnboardingConfig, OnboardingStep, ResolvedOnboardingConfig, SerializedBoat } from "../types";
 import { AutosaveStatusIndicator } from "./autosave-status";
 import { FocusTopBar, TopBarButton, WizardChromeProvider, type FocusStep } from "./focus";
@@ -38,19 +39,7 @@ import {
 } from "./steps";
 import type { WizardProps } from "./Wizard";
 
-type ScreenId =
-  | "features"
-  | "amenities"
-  | "ports"
-  | "schedule"
-  | "conditions"
-  | "description"
-  | "photos"
-  | "pricing"
-  | "offers"
-  | "payment"
-  | "documents"
-  | "preview";
+type ScreenId = IstanbulScreenId | "preview";
 
 interface ScreenDef {
   id: ScreenId;
@@ -64,33 +53,29 @@ interface ScreenDef {
   optional?: boolean;
 }
 
-const stepDone = (key: OnboardingStep) => (boat: SerializedBoat) => boat.progress.completedSteps.includes(key);
+/** Her ekranın bileşeni; sıra, ad ve "bitti" koşulu progress.ts'teki listeden gelir. */
+const VIEWS: Record<IstanbulScreenId, Pick<ScreenDef, "step" | "screen">> = {
+  features: { step: { key: "BOAT_TYPE_FEATURES", component: BoatTypeFeaturesStep } },
+  amenities: { step: { key: "AMENITIES", component: AmenitiesStep } },
+  ports: { screen: IstanbulPortsScreen },
+  schedule: { screen: IstanbulScheduleScreen },
+  conditions: { screen: IstanbulConditionsScreen },
+  description: { step: { key: "DESCRIPTION_RULES", component: DescriptionRulesStep } },
+  photos: { step: { key: "PHOTOS", component: PhotosStep } },
+  pricing: { step: { key: "PRICING", component: PricingStep } },
+  offers: { screen: IstanbulOffersScreen },
+  payment: { screen: IstanbulPaymentScreen },
+  documents: { step: { key: "DOCUMENTS", component: DocumentsStep } },
+};
 
-const SCREENS: ScreenDef[] = [
-  { id: "features", label: "Tekne", step: { key: "BOAT_TYPE_FEATURES", component: BoatTypeFeaturesStep }, done: stepDone("BOAT_TYPE_FEATURES") },
-  { id: "amenities", label: "Donanımlar", step: { key: "AMENITIES", component: AmenitiesStep }, done: stepDone("AMENITIES") },
-  { id: "ports", label: "Kalkış limanı", screen: IstanbulPortsScreen, done: (_b, p) => p.ports !== undefined },
-  { id: "schedule", label: "Tur düzeni", screen: IstanbulScheduleScreen, done: (_b, p) => p.schedule !== undefined },
-  { id: "conditions", label: "Tekne koşulları", screen: IstanbulConditionsScreen, done: (_b, p) => p.conditions !== undefined },
-  { id: "description", label: "Başlık ve açıklama", step: { key: "DESCRIPTION_RULES", component: DescriptionRulesStep }, done: stepDone("DESCRIPTION_RULES") },
-  { id: "photos", label: "Fotoğraflar", step: { key: "PHOTOS", component: PhotosStep }, done: stepDone("PHOTOS") },
-  { id: "pricing", label: "Fiyat", step: { key: "PRICING", component: PricingStep }, done: stepDone("PRICING") },
-  {
-    id: "offers",
-    label: "Menü ve ekstralar",
-    screen: IstanbulOffersScreen,
-    done: (_b, p) => p.menus !== undefined || p.packages !== undefined || p.extras !== undefined,
-    optional: true,
-  },
-  {
-    id: "payment",
-    label: "Rezervasyon ve ödeme",
-    screen: IstanbulPaymentScreen,
-    // Ön ödeme oranı ve iptal koşulu bu ekrandan kural anahtarlarına yazılır.
-    done: (b, p) => p.payment !== undefined && isIstanbulPaymentAnswered(b.structuredRules),
-  },
-  { id: "documents", label: "Belgeler", step: { key: "DOCUMENTS", component: DocumentsStep }, done: stepDone("DOCUMENTS") },
-];
+const SCREENS: ScreenDef[] = ISTANBUL_SCREEN_CHECKS.map((c) => ({
+  id: c.id,
+  label: c.label,
+  optional: c.optional,
+  ...VIEWS[c.id],
+  done: (boat, profile) =>
+    c.done({ completedSteps: boat.progress.completedSteps, structuredRules: boat.structuredRules }, profile),
+}));
 
 const PREVIEW: ScreenId = "preview";
 
