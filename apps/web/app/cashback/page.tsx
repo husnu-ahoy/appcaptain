@@ -1,23 +1,27 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import { FaqList } from '@/components/pages/Editorial'
+import { ArrowRight, BadgePercent, CalendarCheck, Check, CircleCheck, Wallet, type LucideIcon } from 'lucide-react'
 import CashbackCalculator from '@/components/cashback/CashbackCalculator'
+import GiftFaq from '@/components/gift/GiftFaq'
 
 export const metadata: Metadata = {
   title: 'Ahoy Cashback — Her rota bir sonrakini ucuzlatır',
   description:
     'Ahoy’da ilk onaylı kiralamanda %5, sonraki kiralamalarında %15’e varan cashback. Ek ücret yok, başvuru gerekmez.',
+  alternates: { canonical: '/cashback' },
 }
 
-const STEPS = [
-  { title: 'Rezervasyonunu yap.', text: 'Tekneni ya da deneyimini seç, rezervasyon talebini Ahoy üzerinden gönder.' },
+const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
+  { icon: CalendarCheck, title: 'Rezervasyonunu yap', text: 'Tekneni ya da deneyimini seç, rezervasyon talebini Ahoy üzerinden gönder.' },
   {
-    title: 'Kiralaman tamamlansın.',
+    icon: CircleCheck,
+    title: 'Kiralaman tamamlansın',
     text: 'Kaptan talebini onaylayıp ödemen tamamlandığında ve iptal süresi geçtiğinde cashback hesaplanır.',
   },
   {
-    title: 'Bakiyen sıradaki rotanda düşsün.',
+    icon: Wallet,
+    title: 'Bakiyen sıradaki rotanda düşsün',
     text: 'Kazandığın tutar Ahoy bakiyene eklenir; bir sonraki uygun rezervasyonunda indirim olarak kullanırsın.',
   },
 ]
@@ -50,87 +54,124 @@ const FAQ = [
 
 export default function CashbackProgramPage() {
   return (
-    <div className="sh-home sh-cb">
-      {/* açılış: başlık + dev oranlar + cümle içinde hesaplama */}
-      <section className="sh-cb-hero" aria-labelledby="cb-title">
-        <div className="sh-container">
-          <p className="sh-cb-kicker">Ahoy Cashback</p>
-          <h1 id="cb-title" className="sh-cb-title">
-            Her rota
-            <span>bir sonrakini ucuzlatır.</span>
-          </h1>
-
-          <div className="sh-cb-stage">
-            <div className="sh-cb-rates">
-              <p className="sh-cb-rate sh-cb-rate--first">
-                <span className="sh-cb-num">%5</span>
-                <span className="sh-cb-cap">ilk kiralamanda</span>
-              </p>
-              <svg className="sh-cb-arrow" viewBox="0 0 96 16" aria-hidden="true">
-                <path d="M0 8h88M81 1.5 88 8l-7 6.5" />
-              </svg>
-              <p className="sh-cb-rate sh-cb-rate--next">
-                <span className="sh-cb-num">
-                  %15<small>’e varan</small>
-                </span>
-                <span className="sh-cb-cap">sonraki kiralamalarında</span>
-              </p>
-            </div>
-            <div className="sh-cb-aside">
-              <p>
-                Ahoy’da tamamlanan her kiralamada tutarın bir kısmı bakiyene döner; sıradaki rotanda indirim olarak
-                kullanırsın. Ek ücret yok, başvuru gerekmez.
-              </p>
-              <Link href="/tekne-kiralama" className="sh-btn sh-btn--navy">
-                Tekne ara <ArrowRight size={18} strokeWidth={1.9} aria-hidden="true" />
+    <div className="sh-cbp">
+      {/* açılış: solda yazı ve düğmeler, sağda yuvarlak köşeli fotoğraf kartı */}
+      <section className="sh-cbp-hero" aria-labelledby="cb-title">
+        <div className="sh-cbp-col sh-cbp-hero-grid">
+          <div className="sh-cbp-hero-copy">
+            <p className="sh-cbp-kicker">
+              <BadgePercent size={18} strokeWidth={2} aria-hidden="true" />
+              Ahoy Cashback
+            </p>
+            <h1 id="cb-title">Her rezervasyonda %15’e varan cashback</h1>
+            <p>
+              Ahoy’da tamamlanan her kiralamada tutarın bir kısmı bakiyene döner; sıradaki rotanda indirim olarak
+              kullanırsın. Ek ücret yok, başvuru gerekmez.
+            </p>
+            <div className="sh-cbp-actions">
+              <Link href="/tekne-kiralama" className="sh-btn--navy sh-cbp-btn">
+                Tekne ara <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
               </Link>
+              <a href="#cb-how" className="sh-btn--white sh-cbp-btn">
+                Nasıl işler?
+              </a>
             </div>
           </div>
+          <figure className="sh-cbp-photo">
+            <Image src="/home/hero-oludeniz.webp" alt="Turkuaz bir koyda demirlemiş tekneler" fill sizes="(max-width: 1024px) 100vw, 560px" priority />
+            <figcaption>
+              <span>Örnek</span>
+              <b>40.000 TL’lik kiralamada 6.000 TL’ye kadar geri döner</b>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
 
+      {/* oranlar: iki çerçeveli kutu */}
+      <section className="sh-cbp-rates" aria-label="Cashback oranları">
+        <ul className="sh-cbp-col">
+          <li>
+            <b>%5</b>
+            <span>İlk kiralamanda</span>
+            <p>İlk onaylı rezervasyonundan itibaren geçerli.</p>
+          </li>
+          <li>
+            <b>
+              %15<small>’e varan</small>
+            </b>
+            <span>Sonraki kiralamalarında</span>
+            <p>İkinci ve sonraki uygun rezervasyonlarında daha yüksek oran.</p>
+          </li>
+        </ul>
+      </section>
+
+      {/* hesaplama */}
+      <section className="sh-cbp-calc-sect" aria-labelledby="cb-calc">
+        <div className="sh-cbp-col sh-cbp-calc-card">
+          <h2 id="cb-calc">Ne kadar geri döner?</h2>
           <CashbackCalculator />
         </div>
       </section>
 
-      {/* nasıl işler + koşullar + sorular */}
-      <section className="sh-sect sh-sect--white sh-cb-sect" aria-labelledby="cb-how">
-        <div className="sh-container">
-          <h2 id="cb-how" className="sh-cb-label">
-            Nasıl işler?
-          </h2>
-          <ol className="sh-cb-steps">
-            {STEPS.map(s => (
-              <li key={s.title}>
-                <p className="sh-cb-step">{s.title}</p>
-                <p className="sh-cb-step-note">{s.text}</p>
+      {/* nasıl işler: açık mavi bant, üç ikonlu adım */}
+      <section id="cb-how" className="sh-cbp-how" aria-labelledby="cb-how-title">
+        <div className="sh-cbp-col">
+          <h2 id="cb-how-title">Nasıl işler?</h2>
+          <ol className="sh-cbp-steps">
+            {STEPS.map(({ icon: Icon, title, text }, i) => (
+              <li key={title}>
+                <span className="sh-cbp-step-ico" aria-hidden="true">
+                  <Icon size={28} strokeWidth={1.7} />
+                  <i>{i + 1}</i>
+                </span>
+                <h3>{title}</h3>
+                <p>{text}</p>
               </li>
             ))}
           </ol>
+        </div>
+      </section>
 
-          <ul className="sh-cb-terms" aria-label="Kısaca koşullar">
+      {/* koşullar */}
+      <section className="sh-cbp-terms-sect" aria-labelledby="cb-terms">
+        <div className="sh-cbp-col">
+          <h2 id="cb-terms">Kısaca koşullar</h2>
+          <ul className="sh-cbp-terms">
             {TERMS.map(t => (
               <li key={t.title}>
-                {t.title}
-                <span>{t.text}</span>
+                <Check size={20} strokeWidth={2.4} aria-hidden="true" />
+                <span>
+                  <b>{t.title}</b>
+                  <span>{t.text}</span>
+                </span>
               </li>
             ))}
           </ul>
+        </div>
+      </section>
 
-          <div className="sh-cb-faq">
-            <h2>Sorular</h2>
-            <FaqList items={FAQ} />
-          </div>
+      {/* sorular */}
+      <section className="sh-cbp-faq" aria-labelledby="cb-faq">
+        <div className="sh-cbp-col sh-cbp-col--narrow">
+          <h2 id="cb-faq">Sorular</h2>
+          <GiftFaq items={FAQ} />
         </div>
       </section>
 
       {/* kapanış */}
-      <section className="sh-sect sh-sect--cream sh-cb-end" aria-label="Rezervasyona başla">
-        <div className="sh-container">
-          <p className="sh-cb-end-sub">Sıradaki rotan seni bekliyor.</p>
-          <Link href="/tekne-kiralama" className="sh-cb-end-link">
-            <span>Tekneleri keşfet</span>
-            <ArrowRight size={52} strokeWidth={1.6} aria-hidden="true" />
-          </Link>
-          <p className="sh-cb-legal">
+      <section className="sh-cbp-end" aria-label="Rezervasyona başla">
+        <div className="sh-cbp-col sh-cbp-col--narrow">
+          <h2>Sıradaki rotan seni bekliyor</h2>
+          <p>Tekneni seç, rezervasyonunu yap; cashback kendiliğinden hesaplansın.</p>
+          <div className="sh-cbp-actions sh-cbp-actions--center">
+            <Link href="/tekne-kiralama" className="sh-btn--navy sh-cbp-btn">
+              Tekneleri keşfet <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
+            </Link>
+            <Link href="/deneyimler" className="sh-btn--white sh-cbp-btn">
+              Deneyimlere bak
+            </Link>
+          </div>
+          <p className="sh-cbp-legal">
             Ahoy Cashback oranları ve koşulları kampanya dönemlerine göre değişebilir. Kesin kurallar rezervasyon sırasında ve
             hesap sözleşmende yer alır.
           </p>
