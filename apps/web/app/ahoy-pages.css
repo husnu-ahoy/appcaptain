@@ -4325,3 +4325,104 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc--compact .sh-pc-buoy { width: 46px; height: 46px; margin-bottom: 14px; }
   .sh-pc--compact .sh-pc-call-actions .sh-btn { width: 100%; }
 }
+
+/* ==========================================================================
+   İlan sayfası (/listing/…) yazıları bir adım küçük (2026-12-21, sahibin isteği: "listing
+   sayfasındaki fontlar büyük, ana sayfa ve tekneler sayfasındaki gibi küçültelim").
+   Masaüstünde ~%86-88 (başlıklar 28→24, bölüm başlıkları 24→20.5, metin 17→15), telefonda
+   ~%94. Yalnız yazı boyutu: genişlikler, fotoğraflar ve boşluklar aynı. Seçiciler yukarıdaki
+   kurallarla aynı; sıra korunarak buraya yazıldı (önce genel, sonra 1199 / 860 / 640).
+   Açılan pencereler (.sh-sheet, .sh-trip), ödeme sayfası (.sh-ld-outline orada da var, bu yüzden
+   .sh-ld altına bağlı) ve rezervasyon sayfası değişmez.
+   ========================================================================== */
+.sh-bk-bar .sh-bk-price b { font-size: 17px; }
+.sh-bk-bar-dates { font-size: 12px; }
+.sh-ld-title { font-size: 24px; }
+.sh-ld-ref { font-size: 12.5px; }
+.sh-ld-act { font-size: 13px; }
+.sh-ld .sh-gal-all { font-size: 13px; }
+.sh-ld-sample-tag { font-size: 11.5px; }
+.sh-ld-sample-text { font-size: 13px; line-height: 20px; }
+.sh-ld-h2 { font-size: 20.5px; }
+.sh-ld-sub { font-size: 14px; line-height: 21px; }
+.sh-ld-place h2 { font-size: 18px; }
+.sh-ld-instant { font-size: 11.5px; }
+.sh-ld-facts { font-size: 15px; line-height: 23px; }
+.sh-ld-new { font-size: 14px; }
+.sh-ld-hl b { font-size: 15px; }
+.sh-ld-hl p { font-size: 13.5px; line-height: 20px; }
+.sh-ld-text { font-size: 15px; line-height: 24px; }
+.sh-ld-more { font-size: 14px; }
+.sh-ld .sh-ld-outline { font-size: 14px; }
+.sh-ld-list li { font-size: 15px; line-height: 22px; }
+.sh-ld-list small { font-size: 13px; }
+.sh-ld-promo h3 { font-size: 19px; }
+.sh-ld-promo p { font-size: 14px; line-height: 21px; }
+.sh-ld-cal .sh-cal-title { font-size: 15px; }
+.sh-ld-cal .sh-cal-wd { font-size: 12px; }
+.sh-ld-cal .sh-cal-day { font-size: 13px; }
+.sh-ld-cal-note { font-size: 13.5px; line-height: 20px; }
+.sh-ld-loc { font-size: 16px; }
+.sh-ld-map-btn { font-size: 13px; }
+.sh-ld-cols b { font-size: 15px; }
+.sh-ld-cols p { font-size: 13.5px; line-height: 20px; }
+.sh-ld-ask { font-size: 14px; line-height: 20px; }
+.sh-ld-foot { font-size: 13.5px; line-height: 21px; }
+.sh-bk-price { font-size: 14px; }
+.sh-bk-price b { font-size: 24px; }
+.sh-bk-sub { font-size: 12.5px; }
+.sh-bk-models button { font-size: 13px; }
+.sh-bk-facts li { font-size: 13px; }
+.sh-bk-dates b { font-size: 14px; }
+.sh-bk-cta { font-size: 14.5px; }
+.sh-bk-note { font-size: 13px; }
+.sh-bk-sum { font-size: 13px; }
+.sh-bk-tabs a { font-size: 14px; }
+.sh-bk-top-cta .sh-bk-price { font-size: 13px; }
+.sh-bk-top-cta .sh-bk-price b { font-size: 17px; }
+.sh-bk-top-cta small { font-size: 12px; }
+.sh-ld-host-text b { font-size: 16px; }
+.sh-ld-host-text p { font-size: 13.5px; }
+.sh-ld-outline.sh-ld-host-btn { font-size: 13px; }
+/* "ahoy! güvende" kutusu ve "Tüm tekneleri gör" (kutu başka sayfalarda da var: yalnız ilan sayfası) */
+.sh-ld .sh-ag-mark { font-size: 33px; }
+.sh-ld .sh-ag-title { margin-top: 16px; font-size: 17.5px; line-height: 24px; }
+.sh-ld .sh-ag-text { font-size: 14.5px; line-height: 22px; }
+.sh-ld-similar-head .sh-link-arrow { font-size: 15px; }
+@media (max-width: 1199px) {
+  .sh-bk-tabs a { font-size: 13px; }
+}
+@media (max-width: 860px) {
+  .sh-ld .sh-ag-mark { font-size: 29px; }
+  .sh-ld .sh-ag-title { font-size: 17px; line-height: 23px; }
+  .sh-ld .sh-ag-text { font-size: 14.5px; line-height: 22px; }
+  .sh-ld-title { font-size: 23.5px; }
+  .sh-ld-h2 { font-size: 20.5px; }
+  .sh-ld-place h2 { font-size: 18px; }
+  .sh-ld-facts { font-size: 15px; }
+  .sh-ld-text { font-size: 15px; }
+  .sh-ld-list li { font-size: 15px; }
+  .sh-ld-promo h3 { font-size: 19px; }
+  .sh-ld-ask { font-size: 14px; }
+  .sh-ld-host-text b { font-size: 16px; }
+}
+@media (max-width: 640px) {
+  .sh-ld-place h2 { font-size: 17px; }
+  .sh-ld-facts { font-size: 14.5px; }
+  .sh-ld-new { font-size: 14.5px; }
+  .sh-ld-host-text b { font-size: 15px; }
+  .sh-ld-host-text p { font-size: 13.5px; }
+  .sh-ld-hl b { font-size: 15px; }
+  .sh-ld-hl p { font-size: 13.5px; }
+  .sh-ld-text { font-size: 14.5px; }
+  .sh-ld-more { font-size: 14px; }
+  .sh-ld-sub { font-size: 14.5px; }
+  .sh-ld .sh-ld-outline { font-size: 14px; }
+  .sh-ld-promo p { font-size: 14.5px; }
+  .sh-ld-list li { font-size: 14.5px; }
+  .sh-ld-list small { font-size: 13px; }
+  .sh-ld-cols b { font-size: 15px; }
+  .sh-ld-cols p { font-size: 13.5px; }
+  .sh-bk-bar .sh-bk-price { font-size: 13px; }
+  .sh-bk-bar .sh-bk-price b { font-size: 18px; }
+}
