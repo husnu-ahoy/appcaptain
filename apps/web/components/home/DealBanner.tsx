@@ -19,8 +19,8 @@ export default function DealBanner() {
   )
 }
 
-/** Yüzde işaretli etiket ve parıltı çizgileri (tasarımdaki ikon). */
-function DealIcon() {
+/** Yüzde işaretli etiket ve parıltı çizgileri (tasarımdaki ikon). /cashback'teki bant da kullanır. */
+export function DealIcon() {
   return (
     <svg className="sh-deal-ico" viewBox="0 0 48 50" aria-hidden="true">
       <g fill="none" stroke="#7CF98D" strokeWidth="2.3" strokeLinecap="round">
