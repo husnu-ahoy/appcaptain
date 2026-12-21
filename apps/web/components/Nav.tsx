@@ -1,7 +1,6 @@
 'use client'
 
 import Image from 'next/image'
-import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -24,16 +23,16 @@ import {
   MessageSquare,
   Search,
   Settings,
+  Gift,
   UserPlus,
   UserRound,
   type LucideIcon,
 } from 'lucide-react'
 import { Logo } from '@/components/home/Logo'
-import { CAPTAIN_APP_URL, SITE_URL } from '@/lib/siteLinks'
+import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
+import { applyPendingInvite } from '@/lib/invite'
 import { displayName, initials } from '@/lib/account'
 
-/** "Arkadaşını davet et" penceresi; yalnız açılınca yüklenir. */
-const ShareModal = dynamic(() => import('@/components/sh/ShareModal'), { ssr: false })
 
 function fmtShort(d: Date) {
   return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
@@ -65,6 +64,7 @@ const NAV_LINKS: { href: string; label: string; match: (path: string) => boolean
  */
 const USER_MENU_LINKS = [
   { href: '/cashback', label: 'Cashback Programı', icon: BadgePercent },
+  { href: '/hediye-karti', label: 'Hediye kartı', icon: Gift },
   { href: '/hakkimizda', label: 'Hakkımızda', icon: Info },
 ]
 /** Giriş yapmış müşterinin hesap bağlantıları (menünün üstünde, ikonlu). */
@@ -108,9 +108,6 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
   const [user, setUser] = useState<User | null>(null)
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | null>(null)
   const closeAuth = useCallback(() => setAuthModalMode(null), [])
-  // menüdeki "Arkadaşını davet et": sitenin bağlantısını paylaşma penceresi
-  const [inviteOpen, setInviteOpen] = useState(false)
-  const closeInvite = useCallback(() => setInviteOpen(false), [])
 
   // üstteyken bağlantılar, kaydırınca kompakt arama
   const [compact, setCompact] = useState(false)
@@ -130,8 +127,10 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
     supabase.auth.getUser().then(({ data }) => setUser(data.user))
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
+      // davet bağlantısıyla gelip yeni üye olduysa kodu bir kez kaydet (lib/invite.ts; eski hesap ve kendi kodu yazılmaz)
+      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') void applyPendingInvite(session?.user)
     })
     return () => subscription.unsubscribe()
   }, [])
@@ -383,17 +382,14 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                         <MenuRow icon={Heart} label="İstek listesi" chevron />
                       </Link>
                     )}
-                    <button
-                      type="button"
-                      className="nav-ud-item nav-ud-item--button"
+                    <Link
+                      href="/davet"
+                      className={`nav-ud-item${pathname === '/davet' ? ' is-current' : ''}`}
                       role="menuitem"
-                      onClick={() => {
-                        setUserMenuOpen(false)
-                        setInviteOpen(true)
-                      }}
+                      onClick={() => setUserMenuOpen(false)}
                     >
                       <MenuRow icon={UserPlus} label="Arkadaşını davet et" chevron />
-                    </button>
+                    </Link>
                     {USER_MENU_LINKS.map(({ href, label, icon }) => (
                       <Link
                         key={href}
@@ -503,16 +499,6 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
       </nav>
 
       {authModalMode ? <AuthModal initialMode={authModalMode} onClose={closeAuth} /> : null}
-      {inviteOpen ? (
-        <ShareModal
-          heading="Arkadaşını davet et"
-          url={SITE_URL}
-          title="Ahoy Boat"
-          subtitle="Türkiye’de tekne kiralama ve deniz deneyimleri"
-          image="/og-default.jpg"
-          onClose={closeInvite}
-        />
-      ) : null}
     </>
   )
 }

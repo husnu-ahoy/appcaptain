@@ -292,3 +292,37 @@ export async function sendConversationMessage(id: string, content: string): Prom
   });
   return data.message;
 }
+
+/** A gift card request from /hediye-karti (API: POST /public/gift-card-requests). No money is taken online. */
+export interface GiftCardRequest {
+  amount: number;
+  recipientName: string;
+  recipientEmail?: string;
+  message?: string;
+  senderName: string;
+  senderEmail: string;
+  senderPhone?: string;
+}
+
+/**
+ * Sends a gift card request to the Ahoy team. Resolves with the request reference
+ * ("#AB12CD34"); throws with a Turkish message otherwise.
+ */
+export async function requestGiftCard(input: GiftCardRequest, turnstileToken?: string | null): Promise<string> {
+  const res = await fetch(`${BASE}/public/gift-card-requests`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...input, ...(turnstileToken ? { turnstileToken } : {}) }),
+  });
+  let data: { reference?: string; message?: string; fields?: { message?: string }[] } = {};
+  try {
+    data = await res.json();
+  } catch {
+    // body yoksa genel mesaj kalır
+  }
+  if (res.ok) return data.reference ?? "";
+  const fallback = "Talebin gönderilemedi. Lütfen biraz sonra tekrar dene.";
+  if (res.status === 400) throw new Error(data.fields?.[0]?.message ?? data.message ?? fallback);
+  if (res.status === 429) throw new Error(data.message ?? fallback);
+  throw new Error(fallback);
+}

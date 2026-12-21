@@ -86,6 +86,8 @@ export default async function SiteHaritasiPage() {
         { href: '/hakkimizda', label: 'Hakkımızda' },
         { href: '/neden-ahoy#iletisim', label: 'İletişim' },
         { href: '/cashback', label: 'Cashback programı' },
+        { href: '/hediye-karti', label: 'Hediye kartı' },
+        { href: '/davet', label: 'Arkadaşını davet et' },
         { href: '/site-haritasi', label: 'Site haritası' },
         { href: '/gizlilik', label: 'Gizlilik politikası ve KVKK' },
       ],

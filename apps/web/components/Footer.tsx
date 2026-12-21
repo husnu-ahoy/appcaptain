@@ -26,7 +26,7 @@ const COLUMNS = [
     title: 'Keşfet',
     links: [
       { label: 'Hakkımızda', href: '/hakkimizda' },
-      { label: 'Arkadaşını Davet Et', href: '#' },
+      { label: 'Arkadaşını Davet Et', href: '/davet' },
       { label: 'Müşteri Yorumları', href: '#' },
       { label: 'Blog', href: '/blog' },
       { label: 'İletişim', href: '/neden-ahoy#iletisim' },

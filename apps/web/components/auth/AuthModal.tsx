@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, Gift, Loader2, MailCheck, ShieldChe
 import { IconBrandAppleFilled } from '@tabler/icons-react'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { supabase } from '@/lib/supabase'
+import { pendingInvite } from '@/lib/invite'
 
 /**
  * Giriş / kayıt penceresi — e-posta ile devam akışı:
@@ -113,10 +114,16 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     }
 
     if (step === 'signup') {
+      const invitedBy = pendingInvite()
       const { error: err } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.href, captchaToken },
+        options: {
+          emailRedirectTo: window.location.href,
+          captchaToken,
+          // davet bağlantısıyla geldiyse kod hesaba yazılır (lib/invite.ts)
+          ...(invitedBy ? { data: { invited_by: invitedBy } } : {}),
+        },
       })
       setLoading(false)
       captcha.reset()
