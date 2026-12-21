@@ -1,9 +1,20 @@
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, ClipboardCheck, FileText, MessageCircle, Phone, Plus, Sailboat, Search, Send, WalletCards } from 'lucide-react'
-import WhyPanorama from '@/components/pages/WhyPanorama'
-import { SitePhone } from '@/components/pages/AboutArt'
+import { ArrowRight, ChevronRight, MessageCircle, Phone, Plus } from 'lucide-react'
+import AboutPhoneDemo from '@/components/pages/AboutPhoneDemo'
+import {
+  Cashback,
+  ChatBubble,
+  FileCheck,
+  InstantBolt,
+  Lifebuoy,
+  SecurePayment,
+  Tag,
+  type AhoyIcon,
+} from '@/components/icons/ahoyIcons'
+import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 
 export const metadata: Metadata = {
   title: 'Hakkımızda — AhoyBoat',
@@ -12,35 +23,37 @@ export const metadata: Metadata = {
 }
 
 /**
- * /hakkimizda (2026-12-20'de /neden-ahoy ile yer değiştirdi): yuvarlak köşeli, kenardan kenara
- * panellerle sade bir düzen (sh-pc- sınıfları, /neden-ahoy ile ortak). İstanbul panoraması, kumsal fotoğrafı üstünde buzlu cam başlık kartı,
- * mavi şeritte canlı sitenin telefon ekranlarıyla üç söz, koy fotoğrafından beyaza eriyen
- * "Nasıl çalışır?", soluk logolu cashback paneli, sık sorulanlar ve açık deniz kapanışı.
+ * /hakkimizda (12-21, sahibin gönderdiği bir yat kiralama sitesinin "Hakkımızda" sayfası düzeninde; metinler,
+ * renkler, ikonlar ve fotoğraflar bizim). Sıra: kapak fotoğraflı açılış, dört adım (büyük numaralar; referanstaki
+ * rakam şeridinin yerinde, uydurma sayı yok), "Bizi denedin mi?" telefonu, üç fotoğraflık şerit, altı neden
+ * (ikon setinin açık mavi lekeli hâli), kaptanlar paneli, sık sorulanlar. Sınıflar sh-ab- (ahoy-about.css).
  */
 
-const PROMISES = [
-  {
-    icon: ClipboardCheck,
-    title: 'İncelenmiş ilanlar',
-    text: 'Her ilan yayına girmeden önce ekibimiz tarafından incelenir; ruhsat ve sigorta belgeleri AhoyBoat’a yüklenir.',
-  },
-  {
-    icon: WalletCards,
-    title: 'Ödeme onaydan sonra',
-    text: 'Talep gönderirken hiçbir ücret ödemezsin. Ödeme, kaptan talebini onayladıktan sonra alınır.',
-  },
-  {
-    icon: FileText,
-    title: 'Açık koşullar',
-    text: 'Fiyat, fiyata dahil olanlar, iptal politikası ve tekne kuralları rezervasyondan önce ilanda yazar.',
-  },
+const STEPS = [
+  { title: 'Tekneni keşfet', text: 'Konuma, tekne tipine ve bütçene göre filtrele.' },
+  { title: 'Kaptana sor', text: 'Aklına takılanı rezervasyondan önce mesajla sor.' },
+  { title: 'Talebini gönder', text: 'Tarihini ve kişi sayısını seç; bu aşamada ödeme yok.' },
+  { title: 'Denize açıl', text: 'Kaptan onaylayınca rezervasyonun kesinleşir.' },
 ]
 
-const STEPS = [
-  { icon: Search, title: 'Tekneni keşfet', text: 'Lokasyona, tekne tipine ve bütçene göre filtrele; ilanları fotoğraf, imkan ve koşullarıyla karşılaştır.' },
-  { icon: MessageCircle, title: 'Kaptana sor', text: 'Aklına takılanı rezervasyondan önce kaptana mesajla sor, yanıtını Mesajlar sayfasından takip et.' },
-  { icon: Send, title: 'Talebini gönder', text: 'Tarihini ve kişi sayısını seç, talebini ilet. Bu aşamada hiçbir ödeme yapmazsın.' },
-  { icon: Sailboat, title: 'Denize açıl', text: 'Kaptan onaylayınca rezervasyonun kesinleşir. Gerisi güneş, deniz ve rüzgâr.' },
+const PROOFS: { icon: AhoyIcon; title: string; text: string }[] = [
+  { icon: SecurePayment, title: 'Talep ücretsiz', text: 'Ödeme, kaptan talebini onayladıktan sonra alınır.' },
+  { icon: InstantBolt, title: 'Anında rezervasyon', text: 'Etiketli teknelerde onay beklemeden kesinleşir.' },
+]
+
+const REASONS: { icon: AhoyIcon; title: string; text: string }[] = [
+  { icon: FileCheck, title: 'İncelenmiş ilanlar', text: 'Her ilan yayına girmeden önce ekibimiz tarafından incelenir.' },
+  { icon: SecurePayment, title: 'Ödeme onaydan sonra', text: 'Talep gönderirken ödeme yapmazsın; ödeme kaptan onaylayınca alınır.' },
+  { icon: Tag, title: 'Açık koşullar', text: 'Fiyata dahil olanlar ve iptal politikası rezervasyondan önce ilanda yazar.' },
+  { icon: ChatBubble, title: 'Kaptana doğrudan sor', text: 'Sorularını rezervasyondan önce kaptana mesajla iletebilirsin.' },
+  { icon: Cashback, title: '%15’e varan cashback', text: 'Onaylanan rezervasyonlarda tutarın %5–15’i AhoyBoat bakiyene eklenir.' },
+  { icon: Lifebuoy, title: 'Destek ekibi yanında', text: 'Bir sorun olursa WhatsApp’tan ya da telefonla bize ulaşabilirsin.' },
+]
+
+const CAPTAIN_FACTS = [
+  { big: 'İstanbul', small: 'saatlik Boğaz turları' },
+  { big: 'Ege ve Akdeniz', small: 'günlük ve haftalık kiralama' },
+  { big: 'Tek panel', small: 'ilan, takvim, fiyat ve mesajlar' },
 ]
 
 const FAQ = [
@@ -70,168 +83,206 @@ const FAQ = [
   },
 ]
 
-export default function HakkimizdaPage() {
+function Kicker({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <div className="sh-pc">
-      {/* ---------- açılış: İstanbul panoraması + ortalı başlık ---------- */}
-      <WhyPanorama />
+    <h2 className="sh-ab-kicker" id={id}>
+      {children}
+    </h2>
+  )
+}
 
-      {/* ---------- giriş: kumsal fotoğrafı üstünde buzlu cam kart ---------- */}
-      <section className="sh-pc-panel sh-pc-frost" aria-labelledby="na-title">
-        <div className="sh-pc-frost-photo">
-          {/* Fotoğraf: Unsplash (a1sw1TdEP5g, Süleyman Coşkun) — Unsplash Lisansı */}
-          <Image src="/pages/neden-sahil.webp" alt="Havadan görünen kumsal ve turkuaz deniz" fill sizes="100vw" />
-        </div>
+export default function HakkimizdaPage() {
+  const half = Math.ceil(FAQ.length / 2)
+  return (
+    <div className="sh-ab">
+      {/* ---------- açılış: solda yazı, sağda kapak fotoğrafı ---------- */}
+      <section className="sh-ab-hero" aria-labelledby="ab-title">
         <div className="sh-container">
-          <div className="sh-pc-frost-card">
-            <p className="sh-pc-kicker sh-pc-kicker--caps">Hakkımızda</p>
-            <h1 className="sh-pc-h1" id="na-title">
-              Denize açılmanın en güvenli yolu.
-            </h1>
-            <span className="sh-pc-wave-rule" aria-hidden="true" />
-            <p className="sh-pc-lede">Doğrulanmış kaptanlar, incelenmiş ilanlar ve açık koşullarla tekne kiralamak artık bir otel rezervasyonu kadar kolay.</p>
-            <div className="sh-pc-ctas sh-pc-ctas--center">
-              <Link href="/tekne-kiralama" className="sh-btn sh-btn--navy">
-                Tekneleri keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-              </Link>
-              <a href="#nasil-calisir" className="sh-pc-textlink">
-                Nasıl çalışır?
-              </a>
+          <nav className="sh-ab-crumbs" aria-label="Sayfa yolu">
+            <Link href="/">Ana sayfa</Link>
+            <ChevronRight size={14} strokeWidth={1.8} aria-hidden="true" />
+            <span aria-current="page">Hakkımızda</span>
+          </nav>
+          <div className="sh-ab-hero-grid">
+            <div className="sh-ab-hero-copy">
+              <p className="sh-ab-kicker sh-ab-kicker--p">Hakkımızda</p>
+              <h1 className="sh-ab-h1" id="ab-title">
+                <span>Kaptanını bul.</span> <span>Denize açıl.</span>
+              </h1>
+              <p className="sh-ab-lede">
+                İstanbul’da saatlik Boğaz turlarından Ege ve Akdeniz’de günlük ve haftalık kiralamaya: doğrulanmış kaptanlar,
+                incelenmiş ilanlar ve açık koşullar tek yerde.
+              </p>
+              <div className="sh-ab-ctas">
+                <Link href="/tekne-kiralama" className="sh-btn sh-btn--navy">
+                  Tekneleri keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+                </Link>
+                <a href="#nasil-calisir" className="sh-ab-textlink">
+                  Nasıl çalışır?
+                </a>
+              </div>
+            </div>
+            <div className="sh-ab-hero-media">
+              {/* Fotoğraf: Markos Mant, Unsplash (0nKRq0IknHw) — Unsplash Lisansı */}
+              <Image
+                src="/pages/hakkimizda/kapak.webp"
+                alt="Gün batımında bir yelkenlinin güvertesi ve pruvada oturan misafirler"
+                fill
+                priority
+                sizes="(max-width: 860px) 100vw, 56vw"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ---------- üç söz: mavi şerit, solda canlı sitenin telefon ekranları ---------- */}
-      <section className="sh-pc-band-wrap" aria-labelledby="na-promises">
-        <div className="sh-pc-band">
-          <div className="sh-container sh-pc-band-grid">
-            <div className="sh-pc-band-phones" role="img" aria-label="ahoyboat.com telefondan: ana sayfa, cashback kartı ve İstanbul haritası">
-              <SitePhone src="/pages/neden-site-harita.webp" className="is-back" />
-              <SitePhone src="/pages/neden-site-cashback.webp" className="is-mid" />
-              <SitePhone src="/pages/hakkimizda-site-telefon.webp" className="is-front" />
-            </div>
-            <div className="sh-pc-band-copy">
-              <span className="sh-pc-band-icon">
-                <Image src="/brand/ahoy-mark.png" alt="" width={1244} height={547} sizes="64px" />
-              </span>
-              <h2 className="sh-pc-band-title" id="na-promises">
-                Tekne kiralamak; doğru kaptanı bulmak, fiyatı netleştirmek ve içinin rahat etmesi demek. <span>AhoyBoat bu üçünü tek yerde topluyor.</span>
-              </h2>
-            </div>
-            <ul className="sh-pc-band-list">
-              {PROMISES.map(({ icon: Icon, title, text }) => (
-                <li key={title}>
-                  <span className="sh-pc-band-ico" aria-hidden="true">
-                    <Icon size={24} strokeWidth={1.7} />
-                  </span>
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- nasıl çalışır: koy fotoğrafı beyaza erir ---------- */}
-      <section className="sh-pc-panel sh-pc-fade" id="nasil-calisir" aria-labelledby="na-how">
-        <div className="sh-pc-fade-photo">
-          {/* Fotoğraf: Unsplash (6RsTNfL8RI8; fotoğrafçının etiketi: Ağıl Koyu, Bozburun) — Unsplash Lisansı */}
-          <Image src="/pages/neden-koy.webp" alt="Havadan bir koy ve kıyı boyunca demirli tekneler" fill sizes="100vw" />
-        </div>
-        <div className="sh-container sh-pc-fade-body">
-          <div className="sh-pc-head sh-pc-head--center">
-            <h2 className="sh-pc-h2" id="na-how">
-              Nasıl çalışır?
-            </h2>
-            <p className="sh-pc-sub">Keşfetmekten demir almaya kadar dört adım.</p>
-          </div>
-          <ol className="sh-pc-cols sh-pc-cols--4 sh-pc-cols--center">
-            {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title}>
-                <Icon className="sh-pc-cols-ico" size={34} strokeWidth={1.2} aria-hidden="true" />
-                <span className="sh-pc-cols-num" aria-hidden="true">
+      {/* ---------- dört adım: büyük numaralar ---------- */}
+      <section className="sh-ab-steps" id="nasil-calisir" aria-labelledby="ab-steps">
+        <div className="sh-container">
+          <h2 className="sh-ab-sr" id="ab-steps">
+            Nasıl çalışır?
+          </h2>
+          <ol className="sh-ab-steps-list">
+            {STEPS.map((s, i) => (
+              <li key={s.title}>
+                <span className="sh-ab-num" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <b>{s.title}</b>
+                <span>{s.text}</span>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* ---------- cashback: soluk logolu lacivert panel ---------- */}
-      <section className="sh-pc-panel sh-pc-brand" aria-labelledby="na-cash">
-        <Image className="sh-pc-brand-mark" src="/brand/ahoy-mark-line.png" alt="" width={1600} height={712} sizes="760px" />
-        <div className="sh-container sh-pc-brand-grid">
-          <div className="sh-pc-brand-copy">
-            <p className="sh-pc-kicker">AhoyBoat Cashback</p>
-            <h2 className="sh-pc-h2" id="na-cash">
-              Her onaylı rezervasyonda %15’e varan cashback
-            </h2>
-            <p className="sh-pc-sub">Onaylanan rezervasyonlarda tutarın %5 ile %15 arası AhoyBoat bakiyene eklenir; bir sonraki kiralamanda kullanabilirsin.</p>
-            <div className="sh-pc-ctas">
-              <Link href="/cashback" className="sh-btn sh-btn--white">
-                Cashback’i keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+      {/* ---------- bizi denedin mi: açık mavi leke üstünde telefon ---------- */}
+      <section className="sh-ab-try" aria-labelledby="ab-try">
+        <div className="sh-container sh-ab-try-grid">
+          <div className="sh-ab-try-art">
+            <AboutPhoneDemo />
+          </div>
+          <div className="sh-ab-try-copy">
+            <Kicker id="ab-try">Bizi denedin mi?</Kicker>
+            <p className="sh-ab-h2">Limanları tek tek gezmene gerek yok: tekneler, fiyatlar ve koşullar tek yerde.</p>
+            <p className="sh-ab-sub">Kaptanların ilanlarını karşılaştır, aklına takılanı sor, talebini gönder.</p>
+            <ul className="sh-ab-proofs">
+              {PROOFS.map(({ icon: Icon, title, text }) => (
+                <li key={title}>
+                  <Icon size={44} tone="blob" />
+                  <span>
+                    <b>{title}</b>
+                    {text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="sh-ab-ctas">
+              <Link href="/tekne-kiralama" className="sh-btn sh-btn--navy">
+                Tekne ara <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ---------- sık sorulanlar ---------- */}
-      <section className="sh-pc-sect" aria-labelledby="na-faq">
-        <div className="sh-container sh-pc-faq">
-          <div>
-            <h2 className="sh-pc-h2" id="na-faq">
-              Sık sorulan sorular
-            </h2>
-            <p className="sh-pc-sub">Rezervasyon, ödeme ve iptal hakkında merak edilenler.</p>
-            <div className="sh-pc-help">
-              <a href="https://wa.me/908504339071">
-                <MessageCircle size={18} strokeWidth={1.7} aria-hidden="true" /> WhatsApp’tan yaz
-              </a>
-              <a href="tel:08504339070">
-                <Phone size={18} strokeWidth={1.7} aria-hidden="true" /> 0850 433 9070
-              </a>
-            </div>
-          </div>
-          <div className="sh-pc-faq-list">
-            {FAQ.map(it => (
-              <details key={it.q}>
-                <summary>
-                  {it.q}
-                  <Plus size={20} strokeWidth={1.6} aria-hidden="true" />
-                </summary>
-                <p>{it.a}</p>
-              </details>
-            ))}
-          </div>
+      {/* ---------- fotoğraf şeridi ---------- */}
+      <section className="sh-ab-strip" aria-label="Denizden kareler">
+        <div className="sh-ab-strip-grid">
+          <figure>
+            {/* Fotoğraf: Crab Lens, Pexels (32844548; Boğaz, Arnavutköy açıkları) — Pexels Lisansı */}
+            <Image src="/pages/hakkimizda/bogaz.webp" alt="Boğaz’da hızla ilerleyen bir motorlu tekne" fill sizes="(max-width: 860px) 100vw, 34vw" />
+          </figure>
+          <figure>
+            {/* Fotoğraf: Unsplash (h_YjxPtkRHA) — Unsplash Lisansı */}
+            <Image src="/pages/hakkimizda/guverte.webp" alt="Yelkenlinin pruvasında oturup kıyıyı izleyen arkadaşlar" fill sizes="(max-width: 860px) 50vw, 34vw" />
+          </figure>
+          <figure>
+            {/* Fotoğraf: Unsplash (p0yuGXaDu1Q) — Unsplash Lisansı */}
+            <Image src="/pages/hakkimizda/gulet.webp" alt="Durgun mavi denizde iki direkli bir gulet" fill sizes="(max-width: 860px) 50vw, 34vw" />
+          </figure>
         </div>
       </section>
 
-      {/* ---------- kapanış: açık deniz ---------- */}
-      <section className="sh-pc-panel sh-pc-sea sh-pc-sea--end" aria-labelledby="na-end">
-        <div className="sh-pc-sea-photo">
-          {/* Fotoğraf: Unsplash (sYzFIusQp3Q) — Unsplash Lisansı */}
-          <Image src="/pages/neden-deniz.webp" alt="" fill sizes="100vw" />
+      {/* ---------- altı neden ---------- */}
+      <section className="sh-ab-reasons" aria-labelledby="ab-reasons">
+        <div className="sh-container">
+          <Kicker id="ab-reasons">AhoyBoat’u seçmen için 6 neden</Kicker>
+          <ul className="sh-ab-reasons-grid">
+            {REASONS.map(({ icon: Icon, title, text }) => (
+              <li key={title}>
+                <Icon size={52} tone="blob" />
+                <span>
+                  <b>{title}</b>
+                  {text}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="sh-container sh-pc-sea-body sh-pc-sea-body--center">
-          <h2 className="sh-pc-h2" id="na-end">
-            Rotanı çizmeye hazır mısın?
-          </h2>
-          <p className="sh-pc-sub">Eşsiz koylar, güvenilir kaptanlar ve sana uygun tekneler seni bekliyor.</p>
-          <div className="sh-pc-ctas sh-pc-ctas--center">
-            <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">
-              Tekneleri keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-            </Link>
-            <Link href="/deneyimler" className="sh-pc-btn-ghost">
-              Deneyimler
-            </Link>
+      </section>
+
+      {/* ---------- kaptanlar ve tekne sahipleri ---------- */}
+      <section className="sh-ab-captains" aria-labelledby="ab-captains">
+        <svg className="sh-ab-waves" viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5, 6].map(i => (
+            <path key={i} d={`M0 ${60 + i * 28} C 120 ${30 + i * 28}, 220 ${100 + i * 28}, 340 ${64 + i * 28} S 520 ${40 + i * 28}, 600 ${70 + i * 28}`} />
+          ))}
+        </svg>
+        <div className="sh-container sh-ab-captains-grid">
+          <div>
+            <Kicker id="ab-captains">Kaptanlar ve tekne sahipleri</Kicker>
+            <p className="sh-ab-big">
+              AhoyBoat, teknesini kiraya veren kaptanlarla denize açılmak isteyenleri buluşturur. Kaptanlar ilanlarını, takvimlerini
+              ve fiyatlarını Kaptan Paneli’nden yönetir; talepleri ve mesajları tek yerden yanıtlar.
+            </p>
+            <div className="sh-ab-ctas">
+              <Link href="/partner" className="sh-btn sh-btn--white">
+                Tekneni listele <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+              </Link>
+              <a href={CAPTAIN_APP_URL} className="sh-ab-textlink">
+                Kaptan Paneli’ne git
+              </a>
+            </div>
+          </div>
+          <ul className="sh-ab-facts">
+            {CAPTAIN_FACTS.map(f => (
+              <li key={f.big}>
+                <b>{f.big}</b>
+                <span>{f.small}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ---------- sık sorulanlar: iki sütun, +/− ---------- */}
+      <section className="sh-ab-faq" aria-labelledby="ab-faq">
+        <div className="sh-container">
+          <Kicker id="ab-faq">Sık sorulan sorular</Kicker>
+          <div className="sh-ab-faq-grid">
+            {[FAQ.slice(0, half), FAQ.slice(half)].map((col, c) => (
+              <div className="sh-ab-faq-col" key={c}>
+                {col.map(it => (
+                  <details key={it.q} className="sh-ab-faq-item">
+                    <summary>
+                      <span>{it.q}</span>
+                      <Plus size={20} strokeWidth={1.7} aria-hidden="true" />
+                    </summary>
+                    <p>{it.a}</p>
+                  </details>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="sh-ab-help">
+            <span>Başka bir sorun mu var?</span>
+            <a href="https://wa.me/908504339071" className="sh-btn sh-btn--white">
+              <MessageCircle size={18} strokeWidth={1.7} aria-hidden="true" /> WhatsApp’tan yaz
+            </a>
+            <a href="tel:08504339070" className="sh-btn sh-btn--white">
+              <Phone size={18} strokeWidth={1.7} aria-hidden="true" /> 0850 433 9070
+            </a>
           </div>
         </div>
       </section>

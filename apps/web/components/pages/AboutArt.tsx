@@ -314,15 +314,3 @@ export function LifebuoyIcon() {
     </svg>
   )
 }
-
-/** Mavi şeritteki küçük telefon: canlı sitenin gerçek ekran görüntüsü. */
-export function SitePhone({ src, className }: { src: string; className?: string }) {
-  return (
-    <span className={`sh-pc-mini-phone${className ? ` ${className}` : ''}`}>
-      <span className="sh-pc-mini-phone-screen">
-        <Image src={src} alt="" width={900} height={1948} sizes="240px" />
-        <span className="sh-pc-mini-phone-island" />
-      </span>
-    </span>
-  )
-}

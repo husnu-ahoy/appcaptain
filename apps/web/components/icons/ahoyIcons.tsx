@@ -516,6 +516,29 @@ export const SecurePayment = icon(
   </>,
 )
 
+/** Konuşma balonu: kaptana mesaj (/hakkimizda, 12-21). */
+export const ChatBubble = icon(
+  'ChatBubble',
+  <>
+    <path d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4z" />
+    <circle cx="8.6" cy="10" r="0.9" {...F} />
+    <circle cx="12" cy="10" r="0.9" {...F} />
+    <circle cx="15.4" cy="10" r="0.9" {...F} />
+  </>,
+)
+
+/** Cashback: yüzdenin çevresinde geri dönen ok (/hakkimizda, 12-21). */
+export const Cashback = icon(
+  'Cashback',
+  <>
+    <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+    <path d="M17.18 3.58l.48 2.76-2.76.48" />
+    <path d="M9.6 14.4l4.8-4.8" />
+    <circle cx="9.9" cy="9.9" r="1.1" {...F} />
+    <circle cx="14.1" cy="14.1" r="1.1" {...F} />
+  </>,
+)
+
 export const Gift = icon(
   'Gift',
   <>
