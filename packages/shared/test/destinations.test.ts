@@ -63,7 +63,7 @@ test("empty optional texts are dropped, not stored as empty strings", () => {
 test("page texts fall back to sensible defaults", () => {
   const t = destinationTexts({ tr: { name: "Göcek", intro: "Koylarıyla ünlü." } });
   assert.equal(t.title, "Göcek tekne kiralama");
-  assert.equal(t.seoTitle, "Göcek Tekne Kiralama | Ahoy");
+  assert.equal(t.seoTitle, "Göcek Tekne Kiralama | AhoyBoat");
   assert.equal(t.seoDescription, "Koylarıyla ünlü.");
   const bare = destinationTexts({ tr: { name: "Kaş" } });
   assert.match(bare.seoDescription, /^Kaş çevresinden kalkan tekneleri/);

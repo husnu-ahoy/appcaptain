@@ -192,7 +192,7 @@ export function destinationTexts(content: unknown, locale: DestinationLocale = "
     title: l.title?.trim() || `${name} tekne kiralama`,
     intro,
     body: l.body?.trim() || null,
-    seoTitle: l.seoTitle?.trim() || `${name} Tekne Kiralama | Ahoy`,
+    seoTitle: l.seoTitle?.trim() || `${name} Tekne Kiralama | AhoyBoat`,
     seoDescription:
       l.seoDescription?.trim() ||
       (intro ? intro.slice(0, DESTINATION_LIMITS.seoDescription) : `${name} çevresinden kalkan tekneleri karşılaştır, doğrulanmış kaptanlarla güvenle kirala.`),
