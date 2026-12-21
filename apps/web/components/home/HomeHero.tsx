@@ -38,6 +38,11 @@ const PICKER_TITLE: Record<Sheet, string> = {
   place: 'Nereye?',
 }
 
+/** Başlıkta *yıldız* arasındaki kelimeleri <b> yapar: "planın *deniz* olsun." → planın <b>deniz</b> olsun. */
+function boldWords(text: string) {
+  return text.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))
+}
+
 /**
  * Ana sayfa hero'su (tasarım: "Hero B · bilet fiyatına denize çık").
  * Solda başlık ve sekmeli arama, sağda bilet fiyatlı fotoğraf kartı.
@@ -49,6 +54,7 @@ const PICKER_TITLE: Record<Sheet, string> = {
  * variant "c" (deneme): aynı arama, tam genişlik koy fotoğrafının üstünde; altında
  * tek dokunuşla arayan popüler rotalar, köşede bilet fiyatı.
  */
+
 export default function HomeHero({
   ticket,
   variant = 'b',
@@ -409,8 +415,8 @@ export default function HomeHero({
       <div className="sh-container sh-hc-inner">
         {/* Telefonda da fotoğraf bütün bloğun arkasındadır: başlık, arama kartı ve popüler rotalar fotoğrafın üstünde. */}
         <div className="sh-hc-copy">
-          <h1 className="sh-hc-title">
-            <span className="l1">{HERO_C.title[0]}</span> <span className="l2">{HERO_C.title[1]}</span>
+          <h1 className="sh-hc-title sh-hc-title--mix">
+            <span className="l1">{boldWords(HERO_C.title[0])}</span> <span className="l2">{boldWords(HERO_C.title[1])}</span>
           </h1>
           <p className="sh-hc-lede">{HERO_C.lede}</p>
         </div>

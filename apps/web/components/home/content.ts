@@ -14,7 +14,8 @@ export const HERO = {
 /** Hero C (deneme): tam genişlik koy fotoğrafı, üstünde aynı sekmeli arama ve popüler rotalar. */
 export const HERO_C = {
   chip: 'Ege ve Akdeniz kıyılarında',
-  title: ['Bugün', 'planın deniz olsun.'],
+  /** *yıldız* arasındaki kelimeler kalın (800), kalanı normal (500). */
+  title: ['*Bugün*', 'planın *deniz* olsun.'],
   lede: 'Dilediğin tekneyi kiralayarak kendi planını oluştur veya senin için özenle hazırlanan deniz deneyimlerine katıl.',
   /**
    * Arka planda sırayla değişen fotoğraflar (2880 px, 1440 px retina ekranı karşılar).
