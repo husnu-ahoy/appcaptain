@@ -1,16 +1,19 @@
 import type { Metadata } from 'next'
-import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Anchor, ArrowRight, Eye, Headset, MessageCircle, ShieldCheck, Waves } from 'lucide-react'
+import { ArrowRight, Headset, MessageCircle } from 'lucide-react'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 import {
+  CaptainsArt,
   CashbackArt,
+  ClarityArt,
   CoastArt,
   ContactArt,
   LifebuoyIcon,
+  SeaCareArt,
   SeasArt,
   SupportArt,
+  TrustArt,
   ValuesPhone,
 } from '@/components/pages/AboutArt'
 
@@ -37,12 +40,12 @@ const FACTS = [
   { art: SupportArt, lead: '7/24 destek', text: 'Türkçe ve İngilizce.' },
 ]
 
-/** Değerler: her ilkenin kendi renginde ikon kutusu (12-21, sahibin isteği: "attractive renkli ikonlar"). */
+/** Değerler: rakamlardaki resimlerle aynı dilde dört çizim (12-21, sahibin isteği); kart yok, tek zemin. */
 const VALUES = [
-  { icon: ShieldCheck, color: '#1B8A5A', bg: '#E4F5EC', title: 'Önce güven', text: 'Her ilan yayına girmeden önce incelenir; belgeler ve koşullar açıkça paylaşılır.' },
-  { icon: Eye, color: '#2B6CC4', bg: '#E6EFFC', title: 'Şeffaflık', text: 'Fiyatı, dahil olanları ve kuralları rezervasyondan önce görürsün. Sürpriz yok.' },
-  { icon: Waves, color: '#0E8C9C', bg: '#E0F4F6', title: 'Denize saygı', text: 'Koyları ve deniz yaşamını koruyan, sorumlu bir deniz turizmini destekliyoruz.' },
-  { icon: Anchor, color: '#D97706', bg: '#FDF1E0', title: 'Yerel kaptanlar', text: 'Bölgesini en iyi tanıyan kaptanların işlerini büyütmelerine destek oluyoruz.' },
+  { art: TrustArt, title: 'Önce güven', text: 'Her ilan yayına girmeden önce incelenir; belgeler ve koşullar açıkça paylaşılır.' },
+  { art: ClarityArt, title: 'Şeffaflık', text: 'Fiyatı, dahil olanları ve kuralları rezervasyondan önce görürsün. Sürpriz yok.' },
+  { art: SeaCareArt, title: 'Denize saygı', text: 'Koyları ve deniz yaşamını koruyan, sorumlu bir deniz turizmini destekliyoruz.' },
+  { art: CaptainsArt, title: 'Yerel kaptanlar', text: 'Bölgesini en iyi tanıyan kaptanların işlerini büyütmelerine destek oluyoruz.' },
 ]
 
 /** Fotoğraflı rota kartları; kalanlar altta yazıyla. */
@@ -85,11 +88,9 @@ export default function NedenAhoyPage() {
             </h2>
             <p className="sh-pc-sub">Her kararımızda ve her yeni özellikte, misafirler ve kaptanlar için.</p>
             <ul className="sh-pc-vgrid">
-              {VALUES.map(({ icon: Icon, color, bg, title, text }) => (
+              {VALUES.map(({ art: Art, title, text }) => (
                 <li key={title}>
-                  <span className="sh-pc-vtile" style={{ '--c': color, '--b': bg } as CSSProperties} aria-hidden="true">
-                    <Icon size={26} strokeWidth={2} />
-                  </span>
+                  <Art />
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </li>

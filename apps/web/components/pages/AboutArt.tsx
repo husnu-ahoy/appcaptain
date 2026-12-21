@@ -4,7 +4,8 @@ import Image from 'next/image'
 /**
  * /neden-ahoy için çizimler (sayfa 2026-12-20'ye kadar /hakkimizda idi): dört yuvarlak, hareketli resim (kıyı haritası, yelkenli,
  * cüzdan + ₺ jeton, can simidi + sohbet balonu), iletişim çizimi ve "Değerlerimiz" yanındaki eğik
- * telefon (içinde canlı sitenin gerçek ekranı). Hepsi Ahoy'a özgü; hareketler CSS ile (ahoy-pages.css, sh-art-*),
+ * telefon (içinde canlı sitenin gerçek ekranı), 12-21'den beri dört ilkenin resimleri (kalkan, etiket + büyüteç,
+ * kaplumbağa, kaptan şapkası). Hepsi Ahoy'a özgü; hareketler CSS ile (ahoy-pages.css, sh-art-*),
  * "hareketi azalt" ayarında durur.
  */
 
@@ -141,6 +142,98 @@ export function SupportArt() {
         <circle className="art-dot" cx="157" cy="77" r="5.5" fill="#fff" />
         <circle className="art-dot" cx="175" cy="77" r="5.5" fill="#fff" />
         <circle className="art-dot" cx="193" cy="77" r="5.5" fill="#fff" />
+      </g>
+    </ArtFrame>
+  )
+}
+
+/* ---- Değerlerimiz (12-21): dört ilke, rakamlardaki resimlerle aynı dilde ---- */
+
+/** Önce güven: kalkan + onay işareti, köşede parlayan yıldız. */
+export function TrustArt() {
+  return (
+    <ArtFrame id="hk-val-1" blob="M40 150c-6-44 34-78 82-74 44 4 80-22 104 12 22 34 4 90-40 112-46 22-136 10-146-50Z">
+      <g className="art-float">
+        <path d="M120 44l56 20v40c0 36-24 60-56 74-32-14-56-38-56-74V64Z" fill={NAVY} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M120 58l42 15v31c0 28-18 48-42 60-24-12-42-32-42-60V73Z" fill="#fff" />
+        <path d="M120 58v106c-24-12-42-32-42-60V73Z" fill="#E2F1FA" />
+        <path d="M98 112l16 15 30-34" fill="none" stroke={TEAL} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <g className="art-spark">
+        <path d="M186 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill={YELLOW} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="58" cy="66" r="4" fill={CORAL} />
+      </g>
+    </ArtFrame>
+  )
+}
+
+/** Şeffaflık: fiyat etiketi (₺), üzerinde sallanan büyüteç. */
+export function ClarityArt() {
+  return (
+    <ArtFrame id="hk-val-2" blob="M30 140c6-46 52-70 96-58 40 10 78-6 92 36 12 40-14 86-60 96-50 10-120-10-128-74Z">
+      <g className="art-float">
+        <g transform="rotate(-18 110 128)">
+          <path d="M62 100l56-10 50 0a10 10 0 0 1 10 10v52a10 10 0 0 1-10 10h-50l-56-10Z" fill="#fff" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+          <circle cx="82" cy="126" r="6" fill={CORAL} stroke={INK} strokeWidth="2.2" />
+          <text x="142" y="136" textAnchor="middle" fontSize="26" fontWeight="800" fill={NAVY} fontFamily="Manrope, system-ui, sans-serif">
+            ₺
+          </text>
+          <path d="M104 146h60" stroke={BLUE} strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />
+        </g>
+      </g>
+      <g className="art-swing" style={{ transformOrigin: '150px 70px' }}>
+        <circle cx="150" cy="70" r="26" fill="#CBE8F6" fillOpacity="0.75" stroke={INK} strokeWidth="2.5" />
+        <circle cx="150" cy="70" r="19" fill="none" stroke="#fff" strokeWidth="3" opacity="0.9" />
+        <path d="M168 89l20 20" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M172 93l16 16" stroke={YELLOW} strokeWidth="7" strokeLinecap="round" />
+        <path d="M138 62a14 14 0 0 1 10-7" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+      </g>
+    </ArtFrame>
+  )
+}
+
+/** Denize saygı: dalgalarda yüzen deniz kaplumbağası, üstte yaprak. */
+export function SeaCareArt() {
+  const wave = 'q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0'
+  return (
+    <ArtFrame id="hk-val-3" blob="M26 150c14-34 54-44 96-36 40 8 72-12 102 12 20 40-2 90-48 106-52 18-138 0-150-82Z">
+      <g className="art-rock">
+        <g transform="translate(0 6)">
+          <ellipse cx="118" cy="112" rx="46" ry="34" fill={TEAL} stroke={INK} strokeWidth="2.5" />
+          <path d="M96 92l12 12-4 20M140 92l-12 12 4 20M108 104h20M86 118l18-12M150 118l-18-12M104 124h28" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+          <circle cx="170" cy="108" r="13" fill="#8FD1C8" stroke={INK} strokeWidth="2.5" />
+          <circle cx="174" cy="105" r="2.3" fill={INK} />
+          <path d="M82 92c-12-12-22-14-32-10 6 10 16 14 28 14ZM82 134c-12 10-20 12-30 10 4-10 14-16 28-16ZM152 136c10 10 18 12 28 8-4-10-14-14-26-14Z" fill="#8FD1C8" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        </g>
+      </g>
+      <g className="art-float">
+        <path d="M158 44c22-4 36 6 38 24-20 6-34-2-38-24Z" fill="#7CC27A" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M162 48l30 18" stroke={INK} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+      </g>
+      <g clipPath="url(#hk-val-3)" fill="none" stroke="#fff" strokeLinecap="round">
+        <path className="art-wave" d={`M0 176${wave}`} strokeWidth="4" />
+        <path className="art-wave art-wave--slow" d={`M-15 198${wave}`} strokeWidth="3.5" opacity="0.6" />
+      </g>
+    </ArtFrame>
+  )
+}
+
+/** Yerel kaptanlar: altın çapalı kaptan şapkası, yanında küçük dümen. */
+export function CaptainsArt() {
+  return (
+    <ArtFrame id="hk-val-4" blob="M34 132c8-44 56-66 98-54 40 10 78 2 90 44 10 42-18 88-66 96-52 8-116-14-122-86Z">
+      <g className="art-float">
+        <path d="M58 118c6-36 32-54 62-54s56 18 62 54c-18 10-38 14-62 14s-44-4-62-14Z" fill="#fff" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M58 118c18 10 38 14 62 14s44-4 62-14l6 18c-20 10-42 16-68 16s-48-6-68-16Z" fill={NAVY} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M52 136c20 14 42 22 68 22s48-8 68-22l-10 22c-16 10-36 14-58 14s-42-4-58-14Z" fill="#0F2A60" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        <circle cx="120" cy="104" r="17" fill={YELLOW} stroke={INK} strokeWidth="2.5" />
+        <path d="M120 94v18M112 104h16M111 110c3 5 15 5 18 0" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="120" cy="92" r="2.2" fill={INK} />
+      </g>
+      <g className="art-spin" style={{ transformOrigin: '186px 72px' }}>
+        <circle cx="186" cy="72" r="16" fill="none" stroke={CORAL} strokeWidth="5" />
+        <circle cx="186" cy="72" r="5" fill={CORAL} />
+        <path d="M186 50v44M164 72h44M170 56l32 32M202 56l-32 32" stroke={CORAL} strokeWidth="3" strokeLinecap="round" />
       </g>
     </ArtFrame>
   )
