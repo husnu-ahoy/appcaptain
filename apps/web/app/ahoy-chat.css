@@ -225,12 +225,8 @@
 .sh-ask-legal a { color: var(--sh-navy); font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ana sayfa: parıltı hep açık ve yavaşça yer değiştirir (turkuaz ↔ mavi); odak beklemez. 12-21: sahibin isteğiyle
-   kenarlardaki mavi daha belirgin — renkli çerçeve (turkuaz → mavi → mor) ve daha geniş, daha yoğun parıltı */
-.sh-ask--live .sh-ask-bar {
-  border: 2px solid transparent;
-  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #00B4D8, #3B6EFF 55%, #7C5CF6) border-box;
-  animation: shAskGlow 5s ease-in-out infinite;
-}
+   daha geniş, daha yoğun mavi parıltı; çerçeve renksiz kalır (renkli çerçeve denendi, istenmedi) */
+.sh-ask--live .sh-ask-bar { border-color: #CFE3DF; animation: shAskGlow 5s ease-in-out infinite; }
 @keyframes shAskGlow {
   0%, 100% {
     box-shadow:
