@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Anchor, ArrowRight, Eye, Headset, MessageCircle, ShieldCheck, Waves } from 'lucide-react'
@@ -36,11 +37,12 @@ const FACTS = [
   { art: SupportArt, lead: '7/24 destek', text: 'Türkçe ve İngilizce.' },
 ]
 
+/** Değerler: her ilkenin kendi renginde ikon kutusu (12-21, sahibin isteği: "attractive renkli ikonlar"). */
 const VALUES = [
-  { icon: ShieldCheck, title: 'Önce güven', text: 'Her ilan yayına girmeden önce incelenir; belgeler ve koşullar açıkça paylaşılır.' },
-  { icon: Eye, title: 'Şeffaflık', text: 'Fiyatı, dahil olanları ve kuralları rezervasyondan önce görürsün. Sürpriz yok.' },
-  { icon: Waves, title: 'Denize saygı', text: 'Koyları ve deniz yaşamını koruyan, sorumlu bir deniz turizmini destekliyoruz.' },
-  { icon: Anchor, title: 'Yerel kaptanlar', text: 'Bölgesini en iyi tanıyan kaptanların işlerini büyütmelerine destek oluyoruz.' },
+  { icon: ShieldCheck, color: '#1B8A5A', bg: '#E4F5EC', title: 'Önce güven', text: 'Her ilan yayına girmeden önce incelenir; belgeler ve koşullar açıkça paylaşılır.' },
+  { icon: Eye, color: '#2B6CC4', bg: '#E6EFFC', title: 'Şeffaflık', text: 'Fiyatı, dahil olanları ve kuralları rezervasyondan önce görürsün. Sürpriz yok.' },
+  { icon: Waves, color: '#0E8C9C', bg: '#E0F4F6', title: 'Denize saygı', text: 'Koyları ve deniz yaşamını koruyan, sorumlu bir deniz turizmini destekliyoruz.' },
+  { icon: Anchor, color: '#D97706', bg: '#FDF1E0', title: 'Yerel kaptanlar', text: 'Bölgesini en iyi tanıyan kaptanların işlerini büyütmelerine destek oluyoruz.' },
 ]
 
 /** Fotoğraflı rota kartları; kalanlar altta yazıyla. */
@@ -65,19 +67,10 @@ export default function NedenAhoyPage() {
         </div>
         <div className="sh-container sh-pc-fade-body">
           <div className="sh-pc-head sh-pc-head--center">
-            <p className="sh-pc-kicker">Neden Ahoy Boat?</p>
             <h1 className="sh-pc-h1 sh-pc-h1--duo" id="hk-title">
               <span className="l1">Mavi kıyıları</span> <span className="l2">herkes için açıyoruz.</span>
             </h1>
             <p className="sh-pc-lede">Ahoy, Türkiye’nin dört bir yanındaki kaptanları ve deniz tutkunlarını tek bir güvenilir platformda buluşturur.</p>
-            <div className="sh-pc-ctas sh-pc-ctas--center">
-              <Link href="/tekne-kiralama" className="sh-btn sh-btn--navy">
-                Tekneleri keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-              </Link>
-              <Link href="/hakkimizda" className="sh-btn sh-btn--white">
-                Hakkımızda <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-              </Link>
-            </div>
           </div>
         </div>
       </section>
@@ -92,9 +85,11 @@ export default function NedenAhoyPage() {
             </h2>
             <p className="sh-pc-sub">Her kararımızda ve her yeni özellikte, misafirler ve kaptanlar için.</p>
             <ul className="sh-pc-vgrid">
-              {VALUES.map(({ icon: Icon, title, text }) => (
+              {VALUES.map(({ icon: Icon, color, bg, title, text }) => (
                 <li key={title}>
-                  <Icon size={30} strokeWidth={1.5} aria-hidden="true" />
+                  <span className="sh-pc-vtile" style={{ '--c': color, '--b': bg } as CSSProperties} aria-hidden="true">
+                    <Icon size={26} strokeWidth={2} />
+                  </span>
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </li>

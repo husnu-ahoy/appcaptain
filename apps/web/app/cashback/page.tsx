@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
+import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, BadgePercent, CalendarCheck, Check, CircleCheck, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BadgePercent, CalendarCheck, Check, CircleCheck, Sparkles, Wallet, type LucideIcon } from 'lucide-react'
 import CashbackCalculator from '@/components/cashback/CashbackCalculator'
 import GiftFaq from '@/components/gift/GiftFaq'
 
@@ -12,15 +13,20 @@ export const metadata: Metadata = {
   alternates: { canonical: '/cashback' },
 }
 
-const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: CalendarCheck, title: 'Rezervasyonunu yap', text: 'Tekneni ya da deneyimini seç, rezervasyon talebini Ahoy üzerinden gönder.' },
+/** Adımlar: her birinin kendi rengi (ikon kutusu + numara). */
+const STEPS: { icon: LucideIcon; color: string; bg: string; title: string; text: string }[] = [
+  { icon: CalendarCheck, color: '#2B6CC4', bg: '#E6EFFC', title: 'Rezervasyonunu yap', text: 'Tekneni ya da deneyimini seç, rezervasyon talebini Ahoy üzerinden gönder.' },
   {
     icon: CircleCheck,
+    color: '#1B8A5A',
+    bg: '#E4F5EC',
     title: 'Kiralaman tamamlansın',
     text: 'Kaptan talebini onaylayıp ödemen tamamlandığında ve iptal süresi geçtiğinde cashback hesaplanır.',
   },
   {
     icon: Wallet,
+    color: '#D97706',
+    bg: '#FDF1E0',
     title: 'Bakiyen sıradaki rotanda düşsün',
     text: 'Kazandığın tutar Ahoy bakiyene eklenir; bir sonraki uygun rezervasyonunda indirim olarak kullanırsın.',
   },
@@ -52,12 +58,14 @@ const FAQ = [
   },
 ]
 
+const tone = (color: string, bg: string) => ({ '--c': color, '--b': bg }) as CSSProperties
+
 export default function CashbackProgramPage() {
   return (
     <div className="sh-cbp">
-      {/* açılış: solda yazı ve düğmeler, sağda yuvarlak köşeli fotoğraf kartı */}
+      {/* açılış: lacivert degrade panel, solda yazı ve düğmeler, sağda ana sayfadaki kesilmiş yat */}
       <section className="sh-cbp-hero" aria-labelledby="cb-title">
-        <div className="sh-cbp-col sh-cbp-hero-grid">
+        <div className="sh-cbp-col sh-cbp-hero-panel">
           <div className="sh-cbp-hero-copy">
             <p className="sh-cbp-kicker">
               <BadgePercent size={18} strokeWidth={2} aria-hidden="true" />
@@ -69,37 +77,50 @@ export default function CashbackProgramPage() {
               kullanırsın. Ek ücret yok, başvuru gerekmez.
             </p>
             <div className="sh-cbp-actions">
-              <Link href="/tekne-kiralama" className="sh-btn--navy sh-cbp-btn">
+              <Link href="/tekne-kiralama" className="sh-btn--white sh-cbp-btn">
                 Tekne ara <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
               </Link>
-              <a href="#cb-how" className="sh-btn--white sh-cbp-btn">
+              <a href="#cb-how" className="sh-cbp-btn sh-cbp-btn--ghost">
                 Nasıl işler?
               </a>
             </div>
           </div>
-          <figure className="sh-cbp-photo">
-            <Image src="/home/hero-oludeniz.webp" alt="Turkuaz bir koyda demirlemiş tekneler" fill sizes="(max-width: 1024px) 100vw, 560px" priority />
-            <figcaption>
-              <span>Örnek</span>
-              <b>40.000 TL’lik kiralamada 6.000 TL’ye kadar geri döner</b>
-            </figcaption>
-          </figure>
+          {/* Görsel: ana sayfadaki cashback yatı (public/home/cashback-tekne.webp, şeffaf); pruva dosyada sola bakar, CSS aynalar. */}
+          <Image
+            className="sh-cbp-yacht"
+            src="/home/cashback-tekne.webp"
+            alt=""
+            width={2640}
+            height={1132}
+            sizes="(max-width: 1024px) 100vw, 720px"
+            priority
+          />
+          <p className="sh-cbp-hero-chip">
+            <span>Örnek</span>
+            <b>40.000 TL’lik kiralamada 6.000 TL’ye kadar geri döner</b>
+          </p>
         </div>
       </section>
 
-      {/* oranlar: iki çerçeveli kutu */}
+      {/* oranlar: iki renkli kutu */}
       <section className="sh-cbp-rates" aria-label="Cashback oranları">
         <ul className="sh-cbp-col">
-          <li>
+          <li style={tone('#2B6CC4', '#E6EFFC')}>
+            <span className="sh-cbp-tile" aria-hidden="true">
+              <BadgePercent size={24} strokeWidth={2} />
+            </span>
             <b>%5</b>
-            <span>İlk kiralamanda</span>
+            <span className="sh-cbp-rate-name">İlk kiralamanda</span>
             <p>İlk onaylı rezervasyonundan itibaren geçerli.</p>
           </li>
-          <li>
+          <li style={tone('#1B8A5A', '#E4F5EC')}>
+            <span className="sh-cbp-tile" aria-hidden="true">
+              <Sparkles size={24} strokeWidth={2} />
+            </span>
             <b>
               %15<small>’e varan</small>
             </b>
-            <span>Sonraki kiralamalarında</span>
+            <span className="sh-cbp-rate-name">Sonraki kiralamalarında</span>
             <p>İkinci ve sonraki uygun rezervasyonlarında daha yüksek oran.</p>
           </li>
         </ul>
@@ -113,15 +134,15 @@ export default function CashbackProgramPage() {
         </div>
       </section>
 
-      {/* nasıl işler: açık mavi bant, üç ikonlu adım */}
+      {/* nasıl işler: açık mavi bant, üç renkli adım */}
       <section id="cb-how" className="sh-cbp-how" aria-labelledby="cb-how-title">
         <div className="sh-cbp-col">
           <h2 id="cb-how-title">Nasıl işler?</h2>
           <ol className="sh-cbp-steps">
-            {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title}>
+            {STEPS.map(({ icon: Icon, color, bg, title, text }, i) => (
+              <li key={title} style={tone(color, bg)}>
                 <span className="sh-cbp-step-ico" aria-hidden="true">
-                  <Icon size={28} strokeWidth={1.7} />
+                  <Icon size={28} strokeWidth={1.9} />
                   <i>{i + 1}</i>
                 </span>
                 <h3>{title}</h3>
@@ -139,7 +160,9 @@ export default function CashbackProgramPage() {
           <ul className="sh-cbp-terms">
             {TERMS.map(t => (
               <li key={t.title}>
-                <Check size={20} strokeWidth={2.4} aria-hidden="true" />
+                <span className="sh-cbp-check" aria-hidden="true">
+                  <Check size={16} strokeWidth={3} />
+                </span>
                 <span>
                   <b>{t.title}</b>
                   <span>{t.text}</span>
@@ -158,16 +181,16 @@ export default function CashbackProgramPage() {
         </div>
       </section>
 
-      {/* kapanış */}
+      {/* kapanış: açılışla aynı lacivert panel */}
       <section className="sh-cbp-end" aria-label="Rezervasyona başla">
-        <div className="sh-cbp-col sh-cbp-col--narrow">
+        <div className="sh-cbp-col sh-cbp-end-panel">
           <h2>Sıradaki rotan seni bekliyor</h2>
           <p>Tekneni seç, rezervasyonunu yap; cashback kendiliğinden hesaplansın.</p>
           <div className="sh-cbp-actions sh-cbp-actions--center">
-            <Link href="/tekne-kiralama" className="sh-btn--navy sh-cbp-btn">
+            <Link href="/tekne-kiralama" className="sh-btn--white sh-cbp-btn">
               Tekneleri keşfet <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
             </Link>
-            <Link href="/deneyimler" className="sh-btn--white sh-cbp-btn">
+            <Link href="/deneyimler" className="sh-cbp-btn sh-cbp-btn--ghost">
               Deneyimlere bak
             </Link>
           </div>

@@ -3909,8 +3909,8 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 /* ---- iletişim: başlıklı satırlar + beyaz kart ---- */
 
 /* ---- Hakkımızda iletişim: dalgalı gri şerit + alttan yükselen telefon çizimi ---- */
-.sh-pc-call { position: relative; margin-top: 40px; padding: 64px 0 0; background: #F4F5F7; }
-.sh-pc-call::before { content: ''; position: absolute; right: 0; bottom: calc(100% - 1px); left: 0; height: 70px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath d='M0 44C220 8 420 6 640 40s440 34 620 4c80-12 140-8 180 2V70H0Z' fill='%23F4F5F7'/%3E%3C/svg%3E") 50% 100% / 100% 100% no-repeat; }
+.sh-pc-call { position: relative; margin-top: 40px; padding: 64px 0 0; background: var(--sh-cream); } /* footer ile aynı krem, bitişik (12-21) */
+.sh-pc-call::before { content: ''; position: absolute; right: 0; bottom: calc(100% - 1px); left: 0; height: 70px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath d='M0 44C220 8 420 6 640 40s440 34 620 4c80-12 140-8 180 2V70H0Z' fill='%23FAF7F3'/%3E%3C/svg%3E") 50% 100% / 100% 100% no-repeat; }
 .sh-pc-call-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); align-items: end; gap: 48px; }
 .sh-pc-call-art { line-height: 0; }
 .sh-pc-contact-art { display: block; width: 100%; height: auto; }
@@ -4170,8 +4170,9 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
    (ana sayfa), başlık 36, açıklama 17, giriş başlığı 68 (500/800), kart başlıkları 34 ve 26/22,
    düğmeler ana sayfanın .sh-btn'i (lacivert / beyaz, okla, 15px). /hakkimizda eski ölçüde kalır.
    ========================================================================== */
+/* Ölçek yalnız sayfa gövdesine: body'ye uygulanınca kapsül header da %97'ye iniyordu (12-21). */
 @media (min-width: 1200px) {
-  body:has(.sh-pc--compact) { zoom: 0.97; }
+  .sh-pc--compact { zoom: 0.97; }
 }
 .sh-pc--compact .sh-pc-panel { margin-left: 24px; margin-right: 24px; }
 .sh-pc--compact .sh-pc-sect { padding: 88px 0; }
@@ -4355,4 +4356,41 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-ld-cols p { font-size: 13.5px; }
   .sh-bk-bar .sh-bk-price { font-size: 13px; }
   .sh-bk-bar .sh-bk-price b { font-size: 18px; }
+}
+
+/* ==========================================================================
+   /neden-ahoy düzeltmeleri (2026-12-21, sahibin isteği): açılışta daha az beyaz, kicker ve düğmeler
+   kaldırıldı; değerler daha büyük ve renkli ikon kutulu; "Denizin iki yakası" yazıları iki kartta da sol altta;
+   iletişim şeridi footer'a bitişik (sayfa alt boşluğu 0).
+   ========================================================================== */
+.sh-pc--compact { padding-bottom: 0; }
+.sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-photo { height: 700px; }
+.sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-photo::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.72) 78%, #fff 100%); }
+.sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-body { padding: 480px 0 40px; }
+.sh-pc--compact .sh-pc-fade--hero .sh-pc-lede { margin-top: 16px; }
+
+.sh-pc--compact .sh-pc-vgrid { gap: 20px; margin-top: 36px; }
+.sh-pc--compact .sh-pc-vgrid li { padding: 24px 24px 26px; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 28px -20px rgba(16, 24, 40, 0.25); }
+.sh-pc-vtile { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 16px; border-radius: 16px; background: var(--b); color: var(--c); }
+.sh-pc--compact .sh-pc-vgrid .sh-pc-vtile svg { width: 26px; height: 26px; margin: 0; color: inherit; }
+.sh-pc--compact .sh-pc-vgrid h3 { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.015em; }
+.sh-pc--compact .sh-pc-vgrid p { max-width: none; margin-top: 8px; font-size: 16px; line-height: 25px; color: var(--sh-text); }
+
+.sh-pc--compact .sh-pc-duo-card--tint { justify-content: flex-end; }
+.sh-pc--compact .sh-pc-duo-card--tint::after { background: linear-gradient(180deg, rgba(8, 18, 32, 0) 36%, rgba(8, 18, 32, 0.74) 100%); }
+.sh-pc--compact .sh-pc-duo-card--tint .sh-pc-duo-title { max-width: 380px; }
+
+@media (max-width: 1024px) {
+  .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-photo { height: 520px; }
+  .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-body { padding: 340px 0 32px; }
+}
+@media (max-width: 767px) {
+  .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-photo { height: 420px; }
+  .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-body { padding: 262px 0 16px; }
+  .sh-pc--compact .sh-pc-vgrid { gap: 12px; margin-top: 28px; }
+  .sh-pc--compact .sh-pc-vgrid li { padding: 20px; border-radius: 16px; }
+  .sh-pc-vtile { width: 48px; height: 48px; margin-bottom: 12px; border-radius: 14px; }
+  .sh-pc--compact .sh-pc-vgrid .sh-pc-vtile svg { width: 22px; height: 22px; }
+  .sh-pc--compact .sh-pc-vgrid h3 { font-size: 18px; line-height: 24px; }
+  .sh-pc--compact .sh-pc-vgrid p { font-size: 15px; line-height: 23px; }
 }
