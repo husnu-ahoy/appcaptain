@@ -965,6 +965,8 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
 .sh-rl-sheet { position: relative; margin-top: 8px; padding: 44px 0 calc(72px + var(--sh-radius-sect)); background: #fff; border-radius: var(--sh-radius-sect) var(--sh-radius-sect) 0 0; }
 .sh-rl-band { position: relative; margin-top: calc(-1 * var(--sh-radius-sect)); padding: 72px 0 0; background: var(--sh-cream); border-radius: var(--sh-radius-sect) var(--sh-radius-sect) 0 0; }
 .sh-rl-band .sh-ag { background: #fff; border: 1px solid #ECE6DF; }
+/* 12-22: tekne kiralama sayfalarında alttaki krem bant (güvence + cashback) kaldırıldı; tabakanın altında bindirme payı gerekmez (charter sayfaları bandı kullanmaya devam eder) */
+.sh-rl-sheet.sh-rl-sheet--end { padding-bottom: 72px; }
 
 @media (max-width: 1199px) {
   .sh-ld-body { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; }
@@ -1036,6 +1038,7 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
   .sh-ld-similar-head .sh-ld-h2 { margin-bottom: 6px; }
   .sh-rl-sheet { padding: 28px 0 calc(48px + var(--sh-radius-sect)); }
   .sh-rl-band { padding: 48px 0 0; }
+  .sh-rl-sheet.sh-rl-sheet--end { padding-bottom: 48px; }
 }
 
 /* ==========================================================================

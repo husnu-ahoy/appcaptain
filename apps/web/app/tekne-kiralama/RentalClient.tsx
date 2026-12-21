@@ -36,8 +36,6 @@ import MapsProvider, { hasGoogleMaps } from '@/components/map/MapsProvider'
 import PlaceSearchBox from '@/components/map/PlaceSearchBox'
 import { formatBBox, type BBox, type GeoArea } from '@/lib/geoArea'
 import BoatListCard from '@/components/boats/BoatListCard'
-import { CashbackCard } from '@/components/home/HomeStatic'
-import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
 import { boatTypeLabel, formatDayMonth, listingModelLabel, lowestPrice, toISODate } from '@/lib/boatFormat'
 import { IconPaw, IconSnowflake } from '@tabler/icons-react'
 import { AMENITY_ICONS, DEFAULT_AMENITY_ICON } from '@/components/listing/featureIcons'
@@ -729,7 +727,7 @@ export default function RentalClient({
       </div>
 
       {/* beyaz tabaka: filtreler + sonuçlar */}
-      <div className="sh-rl-sheet">
+      <div className="sh-rl-sheet sh-rl-sheet--end">
         <div className="sh-container">
         <div className={`sh-rl sh-rl--${layout}${mapVisible ? ' sh-rl--map-on' : ''}`}>
           <aside className="sh-rl-side" aria-label="Filtreler">
@@ -871,14 +869,6 @@ export default function RentalClient({
 
         </div>
         {extra}
-      </div>
-
-      {/* krem bant: Ahoy güvencesi + cashback */}
-      <div className="sh-rl-band">
-        <div className="sh-container">
-          <AhoyGuarantee />
-        </div>
-        <CashbackCard />
       </div>
 
       {/* ---------- mobil filtre çekmecesi ---------- */}
