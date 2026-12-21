@@ -25,3 +25,15 @@ export function noStore<T extends NextResponse>(response: T): T {
   response.headers.set("Cache-Control", "no-store");
   return response;
 }
+
+/**
+ * Yenileme çerezinin ömrü API'nin verdiği oturuma göre: "Beni hatırla" işaretsizse
+ * tarayıcı kapanınca silinen çerez (maxAge yok), işaretliyse oturumun bitişine kadar.
+ * API eski sürümse (session yok) 12 saatlik güvenli bir üst sınır kullanılır.
+ */
+export function refreshCookieAge(session: { expiresAt?: string; remember?: boolean } | undefined): { maxAge?: number } {
+  if (!session) return { maxAge: 12 * 60 * 60 };
+  if (!session.remember) return {};
+  const seconds = Math.floor((new Date(session.expiresAt ?? 0).getTime() - Date.now()) / 1000);
+  return { maxAge: Number.isFinite(seconds) ? Math.max(0, seconds) : 0 };
+}

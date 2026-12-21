@@ -11,9 +11,10 @@ import {
   experienceStepIndex,
 } from "../../lib/experience";
 import type { ExperienceDTO } from "@ahoy/shared";
-import { Alert, Spinner } from "../ui";
+import { Alert } from "../ui";
 import { EXPERIENCE_STEP_COMPONENTS } from "./steps";
 import { FocusTopBar, TopBarButton, WizardChromeProvider } from "@ahoy/boat-wizard/focus";
+import { LoadingScreen } from "../loading-screen";
 
 export function ExperienceWizard({ experienceId }: { experienceId: string }) {
   const router = useRouter();
@@ -73,9 +74,7 @@ export function ExperienceWizard({ experienceId }: { experienceId: string }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Spinner />
-      </div>
+      <LoadingScreen label="Deneyimin açılıyor…" />
     );
   }
 

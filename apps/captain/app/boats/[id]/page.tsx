@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { CaptainBoatWizard } from "../../../components/CaptainBoatWizard";
 import { Protected } from "../../../components/protected";
-import { Spinner } from "../../../components/ui";
 import { useProfile } from "../../../lib/hooks";
+import { LoadingScreen } from "../../../components/loading-screen";
 
 export default function BoatWizardPage({
   params,
@@ -26,9 +26,7 @@ export default function BoatWizardPage({
   if (loading || (profile && !profile.isComplete)) {
     return (
       <Protected>
-        <div className="flex min-h-screen items-center justify-center">
-          <Spinner className="h-6 w-6" />
-        </div>
+        <LoadingScreen label="Teknen açılıyor…" />
       </Protected>
     );
   }

@@ -30,7 +30,7 @@ const superToken = signAdminToken(SUPER);
 const KNOWN = new Set(["askida@example.com", "kilit@example.com", "temiz@example.com"]);
 
 let suspendedAt: Date | null;
-let tokens: Map<string, { userId: string; expiresAt: Date; revoked: boolean }>;
+let tokens: Map<string, { userId: string; expiresAt: Date; revoked: boolean; createdAt: Date }>;
 let revokedAllFor: string[];
 let profileUpdates: Array<{ where: unknown; data: Record<string, unknown> }>;
 let created: string[];
@@ -68,7 +68,7 @@ beforeEach(() => {
   };
   auth.findById = async (id: never) => (id === CAPTAIN_ID ? captainFor("askida@example.com") : null);
   auth.saveRefreshToken = async (userId: never, tokenHash: never, expiresAt: never) => {
-    tokens.set(tokenHash as string, { userId: userId as string, expiresAt: expiresAt as Date, revoked: false });
+    tokens.set(tokenHash as string, { userId: userId as string, expiresAt: expiresAt as Date, revoked: false, createdAt: new Date() });
   };
   auth.findRefreshToken = async (tokenHash: never) => {
     const row = tokens.get(tokenHash as string);

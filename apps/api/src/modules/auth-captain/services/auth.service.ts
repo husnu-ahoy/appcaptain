@@ -19,13 +19,41 @@ export function accountSuspended() {
   return new HttpError(403, "Hesabınız askıya alındı. Destek ile iletişime geçin.", "ACCOUNT_SUSPENDED");
 }
 
-const REFRESH_DAYS_DEFAULT = 30;
-const REFRESH_DAYS_REMEMBER = 30;
 const ACCESS_EXPIRES = "30m";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+
+/**
+ * Oturum süreleri. Oturum her yenilemede uzamaz: bitiş anı girişte belirlenir ve
+ * yenilenen anahtara aynen taşınır.
+ *  - "Beni hatırla" işaretsiz: en geç 12 saat; 1 saat işlem yapılmazsa da kapanır
+ *    (son yenilemeden bu yana geçen süre; panel boştayken yenileme yapmaz).
+ *  - "Beni hatırla" ya da Google ile giriş: 7 gün, hareketsizlik sınırı yok.
+ * Anahtarın başındaki "r." / "s." türü taşır; anahtarın özeti saklandığı için
+ * değiştirilirse eşleşmez. Bu kural öncesinden kalan (öneksiz) anahtarlar bir kez
+ * "Beni hatırla" sayılır ve en fazla 7 güne indirilir: kimse aniden atılmaz.
+ */
+export const SESSION_LIMITS = {
+  idleMinutes: 60,
+  shortHours: 12,
+  rememberDays: 7,
+} as const;
+
+export interface SessionInfo {
+  /** Oturumun en geç kapanacağı an (ISO). */
+  expiresAt: string;
+  /** İşlem yapılmazsa kaç dakikada kapanır; "Beni hatırla"da null. */
+  idleMinutes: number | null;
+  remember: boolean;
+}
+
+interface SessionOptions {
+  remember: boolean;
+  /** Yenilemede eski oturumun bitişi korunur. */
+  expiresAt?: Date;
+}
 
 /**
  * Brute-force guards, shared by every API instance (audit A-14). Per address
@@ -51,13 +79,19 @@ function hashRefreshToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-function generateRefreshToken(): string {
-  return randomBytes(32).toString("base64url");
+function generateRefreshToken(remember: boolean): string {
+  return `${remember ? "r" : "s"}.${randomBytes(32).toString("base64url")}`;
 }
 
-function refreshExpiry(rememberMe?: boolean): Date {
-  const days = rememberMe ? REFRESH_DAYS_REMEMBER : REFRESH_DAYS_DEFAULT;
-  return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+/** Anahtarın türü: "s." kısa oturum, "r." "Beni hatırla", öneksiz eski anahtar. */
+function refreshTokenKind(token: string): "short" | "remember" | "legacy" {
+  if (token.startsWith("s.")) return "short";
+  if (token.startsWith("r.")) return "remember";
+  return "legacy";
+}
+
+function sessionExpiry(remember: boolean, now = Date.now()): Date {
+  return new Date(now + (remember ? SESSION_LIMITS.rememberDays * DAY : SESSION_LIMITS.shortHours * HOUR));
 }
 
 /** After a password reset or account activation the old failed attempts no longer count. */
@@ -68,22 +102,24 @@ export async function clearLoginLock(email: string): Promise<void> {
 async function issueSession(
   app: FastifyInstance,
   user: { id: string; email: string; fullName: string | null; role: import("@ahoy/shared").ProfileRole },
-  rememberMe?: boolean
-): Promise<AuthSessionDTO> {
+  options: SessionOptions = { remember: false }
+): Promise<AuthSessionDTO & { session: SessionInfo }> {
   const accessToken = app.jwt.sign(
     { sub: user.id, role: user.role },
     { expiresIn: ACCESS_EXPIRES }
   );
-  const refreshToken = generateRefreshToken();
-  await authRepository.saveRefreshToken(
-    user.id,
-    hashRefreshToken(refreshToken),
-    refreshExpiry(rememberMe)
-  );
+  const expiresAt = options.expiresAt ?? sessionExpiry(options.remember);
+  const refreshToken = generateRefreshToken(options.remember);
+  await authRepository.saveRefreshToken(user.id, hashRefreshToken(refreshToken), expiresAt);
   return {
     accessToken,
     refreshToken,
     user: toAuthUser(user),
+    session: {
+      expiresAt: expiresAt.toISOString(),
+      idleMinutes: options.remember ? null : SESSION_LIMITS.idleMinutes,
+      remember: options.remember,
+    },
   };
 }
 
@@ -129,7 +165,7 @@ export async function login(app: FastifyInstance, input: CaptainLoginInput, ip: 
   if (profile.suspendedAt) throw accountSuspended();
 
   await loginEmailLimiter.reset(email);
-  return issueSession(app, profile, input.rememberMe);
+  return issueSession(app, profile, { remember: input.rememberMe === true });
 }
 
 /** Each attempt costs a call to Supabase; a browser needs one per sign-in. */
@@ -158,7 +194,7 @@ export async function googleSignIn(app: FastifyInstance, accessToken: string, ip
       throw new HttpError(403, "Bu hesap Google ile giriş yapamaz. E-posta ve şifrenle giriş yap.", "GOOGLE_NOT_ALLOWED");
     }
     if (existing.suspendedAt) throw accountSuspended();
-    return issueSession(app, existing, true);
+    return issueSession(app, existing, { remember: true });
   }
 
   // A new account: the same sign-up limits as the form.
@@ -175,22 +211,32 @@ export async function googleSignIn(app: FastifyInstance, accessToken: string, ip
     idempotencyKey: `captain-welcome:${profile.id}`,
     ...captainWelcome({ name: profile.fullName }),
   });
-  return issueSession(app, profile, true);
+  return issueSession(app, profile, { remember: true });
 }
 
 export async function refresh(app: FastifyInstance, refreshToken: string, ip: string) {
   await refreshIpLimiter.assert(ip);
   const hash = hashRefreshToken(refreshToken);
   const row = await authRepository.findRefreshToken(hash);
-  if (!row || row.revoked || row.expiresAt < new Date()) {
+  const now = Date.now();
+  if (!row || row.revoked || row.expiresAt.getTime() <= now) {
     throw unauthorized("Oturum süresi doldu");
+  }
+  const kind = refreshTokenKind(refreshToken);
+  // Kısa oturum: son yenilemeden bu yana 1 saat geçtiyse kapanır.
+  if (kind === "short" && now - row.createdAt.getTime() > SESSION_LIMITS.idleMinutes * MINUTE) {
+    await authRepository.revokeRefreshToken(hash);
+    throw new HttpError(401, "Uzun süre işlem yapılmadığı için oturumun kapandı.", "SESSION_IDLE");
   }
   // The presented token is spent either way: a suspended captain keeps no usable session.
   await authRepository.revokeRefreshToken(hash);
   const profile = await authRepository.findById(row.userId);
   if (!profile) throw unauthorized("Oturum süresi doldu");
   if (profile.suspendedAt) throw accountSuspended();
-  return issueSession(app, profile);
+  const remember = kind !== "short";
+  const cap = sessionExpiry(true, now);
+  const expiresAt = kind === "legacy" && row.expiresAt > cap ? cap : row.expiresAt;
+  return issueSession(app, profile, { remember, expiresAt });
 }
 
 export async function logout(refreshToken: string) {

@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { noStore, rejectCrossSite } from "../guard";
+import { noStore, rejectCrossSite, refreshCookieAge } from "../guard";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const REFRESH_COOKIE = "gyb_refresh";
-const MAX_AGE = 30 * 24 * 60 * 60;
 
 export async function POST(req: Request) {
   const refused = rejectCrossSite(req, { json: true });
@@ -21,6 +20,7 @@ export async function POST(req: Request) {
   const response = NextResponse.json({
     accessToken: data.accessToken,
     user: data.user,
+    session: data.session,
   });
 
   if (data.refreshToken) {
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",
-      maxAge: MAX_AGE,
+      ...refreshCookieAge(data.session),
     });
   }
 

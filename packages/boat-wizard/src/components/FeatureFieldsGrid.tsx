@@ -27,6 +27,7 @@ import { CounterRow, SectionTitle } from "./focus";
 import { HourFieldSelect, UnitFieldInput } from "./UnitFieldInput";
 import type { FieldErrorsMap } from "@ahoy/shared";
 import { isSelectNumberFieldKey, numberOptionsFor, withStoredValue } from "../number-options";
+import { ListPicker } from "./ListPicker";
 
 const CREW_INCLUDED_FIELD_KEY = "crew_members_included_in_the_price";
 
@@ -200,11 +201,12 @@ export function FeatureFieldsGrid({
               node: (
                 <FieldShell key={f.key} fieldKey={f.key}>
                   <Field label={getFieldLabel(f)} required={isRequired} error={fieldError}>
-                    <Select
+                    <ListPicker
                       value={selected}
+                      options={options}
                       error={!!fieldError}
-                      onChange={(e) => {
-                        const v = e.target.value;
+                      aria-label={getFieldLabel(f)}
+                      onChange={(v) => {
                         if (!unitField) {
                           onChange(f.key, v);
                           return;
@@ -217,14 +219,7 @@ export function FeatureFieldsGrid({
                           if ((values[key] ?? "") !== nv) onChange(key, nv);
                         }
                       }}
-                    >
-                      <option value="">Seçiniz…</option>
-                      {options.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </Select>
+                    />
                   </Field>
                 </FieldShell>
               ),

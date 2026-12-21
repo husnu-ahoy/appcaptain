@@ -9,6 +9,7 @@ import { useAuth } from "../../../components/auth-provider";
 import { Alert, Field, Input, Select, Spinner } from "../../../components/ui";
 import { api, ApiError, uploadToStorage } from "../../../lib/api";
 import { useProfile } from "../../../lib/hooks";
+import { LoadingScreen } from "../../../components/loading-screen";
 
 type FieldKey = "fullName" | "phone" | "companyName" | "avatarUrl" | "address";
 
@@ -130,9 +131,7 @@ function ProfileSetupForm() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <Spinner className="h-6 w-6" />
-      </div>
+      <LoadingScreen fullScreen={false} label="Profilin yükleniyor…" />
     );
   }
 

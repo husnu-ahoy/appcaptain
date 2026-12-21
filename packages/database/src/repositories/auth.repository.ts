@@ -25,6 +25,8 @@ export interface AuthRepository {
     userId: string;
     expiresAt: Date;
     revoked: boolean;
+    /** When this token was issued: a short session closes after an idle hour. */
+    createdAt: Date;
   } | null>;
   revokeRefreshToken(tokenHash: string): Promise<void>;
   /** Signs the captain out of every device (suspension, password change). */

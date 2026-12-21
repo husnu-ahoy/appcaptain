@@ -9,6 +9,7 @@ import { AuthTabs, GoogleEntry } from "../../components/auth/AuthEntry";
 import { useAuth } from "../../components/auth-provider";
 import { Alert, Checkbox, Field, Input } from "../../components/ui";
 import { dropGoogleSession, finishGoogleSignIn, isGoogleReturn, takeGoogleRedirect } from "../../lib/auth/google";
+import { peekSignedOutReason } from "../../lib/auth/session-events";
 
 export default function LoginPage() {
   const { signIn, signInWithGoogle, isAuthenticated, loading, redirectAfterAuth } = useAuth();
@@ -18,7 +19,7 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [sessionExpired, setSessionExpired] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState<"expired" | "idle" | null>(null);
   const [activated, setActivated] = useState(false);
   const [redirectTo, setRedirectTo] = useState<string | null>(null);
   const [googleBusy, setGoogleBusy] = useState(false);
@@ -50,7 +51,9 @@ export default function LoginPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (isGoogleReturn(params)) return;
-    setSessionExpired(params.get("expired") === "1");
+    const expired = params.get("expired");
+    const stored = peekSignedOutReason();
+    setSessionExpired(expired === "idle" ? "idle" : expired === "1" ? "expired" : stored);
     // Coming from the activation page: the account is ready, fill in its address.
     if (params.get("activated") === "1") {
       setActivated(true);
@@ -115,7 +118,9 @@ export default function LoginPage() {
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {sessionExpired ? (
         <Alert variant="warning">
-          Oturumunuz sona erdi. Lütfen tekrar giriş yapın.
+          {sessionExpired === "idle"
+            ? "Uzun süre işlem yapılmadığı için oturumun güvenlik amacıyla kapatıldı. Lütfen tekrar giriş yap."
+            : "Oturumunuz sona erdi. Lütfen tekrar giriş yapın."}
         </Alert>
       ) : null}
       {activated ? (

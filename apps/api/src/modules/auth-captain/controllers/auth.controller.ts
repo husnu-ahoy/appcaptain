@@ -56,13 +56,18 @@ async function withRetryAfter<T>(reply: FastifyReply, step: Promise<T>): Promise
   }
 }
 
-function setRefreshCookie(reply: FastifyReply, token: string, maxAgeDays = 30) {
+/**
+ * "Beni hatırla" işaretsizse tarayıcı kapanınca silinen çerez; işaretliyse oturumun
+ * bitişine kadar. Asıl sınır sunucudadır (service.SESSION_LIMITS).
+ */
+function setRefreshCookie(reply: FastifyReply, token: string, session: service.SessionInfo) {
+  const seconds = Math.floor((new Date(session.expiresAt).getTime() - Date.now()) / 1000);
   reply.setCookie(service.REFRESH_COOKIE, token, {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
-    maxAge: maxAgeDays * 24 * 60 * 60,
+    ...(session.remember ? { maxAge: Math.max(0, seconds) } : {}),
   });
 }
 
@@ -70,16 +75,13 @@ function clearRefreshCookie(reply: FastifyReply) {
   reply.clearCookie(service.REFRESH_COOKIE, { path: "/" });
 }
 
-function sessionResponse(
-  reply: FastifyReply,
-  session: Awaited<ReturnType<typeof service.signup>>,
-  rememberMe?: boolean
-) {
-  setRefreshCookie(reply, session.refreshToken, rememberMe ? 30 : 30);
+function sessionResponse(reply: FastifyReply, session: Awaited<ReturnType<typeof service.signup>>) {
+  setRefreshCookie(reply, session.refreshToken, session.session);
   return {
     accessToken: session.accessToken,
     user: session.user,
     refreshToken: session.refreshToken,
+    session: session.session,
   };
 }
 
@@ -93,14 +95,14 @@ export async function captainAuthRoutes(app: FastifyInstance) {
   app.post("/auth/login", async (req, reply) => {
     const body = parseDetailed(captainLoginSchema, req.body);
     const session = await withRetryAfter(reply, service.login(app, body, req.ip));
-    return sessionResponse(reply, session, body.rememberMe);
+    return sessionResponse(reply, session);
   });
 
   // "Google ile devam et": signs an existing captain in or opens a new account.
   app.post("/auth/google", async (req, reply) => {
     const { accessToken } = parseDetailed(captainGoogleSchema, req.body);
     const session = await withRetryAfter(reply, service.googleSignIn(app, accessToken, req.ip));
-    return sessionResponse(reply, session, true);
+    return sessionResponse(reply, session);
   });
 
   app.post("/auth/refresh", async (req, reply) => {

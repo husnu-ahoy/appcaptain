@@ -21,3 +21,16 @@
   .ahoy-logo-ahoy { font-weight: 800; font-size: 1em; line-height: 0.8; letter-spacing: -0.055em; color: #183D85; }
   .ahoy-logo-boats { margin-top: 0.1em; padding-left: 0.03em; font-weight: 700; font-size: 0.47em; letter-spacing: -0.01em; color: #2E9BC6; }
 }
+
+/* Yükleme ekranı (components/loading-screen.tsx): logo hemen, çizgi ve yazı biraz sonra */
+.ahoy-loader { animation: ahoy-loader-in 360ms ease-out both; }
+.ahoy-loader-track,
+.ahoy-loader-label { opacity: 0; animation: ahoy-loader-in 300ms ease-out 250ms forwards; }
+.ahoy-loader-track { position: relative; width: 168px; height: 4px; overflow: hidden; border-radius: 999px; background: rgba(24, 61, 133, 0.1); }
+.ahoy-loader-bar { position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit; background: linear-gradient(90deg, #2E9BC6, #183D85); animation: ahoy-loader-slide 1.15s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+@keyframes ahoy-loader-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes ahoy-loader-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ahoy-loader, .ahoy-loader-track, .ahoy-loader-label { animation: none; opacity: 1; }
+  .ahoy-loader-bar { animation: none; width: 100%; opacity: 0.5; }
+}

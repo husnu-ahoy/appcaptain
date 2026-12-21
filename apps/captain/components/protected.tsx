@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { AhoyLogo } from "@ahoy/ui";
 import { useAuth } from "./auth-provider";
-import { Spinner } from "./ui";
+import { LoadingScreen } from "./loading-screen";
 
 /**
  * Client-side auth guard for all authenticated app pages. While the session is
@@ -27,9 +27,7 @@ export function Protected({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF7F3]">
-        <Spinner />
-      </div>
+      <LoadingScreen />
     );
   }
 

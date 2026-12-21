@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { noStore, rejectCrossSite } from "../guard";
+import { noStore, rejectCrossSite, refreshCookieAge } from "../guard";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const REFRESH_COOKIE = "gyb_refresh";
-const MAX_AGE = 30 * 24 * 60 * 60;
 
 async function proxyAuth(
   path: string,
@@ -23,6 +22,7 @@ async function proxyAuth(
   const response = NextResponse.json({
     accessToken: data.accessToken,
     user: data.user,
+    session: data.session,
   });
 
   if (data.refreshToken) {
@@ -31,7 +31,7 @@ async function proxyAuth(
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",
-      maxAge: MAX_AGE,
+      ...refreshCookieAge(data.session),
     });
   }
 

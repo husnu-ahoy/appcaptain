@@ -15,9 +15,10 @@ import {
 import { IstanbulSummary } from "@ahoy/boat-wizard";
 import { useAuth } from "../../../../components/auth-provider";
 import { Protected } from "../../../../components/protected";
-import { Alert, Spinner } from "../../../../components/ui";
+import { Alert } from "../../../../components/ui";
 import { api, ApiError } from "../../../../lib/api";
 import type { SerializedBoat } from "../../../../lib/types";
+import { LoadingScreen } from "../../../../components/loading-screen";
 
 export default function BoatPreviewPage({
   params,
@@ -68,9 +69,7 @@ export default function BoatPreviewPage({
         <BoatPreviewBanner editHref={`/boats/${id}`} completionPercent={completionPercent} />
         <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
           {loading ? (
-            <div className="flex min-h-[50vh] items-center justify-center">
-              <Spinner className="h-6 w-6" />
-            </div>
+            <LoadingScreen fullScreen={false} label="Önizleme hazırlanıyor…" />
           ) : error ? (
             <Alert>{error}</Alert>
           ) : model ? (

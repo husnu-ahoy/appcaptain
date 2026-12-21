@@ -1,5 +1,7 @@
 import type { AuthResponseDTO, AuthUserDTO } from "@ahoy/shared";
 import { getAccessToken, setAccessToken } from "./token-store";
+import { isIdle, setSessionInfo } from "./activity";
+import { notifySessionIdle } from "./session-events";
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 let inflightRefresh: Promise<AuthResponseDTO | null> | null = null;
@@ -36,6 +38,11 @@ function scheduleProactiveRefresh(token: string): void {
   const leadMs = 90_000;
   const delay = Math.max(15_000, expMs - Date.now() - leadMs);
   refreshTimer = setTimeout(() => {
+    // Boşta bekleyen panel oturumu kendiliğinden uzatmaz.
+    if (isIdle()) {
+      notifySessionIdle();
+      return;
+    }
     void refreshSession();
   }, delay);
 }
@@ -79,6 +86,7 @@ export async function signup(body: {
     body,
   });
   setAccessToken(data.accessToken);
+  setSessionInfo(data.session);
   scheduleProactiveRefresh(data.accessToken);
   return data;
 }
@@ -93,6 +101,7 @@ export async function login(body: {
     body,
   });
   setAccessToken(data.accessToken);
+  setSessionInfo(data.session);
   scheduleProactiveRefresh(data.accessToken);
   return data;
 }
@@ -104,6 +113,7 @@ export async function googleLogin(accessToken: string): Promise<AuthResponseDTO>
     body: { accessToken },
   });
   setAccessToken(data.accessToken);
+  setSessionInfo(data.session);
   scheduleProactiveRefresh(data.accessToken);
   return data;
 }
@@ -120,10 +130,12 @@ export function refreshSession(): Promise<AuthResponseDTO | null> {
       );
       if (data.authenticated === false || !data.accessToken) {
         setAccessToken(null);
+        setSessionInfo(null);
         clearProactiveRefresh();
         return null;
       }
       setAccessToken(data.accessToken);
+      setSessionInfo(data.session);
       scheduleProactiveRefresh(data.accessToken);
       return data;
     } catch {
@@ -160,6 +172,7 @@ export async function changePassword(body: {
     throw new AuthError(res.status, (data && (data.message as string)) || "Şifre değiştirilemedi");
   }
   setAccessToken(data.accessToken);
+  setSessionInfo(data.session);
   scheduleProactiveRefresh(data.accessToken);
   return data as AuthResponseDTO;
 }
@@ -170,6 +183,7 @@ export async function logoutSession(): Promise<void> {
   } finally {
     clearProactiveRefresh();
     setAccessToken(null);
+    setSessionInfo(null);
   }
 }
 

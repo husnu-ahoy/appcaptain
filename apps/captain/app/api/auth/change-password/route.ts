@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { noStore, rejectCrossSite } from "../guard";
+import { noStore, rejectCrossSite, refreshCookieAge } from "../guard";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const REFRESH_COOKIE = "gyb_refresh";
-const MAX_AGE = 30 * 24 * 60 * 60;
 
 /**
  * Password change. The API revokes every refresh token of the captain and
@@ -28,14 +27,14 @@ export async function POST(req: Request) {
     return noStore(NextResponse.json(data, { status: res.status }));
   }
 
-  const response = NextResponse.json({ accessToken: data.accessToken, user: data.user });
+  const response = NextResponse.json({ accessToken: data.accessToken, user: data.user, session: data.session });
   if (data.refreshToken) {
     response.cookies.set(REFRESH_COOKIE, data.refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",
-      maxAge: MAX_AGE,
+      ...refreshCookieAge(data.session),
     });
   }
   return noStore(response);
