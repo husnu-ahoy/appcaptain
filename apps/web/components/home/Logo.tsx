@@ -31,7 +31,7 @@ export function Logo({
       <Image
         className="sh-logo-img"
         src={file.src}
-        alt="Ahoy Boat"
+        alt="AhoyBoat"
         width={file.width}
         height={file.height}
         sizes={stacked ? '320px' : '240px'}

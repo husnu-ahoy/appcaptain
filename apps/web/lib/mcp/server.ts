@@ -41,14 +41,14 @@ const META_SERVER_INFO = 'io.modelcontextprotocol/serverInfo'
 
 const SERVER_INFO = {
   name: 'ahoy-boat',
-  title: 'Ahoy Boat',
+  title: 'AhoyBoat',
   version: '1.0.0',
-  description: 'Read-only search of boats for rent on Ahoy Boat, a boat rental marketplace in Türkiye.',
+  description: 'Read-only search of boats for rent on AhoyBoat, a boat rental marketplace in Türkiye.',
   websiteUrl: SITE_URL,
 }
 
 const INSTRUCTIONS = [
-  'Ahoy Boat (www.ahoyboat.com) is a boat rental marketplace in Türkiye: gulets, sailboats, catamarans, motor yachts and RIBs, rented hourly, daily, overnight or weekly from captains. The website is in Turkish.',
+  'AhoyBoat (www.ahoyboat.com) is a boat rental marketplace in Türkiye: gulets, sailboats, catamarans, motor yachts and RIBs, rented hourly, daily, overnight or weekly from captains. The website is in Turkish.',
   'Prices are set per listing by each captain, per rental type and in the currency the listing shows; quote them as given, never convert or estimate them, and say when a listing has no price.',
   'Availability is a pre-check against the listing calendar; the captain confirms each request unless the listing has instant booking.',
   'These tools are read-only. Bookings are completed by the user on the website (use get_booking_link); never say a boat is booked or reserved.',

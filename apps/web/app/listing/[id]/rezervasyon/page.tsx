@@ -12,7 +12,7 @@ type Props = {
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Rezervasyonu tamamla — Ahoy',
+  title: 'Rezervasyonu tamamla — AhoyBoat',
   robots: { index: false },
 }
 

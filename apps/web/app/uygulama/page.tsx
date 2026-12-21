@@ -11,9 +11,9 @@ import { ArrowRight, CalendarDays, Compass, Gift, Heart, Home, MapPin, MessageCi
  * Telefon ekranları HTML/CSS ile çizilir (sitenin fotoğraflarıyla). Hero'nun altında "haber ver" e-posta kutusu.
  */
 export const metadata: Metadata = {
-  title: 'Ahoy uygulaması — Çok yakında',
+  title: 'AhoyBoat uygulaması — Çok yakında',
   description:
-    'Ahoy Boat mobil uygulaması iPhone ve Android için hazırlanıyor: tekne kirala, deneyim rezerve et, kaptanınla mesajlaş ve cashback bakiyeni cebinden takip et.',
+    'AhoyBoat mobil uygulaması iPhone ve Android için hazırlanıyor: tekne kirala, deneyim rezerve et, kaptanınla mesajlaş ve cashback bakiyeni cebinden takip et.',
 }
 
 function AppleGlyph() {
@@ -187,7 +187,7 @@ export default function AppComingSoonPage() {
               <span>tek uygulamada.</span>
             </h1>
             <p className="sh-ap-lede">
-              Ahoy uygulaması iPhone ve Android için hazırlanıyor. Tekne kirala, deneyim rezerve et, kaptanınla mesajlaş ve cashback
+              AhoyBoat uygulaması iPhone ve Android için hazırlanıyor. Tekne kirala, deneyim rezerve et, kaptanınla mesajlaş ve cashback
               bakiyeni cebinden takip et.
             </p>
             <div className="sh-ap-badges">

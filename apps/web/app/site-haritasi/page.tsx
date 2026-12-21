@@ -13,8 +13,8 @@ import { CAPTAINS } from '../kaptanlar/data'
 import { FIRMS } from '../charter-firmalari/data'
 
 export const metadata: Metadata = {
-  title: 'Site haritası — Ahoy',
-  description: 'Ahoy Boat sitesindeki tüm sayfalar: tekne kiralama, deneyimler, bölgeler, deniz rehberi, kaptanlar ve hesap sayfaları.',
+  title: 'Site haritası — AhoyBoat',
+  description: 'AhoyBoat sitesindeki tüm sayfalar: tekne kiralama, deneyimler, bölgeler, deniz rehberi, kaptanlar ve hesap sayfaları.',
 }
 
 // Tekneler, deneyimler ve bölgeler canlı API'den gelir.
@@ -80,9 +80,9 @@ export default async function SiteHaritasiPage() {
     },
     {
       id: 'ahoy',
-      title: 'Ahoy',
+      title: 'AhoyBoat',
       items: [
-        { href: '/neden-ahoy', label: 'Neden Ahoy Boat' },
+        { href: '/neden-ahoy', label: 'Neden AhoyBoat' },
         { href: '/hakkimizda', label: 'Hakkımızda' },
         { href: '/iletisim', label: 'İletişim' },
         { href: '/cashback', label: 'Cashback programı' },
@@ -116,7 +116,7 @@ export default async function SiteHaritasiPage() {
       id: 'tekne-sahipleri',
       title: 'Tekne sahipleri',
       items: [
-        { href: '/partner', label: 'Teknesini Ahoy’da listele' },
+        { href: '/partner', label: 'Teknesini AhoyBoat’ta listele' },
         { href: CAPTAIN_SIGNUP_URL, label: 'Kaptan hesabı oluştur', external: true },
         { href: CAPTAIN_APP_URL, label: 'Kaptan Paneli', external: true },
       ],
@@ -143,7 +143,7 @@ export default async function SiteHaritasiPage() {
           <div>
             <p className="sh-cb-kicker">Site haritası</p>
             <h1 id="sm-title" className="sh-cb-title sh-pg-h1">
-              Ahoy’daki her sayfa
+              AhoyBoat’taki her sayfa
               <span>tek yerde.</span>
             </h1>
           </div>

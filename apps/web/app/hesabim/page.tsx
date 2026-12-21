@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import PersonalInfo from '@/components/account/PersonalInfo'
 
-export const metadata: Metadata = { title: 'Kişisel bilgiler | Ahoy Boat' }
+export const metadata: Metadata = { title: 'Kişisel bilgiler | AhoyBoat' }
 
 export default function HesabimPage() {
   return <PersonalInfo />

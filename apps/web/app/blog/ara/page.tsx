@@ -20,7 +20,7 @@ const readQuery = (value: string | string[] | undefined) => (Array.isArray(value
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const q = readQuery((await searchParams).q)
   return {
-    title: q ? `“${q}” araması — Deniz Rehberi | Ahoy Boat` : 'Arama — Deniz Rehberi | Ahoy Boat',
+    title: q ? `“${q}” araması — Deniz Rehberi | AhoyBoat` : 'Arama — Deniz Rehberi | AhoyBoat',
     robots: { index: false, follow: true },
   }
 }
@@ -43,7 +43,7 @@ export default async function BlogSearchPage({ searchParams }: Props) {
       <div className="sh-container">
         <BlogCrumbs
           items={[
-            { name: 'Ahoy Boat', path: '/' },
+            { name: 'AhoyBoat', path: '/' },
             { name: 'Deniz Rehberi', path: '/blog' },
             { name: 'Arama', path: '/blog/ara' },
           ]}

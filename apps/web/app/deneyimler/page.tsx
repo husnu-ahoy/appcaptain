@@ -14,10 +14,10 @@ interface Props {
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { group, type } = resolveTur((await searchParams).tur)
-  if (type) return { title: `${type.label} — Ahoy`, description: type.desc }
-  if (group) return { title: `${group.label} — Ahoy deneyimleri`, description: group.desc }
+  if (type) return { title: `${type.label} — AhoyBoat`, description: type.desc }
+  if (group) return { title: `${group.label} — AhoyBoat deneyimleri`, description: group.desc }
   return {
-    title: 'Deneyimler — Ahoy',
+    title: 'Deneyimler — AhoyBoat',
     description: 'Türkiye kıyılarında özel tekne programları, günlük tekne turları, gün batımı, dalış ve su sporları. Kaptanların düzenlediği deneyimleri keşfet.',
   }
 }

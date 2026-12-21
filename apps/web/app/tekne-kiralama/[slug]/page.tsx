@@ -40,7 +40,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { onizleme } = await searchParams
   if (!DESTINATION_SLUG_RE.test(slug)) return { robots: { index: false, follow: false } }
   const page = await fetchDestinationPage(slug, onizleme)
-  if (!page) return { title: 'Sayfa bulunamadı — Ahoy', robots: { index: false, follow: false } }
+  if (!page) return { title: 'Sayfa bulunamadı — AhoyBoat', robots: { index: false, follow: false } }
   const { texts } = page
   const url = `/tekne-kiralama/${page.slug}`
   return {
@@ -50,7 +50,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     openGraph: {
       type: 'website',
       url,
-      siteName: 'Ahoy',
+      siteName: 'AhoyBoat',
       locale: 'tr_TR',
       title: texts.seoTitle,
       description: texts.seoDescription,

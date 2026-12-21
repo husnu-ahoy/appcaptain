@@ -39,7 +39,7 @@ function readArea(sp: SearchParams): GeoArea | null {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const area = readArea(await searchParams)
   return {
-    title: area ? `${area.label} tekne kiralama — Ahoy` : 'Tekne Kiralama — Ahoy',
+    title: area ? `${area.label} tekne kiralama — AhoyBoat` : 'Tekne Kiralama — AhoyBoat',
     description: DESCRIPTION,
     alternates: { canonical: '/tekne-kiralama' },
     // Map-area searches are endless near-duplicates of this page: keep them out of the index.

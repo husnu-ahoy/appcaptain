@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import InboxClient from '@/components/inbox/InboxClient'
 
 export const metadata: Metadata = {
-  title: 'Mesajlar | Ahoy Boat',
+  title: 'Mesajlar | AhoyBoat',
   robots: { index: false, follow: false },
 }
 

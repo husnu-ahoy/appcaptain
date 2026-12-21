@@ -18,7 +18,7 @@ export function organizationLd() {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       '@id': ORG_ID,
-      name: 'Ahoy Boat',
+      name: 'AhoyBoat',
       alternateName: ['Ahoy', 'ahoyboat.com'],
       url: SITE_URL,
       logo: `${SITE_URL}/brand/ahoy-boat-primary.png`,
@@ -34,7 +34,7 @@ export function organizationLd() {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
-      name: 'Ahoy Boat',
+      name: 'AhoyBoat',
       url: SITE_URL,
       inLanguage: 'tr-TR',
       publisher: { '@id': ORG_ID },
@@ -113,7 +113,7 @@ const absoluteUrl = (src: string) => (src.startsWith('/') ? `${SITE_URL}${src}` 
 /** A Deniz Rehberi post. Posts signed "Ahoy Boat" are the organisation's own; other names are people. */
 export function blogPostingLd(post: BlogPostPublic, section: string) {
   const pageUrl = `${SITE_URL}/blog/${post.slug}`
-  const org = { '@type': 'Organization', '@id': ORG_ID, name: 'Ahoy Boat', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/ahoy-boat-primary.png` } }
+  const org = { '@type': 'Organization', '@id': ORG_ID, name: 'AhoyBoat', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/ahoy-boat-primary.png` } }
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',

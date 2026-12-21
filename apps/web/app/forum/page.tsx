@@ -5,8 +5,8 @@ import ForumBoard from '@/components/forum/ForumBoard'
 import { getForumCategories, getForumThreads } from '@/lib/forumData'
 
 export const metadata: Metadata = {
-  title: 'Denizci Forumu — Ahoy',
-  description: 'Rotalar, koylar, tekne kiralama ve kaptanlık üzerine sorular ve deneyimler. Ahoy denizci forumu.',
+  title: 'Denizci Forumu — AhoyBoat',
+  description: 'Rotalar, koylar, tekne kiralama ve kaptanlık üzerine sorular ve deneyimler. AhoyBoat denizci forumu.',
 }
 
 const RULES = [
@@ -37,7 +37,7 @@ export default function ForumPage() {
       <section className="sh-pg-hero" aria-labelledby="fm-title">
         <div className="sh-container sh-pg-hero-grid">
           <div>
-            <p className="sh-cb-kicker">Ahoy topluluğu</p>
+            <p className="sh-cb-kicker">AhoyBoat topluluğu</p>
             <h1 id="fm-title" className="sh-cb-title sh-pg-h1">
               Denizci forumu
               <span>sor, anlat, paylaş.</span>

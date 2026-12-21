@@ -55,7 +55,7 @@ export function DiscoverBanner() {
           <Image src="/home/discover.webp" alt="" fill sizes="(max-width: 860px) 100vw, 1280px" />
           <div className="sh-disc-body">
             <h2 className="sh-disc-title">
-              Ahoy Boat ile yeni
+              AhoyBoat ile yeni
               <br />
               deneyimlere yelken aç
             </h2>
@@ -65,7 +65,7 @@ export function DiscoverBanner() {
                 Hemen aramıza katıl <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
               </Link>
               <Link href="/neden-ahoy" className="sh-btn sh-btn--glass">
-                Neden Ahoy Boat
+                Neden AhoyBoat
               </Link>
             </div>
           </div>
@@ -101,7 +101,7 @@ export function TrustBlock() {
               zahmetsiz hale getiriyoruz.
             </h2>
             <p className="sh-trust-desc">
-              <b>Güvenli Rezervasyon, Sorunsuz Deneyim —</b> Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile Ahoy Boat’ta
+              <b>Güvenli Rezervasyon, Sorunsuz Deneyim —</b> Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile AhoyBoat’ta
               rezervasyonunu gönül rahatlığıyla tamamla.
             </p>
           </div>

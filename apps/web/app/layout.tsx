@@ -39,17 +39,17 @@ const sourceSerif = Source_Serif_4({
 export const metadata: Metadata = {
   // Absolute canonical links and share images everywhere.
   metadataBase: new URL(SITE_URL),
-  title: 'Ahoy Boat — Tekne Kiralama ve Deniz Deneyimleri',
+  title: 'AhoyBoat — Tekne Kiralama ve Deniz Deneyimleri',
   description: 'Lüks yatlar, yelkenliler ve eşsiz deniz deneyimleri. Hayalinizdeki deniz tatilini rezerve edin.',
   keywords: 'tekne kiralama, yelkenli, yat kiralama, deniz deneyimi, bodrum, marmaris',
   openGraph: {
-    title: 'Ahoy — Türkiye\'nin Deniz Platformu',
+    title: 'AhoyBoat — Türkiye\'nin Deniz Platformu',
     description: 'Yelkenliden lüks yata, dalış turundan gün batımı deneyimine.',
     type: 'website',
-    siteName: 'Ahoy Boat',
+    siteName: 'AhoyBoat',
     locale: 'tr_TR',
     // Default share image (1200×630, Bodrum bay from the homepage hero); pages with their own photo override it.
-    images: [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'Ahoy Boat: Türkiye\'de tekne kiralama' }],
+    images: [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'AhoyBoat: Türkiye\'de tekne kiralama' }],
   },
   twitter: { card: 'summary_large_image' },
 }

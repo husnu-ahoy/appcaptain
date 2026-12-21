@@ -10,7 +10,7 @@ const STEPS = [
     title: 'Hesabını oluştur',
     text: 'Kaptan panelinde adın, e-postan ve bir şifreyle birkaç dakikada ücretsiz hesap açarsın. Ardından iletişim bilgilerini tamamlayıp ilk ilanına geçersin.',
     img: '/partner/step-signup.webp',
-    alt: 'Kaptan panelinde “Ahoy kaptanı ol” kayıt formu',
+    alt: 'Kaptan panelinde “AhoyBoat kaptanı ol” kayıt formu',
   },
   {
     tab: 'Tekneni tanıt',

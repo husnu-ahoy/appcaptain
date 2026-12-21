@@ -18,9 +18,9 @@ import {
 } from '@/components/pages/AboutArt'
 
 export const metadata: Metadata = {
-  title: 'Neden Ahoy Boat? — Güvenle tekne kirala',
+  title: 'Neden AhoyBoat? — Güvenle tekne kirala',
   description:
-    'Ahoy; güvenilir kaptanları ve deniz tutkunlarını tek platformda buluşturarak tekne kiralamayı ve deniz deneyimlerini kolay, şeffaf ve güvenli hale getirir.',
+    'AhoyBoat; güvenilir kaptanları ve deniz tutkunlarını tek platformda buluşturarak tekne kiralamayı ve deniz deneyimlerini kolay, şeffaf ve güvenli hale getirir.',
 }
 
 /**
@@ -73,7 +73,7 @@ export default function NedenAhoyPage() {
             <h1 className="sh-pc-h1 sh-pc-h1--duo" id="hk-title">
               <span className="l1">Mavi kıyıları</span> <span className="l2">herkes için açıyoruz.</span>
             </h1>
-            <p className="sh-pc-lede">Ahoy, Türkiye’nin dört bir yanındaki kaptanları ve deniz tutkunlarını tek bir güvenilir platformda buluşturur.</p>
+            <p className="sh-pc-lede">AhoyBoat, Türkiye’nin dört bir yanındaki kaptanları ve deniz tutkunlarını tek bir güvenilir platformda buluşturur.</p>
           </div>
         </div>
       </section>
@@ -126,16 +126,16 @@ export default function NedenAhoyPage() {
         <div className="sh-container sh-pc-facts-grid">
           <div className="sh-pc-facts-story">
             <p>
-              Doğru tekneyi bulmak, kaptanla anlaşmak, fiyatı ve koşulları netleştirmek çoğu zaman telefon trafiği ve belirsizlik demek. Ahoy’da ilanlar
+              Doğru tekneyi bulmak, kaptanla anlaşmak, fiyatı ve koşulları netleştirmek çoğu zaman telefon trafiği ve belirsizlik demek. AhoyBoat’ta ilanlar
               incelenir, koşullar baştan yazılıdır, ödeme ise ancak kaptan onayından sonra alınır.
             </p>
             <p>
               Kaptanlar için de aynı kolaylığı istiyoruz: teknesini kolayca listeleyen, takvimini ve taleplerini tek panelden yöneten yerel
               işletmeler.
             </p>
-            <p className="sh-pc-facts-sign">— Ahoy ekibi</p>
+            <p className="sh-pc-facts-sign">— AhoyBoat ekibi</p>
           </div>
-          <ul className="sh-pc-facts-list" aria-label="Rakamlarla Ahoy">
+          <ul className="sh-pc-facts-list" aria-label="Rakamlarla AhoyBoat">
             {FACTS.map(({ art: Art, lead, text }) => (
               <li key={lead}>
                 <Art />

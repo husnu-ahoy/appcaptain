@@ -64,7 +64,7 @@ export default function CharterFirmsClient() {
             <span className="sh-cf-serif">tek bir yerde.</span>
           </h1>
           <p className="sh-rl-sub">
-            Sıradaki tekne kiralama ya da deneyim planın için Ahoy’daki charter firmalarını keşfet; rotalarını, filolarını
+            Sıradaki tekne kiralama ya da deneyim planın için AhoyBoat’taki charter firmalarını keşfet; rotalarını, filolarını
             ve kampanyalarını karşılaştır.
           </p>
         </header>
@@ -195,7 +195,7 @@ export default function CharterFirmsClient() {
             </span>
             <div className="sh-deal-text">
               <p className="sh-deal-title">Charter firman mı var?</p>
-              <p className="sh-deal-sub">Teknelerini Ahoy’da listele, rezervasyon taleplerini tek panelden yönet.</p>
+              <p className="sh-deal-sub">Teknelerini AhoyBoat’ta listele, rezervasyon taleplerini tek panelden yönet.</p>
             </div>
             <Link href="/partner" className="sh-btn sh-btn--white">
               Partner ol

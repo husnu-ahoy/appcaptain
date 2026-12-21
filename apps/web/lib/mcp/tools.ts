@@ -48,7 +48,7 @@ const TYPE_EN: Record<string, string> = {
 const EXTRA_PER: Record<string, string> = { PER_BOOKING: 'booking', PER_PERSON: 'person', PER_DAY: 'day', PER_HOUR: 'hour' }
 
 const BOOKING_NOTE = 'Bookings are completed by the user on www.ahoyboat.com; nothing is booked or reserved through this server.'
-const API_DOWN = 'Ahoy boat data could not be loaded right now (the public API did not answer). Try again shortly; do not guess boats, prices or availability.'
+const API_DOWN = 'AhoyBoat data could not be loaded right now (the public API did not answer). Try again shortly; do not guess boats, prices or availability.'
 
 /* ------------------------------------------------------------------ */
 /* JSON Schemas (2020-12 dialect, also valid draft-07)                 */
@@ -205,7 +205,7 @@ const DATE = z.string().refine(v => isRealDate(v), 'use a real date in the forma
 const BOAT_ID = z
   .string()
   .trim()
-  .regex(/^[A-Za-z0-9_-]{8,64}$/, 'not an Ahoy boat id; take ids from search_boats')
+  .regex(/^[A-Za-z0-9_-]{8,64}$/, 'not an AhoyBoat listing id; take ids from search_boats')
 
 const INPUTS = {
   search_boats: z
@@ -246,7 +246,7 @@ export const TOOL_DEFINITIONS = [
     name: 'search_boats',
     title: 'Search boats',
     description:
-      'Search boats published on Ahoy Boat (Türkiye). All filters are optional. location is matched to an Ahoy destination by name or slug (accents and case ignored, e.g. "cesme" = Çeşme) and then finds boats departing within that area; otherwise it is used as a city name. guests keeps boats whose stated capacity is high enough. With start_date (and end_date), each of the first 10 results is marked available or not on the listing calendar. Prices are per rental unit, as the captain listed them.',
+      'Search boats published on AhoyBoat (Türkiye). All filters are optional. location is matched to an AhoyBoat destination by name or slug (accents and case ignored, e.g. "cesme" = Çeşme) and then finds boats departing within that area; otherwise it is used as a city name. guests keeps boats whose stated capacity is high enough. With start_date (and end_date), each of the first 10 results is marked available or not on the listing calendar. Prices are per rental unit, as the captain listed them.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -325,7 +325,7 @@ export const TOOL_DEFINITIONS = [
     name: 'list_destinations',
     title: 'List destinations',
     description:
-      'Ahoy destinations (provinces, districts and neighbourhoods) with slug, name, parent and has_boats (whether boats depart from there). Use a name or slug as location in search_boats.',
+      'AhoyBoat destinations (provinces, districts and neighbourhoods) with slug, name, parent and has_boats (whether boats depart from there). Use a name or slug as location in search_boats.',
     inputSchema: { type: 'object', additionalProperties: false },
     outputSchema: DESTINATIONS_OUTPUT,
     annotations: { title: 'List destinations', ...READ_ONLY },
@@ -753,5 +753,5 @@ async function listDestinations(): Promise<ToolResult> {
           `- ${d.name} (${d.slug})${d.kind ? `, ${d.kind}` : ''}${d.parent ? ` in ${d.parent.name}` : ''}: ${d.has_boats ? `boats depart from here · ${d.url}` : 'no boats listed yet'}`,
       )
     : ['No destinations are published yet.']
-  return done(['Ahoy destinations (use the name or slug as location in search_boats):', ...lines].join('\n'), { destinations })
+  return done(['AhoyBoat destinations (use the name or slug as location in search_boats):', ...lines].join('\n'), { destinations })
 }

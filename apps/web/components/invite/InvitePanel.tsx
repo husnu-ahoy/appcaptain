@@ -81,7 +81,7 @@ export default function InvitePanel() {
   if (!user && arrivedWith) {
     return (
       <div className="sh-iv-body">
-        <p className="sh-gc-q">Bir arkadaşın seni Ahoy Boat’a davet etti</p>
+        <p className="sh-gc-q">Bir arkadaşın seni AhoyBoat’a davet etti</p>
         <div className="sh-iv-row sh-iv-row--static">
           <span className="sh-iv-row-label">Davet kodu</span>
           <b className="sh-iv-code">{arrivedWith}</b>
@@ -187,7 +187,7 @@ export default function InvitePanel() {
         <ShareModal
           heading="Arkadaşını davet et"
           url={link}
-          title="Ahoy Boat"
+          title="AhoyBoat"
           subtitle="Türkiye’de tekne kiralama ve deniz deneyimleri"
           image="/og-default.jpg"
           onClose={closeShare}

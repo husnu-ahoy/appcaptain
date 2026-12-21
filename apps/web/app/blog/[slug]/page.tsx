@@ -36,22 +36,22 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   try {
     post = await fetchBlogPost(slug, preview)
   } catch {
-    return { title: 'Deniz Rehberi | Ahoy Boat', robots: noindex }
+    return { title: 'Deniz Rehberi | AhoyBoat', robots: noindex }
   }
-  if (!post) return { title: 'Yazı bulunamadı | Ahoy Boat', robots: noindex }
+  if (!post) return { title: 'Yazı bulunamadı | AhoyBoat', robots: noindex }
 
   const headline = post.seoTitle ?? post.title
   const description = post.seoDescription ?? post.excerpt
   const url = postHref(post.slug)
   const section = categoryName(post.category)
   return {
-    title: `${headline} | Ahoy Boat`,
+    title: `${headline} | AhoyBoat`,
     description,
     alternates: { canonical: url },
     openGraph: {
       type: 'article',
       url,
-      siteName: 'Ahoy Boat',
+      siteName: 'AhoyBoat',
       locale: 'tr_TR',
       title: headline,
       description,
@@ -60,7 +60,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       ...(section ? { section } : {}),
       images: post.coverImageUrl
         ? [{ url: post.coverImageUrl, alt: post.coverImageAlt ?? post.title }]
-        : [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'Ahoy Boat: Türkiye\'de tekne kiralama' }],
+        : [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'AhoyBoat: Türkiye\'de tekne kiralama' }],
     },
     twitter: { card: 'summary_large_image', title: headline, description },
     ...(preview ? { robots: noindex } : {}),
@@ -79,7 +79,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   const category = categoryName(post.category)
   const date = formatBlogDate(post.publishedAt)
   const crumbs = [
-    { name: 'Ahoy Boat', path: '/' },
+    { name: 'AhoyBoat', path: '/' },
     { name: 'Deniz Rehberi', path: '/blog' },
     ...(category ? [{ name: category, path: categoryHref(post.category) }] : []),
   ]

@@ -5,7 +5,7 @@ import { GiftHeroArtLeft, GiftHeroArtRight } from '@/components/gift/GiftHeroArt
 import InvitePanel from '@/components/invite/InvitePanel'
 
 export const metadata: Metadata = {
-  title: 'Arkadaşını davet et | Ahoy Boat',
+  title: 'Arkadaşını davet et | AhoyBoat',
   description: 'Davet kodunu ve bağlantını arkadaşlarınla paylaş; denize birlikte açılın.',
   robots: { index: false, follow: false },
 }
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const STEPS = [
   { icon: Link2, title: 'Bağlantını gönder', text: 'Davet bağlantını ya da kodunu WhatsApp, mesaj veya e-postayla arkadaşına ilet.' },
   { icon: UserPlus, title: 'Arkadaşın üye olsun', text: 'Bağlantıyla gelip üye olduğunda davetin hesabına kaydedilir; ek bir şey yapması gerekmez.' },
-  { icon: Sailboat, title: 'Birlikte denize açılın', text: 'Tekneyi ve rotayı birlikte seçin; rezervasyon talebini Ahoy üzerinden gönderin.' },
+  { icon: Sailboat, title: 'Birlikte denize açılın', text: 'Tekneyi ve rotayı birlikte seçin; rezervasyon talebini AhoyBoat üzerinden gönderin.' },
 ]
 
 const FAQ = [
@@ -43,7 +43,7 @@ export default function DavetPage() {
         <GiftHeroArtLeft />
         <GiftHeroArtRight />
         <div className="sh-gc-hero-copy">
-          <h1 id="iv-title">Arkadaşını Ahoy Boat’a davet et</h1>
+          <h1 id="iv-title">Arkadaşını AhoyBoat’a davet et</h1>
           <p>Denize birlikte açılmak istediğin arkadaşlarına davet bağlantını gönder; üye olduklarında davetin hesaplarına kaydedilir.</p>
         </div>
       </section>

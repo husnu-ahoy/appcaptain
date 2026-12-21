@@ -7,15 +7,15 @@ import CashbackCalculator from '@/components/cashback/CashbackCalculator'
 import GiftFaq from '@/components/gift/GiftFaq'
 
 export const metadata: Metadata = {
-  title: 'Ahoy Cashback — Her rota bir sonrakini ucuzlatır',
+  title: 'AhoyBoat Cashback — Her rota bir sonrakini ucuzlatır',
   description:
-    'Ahoy’da ilk onaylı kiralamanda %5, sonraki kiralamalarında %15’e varan cashback. Ek ücret yok, başvuru gerekmez.',
+    'AhoyBoat’ta ilk onaylı kiralamanda %5, sonraki kiralamalarında %15’e varan cashback. Ek ücret yok, başvuru gerekmez.',
   alternates: { canonical: '/cashback' },
 }
 
 /** Adımlar: her birinin kendi rengi (ikon kutusu + numara). */
 const STEPS: { icon: LucideIcon; color: string; bg: string; title: string; text: string }[] = [
-  { icon: CalendarCheck, color: '#2B6CC4', bg: '#E6EFFC', title: 'Rezervasyonunu yap', text: 'Tekneni ya da deneyimini seç, rezervasyon talebini Ahoy üzerinden gönder.' },
+  { icon: CalendarCheck, color: '#2B6CC4', bg: '#E6EFFC', title: 'Rezervasyonunu yap', text: 'Tekneni ya da deneyimini seç, rezervasyon talebini AhoyBoat üzerinden gönder.' },
   {
     icon: CircleCheck,
     color: '#1B8A5A',
@@ -28,7 +28,7 @@ const STEPS: { icon: LucideIcon; color: string; bg: string; title: string; text:
     color: '#D97706',
     bg: '#FDF1E0',
     title: 'Bakiyen sıradaki rotanda düşsün',
-    text: 'Kazandığın tutar Ahoy bakiyene eklenir; bir sonraki uygun rezervasyonunda indirim olarak kullanırsın.',
+    text: 'Kazandığın tutar AhoyBoat bakiyene eklenir; bir sonraki uygun rezervasyonunda indirim olarak kullanırsın.',
   },
 ]
 
@@ -69,11 +69,11 @@ export default function CashbackProgramPage() {
           <div className="sh-cbp-hero-copy">
             <p className="sh-cbp-kicker">
               <BadgePercent size={18} strokeWidth={2} aria-hidden="true" />
-              Ahoy Cashback
+              AhoyBoat Cashback
             </p>
             <h1 id="cb-title">Her rezervasyonda %15’e varan cashback</h1>
             <p>
-              Ahoy’da tamamlanan her kiralamada tutarın bir kısmı bakiyene döner; sıradaki rotanda indirim olarak
+              AhoyBoat’ta tamamlanan her kiralamada tutarın bir kısmı bakiyene döner; sıradaki rotanda indirim olarak
               kullanırsın. Ek ücret yok, başvuru gerekmez.
             </p>
             <div className="sh-cbp-actions">
@@ -195,7 +195,7 @@ export default function CashbackProgramPage() {
             </Link>
           </div>
           <p className="sh-cbp-legal">
-            Ahoy Cashback oranları ve koşulları kampanya dönemlerine göre değişebilir. Kesin kurallar rezervasyon sırasında ve
+            AhoyBoat Cashback oranları ve koşulları kampanya dönemlerine göre değişebilir. Kesin kurallar rezervasyon sırasında ve
             hesap sözleşmende yer alır.
           </p>
         </div>

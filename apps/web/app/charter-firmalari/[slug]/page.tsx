@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const firm = getFirmBySlug(slug)
   if (!firm) {
-    return { title: 'Charter firması bulunamadı — Ahoy' }
+    return { title: 'Charter firması bulunamadı — AhoyBoat' }
   }
   return {
-    title: `${firm.name} — Charter firması | Ahoy`,
+    title: `${firm.name} — Charter firması | AhoyBoat`,
     description: `${firm.name} (${firm.city}, ${firm.countryLabel}) için rotaları, filo bilgilerini ve kampanyaları incele.`,
   }
 }
@@ -120,7 +120,7 @@ export default async function CharterFirmDetailPage({ params }: Props) {
 
           <aside className="sh-cf-aside" aria-label="Tekne ara">
             <div className="sh-cf-card">
-              <h2>{firm.countryId === 'tr' ? `${firm.city} çıkışlı tekneler` : 'Ahoy’daki tekneler'}</h2>
+              <h2>{firm.countryId === 'tr' ? `${firm.city} çıkışlı tekneler` : 'AhoyBoat’taki tekneler'}</h2>
               <p>Müsaitliğe bak, sana uygun tekneyi seç ve rezervasyon talebini gönder.</p>
               <Link href={boatsHref(firm.city)} className="sh-btn sh-btn--navy">
                 Tekneleri gör <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />

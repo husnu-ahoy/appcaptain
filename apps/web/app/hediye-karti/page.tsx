@@ -5,9 +5,9 @@ import GiftFaq from '@/components/gift/GiftFaq'
 import { GiftHeroArtLeft, GiftHeroArtRight } from '@/components/gift/GiftHeroArt'
 
 export const metadata: Metadata = {
-  title: 'Hediye kartı — Ahoy Boat',
+  title: 'Hediye kartı — AhoyBoat',
   description:
-    'Sevdiğin birine denizde bir gün hediye et. Tutarı seç, kişisel mesajını yaz; Ahoy ekibi ödeme adımını ve kart kodunu e-postayla iletir.',
+    'Sevdiğin birine denizde bir gün hediye et. Tutarı seç, kişisel mesajını yaz; AhoyBoat ekibi ödeme adımını ve kart kodunu e-postayla iletir.',
   alternates: { canonical: '/hediye-karti' },
 }
 
@@ -15,7 +15,7 @@ const BENEFITS = [
   {
     icon: Sailboat,
     title: 'Tekne ya da deneyim',
-    text: 'Kart Ahoy’daki tekne kiralamalarında ve deniz deneyimlerinde geçerli. Nereye, hangi tekneyle gideceğine alıcı karar verir.',
+    text: 'Kart AhoyBoat’taki tekne kiralamalarında ve deniz deneyimlerinde geçerli. Nereye, hangi tekneyle gideceğine alıcı karar verir.',
   },
   {
     icon: Gift,
@@ -32,7 +32,7 @@ const BENEFITS = [
 const FAQ = [
   {
     q: 'Ödemeyi nasıl yapacağım?',
-    a: 'Şu an siteden ödeme alınmıyor. Talebini gönderdikten sonra Ahoy ekibi ödeme adımını e-postayla iletir; ödeme tamamlanmadan kart kodu oluşturulmaz.',
+    a: 'Şu an siteden ödeme alınmıyor. Talebini gönderdikten sonra AhoyBoat ekibi ödeme adımını e-postayla iletir; ödeme tamamlanmadan kart kodu oluşturulmaz.',
   },
   {
     q: 'Kart kodu kime ve ne zaman gönderilir?',
@@ -59,7 +59,7 @@ export default function GiftCardPage() {
         <GiftHeroArtLeft />
         <GiftHeroArtRight />
         <div className="sh-gc-hero-copy">
-          <h1 id="gc-title">Bir Ahoy hediye kartı hediye et</h1>
+          <h1 id="gc-title">Bir AhoyBoat hediye kartı hediye et</h1>
           <p>Sevdiklerine denizde unutulmaz bir gün armağan et; tekneyi, rotayı ve günü onlar seçsin.</p>
         </div>
       </section>

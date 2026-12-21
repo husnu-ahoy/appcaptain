@@ -275,7 +275,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
 
               {step === 'signin' && (
                 <p className="sh-auth-switch">
-                  Ahoy’da yeni misin?{' '}
+                  AhoyBoat’ta yeni misin?{' '}
                   <button type="button" className="sh-auth-link" onClick={() => go('signup')}>
                     Hesap oluştur
                   </button>
@@ -290,7 +290,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                 </p>
               )}
 
-              <p className="sh-auth-terms">Devam ederek Ahoy Kullanım Koşulları’nı ve Gizlilik Politikası’nı kabul etmiş olursun.</p>
+              <p className="sh-auth-terms">Devam ederek AhoyBoat Kullanım Koşulları’nı ve Gizlilik Politikası’nı kabul etmiş olursun.</p>
             </>
           )}
         </div>

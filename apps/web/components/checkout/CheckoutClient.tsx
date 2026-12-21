@@ -594,7 +594,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         <div className="sh-co-options" role="radiogroup" aria-label="Ödeme zamanı">
           {fixedPay !== 'split' && (
             <Option checked={payWhen === 'full'} onSelect={() => setPayWhen('full')} title={totalAmount != null ? `Onaydan sonra ${money(totalAmount)} öde` : 'Onaydan sonra tamamını öde'}>
-              {istanbul ? 'Kaptan talebini onayladığında tutarın tamamını Ahoy Boat üzerinden ödersin. Teknede ödeme yapılmaz.' : 'Kaptan talebini onayladığında tutarın tamamını ödersin.'}
+              {istanbul ? 'Kaptan talebini onayladığında tutarın tamamını AhoyBoat üzerinden ödersin. Teknede ödeme yapılmaz.' : 'Kaptan talebini onayladığında tutarın tamamını ödersin.'}
             </Option>
           )}
           {canSplit && fixedPay !== 'full' && (
@@ -605,8 +605,8 @@ export default function CheckoutClient({ boat, search }: Props) {
             >
               {istanbul
                 ? totalAmount != null
-                  ? `Onaydan sonra ${money(totalAmount * ratio!)} Ahoy Boat üzerinden, kalan ${money(totalAmount * (1 - ratio!))} teknede kaptana ödenir.`
-                  : `Onaydan sonra %${Math.round(ratio! * 100)} Ahoy Boat üzerinden, kalan %${Math.round((1 - ratio!) * 100)} teknede kaptana ödenir.`
+                  ? `Onaydan sonra ${money(totalAmount * ratio!)} AhoyBoat üzerinden, kalan ${money(totalAmount * (1 - ratio!))} teknede kaptana ödenir.`
+                  : `Onaydan sonra %${Math.round(ratio! * 100)} AhoyBoat üzerinden, kalan %${Math.round((1 - ratio!) * 100)} teknede kaptana ödenir.`
                 : totalAmount != null
                   ? `Onaydan sonra ${money(totalAmount * ratio!)} (%${Math.round(ratio! * 100)}), kalan ${money(totalAmount * (1 - ratio!))} kaptanın belirttiği zamanda ödenir. Ek ücret alınmaz.`
                   : `Onaydan sonra %${Math.round(ratio! * 100)} ön ödeme, kalanı daha sonra. Ek ücret alınmaz.`}
@@ -825,7 +825,7 @@ export default function CheckoutClient({ boat, search }: Props) {
           <div className="sh-co-promo">
             <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
             <p>
-              <b>Bu rezervasyon onaylanınca %15’e varan cashback kazanırsın.</b> Tutar Ahoy bakiyene eklenir.
+              <b>Bu rezervasyon onaylanınca %15’e varan cashback kazanırsın.</b> Tutar AhoyBoat bakiyene eklenir.
             </p>
           </div>
           <div className="sh-co-guard">

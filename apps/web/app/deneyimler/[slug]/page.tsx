@@ -21,10 +21,10 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const data = await load(slug)
-  if (!data) return { title: 'Deneyim bulunamadı — Ahoy' }
+  if (!data) return { title: 'Deneyim bulunamadı — AhoyBoat' }
   const { exp, sample } = data
   return {
-    title: `${exp.title} — Ahoy`,
+    title: `${exp.title} — AhoyBoat`,
     description: exp.shortDescription || `${categoryLabel(exp.category) ?? 'Deneyim'} · ${durationLabel(exp.durationMinutes)}`,
     ...(sample ? { robots: { index: false, follow: true } } : {}),
   }

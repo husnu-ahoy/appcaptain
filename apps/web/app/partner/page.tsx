@@ -28,9 +28,9 @@ import { CAPTAIN_APP_URL, CAPTAIN_LOGIN_URL, CAPTAIN_SIGNUP_URL } from '@/lib/si
  */
 
 export const metadata: Metadata = {
-  title: 'Tekneni Ahoy’da listele — Ahoy Partner',
+  title: 'Tekneni AhoyBoat’ta listele — AhoyBoat Partner',
   description:
-    'Ücretsiz kaptan hesabını oluştur, tekneni Ahoy’da listele; takvimini, rezervasyon taleplerini ve misafir mesajlarını tek panelden yönet.',
+    'Ücretsiz kaptan hesabını oluştur, tekneni AhoyBoat’ta listele; takvimini, rezervasyon taleplerini ve misafir mesajlarını tek panelden yönet.',
 }
 
 const PILLARS = [
@@ -74,7 +74,7 @@ const KINDS = [
 
 const FAQ = [
   {
-    q: 'Ahoy’da ilan vermek için neler gerekiyor?',
+    q: 'AhoyBoat’ta ilan vermek için neler gerekiyor?',
     a: 'Kaptan panelinde hesabını oluşturman, tekneni fotoğrafları ve bilgileriyle tanıtman ve ruhsat, sigorta gibi belgelerini yüklemen yeterli. İlanın ekibimiz tarafından incelendikten sonra yayına alınır.',
   },
   {
@@ -116,7 +116,7 @@ export default function PartnerPage() {
               Rezervasyon al.
             </h1>
             <p className="sh-pt-lede">
-              Teknen limanda boş beklemesin. Ahoy’da ilanını oluştur; takvimini, rezervasyon taleplerini ve misafir mesajlarını tek panelden yönet.
+              Teknen limanda boş beklemesin. AhoyBoat’ta ilanını oluştur; takvimini, rezervasyon taleplerini ve misafir mesajlarını tek panelden yönet.
             </p>
             <div className="sh-pt-facts">
               <div>
@@ -189,7 +189,7 @@ export default function PartnerPage() {
               <br />
               görünür ol
             </h2>
-            <p className="sh-pt-text">Misafirler Ahoy’da lokasyona, tekne tipine ve kişi sayısına göre arama yapar; ilanın bu aramalarda karşılarına çıkar.</p>
+            <p className="sh-pt-text">Misafirler AhoyBoat’ta lokasyona, tekne tipine ve kişi sayısına göre arama yapar; ilanın bu aramalarda karşılarına çıkar.</p>
             <ul className="sh-pt-checks">
               <li>
                 {caret}
@@ -236,7 +236,7 @@ export default function PartnerPage() {
             {/* Kaptan paneli, Rezervasyonlar ekranı — örnek verilerle */}
             <Image
               src="/partner/panel-bookings.webp"
-              alt="Ahoy kaptan panelinde Rezervasyonlar ekranı: bekleyen talepler ve Onayla, Reddet butonları"
+              alt="AhoyBoat kaptan panelinde Rezervasyonlar ekranı: bekleyen talepler ve Onayla, Reddet butonları"
               fill
               sizes="(max-width: 860px) 100vw, 800px"
             />
@@ -393,7 +393,7 @@ export default function PartnerPage() {
               <path d="M178 40 L300 250 L178 250 Z" />
               <path d="M10 270 H310" strokeWidth="18" strokeLinecap="round" />
             </svg>
-            <h2 className="sh-pt-h2">Ahoy’da bugün başla</h2>
+            <h2 className="sh-pt-h2">AhoyBoat’ta bugün başla</h2>
             <p>Hesap açmak ücretsiz. İlanını birkaç adımda oluştur; ekibimiz inceleyip yayına alsın.</p>
             <div className="sh-pt-final-ctas">
               <a href={CAPTAIN_SIGNUP_URL} className="sh-btn sh-pt-btn-sky">

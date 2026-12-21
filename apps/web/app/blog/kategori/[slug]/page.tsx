@@ -22,10 +22,10 @@ const pageHref = (slug: string, n: number) => (n > 1 ? `${categoryHref(slug)}?sa
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
   const category = blogCategory(slug)
-  if (!category) return { title: 'Sayfa bulunamadı | Ahoy Boat', robots: { index: false, follow: false } }
+  if (!category) return { title: 'Sayfa bulunamadı | AhoyBoat', robots: { index: false, follow: false } }
   const page = readPage((await searchParams).sayfa)
   const list = await fetchBlogList({ category: category.slug, limit: 1 })
-  const title = `${category.name} — Deniz Rehberi${page > 1 ? ` (sayfa ${page})` : ''} | Ahoy Boat`
+  const title = `${category.name} — Deniz Rehberi${page > 1 ? ` (sayfa ${page})` : ''} | AhoyBoat`
   const url = pageHref(category.slug, page)
   return {
     title,
@@ -34,11 +34,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     openGraph: {
       type: 'website',
       url,
-      siteName: 'Ahoy Boat',
+      siteName: 'AhoyBoat',
       locale: 'tr_TR',
       title,
       description: category.description,
-      images: [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'Ahoy Boat: Türkiye\'de tekne kiralama' }],
+      images: [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'AhoyBoat: Türkiye\'de tekne kiralama' }],
     },
     // An empty category is not worth a search result yet.
     ...(list.total === 0 ? { robots: { index: false, follow: true } } : {}),
@@ -57,7 +57,7 @@ export default async function BlogCategoryPage({ params, searchParams }: Props) 
   const others = list.total === 0 ? (await fetchCategoriesWithPosts()).filter(c => c.slug !== category.slug) : []
 
   const crumbs = [
-    { name: 'Ahoy Boat', path: '/' },
+    { name: 'AhoyBoat', path: '/' },
     { name: 'Deniz Rehberi', path: '/blog' },
     { name: category.name, path: categoryHref(category.slug) },
   ]

@@ -73,7 +73,7 @@ const link = (text: string, href: string, note?: string) => `- [${text}](${href}
 const T = {
   en: {
     summary:
-      'Ahoy Boat (www.ahoyboat.com) is a boat rental and sea-experience marketplace in Türkiye. Guests compare boats listed by captains (gulets, sailboats, catamarans, motor yachts and RIBs) for hourly, daily, overnight or weekly charters, and send a booking request that the captain confirms. Turkish search terms: tekne kiralama, yat kiralama, gulet kiralama, mavi yolculuk.',
+      'AhoyBoat (www.ahoyboat.com) is a boat rental and sea-experience marketplace in Türkiye. Guests compare boats listed by captains (gulets, sailboats, catamarans, motor yachts and RIBs) for hourly, daily, overnight or weekly charters, and send a booking request that the captain confirms. Turkish search terms: tekne kiralama, yat kiralama, gulet kiralama, mavi yolculuk.',
     notesTitle: 'Important notes for AI agents:',
     notes: (full: boolean) => [
       `Language: the website is in Turkish. This file in Turkish: ${url(full ? '/llms-full.txt?locale=tr' : '/llms.txt?locale=tr')}.${full ? '' : ` A longer guide: ${url('/llms-full.txt')}.`}`,
@@ -90,7 +90,7 @@ const T = {
       link(
         'Search boats',
         `${API_BASE}/public/boats`,
-        'optional city, boatType (gulet, sailboat, catamaran, motoryacht, rib), listingModel (hourly, daily, overnight, weekly_charter), destination (a slug from the destinations endpoint), near (lat,lng) with radiusKm (default 25), or bbox (west,south,east,north); limit 1-100 (default 20) and offset. Returns items[] (id, title, boatType, city, marina, capacity, cabinCount, berths, length, productionYear, pricing[], instantBooking, cancellationPolicy, coverPhotoUrl, isSample) and total. Items with isSample true are example listings added by Ahoy Boat: not real boats, not bookable; never recommend them.',
+        'optional city, boatType (gulet, sailboat, catamaran, motoryacht, rib), listingModel (hourly, daily, overnight, weekly_charter), destination (a slug from the destinations endpoint), near (lat,lng) with radiusKm (default 25), or bbox (west,south,east,north); limit 1-100 (default 20) and offset. Returns items[] (id, title, boatType, city, marina, capacity, cabinCount, berths, length, productionYear, pricing[], instantBooking, cancellationPolicy, coverPhotoUrl, isSample) and total. Items with isSample true are example listings added by AhoyBoat: not real boats, not bookable; never recommend them.',
       ),
       link('Boat details', `${API_BASE}/public/boats/{id}`, 'description, rules, amenities, prices per rental type, extras and cancellation policy of one published listing.'),
       link(
@@ -123,12 +123,12 @@ const T = {
     experiencesNote: (live: boolean) =>
       live ? '' : 'Experience listings are being added by captains; the ones on the site now are labelled examples.',
     guidesTitle: 'Guides (in Turkish)',
-    allGuides: 'Deniz Rehberi, the Ahoy Boat blog: routes, bays and harbours, life on board, seamanship, renting a boat',
-    aboutTitle: 'About Ahoy Boat',
+    allGuides: 'Deniz Rehberi, the AhoyBoat blog: routes, bays and harbours, life on board, seamanship, renting a boat',
+    aboutTitle: 'About AhoyBoat',
     about: [
-      link('Why Ahoy Boat and contact', url('/neden-ahoy')),
+      link('Why AhoyBoat and contact', url('/neden-ahoy')),
       link('About us: how it works and FAQ', url('/hakkimizda')),
-      link('List your boat or tour (Ahoy Partner)', url('/partner'), 'for captains and boat owners; listings are reviewed before they go live.'),
+      link('List your boat or tour (AhoyBoat Partner)', url('/partner'), 'for captains and boat owners; listings are reviewed before they go live.'),
       link('Captain panel', CAPTAIN_APP_URL, 'where captains manage listings, calendars and requests.'),
       link('Privacy policy', url('/gizlilik')),
       link('Site map', url('/site-haritasi')),
@@ -138,7 +138,7 @@ const T = {
   },
   tr: {
     summary:
-      'Ahoy Boat (www.ahoyboat.com), Türkiye\'de tekne kiralama ve deniz deneyimleri pazaryeridir. Misafirler kaptanların listelediği tekneleri (gulet, yelkenli, katamaran, motoryat ve RIB) saatlik, günlük, konaklamalı ya da haftalık kiralama için karşılaştırır ve kaptanın onayladığı bir rezervasyon talebi gönderir.',
+      'AhoyBoat (www.ahoyboat.com), Türkiye\'de tekne kiralama ve deniz deneyimleri pazaryeridir. Misafirler kaptanların listelediği tekneleri (gulet, yelkenli, katamaran, motoryat ve RIB) saatlik, günlük, konaklamalı ya da haftalık kiralama için karşılaştırır ve kaptanın onayladığı bir rezervasyon talebi gönderir.',
     notesTitle: 'Yapay zekâ asistanları için önemli notlar:',
     notes: (full: boolean) => [
       `Dil: site Türkçedir. Bu dosyanın İngilizcesi: ${url(full ? '/llms-full.txt' : '/llms.txt')}.${full ? '' : ` Ayrıntılı rehber: ${url('/llms-full.txt?locale=tr')}.`}`,
@@ -155,7 +155,7 @@ const T = {
       link(
         'Tekne ara',
         `${API_BASE}/public/boats`,
-        'isteğe bağlı city, boatType (gulet, sailboat, catamaran, motoryacht, rib), listingModel (hourly, daily, overnight, weekly_charter), destination (destinasyon slug\'ı), near (enlem,boylam) ve radiusKm (varsayılan 25) ya da bbox (batı,güney,doğu,kuzey); limit 1-100 (varsayılan 20) ve offset. items[] (id, title, boatType, city, marina, capacity, cabinCount, berths, length, productionYear, pricing[], instantBooking, cancellationPolicy, coverPhotoUrl, isSample) ve total döner. isSample true olanlar Ahoy Boat\'ın eklediği örnek ilanlardır: gerçek tekne değildir, rezervasyon almaz; önerme.',
+        'isteğe bağlı city, boatType (gulet, sailboat, catamaran, motoryacht, rib), listingModel (hourly, daily, overnight, weekly_charter), destination (destinasyon slug\'ı), near (enlem,boylam) ve radiusKm (varsayılan 25) ya da bbox (batı,güney,doğu,kuzey); limit 1-100 (varsayılan 20) ve offset. items[] (id, title, boatType, city, marina, capacity, cabinCount, berths, length, productionYear, pricing[], instantBooking, cancellationPolicy, coverPhotoUrl, isSample) ve total döner. isSample true olanlar AhoyBoat\'un eklediği örnek ilanlardır: gerçek tekne değildir, rezervasyon almaz; önerme.',
       ),
       link('Tekne ayrıntısı', `${API_BASE}/public/boats/{id}`, 'yayındaki bir ilanın açıklaması, kuralları, imkânları, kiralama türüne göre fiyatları, ekstraları ve iptal politikası.'),
       link(
@@ -187,11 +187,11 @@ const T = {
     experiencesNote: (live: boolean) => (live ? '' : 'Deneyim ilanları kaptanlar tarafından ekleniyor; sitede şu an görünenler örnek olarak etiketlidir.'),
     guidesTitle: 'Rehberler',
     allGuides: 'Deniz Rehberi: rotalar, koylar ve limanlar, teknede yaşam, denizcilik ve tekne kiralama yazıları',
-    aboutTitle: 'Ahoy Boat hakkında',
+    aboutTitle: 'AhoyBoat hakkında',
     about: [
-      link('Neden Ahoy Boat ve iletişim', url('/neden-ahoy')),
+      link('Neden AhoyBoat ve iletişim', url('/neden-ahoy')),
       link('Hakkımızda: nasıl çalışır ve sık sorulanlar', url('/hakkimizda')),
-      link('Tekneni ya da turunu listele (Ahoy Partner)', url('/partner'), 'kaptanlar ve tekne sahipleri için; ilanlar yayına girmeden önce incelenir.'),
+      link('Tekneni ya da turunu listele (AhoyBoat Partner)', url('/partner'), 'kaptanlar ve tekne sahipleri için; ilanlar yayına girmeden önce incelenir.'),
       link('Kaptan Paneli', CAPTAIN_APP_URL, 'kaptanların ilan, takvim ve taleplerini yönettiği panel.'),
       link('Gizlilik politikası', url('/gizlilik')),
       link('Site haritası', url('/site-haritasi')),
@@ -228,7 +228,7 @@ function linkSections(locale: LlmsLocale, data: LlmsData): string[] {
 /** /llms.txt */
 export function buildLlmsTxt(locale: LlmsLocale, data: LlmsData): string {
   const t = T[locale]
-  const lines: string[] = ['# Ahoy Boat', '', `> ${t.summary}`, '', t.notesTitle, '']
+  const lines: string[] = ['# AhoyBoat', '', `> ${t.summary}`, '', t.notesTitle, '']
   for (const n of t.notes(false)) lines.push(`- ${n}`)
   lines.push('', `## ${t.apiTitle}`, '', t.apiIntro, '', ...t.api, '')
   lines.push(`## ${t.mcpTitle}`, '', t.mcpIntro, '', ...t.mcp, '')
@@ -256,14 +256,14 @@ const GUIDE = {
     ['Payment', [
       '- No payment is taken when a request is sent; payment is taken after the captain approves.',
       '- If the listing asks for a deposit (for example 20% or 50%), the deposit is paid after approval and the rest later; the guest may also choose to pay in full after approval.',
-      '- Payment method preferences: credit or debit card, or bank transfer (havale/EFT). After approval Ahoy gets in touch for the payment step.',
+      '- Payment method preferences: credit or debit card, or bank transfer (havale/EFT). After approval AhoyBoat gets in touch for the payment step.',
     ]],
     ['Cancellation', [
       '- Each boat has the cancellation policy its captain chose (flexible, moderate or strict), shown on the listing. Refund percentages and deadlines are not defined site-wide: quote only what the listing says, or refer the user to the captain or support.',
       '- For sea experiences the cancellation rule is written on the experience page (for example free cancellation up to 24 or 48 hours before, non-refundable, or a special policy).',
     ]],
     ['Trust', [
-      '- Listings are reviewed by the Ahoy team before they go live; captains upload boat documents such as the licence and insurance.',
+      '- Listings are reviewed by the AhoyBoat team before they go live; captains upload boat documents such as the licence and insurance.',
       '- Price, inclusions, cancellation policy and boat rules are on the listing before booking.',
     ]],
     ['Boat types', [
@@ -301,14 +301,14 @@ const GUIDE = {
     ['Ödeme', [
       '- Talep gönderirken ödeme yapılmaz; ödeme, kaptan talebi onayladıktan sonra alınır.',
       '- İlanda ön ödeme koşulu varsa (ör. %20 ya da %50) onaydan sonra ön ödeme, kalanı daha sonra ödenir; istenirse tamamı onaydan sonra ödenebilir.',
-      '- Ödeme yöntemi tercihleri: kredi ya da banka kartı veya havale/EFT. Onaydan sonra ödeme adımı için Ahoy iletişime geçer.',
+      '- Ödeme yöntemi tercihleri: kredi ya da banka kartı veya havale/EFT. Onaydan sonra ödeme adımı için AhoyBoat iletişime geçer.',
     ]],
     ['İptal', [
       '- Her teknede kaptanın seçtiği iptal politikası (esnek, orta ya da katı) geçerlidir ve ilanda yazar. İade oranları ve süreleri site genelinde tanımlı değildir: yalnız ilanda yazanı aktar ya da kaptana veya desteğe yönlendir.',
       '- Deneyimlerde iptal koşulu deneyim sayfasında yazar (ör. 24 ya da 48 saat önceye kadar ücretsiz iptal, iade yok ya da özel politika).',
     ]],
     ['Güven', [
-      '- İlanlar yayına girmeden önce Ahoy ekibi tarafından incelenir; kaptanlar ruhsat ve sigorta gibi tekne belgelerini yükler.',
+      '- İlanlar yayına girmeden önce AhoyBoat ekibi tarafından incelenir; kaptanlar ruhsat ve sigorta gibi tekne belgelerini yükler.',
       '- Fiyat, fiyata dahil olanlar, iptal politikası ve tekne kuralları rezervasyondan önce ilanda yazar.',
     ]],
     ['Tekne tipleri', [
@@ -357,7 +357,7 @@ const FAQ = {
 /** /llms-full.txt */
 export function buildLlmsFull(locale: LlmsLocale, data: LlmsData): string {
   const t = T[locale]
-  const title = locale === 'tr' ? '# Ahoy Boat: yapay zekâ asistanları için ayrıntılı rehber' : '# Ahoy Boat: full guide for AI assistants'
+  const title = locale === 'tr' ? '# AhoyBoat: yapay zekâ asistanları için ayrıntılı rehber' : '# AhoyBoat: full guide for AI assistants'
   const lines: string[] = [title, '', `> ${t.summary}`, '', t.notesTitle, '']
   for (const n of t.notes(true)) lines.push(`- ${n}`)
   for (const [heading, body] of GUIDE[locale]) lines.push('', `## ${heading}`, '', ...body)

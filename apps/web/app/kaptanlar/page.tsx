@@ -6,8 +6,8 @@ import CaptainsClient from './CaptainsClient'
 import { CAPTAINS } from './data'
 
 export const metadata: Metadata = {
-  title: 'Onaylı Kaptanlar — Ahoy',
-  description: 'Ahoy kaptanlarını tanıyın: deneyimleri, uzmanlıkları, tekneleri ve misafir yorumları tek yerde.',
+  title: 'Onaylı Kaptanlar — AhoyBoat',
+  description: 'AhoyBoat kaptanlarını tanıyın: deneyimleri, uzmanlıkları, tekneleri ve misafir yorumları tek yerde.',
 }
 
 export default function CaptainsPage() {

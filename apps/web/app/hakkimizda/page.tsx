@@ -6,9 +6,9 @@ import WhyPanorama from '@/components/pages/WhyPanorama'
 import { SitePhone } from '@/components/pages/AboutArt'
 
 export const metadata: Metadata = {
-  title: 'Hakkımızda — Ahoy',
+  title: 'Hakkımızda — AhoyBoat',
   description:
-    'Doğrulanmış kaptanlar, incelenmiş ilanlar, kaptan onayından sonra ödeme ve %15’e varan cashback ile Ahoy Boat’ta tekne kiralamak neden daha kolay ve güvenli?',
+    'Doğrulanmış kaptanlar, incelenmiş ilanlar, kaptan onayından sonra ödeme ve %15’e varan cashback ile AhoyBoat’ta tekne kiralamak neden daha kolay ve güvenli?',
 }
 
 /**
@@ -22,7 +22,7 @@ const PROMISES = [
   {
     icon: ClipboardCheck,
     title: 'İncelenmiş ilanlar',
-    text: 'Her ilan yayına girmeden önce ekibimiz tarafından incelenir; ruhsat ve sigorta belgeleri Ahoy Boat’a yüklenir.',
+    text: 'Her ilan yayına girmeden önce ekibimiz tarafından incelenir; ruhsat ve sigorta belgeleri AhoyBoat’a yüklenir.',
   },
   {
     icon: WalletCards,
@@ -54,7 +54,7 @@ const FAQ = [
   },
   {
     q: 'Kaptanlar ve tekneler nasıl doğrulanıyor?',
-    a: 'Kaptanlar ilan yayınlanmadan önce ruhsat ve sigorta gibi tekne belgelerini Ahoy Boat’a yükler. İlanlar ekibimiz tarafından incelendikten sonra yayına alınır.',
+    a: 'Kaptanlar ilan yayınlanmadan önce ruhsat ve sigorta gibi tekne belgelerini AhoyBoat’a yükler. İlanlar ekibimiz tarafından incelendikten sonra yayına alınır.',
   },
   {
     q: 'İptal etmem gerekirse ne olur?',
@@ -62,7 +62,7 @@ const FAQ = [
   },
   {
     q: 'Cashback nasıl çalışıyor?',
-    a: 'Onaylanan rezervasyonlarda tutarın %5 ile %15 arası Ahoy Boat bakiyene eklenir; bir sonraki kiralamanda kullanabilirsin.',
+    a: 'Onaylanan rezervasyonlarda tutarın %5 ile %15 arası AhoyBoat bakiyene eklenir; bir sonraki kiralamanda kullanabilirsin.',
   },
   {
     q: 'Rezervasyondan önce kaptanla konuşabilir miyim?',
@@ -116,7 +116,7 @@ export default function HakkimizdaPage() {
                 <Image src="/brand/ahoy-mark.png" alt="" width={1244} height={547} sizes="64px" />
               </span>
               <h2 className="sh-pc-band-title" id="na-promises">
-                Tekne kiralamak; doğru kaptanı bulmak, fiyatı netleştirmek ve içinin rahat etmesi demek. <span>Ahoy Boat bu üçünü tek yerde topluyor.</span>
+                Tekne kiralamak; doğru kaptanı bulmak, fiyatı netleştirmek ve içinin rahat etmesi demek. <span>AhoyBoat bu üçünü tek yerde topluyor.</span>
               </h2>
             </div>
             <ul className="sh-pc-band-list">
@@ -169,11 +169,11 @@ export default function HakkimizdaPage() {
         <Image className="sh-pc-brand-mark" src="/brand/ahoy-mark-line.png" alt="" width={1600} height={712} sizes="760px" />
         <div className="sh-container sh-pc-brand-grid">
           <div className="sh-pc-brand-copy">
-            <p className="sh-pc-kicker">Ahoy Cashback</p>
+            <p className="sh-pc-kicker">AhoyBoat Cashback</p>
             <h2 className="sh-pc-h2" id="na-cash">
               Her onaylı rezervasyonda %15’e varan cashback
             </h2>
-            <p className="sh-pc-sub">Onaylanan rezervasyonlarda tutarın %5 ile %15 arası Ahoy Boat bakiyene eklenir; bir sonraki kiralamanda kullanabilirsin.</p>
+            <p className="sh-pc-sub">Onaylanan rezervasyonlarda tutarın %5 ile %15 arası AhoyBoat bakiyene eklenir; bir sonraki kiralamanda kullanabilirsin.</p>
             <div className="sh-pc-ctas">
               <Link href="/cashback" className="sh-btn sh-btn--white">
                 Cashback’i keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />

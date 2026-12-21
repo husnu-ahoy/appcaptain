@@ -13,8 +13,8 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const boat = await fetchBoat(id)
-  if (!boat) return { title: 'İlan bulunamadı — Ahoy' }
-  const title = boat.title ? `${boat.title} — Ahoy` : 'Ahoy — Tekne kiralama'
+  if (!boat) return { title: 'İlan bulunamadı — AhoyBoat' }
+  const title = boat.title ? `${boat.title} — AhoyBoat` : 'AhoyBoat — Tekne kiralama'
   const description = boat.description?.slice(0, 160) ?? `${boat.title ?? 'Tekne'} — Türkiye tekne kiralama`
   const cover = boat.photos.find(p => p.isCover && p.publicUrl)?.publicUrl ?? boat.photos.find(p => p.publicUrl)?.publicUrl
   return {

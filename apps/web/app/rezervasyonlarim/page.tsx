@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import TripsClient from '@/components/account/TripsClient'
 
 export const metadata: Metadata = {
-  title: 'Rezervasyonlarım | Ahoy Boat',
+  title: 'Rezervasyonlarım | AhoyBoat',
   robots: { index: false, follow: false },
 }
 

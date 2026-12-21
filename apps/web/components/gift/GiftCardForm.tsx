@@ -229,7 +229,7 @@ export default function GiftCardForm() {
           <span>Talep gönder</span>
         </button>
       </div>
-      <p className="sh-gc-legal">Şu an siteden ödeme alınmıyor. Talebinden sonra ödeme adımını ve kart kodunu Ahoy ekibi e-postayla iletir.</p>
+      <p className="sh-gc-legal">Şu an siteden ödeme alınmıyor. Talebinden sonra ödeme adımını ve kart kodunu AhoyBoat ekibi e-postayla iletir.</p>
 
       {preview && (
         <GiftCardPreview
@@ -267,13 +267,13 @@ function GiftCardPreview({ amount, to, from, message, onClose }: { amount: numbe
           </button>
         </div>
         <div className="sh-gc-pv-sheet">
-          <Image src="/brand/ahoy-boat-horizontal.png" alt="Ahoy Boat" width={1894} height={469} className="sh-gc-pv-logo" />
-          <p className="sh-gc-pv-kicker">Ahoy Boat Hediye Kartı</p>
+          <Image src="/brand/ahoy-boat-horizontal.png" alt="AhoyBoat" width={1894} height={469} className="sh-gc-pv-logo" />
+          <p className="sh-gc-pv-kicker">AhoyBoat Hediye Kartı</p>
           <h2 id="gc-pv-title">Denizde unutulmaz bir gün için yer ayırt</h2>
           <div className="sh-gc-pv-grid">
             <div className="sh-gc-pv-how">
               <p>
-                Bu kart Ahoy Boat’taki <b>tekne kiralamalarında ve deniz deneyimlerinde</b> geçerlidir.
+                Bu kart AhoyBoat’taki <b>tekne kiralamalarında ve deniz deneyimlerinde</b> geçerlidir.
               </p>
               <p>Kart kodu ve kullanım koşulları ödeme tamamlandığında e-postayla iletilir. İyi seyirler!</p>
             </div>
@@ -285,7 +285,7 @@ function GiftCardPreview({ amount, to, from, message, onClose }: { amount: numbe
           </div>
           <p className="sh-gc-pv-note">Kod ödemeden sonra oluşturulur.</p>
           <p className="sh-gc-pv-greet">{to ? `${to}, güzel bir sürpriz!` : 'Güzel bir sürpriz!'}</p>
-          <p className="sh-gc-pv-text">Ahoy Boat’ta dilediğin tekne ya da deniz deneyimi için rezervasyon yapabilirsin.</p>
+          <p className="sh-gc-pv-text">AhoyBoat’ta dilediğin tekne ya da deniz deneyimi için rezervasyon yapabilirsin.</p>
           {message && <p className="sh-gc-pv-msg">{message}</p>}
           {from && <p className="sh-gc-pv-from">— {from}</p>}
         </div>

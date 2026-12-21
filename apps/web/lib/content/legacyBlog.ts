@@ -24,7 +24,7 @@ Kabin sayısına da dikkat edin: her çift için ayrı kabin olmasına özen gö
 
 Kaptan, tatilinizdeki en kritik unsurdur. Tekneyi bilen, bölgeyi tanıyan ve misafirlerle iyi iletişim kuran bir kaptan sıradan bir tatili efsaneye dönüştürür. Kiralama öncesinde kaptanın **değerlendirmelerini mutlaka okuyun**, mümkünse bir ön görüşme yapın.
 
-Ahoy platformunda tüm kaptanlar kimlik doğrulaması ve lisans kontrolünden geçmektedir. Profil sayfalarındaki yorumlar gerçek misafirlerden geliyor.
+AhoyBoat platformunda tüm kaptanlar kimlik doğrulaması ve lisans kontrolünden geçmektedir. Profil sayfalarındaki yorumlar gerçek misafirlerden geliyor.
 
 > İyi bir kaptan size yalnızca tekneyi değil, denizi tanıtır. Gizli koyları, en taze balığın çıktığı limanları ve güneşin en güzel battığı noktaları bilir.
 > — Kaptan Mehmet Yılmaz — 15 yıllık denizci
@@ -77,7 +77,7 @@ Son olarak: Deniz her şeyin üstündedir. Kurallara uyun, saygı gösterin ve b
 ---
 
 > [!not] Hazır mısınız?
-> Ahoy'da 900'den fazla tekne sizi bekliyor. Tarih ve lokasyon seçin, rüya yolculuğunuzu planlayın.
+> AhoyBoat'ta 900'den fazla tekne sizi bekliyor. Tarih ve lokasyon seçin, rüya yolculuğunuzu planlayın.
 `
 
 const PUBLISHED_AT = '2026-04-24T09:00:00.000Z'

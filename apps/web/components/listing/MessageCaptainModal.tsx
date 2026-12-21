@@ -139,7 +139,7 @@ export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostA
 
             <p className="sh-msg-safe">
               <ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />
-              Güvenliğin için iletişimi ve ödemeyi her zaman Ahoy üzerinden yap.
+              Güvenliğin için iletişimi ve ödemeyi her zaman AhoyBoat üzerinden yap.
             </p>
 
             <button type="submit" className="sh-btn sh-btn--navy sh-msg-send" disabled={!text.trim() || sending}>

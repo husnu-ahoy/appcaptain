@@ -229,7 +229,7 @@ export function useAhoyChat() {
         abortRef.current = null
         setBusy(false)
         const spoken = answer || notice
-        if (spoken) setAnnounce(`Ahoy Asistan yanıtladı: ${spoken.slice(0, 400)}`)
+        if (spoken) setAnnounce(`AhoyBoat Asistan yanıtladı: ${spoken.slice(0, 400)}`)
       }
     },
     [patch, pathname, turnstile],

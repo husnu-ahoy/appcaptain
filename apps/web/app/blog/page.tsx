@@ -20,7 +20,7 @@ import { canOptimizeImage, categoryHref, categoryName, postHref } from '@/lib/bl
 
 export const revalidate = 300
 
-const TITLE = 'Deniz Rehberi | Ahoy Boat'
+const TITLE = 'Deniz Rehberi | AhoyBoat'
 const DESCRIPTION = 'Rota önerileri, koylar ve limanlar, teknede yaşam, denizcilik ve tekne kiralama üzerine yazılar.'
 
 export const metadata: Metadata = {
@@ -30,11 +30,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: '/blog',
-    siteName: 'Ahoy Boat',
+    siteName: 'AhoyBoat',
     locale: 'tr_TR',
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'Ahoy Boat: Türkiye\'de tekne kiralama' }],
+    images: [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'AhoyBoat: Türkiye\'de tekne kiralama' }],
   },
 }
 
@@ -152,7 +152,7 @@ export default async function BlogHomePage() {
       <div className="sh-container">
         <BlogCrumbs
           items={[
-            { name: 'Ahoy Boat', path: '/' },
+            { name: 'AhoyBoat', path: '/' },
             { name: 'Deniz Rehberi', path: '/blog' },
           ]}
         />

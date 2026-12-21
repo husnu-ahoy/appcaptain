@@ -266,8 +266,8 @@ export function PlanTrip({ boats = [], publishedSlugs = [] }: { boats?: PublicBo
             </Link>
           </HomeMap>
           {/* QR (görselin içinde): https://www.ahoyboat.com/uygulama — "çok yakında" sayfası. Kart da oraya gider. */}
-          <Link href="/uygulama" className="sh-app" aria-label="Ahoy uygulaması: çok yakında">
-            <Image src="/home/app-card-qr.webp" alt="Ahoy mobil uygulaması ve indirme QR kodu" fill sizes="402px" />
+          <Link href="/uygulama" className="sh-app" aria-label="AhoyBoat uygulaması: çok yakında">
+            <Image src="/home/app-card-qr.webp" alt="AhoyBoat mobil uygulaması ve indirme QR kodu" fill sizes="402px" />
             <p className="sh-app-text">
               Uygulamamız ile
               <br />

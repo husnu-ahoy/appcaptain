@@ -6,8 +6,8 @@ import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_WHATSAPP } from '@/lib/contact'
 
 export const metadata: Metadata = {
-  title: 'İletişim — Ahoy Boat',
-  description: 'Ahoy Boat destek ekibine telefon, WhatsApp ya da e-postayla ulaş; rezervasyon, ödeme ve tekne sorularında yardımcı olalım.',
+  title: 'İletişim — AhoyBoat',
+  description: 'AhoyBoat destek ekibine telefon, WhatsApp ya da e-postayla ulaş; rezervasyon, ödeme ve tekne sorularında yardımcı olalım.',
   alternates: { canonical: '/iletisim' },
 }
 

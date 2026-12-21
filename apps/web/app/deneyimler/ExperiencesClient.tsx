@@ -118,7 +118,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
     if (tur) qs.set('tur', tur)
     if (q.trim()) qs.set('q', q.trim())
     window.history.replaceState(null, '', `${window.location.pathname}${qs.toString() ? `?${qs}` : ''}`)
-    document.title = activeType ? `${activeType.label} — Ahoy` : activeGroup ? `${activeGroup.label} — Ahoy deneyimleri` : 'Deneyimler — Ahoy'
+    document.title = activeType ? `${activeType.label} — AhoyBoat` : activeGroup ? `${activeGroup.label} — AhoyBoat deneyimleri` : 'Deneyimler — AhoyBoat'
   }, [typeSlug, groupSlug, q, activeType, activeGroup])
 
   useEffect(() => {

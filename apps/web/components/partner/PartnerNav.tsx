@@ -13,7 +13,7 @@ export default function PartnerNav() {
   return (
     <header className="sh-pt-nav">
       <div className="sh-container sh-pt-nav-inner">
-        <Link href="/partner" className="sh-pt-brand" aria-label="Ahoy Partner">
+        <Link href="/partner" className="sh-pt-brand" aria-label="AhoyBoat Partner">
           <Logo />
           <span className="sh-pt-tag">Partner</span>
         </Link>

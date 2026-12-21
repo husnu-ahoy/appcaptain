@@ -213,7 +213,7 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
       ? { icon: Zap, title: 'Anında rezervasyon', text: 'Talebin kaptan onayı beklemeden kesinleşir.' }
       : { icon: ShieldCheck, title: 'Kaptan onaylı rezervasyon', text: 'Kaptan talebini genellikle birkaç saat içinde yanıtlar.' },
     model.cancellationLabel && { icon: CalendarCheck, title: model.cancellationLabel, text: 'Bu teknede kaptanın belirlediği iptal politikası geçerlidir.' },
-    docs.length > 0 && { icon: FileCheck2, title: 'Belgeli tekne', text: `${joinTr(docs)} Ahoy’a yüklendi.` },
+    docs.length > 0 && { icon: FileCheck2, title: 'Belgeli tekne', text: `${joinTr(docs)} AhoyBoat’a yüklendi.` },
   ].filter(Boolean) as Note[]
 
   /* ---------- imkanlar ---------- */
@@ -429,7 +429,7 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
               </section>
             )}
             {!owner && assistant && (
-              <section className="sh-ld-sec" aria-label="Ahoy Asistan">
+              <section className="sh-ld-sec" aria-label="AhoyBoat Asistan">
                 <AhoyAssistant variant="listing" />
               </section>
             )}
@@ -468,7 +468,7 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
                     <h3>
                       Bu ilanda <em>%15’e varan cashback</em> var!
                     </h3>
-                    <p>Onaylanan her rezervasyonda tutarın bir kısmı Ahoy bakiyene eklenir; sonraki kiralamanda kullanırsın.</p>
+                    <p>Onaylanan her rezervasyonda tutarın bir kısmı AhoyBoat bakiyene eklenir; sonraki kiralamanda kullanırsın.</p>
                     <Link href="/cashback" className="sh-ld-outline">
                       Cashback’i keşfet
                     </Link>
@@ -915,7 +915,7 @@ function hostSince(joinedAt: string): string {
   const joined = new Date(joinedAt)
   const now = new Date()
   const months = (now.getFullYear() - joined.getFullYear()) * 12 + (now.getMonth() - joined.getMonth()) - (now.getDate() < joined.getDate() ? 1 : 0)
-  if (!Number.isFinite(months) || months < 1) return 'Ahoy’a yeni katıldı'
+  if (!Number.isFinite(months) || months < 1) return 'AhoyBoat’a yeni katıldı'
   if (months < 12) return `${months} aydır ilan sahibi`
   return `${Math.floor(months / 12)} yıldır ilan sahibi`
 }

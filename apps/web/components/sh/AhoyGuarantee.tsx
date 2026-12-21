@@ -26,7 +26,7 @@ export default function AhoyGuarantee({ className }: { className?: string }) {
         <p className="sh-ag-title">Denize gönül rahatlığıyla açıl.</p>
         <p className="sh-ag-text">
           Doğrulanmış kaptanlar, sigortalı tekneler ve 7/24 destekle rezervasyonun baştan sona güvende.{' '}
-          <Link href="/neden-ahoy">Neden Ahoy Boat?</Link>
+          <Link href="/neden-ahoy">Neden AhoyBoat?</Link>
         </p>
       </div>
     </div>

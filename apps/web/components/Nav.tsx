@@ -55,7 +55,7 @@ const DEFAULT_SUGGESTIONS: LocationSuggestion[] = [
 const NAV_LINKS: { href: string; label: string; match: (path: string) => boolean }[] = [
   { href: '/tekne-kiralama', label: 'Tekneler', match: p => p.startsWith('/tekne-kiralama') || p.startsWith('/listing') },
   { href: '/deneyimler', label: 'Deneyimler', match: p => p.startsWith('/deneyimler') },
-  { href: '/neden-ahoy', label: 'Neden Ahoy Boat', match: p => p.startsWith('/neden-ahoy') },
+  { href: '/neden-ahoy', label: 'Neden AhoyBoat', match: p => p.startsWith('/neden-ahoy') },
 ]
 
 /**
@@ -220,9 +220,9 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
         <div className="sh-container sh-nav-inner">
           {/* Logo */}
           <div className="sh-nav-left">
-            <Link href="/" className="sh-nav-logo" aria-label="Ahoy ana sayfa">
+            <Link href="/" className="sh-nav-logo" aria-label="AhoyBoat ana sayfa">
               {logoUrl ? (
-                <Image src={logoUrl} alt="Ahoy" width={220} height={44} className="nav-logo-mark" unoptimized priority />
+                <Image src={logoUrl} alt="AhoyBoat" width={220} height={44} className="nav-logo-mark" unoptimized priority />
               ) : (
                 <Logo priority />
               )}

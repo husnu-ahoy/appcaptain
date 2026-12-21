@@ -437,7 +437,7 @@ export default function HomeHero({
   )
 
   return (
-    <section className={`sh-hero${variant === 'c' ? ' sh-hero--c' : ''}`} aria-label="Ahoy">
+    <section className={`sh-hero${variant === 'c' ? ' sh-hero--c' : ''}`} aria-label="AhoyBoat">
       {variant === 'c' ? (
         heroC
       ) : (

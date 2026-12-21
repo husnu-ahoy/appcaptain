@@ -8,15 +8,15 @@ const TOP_LINKS = [
   { label: 'Keşfet', href: '/#lokasyonlar' },
   { label: 'Tekne Kirala', href: '/tekne-kiralama' },
   { label: 'Deneyimler', href: '/deneyimler' },
-  { label: 'Neden Ahoy Boat', href: '/neden-ahoy' },
+  { label: 'Neden AhoyBoat', href: '/neden-ahoy' },
   { label: 'Kaptan Paneli', href: CAPTAIN_APP_URL },
 ]
 
 const COLUMNS = [
   {
-    title: 'Ahoy',
+    title: 'AhoyBoat',
     links: [
-      { label: 'Neden Ahoy Boat?', href: '/neden-ahoy' },
+      { label: 'Neden AhoyBoat?', href: '/neden-ahoy' },
       { label: 'Basında Biz', href: '#' },
       { label: 'Kariyer', href: '#' },
       { label: 'Tekne Sahipleri', href: '/charter-firmalari' },
@@ -46,7 +46,7 @@ const COLUMNS = [
     links: [
       { label: 'Yardım Merkezi', href: '#' },
       { label: 'Güvenlik', href: '#' },
-      { label: 'Ahoy Cashback', href: '/cashback' },
+      { label: 'AhoyBoat Cashback', href: '/cashback' },
       { label: 'İptal Politikası', href: '#' },
       { label: 'KVKK Aydınlatma', href: '/gizlilik' },
     ],
@@ -105,7 +105,7 @@ export default function Footer() {
       <div className="sh-container">
         <div className="sh-ft-top">
           <div className="sh-ft-top-left">
-            <Link href="/" aria-label="Ahoy ana sayfa">
+            <Link href="/" aria-label="AhoyBoat ana sayfa">
               <Logo />
             </Link>
             <nav className="sh-ft-nav" aria-label="Alt menü">
@@ -165,7 +165,7 @@ export default function Footer() {
 
         <div className="sh-ft-bottom">
           <p className="sh-ft-legal">
-            © 2026 Ahoy Boat, Inc. <i>·</i>
+            © 2026 AhoyBoat, Inc. <i>·</i>
             <Link href="/gizlilik">Gizlilik Politikası</Link> <i>·</i>
             <Link href="#">Kullanım Koşulları</Link> <i>·</i>
             <Link href="/site-haritasi">Site Haritası</Link> <i>·</i>

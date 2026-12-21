@@ -166,7 +166,7 @@ export function getTestimonials(): Testimonial[] {
     {
       id: 't5',
       rating: 5,
-      text: 'Eğitim programlarımız Ahoy topluluğuyla buluşunca güçlü bir sinerji oluştu.',
+      text: 'Eğitim programlarımız AhoyBoat topluluğuyla buluşunca güçlü bir sinerji oluştu.',
       authorName: 'Özge Demir',
       authorRole: 'Eğitim Koordinatörü',
       authorCompany: 'Türk Yelken Federasyonu',

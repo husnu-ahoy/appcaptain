@@ -22,8 +22,8 @@ type Variant = 'home' | 'listing'
 
 const COPY: Record<Variant, { placeholder: string; short: string; examples: string[]; label: string }> = {
   home: {
-    placeholder: 'Nereye, kaç kişi, ne zaman? Ahoy Asistan’a sor…',
-    short: 'Ahoy Asistan’a sor…',
+    placeholder: 'Nereye, kaç kişi, ne zaman? AhoyBoat Asistan’a sor…',
+    short: 'AhoyBoat Asistan’a sor…',
     examples: [
       '8 kişilik bir tekne arıyorum',
       'İstanbul’da gün batımı turu var mı?',
@@ -31,13 +31,13 @@ const COPY: Record<Variant, { placeholder: string; short: string; examples: stri
       'Haftalık mavi tur için gulet öner',
       'İptal politikaları nasıl işliyor?',
     ],
-    label: 'Ahoy Asistan',
+    label: 'AhoyBoat Asistan',
   },
   listing: {
-    placeholder: 'Bu tekne hakkında Ahoy Asistan’a sor…',
+    placeholder: 'Bu tekne hakkında AhoyBoat Asistan’a sor…',
     short: 'Bu tekneyi asistana sor…',
     examples: ['Fiyata neler dahil?', 'İptal koşulları neler?', 'Bu tekne önümüzdeki hafta sonu müsait mi?', 'Kaç kişi alıyor?', 'Ödemeyi ne zaman yaparım?'],
-    label: 'Bu tekne hakkında Ahoy Asistan',
+    label: 'Bu tekne hakkında AhoyBoat Asistan',
   },
 }
 

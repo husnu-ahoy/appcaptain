@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Gizlilik Politikası — Ahoy Boat',
+  title: 'Gizlilik Politikası — AhoyBoat',
   description:
-    'Ahoy Boat’un hangi kişisel verileri hangi amaçla topladığı, kimlerle paylaştığı, ne kadar sakladığı ve KVKK ile GDPR kapsamındaki hakların.',
+    'AhoyBoat’un hangi kişisel verileri hangi amaçla topladığı, kimlerle paylaştığı, ne kadar sakladığı ve KVKK ile GDPR kapsamındaki hakların.',
   alternates: { canonical: '/gizlilik' },
 }
 
@@ -36,14 +36,14 @@ export default function GizlilikPage() {
           <article className="sh-ar-body">
             <div className="sh-prose sh-legal">
               <p>
-                Bu metin, <strong>Ahoy Boat</strong> (“Ahoy”, “biz”) tarafından işletilen www.ahoyboat.com sitesi, Kaptan Paneli ve
+                Bu metin, <strong>AhoyBoat</strong> (“biz”) tarafından işletilen www.ahoyboat.com sitesi, Kaptan Paneli ve
                 bunlara bağlı hizmetler (birlikte “Platform”) üzerinden kişisel verilerinin nasıl toplandığını, kullanıldığını,
                 paylaşıldığını ve korunduğunu açıklar. Aynı zamanda 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamındaki
                 aydınlatma metnimizdir ve Avrupa Birliği’nde bulunan kullanıcılar için GDPR’ye göre hazırlanmıştır.
               </p>
               <p>
-                Ahoy, Türkiye kıyılarında tekne kiralamak ya da deniz deneyimi satın almak isteyen misafirler ile kaptanları ve
-                tekne işletmelerini buluşturan bir pazar yeridir. Veri sorumlusu Ahoy Boat’tur; bize{' '}
+                AhoyBoat, Türkiye kıyılarında tekne kiralamak ya da deniz deneyimi satın almak isteyen misafirler ile kaptanları ve
+                tekne işletmelerini buluşturan bir pazar yeridir. Veri sorumlusu AhoyBoat’tur; bize{' '}
                 <a href={`mailto:${CONTACT}`}>{CONTACT}</a> adresinden ulaşabilirsin.
               </p>
 
@@ -87,7 +87,7 @@ export default function GizlilikPage() {
 
               <h3>Ödeme verileri</h3>
               <p>
-                Ödemeler, Ahoy’un sunucularında değil, lisanslı ödeme kuruluşu <strong>iyzico</strong> gibi ödeme hizmeti sağlayıcıları
+                Ödemeler, AhoyBoat’un sunucularında değil, lisanslı ödeme kuruluşu <strong>iyzico</strong> gibi ödeme hizmeti sağlayıcıları
                 üzerinden alınır. Kart numaran bize ulaşmaz ve bizde saklanmaz. Biz yalnızca ödemenin tutarını, para birimini, durumunu
                 (bekliyor, ödendi, iade edildi) ve ödeme kuruluşunun işlem numarasını tutarız. Bazı rezervasyonlarda ödeme doğrudan
                 kaptana yapılır; bu durumda ödeme bilgisi kaptan ile aranızdadır.
@@ -103,7 +103,7 @@ export default function GizlilikPage() {
                   <strong>Destek talepleri:</strong> bize yazdığın mesajın içeriği, adın ve e-posta adresin.
                 </li>
                 <li>
-                  <strong>Ahoy Asistan:</strong> sohbet kutusuna yazdıkların, yanıt üretilmesi için yapay zekâ sağlayıcımız
+                  <strong>AhoyBoat Asistan:</strong> sohbet kutusuna yazdıkların, yanıt üretilmesi için yapay zekâ sağlayıcımız
                   Anthropic’e iletilir. Asistan yalnızca herkese açık ilan bilgilerine bakar; hesap, rezervasyon ya da ödeme
                   bilgilerine erişemez. Sohbet metinleri veritabanımızda saklanmaz. Lütfen asistana kart numarası, TC kimlik numarası
                   gibi hassas bilgiler yazma.
@@ -123,7 +123,7 @@ export default function GizlilikPage() {
                 </li>
               </ul>
               <p>
-                <strong>Toplamadığımız veriler:</strong> Ahoy, reklam ya da davranışsal analitik için çerez kullanmaz; üçüncü taraf
+                <strong>Toplamadığımız veriler:</strong> AhoyBoat, reklam ya da davranışsal analitik için çerez kullanmaz; üçüncü taraf
                 reklam ağlarıyla veri paylaşmaz; sosyal medya takip pikseli çalıştırmaz. Kaptan ve işletme hesapları dışında kimlik
                 belgesi istemeyiz.
               </p>
@@ -168,14 +168,14 @@ export default function GizlilikPage() {
                     <li>iyzico ve benzeri lisanslı ödeme kuruluşları — ödemelerin alınması ve kaptanlara aktarılması</li>
                     <li>Google — Google ile giriş ve Google Haritalar</li>
                     <li>Cloudflare — Turnstile bot koruması</li>
-                    <li>Anthropic — Ahoy Asistan yanıtlarının üretilmesi</li>
+                    <li>Anthropic — AhoyBoat Asistan yanıtlarının üretilmesi</li>
                   </ul>
                 </li>
                 <li>
                   <strong>Resmi makamlar:</strong> yasal bir zorunluluk, mahkeme kararı ya da yetkili kurum talebi olduğunda.
                 </li>
                 <li>
-                  <strong>Şirket devri:</strong> Ahoy’un devri ya da birleşmesi halinde, bu politikaya bağlı kalınması koşuluyla.
+                  <strong>Şirket devri:</strong> AhoyBoat’un devri ya da birleşmesi halinde, bu politikaya bağlı kalınması koşuluyla.
                 </li>
               </ul>
               <p>
@@ -244,7 +244,7 @@ export default function GizlilikPage() {
               <p>
                 “Google ile devam et” seçeneğini kullandığında Google’dan yalnızca şu bilgileri alırız: adın, e-posta adresin, profil
                 fotoğrafın ve Google hesap kimliğin (OpenID Connect kapsamındaki <em>openid</em>, <em>email</em> ve <em>profile</em>{' '}
-                izinleri). Bu bilgileri Ahoy hesabını oluşturmak ya da mevcut hesabınla eşleştirmek, sana adınla hitap etmek ve
+                izinleri). Bu bilgileri AhoyBoat hesabını oluşturmak ya da mevcut hesabınla eşleştirmek, sana adınla hitap etmek ve
                 profilinde fotoğrafını göstermek için kullanırız.
               </p>
               <p>
@@ -254,7 +254,7 @@ export default function GizlilikPage() {
                 </a>
                 ’na ve bu politikanın Sınırlı Kullanım (Limited Use) gerekliliklerine uygundur. Google verilerini reklam amacıyla
                 kullanmayız, satmayız, yapay zekâ modeli eğitmek için kullanmayız ve hizmeti sunmak için gerekli olan sağlayıcılar
-                dışında kimseyle paylaşmayız. Google hesabının Ahoy’a verdiği izni istediğin zaman{' '}
+                dışında kimseyle paylaşmayız. Google hesabının AhoyBoat’a verdiği izni istediğin zaman{' '}
                 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">
                   Google hesap ayarlarından
                 </a>{' '}
@@ -285,16 +285,16 @@ export default function GizlilikPage() {
               <p>
                 Gizlilikle ilgili her türlü soru ve başvuru için: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
                 <br />
-                Ahoy Boat · www.ahoyboat.com
+                AhoyBoat · www.ahoyboat.com
               </p>
 
               <hr className="sh-legal-hr" />
 
               <h2 id="english">Privacy Policy (English summary)</h2>
               <p>
-                This is a summary of the Turkish policy above, which is the binding version. Ahoy Boat (“Ahoy”) operates
+                This is a summary of the Turkish policy above, which is the binding version. AhoyBoat operates
                 www.ahoyboat.com and the Captain Panel, a marketplace connecting guests with boat captains and charter companies in
-                Türkiye. Ahoy is the data controller; contact us at <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+                Türkiye. AhoyBoat is the data controller; contact us at <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
               </p>
               <h3>Data we collect</h3>
               <ul>
@@ -320,7 +320,7 @@ export default function GizlilikPage() {
                   servers. We keep amount, currency, status and the provider’s transaction reference.
                 </li>
                 <li>
-                  <strong>Newsletter, support requests, Ahoy Assistant chat:</strong> the e-mail or message you send. Assistant
+                  <strong>Newsletter, support requests, AhoyBoat Assistant chat:</strong> the e-mail or message you send. Assistant
                   messages are sent to Anthropic to generate a reply, only use public listing data and are not stored in our database.
                 </li>
                 <li>
@@ -372,8 +372,8 @@ export default function GizlilikPage() {
                 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
                   Google API Services User Data Policy
                 </a>
-                , including the Limited Use requirements. Google data is used only to create or match your Ahoy account and show your
-                name and photo; it is never used for advertising, sold, or used to train AI models. You can revoke Ahoy’s access at any
+                , including the Limited Use requirements. Google data is used only to create or match your AhoyBoat account and show your
+                name and photo; it is never used for advertising, sold, or used to train AI models. You can revoke AhoyBoat’s access at any
                 time in your Google account permissions.
               </p>
               <h3>Children, security, changes</h3>

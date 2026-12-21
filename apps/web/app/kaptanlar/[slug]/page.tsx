@@ -16,9 +16,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const captain = getCaptainBySlug(slug)
-  if (!captain) return { title: 'Kaptan bulunamadı — Ahoy' }
+  if (!captain) return { title: 'Kaptan bulunamadı — AhoyBoat' }
   return {
-    title: `${captain.name} — Kaptan Profili | Ahoy`,
+    title: `${captain.name} — Kaptan Profili | AhoyBoat`,
     description: `${captain.name} · ${captain.title} · ${captain.basePort}. Deneyimi, tekneleri ve misafir yorumları.`,
   }
 }
