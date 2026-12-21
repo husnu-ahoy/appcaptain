@@ -54,16 +54,16 @@ export default async function HomePage() {
 
       <section className="sh-sect sh-sect--white" aria-label="Kiralama ve deneyimler">
         <RailSection
-          title="Tekne seçenekleri"
+          title="Tekne türüne göre seç"
           moreHref="/tekne-kiralama"
-          subtitle="Tekne tiplerini karşılaştır ve seyahat planına uygun kiralama seçeneğini keşfet."
+          subtitle="Tekne tiplerini karşılaştır, seyahat planına uygun kiralama seçeneğini belirle."
         >
           <BoatTypeCards />
         </RailSection>
         <RailSection
-          title="Tatiline göre deneyimler"
+          title="Tercihlerine uygun deneyimler"
           moreHref="/deneyimler"
-          subtitle="Tatil stiline, konfor beklentine ve seyahat planına uygun deneyimleri keşfet."
+          subtitle="Sevdiğin aktivitelerden yeni meraklarına, birbirinden farklı deniz deneyimlerini keşfet."
         >
           <ExperienceCards />
         </RailSection>

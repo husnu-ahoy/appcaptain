@@ -168,7 +168,7 @@ export function PopularLocations({
         <div className="sh-section-head">
           <div>
             <h2 className="sh-h2" id="lok-title">Popüler Lokasyonlar</h2>
-            <p className="sh-sub">Türkiye kıyılarında limanları ve deneyim noktalarını keşfet.</p>
+            <p className="sh-sub">Deniz tutkunlarının tercihleriyle öne çıkan destinasyonlara göz at.</p>
           </div>
           <div className="sh-toggle" role="tablist" aria-label="Lokasyon türü">
             <button type="button" role="tab" aria-selected={mode === 'rental'} onClick={() => setMode('rental')}>
@@ -249,8 +249,8 @@ export function PlanTrip({ boats = [], publishedSlugs = [] }: { boats?: PublicBo
       <div className="sh-container">
         <div className="sh-section-head">
           <div>
-            <h2 className="sh-h2">Seyahatini planla</h2>
-            <p className="sh-sub">Sana yakın olan mevcut tekneleri ya da aktiviteleri keşfet.</p>
+            <h2 className="sh-h2">Bugün hangi AHOY’da buluşalım?</h2>
+            <p className="sh-sub">Sana yakın kalkış noktalarındaki tekne seçeneklerine göz at.</p>
           </div>
           <Link href="/uygulama" className="sh-link-arrow">
             Uygulamamız hakkında daha fazla bilgi al <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
@@ -261,7 +261,7 @@ export function PlanTrip({ boats = [], publishedSlugs = [] }: { boats?: PublicBo
           {/* İstanbul haritası, üstünde yayındaki teknelerin konumları; Google Maps anahtarı yoksa eski görsel. */}
           <HomeMap boats={boats} publishedSlugs={publishedSlugs}>
             <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">
-              Seyahatini şimdi planla
+              Tüm tekneleri görüntüle
               <Navigation size={20} fill="currentColor" style={{ transform: 'rotate(0deg)' }} aria-hidden="true" />
             </Link>
           </HomeMap>

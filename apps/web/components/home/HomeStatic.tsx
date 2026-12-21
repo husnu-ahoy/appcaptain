@@ -26,14 +26,14 @@ export function CashbackCard() {
               <Logo />
               <span className="sh-cash-chip">Cashback</span>
             </div>
-            {/* "%15’e varan" logodaki "ahoy!" gibi eğik turkuaz hap; kalan yazı logodaki "boat" lacivertinde */}
+            {/* "%10’a varan" logodaki "ahoy!" gibi eğik turkuaz hap; kalan yazı logodaki "boat" lacivertinde */}
             <h2 className="sh-cash-title sh-cash-title--brand">
-              Her onaylı rezervasyonda
+              Rezervasyonlarına özel
               <br />
-              <span className="sh-cash-hl">%15’e varan</span> cashback
+              <span className="sh-cash-hl">%10’a varan</span> cashback avantajı
             </h2>
             <p className="sh-cash-desc">
-              İlk kiralamada %5’i seç ya da tekrar eden rezervasyonlarda %15 cashback al—bakiye otomatik olarak işlenir.
+              Senin için avantajlı bir rezervasyon sistemi geliştirdik. İster bugün tasarruf et, ister bir sonraki rezervasyonun için daha fazlasını kazan.
             </p>
             <Link href="/cashback" className="sh-btn sh-btn--white">
               Cashback’i keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -56,9 +56,9 @@ export function DiscoverBanner() {
           <Image src="/home/discover.webp" alt="" fill sizes="(max-width: 860px) 100vw, 1280px" />
           <div className="sh-disc-body">
             <h2 className="sh-disc-title">
-              AhoyBoat ile yeni
+              AhoyBoat ile
               <br />
-              deneyimlere yelken aç
+              denize bir adım daha yakın.
             </h2>
             <p className="sh-disc-desc">Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile rezervasyonunu gönül rahatlığıyla tamamla.</p>
             <div className="sh-disc-ctas">

@@ -14,8 +14,8 @@ export const HERO = {
 /** Hero C (deneme): tam genişlik koy fotoğrafı, üstünde aynı sekmeli arama ve popüler rotalar. */
 export const HERO_C = {
   chip: 'Ege ve Akdeniz kıyılarında',
-  title: ['Mavi koylara', 'bugün demir at.'],
-  lede: 'Saatlik tekne kiralama ve gün batımı turları. Hepsi kaptanıyla, tek yerde.',
+  title: ['Bugün', 'planın deniz olsun.'],
+  lede: 'Dilediğin tekneyi kiralayarak kendi planını oluştur veya senin için özenle hazırlanan deniz deneyimlerine katıl.',
   /**
    * Arka planda sırayla değişen fotoğraflar (2880 px, 1440 px retina ekranı karşılar).
    * İlki sayfayla yüklenir; diğerleri sonradan. pos: masaüstü kadrajı. Telefonda (≤860 px) her slaytın kendi
@@ -54,15 +54,15 @@ export const HERO_SUGGESTIONS = [
 export const PROMOS = [
   // Fotoğraflar (Pexels Lisansı, 1600 px): 17580433 Antalya'da koyda demirli yelkenli (drone, 90° çevrildi),
   // 32591534 Kelebekler Vadisi'nde tur teknesi ve yüzenler, 28542713 Göcek Yassıca adaları.
-  { img: '/home/promo-tekne-koy.webp', title: ['Tekneni kirala,', 'koyunu sen seç.'], cta: 'Hemen tekne kirala', href: '/tekne-kiralama' },
+  { img: '/home/promo-tekne-koy.webp', title: ['Karaya bir süre', 'veda et.'], cta: 'Tekneleri listele', href: '/tekne-kiralama' },
   // Pexels 5046354: yelkenlide kutlama yapan arkadaş grubu (Pexels lisansı) — 12-18, önceki Kelebekler Vadisi görseli yerine
-  { img: '/home/promo-deneyim-kutlama.webp', title: ['Unutulmaz bir', 'deniz günü yaşa.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
-  { img: '/home/promo-gocek-koylar.webp', title: ['En güzel koylar', 'seni bekliyor.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
+  { img: '/home/promo-deneyim-kutlama.webp', title: ['Sosyal hayatı', 'suya indirdik.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
+  { img: '/home/promo-gocek-koylar.webp', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
 ]
 
 /** Kampanya bandı (tanıtım kartlarının altında). Oran ve tarih yürürlükteki kampanyayla aynı olmalı. */
 export const DEAL = {
-  title: 'İndirimler bitiyor: Rezervasyonlar şimdi %24 daha fırsatlı.',
+  title: 'Senin için derlediğimiz avantajlı tekne fırsatları',
   text: 'Zaman daralıyor. Sen de indirimlerden hemen yararlanmak için 7 Ekim öncesine kadar rezervasyonunu oluştur.',
   cta: 'Şimdi oluştur',
   href: '/tekne-kiralama',
@@ -129,16 +129,16 @@ export const LOCATIONS: HomeLocation[] = [
 
 export const PLAN_STEPS = [
   {
-    title: 'Haritadan tekne veya deneyim keşfet',
-    desc: 'Ege ve Akdeniz kıyılarındaki tekne ve deneyimleri harita üzerinden keşfet, ikonlara tıklayarak seçenekleri anında görüntüle.',
+    title: 'Deniz Ekosistemi',
+    desc: 'Denizle buluşmanın tek bir yolu yok. Bazen kendine, bazen sevdiklerine zaman ayırmak istersin. Aradığını bulman için ekosistemimizi gayretle geliştiriyoruz.',
   },
   {
-    title: 'Hızlı ve güvenli rezervasyon',
-    desc: 'Tek hesapla tüm rezervasyonlarını yönet. Kaptanınla mesajlaş, e-biletini indir ve ödemeni güvenle yap.',
+    title: 'Denizin Ev Sahibi',
+    desc: 'Misafirperverliğin denizde de bir karşılığı vardır. Bizim için mesele yalnızca denize açılman değil, orada nasıl hissettiğin. Denizle her buluşmanda kendini evinde hissetmeni istiyoruz.',
   },
   {
-    title: 'Rehber eşliğinde aktiviteler',
-    desc: 'Sertifikalı rehberler ve yerel uzmanlarla unutulmaz anlar yaşa. Her deneyim güvenlik standartlarına uygun.',
+    title: 'Herkes İçin Bir Deniz',
+    desc: 'Denizin bir ayrıcalık değil, hayatın bir parçası olduğuna inanıyoruz. Farklı zevklere, bütçelere ve beklentilere hitap eden seçeneklerle denizi herkes için erişilebilir kılıyoruz.',
   },
 ]
 
