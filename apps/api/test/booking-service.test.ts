@@ -66,6 +66,27 @@ test("bookings for a non-ACTIVE listing are refused as not found", async () => {
   assert.equal(await status(createBooking(input)), 404);
 });
 
+test("a sample listing refuses bookings before anything is written", async () => {
+  let created = false;
+  repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE", structuredRules: { sample_listing: true } });
+  repo.createIfAvailable = async () => {
+    created = true;
+    return { ok: true, booking: booking() };
+  };
+  const err = await createBooking(input).then(
+    () => null,
+    (e: { statusCode?: number; code?: string }) => e
+  );
+  assert.equal(err?.statusCode, 400);
+  assert.equal(err?.code, "SAMPLE_LISTING");
+  assert.equal(created, false);
+  assert.deepEqual(calls, []);
+
+  // Only the boolean true marks a sample; anything else books as usual.
+  repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE", structuredRules: { sample_listing: "true" } });
+  assert.equal(await status(createBooking(input)), 200);
+});
+
 test("the captain id comes from the boat, never from the request", async () => {
   let usedCaptain = "";
   repo.createIfAvailable = async (_i: never, captainId: never) => {

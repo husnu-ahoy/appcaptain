@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
+import { isSampleListing } from '@ahoy/shared'
 import CheckoutClient from '@/components/checkout/CheckoutClient'
 import { fetchBoat } from '@/lib/api'
 
@@ -19,5 +20,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   const [{ id }, sp] = await Promise.all([params, searchParams])
   const boat = await fetchBoat(id)
   if (!boat) notFound()
+  // Örnek ilan rezervasyon almaz: ilan sayfasındaki bilgi kutusuna dönülür.
+  if (isSampleListing(boat.structuredRules)) redirect(`/listing/${id}`)
   return <CheckoutClient boat={boat} search={sp} />
 }

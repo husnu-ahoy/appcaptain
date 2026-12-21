@@ -1,7 +1,7 @@
-import { GuestSenderType } from "@ahoy/shared";
+import { GuestSenderType, isSampleListing } from "@ahoy/shared";
 import { guestConversationRepository, prisma } from "@ahoy/database";
 import type { CustomerUser } from "../../../plugins/customer-auth.js";
-import { badRequest, notFound } from "../../../lib/errors.js";
+import { badRequest, HttpError, notFound } from "../../../lib/errors.js";
 import { notifyGuestMessage } from "../../../lib/mail/notify.js";
 import { sanitizeMessageBody } from "../../../lib/sanitize.js";
 
@@ -57,9 +57,12 @@ export async function startInquiry(boatId: string, customer: CustomerUser, conte
   const email = requireEmail(customer);
   const boat = await prisma.boat.findFirst({
     where: { id: boatId, status: "ACTIVE" },
-    select: { ownerId: true },
+    select: { ownerId: true, structuredRules: true },
   });
   if (!boat) throw notFound("Tekne bulunamadı");
+  if (isSampleListing(boat.structuredRules)) {
+    throw new HttpError(400, "Bu bir örnek ilan; mesaj kabul etmez.", "SAMPLE_LISTING");
+  }
 
   const conversation = await guestConversationRepository.getOrCreateForInquiry({
     boatId,

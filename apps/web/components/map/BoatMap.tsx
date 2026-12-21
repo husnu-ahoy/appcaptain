@@ -276,6 +276,7 @@ function MapCard({ boat, linkQuery, onClose }: { boat: Pinned; linkQuery?: strin
           {boat.coverPhotoUrl ? <Image src={boat.coverPhotoUrl} alt="" fill sizes="120px" /> : <Anchor size={22} aria-hidden="true" />}
         </span>
         <span className="sh-map-card-body">
+          {boat.isSample && <span className="sh-map-card-sample">Örnek ilan</span>}
           <b>{title}</b>
           {place && <small>{cleanText(place)}</small>}
           {price && <em>{formatMoney(price.price, price.currency)}&apos;den</em>}

@@ -10,6 +10,7 @@ import {
   readIncludedFeePair,
   type ExperienceDTO,
   type SerializedBoatDTO,
+  isSampleListing,
 } from "@ahoy/shared";
 import * as publicService from "../public/services/public.service.js";
 import { getAvailability } from "../bookings/services/booking.service.js";
@@ -407,7 +408,8 @@ export function filterBoats<T extends BoatSummary>(items: T[], args: BoatSearchA
 async function searchBoats(args: BoatSearchArgs): Promise<ToolOutcome> {
   const { items } = await publicService.listPublicBoats({ limit: BOAT_SEARCH_POOL });
   const currency = args.currency ?? "TRY";
-  const matches = filterBoats(items, args);
+  // Örnek ilanlar gerçek tekne değildir; asistan onları önermez.
+  const matches = filterBoats(items.filter((b) => !b.isSample), args);
 
   const shown = matches.slice(0, args.limit ?? 4);
   const boats = shown.map((boat) => ({
@@ -489,6 +491,10 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
   const details = {
     id: boat.id,
     url: `/listing/${boat.id}`,
+    // Örnek ilan: asistan bunu gerçek, kiralanabilir bir tekne gibi anlatmamalı.
+    ...(isSampleListing(boat.structuredRules)
+      ? { sample_listing: "This is a SAMPLE listing added by Ahoy Boat to show how the site works. It is not a real boat: it cannot be booked or messaged. Say so plainly." }
+      : {}),
     title: boat.title,
     type: boatTypeLabel(boat.boatType),
     location: { city, marina, country: boatFeature(boat, "country") },

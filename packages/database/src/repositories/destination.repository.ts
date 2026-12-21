@@ -48,6 +48,7 @@ export function buildAreaPreviewQuery(input: DestinationAreaInput, sample = 50):
     select ${shapeColumns(Prisma.sql`a.g`)},
       (select count(*)::int from public.boats b
         where b.status = 'ACTIVE' and b."departurePoint" is not null
+          and coalesce(b."structuredRules"->>'sample_listing', '') <> 'true'
           and extensions.st_intersects(a.g, b."departurePoint")) as boat_count,
       (select coalesce(json_agg(s), '[]'::json) from (
          select b.id, b.title, b.latitude as lat, b.longitude as lng, b.status::text as status
@@ -59,13 +60,17 @@ export function buildAreaPreviewQuery(input: DestinationAreaInput, sample = 50):
     where a.g is not null`;
 }
 
-/** ACTIVE boats per destination (left join: destinations without boats count 0). */
+/**
+ * ACTIVE boats per destination (left join: destinations without boats count 0). Sample
+ * listings (structuredRules.sample_listing) are not real boats and are never counted.
+ */
 export function buildBoatCountsQuery(destinationIds: string[]): Prisma.Sql {
   return Prisma.sql`
     select d.id, count(b.id)::int as boats
       from public.destinations d
       left join public.boats b
         on b.status = 'ACTIVE' and b."departurePoint" is not null
+       and coalesce(b."structuredRules"->>'sample_listing', '') <> 'true'
        and extensions.st_intersects(d."area", b."departurePoint")
      where d.id in (${Prisma.join(destinationIds)})
      group by d.id`;

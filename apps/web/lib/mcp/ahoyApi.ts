@@ -1,4 +1,4 @@
-import type { SerializedBoatDTO } from '@ahoy/shared'
+import { isSampleListing, type SerializedBoatDTO } from '@ahoy/shared'
 import type { BlockedRange, PublicBoatSummary } from '@/lib/api'
 import type { DestinationCard } from '@/lib/destinations'
 
@@ -56,13 +56,17 @@ export async function fetchBoatList(query: BoatSearchQuery): Promise<Upstream<{ 
   const res = await getJson<{ items?: unknown; total?: unknown }>(`/public/boats?${qs}`, cached)
   if (!res.ok) return res
   if (!Array.isArray(res.data.items)) return { ok: false, notFound: false }
-  const items = res.data.items as PublicBoatSummary[]
-  return { ok: true, data: { items, total: typeof res.data.total === 'number' ? res.data.total : items.length } }
+  const all = res.data.items as PublicBoatSummary[]
+  // Örnek ilanlar (Ahoy Boat'ın eklediği, rezervasyon almayan) yapay zekâ araçlarına verilmez.
+  const items = all.filter(b => !b.isSample)
+  const total = typeof res.data.total === 'number' ? res.data.total - (all.length - items.length) : items.length
+  return { ok: true, data: { items, total } }
 }
 
 export async function fetchBoatDetail(id: string): Promise<Upstream<SerializedBoatDTO>> {
   const res = await getJson<SerializedBoatDTO>(`/public/boats/${encodeURIComponent(id)}`, cached)
   if (res.ok && (!res.data || res.data.id !== id)) return { ok: false, notFound: false }
+  if (res.ok && isSampleListing(res.data.structuredRules)) return { ok: false, notFound: true }
   return res
 }
 

@@ -376,19 +376,33 @@ export default function RentalClient({
       return true
     })
     const price = (b: PublicBoatSummary) => lowestPrice(b.pricing)?.price ?? Number.POSITIVE_INFINITY
-    switch (sort) {
-      case 'price-asc':
-        return [...list].sort((a, b) => price(a) - price(b))
-      case 'price-desc':
-        return [...list].sort((a, b) => (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)))
-      case 'capacity':
-        return [...list].sort((a, b) => (b.capacity ?? 0) - (a.capacity ?? 0))
-      case 'newest':
-        return [...list].sort((a, b) => (b.productionYear ?? 0) - (a.productionYear ?? 0))
-      default:
-        return list
-    }
+    const sorted = (() => {
+      switch (sort) {
+        case 'price-asc':
+          return [...list].sort((a, b) => price(a) - price(b))
+        case 'price-desc':
+          return [...list].sort((a, b) => (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)))
+        case 'capacity':
+          return [...list].sort((a, b) => (b.capacity ?? 0) - (a.capacity ?? 0))
+        case 'newest':
+          return [...list].sort((a, b) => (b.productionYear ?? 0) - (a.productionYear ?? 0))
+        default:
+          return list
+      }
+    })()
+    // Örnek ilanlar her sıralamada gerçek teknelerin arkasında kalır.
+    return [...sorted].sort((a, b) => Number(!!a.isSample) - Number(!!b.isSample))
   }, [source, f, bounds, sort])
+
+  // Örnek ilanlar "tekne" diye sayılmaz; ayrıca belirtilir.
+  const sampleCount = filtered.filter(b => b.isSample).length
+  const realCount = filtered.length - sampleCount
+  const countText = (suffix: string) =>
+    realCount > 0
+      ? `${realCount} tekne${suffix}${sampleCount > 0 ? ` · ${sampleCount} örnek ilan` : ''}`
+      : sampleCount > 0
+        ? `${sampleCount} örnek ilan`
+        : 'Uygun tekne yok'
 
   const money = (n: number) =>
     new Intl.NumberFormat('tr-TR', { style: 'currency', currency: bounds.currency, maximumFractionDigits: 0 }).format(n)
@@ -487,7 +501,7 @@ export default function RentalClient({
     setPick(null)
     requestAnimationFrame(() => document.getElementById('rl-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
-  const countLine = searching ? 'Aranıyor…' : filtered.length > 0 ? `${filtered.length} tekne` : 'Uygun tekne yok'
+  const countLine = searching ? 'Aranıyor…' : countText('')
 
   const market = !destination && (
     <header className="sh-mk-head">
@@ -725,7 +739,7 @@ export default function RentalClient({
             <div className="sh-rl-bar">
               <div className="sh-rl-bar-text">
                 <h2 className="sh-rl-count" id="rl-count" aria-live="polite">
-                  {searching ? 'Aranıyor…' : filtered.length > 0 ? `${filtered.length} tekne mevcut` : 'Uygun tekne yok'}
+                  {searching ? 'Aranıyor…' : countText(' mevcut')}
                 </h2>
                 <p className="sh-rl-note">
                   {dates.start

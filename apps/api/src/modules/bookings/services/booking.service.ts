@@ -9,6 +9,7 @@ import {
   PLATFORM_COMMISSION_RATE,
   istanbulBookableOffers,
   isIstanbulBoat,
+  isSampleListing,
   readIstanbulProfile,
 } from "@ahoy/shared";
 import {
@@ -32,6 +33,9 @@ export async function createBooking(input: CreateBookingInput) {
   // Only published listings take requests; drafts, suspended and rejected boats look missing.
   const boat = await bookingRepository.getBoatForBooking(input.boatId);
   if (!boat || boat.status !== BoatStatus.ACTIVE) throw notFound("Tekne bulunamadı");
+  if (isSampleListing(boat.structuredRules)) {
+    throw new HttpError(400, "Bu bir örnek ilan; rezervasyon kabul etmez.", "SAMPLE_LISTING");
+  }
   const captainId = boat.ownerId;
 
   const open = await bookingRepository.countOpenRequests(input.guestEmail, input.boatId);

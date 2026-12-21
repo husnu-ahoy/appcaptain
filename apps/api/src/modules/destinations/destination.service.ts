@@ -4,6 +4,7 @@ import {
   destinationTexts,
   type DestinationAreaValues,
   type DestinationInput,
+  isSampleListing,
 } from "@ahoy/shared";
 import { env } from "../../config/env.js";
 import { badRequest, HttpError, notFound } from "../../lib/errors.js";
@@ -407,12 +408,13 @@ export async function resolveForBoats(slug: string, previewToken?: string): Prom
 export async function sitemapEntries() {
   const [destinations, boats] = await Promise.all([
     prisma.destination.findMany({ where: { status: "PUBLISHED" }, select: { id: true, slug: true, updatedAt: true } }),
-    prisma.boat.findMany({ where: { status: "ACTIVE" }, select: { id: true, updatedAt: true }, take: 10000 }),
+    prisma.boat.findMany({ where: { status: "ACTIVE" }, select: { id: true, updatedAt: true, structuredRules: true }, take: 10000 }),
   ]);
   const counts = await destinationGeoRepository.boatCounts(destinations.map((d) => d.id));
   return {
     destinations: destinations.map((d) => ({ slug: d.slug, updatedAt: d.updatedAt, boatCount: counts.get(d.id) ?? 0 })),
-    boats: boats.map((b) => ({ id: b.id, updatedAt: b.updatedAt })),
+    // Örnek ilanlar arama motorlarına gösterilmez.
+    boats: boats.filter((b) => !isSampleListing(b.structuredRules)).map((b) => ({ id: b.id, updatedAt: b.updatedAt })),
   };
 }
 

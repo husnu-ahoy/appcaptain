@@ -161,3 +161,21 @@ test("with realistic volume a destination's boats come from the boats' GiST inde
     await db.exec(`rollback;`);
   }
 });
+
+test("sample listings are never counted as boats", async () => {
+  await db.exec(`begin;
+    insert into public.boats (id, "ownerId", status, "updatedAt", "structuredRules")
+      values ('b_bebek_sample', '${OWNER}', 'ACTIVE', now(), '{"market":"istanbul","sample_listing":true}');
+    insert into public.boat_feature_values (id, "boatId", "featureKey", value) values
+      ('b_bebek_sample:lat', 'b_bebek_sample', 'latitude', '41.0772'), ('b_bebek_sample:lng', 'b_bebek_sample', 'longitude', '29.0437');`);
+  try {
+    const located = await run<{ located: boolean }>({ text: `select "departurePoint" is not null as located from public.boats where id = 'b_bebek_sample'`, values: [] });
+    assert.equal(located[0]!.located, true, "the trigger placed the sample boat");
+    const rows = await run<{ id: string; boats: number }>(buildBoatCountsQuery(["dest_bebek", "dest_istanbul"]));
+    assert.deepEqual(Object.fromEntries(rows.map((r) => [r.id, r.boats])), { dest_bebek: 1, dest_istanbul: 2 });
+    const preview = (await run<{ boat_count: number }>(buildAreaPreviewQuery({ centerLat: 41.045, centerLng: 29.02, radiusKm: 30 })))[0]!;
+    assert.equal(preview.boat_count, 2);
+  } finally {
+    await db.exec(`rollback;`);
+  }
+});

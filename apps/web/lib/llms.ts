@@ -90,7 +90,7 @@ const T = {
       link(
         'Search boats',
         `${API_BASE}/public/boats`,
-        'optional city, boatType (gulet, sailboat, catamaran, motoryacht, rib), listingModel (hourly, daily, overnight, weekly_charter), destination (a slug from the destinations endpoint), near (lat,lng) with radiusKm (default 25), or bbox (west,south,east,north); limit 1-100 (default 20) and offset. Returns items[] (id, title, boatType, city, marina, capacity, cabinCount, berths, length, productionYear, pricing[], instantBooking, cancellationPolicy, coverPhotoUrl) and total.',
+        'optional city, boatType (gulet, sailboat, catamaran, motoryacht, rib), listingModel (hourly, daily, overnight, weekly_charter), destination (a slug from the destinations endpoint), near (lat,lng) with radiusKm (default 25), or bbox (west,south,east,north); limit 1-100 (default 20) and offset. Returns items[] (id, title, boatType, city, marina, capacity, cabinCount, berths, length, productionYear, pricing[], instantBooking, cancellationPolicy, coverPhotoUrl, isSample) and total. Items with isSample true are example listings added by Ahoy Boat: not real boats, not bookable; never recommend them.',
       ),
       link('Boat details', `${API_BASE}/public/boats/{id}`, 'description, rules, amenities, prices per rental type, extras and cancellation policy of one published listing.'),
       link(
@@ -155,7 +155,7 @@ const T = {
       link(
         'Tekne ara',
         `${API_BASE}/public/boats`,
-        'isteğe bağlı city, boatType (gulet, sailboat, catamaran, motoryacht, rib), listingModel (hourly, daily, overnight, weekly_charter), destination (destinasyon slug\'ı), near (enlem,boylam) ve radiusKm (varsayılan 25) ya da bbox (batı,güney,doğu,kuzey); limit 1-100 (varsayılan 20) ve offset. items[] (id, title, boatType, city, marina, capacity, cabinCount, berths, length, productionYear, pricing[], instantBooking, cancellationPolicy, coverPhotoUrl) ve total döner.',
+        'isteğe bağlı city, boatType (gulet, sailboat, catamaran, motoryacht, rib), listingModel (hourly, daily, overnight, weekly_charter), destination (destinasyon slug\'ı), near (enlem,boylam) ve radiusKm (varsayılan 25) ya da bbox (batı,güney,doğu,kuzey); limit 1-100 (varsayılan 20) ve offset. items[] (id, title, boatType, city, marina, capacity, cabinCount, berths, length, productionYear, pricing[], instantBooking, cancellationPolicy, coverPhotoUrl, isSample) ve total döner. isSample true olanlar Ahoy Boat\'ın eklediği örnek ilanlardır: gerçek tekne değildir, rezervasyon almaz; önerme.',
       ),
       link('Tekne ayrıntısı', `${API_BASE}/public/boats/{id}`, 'yayındaki bir ilanın açıklaması, kuralları, imkânları, kiralama türüne göre fiyatları, ekstraları ve iptal politikası.'),
       link(

@@ -41,6 +41,9 @@ const nextConfig = {
       { protocol: "https", hostname: supabaseHost(), pathname: "/storage/v1/object/public/**" },
       // Sample content (app/kaptanlar/data.ts, lib/data.ts) still uses Unsplash.
       { protocol: "https", hostname: "images.unsplash.com" },
+      // Örnek ilanlar (structuredRules.sample_listing) sitenin kendi görsellerini tam adresle kullanır.
+      { protocol: "https", hostname: "www.ahoyboat.com", pathname: "/home/**" },
+      { protocol: "https", hostname: "www.ahoyboat.com", pathname: "/pages/**" },
     ],
   },
 };

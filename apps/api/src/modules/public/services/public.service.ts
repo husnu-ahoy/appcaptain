@@ -8,6 +8,7 @@ import {
   type GeoFilter,
   type Prisma,
 } from "@ahoy/database";
+import { isSampleListing } from "@ahoy/shared";
 import { toPublicBoat, toPublicExperience, toPublicExperienceListItem } from "../public-projection.js";
 
 /**
@@ -124,6 +125,8 @@ function toBoatListItem(boat: BoatListRow, distanceKm: number | null = null) {
     crewCount: numericFeature(boat.featureValues, "number_of_crew_members"),
     cancellationPolicy: cancellationPolicy(boat.structuredRules),
     petPolicy: petPolicy(boat.structuredRules),
+    /** Ahoy Boat'ın eklediği örnek ilan: sitede etiketli, rezervasyon almaz. */
+    isSample: isSampleListing(boat.structuredRules),
     city: textFeature(boat.featureValues, "city"),
     country: textFeature(boat.featureValues, "country"),
     marina: textFeature(boat.featureValues, "marina"),
@@ -204,7 +207,11 @@ export async function listPublicBoats(query: PublicBoatListQuery) {
 export async function getPublicBoat(id: string) {
   const boat = await boatRepository.getState(id);
   if (!boat || boat.status !== "ACTIVE") return null;
-  return { ...toPublicBoat(boat), owner: await getPublicOwner(boat.ownerId) };
+  return {
+    ...toPublicBoat(boat),
+    isSample: isSampleListing(boat.structuredRules),
+    owner: await getPublicOwner(boat.ownerId),
+  };
 }
 
 /** İlan sahibinin herkese açık bilgisi — yalnızca ilk ad (soyad paylaşılmaz). */

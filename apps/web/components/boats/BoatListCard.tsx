@@ -103,8 +103,9 @@ export default function BoatListCard({
         )}
 
         <div className="sh-bc-badges">
+          {boat.isSample && <span className="sh-bc-badge sh-bc-badge--sample">Örnek ilan</span>}
           {type && <span className="sh-bc-badge sh-bc-badge--type">{type}</span>}
-          {boat.instantBooking && (
+          {boat.instantBooking && !boat.isSample && (
             <span className="sh-bc-badge">
               <Zap size={12} strokeWidth={2.4} aria-hidden="true" /> Anında rezervasyon
             </span>

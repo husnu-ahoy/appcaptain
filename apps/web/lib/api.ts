@@ -43,6 +43,8 @@ export interface PublicBoatSummary {
   location?: { lat: number; lng: number } | null;
   /** Distance from a searched point (distance search only). */
   distanceKm?: number | null;
+  /** Ahoy Boat'ın eklediği örnek ilan: etiketli gösterilir, rezervasyon almaz. */
+  isSample?: boolean;
 }
 
 export interface PublicBoatListParams {

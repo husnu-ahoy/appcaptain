@@ -40,7 +40,14 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import { ApprovalType, FUEL_INCLUDED_NOTE, toBoatDetailViewModel, type SerializedBoatDTO } from '@ahoy/shared'
+import {
+  ApprovalType,
+  FUEL_INCLUDED_NOTE,
+  SAMPLE_LISTING_NOTICE,
+  isSampleListing,
+  toBoatDetailViewModel,
+  type SerializedBoatDTO,
+} from '@ahoy/shared'
 import type { PublicBoatSummary } from '@/lib/api'
 import BoatListCard from '@/components/boats/BoatListCard'
 import AuthModal from '@/components/auth/AuthModal'
@@ -121,6 +128,8 @@ const SPEC_PREVIEW = 6
 export default function ListingDetail({ boat, similar, initialStart, initialEnd, initialTimes = null, assistant = false }: Props) {
   const model = useMemo(() => toBoatDetailViewModel(boat), [boat])
   const booking = useBookingState(boat, searchRange(initialStart, initialEnd), initialTimes)
+  // Örnek ilan: sitenin nasıl çalıştığını gösterir; rezervasyon ve mesaj almaz.
+  const sample = isSampleListing(boat.structuredRules)
   // "Tümünü göster" listeleri sayfayı uzatmak yerine popup'ta açılır.
   const [sheet, setSheet] = useState<'amenities' | 'services' | 'specs' | null>(null)
   const closeSheet = useCallback(() => setSheet(null), [])
@@ -340,6 +349,7 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
         <div className="sh-ld-top">
           <header className="sh-ld-head">
             <div className="sh-ld-titlewrap">
+              {sample && <span className="sh-ld-sample-tag">Örnek ilan</span>}
               <h1 className="sh-ld-title">{model.title}</h1>
               {/* /tekne-kiralama'daki "İlan no ile ara" bu numarayı arar. */}
               <p className="sh-ld-ref">
@@ -410,10 +420,12 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
                     {owner.badge ? ` · ${owner.badge}` : ''}
                   </p>
                 </div>
-                <button type="button" className="sh-ld-outline sh-ld-host-btn" onClick={openMessage}>
-                  <MessageCircleMore size={19} strokeWidth={1.8} aria-hidden="true" />
-                  Kaptana mesaj gönder
-                </button>
+                {!sample && (
+                  <button type="button" className="sh-ld-outline sh-ld-host-btn" onClick={openMessage}>
+                    <MessageCircleMore size={19} strokeWidth={1.8} aria-hidden="true" />
+                    Kaptana mesaj gönder
+                  </button>
+                )}
                 {assistant && <AhoyAssistant variant="listing" />}
               </section>
             )}
@@ -449,20 +461,22 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
               </section>
             )}
 
-            <section className="sh-ld-sec">
-              <div className="sh-ld-promo">
-                <Gift size={36} strokeWidth={1.6} className="sh-ld-promo-ico" aria-hidden="true" />
-                <div>
-                  <h3>
-                    Bu ilanda <em>%15’e varan cashback</em> var!
-                  </h3>
-                  <p>Onaylanan her rezervasyonda tutarın bir kısmı Ahoy bakiyene eklenir; sonraki kiralamanda kullanırsın.</p>
-                  <Link href="/cashback" className="sh-ld-outline">
-                    Cashback’i keşfet
-                  </Link>
+            {!sample && (
+              <section className="sh-ld-sec">
+                <div className="sh-ld-promo">
+                  <Gift size={36} strokeWidth={1.6} className="sh-ld-promo-ico" aria-hidden="true" />
+                  <div>
+                    <h3>
+                      Bu ilanda <em>%15’e varan cashback</em> var!
+                    </h3>
+                    <p>Onaylanan her rezervasyonda tutarın bir kısmı Ahoy bakiyene eklenir; sonraki kiralamanda kullanırsın.</p>
+                    <Link href="/cashback" className="sh-ld-outline">
+                      Cashback’i keşfet
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </section>
+              </section>
+            )}
 
             {amenities.length > 0 && (
               <section className="sh-ld-sec" id="imkanlar">
@@ -550,16 +564,29 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
           </div>
 
           <div className="sh-ld-side">
-            <BookingPanel
-              boat={boat}
-              booking={booking}
-              sections={sections}
-              maxGuests={maxGuests}
-              capacity={capacityKnown}
-              approvalLabel={model.approvalLabel}
-              cancellationLabel={model.cancellationLabel}
-              minDuration={minDuration}
-            />
+            {sample ? (
+              <aside className="sh-bk-card sh-ld-sample" aria-label="Örnek ilan">
+                <span className="sh-ld-sample-tag">Örnek ilan</span>
+                <p className="sh-ld-sample-text">{SAMPLE_LISTING_NOTICE}</p>
+                <Link href="/tekne-kiralama" className="sh-btn sh-btn--navy sh-bk-cta">
+                  Teknelere göz at
+                </Link>
+                <p className="sh-bk-note">
+                  Teknen mi var? <a href="https://partner.ahoyboat.com">İlanını ücretsiz ver</a>
+                </p>
+              </aside>
+            ) : (
+              <BookingPanel
+                boat={boat}
+                booking={booking}
+                sections={sections}
+                maxGuests={maxGuests}
+                capacity={capacityKnown}
+                approvalLabel={model.approvalLabel}
+                cancellationLabel={model.cancellationLabel}
+                minDuration={minDuration}
+              />
+            )}
           </div>
         </div>
 
@@ -635,12 +662,14 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="sh-ld-ask" onClick={openMessage}>
-                  <MessageCircleMore size={22} strokeWidth={1.6} aria-hidden="true" />
-                  <span>
-                    Ek açıklamaya mı ihtiyacın var? <u>Ayrıntılar için kaptana mesaj gönder.</u>
-                  </span>
-                </button>
+                {!sample && (
+                  <button type="button" className="sh-ld-ask" onClick={openMessage}>
+                    <MessageCircleMore size={22} strokeWidth={1.6} aria-hidden="true" />
+                    <span>
+                      Ek açıklamaya mı ihtiyacın var? <u>Ayrıntılar için kaptana mesaj gönder.</u>
+                    </span>
+                  </button>
+                )}
               </section>
             )}
 

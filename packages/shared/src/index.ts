@@ -16,6 +16,7 @@ export * from "./listing-score";
 export * from "./destinations";
 export * from "./blog";
 export * from "./istanbul";
+export * from "./sample-listing";
 export * from "./dto/onboarding";
 export * from "./dto/cabin";
 export * from "./dto/experience";
