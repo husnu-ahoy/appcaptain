@@ -109,25 +109,23 @@
 .sh-gc-pv-msg { margin-top: 16px; font-size: 16px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; color: #4A4A4A; }
 .sh-gc-pv-from { margin-top: 8px; font-size: 16px; color: #6B655F; }
 
-/* ---- davet ---- */
-.sh-iv { padding: 56px 0 96px; }
-.sh-iv-card { max-width: 620px; margin: 0 auto; padding: 40px 40px 36px; border-radius: 28px; background: #fff; box-shadow: inset 0 0 0 1px #EAE6E1, 0 18px 40px -28px rgba(16, 24, 40, 0.25); text-align: center; }
-.sh-iv-ico { display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 18px; background: #EEF2F9; color: var(--sh-navy); }
-.sh-iv-card h1 { margin-top: 18px; font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); }
-.sh-iv-card > p { max-width: 500px; margin: 12px auto 0; font-size: 16px; line-height: 25px; color: var(--sh-text); }
-.sh-iv-code-chip { display: inline-flex; gap: 8px; margin-top: 18px !important; padding: 8px 16px; border-radius: 999px; background: #F6F3EF; font-size: 16px !important; }
-.sh-iv-code-chip b { letter-spacing: 0.12em; color: var(--sh-navy); }
-.sh-iv-code { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 28px; padding: 24px; border-radius: 20px; background: #F6F3EF; }
-.sh-iv-code > span, .sh-iv-link > span { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: #6B655F; }
-.sh-iv-code b { font-family: var(--sh-sans); font-size: 36px; line-height: 1; font-weight: 800; letter-spacing: 0.16em; color: var(--sh-navy); }
-.sh-iv-copy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; font-size: 16px; white-space: nowrap; cursor: pointer; }
-.sh-iv-link { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; text-align: left; }
-.sh-iv-link > div { display: flex; gap: 10px; }
-.sh-iv-link input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px #DCD7D1; font-family: var(--sh-sans); font-size: 16px; color: var(--sh-ink); }
-.sh-iv-link .sh-iv-copy { height: 46px; }
-.sh-iv-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-.sh-iv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; font-size: 16px; cursor: pointer; }
-.sh-iv-btn:disabled, .sh-iv-copy:disabled { opacity: 0.6; cursor: default; }
+/* ---- davet (hediye kartıyla aynı dil; sh-gc- sınıflarını paylaşır, kart yok) ---- */
+.sh-iv-wait { height: 160px; }
+.sh-iv-body { display: flex; flex-direction: column; }
+.sh-iv-lead { margin: -4px 0 20px !important; }
+.sh-iv-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 6px 6px 18px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px #2A2A3A; transition: box-shadow 0.15s ease; }
+.sh-iv-row:focus-within { box-shadow: inset 0 0 0 2px var(--sh-navy); }
+.sh-iv-row--static { padding-right: 18px; }
+.sh-iv-row-label { font-size: 16px; font-weight: 600; color: #6B655F; }
+.sh-iv-code { flex: 1; min-width: 0; font-family: var(--sh-sans); font-size: 36px; line-height: 1; font-weight: 700; letter-spacing: 0.14em; color: var(--sh-navy); }
+.sh-iv-row--static .sh-iv-code { flex: initial; margin-left: auto; }
+.sh-iv-row-input { flex: 1; min-width: 0; height: 48px; border: 0; outline: none; background: transparent; font-family: var(--sh-sans); font-size: 16px; color: var(--sh-ink); }
+.sh-iv-row-input::placeholder { color: #8A847E; }
+.sh-iv-row-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; font-size: 16px; white-space: nowrap; cursor: pointer; }
+.sh-iv-row-btn:disabled { opacity: 0.6; cursor: default; }
+.sh-iv-row + .sh-gc-q { margin-top: 28px; }
+.sh-iv-typed { display: flex; flex-direction: column; }
+.sh-gc-actions--one { grid-template-columns: minmax(0, 1fr); }
 
 /* ---- tablet ---- */
 @media (max-width: 1100px) {
@@ -180,11 +178,8 @@
   .sh-gc-pv-card { min-height: 0; gap: 18px; }
   .sh-gc-pv-card > b { font-size: 30px; }
 
-  .sh-iv { padding: 28px 0 64px; }
-  .sh-iv-card { padding: 30px 20px 26px; border-radius: 22px; }
-  .sh-iv-card h1 { font-size: 26px; }
-  .sh-iv-card > p { font-size: 15px; line-height: 23px; }
-  .sh-iv-code b { font-size: 30px; }
-  .sh-iv-link .sh-iv-copy span { display: none; }
-  .sh-iv-btn { width: 100%; }
+  .sh-iv-row { min-height: 56px; padding-left: 14px; }
+  .sh-iv-code { font-size: 28px; letter-spacing: 0.1em; }
+  .sh-iv-row-btn { height: 44px; padding: 0 14px; }
+  .sh-iv-row-btn span { display: none; }
 }
