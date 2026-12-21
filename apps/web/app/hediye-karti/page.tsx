@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
-import { CalendarHeart, MailCheck, Sailboat } from 'lucide-react'
-import { FaqList } from '@/components/pages/Editorial'
+import { Gift, Sailboat, Sun } from 'lucide-react'
 import GiftCardForm from '@/components/gift/GiftCardForm'
+import GiftFaq from '@/components/gift/GiftFaq'
+import { GiftHeroArtLeft, GiftHeroArtRight } from '@/components/gift/GiftHeroArt'
 
 export const metadata: Metadata = {
   title: 'Hediye kartı — Ahoy Boat',
@@ -13,25 +14,19 @@ export const metadata: Metadata = {
 const BENEFITS = [
   {
     icon: Sailboat,
-    title: 'Tekne ya da deneyim, seçim onun',
-    text: 'Kart Ahoy’daki tekne kiralamalarında ve deneyimlerde kullanılabilir; nereye, hangi tekneyle gideceğine alıcı karar verir.',
+    title: 'Tekne ya da deneyim',
+    text: 'Kart Ahoy’daki tekne kiralamalarında ve deniz deneyimlerinde geçerli. Nereye, hangi tekneyle gideceğine alıcı karar verir.',
   },
   {
-    icon: CalendarHeart,
-    title: 'Tarihi alıcı belirler',
-    text: 'Doğum günü, yıl dönümü ya da sadece teşekkür: kart elindeyken uygun günü kendisi seçer.',
-  },
-  {
-    icon: MailCheck,
+    icon: Gift,
     title: 'Kişisel mesajınla',
-    text: 'Yazdığın mesaj kartla birlikte iletilir. Alıcının e-postasını yazmazsan kodu sana göndeririz, sen verirsin.',
+    text: 'Yazdığın mesaj kartla birlikte iletilir. Alıcının e-postasını yazmazsan kart kodunu sana göndeririz, sen verirsin.',
   },
-]
-
-const STEPS = [
-  { title: 'Tutarı seç, talebi gönder.', text: 'Tutarı, alıcıyı ve mesajını yaz. Bu adımda ödeme alınmaz.' },
-  { title: 'Ödeme bilgisi e-postana gelsin.', text: 'Ahoy ekibi talebini inceler ve ödeme adımını e-postayla iletir.' },
-  { title: 'Kart kodu iletilsin.', text: 'Ödeme tamamlanınca kart kodu alıcıya ya da sana gönderilir.' },
+  {
+    icon: Sun,
+    title: 'Tarihi alıcı seçer',
+    text: 'Doğum günü, yıl dönümü ya da sadece bir teşekkür: kart elindeyken uygun günü kendisi belirler.',
+  },
 ]
 
 const FAQ = [
@@ -48,6 +43,10 @@ const FAQ = [
     a: '500, 1.000, 1.500, 2.000 ya da 2.500 TL’yi seçebilir veya 250 TL ile 50.000 TL arasında istediğin tutarı yazabilirsin.',
   },
   {
+    q: 'Belirli bir tekne ya da deneyim seçmem gerekiyor mu?',
+    a: 'Hayır. Kart bir tutar taşır; tekneyi, rotayı ve günü kartı alan kişi kendisi seçer.',
+  },
+  {
     q: 'Kartı nasıl kullanırım?',
     a: 'Kartın nasıl kullanılacağı ve geçerlilik koşulları kart koduyla birlikte e-postada yazar. Sorunda destek ekibimize yazabilirsin.',
   },
@@ -55,53 +54,41 @@ const FAQ = [
 
 export default function GiftCardPage() {
   return (
-    <div className="sh-home sh-gc">
+    <div className="sh-gc">
       <section className="sh-gc-hero" aria-labelledby="gc-title">
-        <div className="sh-container">
-          <p className="sh-gc-kicker">Ahoy hediye kartı</p>
-          <h1 id="gc-title" className="sh-gc-title">
-            Denizde bir gün
-            <span>hediye et.</span>
-          </h1>
-          <p className="sh-gc-lead">Tutarı seç, kişisel mesajını ekle. Tekneyi, rotayı ve günü kartı alan kişi seçsin.</p>
+        <GiftHeroArtLeft />
+        <GiftHeroArtRight />
+        <div className="sh-gc-hero-copy">
+          <h1 id="gc-title">Bir Ahoy hediye kartı hediye et</h1>
+          <p>Sevdiklerine denizde unutulmaz bir gün armağan et; tekneyi, rotayı ve günü onlar seçsin.</p>
+        </div>
+      </section>
+
+      <section className="sh-gc-main" aria-label="Hediye kartı talebi">
+        <div className="sh-gc-col">
           <GiftCardForm />
         </div>
       </section>
 
-      <section className="sh-sect sh-sect--white sh-gc-sect" aria-labelledby="gc-why">
-        <div className="sh-container">
-          <h2 id="gc-why" className="sh-gc-label">
-            Neden Ahoy hediye kartı?
-          </h2>
+      <section className="sh-gc-why" aria-labelledby="gc-why">
+        <div className="sh-gc-col sh-gc-col--wide">
+          <h2 id="gc-why">Unutulmaz bir hediye, kolayca</h2>
           <ul className="sh-gc-benefits">
             {BENEFITS.map(({ icon: Icon, title, text }) => (
               <li key={title}>
-                <span className="sh-gc-benefit-ico" aria-hidden="true">
-                  <Icon size={24} strokeWidth={1.7} />
-                </span>
+                <Icon size={56} strokeWidth={1.4} aria-hidden="true" />
                 <h3>{title}</h3>
                 <p>{text}</p>
               </li>
             ))}
           </ul>
+        </div>
+      </section>
 
-          <h2 className="sh-gc-label">Nasıl işler?</h2>
-          <ol className="sh-gc-steps">
-            {STEPS.map((s, i) => (
-              <li key={s.title}>
-                <b>{i + 1}</b>
-                <div>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <div className="sh-gc-faq">
-            <h2>Sorular</h2>
-            <FaqList items={FAQ} />
-          </div>
+      <section className="sh-gc-faq" aria-labelledby="gc-faq">
+        <div className="sh-gc-col">
+          <h2 id="gc-faq">Aklına takılan bir şey mi var?</h2>
+          <GiftFaq items={FAQ} />
         </div>
       </section>
     </div>

@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useId, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { Check, Gift, Loader2 } from 'lucide-react'
+import { Check, Loader2, X } from 'lucide-react'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { requestGiftCard } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
@@ -17,12 +18,12 @@ const tl = (n: number) => `${n.toLocaleString('tr-TR')} TL`
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
- * /hediye-karti: tutar seçimi, alıcı, kişisel mesaj, gönderen ve canlı kart önizlemesi.
- * "Talep gönder" Ahoy ekibine ulaşır; ödeme sitede alınmaz, ekip ödeme adımını ve kodu e-postayla iletir.
+ * /hediye-karti: tutar, alıcı, kişisel mesaj, gönderen; "Ön izleme" kartı pencerede gösterir,
+ * "Talep gönder" Ahoy ekibine ulaşır. Ödeme sitede alınmaz; ekip ödeme adımını ve kodu e-postayla iletir.
  */
 export default function GiftCardForm() {
   const ids = useId()
-  const [amount, setAmount] = useState<number | null>(1000)
+  const [amount, setAmount] = useState<number | null>(500)
   const [custom, setCustom] = useState('')
   const [recipientName, setRecipientName] = useState('')
   const [recipientEmail, setRecipientEmail] = useState('')
@@ -33,6 +34,7 @@ export default function GiftCardForm() {
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [reference, setReference] = useState('')
+  const [preview, setPreview] = useState(false)
   const captcha = useTurnstile('gift_card')
 
   // Giriş yapmış müşteri: gönderen adı ve e-postası hazır gelsin (boşsa).
@@ -105,184 +107,190 @@ export default function GiftCardForm() {
     }
   }
 
-  const preview = (
-    <GiftCardPreview amount={finalAmount && !amountError ? finalAmount : null} to={recipientName} from={senderName} message={message} />
-  )
-
   if (state === 'done') {
     return (
-      <div className="sh-gc-layout">
-        <div className="sh-gc-done" role="status">
-          <span className="sh-gc-done-ico" aria-hidden="true">
-            <Check size={26} strokeWidth={2.2} />
-          </span>
-          <h2>Talebin bize ulaştı</h2>
-          <p>
-            {tl(finalAmount!)} tutarındaki hediye kartı talebini aldık{reference ? ` (talep no ${reference})` : ''}. Ödeme adımını ve kart
-            kodunu <strong>{senderEmail.trim()}</strong> adresine e-postayla ileteceğiz.
-          </p>
-          <p className="sh-gc-done-note">Ödeme tamamlanmadan kart kodu oluşturulmaz. Siteden herhangi bir ödeme alınmadı.</p>
-          <button
-            type="button"
-            className="sh-btn--white sh-gc-again"
-            onClick={() => {
-              setState('idle')
-              setReference('')
-              setRecipientName('')
-              setRecipientEmail('')
-              setMessage('')
-            }}
-          >
-            Yeni bir kart iste
-          </button>
-        </div>
-        <aside className="sh-gc-side">{preview}</aside>
+      <div className="sh-gc-done" role="status">
+        <span className="sh-gc-done-ico" aria-hidden="true">
+          <Check size={28} strokeWidth={2.4} />
+        </span>
+        <h2>Talebin bize ulaştı</h2>
+        <p>
+          {tl(finalAmount!)} tutarındaki hediye kartı talebini aldık{reference ? ` (talep no ${reference})` : ''}. Ödeme adımını ve kart kodunu{' '}
+          <strong>{senderEmail.trim()}</strong> adresine e-postayla ileteceğiz.
+        </p>
+        <p className="sh-gc-done-note">Ödeme tamamlanmadan kart kodu oluşturulmaz. Siteden herhangi bir ödeme alınmadı.</p>
+        <button
+          type="button"
+          className="sh-btn--white sh-gc-btn"
+          onClick={() => {
+            setState('idle')
+            setReference('')
+            setRecipientName('')
+            setRecipientEmail('')
+            setMessage('')
+          }}
+        >
+          Yeni bir kart iste
+        </button>
       </div>
     )
   }
 
   return (
-    <div className="sh-gc-layout">
-      <form className="sh-gc-form" onSubmit={submit} noValidate>
-        <fieldset className="sh-gc-block">
-          <legend>Tutarı seç</legend>
-          <div className="sh-gc-chips" role="radiogroup" aria-label="Hediye kartı tutarı">
-            {AMOUNTS.map(v => {
-              const on = customValue === null && amount === v
-              return (
-                <button key={v} type="button" role="radio" aria-checked={on} className={`sh-gc-chip${on ? ' is-on' : ''}`} onClick={() => pick(v)}>
-                  {tl(v)}
-                </button>
-              )
-            })}
-          </div>
-          <div className="sh-gc-or" aria-hidden="true">
-            <span>veya</span>
-          </div>
-          <label className="sh-gc-field" htmlFor={`${ids}-custom`}>
-            <span>Başka bir tutar</span>
-            <div className={`sh-gc-amount${amountError ? ' is-bad' : ''}`}>
-              <input
-                id={`${ids}-custom`}
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder={`${MIN.toLocaleString('tr-TR')} – ${MAX.toLocaleString('tr-TR')}`}
-                value={custom}
-                aria-invalid={amountError ? true : undefined}
-                aria-describedby={amountError ? `${ids}-amount-err` : undefined}
-                onChange={e => {
-                  const digits = e.target.value.replace(/\D/g, '').slice(0, 6)
-                  setCustom(digits ? Number(digits).toLocaleString('tr-TR') : '')
-                }}
-              />
-              <b>TL</b>
-            </div>
-            {amountError && (
-              <small id={`${ids}-amount-err`} className="sh-gc-err">
-                {amountError}
-              </small>
-            )}
-          </label>
-        </fieldset>
+    <form className="sh-gc-form" onSubmit={submit} noValidate>
+      <p className="sh-gc-q" id={`${ids}-amount-label`}>
+        Hediye kartının tutarını seç:
+      </p>
+      <div className="sh-gc-chips" role="radiogroup" aria-labelledby={`${ids}-amount-label`}>
+        {AMOUNTS.map(v => {
+          const on = customValue === null && amount === v
+          return (
+            <button key={v} type="button" role="radio" aria-checked={on} className={`sh-gc-chip${on ? ' is-on' : ''}`} onClick={() => pick(v)}>
+              {tl(v)}
+            </button>
+          )
+        })}
+      </div>
 
-        <fieldset className="sh-gc-block">
-          <legend>Kime?</legend>
-          <div className="sh-gc-row">
-            <label className="sh-gc-field">
-              <span>Alıcının adı</span>
-              <input value={recipientName} maxLength={80} autoComplete="off" onChange={e => setRecipientName(e.target.value)} />
-            </label>
-            <label className="sh-gc-field">
-              <span>
-                Alıcının e-postası <em>(isteğe bağlı)</em>
-              </span>
-              <input type="email" inputMode="email" value={recipientEmail} maxLength={254} autoComplete="off" onChange={e => setRecipientEmail(e.target.value)} />
-            </label>
-          </div>
-          <p className="sh-gc-hint">Boş bırakırsan kart kodunu sana göndeririz; dilediğin gibi iletirsin.</p>
-          <label className="sh-gc-field">
-            <span>
-              Kişisel mesaj <em>(isteğe bağlı)</em>
-            </span>
-            <textarea
-              rows={3}
-              value={message}
-              maxLength={MESSAGE_MAX}
-              placeholder="Örneğin: İyi ki doğdun! Bu yaz denizde görüşelim."
-              onChange={e => setMessage(e.target.value)}
-            />
-            <small className="sh-gc-count">
-              {message.length}/{MESSAGE_MAX}
-            </small>
-          </label>
-        </fieldset>
+      <div className="sh-gc-or" aria-hidden="true">
+        <span>veya</span>
+      </div>
 
-        <fieldset className="sh-gc-block">
-          <legend>Senin bilgilerin</legend>
-          <div className="sh-gc-row">
-            <label className="sh-gc-field">
-              <span>Adın</span>
-              <input value={senderName} maxLength={80} autoComplete="name" onChange={e => setSenderName(e.target.value)} />
-            </label>
-            <label className="sh-gc-field">
-              <span>E-postan</span>
-              <input type="email" inputMode="email" value={senderEmail} maxLength={254} autoComplete="email" onChange={e => setSenderEmail(e.target.value)} />
-            </label>
-          </div>
-          <label className="sh-gc-field sh-gc-field--half">
-            <span>
-              Telefon <em>(isteğe bağlı)</em>
-            </span>
-            <input type="tel" inputMode="tel" value={senderPhone} maxLength={20} autoComplete="tel" onChange={e => setSenderPhone(e.target.value)} />
-          </label>
-        </fieldset>
+      <label className={`sh-gc-amount${amountError ? ' is-bad' : ''}`} htmlFor={`${ids}-custom`}>
+        <span aria-hidden="true">₺</span>
+        <input
+          id={`${ids}-custom`}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="TUTARI SEN BELİRLE…"
+          aria-label="Başka bir tutar yaz (TL)"
+          value={custom}
+          aria-invalid={amountError ? true : undefined}
+          aria-describedby={amountError ? `${ids}-amount-err` : undefined}
+          onChange={e => {
+            const digits = e.target.value.replace(/\D/g, '').slice(0, 6)
+            setCustom(digits ? Number(digits).toLocaleString('tr-TR') : '')
+          }}
+        />
+      </label>
+      {amountError && (
+        <p id={`${ids}-amount-err`} className="sh-gc-err">
+          {amountError}
+        </p>
+      )}
 
-        <div className="sh-gc-mobile-preview">{preview}</div>
+      <p className="sh-gc-q">Kime hediye ediyorsun?</p>
+      <div className="sh-gc-row">
+        <input className="sh-gc-input" placeholder="Alıcının adı" aria-label="Alıcının adı" value={recipientName} maxLength={80} autoComplete="off" onChange={e => setRecipientName(e.target.value)} />
+        <input
+          className="sh-gc-input"
+          type="email"
+          inputMode="email"
+          placeholder="Alıcının e-postası (isteğe bağlı)"
+          aria-label="Alıcının e-postası (isteğe bağlı)"
+          value={recipientEmail}
+          maxLength={254}
+          autoComplete="off"
+          onChange={e => setRecipientEmail(e.target.value)}
+        />
+      </div>
+      <p className="sh-gc-hint">Alıcının e-postasını boş bırakırsan kart kodunu sana göndeririz; dilediğin gibi iletirsin.</p>
 
-        <div className="sh-gc-submit">
-          {captcha.widget}
-          {error && (
-            <p className="sh-gc-err sh-gc-err--form" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="sh-btn--navy sh-gc-send" disabled={state === 'sending'}>
-            {state === 'sending' ? <Loader2 size={18} className="sh-gc-spin" aria-hidden="true" /> : <Gift size={18} aria-hidden="true" />}
-            <span>{finalAmount && !amountError ? `${tl(finalAmount)} için talep gönder` : 'Talep gönder'}</span>
-          </button>
-          <p className="sh-gc-legal">Şu an siteden ödeme alınmıyor. Talebinden sonra ödeme adımını ve kart kodunu Ahoy ekibi e-postayla iletir.</p>
-        </div>
-      </form>
+      <label className="sh-gc-q" htmlFor={`${ids}-msg`}>
+        Kişisel bir mesaj ekle (isteğe bağlı)
+      </label>
+      <textarea id={`${ids}-msg`} className="sh-gc-textarea" value={message} maxLength={MESSAGE_MAX} onChange={e => setMessage(e.target.value)} />
+      <p className="sh-gc-count">
+        {message.length}/{MESSAGE_MAX}
+      </p>
 
-      <aside className="sh-gc-side" aria-label="Kart önizlemesi">
-        {preview}
-      </aside>
-    </div>
+      <p className="sh-gc-q">Senin bilgilerin</p>
+      <div className="sh-gc-row">
+        <input className="sh-gc-input" placeholder="Adın" aria-label="Adın" value={senderName} maxLength={80} autoComplete="name" onChange={e => setSenderName(e.target.value)} />
+        <input className="sh-gc-input" type="email" inputMode="email" placeholder="E-postan" aria-label="E-postan" value={senderEmail} maxLength={254} autoComplete="email" onChange={e => setSenderEmail(e.target.value)} />
+      </div>
+      <div className="sh-gc-row sh-gc-row--half">
+        <input className="sh-gc-input" type="tel" inputMode="tel" placeholder="Telefon (isteğe bağlı)" aria-label="Telefon (isteğe bağlı)" value={senderPhone} maxLength={20} autoComplete="tel" onChange={e => setSenderPhone(e.target.value)} />
+      </div>
+
+      {captcha.widget}
+      {error && (
+        <p className="sh-gc-err sh-gc-err--form" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="sh-gc-actions">
+        <button type="button" className="sh-btn--white sh-gc-btn" onClick={() => setPreview(true)}>
+          Ön izleme
+        </button>
+        <button type="submit" className="sh-btn--navy sh-gc-btn" disabled={state === 'sending'}>
+          {state === 'sending' && <Loader2 size={18} className="sh-gc-spin" aria-hidden="true" />}
+          <span>Talep gönder</span>
+        </button>
+      </div>
+      <p className="sh-gc-legal">Şu an siteden ödeme alınmıyor. Talebinden sonra ödeme adımını ve kart kodunu Ahoy ekibi e-postayla iletir.</p>
+
+      {preview && (
+        <GiftCardPreview
+          amount={finalAmount && !amountError ? finalAmount : null}
+          to={recipientName.trim()}
+          from={senderName.trim()}
+          message={message.trim()}
+          onClose={() => setPreview(false)}
+        />
+      )}
+    </form>
   )
 }
 
-/** Canlı kart önizlemesi: lacivert kart, Ahoy logosu, tutar, alıcı ve mesaj. */
-function GiftCardPreview({ amount, to, from, message }: { amount: number | null; to: string; from: string; message: string }) {
-  return (
-    <figure className="sh-gc-preview">
-      <div className="sh-gc-card">
-        <svg className="sh-gc-card-waves" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 70 C 50 50, 100 90, 150 70 S 250 50, 300 70 S 375 90, 400 72 L400 120 L0 120 Z" />
-          <path d="M0 92 C 60 76, 110 108, 170 92 S 280 76, 330 92 S 385 104, 400 96 L400 120 L0 120 Z" />
-        </svg>
-        <div className="sh-gc-card-top">
-          <Image src="/brand/ahoy-boat-horizontal-light.png" alt="Ahoy Boat" width={1894} height={469} className="sh-gc-card-logo" />
-          <span>Hediye kartı</span>
+/** "Ön izleme": alıcının göreceği kartın sayfa biçiminde önizlemesi (pencere). */
+function GiftCardPreview({ amount, to, from, message, onClose }: { amount: number | null; to: string; from: string; message: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [onClose])
+
+  return createPortal(
+    <div className="sh-modal-overlay" onClick={onClose}>
+      <div className="sh-modal sh-gc-pv" role="dialog" aria-modal="true" aria-labelledby="gc-pv-title" onClick={e => e.stopPropagation()}>
+        <div className="sh-gc-pv-top">
+          <span>Ön izleme</span>
+          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label="Kapat">
+            <X size={18} />
+          </button>
         </div>
-        <p className="sh-gc-card-amount">{amount ? tl(amount) : '— TL'}</p>
-        <p className="sh-gc-card-to">{to.trim() ? `${to.trim()} için` : 'Sevdiğin biri için'}</p>
+        <div className="sh-gc-pv-sheet">
+          <Image src="/brand/ahoy-boat-horizontal.png" alt="Ahoy Boat" width={1894} height={469} className="sh-gc-pv-logo" />
+          <p className="sh-gc-pv-kicker">Ahoy Boat Hediye Kartı</p>
+          <h2 id="gc-pv-title">Denizde unutulmaz bir gün için yer ayırt</h2>
+          <div className="sh-gc-pv-grid">
+            <div className="sh-gc-pv-how">
+              <p>
+                Bu kart Ahoy Boat’taki <b>tekne kiralamalarında ve deniz deneyimlerinde</b> geçerlidir.
+              </p>
+              <p>Kart kodu ve kullanım koşulları ödeme tamamlandığında e-postayla iletilir. İyi seyirler!</p>
+            </div>
+            <div className="sh-gc-pv-card">
+              <span>Kart değeri:</span>
+              <b>{amount ? tl(amount) : '— TL'}</b>
+              <em>XXXX-XXXX-XXXX</em>
+            </div>
+          </div>
+          <p className="sh-gc-pv-note">Kod ödemeden sonra oluşturulur.</p>
+          <p className="sh-gc-pv-greet">{to ? `${to}, güzel bir sürpriz!` : 'Güzel bir sürpriz!'}</p>
+          <p className="sh-gc-pv-text">Ahoy Boat’ta dilediğin tekne ya da deniz deneyimi için rezervasyon yapabilirsin.</p>
+          {message && <p className="sh-gc-pv-msg">{message}</p>}
+          {from && <p className="sh-gc-pv-from">— {from}</p>}
+        </div>
       </div>
-      {(message.trim() || from.trim()) && (
-        <figcaption className="sh-gc-note">
-          {message.trim() && <p>“{message.trim()}”</p>}
-          {from.trim() && <span>— {from.trim()}</span>}
-        </figcaption>
-      )}
-    </figure>
+    </div>,
+    document.body,
   )
 }
