@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, ChevronRight, MessageCircle, Phone, Plus } from 'lucide-react'
+import { ArrowRight, BadgePercent, CalendarDays, MessageCircle, MessagesSquare, Phone, Plus, Sailboat, type LucideIcon } from 'lucide-react'
 import AboutPhoneDemo from '@/components/pages/AboutPhoneDemo'
 import {
   Cashback,
@@ -24,9 +24,10 @@ export const metadata: Metadata = {
 
 /**
  * /hakkimizda (12-21, sahibin gönderdiği bir yat kiralama sitesinin "Hakkımızda" sayfası düzeninde; metinler,
- * renkler, ikonlar ve fotoğraflar bizim). Sıra: kapak fotoğraflı açılış, dört adım (büyük numaralar; referanstaki
- * rakam şeridinin yerinde, uydurma sayı yok), "Bizi denedin mi?" telefonu, üç fotoğraflık şerit, altı neden
- * (ikon setinin açık mavi lekeli hâli), kaptanlar paneli, sık sorulanlar. Sınıflar sh-ab- (ahoy-about.css).
+ * renkler, ikonlar ve fotoğraflar bizim). Sıra: /neden-ahoy'daki gibi beyaza eriyen panoramik açılış (sh-pc-fade--hero),
+ * dört adım (büyük numaralar; uydurma sayı yok), canlı sitenin gerçek ekranlarıyla "Bizi denedin mi?" telefonu, üç
+ * fotoğraflık şerit, altı neden (ikon setinin açık mavi lekeli hâli), ana sayfadaki keşfet bandı düzeninde kaptanlar
+ * bandı (sh-disc--trust), sık sorulanlar. Sınıflar sh-ab- (ahoy-about.css); açılış ve bant ortak sınıfları kullanır.
  */
 
 const STEPS = [
@@ -50,10 +51,12 @@ const REASONS: { icon: AhoyIcon; title: string; text: string }[] = [
   { icon: Lifebuoy, title: 'Destek ekibi yanında', text: 'Bir sorun olursa WhatsApp’tan ya da telefonla bize ulaşabilirsin.' },
 ]
 
-const CAPTAIN_FACTS = [
-  { big: 'İstanbul', small: 'saatlik Boğaz turları' },
-  { big: 'Ege ve Akdeniz', small: 'günlük ve haftalık kiralama' },
-  { big: 'Tek panel', small: 'ilan, takvim, fiyat ve mesajlar' },
+/** Kaptan Paneli'nde gerçekten olan işler (apps/captain: tekneler, takvim, rezervasyonlar, mesajlar, indirimler). */
+const CAPTAIN_TOOLS: { icon: LucideIcon; title: string; text: string }[] = [
+  { icon: Sailboat, title: 'İlanını oluştur', text: 'İstanbul’da saatlik turlar, Ege ve Akdeniz’de günlük ve haftalık kiralama.' },
+  { icon: CalendarDays, title: 'Takvim ve fiyat', text: 'Müsait olmadığın günleri kapat, fiyatlarını güncelle.' },
+  { icon: MessagesSquare, title: 'Talepler ve mesajlar', text: 'Rezervasyon taleplerini ve misafir sorularını tek yerden yanıtla.' },
+  { icon: BadgePercent, title: 'İndirimler', text: 'Tekne ve deneyimlere tarih ve saat bazlı indirim tanımla.' },
 ]
 
 const FAQ = [
@@ -94,44 +97,22 @@ function Kicker({ id, children }: { id?: string; children: ReactNode }) {
 export default function HakkimizdaPage() {
   const half = Math.ceil(FAQ.length / 2)
   return (
-    <div className="sh-ab">
-      {/* ---------- açılış: solda yazı, sağda kapak fotoğrafı ---------- */}
-      <section className="sh-ab-hero" aria-labelledby="ab-title">
-        <div className="sh-container">
-          <nav className="sh-ab-crumbs" aria-label="Sayfa yolu">
-            <Link href="/">Ana sayfa</Link>
-            <ChevronRight size={14} strokeWidth={1.8} aria-hidden="true" />
-            <span aria-current="page">Hakkımızda</span>
-          </nav>
-          <div className="sh-ab-hero-grid">
-            <div className="sh-ab-hero-copy">
-              <p className="sh-ab-kicker sh-ab-kicker--p">Hakkımızda</p>
-              <h1 className="sh-ab-h1" id="ab-title">
-                <span>Kaptanını bul.</span> <span>Denize açıl.</span>
-              </h1>
-              <p className="sh-ab-lede">
-                İstanbul’da saatlik Boğaz turlarından Ege ve Akdeniz’de günlük ve haftalık kiralamaya: doğrulanmış kaptanlar,
-                incelenmiş ilanlar ve açık koşullar tek yerde.
-              </p>
-              <div className="sh-ab-ctas">
-                <Link href="/tekne-kiralama" className="sh-btn sh-btn--navy">
-                  Tekneleri keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-                </Link>
-                <a href="#nasil-calisir" className="sh-ab-textlink">
-                  Nasıl çalışır?
-                </a>
-              </div>
-            </div>
-            <div className="sh-ab-hero-media">
-              {/* Fotoğraf: Markos Mant, Unsplash (0nKRq0IknHw) — Unsplash Lisansı */}
-              <Image
-                src="/pages/hakkimizda/kapak.webp"
-                alt="Gün batımında bir yelkenlinin güvertesi ve pruvada oturan misafirler"
-                fill
-                priority
-                sizes="(max-width: 860px) 100vw, 56vw"
-              />
-            </div>
+    <div className="sh-ab sh-pc sh-pc--compact">
+      {/* ---------- açılış: /neden-ahoy'daki gibi beyaza eriyen panoramik fotoğraf, ortada başlık ---------- */}
+      <section className="sh-pc-panel sh-pc-fade sh-pc-fade--hero sh-ab-pano" aria-labelledby="ab-title">
+        <div className="sh-pc-fade-photo">
+          {/* Fotoğraf: Unsplash (p0yuGXaDu1Q) — Unsplash Lisansı; geniş kesim, 2800 px */}
+          <Image src="/pages/hakkimizda/panorama.webp" alt="Ufka uzanan durgun mavi denizde demirli iki direkli bir gulet" fill priority sizes="100vw" />
+        </div>
+        <div className="sh-container sh-pc-fade-body">
+          <div className="sh-pc-head sh-pc-head--center">
+            <h1 className="sh-pc-h1 sh-pc-h1--duo" id="ab-title">
+              <span className="l1">Kaptanını bul.</span> <span className="l2">Denize açıl.</span>
+            </h1>
+            <p className="sh-pc-lede">
+              İstanbul’da saatlik Boğaz turlarından Ege ve Akdeniz’de günlük ve haftalık kiralamaya: doğrulanmış kaptanlar,
+              incelenmiş ilanlar ve açık koşullar tek yerde.
+            </p>
           </div>
         </div>
       </section>
@@ -198,8 +179,14 @@ export default function HakkimizdaPage() {
             <Image src="/pages/hakkimizda/guverte.webp" alt="Yelkenlinin pruvasında oturup kıyıyı izleyen arkadaşlar" fill sizes="(max-width: 860px) 50vw, 34vw" />
           </figure>
           <figure>
-            {/* Fotoğraf: Unsplash (p0yuGXaDu1Q) — Unsplash Lisansı */}
-            <Image src="/pages/hakkimizda/gulet.webp" alt="Durgun mavi denizde iki direkli bir gulet" fill sizes="(max-width: 860px) 50vw, 34vw" />
+            {/* Fotoğraf: Markos Mant, Unsplash (0nKRq0IknHw) — Unsplash Lisansı */}
+            <Image
+              src="/pages/hakkimizda/gun-batimi.webp"
+              alt="Gün batımında bir yelkenlinin güvertesi ve pruvada oturan misafirler"
+              fill
+              sizes="(max-width: 860px) 50vw, 34vw"
+              style={{ objectPosition: '44% 50%' }}
+            />
           </figure>
         </div>
       </section>
@@ -222,37 +209,41 @@ export default function HakkimizdaPage() {
         </div>
       </section>
 
-      {/* ---------- kaptanlar ve tekne sahipleri ---------- */}
-      <section className="sh-ab-captains" aria-labelledby="ab-captains">
-        <svg className="sh-ab-waves" viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true">
-          {[0, 1, 2, 3, 4, 5, 6].map(i => (
-            <path key={i} d={`M0 ${60 + i * 28} C 120 ${30 + i * 28}, 220 ${100 + i * 28}, 340 ${64 + i * 28} S 520 ${40 + i * 28}, 600 ${70 + i * 28}`} />
-          ))}
-        </svg>
-        <div className="sh-container sh-ab-captains-grid">
-          <div>
-            <Kicker id="ab-captains">Kaptanlar ve tekne sahipleri</Kicker>
-            <p className="sh-ab-big">
-              AhoyBoat, teknesini kiraya veren kaptanlarla denize açılmak isteyenleri buluşturur. Kaptanlar ilanlarını, takvimlerini
-              ve fiyatlarını Kaptan Paneli’nden yönetir; talepleri ve mesajları tek yerden yanıtlar.
-            </p>
-            <div className="sh-ab-ctas">
-              <Link href="/partner" className="sh-btn sh-btn--white">
-                Tekneni listele <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-              </Link>
-              <a href={CAPTAIN_APP_URL} className="sh-ab-textlink">
-                Kaptan Paneli’ne git
-              </a>
+      {/* ---------- kaptanlar ve tekne sahipleri: ana sayfadaki keşfet bandı düzeninde (fotoğraf, ortada başlık,
+          altta buzlu şeritte dört madde) ---------- */}
+      <section className="sh-ab-cap" aria-labelledby="ab-captains">
+        <div className="sh-container">
+          <div className="sh-disc sh-disc--trust">
+            {/* Fotoğraf: Yücel Özel, Pexels (7849160; Bodrum Marina ve kale) — Pexels Lisansı */}
+            <Image src="/pages/hakkimizda/kaptanlar.webp" alt="" fill sizes="(max-width: 860px) 100vw, 1280px" />
+            <div className="sh-disc-body">
+              <h2 className="sh-disc-title" id="ab-captains">
+                Kaptanlar ve
+                <br />
+                tekne sahipleri
+              </h2>
+              <p className="sh-disc-desc">
+                Tekneni AhoyBoat’ta listele; ilanını, takvimini, fiyatlarını ve mesajlarını Kaptan Paneli’nden yönet.
+              </p>
+              <div className="sh-disc-ctas">
+                <Link href="/partner" className="sh-btn sh-btn--white">
+                  Tekneni listele <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+                </Link>
+                <a href={CAPTAIN_APP_URL} className="sh-btn sh-btn--glass">
+                  Kaptan Paneli
+                </a>
+              </div>
             </div>
+            <ul className="sh-disc-trust">
+              {CAPTAIN_TOOLS.map(({ icon: Icon, title, text }) => (
+                <li key={title}>
+                  <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="sh-ab-facts">
-            {CAPTAIN_FACTS.map(f => (
-              <li key={f.big}>
-                <b>{f.big}</b>
-                <span>{f.small}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 

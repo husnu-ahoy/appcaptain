@@ -1,45 +1,38 @@
 /* ==========================================================================
    /hakkimizda (2026-12-21, sahibin gönderdiği referansın düzeninde; metin, renk, ikon ve fotoğraflar bizim).
-   Kapak fotoğraflı açılış, büyük numaralı dört adım, açık mavi leke üstünde hareketli telefon
-   (components/pages/AboutPhoneDemo.tsx), üç fotoğraflık şerit, lekeli ikonlu altı neden, gri kaptanlar
-   paneli, iki sütunlu sık sorulanlar. Yazı ölçüsü ana sayfayla aynı aile: başlık 36, metin 17.
-   Sınıflar sh-ab- önekli.
+   /neden-ahoy'daki panoramik açılış (sh-pc-fade--hero, ahoy-pages.css), büyük numaralı dört adım, açık mavi
+   leke üstünde canlı sitenin gerçek ekranlarıyla telefon (components/pages/AboutPhoneDemo.tsx), üç fotoğraflık
+   şerit, lekeli ikonlu altı neden, ana sayfadaki keşfet bandı düzeninde kaptanlar bandı (sh-disc--trust,
+   ahoy.css), iki sütunlu sık sorulanlar. Yazı ölçüsü ana sayfayla aynı aile: başlık 36, metin 17.
+   Sınıflar sh-ab- önekli; kök aynı zamanda sh-pc sh-pc--compact (ölçek 0.97 oradan gelir).
    ========================================================================== */
 .sh-ab { --ab-blob: #CDE6F5; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); overflow-x: clip; }
-@media (min-width: 1200px) {
-  .sh-ab { zoom: 0.97; } /* ana sayfa ve /neden-ahoy ile aynı ölçek */
-}
 .sh-ab-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---- yazı ---- */
 .sh-ab-kicker { position: relative; margin: 0 0 30px; padding-bottom: 16px; font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -0.02em; color: var(--sh-ink); }
 .sh-ab-kicker::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 4px; border-radius: 4px; background: var(--sh-sky); }
-.sh-ab-h1 { margin: 0; font-size: 64px; line-height: 1.04; font-weight: 800; letter-spacing: -0.035em; color: var(--sh-ink); }
-.sh-ab-h1 > span { display: block; }
 .sh-ab-h2 { max-width: 640px; margin: 0; font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); text-wrap: balance; }
-.sh-ab-lede { max-width: 520px; margin: 26px 0 0; font-size: 18px; line-height: 1.6; color: var(--sh-muted); text-wrap: pretty; }
 .sh-ab-sub { max-width: 560px; margin: 18px 0 0; font-size: 17px; line-height: 1.55; color: var(--sh-muted); text-wrap: pretty; }
-.sh-ab-big { max-width: 640px; margin: 0; font-size: 20px; line-height: 1.6; color: var(--sh-text); text-wrap: pretty; }
 .sh-ab-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 34px; }
-.sh-ab-textlink { font-size: 16px; font-weight: 600; color: var(--sh-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.sh-ab-textlink:hover { color: var(--sh-navy); }
 
-/* ---- açılış ---- */
-.sh-ab-hero { padding: 18px 0 40px; }
-.sh-ab-crumbs { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sh-muted); }
-.sh-ab-crumbs a { color: inherit; }
-.sh-ab-crumbs a:hover { color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; }
-.sh-ab-crumbs [aria-current] { color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; }
-.sh-ab-hero-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 56px; padding-top: 8px; }
-.sh-ab-hero-copy { padding-bottom: 24px; }
-.sh-ab-hero-copy .sh-ab-kicker { margin-bottom: 34px; }
-/* kapak fotoğrafı: yumuşak, organik çerçeve; arkasında açık mavi leke */
-.sh-ab-hero-media { position: relative; isolation: isolate; aspect-ratio: 1.12; }
-.sh-ab-hero-media::before {
-  content: ''; position: absolute; z-index: -1; inset: 7% -3% -4% 9%;
-  border-radius: 46% 54% 40% 60% / 58% 44% 56% 42%; background: var(--ab-blob); transform: rotate(-6deg);
+/* ---- açılış: gulet fotoğrafı; ufuk başlığın üstünde, direkler kesilmeden. Fotoğraf genişledikçe büyür,
+   bu yüzden geniş ekranda biraz yukarıdan kesilir, çok geniş ekranda panel uzar. ---- */
+.sh-ab-pano .sh-pc-fade-photo img { object-position: 50% 60%; }
+@media (min-width: 1500px) {
+  .sh-ab-pano .sh-pc-fade-photo img { object-position: 50% 35%; }
 }
-.sh-ab-hero-media img { object-fit: cover; object-position: 44% 50%; border-radius: 42% 58% 50% 50% / 50% 44% 56% 50%; }
+@media (min-width: 1760px) {
+  .sh-pc--compact .sh-ab-pano .sh-pc-fade-photo { height: 800px; }
+  .sh-pc--compact .sh-ab-pano .sh-pc-fade-body { padding-top: 570px; }
+  .sh-ab-pano .sh-pc-fade-photo img { object-position: 50% 25%; }
+}
+@media (max-width: 1024px) {
+  .sh-ab-pano .sh-pc-fade-photo img { object-position: 50% 50%; }
+}
+@media (max-width: 767px) {
+  .sh-ab-pano .sh-pc-fade-photo img { object-position: 90% 50%; }
+}
 
 /* ---- dört adım ---- */
 .sh-ab-steps { padding: 48px 0 96px; }
@@ -64,53 +57,62 @@
 .sh-ab-proofs span { font-size: 15px; line-height: 1.5; color: var(--sh-muted); }
 .sh-ab-proofs b { display: block; margin-bottom: 3px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--sh-ink); }
 
-/* telefon */
-.sh-ab-phone { position: relative; width: 300px; height: 600px; padding: 10px; border-radius: 46px; background: #fff; box-shadow: 0 0 0 1px #E4E7EC, 0 40px 70px -30px rgba(16, 24, 40, 0.45); }
-.sh-ab-phone-screen { position: relative; height: 100%; overflow: hidden; border-radius: 37px; background: #fff; box-shadow: inset 0 0 0 1px #EEF0F3; }
-.sh-ab-ps { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 26px 18px 0; animation: 14s ease-in-out infinite; }
-.sh-ab-ps--search { animation-name: sh-ab-search; }
-.sh-ab-ps--results { opacity: 0; animation-name: sh-ab-results; }
-.sh-ab-ps-logo { font-size: 21px; }
-.sh-ab-ps-title { margin: 22px 0 18px; font-size: 24px; line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; text-align: center; color: var(--sh-ink); }
-.sh-ab-ps-form { display: flex; flex-direction: column; gap: 12px; padding: 16px 14px 18px; border-radius: 18px; background: var(--sh-navy); }
-.sh-ab-ps-field { display: flex; flex-direction: column; gap: 6px; }
-.sh-ab-ps-label { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
-.sh-ab-ps-input { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 10px; background: #fff; font-size: 13.5px; font-weight: 600; color: var(--sh-ink); }
-.sh-ab-ps-input .ah-ico { flex-shrink: 0; color: var(--sh-navy); }
-.sh-ab-ps-input > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sh-ab-ps-input .sh-ab-ps-check { color: var(--sh-teal); }
-.sh-ab-ps-go { position: relative; display: grid; place-items: center; height: 42px; margin-top: 6px; overflow: hidden; border-radius: 999px; background: var(--sh-sky); color: #fff; font-size: 15px; font-weight: 700; }
-.sh-ab-ps-tap { position: absolute; left: 60%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255, 255, 255, 0.75); opacity: 0; animation: sh-ab-tap 14s ease-out infinite; }
-.sh-ab-ps--results .sh-ab-ps-title { margin-bottom: 14px; font-size: 20px; }
-.sh-ab-ps-list { position: relative; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 5%, #000 84%, transparent); }
-.sh-ab-ps-track { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 6px 0 0; list-style: none; animation: sh-ab-scroll 14s ease-in-out infinite; }
-.sh-ab-ps-track li { display: flex; gap: 12px; padding: 10px; border: 1px solid #E4E7EC; border-radius: 14px; background: #fff; }
-.sh-ab-ps-thumb { display: grid; place-items: center; flex-shrink: 0; width: 84px; height: 74px; border-radius: 10px; background: #EEF6FB; color: var(--sh-navy); }
-.sh-ab-ps-meta { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.sh-ab-ps-meta b { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: var(--sh-ink); }
-.sh-ab-ps-meta small { margin-top: 2px; font-size: 12px; color: var(--sh-muted); }
-.sh-ab-ps-btn { align-self: flex-end; margin-top: auto; padding: 5px 12px; border-radius: 999px; background: var(--sh-navy); color: #fff; font-size: 11.5px; font-weight: 700; }
-@keyframes sh-ab-search {
-  0%, 38% { opacity: 1; transform: none; }
-  43%, 95% { opacity: 0; transform: translateX(-14%); }
-  100% { opacity: 1; transform: none; }
+/* telefon: canlı sitenin gerçek ekranları (AboutPhoneDemo.tsx). Ekran 390×844 oranında; üstte 24 px durum çubuğu.
+   Kaydırma yüzdeleri resmin kendi boyuna göre: liste 440/1500, ilan 330/1500 px. Dokunuş yerleri çekimin ölçüleri. */
+.sh-ab-phone { --ui-w: 276px; position: relative; width: calc(var(--ui-w) + 20px); padding: 10px; border-radius: 46px; background: #fff; box-shadow: 0 0 0 1px #E4E7EC, 0 40px 70px -30px rgba(16, 24, 40, 0.45); }
+.sh-ab-phone-screen { position: relative; height: calc(var(--ui-w) * 844 / 390 + 24px); overflow: hidden; border-radius: 37px; background: #FAF7F3; box-shadow: inset 0 0 0 1px #EEF0F3; }
+.sh-ab-ui { position: absolute; inset: 0; padding-top: 24px; background: #FAF7F3; animation: 18s ease-in-out infinite; }
+.sh-ab-ui-view { position: relative; height: 100%; overflow: hidden; }
+.sh-ab-ui-page { display: block; width: 100%; height: auto; animation: 18s ease-in-out infinite; }
+.sh-ab-ui-nav { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--ui-w) * 64 / 390); overflow: hidden; }
+.sh-ab-ui-nav img { display: block; width: 100%; height: auto; }
+.sh-ab-ui--home { z-index: 1; animation-name: sh-ab-ui-home; }
+.sh-ab-ui--list { z-index: 2; transform: translateX(100%); box-shadow: -10px 0 24px rgba(16, 24, 40, 0.12); animation-name: sh-ab-ui-list; }
+.sh-ab-ui--list .sh-ab-ui-page { animation-name: sh-ab-ui-list-scroll; }
+.sh-ab-ui--listing { z-index: 3; transform: translateX(100%); background: #fff; box-shadow: -10px 0 24px rgba(16, 24, 40, 0.12); animation-name: sh-ab-ui-listing; }
+.sh-ab-ui--listing .sh-ab-ui-page { animation-name: sh-ab-ui-listing-scroll; }
+.sh-ab-ui-island { position: absolute; z-index: 5; top: 5px; left: 50%; width: 64px; height: 16px; margin-left: -32px; border-radius: 10px; background: #14171C; }
+/* parmak dokunuşu */
+.sh-ab-ui-tap { position: absolute; z-index: 4; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 6px 16px rgba(16, 24, 40, 0.3); opacity: 0; animation: 18s ease-out infinite; }
+.sh-ab-ui-tap--search { left: 89.2%; top: calc(24px + (100% - 24px) * 0.611); animation-name: sh-ab-ui-tap-search; }
+.sh-ab-ui-tap--card { left: 50%; top: calc(24px + (100% - 24px) * 0.42); animation-name: sh-ab-ui-tap-card; }
+@keyframes sh-ab-ui-home {
+  0%, 22% { transform: none; }
+  26%, 92% { transform: translateX(-30%); }
+  92.5%, 100% { transform: none; }
 }
-@keyframes sh-ab-results {
-  0%, 38% { opacity: 0; transform: translateX(14%); }
-  43%, 92% { opacity: 1; transform: none; }
-  97%, 100% { opacity: 0; transform: none; }
+@keyframes sh-ab-ui-list {
+  0%, 22% { transform: translateX(100%); }
+  26%, 62% { transform: none; }
+  62.5%, 100% { transform: translateX(100%); }
 }
-@keyframes sh-ab-scroll {
-  0%, 48% { transform: translateY(0); }
-  88%, 100% { transform: translateY(-200px); }
+@keyframes sh-ab-ui-list-scroll {
+  0%, 31% { transform: none; }
+  49%, 62% { transform: translateY(-29.33%); }
+  62.5%, 100% { transform: none; }
 }
-@keyframes sh-ab-tap {
-  0%, 28% { opacity: 0; transform: scale(0.3); }
-  31% { opacity: 0.9; transform: scale(0.8); }
-  37%, 100% { opacity: 0; transform: scale(1.7); }
+@keyframes sh-ab-ui-listing {
+  0%, 58% { transform: translateX(100%); opacity: 1; }
+  62%, 93% { transform: none; opacity: 1; }
+  98% { transform: none; opacity: 0; }
+  98.5%, 100% { transform: translateX(100%); opacity: 0; }
+}
+@keyframes sh-ab-ui-listing-scroll {
+  0%, 67% { transform: none; }
+  85%, 100% { transform: translateY(-22%); }
+}
+@keyframes sh-ab-ui-tap-search {
+  0%, 16% { opacity: 0; transform: scale(0.4); }
+  18% { opacity: 1; transform: scale(1); }
+  22%, 100% { opacity: 0; transform: scale(1.6); }
+}
+@keyframes sh-ab-ui-tap-card {
+  0%, 52% { opacity: 0; transform: scale(0.4); }
+  54% { opacity: 1; transform: scale(1); }
+  58%, 100% { opacity: 0; transform: scale(1.6); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sh-ab-ps, .sh-ab-ps-track, .sh-ab-ps-tap { animation: none; }
+  .sh-ab-ui, .sh-ab-ui-page, .sh-ab-ui-tap { animation: none; }
 }
 
 /* ---- fotoğraf şeridi ---- */
@@ -126,14 +128,9 @@
 .sh-ab-reasons-grid span { font-size: 16px; line-height: 1.5; color: var(--sh-muted); }
 .sh-ab-reasons-grid b { display: block; margin-bottom: 4px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; color: var(--sh-ink); }
 
-/* ---- kaptanlar ---- */
-.sh-ab-captains { position: relative; overflow: hidden; padding: 104px 0; background: #F5F7FA; }
-.sh-ab-waves { position: absolute; right: 0; bottom: -10px; width: 52%; height: 75%; fill: none; stroke: #DCE3EC; stroke-width: 1.2; pointer-events: none; }
-.sh-ab-waves path { vector-effect: non-scaling-stroke; }
-.sh-ab-captains-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); align-items: start; gap: 72px; }
-.sh-ab-facts { display: flex; flex-direction: column; gap: 34px; margin: 0; padding: 0; list-style: none; }
-.sh-ab-facts b { display: block; font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; color: var(--sh-ink); }
-.sh-ab-facts span { display: block; margin-top: 6px; font-size: 18px; color: var(--sh-text); }
+/* ---- kaptanlar: keşfet bandı; fotoğraf açık renkli, beyaz yazı için lacivert örtü ---- */
+.sh-ab-cap { padding: 8px 0 0; }
+.sh-ab-cap .sh-disc::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(10, 26, 50, 0.7) 0%, rgba(10, 26, 50, 0.52) 60%, rgba(10, 26, 50, 0.36) 100%); }
 
 /* ---- sık sorulanlar ---- */
 .sh-ab-faq { padding: 104px 0 112px; }
@@ -151,29 +148,19 @@
 
 /* ---- ara ekranlar ---- */
 @media (max-width: 1199px) {
-  .sh-ab-h1 { font-size: 54px; }
-  .sh-ab-hero-grid { gap: 36px; }
   .sh-ab-num { font-size: 64px; }
   .sh-ab-try-grid { gap: 48px; }
   .sh-ab-reasons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sh-ab-facts b { font-size: 34px; }
 }
 
 /* ---- telefon ---- */
 @media (max-width: 860px) {
-  .sh-ab-hero { padding: 12px 0 24px; }
-  .sh-ab-hero-grid { grid-template-columns: 1fr; gap: 24px; padding-top: 16px; }
-  .sh-ab-hero-media { order: -1; aspect-ratio: 1.15; margin: 0 -4px; }
-  .sh-ab-hero-copy { padding-bottom: 0; }
-  .sh-ab-hero-copy .sh-ab-kicker { margin-bottom: 22px; }
   .sh-ab-kicker { margin-bottom: 22px; padding-bottom: 12px; font-size: 20px; }
   .sh-ab-kicker::after { width: 52px; height: 3px; }
-  .sh-ab-h1 { font-size: 40px; line-height: 1.05; }
   .sh-ab-h2 { font-size: 26px; }
-  .sh-ab-lede { margin-top: 18px; font-size: 17px; }
   .sh-ab-sub { font-size: 16px; }
-  .sh-ab-big { font-size: 17px; }
   .sh-ab-ctas { gap: 18px; margin-top: 26px; }
+  .sh-ab-cap { padding-top: 0; }
 
   .sh-ab-steps { padding: 32px 0 56px; }
   .sh-ab-steps-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
@@ -185,7 +172,7 @@
   .sh-ab-try-grid { grid-template-columns: 1fr; gap: 36px; }
   .sh-ab-try-art { padding: 44px 0; }
   .sh-ab-try-art::before { right: 4%; border-top-right-radius: 260px 200px; border-bottom-right-radius: 220px 180px; }
-  .sh-ab-phone { width: 270px; height: 540px; border-radius: 42px; }
+  .sh-ab-phone { --ui-w: 250px; border-radius: 42px; }
   .sh-ab-phone-screen { border-radius: 33px; }
   .sh-ab-proofs { grid-template-columns: 1fr; gap: 18px; margin-top: 28px; }
 
@@ -198,12 +185,6 @@
   .sh-ab-reasons-grid b { font-size: 17px; }
   .sh-ab-reasons-grid span { font-size: 15px; }
 
-  .sh-ab-captains { padding: 64px 0; }
-  .sh-ab-captains-grid { grid-template-columns: 1fr; gap: 40px; }
-  .sh-ab-waves { width: 90%; height: 45%; }
-  .sh-ab-facts { gap: 22px; }
-  .sh-ab-facts b { font-size: 28px; }
-  .sh-ab-facts span { font-size: 16px; }
 
   .sh-ab-faq { padding: 64px 0 72px; }
   .sh-ab-faq-grid { grid-template-columns: 1fr; gap: 12px; }

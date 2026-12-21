@@ -1,87 +1,43 @@
-import { Logo } from '@/components/home/Logo'
-import {
-  CalendarDays,
-  Catamaran,
-  CircleCheck,
-  Gulet,
-  MeetingPin,
-  Sailboat,
-  Speedboat,
-  Yacht,
-  type AhoyIcon,
-} from '@/components/icons/ahoyIcons'
+import Image from 'next/image'
 
 /**
- * /hakkimizda "Bizi denedin mi?" bölümündeki telefon (12-21, sahibin gönderdiği referansın düzeninde, kendi
- * çizimlerimizle): arama ekranı → "Ara"ya dokunuş → kayan sonuç listesi, 14 sn'lik döngü. Yalnız CSS
- * (ahoy-about.css, sh-ab-ps-); hareket azaltılmışsa arama ekranı durur. Tekne adları örnektir; sayı, puan
- * ya da yorum sayısı gösterilmez.
+ * /hakkimizda "Bizi denedin mi?" telefonu (12-21): canlı sitenin gerçek telefon ekranları (390×844, @2x).
+ * Akış: ana sayfa → "Tekne ara"ya dokunuş → İstanbul listesi kayar → bir karta dokunuş → ilan sayfası kayar,
+ * 18 sn'lik döngü. Yalnız CSS (ahoy-about.css, sh-ab-ui-); hareket azaltılmışsa ana sayfa ekranı durur.
+ * Ekranlar _local-stack/ui-capture.mjs ile yeniden alınır; çekimde gerçek kaptan ilanları, sayı satırı ve
+ * örnek ilan uyarı kutusu gizlenir ("Örnek ilan" etiketleri kalır). Dokunuş yerleri o çekimin ölçüleridir.
  */
 
-const BOATS: { name: string; type: string; icon: AhoyIcon }[] = [
-  { name: 'Poyraz', type: 'Motoryat', icon: Yacht },
-  { name: 'Karayel', type: 'Gulet', icon: Gulet },
-  { name: 'Mehtap', type: 'Yelkenli', icon: Sailboat },
-  { name: 'Lodos', type: 'Sürat teknesi', icon: Speedboat },
-  { name: 'Yakamoz', type: 'Katamaran', icon: Catamaran },
-  { name: 'Gündoğusu', type: 'Motoryat', icon: Yacht },
-]
-
-function Field({ label, value, icon: Icon, check = false }: { label: string; value: string; icon: AhoyIcon; check?: boolean }) {
-  return (
-    <span className="sh-ab-ps-field">
-      <span className="sh-ab-ps-label">{label}</span>
-      <span className="sh-ab-ps-input">
-        <Icon size={16} />
-        <span>{value}</span>
-        {check && <CircleCheck className="sh-ab-ps-check" size={15} />}
-      </span>
-    </span>
-  )
-}
+const SCREENS = [
+  { key: 'home', src: '/pages/hakkimizda/ui-anasayfa.webp', h: 1298 },
+  { key: 'list', src: '/pages/hakkimizda/ui-liste.webp', h: 2308 },
+  { key: 'listing', src: '/pages/hakkimizda/ui-ilan.webp', h: 2308 },
+] as const
 
 export default function AboutPhoneDemo() {
   return (
-    <div className="sh-ab-phone" role="img" aria-label="AhoyBoat telefonda: Bebek'ten tekne araması ve sonuç listesi">
-      <div className="sh-ab-phone-screen">
-        <div className="sh-ab-ps sh-ab-ps--search">
-          <Logo className="sh-ab-ps-logo" />
-          <p className="sh-ab-ps-title">
-            Tekneni bul,
-            <br />
-            denize açıl
-          </p>
-          <div className="sh-ab-ps-form">
-            <Field label="Nereye" value="Bebek, İstanbul" icon={MeetingPin} />
-            <Field label="Ne zaman" value="Herhangi bir tarih" icon={CalendarDays} />
-            <Field label="Tekne tipi" value="Tüm tekneler" icon={Yacht} check />
-            <span className="sh-ab-ps-go">
-              Ara
-              <span className="sh-ab-ps-tap" />
-            </span>
+    <div
+      className="sh-ab-phone"
+      role="img"
+      aria-label="AhoyBoat telefonda: ana sayfada tekne aranıyor, İstanbul’daki tekneler listeleniyor ve bir teknenin ilan sayfası açılıyor"
+    >
+      <div className="sh-ab-phone-screen" aria-hidden="true">
+        {SCREENS.map(s => (
+          <div key={s.key} className={`sh-ab-ui sh-ab-ui--${s.key}`}>
+            <div className="sh-ab-ui-view">
+              <Image className="sh-ab-ui-page" src={s.src} alt="" width={600} height={s.h} sizes="280px" />
+              {s.key !== 'home' && (
+                // üst menü sitede yapışkan: aynı resmin ilk 64 px'i kayan sayfanın üstünde sabit durur
+                <div className="sh-ab-ui-nav">
+                  <Image src={s.src} alt="" width={600} height={s.h} sizes="280px" />
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-
-        <div className="sh-ab-ps sh-ab-ps--results">
-          <Logo className="sh-ab-ps-logo" />
-          <p className="sh-ab-ps-title">Bebek’ten kalkan tekneler</p>
-          <div className="sh-ab-ps-list">
-            <ul className="sh-ab-ps-track">
-              {BOATS.map(({ name, type, icon: Icon }) => (
-                <li key={name}>
-                  <span className="sh-ab-ps-thumb">
-                    <Icon size={44} />
-                  </span>
-                  <span className="sh-ab-ps-meta">
-                    <b>{name}</b>
-                    <small>{type}</small>
-                    <span className="sh-ab-ps-btn">İncele</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        ))}
+        <span className="sh-ab-ui-tap sh-ab-ui-tap--search" />
+        <span className="sh-ab-ui-tap sh-ab-ui-tap--card" />
+        <span className="sh-ab-ui-island" />
       </div>
     </div>
   )
