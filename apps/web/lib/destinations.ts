@@ -19,6 +19,8 @@ export interface DestinationCard {
   name: string
   subtitle: string | null
   coverImageUrl: string | null
+  /** Older API versions do not send it. */
+  center?: { lat: number; lng: number }
   boatCount: number
   parent: { slug: string; name: string } | null
 }
@@ -95,7 +97,8 @@ export async function fetchDestinationBoats(slug: string, preview?: string): Pro
 
 export interface SitemapData {
   destinations: Array<{ slug: string; updatedAt: string; boatCount: number }>
-  boats: Array<{ id: string; updatedAt: string }>
+  /** title, city and boatTypeKey build the listing address; older API versions send only id and date. */
+  boats: Array<{ id: string; updatedAt: string; title?: string | null; city?: string | null; boatTypeKey?: string | null }>
 }
 
 export async function fetchSitemapData(): Promise<SitemapData> {

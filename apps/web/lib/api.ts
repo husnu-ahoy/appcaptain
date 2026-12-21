@@ -153,8 +153,36 @@ export async function subscribeEmail(email: string, source: SubscribeSource, tur
   throw new Error(message);
 }
 
-export async function fetchBoat(id: string): Promise<SerializedBoatDTO | null> {
-  return safeGet(`/public/boats/${id}`, 60, null);
+/** A published destination page a listing belongs to (its departure point is in the area), most specific first. */
+export interface BoatDestinationRef {
+  slug: string;
+  kind: string;
+  name: string;
+  parent: { slug: string; name: string } | null;
+}
+
+/** The public listing: the boat plus what only the public endpoint adds. */
+export type PublicBoatDetail = SerializedBoatDTO & {
+  isSample?: boolean;
+  /** Older API versions do not send it. */
+  destinations?: BoatDestinationRef[];
+};
+
+export async function fetchBoat(id: string): Promise<PublicBoatDetail | null> {
+  return safeGet(`/public/boats/${encodeURIComponent(id)}`, 60, null);
+}
+
+/**
+ * The listing behind its 8-character reference (the end of its address). While an older
+ * API without the lookup is live, the newest listings are searched instead.
+ */
+export async function fetchBoatByRef(ref: string): Promise<PublicBoatDetail | null> {
+  if (!/^[a-z0-9]{8}$/.test(ref)) return null;
+  const boat = await safeGet<PublicBoatDetail | null>(`/public/boats/ref/${ref}`, 60, null);
+  if (boat) return boat;
+  const list = await safeGet<Paginated<PublicBoatSummary>>("/public/boats?limit=100", 60, { items: [], total: 0 });
+  const hit = list.items.find((b) => b.id.toLowerCase().endsWith(ref));
+  return hit ? fetchBoat(hit.id) : null;
 }
 
 export async function fetchExperiences(

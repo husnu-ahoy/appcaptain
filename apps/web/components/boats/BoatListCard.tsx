@@ -9,6 +9,7 @@ import type { PublicBoatSummary } from '@/lib/api'
 import AuthModal from '@/components/auth/AuthModal'
 import { boatTypeLabel, cleanText, formatMoney, lowestPrice, priceUnit } from '@/lib/boatFormat'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
+import { listingPathOf } from '@/lib/listingUrl'
 
 /** Kart galerisinde gösterilecek en fazla fotoğraf (nokta sayısı da bu kadar). */
 const MAX_PHOTOS = 5
@@ -32,7 +33,7 @@ export default function BoatListCard({
   /** Search map: this boat's marker is selected or hovered. */
   active?: boolean
 }) {
-  const href = `/listing/${boat.id}${query ? `?${query}` : ''}`
+  const href = `${listingPathOf(boat)}${query ? `?${query}` : ''}`
   const title = cleanText(boat.title ?? 'İsimsiz tekne')
   const price = lowestPrice(boat.pricing)
   const type = boatTypeLabel(boat.boatType)

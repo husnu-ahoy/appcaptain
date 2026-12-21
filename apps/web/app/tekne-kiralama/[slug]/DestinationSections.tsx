@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { parseDestinationBody, type DestinationBodyBlock } from '@ahoy/shared'
 import type { DestinationCard, DestinationPageData } from '@/lib/destinations'
 
-function LinkList({ title, items }: { title: string; items: DestinationCard[] }) {
+export function LinkList({ title, items }: { title: string; items: DestinationCard[] }) {
   return (
     <nav className="sh-dst-nav" aria-label={title}>
       <h3>{title}</h3>

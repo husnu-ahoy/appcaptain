@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { isSampleListing } from '@ahoy/shared'
 import CheckoutClient from '@/components/checkout/CheckoutClient'
 import { fetchBoat } from '@/lib/api'
+import { listingPathOfDetail } from '@/lib/listingUrl'
 
 type Props = {
   params: Promise<{ id: string }>
@@ -21,6 +22,6 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   const boat = await fetchBoat(id)
   if (!boat) notFound()
   // Örnek ilan rezervasyon almaz: ilan sayfasındaki bilgi kutusuna dönülür.
-  if (isSampleListing(boat.structuredRules)) redirect(`/listing/${id}`)
+  if (isSampleListing(boat.structuredRules)) redirect(listingPathOfDetail(boat))
   return <CheckoutClient boat={boat} search={sp} />
 }

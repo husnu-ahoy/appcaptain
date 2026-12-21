@@ -40,6 +40,7 @@ import { useTurnstile } from '@/components/sh/Turnstile'
 import { fetchAvailability, submitBooking, type BlockedRange } from '@/lib/api'
 import { checkoutHref, depositRatio, estimatePrice, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
 import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, toISODate } from '@/lib/boatFormat'
+import { listingPathOfDetail } from '@/lib/listingUrl'
 import { toRentalType } from '@/lib/pricing'
 import { supabase } from '@/lib/supabase'
 
@@ -179,7 +180,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   const type = boatTypeLabel(boat.boatType) ?? model.boatTypeLabel
   const owner = boat.owner ?? null
   const hostName = owner?.name ?? 'Kaptan'
-  const listingUrl = `/listing/${boat.id}`
+  const listingUrl = listingPathOfDetail(boat)
   const money = (n: number) => (price ? formatMoney(n, price.currency) : '—')
 
   const dateText = trip.range.start

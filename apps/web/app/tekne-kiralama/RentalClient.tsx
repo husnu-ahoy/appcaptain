@@ -44,6 +44,7 @@ import { AMENITY_ICONS, DEFAULT_AMENITY_ICON } from '@/components/listing/featur
 import { BOAT_TYPE_ART, CORE_BOAT_TYPES, DEFAULT_BOAT_ART } from './BoatTypeArt'
 import { parseDate } from '@/lib/bookingPrice'
 import { placeMatches } from '@/lib/places'
+import { listingPathOf } from '@/lib/listingUrl'
 import { AMENITIES } from '@/components/listing/amenityCatalog'
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_WHATSAPP } from '@/lib/contact'
 import PickerSheet from '@/components/sh/PickerSheet'
@@ -130,6 +131,8 @@ interface Props {
   destination?: DestinationView | null
   /** Rendered under the results: the destination's texts and links. */
   extra?: ReactNode
+  /** A boat-type page's own type and city (/gulet-kiralama/bodrum): its address already says them, so the query leaves them out. */
+  preset?: { types?: string[]; city?: string }
 }
 
 /** A destination page (/tekne-kiralama/{slug}): the page fixes the area; these are its texts. */
@@ -178,6 +181,7 @@ export default function RentalClient({
   initialAreaBoats = null,
   destination = null,
   extra = null,
+  preset,
 }: Props) {
   const router = useRouter()
   // Map search: PostGIS on the API picks the boats in the area; every filter below still applies.
@@ -298,6 +302,8 @@ export default function RentalClient({
   }, [])
 
   // Paylaşılabilir URL: lokasyon, tekne tipleri ve kiralama türleri adres çubuğunda tutulur.
+  const presetCity = preset?.city ?? ''
+  const presetTypes = preset?.types?.join(',') ?? ''
   useEffect(() => {
     const qs = new URLSearchParams()
     if (area && !destination) {
@@ -305,8 +311,8 @@ export default function RentalClient({
       if (area.detail) qs.set('placeDetail', area.detail)
       qs.set('bbox', formatBBox(area.bbox))
     }
-    if (f.city) qs.set('city', f.city)
-    if (f.types.length) qs.set('type', f.types.join(','))
+    if (f.city && f.city !== presetCity) qs.set('city', f.city)
+    if (f.types.length && f.types.join(',') !== presetTypes) qs.set('type', f.types.join(','))
     if (f.models.length) qs.set('model', f.models.join(','))
     if (dates.start) qs.set('start', toISODate(dates.start))
     if (dates.end) qs.set('end', toISODate(dates.end))
@@ -316,7 +322,7 @@ export default function RentalClient({
     }
     const next = `${window.location.pathname}${qs.toString() ? `?${qs}` : ''}`
     window.history.replaceState(null, '', next)
-  }, [area, destination, f.city, f.types, f.models, dates, times])
+  }, [area, destination, f.city, f.types, f.models, dates, times, presetCity, presetTypes])
 
   useEffect(() => {
     document.body.style.overflow = drawer ? 'hidden' : ''
@@ -454,15 +460,15 @@ export default function RentalClient({
     if (q.length < 6) return 'İlan numarasının en az 6 karakterini yaz.'
     const pool = [...new Map([...boats, ...source].map(b => [b.id, b])).values()]
     const hits = pool.filter(b => b.id.toLowerCase().endsWith(q))
-    const go = (id: string) => router.push(`/listing/${id}${dateQuery ? `?${dateQuery}` : ''}`)
+    const go = (path: string) => router.push(`${path}${dateQuery ? `?${dateQuery}` : ''}`)
     if (hits.length === 1) {
-      go(hits[0]!.id)
+      go(listingPathOf(hits[0]!))
       return null
     }
     if (hits.length > 1) return 'Birden fazla ilan eşleşti; numaranın tamamını yaz.'
     // Listede olmayan tam kimlik: ilan sayfası kendisi kontrol eder (yoksa 404).
     if (/^c[a-z0-9]{20,}$/.test(q)) {
-      go(q)
+      go(`/listing/${q}`)
       return null
     }
     return 'Bu numarayla yayında bir ilan bulunamadı.'
@@ -470,6 +476,8 @@ export default function RentalClient({
   const searchMapArea = (bbox: BBox) => pickArea({ label: 'Haritadaki alan', bbox })
   const placeName = destination ? destination.name : area ? area.label : f.city
   const title = destination ? destination.title : placeName ? `${placeName} tekne kiralama` : 'Tekne kiralama'
+  // Boş sonuçta yer adı: tekne tipi sayfasında başlık değil, yer ("Bodrum için …").
+  const emptyPlace = area?.label ?? (f.city || placeName)
 
   const panel = (
     <FilterPanel
@@ -489,8 +497,9 @@ export default function RentalClient({
   )
 
   // Pazaryeri başlığı (ana liste): seçili tek tip başlığa yazılır, "Gulet Kiralama" gibi.
-  const typeTitle =
-    f.types.length === 1 ? `${types.find(([k]) => k === f.types[0])?.[1].label ?? 'Tekne'} Kiralama` : 'Tekne Kiralama'
+  // Aynı adı taşıyan tipler (sailboat + sailing_yacht = Yelkenli) tek tip sayılır.
+  const typeLabels = new Set(f.types.map(t => types.find(([k]) => k === t)?.[1].label ?? t))
+  const typeTitle = typeLabels.size === 1 ? `${[...typeLabels][0]} Kiralama` : 'Tekne Kiralama'
   const placeLabel = area ? area.label : f.city || null
   const dateLabel = dates.start
     ? dates.end && dates.end.getTime() !== dates.start.getTime()
@@ -824,7 +833,7 @@ export default function RentalClient({
                 <span className="sh-empty-ico">
                   <Sailboat size={30} strokeWidth={1.6} />
                 </span>
-                <h3>{placeName ? `${placeName} için uygun tekne bulunamadı` : 'Uygun tekne bulunamadı'}</h3>
+                <h3>{emptyPlace ? `${emptyPlace} için uygun tekne bulunamadı` : 'Uygun tekne bulunamadı'}</h3>
                 <p>
                   {area && source.length === 0
                     ? 'Bu bölgeden kalkan tekne henüz yok. Haritayı uzaklaştırıp "Bu alanda ara"ya basabilir ya da başka bir yer arayabilirsin.'

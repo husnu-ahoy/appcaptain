@@ -1,6 +1,7 @@
 import {
   prisma,
   boatRepository,
+  destinationGeoRepository,
   experienceRepository,
   geoRepository,
   GEO_LIMITS,
@@ -8,7 +9,7 @@ import {
   type GeoFilter,
   type Prisma,
 } from "@ahoy/database";
-import { isSampleListing } from "@ahoy/shared";
+import { destinationTexts, isSampleListing } from "@ahoy/shared";
 import { toPublicBoat, toPublicExperience, toPublicExperienceListItem } from "../public-projection.js";
 
 /**
@@ -207,11 +208,46 @@ export async function listPublicBoats(query: PublicBoatListQuery) {
 export async function getPublicBoat(id: string) {
   const boat = await boatRepository.getState(id);
   if (!boat || boat.status !== "ACTIVE") return null;
+  const [owner, destinations] = await Promise.all([getPublicOwner(boat.ownerId), getBoatDestinations(boat.id)]);
   return {
     ...toPublicBoat(boat),
     isSample: isSampleListing(boat.structuredRules),
-    owner: await getPublicOwner(boat.ownerId),
+    owner,
+    destinations,
   };
+}
+
+/** İlan numarası: kimliğin son 8 karakteri (web adreslerinde ve e-postalarda kullanılan biçim). */
+export const LISTING_REF_RE = /^[a-z0-9]{8}$/i;
+
+/** The listing behind a short reference; null when no ACTIVE boat's id ends with it. */
+export async function getPublicBoatByRef(ref: string) {
+  if (!LISTING_REF_RE.test(ref)) return null;
+  const row = await prisma.boat.findFirst({
+    where: { status: "ACTIVE", id: { endsWith: ref.toLowerCase() } },
+    select: { id: true },
+  });
+  return row ? getPublicBoat(row.id) : null;
+}
+
+/**
+ * Published destination pages the boat belongs to (its departure point lies in their
+ * area), most specific first. The listing page links to them and to their boat-type pages.
+ * Never fails the listing: without PostGIS data it is simply empty.
+ */
+async function getBoatDestinations(boatId: string) {
+  try {
+    const rows = await destinationGeoRepository.forBoat(boatId);
+    return rows.map((r) => ({
+      slug: r.slug,
+      kind: r.kind,
+      name: destinationTexts(r.content).name,
+      parent: r.parent_slug ? { slug: r.parent_slug, name: destinationTexts(r.parent_content).name } : null,
+    }));
+  } catch (err) {
+    console.error("boat destinations:", err);
+    return [];
+  }
 }
 
 /** İlan sahibinin herkese açık bilgisi — yalnızca ilk ad (soyad paylaşılmaz). */

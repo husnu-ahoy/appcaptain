@@ -133,6 +133,15 @@ export async function publicRoutes(app: FastifyInstance) {
     return boat;
   });
 
+  /** The listing behind its 8-character reference (the last part of the website's listing address). */
+  app.get("/boats/ref/:ref", async (req) => {
+    const { ref } = req.params as { ref: string };
+    if (!service.LISTING_REF_RE.test(ref)) throw new HttpError(400, "Listing reference must be 8 letters or digits", "INVALID_REF");
+    const boat = await service.getPublicBoatByRef(ref);
+    if (!boat) throw new HttpError(404, "Boat not found", "NOT_FOUND");
+    return boat;
+  });
+
   app.get("/experiences", async (req) => {
     const q = req.query as { category?: string; limit?: string; offset?: string };
     return service.listPublicExperiences({

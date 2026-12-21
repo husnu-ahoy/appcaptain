@@ -9,6 +9,7 @@ import { SAMPLE_EXPERIENCES } from '@/lib/content/sampleExperiences'
 import { EXPERIENCE_TYPES, typeHref } from '@/lib/content/experienceTypes'
 import { CAPTAIN_APP_URL, CAPTAIN_SIGNUP_URL } from '@/lib/siteLinks'
 import { cleanText } from '@/lib/boatFormat'
+import { listingPathOf } from '@/lib/listingUrl'
 import { CAPTAINS } from '../kaptanlar/data'
 import { FIRMS } from '../charter-firmalari/data'
 
@@ -67,7 +68,7 @@ export default async function SiteHaritasiPage() {
       id: 'tekneler',
       title: 'Tekneler',
       desc: 'Yayındaki tüm tekne ilanları',
-      items: boats.items.map(b => ({ href: `/listing/${b.id}`, label: cleanText(b.title ?? 'İsimsiz tekne'), note: b.city ? cleanText(b.city) : undefined })),
+      items: boats.items.map(b => ({ href: listingPathOf(b), label: cleanText(b.title ?? 'İsimsiz tekne'), note: b.city ? cleanText(b.city) : undefined })),
     },
     {
       id: 'deneyimler',

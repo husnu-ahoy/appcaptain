@@ -42,7 +42,7 @@ export function overlapsRange(blocked: { startDate: string; endDate: string }, r
   return istanbulDate(from) <= range.end && istanbulDate(to) >= range.start
 }
 
-/** The listing page reads ?start= and ?end= (app/listing/[id]/page.tsx); it has no guest-count parameter. */
+/** /listing/{id} moves to the listing's own address with ?start= and ?end= kept (app/listing/[id]/page.tsx); there is no guest-count parameter. */
 export function listingUrl(id: string, range?: { start: string; end?: string | null } | null): string {
   const url = `${SITE_URL}/listing/${encodeURIComponent(id)}`
   if (!range) return url

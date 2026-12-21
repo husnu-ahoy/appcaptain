@@ -319,6 +319,8 @@ function card(row: PublicRow, boatCount: number) {
     name: texts.name,
     subtitle: texts.subtitle,
     coverImageUrl: row.coverImageUrl,
+    /** For "nearest destinations" links on listing pages. */
+    center: { lat: row.centerLat, lng: row.centerLng },
     boatCount,
     parent:
       row.parent && row.parent.status === "PUBLISHED"
@@ -408,13 +410,33 @@ export async function resolveForBoats(slug: string, previewToken?: string): Prom
 export async function sitemapEntries() {
   const [destinations, boats] = await Promise.all([
     prisma.destination.findMany({ where: { status: "PUBLISHED" }, select: { id: true, slug: true, updatedAt: true } }),
-    prisma.boat.findMany({ where: { status: "ACTIVE" }, select: { id: true, updatedAt: true, structuredRules: true }, take: 10000 }),
+    prisma.boat.findMany({
+      where: { status: "ACTIVE" },
+      // Title, city and type build the listing's address (web lib/listingUrl.ts).
+      select: {
+        id: true,
+        updatedAt: true,
+        structuredRules: true,
+        title: true,
+        boatTypeKey: true,
+        featureValues: { where: { featureKey: "city" }, select: { value: true } },
+      },
+      take: 10000,
+    }),
   ]);
   const counts = await destinationGeoRepository.boatCounts(destinations.map((d) => d.id));
   return {
     destinations: destinations.map((d) => ({ slug: d.slug, updatedAt: d.updatedAt, boatCount: counts.get(d.id) ?? 0 })),
     // Örnek ilanlar arama motorlarına gösterilmez.
-    boats: boats.filter((b) => !isSampleListing(b.structuredRules)).map((b) => ({ id: b.id, updatedAt: b.updatedAt })),
+    boats: boats
+      .filter((b) => !isSampleListing(b.structuredRules))
+      .map((b) => ({
+        id: b.id,
+        updatedAt: b.updatedAt,
+        title: b.title,
+        city: b.featureValues[0]?.value ?? null,
+        boatTypeKey: b.boatTypeKey,
+      })),
   };
 }
 

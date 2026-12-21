@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Anchor, X } from 'lucide-react'
 import type { PublicBoatSummary } from '@/lib/api'
 import { cleanText, formatMoney, lowestPrice } from '@/lib/boatFormat'
+import { listingPathOf } from '@/lib/listingUrl'
 import { BOSPHORUS_PLACES } from './content'
 
 /**
@@ -147,7 +148,7 @@ function HomeMapCard({ boat, onClose }: { boat: Pinned; onClose: () => void }) {
       <button type="button" className="sh-map-card-x" onClick={onClose} aria-label="Kapat">
         <X size={16} />
       </button>
-      <Link href={`/listing/${boat.id}`} className="sh-map-card-link">
+      <Link href={listingPathOf(boat)} className="sh-map-card-link">
         <span className="sh-map-card-img">
           {boat.coverPhotoUrl ? <Image src={boat.coverPhotoUrl} alt="" fill sizes="120px" /> : <Anchor size={22} aria-hidden="true" />}
         </span>

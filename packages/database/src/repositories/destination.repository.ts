@@ -76,6 +76,32 @@ export function buildBoatCountsQuery(destinationIds: string[]): Prisma.Sql {
      group by d.id`;
 }
 
+/**
+ * The published destinations whose area contains a boat's departure point, the most
+ * specific first (marina, neighbourhood, district, province, region): the listing page
+ * links to them ("Bebek", then "İstanbul"). Boats without a confirmed point match nothing.
+ */
+export function buildBoatDestinationsQuery(boatId: string): Prisma.Sql {
+  return Prisma.sql`
+    select d.id, d.slug, d.kind::text as kind, d.content, p.slug as parent_slug, p.content as parent_content
+      from public.boats b
+      join public.destinations d
+        on d.status = 'PUBLISHED' and d."area" is not null and extensions.st_intersects(d."area", b."departurePoint")
+      left join public.destinations p on p.id = d."parentId" and p.status = 'PUBLISHED'
+     where b.id = ${boatId} and b."departurePoint" is not null
+     order by case d.kind::text when 'MARINA' then 0 when 'NEIGHBORHOOD' then 1 when 'DISTRICT' then 2 when 'PROVINCE' then 3 else 4 end,
+              d."sortOrder" asc, d.slug asc`;
+}
+
+export interface BoatDestinationRow {
+  id: string;
+  slug: string;
+  kind: string;
+  content: unknown;
+  parent_slug: string | null;
+  parent_content: unknown;
+}
+
 /** Bounding box and simplified outline of a saved destination. */
 export function buildDestinationShapeQuery(destinationId: string): Prisma.Sql {
   return Prisma.sql`
@@ -105,6 +131,10 @@ export const destinationGeoRepository = {
     if (destinationIds.length === 0) return new Map();
     const rows = await prisma.$queryRaw<Array<{ id: string; boats: number }>>(buildBoatCountsQuery(destinationIds));
     return new Map(rows.map((r) => [r.id, Number(r.boats)]));
+  },
+
+  async forBoat(boatId: string): Promise<BoatDestinationRow[]> {
+    return prisma.$queryRaw<BoatDestinationRow[]>(buildBoatDestinationsQuery(boatId));
   },
 
   async shape(destinationId: string): Promise<AreaShape | null> {

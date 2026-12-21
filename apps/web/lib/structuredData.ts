@@ -1,7 +1,8 @@
 import { BLOG_DEFAULT_AUTHOR, type BlogPostPublic, type SerializedBoatDTO } from '@ahoy/shared'
 import { SITE_URL } from '@/lib/siteLinks'
 import { SUPPORT_EMAIL } from '@/lib/contact'
-import { boatTypeLabel, lowestPrice } from '@/lib/boatFormat'
+import { boatTypeLabel, cleanText, lowestPrice } from '@/lib/boatFormat'
+import { kindOfType, kindPlacePath, kindTitle, listingPathOfDetail, placeSlug } from '@/lib/listingUrl'
 
 /**
  * schema.org JSON-LD for search engines and AI answer engines (one consistent "Ahoy Boat"
@@ -51,8 +52,9 @@ const UNIT: Record<string, string> = { hourly: 'HUR', daily: 'DAY', overnight: '
 
 /** A boat listing: the rental offer (lowest price the captain set) and the breadcrumb trail. */
 export function listingLd(boat: SerializedBoatDTO) {
-  const pageUrl = `${SITE_URL}/listing/${boat.id}`
-  const city = boat.features.find(f => f.key === 'city')?.value ?? null
+  const pageUrl = `${SITE_URL}${listingPathOfDetail(boat)}`
+  const rawCity = boat.features.find(f => f.key === 'city')?.value ?? null
+  const city = rawCity ? cleanText(rawCity) : null
   const photos = boat.photos
     .filter(p => p.publicUrl)
     .sort((a, b) => Number(b.isCover) - Number(a.isCover) || a.sortOrder - b.sortOrder)
@@ -88,7 +90,15 @@ export function listingLd(boat: SerializedBoatDTO) {
   const crumbs = [
     { name: 'Ana sayfa', item: SITE_URL },
     { name: 'Tekne kiralama', item: `${SITE_URL}/tekne-kiralama` },
-    ...(city ? [{ name: `${city} tekne kiralama`, item: `${SITE_URL}/tekne-kiralama?city=${encodeURIComponent(city)}` }] : []),
+    // The listing's boat-type page in its city: /gulet-kiralama/bodrum ("Bodrum gulet kiralama").
+    ...(city
+      ? [
+          {
+            name: `${city} ${kindTitle(kindOfType(boat.boatType?.key)).toLocaleLowerCase('tr')}`,
+            item: `${SITE_URL}${kindPlacePath(kindOfType(boat.boatType?.key), placeSlug(rawCity))}`,
+          },
+        ]
+      : []),
     { name, item: pageUrl },
   ]
   const breadcrumb = {
@@ -97,6 +107,15 @@ export function listingLd(boat: SerializedBoatDTO) {
     itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })),
   }
   return [product, breadcrumb]
+}
+
+/** Questions and answers exactly as the page shows them. */
+export function faqLd(items: { q: string; a: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  }
 }
 
 /** A breadcrumb trail; paths are site paths ("/blog"). */

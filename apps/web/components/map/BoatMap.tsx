@@ -17,6 +17,7 @@ import type { PublicBoatSummary } from '@/lib/api'
 import { GOOGLE_MAPS_MAP_ID } from '@/lib/googleMaps'
 import { bboxOfPoints, widenBBox, type BBox } from '@/lib/geoArea'
 import { cleanText, formatMoney, lowestPrice } from '@/lib/boatFormat'
+import { listingPathOf } from '@/lib/listingUrl'
 
 const MAP_ID = 'ahoy-boat-map'
 /** Google's id for trying advanced markers; production sets NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID. */
@@ -264,7 +265,7 @@ function MapControls(props: Props & Selection) {
 function MapCard({ boat, linkQuery, onClose }: { boat: Pinned; linkQuery?: string; onClose: () => void }) {
   const title = cleanText(boat.title ?? 'İsimsiz tekne')
   const price = lowestPrice(boat.pricing)
-  const href = `/listing/${boat.id}${linkQuery ? `?${linkQuery}` : ''}`
+  const href = `${listingPathOf(boat)}${linkQuery ? `?${linkQuery}` : ''}`
   const place = [boat.marina, boat.city].filter(Boolean).join(', ')
   return (
     <div className="sh-map-card" role="dialog" aria-label={title}>

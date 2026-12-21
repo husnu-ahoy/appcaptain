@@ -5,6 +5,7 @@ import { buildActiveBoatGeoQuery } from "../src/repositories/geo.repository.ts";
 import {
   buildAreaPreviewQuery,
   buildBoatCountsQuery,
+  buildBoatDestinationsQuery,
   buildDestinationShapeQuery,
 } from "../src/repositories/destination.repository.ts";
 import { asRole, createSupabaseLikeDb, outcome, sqlFile } from "./supabase-sandbox.ts";
@@ -139,6 +140,22 @@ test("a destination's outline and box, for its map", async () => {
   ))[0]!;
   assert.equal(shape.geojson.type, "MultiPolygon");
   assert.ok(shape.west < 28.94 && shape.east > 28.94 && shape.south < 36.7535 && shape.north > 36.7535);
+});
+
+test("a boat's published destinations, the most specific first; drafts and unplaced boats give none", async () => {
+  const of = async (boatId: string) =>
+    (await run<{ slug: string; kind: string; parent_slug: string | null }>(buildBoatDestinationsQuery(boatId))).map((r) => [r.slug, r.kind, r.parent_slug]);
+  assert.deepEqual(await of("b_bebek"), [], "nothing is published yet");
+  await db.exec(`update public.destinations set status = 'PUBLISHED' where slug in ('bebek', 'istanbul', 'bodrum')`);
+  try {
+    assert.deepEqual(await of("b_bebek"), [["bebek", "NEIGHBORHOOD", "istanbul"], ["istanbul", "PROVINCE", null]]);
+    assert.deepEqual(await of("b_arnavutkoy"), [["istanbul", "PROVINCE", null]], "Arnavutköy itself is still a draft");
+    assert.deepEqual(await of("b_bodrum"), [["bodrum", "DISTRICT", null]]);
+    assert.deepEqual(await of("b_gocek"), [], "Göcek is a draft");
+    assert.deepEqual(await of("no_such_boat"), []);
+  } finally {
+    await db.exec(`update public.destinations set status = 'DRAFT' where slug in ('bebek', 'istanbul', 'bodrum')`);
+  }
 });
 
 test("the Data API cannot read or change destinations", async () => {

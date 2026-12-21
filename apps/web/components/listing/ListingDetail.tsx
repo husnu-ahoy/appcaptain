@@ -61,6 +61,8 @@ import { groupAmenities, missingAmenities, type AmenityGroup, type MissingAmenit
 import { DEFAULT_SPEC_ICON, SPEC_GROUPS, SPEC_ICONS, boatTypeIcon, type FeatureIcon } from './featureIcons'
 import { AcArt, CalendarDayArt, CancelArt, FoodArt, FuelArt, HourglassArt, PawArt, PaymentArt, SmokeArt, WineArt, type TermsArt } from './TermsArt'
 import { buildRules } from './listingRules'
+import ListingFaq from './ListingFaq'
+import type { FaqItem } from '@/lib/listingFaq'
 
 interface Props {
   boat: SerializedBoatDTO
@@ -72,6 +74,10 @@ interface Props {
   initialTimes?: { from: string; to: string } | null
   /** Ahoy Asistan açık mı (API'de anahtar var mı): "Kaptana mesaj gönder"in altında soru çubuğu. */
   assistant?: boolean
+  /** Bölgeye göre sıkça sorulan sorular (lib/listingFaq); sayfanın sonunda, benzer teknelerin altında. */
+  faq?: FaqItem[]
+  /** En altta: yakındaki destinasyonlar ve bu konumdaki tekne tipleri (sunucuda çizilir). */
+  placeLinks?: ReactNode
 }
 
 type AnyIcon = FeatureIcon
@@ -122,7 +128,16 @@ const MISSING_PREVIEW = 2
 const SERVICE_PREVIEW = 5
 const SPEC_PREVIEW = 6
 
-export default function ListingDetail({ boat, similar, initialStart, initialEnd, initialTimes = null, assistant = false }: Props) {
+export default function ListingDetail({
+  boat,
+  similar,
+  initialStart,
+  initialEnd,
+  initialTimes = null,
+  assistant = false,
+  faq = [],
+  placeLinks = null,
+}: Props) {
   const model = useMemo(() => toBoatDetailViewModel(boat), [boat])
   const booking = useBookingState(boat, searchRange(initialStart, initialEnd), initialTimes)
   // Örnek ilan: sitenin nasıl çalıştığını gösterir; rezervasyon ve mesaj almaz.
@@ -715,6 +730,9 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
             </div>
           </section>
         )}
+
+        <ListingFaq items={faq} onAsk={sample ? undefined : openMessage} />
+        {placeLinks}
       </div>
 
       {shareOpen && (
