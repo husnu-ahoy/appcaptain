@@ -324,6 +324,8 @@ export async function sendConversationMessage(id: string, content: string): Prom
 /** A gift card request from /hediye-karti (API: POST /public/gift-card-requests). No money is taken online. */
 export interface GiftCardRequest {
   amount: number;
+  /** Kart görünümü (components/gift/giftDesigns.tsx kimliği). */
+  design?: string;
   recipientName: string;
   recipientEmail?: string;
   message?: string;

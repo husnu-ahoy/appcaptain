@@ -25,6 +25,28 @@
 .sh-gc-form { display: flex; flex-direction: column; }
 .sh-gc-q { margin: 0 0 12px; font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--sh-ink); }
 .sh-gc-q ~ .sh-gc-q { margin-top: 36px; }
+/* kart tasarımı seçimi (12-22): 2×2 fotoğraflı kart, seçilende kartın çevresinde lacivert halka */
+.sh-gc-designs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 6px; margin: -6px; }
+.sh-gc-design { position: relative; display: block; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; transition: transform 0.15s; }
+.sh-gc-design::after { content: ''; position: absolute; inset: -6px; border-radius: 22px; box-shadow: inset 0 0 0 3px transparent; transition: box-shadow 0.15s; pointer-events: none; }
+.sh-gc-design:hover:not(.is-on)::after { box-shadow: inset 0 0 0 2px #C9D3E3; }
+.sh-gc-design.is-on::after { box-shadow: inset 0 0 0 3px var(--sh-navy); }
+.sh-gc-design:focus-visible { outline: none; }
+.sh-gc-design:focus-visible::after { box-shadow: inset 0 0 0 3px var(--sh-navy), 0 0 0 3px rgba(24, 61, 133, 0.25); }
+.sh-gc-card { position: relative; display: block; aspect-ratio: 5 / 3; overflow: hidden; border-radius: 16px; background: #DCE6EE; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08); }
+.sh-gc-card > img:first-child { object-fit: cover; }
+.sh-gc-card-panel { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sh-gc-card .sh-gc-card-mark { position: absolute; right: 6%; bottom: 9%; width: 29%; height: auto; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.22)); }
+.sh-gc-card--panel .sh-gc-card-mark { filter: none; }
+.sh-gc-designs + .sh-gc-q { margin-top: 36px; }
+/* maskot: ilk sorunun sağında; davet sayfasında geniş ekranda sütunun sağ boşluğunda, dar ekranda panelin üstünde */
+.sh-gc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.sh-gc-head .sh-gc-mascot { flex: none; width: 150px; height: 150px; margin: -36px -6px -4px 0; }
+.sh-iv-col { position: relative; }
+.sh-iv-mascot { position: absolute; top: -8px; right: -190px; width: 170px; height: 170px; }
+@media (max-width: 1299px) {
+  .sh-iv-mascot { position: static; width: 112px; height: 112px; margin: -10px 0 10px -8px; } /* dar ekranda panelin üstünde, 404 sayfasındaki gibi sola yaslı */
+}
 .sh-gc-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .sh-gc-chip { height: 52px; border: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px #2A2A3A; font-family: var(--sh-sans); font-size: 16px; font-weight: 600; color: var(--sh-ink); cursor: pointer; transition: background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease; }
 .sh-gc-chip:hover { box-shadow: inset 0 0 0 2px var(--sh-navy); }
@@ -103,6 +125,11 @@
 .sh-gc-pv-card > span { font-size: 16px; font-weight: 700; }
 .sh-gc-pv-card > b { font-size: 36px; font-weight: 600; letter-spacing: -0.02em; }
 .sh-gc-pv-card > em { display: block; width: 100%; padding: 14px; border-radius: 8px; background: var(--sh-navy); color: #fff; font-style: normal; font-size: 18px; font-weight: 700; letter-spacing: 0.08em; }
+.sh-gc-pv-grid .sh-gc-card { align-self: center; }
+.sh-gc-pv-on { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 6% 7%; background: linear-gradient(160deg, rgba(8, 20, 34, 0.55), rgba(8, 20, 34, 0) 58%); color: #fff; text-align: left; }
+.sh-gc-pv-on > span { font-size: 14px; font-weight: 600; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+.sh-gc-pv-on > b { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.sh-gc-pv-on > em { margin-top: auto; padding: 6px 10px; border-radius: 8px; background: rgba(8, 20, 34, 0.55); font-style: normal; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
 .sh-gc-pv-note { margin-top: 10px; text-align: right; font-size: 14px; font-weight: 700; }
 .sh-gc-pv-greet { margin-top: 26px; font-size: 18px; font-weight: 700; color: var(--sh-ink); }
 .sh-gc-pv-text { margin-top: 6px; font-size: 16px; line-height: 1.4; color: var(--sh-ink); }
@@ -152,6 +179,13 @@
   .sh-gc-q { font-size: 15px; }
   .sh-gc-q ~ .sh-gc-q { margin-top: 30px; }
   .sh-gc-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sh-gc-designs { gap: 12px; }
+  .sh-gc-head .sh-gc-mascot { width: 104px; height: 104px; margin: -20px -4px -2px 0; }
+  .sh-iv-mascot { width: 96px; height: 96px; }
+  .sh-gc-card, .sh-gc-design { border-radius: 12px; }
+  .sh-gc-design::after { border-radius: 17px; }
+  .sh-gc-designs + .sh-gc-q { margin-top: 30px; }
+  .sh-gc-pv-on > b { font-size: 26px; }
   .sh-gc-chips .sh-gc-chip:last-child { grid-column: 1 / -1; }
   .sh-gc-chip { height: 48px; font-size: 15px; }
   .sh-gc-or { margin: 28px 0 22px; font-size: 15px; }

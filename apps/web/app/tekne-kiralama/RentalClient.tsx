@@ -21,7 +21,6 @@ import {
   Phone,
   Plus,
   RotateCcw,
-  Sailboat,
   Search,
   SlidersHorizontal,
   Star,
@@ -47,6 +46,7 @@ import { AMENITIES } from '@/components/listing/amenityCatalog'
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_WHATSAPP } from '@/lib/contact'
 import PickerSheet from '@/components/sh/PickerSheet'
 import RangeCalendar from '@/components/sh/RangeCalendar'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 
 // The map loads only where it is shown (Google bills each map load).
 const BoatMap = dynamic(() => import('@/components/map/BoatMap'), {
@@ -828,9 +828,7 @@ export default function RentalClient({
               </div>
             ) : searching ? null : (
               <div className="sh-empty">
-                <span className="sh-empty-ico">
-                  <Sailboat size={30} strokeWidth={1.6} />
-                </span>
+                <DolphinMascot className="sh-empty-mascot" />
                 <h3>{emptyPlace ? `${emptyPlace} için uygun tekne bulunamadı` : 'Uygun tekne bulunamadı'}</h3>
                 <p>
                   {area && source.length === 0

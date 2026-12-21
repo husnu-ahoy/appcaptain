@@ -7,6 +7,8 @@ import { Check, Loader2, X } from 'lucide-react'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { requestGiftCard } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
+import DolphinMascot from '@/components/sh/DolphinMascot'
+import { GIFT_DESIGNS, GiftDesignCard, type GiftDesignId } from './giftDesigns'
 
 /** Tutar çipleri ve serbest tutar sınırları (API ile aynı: 250–50.000 TL, tam sayı). */
 const AMOUNTS = [500, 1000, 1500, 2000, 2500]
@@ -18,11 +20,12 @@ const tl = (n: number) => `${n.toLocaleString('tr-TR')} TL`
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
- * /hediye-karti: tutar, alıcı, kişisel mesaj, gönderen; "Ön izleme" kartı pencerede gösterir,
+ * /hediye-karti: kart tasarımı, tutar, alıcı, kişisel mesaj, gönderen; "Ön izleme" kartı pencerede gösterir,
  * "Talep gönder" Ahoy ekibine ulaşır. Ödeme sitede alınmaz; ekip ödeme adımını ve kodu e-postayla iletir.
  */
 export default function GiftCardForm() {
   const ids = useId()
+  const [design, setDesign] = useState<GiftDesignId>(GIFT_DESIGNS[0].id)
   const [amount, setAmount] = useState<number | null>(500)
   const [custom, setCustom] = useState('')
   const [recipientName, setRecipientName] = useState('')
@@ -88,6 +91,7 @@ export default function GiftCardForm() {
       const ref = await requestGiftCard(
         {
           amount: finalAmount!,
+          design,
           recipientName: recipientName.trim(),
           recipientEmail: recipientEmail.trim() || undefined,
           message: message.trim() || undefined,
@@ -138,6 +142,31 @@ export default function GiftCardForm() {
 
   return (
     <form className="sh-gc-form" onSubmit={submit} noValidate>
+      <div className="sh-gc-head">
+        <p className="sh-gc-q" id={`${ids}-design-label`}>
+          Hangi tasarımı beğendin?
+        </p>
+        <DolphinMascot className="sh-gc-mascot" />
+      </div>
+      <div className="sh-gc-designs" role="radiogroup" aria-labelledby={`${ids}-design-label`}>
+        {GIFT_DESIGNS.map(d => {
+          const on = design === d.id
+          return (
+            <button
+              key={d.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={d.label}
+              className={`sh-gc-design${on ? ' is-on' : ''}`}
+              onClick={() => setDesign(d.id)}
+            >
+              <GiftDesignCard id={d.id} sizes="(max-width: 640px) 50vw, 440px" />
+            </button>
+          )
+        })}
+      </div>
+
       <p className="sh-gc-q" id={`${ids}-amount-label`}>
         Hediye kartının tutarını seç:
       </p>
@@ -233,6 +262,7 @@ export default function GiftCardForm() {
 
       {preview && (
         <GiftCardPreview
+          design={design}
           amount={finalAmount && !amountError ? finalAmount : null}
           to={recipientName.trim()}
           from={senderName.trim()}
@@ -245,7 +275,21 @@ export default function GiftCardForm() {
 }
 
 /** "Ön izleme": alıcının göreceği kartın sayfa biçiminde önizlemesi (pencere). */
-function GiftCardPreview({ amount, to, from, message, onClose }: { amount: number | null; to: string; from: string; message: string; onClose: () => void }) {
+function GiftCardPreview({
+  design,
+  amount,
+  to,
+  from,
+  message,
+  onClose,
+}: {
+  design: GiftDesignId
+  amount: number | null
+  to: string
+  from: string
+  message: string
+  onClose: () => void
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -277,11 +321,14 @@ function GiftCardPreview({ amount, to, from, message, onClose }: { amount: numbe
               </p>
               <p>Kart kodu ve kullanım koşulları ödeme tamamlandığında e-postayla iletilir. İyi seyirler!</p>
             </div>
-            <div className="sh-gc-pv-card">
-              <span>Kart değeri:</span>
-              <b>{amount ? tl(amount) : '— TL'}</b>
-              <em>XXXX-XXXX-XXXX</em>
-            </div>
+            {/* seçilen tasarım: tutar sol üstte, kod sol altta */}
+            <GiftDesignCard id={design} sizes="(max-width: 640px) 90vw, 440px">
+              <span className="sh-gc-pv-on">
+                <span>Kart değeri</span>
+                <b>{amount ? tl(amount) : '— TL'}</b>
+                <em>XXXX-XXXX-XXXX</em>
+              </span>
+            </GiftDesignCard>
           </div>
           <p className="sh-gc-pv-note">Kod ödemeden sonra oluşturulur.</p>
           <p className="sh-gc-pv-greet">{to ? `${to}, güzel bir sürpriz!` : 'Güzel bir sürpriz!'}</p>

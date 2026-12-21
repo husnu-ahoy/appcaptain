@@ -279,6 +279,18 @@
 .sh-rl-page .sh-rent-chips { margin: 0 0 22px; }
 
 .sh-empty { text-align: center; padding: 64px 24px; border-radius: 28px; background: #FAF8F5; border: 1px dashed #E2DCD5; font-family: var(--sh-sans); }
+/* 12-22: maskot (components/sh/DolphinMascot) — el sallayan yüzgeç hafifçe sallanır; boş durumlarda simge yerine */
+.sh-dm { display: block; overflow: visible; pointer-events: none; }
+.sh-dm-wave { transform-box: fill-box; transform-origin: 96% 98%; animation: sh-dm-wave 3.6s ease-in-out infinite; }
+@keyframes sh-dm-wave {
+  0%, 52%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(-14deg); }
+  22% { transform: rotate(6deg); }
+  34% { transform: rotate(-11deg); }
+  44% { transform: rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .sh-dm-wave { animation: none; } }
+.sh-empty-mascot { width: 136px; height: 136px; margin: -28px auto 4px; }
 .sh-empty-ico { width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 18px; background: #fff; color: var(--sh-navy); display: flex; align-items: center; justify-content: center; box-shadow: var(--sh-shadow-pill); }
 .sh-empty h3 { font-size: 22px; font-weight: 700; color: var(--sh-ink); letter-spacing: -0.02em; }
 .sh-empty p { margin: 8px auto 24px; max-width: 420px; color: #6B6B6B; font-size: 15px; line-height: 22px; }
@@ -2895,6 +2907,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
    ========================================================================== */
 .ah-404 { padding: 72px 0 112px; }
 .ah-404-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); align-items: center; gap: 64px; }
+.ah-404-mascot { width: 128px; height: 128px; margin: 0 0 10px -12px; }
 .ah-404-eyebrow { font-family: var(--sh-sans); font-size: 14px; font-weight: 700; line-height: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-navy); }
 .ah-404-title { margin-top: 18px; font-size: 64px; line-height: 1.02; letter-spacing: -0.035em; color: var(--sh-ink); }
 .ah-404-title .l1 { display: block; font-family: var(--sh-inter); font-weight: 600; }

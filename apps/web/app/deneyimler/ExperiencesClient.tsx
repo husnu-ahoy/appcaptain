@@ -19,6 +19,7 @@ import {
 } from '@/lib/content/experienceTypes'
 import { experienceMatchesText, type ExperienceCard } from '@/lib/experienceFormat'
 import { CheckRow, Counter, RangeFilter, Toggle, niceBounds, type Range } from '../tekne-kiralama/RentalClient'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 
 type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'duration'
 const SORTS: { value: Sort; label: string }[] = [
@@ -284,6 +285,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
         <div className="sh-container">
           {headingEmpty ? (
             <div className="sh-xh-empty">
+              <DolphinMascot className="sh-empty-mascot" />
               <h2>Bu başlıkta henüz deneyim yok</h2>
               <p>{activeGroup?.desc} Kaptanlar bu başlıkta deneyim ekleyip yayına aldığında burada listelenecek.</p>
               <div className="sh-xh-empty-actions">
@@ -395,6 +397,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
                 </div>
               ) : (
                 <div className="sh-xh-empty">
+                  <DolphinMascot className="sh-empty-mascot" />
                   <h2>{q.trim() ? `“${q.trim()}” için uygun deneyim bulunamadı` : 'Seçtiğin filtrelere uygun deneyim yok'}</h2>
                   <p>Filtreleri gevşetmeyi ya da farklı bir arama yapmayı deneyebilirsin.</p>
                   <div className="sh-xh-empty-actions">

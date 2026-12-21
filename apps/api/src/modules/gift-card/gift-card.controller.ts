@@ -12,6 +12,15 @@ import { giftCardRequestForTeam, giftCardRequestReceived } from "../../lib/mail/
 /** Amounts the page offers as chips; any whole amount in GIFT_CARD_LIMITS is accepted too. */
 export const GIFT_CARD_AMOUNTS = [500, 1000, 1500, 2000, 2500] as const;
 export const GIFT_CARD_LIMITS = { min: 250, max: 50_000 } as const;
+/** Card looks the page offers (ids match apps/web components/gift/giftDesigns.tsx); the team prints the chosen one. */
+export const GIFT_CARD_DESIGNS = {
+  koylar: "Koylar",
+  "gun-batimi": "Gün batımı",
+  bogaz: "Boğaz",
+  turkuaz: "AhoyBoat turkuaz",
+} as const;
+type GiftCardDesign = keyof typeof GIFT_CARD_DESIGNS;
+const DESIGN_IDS = Object.keys(GIFT_CARD_DESIGNS) as [GiftCardDesign, ...GiftCardDesign[]];
 
 const name = z.string().trim().min(2, "En az 2 karakter yaz.").max(80, "En fazla 80 karakter.");
 const email = z.string().trim().toLowerCase().email("Geçerli bir e-posta adresi yaz.").max(254);
@@ -30,6 +39,7 @@ export const giftCardRequestSchema = z.object({
   senderName: name,
   senderEmail: email,
   senderPhone: optional(z.string().trim().regex(/^[0-9+()\s-]{7,20}$/, "Geçerli bir telefon numarası yaz.")),
+  design: optional(z.enum(DESIGN_IDS, { errorMap: () => ({ message: "Geçerli bir kart tasarımı seç." }) })),
   turnstileToken: z.string().max(4096).optional(),
 });
 export type GiftCardRequestInput = z.infer<typeof giftCardRequestSchema>;
@@ -63,8 +73,10 @@ export async function giftCardRoutes(app: FastifyInstance) {
 
     await assertTurnstile(req, "gift_card");
 
+    const design = body.design ? GIFT_CARD_DESIGNS[body.design] : null;
     const lines = [
       `Tutar: ${body.amount} TL`,
+      ...(design ? [`Kart tasarımı: ${design}`] : []),
       `Alıcı: ${body.recipientName}${body.recipientEmail ? ` <${body.recipientEmail}>` : " (e-posta yok: kodu gönderene ilet)"}`,
       `Gönderen: ${body.senderName} <${body.senderEmail}>${body.senderPhone ? `, ${body.senderPhone}` : ""}`,
       body.message ? `Karttaki mesaj:\n${body.message}` : "Karttaki mesaj: yok",
@@ -93,6 +105,7 @@ export async function giftCardRoutes(app: FastifyInstance) {
         ...giftCardRequestForTeam({
           ticketId: ticket.id,
           amount: body.amount,
+          design,
           recipientName: body.recipientName,
           recipientEmail: body.recipientEmail ?? null,
           senderName: body.senderName,

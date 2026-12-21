@@ -71,6 +71,31 @@ test("the schema trims, lower-cases the e-mail and drops empty optional fields",
   assert.equal(out.senderPhone, undefined);
 });
 
+test("the card design is optional, must be one of the offered looks and reaches the team mail", async () => {
+  const { giftCardRequestSchema } = await import("../src/modules/gift-card/gift-card.controller.ts");
+  assert.equal(giftCardRequestSchema.parse({ ...valid, design: "gun-batimi" }).design, "gun-batimi");
+  assert.equal(giftCardRequestSchema.parse({ ...valid, design: "" }).design, undefined);
+  assert.equal(giftCardRequestSchema.safeParse({ ...valid, design: "<script>" }).success, false);
+
+  const res = await post({ ...valid, design: "yok-boyle" }, "203.0.113.31");
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body, /Geçerli bir kart tasarımı seç/);
+
+  const t = await import("../src/lib/mail/templates/gift-card.ts");
+  const base = {
+    ticketId: "cm1234567890abcdef",
+    amount: 1000,
+    recipientName: "Deniz",
+    recipientEmail: null,
+    senderName: "Ayşe",
+    senderEmail: "ayse@example.com",
+    senderPhone: null,
+    message: null,
+  };
+  assert.match(t.giftCardRequestForTeam({ ...base, design: "Gün batımı" }).text, /Kart tasarımı[\s\S]*Gün batımı/);
+  assert.doesNotMatch(t.giftCardRequestForTeam(base).text, /Kart tasarımı/);
+});
+
 test("the confirmation to the sender carries no visitor text; the team mail escapes it", async () => {
   const t = await import("../src/lib/mail/templates/gift-card.ts");
   const evil = '<a href="https://evil.example">tıkla</a>';

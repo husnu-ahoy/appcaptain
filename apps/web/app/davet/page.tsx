@@ -3,6 +3,7 @@ import { Link2, Sailboat, UserPlus } from 'lucide-react'
 import GiftFaq from '@/components/gift/GiftFaq'
 import { GiftHeroArtLeft, GiftHeroArtRight } from '@/components/gift/GiftHeroArt'
 import InvitePanel from '@/components/invite/InvitePanel'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 
 export const metadata: Metadata = {
   title: 'Arkadaşını davet et | AhoyBoat',
@@ -49,7 +50,8 @@ export default function DavetPage() {
       </section>
 
       <section className="sh-gc-main" aria-label="Davet kodu ve bağlantısı">
-        <div className="sh-gc-col">
+        <div className="sh-gc-col sh-iv-col">
+          <DolphinMascot className="sh-iv-mascot" />
           <InvitePanel />
         </div>
       </section>

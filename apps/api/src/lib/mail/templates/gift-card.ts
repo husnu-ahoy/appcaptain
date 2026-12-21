@@ -6,6 +6,8 @@ import { hello, money, reference } from "./format.js";
 export interface GiftCardRequestMail {
   ticketId: string;
   amount: number;
+  /** Chosen card look ("Koylar", …); null when the form sent none. */
+  design?: string | null;
   recipientName: string;
   recipientEmail: string | null;
   senderName: string;
@@ -24,6 +26,7 @@ export function giftCardRequestForTeam(r: GiftCardRequestMail): RenderedEmail {
     ],
     details: [
       { label: "Tutar", value: money(r.amount, "TRY") ?? `${r.amount} TL` },
+      ...(r.design ? [{ label: "Kart tasarımı", value: r.design }] : []),
       { label: "Alıcı", value: r.recipientName },
       { label: "Alıcının e-postası", value: r.recipientEmail ?? "Yazılmadı: kodu gönderene ilet" },
       { label: "Gönderen", value: r.senderName },
