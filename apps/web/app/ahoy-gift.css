@@ -85,7 +85,7 @@
 
 /* ---- gönderildi ---- */
 .sh-gc-done { max-width: 640px; margin: 0 auto; text-align: center; }
-.sh-gc-done-ico { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: #E7F4F1; color: #2F7F73; }
+.sh-gc-done-mascot { width: 160px; height: 160px; margin: -24px auto -8px; }
 .sh-gc-done h2 { margin-top: 22px; font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
 .sh-gc-done p { margin-top: 14px; font-size: 16px; line-height: 1.55; color: var(--sh-text); }
 .sh-gc-done-note { font-size: 14px !important; color: #6B655F !important; }

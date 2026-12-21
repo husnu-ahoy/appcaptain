@@ -6,6 +6,7 @@ import { ArrowRight, MapPin, RotateCcw, Sailboat, Search, X } from 'lucide-react
 
 import { COUNTRIES, FIRMS } from './data'
 import FirmMark from './FirmMark'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 
 /** Charter firmaları: ülke → şehir filtresi, isimle arama ve ince çizgilerle ayrılan firma listesi. */
 export default function CharterFirmsClient() {
@@ -173,9 +174,7 @@ export default function CharterFirmsClient() {
             </ul>
           ) : (
             <div className="sh-empty">
-              <span className="sh-empty-ico">
-                <Search size={28} strokeWidth={1.8} />
-              </span>
+              <DolphinMascot mood="sad" className="sh-empty-mascot" />
               <h3>Aramana uygun firma bulunamadı</h3>
               <p>Farklı bir ülke seçmeyi ya da aramayı temizlemeyi dene.</p>
               <button type="button" className="sh-btn sh-btn--navy" onClick={reset}>

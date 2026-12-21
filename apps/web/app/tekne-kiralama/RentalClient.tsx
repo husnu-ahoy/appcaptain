@@ -826,9 +826,14 @@ export default function RentalClient({
                   <BoatListCard key={b.id} boat={b} query={dateQuery} onHover={mapVisible ? setActiveId : undefined} active={mapVisible && activeId === b.id} />
                 ))}
               </div>
-            ) : searching ? null : (
+            ) : searching ? (
+              <div className="sh-empty sh-empty--wait" role="status">
+                <DolphinMascot mood="search" className="sh-empty-mascot" />
+                <h3>Bu bölgedeki tekneler aranıyor…</h3>
+              </div>
+            ) : (
               <div className="sh-empty">
-                <DolphinMascot className="sh-empty-mascot" />
+                <DolphinMascot mood="sad" className="sh-empty-mascot" />
                 <h3>{emptyPlace ? `${emptyPlace} için uygun tekne bulunamadı` : 'Uygun tekne bulunamadı'}</h3>
                 <p>
                   {area && source.length === 0

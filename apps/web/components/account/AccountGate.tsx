@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type ReactNode } from 'react'
 import AuthModal from '@/components/auth/AuthModal'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 
 /** Hesap sayfalarında oturum yokken gösterilen giriş çağrısı. */
 export default function AccountGate({ art, title, text }: { art: ReactNode; title: string; text: string }) {
@@ -23,11 +24,11 @@ export default function AccountGate({ art, title, text }: { art: ReactNode; titl
   )
 }
 
-/** Oturum okunurken: sayfa zıplamasın diye yer tutar. */
+/** Oturum okunurken: sayfa zıplamasın diye yer tutar; dümen çeviren yunus kısa bir gecikmeyle belirir. */
 export function AccountLoading() {
   return (
     <div className="sh-acc-loading" role="status" aria-label="Yükleniyor">
-      <span className="sh-acc-spinner" aria-hidden="true" />
+      <DolphinMascot mood="loading" className="sh-acc-mascot" />
     </div>
   )
 }

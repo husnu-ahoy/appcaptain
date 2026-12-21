@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useId, useState, type FormEvent } from 'react'
-import { Check, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { sendSupportMessage } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
@@ -86,9 +87,7 @@ export default function ContactForm() {
   if (state === 'done') {
     return (
       <div className="sh-ct-done" role="status">
-        <span className="sh-ct-done-ico" aria-hidden="true">
-          <Check size={24} strokeWidth={2.4} />
-        </span>
+        <DolphinMascot mood="happy" className="sh-ct-done-mascot" />
         <h3>Mesajın bize ulaştı</h3>
         <p>
           {reference ? `Talep numaran ${reference}. ` : ''}

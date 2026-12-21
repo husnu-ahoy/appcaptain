@@ -52,7 +52,7 @@
 .sh-ct-spin { animation: sh-ct-spin 0.9s linear infinite; }
 @keyframes sh-ct-spin { to { transform: rotate(360deg); } }
 .sh-ct-done { display: flex; flex-direction: column; align-items: flex-start; }
-.sh-ct-done-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #E7F4F1; color: #2F7F73; }
+.sh-ct-done-mascot { width: 112px; height: 112px; margin: -14px 0 -6px -12px; }
 .sh-ct-done h3 { margin-top: 16px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
 .sh-ct-done p { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--sh-text); }
 .sh-ct-done .sh-ct-btn { margin-top: 20px; }

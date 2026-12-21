@@ -289,8 +289,27 @@
   34% { transform: rotate(-11deg); }
   44% { transform: rotate(3deg); }
 }
-@media (prefers-reduced-motion: reduce) { .sh-dm-wave { animation: none; } }
+/* maskot halleri: dümen döner, gözyaşı süzülür, sevinçte zıplar, dürbünle etrafa bakar */
+.sh-dm-wheel { transform-box: fill-box; transform-origin: center; animation: sh-dm-spin 2.6s linear infinite; }
+@keyframes sh-dm-spin { to { transform: rotate(360deg); } }
+.sh-dm-tear { transform-box: fill-box; animation: sh-dm-tear 3.4s ease-in infinite; }
+@keyframes sh-dm-tear { 0% { opacity: 0; transform: translateY(-3px); } 15%, 40% { opacity: 1; transform: none; } 80%, 100% { opacity: 0; transform: translateY(16px); } }
+.sh-dm-hop { animation: sh-dm-hop 2.2s ease-in-out infinite; }
+@keyframes sh-dm-hop { 0%, 46%, 100% { transform: none; } 18% { transform: translateY(-10px); } 32% { transform: translateY(-2px); } }
+.sh-dm-twinkle { transform-box: fill-box; transform-origin: center; animation: sh-dm-twinkle 2.4s ease-in-out infinite; }
+@keyframes sh-dm-twinkle { 0%, 100% { transform: none; opacity: 1; } 50% { transform: scale(0.55); opacity: 0.45; } }
+.sh-dm-look { transform-box: fill-box; transform-origin: 40% 96%; animation: sh-dm-look 4.2s ease-in-out infinite; }
+@keyframes sh-dm-look { 0%, 100% { transform: none; } 30% { transform: rotate(-3deg); } 65% { transform: rotate(2.5deg); } }
+.sh-dm-glint { animation: sh-dm-glint 1.6s ease-in-out infinite; }
+@keyframes sh-dm-glint { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+/* yükleme ve arama halleri kısa sürerse görünmesin: biraz gecikmeyle belirir */
+@keyframes sh-dm-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sh-dm-wave, .sh-dm-wheel, .sh-dm-tear, .sh-dm-hop, .sh-dm-twinkle, .sh-dm-look, .sh-dm-glint { animation: none; }
+}
 .sh-empty-mascot { width: 136px; height: 136px; margin: -28px auto 4px; }
+.sh-empty--wait { animation: sh-dm-in 0.3s 0.25s both; }
+.sh-empty--wait h3 { margin-bottom: 0; }
 .sh-empty-ico { width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 18px; background: #fff; color: var(--sh-navy); display: flex; align-items: center; justify-content: center; box-shadow: var(--sh-shadow-pill); }
 .sh-empty h3 { font-size: 22px; font-weight: 700; color: var(--sh-ink); letter-spacing: -0.02em; }
 .sh-empty p { margin: 8px auto 24px; max-width: 420px; color: #6B6B6B; font-size: 15px; line-height: 22px; }
@@ -570,7 +589,7 @@ body:has(.sh-co) .sh-nav { background: #fff; box-shadow: none; border-bottom: 1p
 .sh-co-msum, .sh-co-bar { display: none; }
 
 /* başarı ekranı */
-.sh-co-done-ico { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 24px; border-radius: 50%; background: var(--sh-ink); color: #fff; }
+.sh-co-done-mascot { width: 150px; height: 150px; margin: -18px 0 10px -16px; }
 .sh-co-done h1 { font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; }
 .sh-co-done p { max-width: 560px; margin-top: 12px; font-size: 16px; line-height: 25px; color: var(--sh-text); }
 .sh-co-timeline { display: flex; flex-direction: column; margin: 32px 0; padding: 8px 24px; border: 1px solid var(--co-line); border-radius: 16px; }
@@ -2156,7 +2175,7 @@ body:has(.sh-pt) .sh-nav { display: none; }
 .sh-acc-cta--ghost { border: 1.5px solid var(--sh-ink); background: #fff; color: var(--sh-ink); }
 .sh-acc-cta--ghost:hover { background: #F7F7F7; }
 .sh-acc-loading { display: grid; place-items: center; min-height: calc(100vh - 96px); }
-.sh-acc-spinner { width: 28px; height: 28px; border: 2.5px solid #E6E6E6; border-top-color: var(--sh-ink); border-radius: 50%; animation: authSpin 0.8s linear infinite; }
+.sh-acc-mascot { width: 132px; height: 132px; animation: sh-dm-in 0.3s 0.25s both; }
 
 /* yükleniyor iskeletleri */
 .sh-fav-skel span, .sh-fav-skel i,
@@ -2291,6 +2310,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-ibd-skel i { display: block; width: 62%; height: 12px; margin-top: 10px; border-radius: 6px; background: linear-gradient(90deg, #F1F1F1 0%, #F8F8F8 50%, #F1F1F1 100%); background-size: 200% 100%; animation: shAccShimmer 1.4s ease-in-out infinite; }
 .sh-ibd-skel i + i { width: 40%; }
 .sh-ibd-status { display: flex; gap: 14px; padding: 24px 0; border-bottom: 1px solid #EBEBEB; }
+.sh-ibd-mascot { flex: none; width: 76px; height: 76px; margin: -12px -6px -8px -10px; }
 .sh-ibd-status-ico { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: #F2F2F2; color: #6A6A6A; }
 .sh-ibd-status.is-pending .sh-ibd-status-ico { background: #FEF5E1; color: #B7791F; }
 .sh-ibd-status.is-ok .sh-ibd-status-ico { background: #E6F4EE; color: #2F855A; }

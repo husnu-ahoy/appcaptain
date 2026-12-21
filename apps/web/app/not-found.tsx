@@ -13,7 +13,7 @@ export default function NotFound() {
     <section className="ah-404" aria-labelledby="ah-404-title">
       <div className="sh-container ah-404-inner">
         <div className="ah-404-copy">
-          <DolphinMascot className="ah-404-mascot" />
+          <DolphinMascot mood="sad" className="ah-404-mascot" />
           <p className="ah-404-eyebrow">Sayfa bulunamadı</p>
           <h1 className="ah-404-title" id="ah-404-title">
             <span className="l1">Bu koy haritada</span> <span className="l2">yok.</span>

@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { Check, Loader2, X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { requestGiftCard } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
@@ -114,9 +114,7 @@ export default function GiftCardForm() {
   if (state === 'done') {
     return (
       <div className="sh-gc-done" role="status">
-        <span className="sh-gc-done-ico" aria-hidden="true">
-          <Check size={28} strokeWidth={2.4} />
-        </span>
+        <DolphinMascot mood="happy" className="sh-gc-done-mascot" />
         <h2>Talebin bize ulaştı</h2>
         <p>
           {tl(finalAmount!)} tutarındaki hediye kartı talebini aldık{reference ? ` (talep no ${reference})` : ''}. Ödeme adımını ve kart kodunu{' '}

@@ -36,6 +36,7 @@ import AuthModal from '@/components/auth/AuthModal'
 import HostAvatar from '@/components/listing/HostAvatar'
 import TripPickerModal, { tripIsComplete, type TripValue } from '@/components/listing/TripPickerModal'
 import { buildRules } from '@/components/listing/listingRules'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { fetchAvailability, submitBooking, type BlockedRange } from '@/lib/api'
 import { checkoutHref, depositRatio, estimatePrice, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
@@ -477,9 +478,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         <div className="sh-container sh-co-grid">
           <div className="sh-co-main">
             <div className="sh-co-done">
-              <span className="sh-co-done-ico">
-                <Check size={30} strokeWidth={2.6} />
-              </span>
+              <DolphinMascot mood="happy" className="sh-co-done-mascot" />
               <h1>Talebin {hostName} kaptana iletildi</h1>
               <p>
                 Kaptan onayladığında <b>{form.email.trim()}</b> üzerinden seninle iletişime geçilecek. Bu aşamada senden ücret alınmadı.

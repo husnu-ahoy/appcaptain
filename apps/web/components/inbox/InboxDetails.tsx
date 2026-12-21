@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react'
 import type { BoatDetailViewModel, BookingDTO, GuestConversationDTO, PublicBoatOwnerDTO } from '@ahoy/shared'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 import { SUPPORT } from '@/lib/account'
 import { RENTAL_TYPE_LABEL, bookingStatus, formatDayLong, isSameDay, type StatusTone } from '@/lib/bookingDisplay'
 import { formatMoney } from '@/lib/boatFormat'
@@ -95,9 +96,14 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
 
         {status ? (
           <section className={`sh-ibd-status is-${status.tone}`}>
-            <span className="sh-ibd-status-ico" aria-hidden="true">
-              {STATUS_ICON[status.tone]}
-            </span>
+            {/* onaylanan talepte sevinen, onaylanmayanda üzgün yunus; diğer durumlarda simge */}
+            {status.tone === 'ok' || status.tone === 'bad' ? (
+              <DolphinMascot mood={status.tone === 'ok' ? 'happy' : 'sad'} className="sh-ibd-mascot" />
+            ) : (
+              <span className="sh-ibd-status-ico" aria-hidden="true">
+                {STATUS_ICON[status.tone]}
+              </span>
+            )}
             <div>
               <b>{status.title}</b>
               {status.text && <p>{status.text}</p>}
