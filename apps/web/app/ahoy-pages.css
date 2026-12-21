@@ -772,6 +772,15 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
 .sh-ld-sample-text { font-size: 15px; line-height: 23px; color: var(--sh-ink); margin: 2px 0 14px; }
 .sh-ld-sample .sh-bk-cta { width: 100%; text-align: center; justify-content: center; }
 .sh-ld-sample .sh-bk-note a { color: var(--sh-navy); font-weight: 600; text-decoration: underline; }
+/* ilan: rezervasyon kutusunun altındaki ayrı cashback kartı — solda "ahoy! cashback", sağda kısa vaat; tamamı /cashback'e gider */
+.sh-ld-cb { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); margin-top: 16px; border: 1px solid #E4E4E4; border-radius: 18px; background: #fff; color: var(--sh-ink); font-family: var(--sh-sans); text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.sh-ld-cb:hover { border-color: #CFCFCF; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07); }
+.sh-ld-cb:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: 2px; }
+.sh-ld-cb-mark { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; padding: 24px 16px 24px 24px; border-right: 1px solid #E4E4E4; }
+.sh-ld-cb-pill { display: block; width: auto; height: 27px; }
+.sh-ld-cb-word { font-size: 25px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; color: #0C2C45; }
+.sh-ld-cb-text { align-self: center; padding: 18px 20px 18px 22px; font-size: 15px; line-height: 22px; }
+.sh-ld-cb-text b { font-weight: 800; color: #007E9A; } /* logonun turkuazının koyu tonu: küçük yazıda okunur kalsın */
 
 /* bölümler */
 .sh-ld-sec { padding: 40px 0; border-top: 1px solid var(--ld-line); }
@@ -977,6 +986,7 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
   .sh-ld-act span { display: none; }
   .sh-ld-body { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 20px; }
   .sh-ld-side { position: static; }
+  .sh-ld-cb { margin: 4px 0 28px; } /* telefonda rezervasyon alt çubukta; kart içeriğin sonunda, altındaki bölüme değmesin */
   .sh-bk-card, .sh-bk-top { display: none; }
   .sh-bk-bar { display: flex; }
   .sh-ld-cal .sh-cal-arrow { width: 44px; height: 44px; }

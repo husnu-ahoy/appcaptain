@@ -45,7 +45,6 @@ import {
 import type { PublicBoatSummary } from '@/lib/api'
 import BoatListCard from '@/components/boats/BoatListCard'
 import AuthModal from '@/components/auth/AuthModal'
-import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
 import ShareModal from '@/components/sh/ShareModal'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { boatTypeLabel, cleanText, formatDayMonth, formatMoney, listingRef, prettyValue } from '@/lib/boatFormat'
@@ -54,6 +53,7 @@ import { estimatePrice, parseDate } from '@/lib/bookingPrice'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
 import ListingGallery from './ListingGallery'
 import BookingPanel, { useBookingState, type ListingSection } from './BookingPanel'
+import CashbackNote from './CashbackNote'
 import HostAvatar from './HostAvatar'
 import MessageCaptainModal from './MessageCaptainModal'
 import AhoyAssistant from '@/components/chat/AhoyAssistant'
@@ -475,23 +475,6 @@ export default function ListingDetail({
               </section>
             )}
 
-            {!sample && (
-              <section className="sh-ld-sec">
-                <div className="sh-ld-promo">
-                  <Gift size={38} tone="blob" className="sh-ld-promo-ico" aria-hidden="true" />
-                  <div>
-                    <h3>
-                      Bu ilanda <em>%15’e varan cashback</em> var!
-                    </h3>
-                    <p>Onaylanan her rezervasyonda tutarın bir kısmı AhoyBoat bakiyene eklenir; sonraki kiralamanda kullanırsın.</p>
-                    <Link href="/cashback" className="sh-ld-outline">
-                      Cashback’i keşfet
-                    </Link>
-                  </div>
-                </div>
-              </section>
-            )}
-
             {amenities.length > 0 && (
               <section className="sh-ld-sec" id="imkanlar">
                 <h2 className="sh-ld-h2">İmkanlar</h2>
@@ -537,10 +520,6 @@ export default function ListingDetail({
                 )}
               </section>
             )}
-
-            <section className="sh-ld-sec">
-              <AhoyGuarantee />
-            </section>
 
             {specRows.length > 0 && (
               <section className="sh-ld-sec" id="ozellikler">
@@ -590,16 +569,20 @@ export default function ListingDetail({
                 </p>
               </aside>
             ) : (
-              <BookingPanel
-                boat={boat}
-                booking={booking}
-                sections={sections}
-                maxGuests={maxGuests}
-                capacity={capacityKnown}
-                approvalLabel={model.approvalLabel}
-                cancellationLabel={model.cancellationLabel}
-                minDuration={minDuration}
-              />
+              <>
+                <BookingPanel
+                  boat={boat}
+                  booking={booking}
+                  sections={sections}
+                  maxGuests={maxGuests}
+                  capacity={capacityKnown}
+                  approvalLabel={model.approvalLabel}
+                  cancellationLabel={model.cancellationLabel}
+                  minDuration={minDuration}
+                />
+                {/* rezervasyon kutusunun altında ayrı cashback kartı (12-21; içerikteki cashback ve "ahoy! güvende" kutuları kaldırıldı) */}
+                <CashbackNote />
+              </>
             )}
           </div>
         </div>
