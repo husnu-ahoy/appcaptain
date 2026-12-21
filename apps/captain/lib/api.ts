@@ -123,6 +123,8 @@ export const api = {
     request<SerializedBoat>("/boats", { method: "POST", body: market ? { market } : undefined }),
   updateIstanbulProfile: (id: string, body: import("@ahoy/shared").IstanbulProfilePatch) =>
     request<SerializedBoat>(`/boats/${id}/istanbul-profile`, { method: "PUT", body }),
+  writeListingText: (id: string) =>
+    request<import("@ahoy/shared").ListingTextDTO>(`/boats/${id}/listing-text`, { method: "POST", body: {} }),
 
   updateListingModel: (
     id: string,

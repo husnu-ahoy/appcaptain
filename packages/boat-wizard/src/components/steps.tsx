@@ -23,7 +23,6 @@ import {
   faTriangleExclamation,
   faUserCheck,
   LocationPicker,
-  Select,
   type IconDefinition,
 } from "@ahoy/ui";
 import {
@@ -98,6 +97,7 @@ import {
   toCabinInputs,
 } from "./CabinConfigurationSection";
 import { StepValidationAlert } from "./step-validation-alert";
+import { AiSparkle } from "./AiSparkle";
 import {
   ChoiceTiles,
   SectionTitle,
@@ -689,40 +689,19 @@ export function BoatTypeFeaturesStep({
                 *
               </span>
             </SectionTitle>
-            {istanbul ? (
-              <Select
-                aria-label="Tekne tipi"
-                error={!!fieldErrors.boatTypeKey}
-                value={boatTypeKey}
-                onChange={(e) => {
-                  setBoatTypeKey(e.target.value);
-                  clearFieldError("boatTypeKey");
-                }}
-                className="h-12 text-[15px] font-semibold"
-              >
-                <option value="" disabled>
-                  Tekne tipini seç
-                </option>
-                {config.boatTypes.map((t) => (
-                  <option key={t.key} value={t.key}>
-                    {getBoatTypeLabel(t.key, t.label)}
-                  </option>
-                ))}
-              </Select>
-            ) : (
-              <ChoiceTiles
-                ariaLabel="Tekne tipi"
-                error={!!fieldErrors.boatTypeKey}
-                value={boatTypeKey}
-                onChange={(v) => {
-                  setBoatTypeKey(v);
-                  clearFieldError("boatTypeKey");
-                }}
-                options={config.boatTypes
-                  .filter((t) => !ISTANBUL_ONLY_BOAT_TYPES.includes(t.key))
-                  .map((t) => ({ value: t.key, label: getBoatTypeLabel(t.key, t.label) }))}
-              />
-            )}
+            <ChoiceTiles
+              ariaLabel="Tekne tipi"
+              error={!!fieldErrors.boatTypeKey}
+              value={boatTypeKey}
+              onChange={(v) => {
+                setBoatTypeKey(v);
+                clearFieldError("boatTypeKey");
+              }}
+              options={config.boatTypes
+                // "Gezi teknesi" gibi tipler yalnız İstanbul ilanlarında listelenir.
+                .filter((t) => istanbul || !ISTANBUL_ONLY_BOAT_TYPES.includes(t.key))
+                .map((t) => ({ value: t.key, label: getBoatTypeLabel(t.key, t.label) }))}
+            />
             {fieldErrors.boatTypeKey ? (
               <p className="mt-2 text-caption text-danger-600">{fieldErrors.boatTypeKey}</p>
             ) : null}
@@ -744,7 +723,7 @@ export function BoatTypeFeaturesStep({
         </section>
       ) : null}
 
-      {activeTab === "specs" ? (
+      {activeTab === "specs" && !istanbul ? (
         <p className="text-[14px] leading-relaxed text-gray-500">{SPECS_NUMERIC_HINT}</p>
       ) : null}
 
@@ -824,6 +803,7 @@ export function BoatTypeFeaturesStep({
         fieldErrors={fieldErrors}
         requiredKeys={requiredFeatureKeys}
         onChange={updateValue}
+        selectNumbers={istanbul}
       />
     </StepShell>
   );
@@ -1476,6 +1456,8 @@ function RuleYesNoToggle({
 const TITLE_MIN = 3;
 const TITLE_MAX = 120;
 const DESCRIPTION_MAX = 5000;
+/** Yapay zekâ sunucuda kapalıysa (503) bu sekmede kendiliğinden yeniden denenmez. */
+const AI_OFF_KEY = "ahoy-listing-ai-off";
 
 /** Alanın altındaki sınır yazısı ve sağda yazılan / en fazla sayacı. */
 function CharHint({ text, count, max }: { text: string; count: number; max: number }) {
@@ -1536,6 +1518,61 @@ export function DescriptionRulesStep({
       }
       return { ...v, [key]: value };
     });
+  }
+
+  /* Ahoy AI: başlık ve açıklamayı önceki adımların bilgileriyle yazar. */
+  const aiEnabled = istanbul;
+  const [ai, setAi] = useState<{ state: "idle" | "busy" | "done" | "error"; message?: string }>({ state: "idle" });
+  const [beforeAi, setBeforeAi] = useState<{ title: string; description: string } | null>(null);
+  const aiStarted = useRef(false);
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+
+  const writeWithAi = useCallback(async () => {
+    setAi({ state: "busy" });
+    try {
+      const text = await api.writeListingText(boat.id);
+      const v = valuesRef.current;
+      setBeforeAi({ title: String(v.listing_title ?? ""), description: String(v.description ?? "") });
+      setValues((prev) => ({ ...prev, listing_title: text.title, description: text.description }));
+      clearFieldError("listing_title");
+      clearFieldError("description");
+      setAi({ state: "done" });
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 503) {
+        try {
+          sessionStorage.setItem(AI_OFF_KEY, "1");
+        } catch {
+          /* gizli sekme */
+        }
+      }
+      setAi({
+        state: "error",
+        message: err instanceof ApiError && err.message ? err.message : "Metin şu an yazılamadı. Biraz sonra yeniden dene ya da kendin yaz.",
+      });
+    }
+  }, [boat.id, clearFieldError]);
+
+  // İlk gelişte başlık da açıklama da boşsa kendiliğinden yazar (bir kez).
+  useEffect(() => {
+    if (!aiEnabled || aiStarted.current) return;
+    aiStarted.current = true;
+    let off = false;
+    try {
+      off = sessionStorage.getItem(AI_OFF_KEY) === "1";
+    } catch {
+      /* gizli sekme */
+    }
+    const empty = !String(values.listing_title ?? "").trim() && !String(values.description ?? "").trim();
+    if (empty && !off) void writeWithAi();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiEnabled]);
+
+  function undoAi() {
+    if (!beforeAi) return;
+    setValues((v) => ({ ...v, listing_title: beforeAi.title, description: beforeAi.description }));
+    setBeforeAi(null);
+    setAi({ state: "idle" });
   }
 
   function save() {
@@ -1600,7 +1637,7 @@ export function DescriptionRulesStep({
       title={istanbul ? "İlanına bir başlık ve açıklama yaz" : "Açıklama ve Politikalar"}
       description={
         istanbul
-          ? "Başlık aramalarda ilk görünen şeydir. Açıklamada tekneni ve turlarını kendi cümlelerinle anlat."
+          ? "Başlık aramalarda ilk görünen şeydir. Ahoy AI, önceki adımlarda girdiğin bilgilerle ikisini de yazar; sen dilediğin gibi düzeltebilirsin."
           : "İlan başlığı, açıklama ve tekne kurallarını gir. Kurallar opsiyoneldir."
       }
       footer={
@@ -1632,6 +1669,59 @@ export function DescriptionRulesStep({
       {hasTitle || hasDescription ? (
         <section className="space-y-5">
           <SectionTitle>İlan Başlığı ve Açıklaması</SectionTitle>
+          {aiEnabled ? (
+            <div className="rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 to-teal-50 p-4 sm:p-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+                <AiSparkle size={40} busy={ai.state === "busy"} className="h-9 w-9 sm:h-10 sm:w-10" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15.5px] font-semibold text-ink">
+                    {ai.state === "busy" ? "Ahoy AI yazıyor…" : "Ahoy AI ile yaz"}
+                  </p>
+                  <p className="mt-0.5 text-[13.5px] leading-relaxed text-gray-600">
+                    Önceki adımlarda girdiğin bilgilerden, bütün ilanlarla aynı düzende bir başlık ve açıklama
+                    yazar. Sonra dilediğin gibi değiştirebilirsin.
+                  </p>
+                </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="shrink-0 bg-white"
+                  disabled={ai.state === "busy"}
+                  onClick={() => void writeWithAi()}
+                >
+                  {ai.state === "busy" ? (
+                    <>
+                      <Spinner className="h-4 w-4" /> Yazıyor…
+                    </>
+                  ) : titleText.trim() || descriptionText.trim() ? (
+                    "Yeniden yaz"
+                  ) : (
+                    "Yaz"
+                  )}
+                </Button>
+              </div>
+              {ai.state === "done" ? (
+                <p role="status" className="mt-3 flex items-start gap-2 text-[13.5px] leading-relaxed text-gray-600">
+                  <AiSparkle size={16} className="mt-[3px]" />
+                  <span>
+                    Yazdı. Göndermeden önce bir göz at; yanlış ya da eksik bir şey varsa düzelt.
+                    {beforeAi && (beforeAi.title || beforeAi.description) ? (
+                      <button type="button" onClick={undoAi} className="ml-2 font-semibold text-brand-600 hover:underline">
+                        Eski metne dön
+                      </button>
+                    ) : null}
+                  </span>
+                </p>
+              ) : null}
+              {ai.state === "error" ? (
+                <p role="alert" className="mt-3 text-[13.5px] font-medium text-danger-600">
+                  {ai.message}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           {hasTitle ? (
             <div data-field="listing_title">
               <Field
@@ -1646,6 +1736,7 @@ export function DescriptionRulesStep({
                   value={titleText}
                   error={!!fieldErrors.listing_title}
                   maxLength={TITLE_MAX}
+                  disabled={ai.state === "busy"}
                   onChange={(e) => setValue("listing_title", e.target.value)}
                   placeholder={
                     istanbul ? "Örn. Boğaz'da 12 kişilik motoryat" : "Örn. Bodrum'da 4 kabinli lüks gulet"
@@ -1669,10 +1760,11 @@ export function DescriptionRulesStep({
                 error={fieldErrors.description}
               >
                 <Textarea
-                  rows={6}
+                  rows={aiEnabled ? 11 : 6}
                   value={descriptionText}
                   error={!!fieldErrors.description}
                   maxLength={DESCRIPTION_MAX}
+                  disabled={ai.state === "busy"}
                   onChange={(e) => setValue("description", e.target.value)}
                   placeholder="Tekneni, sunduğun deneyimi ve öne çıkan özellikleri anlat."
                 />

@@ -11,9 +11,11 @@ import {
   registerPhotoSchema,
   reorderPhotosSchema,
   setCoverSchema,
+  type SerializedBoatDTO,
 } from "@ahoy/shared";
 import { parseDetailed } from "../../../lib/validate.js";
 import * as service from "../services/onboarding.service.js";
+import { generateListingText } from "../services/listing-text.service.js";
 
 /**
  * The boat wizard's step and media endpoints, written once and mounted twice:
@@ -97,6 +99,13 @@ export function registerBoatStepRoutes(app: FastifyInstance, access: BoatAccess)
     const boat = await service.updateIstanbulProfile(idParam(req), parseDetailed(istanbulProfilePatchSchema, req.body));
     await changed(access, req, "istanbul-profile");
     return boat;
+  });
+
+  // Başlık ve açıklamayı yapay zekâ yazar; yalnız metni döner, kaydetmez (kaptan düzenleyip kaydeder).
+  app.post("/boats/:id/listing-text", async (req) => {
+    await access.canEdit(req, idParam(req));
+    const boat = (await service.getBoatState(idParam(req))) as SerializedBoatDTO;
+    return generateListingText({ boat, userId: req.authUser!.id, log: req.log });
   });
 
   // Autosave: frequent and partial, so it is not reported to onChanged.

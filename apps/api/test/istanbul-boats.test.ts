@@ -544,3 +544,13 @@ test("a boat from the general flow is not asked for Istanbul sections", async ()
   const res = await call("POST", `/api/v1/boats/${boat.id}/submit`, { token });
   assert.equal(res.statusCode, 200, res.body);
 });
+
+test("AI listing text: only the boat's owner may ask, and it is off without an Anthropic key", async () => {
+  const istanbul = await newBoat("istanbul");
+  const write = (as: string) => call("POST", `/api/v1/boats/${istanbul.id}/listing-text`, { token: as, payload: {} });
+  assert.equal((await write(otherToken)).statusCode, 403);
+  assert.equal((await call("POST", `/api/v1/boats/${istanbul.id}/listing-text`, { payload: {} })).statusCode, 401);
+  const off = await write(token);
+  assert.equal(off.statusCode, 503);
+  assert.match(off.json().message, /kapalı/);
+});

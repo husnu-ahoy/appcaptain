@@ -1,13 +1,15 @@
 "use client";
 
 import {
+  BOAT_BRAND_CATEGORY_LABELS,
   GULET_BRAND_NAME,
   NOT_IN_LIST,
+  type BoatBrandCategory,
   type BoatBrandDTO,
   type BoatModelDTO,
   type FieldErrorsMap,
 } from "@ahoy/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   getBrandsForBoatType,
   getModelsForBrand,
@@ -42,6 +44,8 @@ export function BrandModelFields({
   fieldErrors?: FieldErrorsMap;
 }) {
   const [brands, setBrands] = useState<BoatBrandDTO[]>([]);
+  /** Markaları yüklenmiş tekne tipi; liste gelmeden "katalogda yok" denmesin diye. */
+  const [brandsFor, setBrandsFor] = useState<string | null>(null);
   const [models, setModels] = useState<BoatModelDTO[]>([]);
   const [catalogReady, setCatalogReady] = useState(false);
   const [loadingModels, setLoadingModels] = useState(false);
@@ -56,11 +60,14 @@ export function BrandModelFields({
   useEffect(() => {
     if (!boatTypeKey || isGulet) {
       setBrands([]);
+      setBrandsFor(null);
       return;
     }
     let cancelled = false;
     getBrandsForBoatType(boatTypeKey).then((items) => {
-      if (!cancelled) setBrands(items);
+      if (cancelled) return;
+      setBrands(items);
+      setBrandsFor(boatTypeKey);
     });
     return () => {
       cancelled = true;
@@ -77,16 +84,34 @@ export function BrandModelFields({
   }, [isGulet, values.manufacturer_brand, onChange]);
 
   useEffect(() => {
-    if (isGulet) return;
+    if (isGulet || brandsFor !== boatTypeKey) return;
     const brandId = values.manufacturer_brand_id ?? "";
-    const brandName = values.manufacturer_brand ?? "";
-    if (brandId && brands.some((b) => b.id === brandId)) {
-      setSelectedBrandId(brandId);
+    const brandName = (values.manufacturer_brand ?? "").trim();
+    const byId = brandId ? brands.find((b) => b.id === brandId) : undefined;
+    // Katalog boşken elle yazılmış bir marka, sonradan katalogda varsa listeden seçili gelir.
+    const byName =
+      !byId && brandName
+        ? brands.find((b) => b.name.toLocaleLowerCase("tr") === brandName.toLocaleLowerCase("tr"))
+        : undefined;
+    const match = byId ?? byName;
+    if (match) {
+      setSelectedBrandId(match.id);
       setBrandMode("catalog");
-    } else if (brandName && !brands.some((b) => b.name === brandName)) {
+      if (!byId) onChange("manufacturer_brand_id", match.id);
+    } else if (brandName) {
       setBrandMode("custom");
     }
-  }, [boatTypeKey, isGulet, brands, values.manufacturer_brand, values.manufacturer_brand_id]);
+  }, [boatTypeKey, brandsFor, isGulet, brands, values.manufacturer_brand, values.manufacturer_brand_id, onChange]);
+
+  // Kayıtlı model adı katalogda varsa seçili gelir; yoksa yazı kutusunda kalır.
+  useEffect(() => {
+    if (isGulet || brandMode !== "catalog" || loadingModels || !selectedBrandId) return;
+    const modelName = (values.model ?? "").trim();
+    if (!modelName || values.model_id) return;
+    const match = models.find((m) => m.name.toLocaleLowerCase("tr") === modelName.toLocaleLowerCase("tr"));
+    if (match) onChange("model_id", match.id);
+    else if (models.length > 0) setModelMode("custom");
+  }, [isGulet, brandMode, loadingModels, selectedBrandId, models, values.model, values.model_id, onChange]);
 
   useEffect(() => {
     if (!selectedBrandId || brandMode !== "catalog" || isGulet) {
@@ -128,6 +153,13 @@ export function BrandModelFields({
     isGulet,
     onPendingRequestChange,
   ]);
+
+  // Birden fazla gruptan marka gelirse (gezi teknesi) liste gruplanır.
+  const brandGroups = useMemo(() => {
+    const map = new Map<BoatBrandCategory, BoatBrandDTO[]>();
+    for (const b of brands) map.set(b.category, [...(map.get(b.category) ?? []), b]);
+    return [...map.entries()];
+  }, [brands]);
 
   function selectBrand(brandId: string) {
     if (brandId === NOT_IN_LIST) {
@@ -223,11 +255,21 @@ export function BrandModelFields({
             <option value="">
               {!catalogReady ? "Yükleniyor…" : "Marka seçin…"}
             </option>
-            {brands.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
+            {brandGroups.length > 1
+              ? brandGroups.map(([category, items]) => (
+                  <optgroup key={category} label={BOAT_BRAND_CATEGORY_LABELS[category]}>
+                    {items.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))
+              : brands.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
             <option value={NOT_IN_LIST}>Listede yok — ekle</option>
           </Select>
         )}

@@ -18,6 +18,7 @@ import {
   isUnitFieldKey,
   HULL_MATERIAL_FIELD_KEY,
   HULL_MATERIAL_OPTIONS,
+  writeUnitFieldValues,
 } from "@ahoy/shared";
 import { Checkbox, Field, Input, Select } from "@ahoy/ui";
 import { isBrandModelFieldKey } from "./BrandModelFields";
@@ -25,6 +26,7 @@ import { NumberStepper } from "./NumberStepper";
 import { CounterRow, SectionTitle } from "./focus";
 import { HourFieldSelect, UnitFieldInput } from "./UnitFieldInput";
 import type { FieldErrorsMap } from "@ahoy/shared";
+import { isSelectNumberFieldKey, numberOptionsFor, withStoredValue } from "../number-options";
 
 const CREW_INCLUDED_FIELD_KEY = "crew_members_included_in_the_price";
 
@@ -148,7 +150,10 @@ export function FeatureFieldsGrid({
   excludeKeys = [],
   fieldErrors,
   requiredKeys,
+  selectNumbers,
 }: {
+  /** İstanbul akışı: kapasite, yıllar ve ölçüler açılır listeden seçilir. */
+  selectNumbers?: boolean;
   groups: { key: string; label: string; features: { key: string; label: string }[] }[];
   values: Record<string, string>;
   onChange: (key: string, value: string) => void;
@@ -181,6 +186,51 @@ export function FeatureFieldsGrid({
           if (hideFuelFields && FUEL_FIELDS_HIDDEN_FOR_ENGINE.has(f.key)) continue;
           const fieldError = fieldErrors?.[f.key];
           const isRequired = requiredKeys?.has(f.key) ?? false;
+
+          if (selectNumbers && isSelectNumberFieldKey(f.key)) {
+            const unitField = isUnitFieldKey(f.key);
+            const { options, selected } = withStoredValue(
+              f.key,
+              numberOptionsFor(f.key, values),
+              values[f.key] ?? ""
+            );
+            blocks.push({
+              kind: "field",
+              key: f.key,
+              node: (
+                <FieldShell key={f.key} fieldKey={f.key}>
+                  <Field label={getFieldLabel(f)} required={isRequired} error={fieldError}>
+                    <Select
+                      value={selected}
+                      error={!!fieldError}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (!unitField) {
+                          onChange(f.key, v);
+                          return;
+                        }
+                        // Ölçüler metre olarak yazılır (birim ve ham değer de güncellenir).
+                        const next = { ...values };
+                        writeUnitFieldValues(f.key, v, "M", next);
+                        for (const key of [f.key, `${f.key}_unit`, `${f.key}_raw`]) {
+                          const nv = next[key] ?? "";
+                          if ((values[key] ?? "") !== nv) onChange(key, nv);
+                        }
+                      }}
+                    >
+                      <option value="">Seçiniz…</option>
+                      {options.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </FieldShell>
+              ),
+            });
+            continue;
+          }
 
           if (f.key === HULL_MATERIAL_FIELD_KEY) {
             blocks.push({

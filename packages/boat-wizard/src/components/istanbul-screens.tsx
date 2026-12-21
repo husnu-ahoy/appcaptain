@@ -15,6 +15,8 @@ import {
   faBolt,
   faBuildingColumns,
   faCheck,
+  faChevronDown,
+  faClock,
   faCreditCard,
   faMoneyBillWave,
   faPenToSquare,
@@ -71,7 +73,6 @@ import {
 } from "./focus";
 import { NumberStepper } from "./NumberStepper";
 import { StepValidationAlert } from "./step-validation-alert";
-import { TimePicker } from "./TimePicker";
 
 export interface IstanbulScreenProps {
   boat: SerializedBoat;
@@ -250,34 +251,178 @@ export function IstanbulPortsScreen({ boat, onSaved, goBack }: IstanbulScreenPro
 /* 2. Tur düzeni                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Saat seçenekleri: yarım saatlik adımlar. Kayıtlı başka bir saat varsa listeye eklenir. */
+const HALF_HOURS = Array.from(
+  { length: 48 },
+  (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`
+);
+const toMinutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+/** "En kısa tur" için hazır süreler (saat). */
+const HOUR_CHOICES = [1, 2, 3, 4, 5, 6, 8, 10, 12];
+
+/** Airbnb'deki giriş/çıkış kutusu gibi: iki yarım, büyük saat, altında görünmez açılır liste. */
+function TimeHalf({
+  label,
+  value,
+  onChange,
+  note,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  note?: string;
+}) {
+  const options = HALF_HOURS.includes(value) ? HALF_HOURS : [...HALF_HOURS, value].sort();
+  return (
+    <label className="relative block cursor-pointer px-5 py-4 transition hover:bg-gray-50 focus-within:bg-gray-50">
+      <span className="block text-[11.5px] font-bold uppercase tracking-[0.08em] text-ink">{label}</span>
+      <span className="mt-1 flex items-baseline gap-2">
+        <span className="text-[26px] font-semibold tabular-nums leading-tight text-ink">{value}</span>
+        {note ? <span className="hidden text-[13px] font-medium text-gray-500 sm:inline">{note}</span> : null}
+      </span>
+      <FontAwesomeIcon
+        icon={faChevronDown}
+        className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-[13px] text-gray-400"
+        aria-hidden
+      />
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      >
+        {options.map((t) => (
+          <option key={t} value={t}>
+            {t}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Günün 24 saati üzerinde açık olunan aralık (gece yarısını aşarsa iki parça). */
+function DayBar({ startTime, endTime }: { startTime: string; endTime: string }) {
+  const s = toMinutes(startTime);
+  const e = toMinutes(endTime);
+  const parts: Array<[number, number]> = e > s ? [[s, e]] : e === s ? [[0, 1440]] : [[s, 1440], [0, e]];
+  return (
+    <div aria-hidden>
+      <div className="relative h-2.5 overflow-hidden rounded-full bg-gray-100">
+        {parts.map(([a, b]) => (
+          <div
+            key={a}
+            className="absolute inset-y-0 bg-brand-500"
+            style={{ left: `${(a / 1440) * 100}%`, width: `${((b - a) / 1440) * 100}%` }}
+          />
+        ))}
+      </div>
+      <div className="mt-1.5 flex justify-between text-[12px] tabular-nums text-gray-400">
+        <span>00</span>
+        <span>06</span>
+        <span>12</span>
+        <span>18</span>
+        <span>24</span>
+      </div>
+    </div>
+  );
+}
+
+/** Airbnb'deki "Yatak odası: 1 2 3 4 …" sırası gibi saat seçimi. */
+function HourPills({
+  value,
+  onChange,
+  maxHours,
+  ariaLabel,
+}: {
+  value: number | null;
+  onChange: (hours: number) => void;
+  maxHours: number;
+  ariaLabel: string;
+}) {
+  const choices = value != null && !HOUR_CHOICES.includes(value) ? [...HOUR_CHOICES, value].sort((a, b) => a - b) : HOUR_CHOICES;
+  return (
+    <div role="radiogroup" aria-label={ariaLabel} className="flex flex-wrap gap-2">
+      {choices.map((h) => {
+        const on = value === h;
+        const tooLong = h > maxHours;
+        return (
+          <button
+            key={h}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            disabled={tooLong && !on}
+            onClick={() => onChange(h)}
+            className={cn(
+              "h-11 min-w-[64px] rounded-full border px-4 text-[15px] font-semibold transition",
+              on
+                ? "border-ink bg-ink text-white"
+                : "border-gray-300 bg-white text-ink hover:border-ink disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-300 disabled:hover:border-gray-200"
+            )}
+          >
+            {h} saat
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Açma/kapama düğmesi (Airbnb ayarlarındaki gibi). */
+function Switch({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        "relative h-8 w-[52px] shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2",
+        checked ? "bg-ink" : "bg-gray-300"
+      )}
+    >
+      <span
+        className={cn(
+          "absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow transition-transform",
+          checked && "translate-x-5"
+        )}
+      />
+    </button>
+  );
+}
+
 export function IstanbulScheduleScreen({ boat, onSaved, goBack }: IstanbulScreenProps) {
   const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
   const totalCapacity = boat.features.find((f) => f.key === "capacity")?.value?.trim() || "";
 
   const [startTime, setStartTime] = useState(profile.schedule?.startTime ?? "09:00");
   const [endTime, setEndTime] = useState(profile.schedule?.endTime ?? "23:00");
-  const [minHours, setMinHours] = useState(numText(profile.schedule?.minHours ?? 2));
+  const [minHours, setMinHours] = useState<number | null>(profile.schedule?.minHours ?? 2);
   const [specialOn, setSpecialOn] = useState(profile.schedule?.specialDayMinHours != null);
-  const [specialHours, setSpecialHours] = useState(numText(profile.schedule?.specialDayMinHours ?? 4));
+  const [specialHours, setSpecialHours] = useState<number | null>(profile.schedule?.specialDayMinHours ?? 4);
   const [dining, setDining] = useState(numText(profile.capacity?.dining));
   const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
 
   const open = istanbulWorkingHours(startTime, endTime);
-  const overnight = endTime <= startTime;
-  const min = toNumber(minHours);
-  const tooLong = min != null && min > open;
+  const overnight = endTime <= startTime && endTime !== startTime;
+  const tooLong = minHours != null && minHours > open;
+  const specialTooLong = specialOn && specialHours != null && specialHours > open;
 
   function save() {
     return api.updateIstanbulProfile(boat.id, {
       schedule: {
         startTime,
         endTime,
-        minHours: min ?? 1,
-        specialDayMinHours: specialOn ? toNumber(specialHours) : null,
+        minHours: minHours ?? 1,
+        specialDayMinHours: specialOn ? specialHours : null,
       },
       capacity: { dining: toNumber(dining) },
     });
   }
+
+  const openText = `Günde ${String(open).replace(".", ",")} saat açıksın`;
 
   return (
     <Screen
@@ -285,72 +430,69 @@ export function IstanbulScheduleScreen({ boat, onSaved, goBack }: IstanbulScreen
       description="Sabit saat dilimi yok: misafir, senin belirlediğin saatler içinde başlangıç saatini ve süreyi kendisi seçer."
       goBack={goBack}
       busy={busy}
-      disabled={min == null || min < 1 || tooLong}
-      disabledHint={tooLong ? "En kısa tur, çalışma saatlerinden uzun olamaz." : "En kısa tur süresini gir."}
+      disabled={minHours == null || tooLong || specialTooLong}
+      disabledHint={tooLong || specialTooLong ? "En kısa tur, çalışma saatlerinden uzun olamaz." : "En kısa tur süresini seç."}
       onSave={() => run(save)}
       fieldErrors={fieldErrors}
       errorSummary={errorSummary}
     >
       <section>
-        <SectionTitle hint="Günün ilk turunun başlayabileceği ve son turun biteceği saat.">
-          Çalışma saatleri
+        <SectionTitle hint="Günün ilk turunun başlayabileceği ve son turun biteceği saat.">Çalışma saatleri</SectionTitle>
+        <div className="grid grid-cols-2 divide-x divide-gray-300 overflow-hidden rounded-2xl border border-gray-300">
+          <TimeHalf label="İlk tur başlar" value={startTime} onChange={setStartTime} />
+          <TimeHalf
+            label="Son tur biter"
+            value={endTime}
+            onChange={setEndTime}
+            note={overnight ? "ertesi gün" : endTime === "00:00" ? "gece yarısı" : undefined}
+          />
+        </div>
+        <div className="mt-5 rounded-2xl bg-gray-50 px-5 py-4">
+          <p className="mb-3 flex items-start gap-2 text-[15px] font-semibold text-ink">
+            <FontAwesomeIcon icon={faClock} className="mt-[4px] text-[14px] text-brand-500" aria-hidden />
+            <span>
+              {openText}
+              {overnight ? <span className="font-normal text-gray-500"> · son tur ertesi gün biter</span> : null}
+            </span>
+          </p>
+          <DayBar startTime={startTime} endTime={endTime} />
+        </div>
+      </section>
+
+      <section className="border-t border-gray-200 pt-10">
+        <SectionTitle hint="Misafir bundan kısa bir tur ayırtamaz.">
+          En kısa tur
+          <span className="ml-0.5 text-danger-500" aria-hidden>
+            *
+          </span>
         </SectionTitle>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-gray-200 p-4">
-            <p className="mb-2 text-[13px] font-semibold text-gray-500">İlk tur en erken</p>
-            <TimePicker value={startTime} onChange={setStartTime} ariaLabel="Başlangıç" />
-          </div>
-          <div className="rounded-2xl border border-gray-200 p-4">
-            <p className="mb-2 text-[13px] font-semibold text-gray-500">Son tur en geç biter</p>
-            <TimePicker value={endTime} onChange={setEndTime} ariaLabel="Bitiş" />
-          </div>
-        </div>
-        <p className="mt-3 text-[14px] text-gray-500">
-          Günde {String(open).replace(".", ",")} saat açıksın
-          {overnight ? "; son tur ertesi gün biter." : "."}
-        </p>
-      </section>
+        <HourPills value={minHours} onChange={setMinHours} maxHours={open} ariaLabel="En kısa tur (saat)" />
+        {tooLong ? (
+          <p className="mt-3 text-caption text-danger-600">En kısa tur, çalışma saatlerinden uzun olamaz.</p>
+        ) : null}
 
-      <section>
-        <SectionTitle>Tur süresi</SectionTitle>
-        <div className="divide-y divide-gray-200 border-y border-gray-200">
-          <CounterRow
-            label="En kısa tur"
-            hint="Misafir bundan kısa bir tur ayırtamaz."
-            required
-            error={tooLong ? "En kısa tur, çalışma saatlerinden uzun olamaz." : undefined}
-          >
-            <div className="flex items-center gap-3">
-              <NumberStepper value={minHours} onChange={setMinHours} min={1} max={ISTANBUL_LIMITS.maxHours} ariaLabel="En kısa tur (saat)" />
-              <span className="w-9 text-[15px] text-gray-500">saat</span>
+        <div className="mt-8 rounded-2xl border border-gray-200 p-5">
+          <div className="flex items-center justify-between gap-5">
+            <div className="min-w-0">
+              <p className="text-[16px] font-semibold text-ink">Özel günlerde en kısa tur farklı</p>
+              <p className="mt-0.5 text-[13.5px] text-gray-500">Yılbaşı, bayram ve benzeri yoğun günler için.</p>
             </div>
-          </CounterRow>
-          <div className="py-5">
-            <label className="flex cursor-pointer items-start gap-3">
-              <input
-                type="checkbox"
-                checked={specialOn}
-                onChange={(e) => setSpecialOn(e.target.checked)}
-                className="mt-1 h-5 w-5 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
-              />
-              <span>
-                <span className="block text-[16px] font-medium text-ink">Özel günlerde en kısa tur farklı</span>
-                <span className="mt-0.5 block text-[13px] text-gray-500">
-                  Yılbaşı, bayram ve benzeri yoğun günler için.
-                </span>
-              </span>
-            </label>
-            {specialOn ? (
-              <div className="mt-4 flex items-center gap-3 pl-8">
-                <NumberStepper value={specialHours} onChange={setSpecialHours} min={1} max={ISTANBUL_LIMITS.maxHours} ariaLabel="Özel günlerde en kısa tur (saat)" />
-                <span className="text-[15px] text-gray-500">saat</span>
-              </div>
-            ) : null}
+            <Switch checked={specialOn} onChange={setSpecialOn} label="Özel günlerde en kısa tur farklı" />
           </div>
+          {specialOn ? (
+            <div className="mt-5 border-t border-gray-200 pt-5">
+              <HourPills
+                value={specialHours}
+                onChange={setSpecialHours}
+                maxHours={open}
+                ariaLabel="Özel günlerde en kısa tur (saat)"
+              />
+            </div>
+          ) : null}
         </div>
       </section>
 
-      <section>
+      <section className="border-t border-gray-200 pt-10">
         <SectionTitle optional>Yemekli kapasite</SectionTitle>
         <div className="divide-y divide-gray-200 border-y border-gray-200">
           <CounterRow
