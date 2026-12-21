@@ -29,7 +29,7 @@ const COLUMNS = [
       { label: 'Arkadaşını Davet Et', href: '/davet' },
       { label: 'Müşteri Yorumları', href: '#' },
       { label: 'Blog', href: '/blog' },
-      { label: 'İletişim', href: '/neden-ahoy#iletisim' },
+      { label: 'İletişim', href: '/iletisim' },
     ],
   },
   {

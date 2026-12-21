@@ -404,7 +404,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                   </div>
                   <div className="nav-ud-divider" aria-hidden="true" />
                   <div className="nav-ud-section">
-                    <Link href="/neden-ahoy#iletisim" className="nav-ud-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
+                    <Link href="/iletisim" className="nav-ud-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
                       <MenuRow icon={LifeBuoy} label="Yardım ve iletişim" />
                     </Link>
                     {user && (

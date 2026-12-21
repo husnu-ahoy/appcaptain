@@ -1494,7 +1494,16 @@ a.sh-arrow { text-decoration: none; }
     width: auto; min-width: 0; max-height: calc(100dvh - 84px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .sh-nav .nav-ud-item { min-height: 50px; }
+  /* telefonda menü bir kademe küçük (12-21): yazı 15px, satır 46px, ikonlar 20px */
+  .sh-nav .nav-ud-item { min-height: 46px; gap: 12px; padding: 0 14px; font-size: 15px; }
+  .sh-nav .nav-ud-item svg { width: 20px; height: 20px; }
+  .sh-nav .nav-ud-item .nav-ud-chev { width: 18px; height: 18px; }
+  .sh-nav .nav-ud-title { padding: 12px 22px 6px; font-size: 20px; }
+  .sh-nav .nav-ud-me { gap: 12px; padding: 12px 22px 10px; }
+  .sh-nav .nav-ud-me-ava { width: 40px; height: 40px; font-size: 14px; }
+  .sh-nav .nav-ud-me b { font-size: 16px; }
+  .sh-nav .nav-ud-me small { font-size: 13px; }
+  .sh-nav .nav-ud-divider { margin: 4px 14px; }
 
   /* --- hero (12-17 konsepti): kenardan kenara fotoğraf; üstte manzara, alt yarıda ortalanmış başlık, cam hap
      sekmeler, tek satırlık beyaz arama hapı ve popüler rotalar. Bileşenler masaüstüyle aynı. --- */

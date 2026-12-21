@@ -20,7 +20,7 @@ export const turnstileEnabled = SITE_KEY !== ''
  * Widget'ın "action" değeri. API, anahtarın hangi form için alındığını kontrol eder
  * (booking, captain_message, chat); Supabase'e giden "auth" için bu kontrolü Supabase yapmaz.
  */
-export type TurnstileAction = 'booking' | 'captain_message' | 'auth' | 'chat' | 'subscribe' | 'gift_card'
+export type TurnstileAction = 'booking' | 'captain_message' | 'auth' | 'chat' | 'subscribe' | 'gift_card' | 'support'
 
 /**
  * always: widget her zaman görünür (formlar). interaction-only: Cloudflare yalnızca

@@ -326,3 +326,38 @@ export async function requestGiftCard(input: GiftCardRequest, turnstileToken?: s
   if (res.status === 429) throw new Error(data.message ?? fallback);
   throw new Error(fallback);
 }
+
+/** İletişim formu (API: POST /admin/support/tickets — herkese açık, Turnstile "support"). */
+export interface SupportMessage {
+  name: string;
+  email: string;
+  phone?: string;
+  subject: string;
+  message: string;
+}
+
+/** Destek talebi açar; talep numarasını ("#AB12CD34") döndürür, aksi halde Türkçe mesajla hata fırlatır. */
+export async function sendSupportMessage(input: SupportMessage, turnstileToken?: string | null): Promise<string> {
+  const res = await fetch(`${BASE}/admin/support/tickets`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      subject: input.subject,
+      body: input.message,
+      guestName: input.name,
+      guestEmail: input.email,
+      ...(input.phone ? { guestPhone: input.phone } : {}),
+      ...(turnstileToken ? { turnstileToken } : {}),
+    }),
+  });
+  let data: { ticket?: { id?: string }; message?: string } = {};
+  try {
+    data = await res.json();
+  } catch {
+    // body yoksa genel mesaj kalır
+  }
+  if (res.ok) return data.ticket?.id ? `#${data.ticket.id.slice(-8).toUpperCase()}` : "";
+  const fallback = "Mesajın gönderilemedi. Lütfen biraz sonra tekrar dene ya da bizi ara.";
+  if (res.status === 429) throw new Error(data.message ?? fallback);
+  throw new Error(fallback);
+}
