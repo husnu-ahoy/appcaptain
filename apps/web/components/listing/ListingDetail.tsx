@@ -3,43 +3,37 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { Heart, MessageCircleMore, Navigation, Share, Star, X } from 'lucide-react'
 import {
   Anchor,
-  Award,
   CalendarCheck,
   CalendarDays,
-  CalendarX2,
+  CalendarX as CalendarX2,
+  CaptainNote as NotebookPen,
   CircleCheck,
-  Cigarette,
-  CreditCard,
-  FileCheck2,
+  FileCheck as FileCheck2,
   FileText,
-  Fuel,
+  FoodService as Utensils,
+  FuelPump as Fuel,
   Gift,
-  Heart,
   Hourglass,
-  MapPin,
-  MessageCircleMore,
+  InstantBolt as Zap,
+  Medal as Award,
+  Tag,
+  MeetingPin as MapPin,
   Moon,
-  Navigation,
-  NotebookPen,
-  PartyPopper,
-  PawPrint,
-  Sailboat,
-  Share,
+  Party as PartyPopper,
+  Paw as PawPrint,
+  SecurePayment as CreditCard,
   ShieldCheck,
-  Ship,
-  ShipWheel,
+  CaptainHat as ShipWheel,
+  Smoking as Cigarette,
   Snowflake,
-  SprayCan,
-  Star,
+  Sparkle as SprayCan,
   Sun,
-  Utensils,
   Wine,
-  X,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react'
+  type AhoyIcon,
+} from '@/components/icons/ahoyIcons'
 import {
   ApprovalType,
   FUEL_INCLUDED_NOTE,
@@ -64,7 +58,7 @@ import HostAvatar from './HostAvatar'
 import MessageCaptainModal from './MessageCaptainModal'
 import AhoyAssistant from '@/components/chat/AhoyAssistant'
 import { groupAmenities, missingAmenities, type AmenityGroup, type MissingAmenity } from './amenityCatalog'
-import { DEFAULT_SPEC_ICON, SPEC_GROUPS, SPEC_ICONS, type FeatureIcon } from './featureIcons'
+import { DEFAULT_SPEC_ICON, SPEC_GROUPS, SPEC_ICONS, boatTypeIcon, type FeatureIcon } from './featureIcons'
 import { buildRules } from './listingRules'
 
 interface Props {
@@ -79,7 +73,7 @@ interface Props {
   assistant?: boolean
 }
 
-type AnyIcon = FeatureIcon | LucideIcon
+type AnyIcon = FeatureIcon
 
 /** "Etiket: değer" satırı (hizmetler, ilan özellikleri). */
 interface Row {
@@ -103,7 +97,7 @@ const DOC_LABELS: Record<string, string> = {
   captain_license: 'Kaptan ehliyeti',
 }
 
-const FEE_ICONS: Record<string, LucideIcon> = {
+const FEE_ICONS: Record<string, AhoyIcon> = {
   'Liman ücreti': Anchor,
   'Final temizliği': SprayCan,
   'Transit log': FileText,
@@ -255,9 +249,9 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
   const brand = feature('manufacturer_brand')
   const modelName = feature('model')
   const specRows: Row[] = [
-    type && { key: 'boat_type', icon: Sailboat, label: 'Tekne tipi', value: type },
+    type && { key: 'boat_type', icon: boatTypeIcon(boat.boatType?.key), label: 'Tekne tipi', value: type },
     brand && { key: 'manufacturer_brand', icon: Award, label: 'Marka', value: brand },
-    modelName && { key: 'model', icon: Ship, label: 'Model', value: modelName },
+    modelName && { key: 'model', icon: Tag, label: 'Model', value: modelName },
     ...model.specs.map(sp => ({
       key: sp.key ?? sp.label,
       icon: (sp.key && SPEC_ICONS[sp.key]) || DEFAULT_SPEC_ICON,
@@ -464,7 +458,7 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
             {!sample && (
               <section className="sh-ld-sec">
                 <div className="sh-ld-promo">
-                  <Gift size={36} strokeWidth={1.6} className="sh-ld-promo-ico" aria-hidden="true" />
+                  <Gift size={38} tone="blob" className="sh-ld-promo-ico" aria-hidden="true" />
                   <div>
                     <h3>
                       Bu ilanda <em>%15’e varan cashback</em> var!

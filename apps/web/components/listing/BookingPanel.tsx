@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CircleCheck, Hourglass, Moon, ShieldCheck, Sun, Users, Zap, type LucideIcon } from 'lucide-react'
+import { CircleCheck, Guests as Users, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, type AhoyIcon } from '@/components/icons/ahoyIcons'
 import type { SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
@@ -173,7 +173,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     </p>
   )
 
-  const facts: { icon: LucideIcon; text: string }[] = [
+  const facts: { icon: AhoyIcon; text: string }[] = [
     price && {
       icon: price.listingModelKey === 'hourly' || price.listingModelKey === 'daily' ? Sun : Moon,
       text: listingModelLabel(price.listingModelKey, price.listingModelLabel),
@@ -183,7 +183,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     capacity && { icon: Users, text: `En fazla ${capacity} kişi` },
     approvalLabel && { icon: approvalLabel === 'Anında rezervasyon' ? Zap : ShieldCheck, text: approvalLabel },
     cancellationLabel && { icon: CircleCheck, text: cancellationLabel },
-  ].filter(Boolean) as { icon: LucideIcon; text: string }[]
+  ].filter(Boolean) as { icon: AhoyIcon; text: string }[]
 
   return (
     <>
