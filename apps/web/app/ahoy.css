@@ -323,7 +323,7 @@ a.sh-arrow { text-decoration: none; }
 /* genişletilmiş arama: üstte arama türü sekmeleri, altta tam genişlik arama çubuğu */
 .sh-nav--open { box-shadow: 0 16px 30px -18px rgba(30, 25, 20, 0.3); }
 .sh-nav--open .sh-nav-inner { height: auto; padding: 24px 0 28px; row-gap: 20px; }
-/* Ana sayfa, sayfanın en üstündeyken: header ortada yüzen beyaz bir kapsül (Hero B tasarımı).
+/* Sayfanın en üstündeyken: header ortada yüzen beyaz bir kapsül (Hero B tasarımı; 12-21'den beri her sayfada).
    Toplam yükseklik 15 + 62 + 19 = 96px: kaydırınca normal çubuğa geçerken sayfa kaymaz. */
 @media (min-width: 861px) {
   .sh-nav--home, .sh-nav--home .sh-nav-inner { transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, border-radius 0.25s ease, width 0.25s ease; }
@@ -345,7 +345,7 @@ a.sh-arrow { text-decoration: none; }
   .sh-nav--home:not(.sh-nav--compact):not(.sh-nav--open) .sh-menu-pill { height: 44px; padding: 0 5px 0 15px; box-shadow: inset 0 0 0 1px #E6E1DA; }
   .sh-nav--home:not(.sh-nav--compact):not(.sh-nav--open) .sh-menu-pill:hover { box-shadow: inset 0 0 0 1px #D9D3CB, 0 6px 16px -8px rgba(16, 24, 40, 0.22); }
   .sh-nav--home:not(.sh-nav--compact):not(.sh-nav--open) .sh-menu-avatar { width: 34px; height: 34px; }
-  /* kaydırınca logo en üsttekinin yalnız %15 fazlası (28px × 1.15); diğer sayfalardaki 36px değişmez
+  /* kaydırınca logo en üsttekinin yalnız %15 fazlası (28px × 1.15)
      (2026-12-20, sahibin isteği: "aşağı kaydırınca çok büyüyor") */
   .sh-nav--home.sh-nav--compact .sh-nav-logo .sh-logo,
   .sh-nav--home.sh-nav--open .sh-nav-logo .sh-logo { font-size: 32.2px; }

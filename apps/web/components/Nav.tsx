@@ -101,9 +101,8 @@ interface NavProps {
 export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGGESTIONS }: NavProps) {
   const router = useRouter()
   const pathname = usePathname() ?? '/'
-  // Ana sayfa: sunucu tarafında bazı ortamlar (Vercel) kök sayfa için '' ya da '/index' verir;
-  // o zaman kapsül başlık (.sh-nav--home) ilk boyamada eksik kalıyordu.
-  const isHome = (pathname.replace(/\/index(\.html)?$/, '') || '/') === '/'
+  // Kapsül başlık (.sh-nav--home) artık her sayfada: sahibin isteği (2026-12-21, "ana sayfadaki header'ı
+  // diğer tüm sayfalarda da kullanalım"). Sınıf adı eski kaldı; yalnız ana sayfaya özel bir şey yok.
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | null>(null)
@@ -134,12 +133,6 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
     })
     return () => subscription.unsubscribe()
   }, [])
-
-  // Sunucu HTML'i ile istemci farklı sınıf üretirse React üretimde sınıfı düzeltmez;
-  // bu yüzden ana sayfa sınıfı bağlandıktan sonra doğrudan öğeye yazılır.
-  useEffect(() => {
-    navRef.current?.classList.toggle('sh-nav--home', isHome)
-  }, [isHome])
 
   // Sayfada büyük arama kutusu varsa (ana sayfa hero'su) o header'ın altına kayınca,
   // yoksa biraz kaydırınca kompakt aramaya geç.
@@ -220,7 +213,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
       {searchOpen && <div className="nav-search-overlay" onClick={closeSearch} aria-hidden="true" />}
       <nav
         ref={navRef}
-        className={`sh-nav${isHome ? ' sh-nav--home' : ''}${compact ? ' sh-nav--compact' : ''}${searchOpen ? ' sh-nav--open' : ''}`}
+        className={`sh-nav sh-nav--home${compact ? ' sh-nav--compact' : ''}${searchOpen ? ' sh-nav--open' : ''}`}
         role="navigation"
         aria-label="Ana navigasyon"
       >
