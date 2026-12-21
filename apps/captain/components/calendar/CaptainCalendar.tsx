@@ -10,7 +10,6 @@ import {
   faAnchor,
   faArrowRight,
   faCheck,
-  faChevronDown,
   faChevronLeft,
   faChevronRight,
   faClock,
@@ -20,7 +19,15 @@ import {
   faUsers,
   faXmark,
 } from "@ahoy/ui";
-import { BlockReason, BookingModel, BookingStatus, type BlockResponseDTO, type BookingDTO, type MockReservationDTO } from "@ahoy/shared";
+import {
+  BlockReason,
+  BookingModel,
+  BookingStatus,
+  type BlockResponseDTO,
+  type BookingDTO,
+  type DayPriceDTO,
+  type MockReservationDTO,
+} from "@ahoy/shared";
 import { api, ApiError } from "../../lib/api";
 import { STATUS_LABELS } from "../../lib/onboarding";
 import type { BoatListItem, SerializedBoat } from "../../lib/types";
@@ -137,76 +144,49 @@ function BoatThumb({ boat, size = 40 }: { boat: BoatListItem; size?: number }) {
   );
 }
 
-function BoatPicker({ boats, value, onChange }: { boats: BoatListItem[]; value: string; onChange: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const current = boats.find((b) => b.id === value) ?? boats[0];
+const STATUS_DOT: Record<string, string> = {
+  ACTIVE: "bg-success-500",
+  PENDING_REVIEW: "bg-amber-400",
+  DRAFT: "bg-gray-400",
+  REJECTED: "bg-danger-500",
+  SUSPENDED: "bg-danger-500",
+};
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  if (!current) return null;
+/** Takvimin yanında sürekli görünen tekne listesi (telefonda yatay kaydırılır). */
+function BoatRail({ boats, value, onChange }: { boats: BoatListItem[]; value: string; onChange: (id: string) => void }) {
   return (
-    <div className="relative w-full sm:w-auto" ref={ref}>
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        disabled={boats.length < 2}
-        className="flex w-full items-center gap-3 rounded-2xl border border-gray-300 bg-white py-2 pl-2 pr-4 text-left transition hover:border-ink disabled:cursor-default disabled:hover:border-gray-300 sm:min-w-[320px]"
-      >
-        <BoatThumb boat={current} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold text-ink">{current.title || "İsimsiz taslak"}</span>
-          <span className="block text-[12.5px] text-gray-500">{STATUS_LABELS[current.status]}</span>
-        </span>
-        {boats.length > 1 ? <FontAwesomeIcon icon={faChevronDown} className="text-[12px] text-gray-500" aria-hidden /> : null}
-      </button>
-      {open ? (
-        <ul
-          role="listbox"
-          aria-label="Tekne seç"
-          className="absolute right-0 z-30 mt-2 max-h-[60vh] w-full overflow-y-auto rounded-2xl border border-gray-200 bg-white p-1.5 shadow-modal sm:w-[380px]"
-        >
-          {boats.map((b) => (
-            <li key={b.id}>
+    <nav aria-label="Tekneler" className="min-w-0 xl:sticky xl:top-24">
+      <p className="mb-2.5 px-1 text-[13px] font-semibold uppercase tracking-wide text-gray-500">Teknelerin ({boats.length})</p>
+      <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 xl:mx-0 xl:max-h-[calc(100vh-150px)] xl:flex-col xl:overflow-y-auto xl:overflow-x-visible xl:px-0 xl:pb-0">
+        {boats.map((b) => {
+          const on = b.id === value;
+          return (
+            <li key={b.id} className="shrink-0 xl:shrink">
               <button
                 type="button"
-                role="option"
-                aria-selected={b.id === current.id}
-                onClick={() => {
-                  onChange(b.id);
-                  setOpen(false);
-                }}
+                aria-current={on ? "true" : undefined}
+                onClick={() => onChange(b.id)}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-gray-50",
-                  b.id === current.id && "bg-gray-50"
+                  "flex w-[230px] items-center gap-3 rounded-2xl border p-2 pr-3 text-left transition xl:w-full",
+                  on ? "border-ink bg-white shadow-sm" : "border-gray-200 bg-white/70 hover:border-gray-400 hover:bg-white"
                 )}
               >
                 <BoatThumb boat={b} size={44} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14.5px] font-semibold text-ink">{b.title || "İsimsiz taslak"}</span>
-                  <span className="block text-[12.5px] text-gray-500">{STATUS_LABELS[b.status]}</span>
+                  <span className={cn("block truncate text-[14px] text-ink", on ? "font-bold" : "font-semibold")}>
+                    {b.title || "İsimsiz taslak"}
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-gray-500">
+                    <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[b.status])} aria-hidden />
+                    {STATUS_LABELS[b.status]}
+                  </span>
                 </span>
-                {b.id === current.id ? <FontAwesomeIcon icon={faCheck} className="text-[13px] text-ink" aria-hidden /> : null}
               </button>
             </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -246,7 +226,7 @@ function MonthGrid({
   today,
   entriesByDay,
   selection,
-  price,
+  priceFor,
   onPick,
 }: {
   year: number;
@@ -254,7 +234,8 @@ function MonthGrid({
   today: string;
   entriesByDay: Map<string, Entry[]>;
   selection: { start: string; end: string } | null;
-  price: { amount: number; currency: string; unit: string } | null;
+  /** Günün fiyatı; `special`: standart fiyattan farklı (kaptanın o güne verdiği fiyat). */
+  priceFor: (day: string) => { amount: number; currency: string; unit: string; special: boolean } | null;
   onPick: (day: string) => void;
 }) {
   const first = ymd(year, month, 1);
@@ -325,12 +306,21 @@ function MonthGrid({
                   ))}
                 </span>
               ) : null}
-              {!past && !closed && !taken && price ? (
-                <span className="mt-auto hidden truncate text-[12px] font-medium text-gray-500 sm:block">
-                  {money(price.amount, price.currency)}
-                  {price.unit ? <span className="text-gray-400">/{price.unit}</span> : null}
-                </span>
-              ) : null}
+              {(() => {
+                const price = !past && !closed && !taken ? priceFor(day) : null;
+                if (!price) return null;
+                return (
+                  <span
+                    className={cn(
+                      "mt-auto hidden truncate text-[12px] sm:block",
+                      price.special ? "font-bold text-accent-700" : "font-medium text-gray-500"
+                    )}
+                  >
+                    {money(price.amount, price.currency)}
+                    {price.unit ? <span className={cn("hidden 2xl:inline", price.special ? "text-accent-600" : "text-gray-400")}>/{price.unit}</span> : null}
+                  </span>
+                );
+              })()}
             </button>
           );
         })}
@@ -565,8 +555,10 @@ function PriceSection({ boat, onSaved }: { boat: SerializedBoat; onSaved: (key: 
 
   return (
     <section>
-      <h3 className="text-[16px] font-bold text-ink">Fiyat</h3>
-      <p className="mt-0.5 text-[13px] text-gray-500">Takvimdeki tüm açık günlere uygulanır.</p>
+      <h3 className="text-[16px] font-bold text-ink">Standart fiyat</h3>
+      <p className="mt-0.5 text-[13px] text-gray-500">
+        Özel fiyat vermediğin tüm günlerde geçerli. Belirli günlerin fiyatını değiştirmek için takvimden o günleri seç.
+      </p>
       {error ? <p className="mt-2 text-[13px] font-medium text-danger-600">{error}</p> : null}
       <div className="mt-3 divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
         {boat.listingModels.map((m) => {
@@ -627,6 +619,83 @@ function PriceSection({ boat, onSaved }: { boat: SerializedBoat; onSaved: (key: 
   );
 }
 
+function DayPriceForm({
+  selection,
+  base,
+  specials,
+  unit,
+  busy,
+  onSave,
+  onReset,
+}: {
+  selection: { start: string; end: string };
+  base: { price: number; currency: string } | null;
+  specials: DayPriceDTO[];
+  unit: string;
+  busy: boolean;
+  onSave: (price: number) => void;
+  onReset: () => void;
+}) {
+  const days = dayCount(selection.start, selection.end);
+  const uniform = specials.length === days && specials.every((d) => d.price === specials[0]!.price);
+  const shown = uniform ? specials[0]!.price : specials.length === 0 ? base?.price ?? 0 : 0;
+  const [value, setValue] = useState(shown ? String(Math.round(shown)) : "");
+  const currency = base?.currency ?? specials[0]?.currency ?? "TRY";
+  const amount = Number(value || 0);
+  const tooMany = days > 62;
+  const suffix = unit ? `/${unit}` : "";
+
+  return (
+    <div>
+      <h4 className="text-[15px] font-bold text-ink">{days > 1 ? "Bu günlerin fiyatı" : "Bu günün fiyatı"}</h4>
+      <p className="mt-1 text-[13px] text-gray-500">
+        {specials.length === 0
+          ? base
+            ? `Standart fiyat geçerli: ${money(base.price, currency)}${suffix}. Değiştirirsen yalnızca seçtiğin ${days > 1 ? `${days} gün` : "gün"} değişir.`
+            : "Bu günlere özel bir fiyat verebilirsin."
+          : uniform
+            ? `Özel fiyat: ${money(specials[0]!.price, currency)}${suffix}. Diğer günler etkilenmez.`
+            : `${specials.length} gün özel fiyatlı, diğerleri standart fiyatta.`}
+      </p>
+      {tooMany ? (
+        <p className="mt-3 text-[13px] font-medium text-danger-600">Fiyat için en fazla 62 gün seçebilirsin.</p>
+      ) : (
+        <>
+          <div className="mt-3 flex items-center gap-2">
+            <div className="relative flex-1">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-gray-500">₺</span>
+              <input
+                inputMode="numeric"
+                aria-label="Seçili günlerin fiyatı"
+                value={value ? Number(value).toLocaleString("tr-TR") : ""}
+                onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                placeholder="Fiyat"
+                className="h-11 w-full rounded-xl border border-gray-300 pl-7 pr-14 text-[15px] font-semibold text-ink focus:border-ink focus:outline-none"
+              />
+              {unit ? (
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-500">{suffix}</span>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              disabled={busy || amount <= 0}
+              onClick={() => onSave(amount)}
+              className="h-11 shrink-0 rounded-full bg-brand-500 px-4 text-[14px] font-semibold text-white transition hover:bg-brand-600 disabled:opacity-50"
+            >
+              {busy ? "Kaydediliyor…" : "Kaydet"}
+            </button>
+          </div>
+          {specials.length > 0 ? (
+            <button type="button" disabled={busy} onClick={onReset} className="mt-2 text-[13.5px] font-semibold text-ink underline-offset-4 hover:underline disabled:opacity-50">
+              Standart fiyata döndür
+            </button>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
+
 // ─── Bir teknenin takvimi ───────────────────────────────────────────────────────────────────
 
 export function BoatCalendar({
@@ -646,6 +715,7 @@ export function BoatCalendar({
   });
   const [blocks, setBlocks] = useState<BlockResponseDTO[]>([]);
   const [tests, setTests] = useState<MockReservationDTO[]>([]);
+  const [dayPrices, setDayPrices] = useState<DayPriceDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selection, setSelection] = useState<{ start: string; end: string } | null>(null);
@@ -660,9 +730,14 @@ export function BoatCalendar({
     setLoading(true);
     setLoadError(null);
     try {
-      const [b, t] = await Promise.all([api.listBlocks(boat.id), api.listMockReservations(boat.id).catch(() => [])]);
+      const [b, t, d] = await Promise.all([
+        api.listBlocks(boat.id),
+        api.listMockReservations(boat.id).catch(() => []),
+        api.listDayPrices(boat.id).catch(() => []),
+      ]);
       setBlocks(b);
       setTests(t);
+      setDayPrices(d);
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : "Takvim yüklenemedi.");
     } finally {
@@ -678,10 +753,22 @@ export function BoatCalendar({
   const hourly = boat.listingModels.some((m) => m.key === "hourly");
   const primary = boat.listingModels[0];
   const primaryPrice = primary ? boat.pricing.find((p) => p.listingModelKey === primary.key) : undefined;
-  const price =
-    primaryPrice && primaryPrice.price > 0
-      ? { amount: primaryPrice.price, currency: primaryPrice.currency, unit: MODEL_INFO[primary!.key]?.unit ?? "" }
-      : null;
+  const priceKey = primary?.key ?? "";
+  const unit = MODEL_INFO[priceKey]?.unit ?? "";
+  const dayPriceMap = useMemo(
+    () => new Map(dayPrices.filter((d) => d.listingModelKey === priceKey).map((d) => [d.date, d])),
+    [dayPrices, priceKey]
+  );
+  const priceFor = useCallback(
+    (day: string) => {
+      const special = dayPriceMap.get(day);
+      if (special) return { amount: special.price, currency: special.currency, unit, special: true };
+      return primaryPrice && primaryPrice.price > 0
+        ? { amount: primaryPrice.price, currency: primaryPrice.currency, unit, special: false }
+        : null;
+    },
+    [dayPriceMap, primaryPrice, unit]
+  );
 
   const entries = useMemo<Entry[]>(() => {
     const list: Entry[] = [];
@@ -717,6 +804,49 @@ export function BoatCalendar({
     [entries, selection]
   );
   const upcoming = useMemo(() => entries.filter((e) => e.end >= today).slice(0, 6), [entries, today]);
+  const selectionSpecials = useMemo(
+    () => (selection ? [...dayPriceMap.values()].filter((d) => d.date >= selection.start && d.date <= selection.end) : []),
+    [dayPriceMap, selection]
+  );
+
+  async function saveDayPrice(price: number) {
+    if (!selection || !primary) return;
+    setBusy("price");
+    setActionError(null);
+    try {
+      const saved = await api.setDayPrices(boat.id, {
+        listingModelKey: primary.key,
+        startDate: selection.start,
+        endDate: selection.end,
+        price,
+        currency: primaryPrice?.currency ?? "TRY",
+      });
+      const days = new Set(saved.map((d) => d.date));
+      setDayPrices((prev) => [...prev.filter((d) => !(d.listingModelKey === primary.key && days.has(d.date))), ...saved]);
+      setNotice("Fiyat yalnızca seçtiğin günler için kaydedildi.");
+    } catch (err) {
+      setActionError(friendlyError(err, "Fiyat kaydedilemedi."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function resetDayPrice() {
+    if (!selection || !primary) return;
+    setBusy("price");
+    setActionError(null);
+    try {
+      await api.clearDayPrices(boat.id, { listingModelKey: primary.key, startDate: selection.start, endDate: selection.end });
+      setDayPrices((prev) =>
+        prev.filter((d) => !(d.listingModelKey === primary.key && d.date >= selection.start && d.date <= selection.end))
+      );
+      setNotice("Seçtiğin günler standart fiyata döndü.");
+    } catch (err) {
+      setActionError(friendlyError(err, "İşlem yapılamadı."));
+    } finally {
+      setBusy(null);
+    }
+  }
 
   function pick(day: string) {
     setActionError(null);
@@ -840,7 +970,7 @@ export function BoatCalendar({
           ) : loadError ? (
             <Alert variant="danger">{loadError}</Alert>
           ) : (
-            <MonthGrid year={cursor.year} month={cursor.month} today={today} entriesByDay={entriesByDay} selection={selection} price={price} onPick={pick} />
+            <MonthGrid year={cursor.year} month={cursor.month} today={today} entriesByDay={entriesByDay} selection={selection} priceFor={priceFor} onPick={pick} />
           )}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 px-1 text-[12.5px] text-gray-600">
             <span className="inline-flex items-center gap-2">
@@ -858,6 +988,10 @@ export function BoatCalendar({
             <span className="inline-flex items-center gap-2">
               <span className="h-3 w-3 rounded bg-amber-300" aria-hidden />
               Onay bekleyen talep
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="text-[12px] font-bold text-accent-700" aria-hidden>₺</span>
+              Özel fiyatlı gün
             </span>
           </div>
         </div>
@@ -907,6 +1041,21 @@ export function BoatCalendar({
                     {inSelection.length > 0 ? "Başka saatleri de kapat" : selection.start === selection.end ? "Bu günü kapat" : "Bu günleri kapat"}
                   </h4>
                   <CloseForm key={`${selection.start}-${selection.end}`} selection={selection} hourly={hourly} busy={busy === "close"} onSubmit={(i) => void closeDays(i)} />
+                </div>
+              )}
+
+              {pastInSelection || !primary ? null : (
+                <div className="mt-5 border-t border-gray-100 pt-5">
+                  <DayPriceForm
+                    key={`${selection.start}-${selection.end}-${selectionSpecials.map((d) => d.price).join(",")}`}
+                    selection={selection}
+                    base={primaryPrice && primaryPrice.price > 0 ? { price: primaryPrice.price, currency: primaryPrice.currency } : null}
+                    specials={selectionSpecials}
+                    unit={unit}
+                    busy={busy === "price"}
+                    onSave={(price) => void saveDayPrice(price)}
+                    onReset={() => void resetDayPrice()}
+                  />
                 </div>
               )}
             </section>
@@ -1016,16 +1165,18 @@ export function CaptainCalendar({ boats }: { boats: BoatListItem[] }) {
     };
   }, [boatId]);
 
-  const picker = <BoatPicker boats={boats} value={boatId} onChange={setBoatId} />;
-
-  if (boatError) return <Alert variant="danger">{boatError}</Alert>;
-  if (!boat) {
-    return (
-      <div className="space-y-5">
-        <div className="flex justify-end">{picker}</div>
-        <Skeleton className="h-[560px] w-full rounded-[24px]" />
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[250px_minmax(0,1fr)] xl:items-start">
+      <BoatRail boats={boats} value={boatId} onChange={setBoatId} />
+      <div className="min-w-0">
+        {boatError ? (
+          <Alert variant="danger">{boatError}</Alert>
+        ) : !boat ? (
+          <Skeleton className="h-[560px] w-full rounded-[24px]" />
+        ) : (
+          <BoatCalendar key={boat.id} boat={boat} bookings={bookings} />
+        )}
       </div>
-    );
-  }
-  return <BoatCalendar key={boat.id} boat={boat} bookings={bookings} headerSlot={picker} />;
+    </div>
+  );
 }

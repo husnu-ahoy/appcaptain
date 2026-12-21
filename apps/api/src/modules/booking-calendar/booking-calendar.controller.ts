@@ -1,7 +1,9 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import {
+  clearDayPriceSchema,
   createBlockSchema,
   getAvailabilitySchema,
+  setDayPriceSchema,
   updateBlockSchema,
 } from "@ahoy/shared";
 import { parseDetailed } from "../../lib/validate.js";
@@ -121,6 +123,29 @@ export async function bookingCalendarRoutes(app: FastifyInstance) {
       return reply.code(204).send();
     },
   );
+
+  // ------------------------------------------------------------------
+  // Day prices  — captain/admin only
+  //   GET    /boats/:boatId/calendar/day-prices?from=&to=
+  //   PUT    /boats/:boatId/calendar/day-prices   {listingModelKey, startDate, endDate, price, currency}
+  //   POST   /boats/:boatId/calendar/day-prices/clear {listingModelKey, startDate, endDate}
+  // ------------------------------------------------------------------
+  app.get("/boats/:boatId/calendar/day-prices", { onRequest: [app.requireAuth] }, async (req) => {
+    const q = (req.query ?? {}) as { from?: unknown; to?: unknown };
+    const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+    return service.listDayPrices(boatId(req), req.authUser!, day(q.from), day(q.to));
+  });
+
+  app.put("/boats/:boatId/calendar/day-prices", { onRequest: [app.requireAuth] }, async (req) => {
+    const body = parseDetailed(setDayPriceSchema, req.body);
+    return service.setDayPrices(boatId(req), body, req.authUser!);
+  });
+
+  app.post("/boats/:boatId/calendar/day-prices/clear", { onRequest: [app.requireAuth] }, async (req, reply) => {
+    const body = parseDetailed(clearDayPriceSchema, req.body);
+    await service.clearDayPrices(boatId(req), body, req.authUser!);
+    return reply.code(204).send();
+  });
 
   // ------------------------------------------------------------------
   // GET /boats/:boatId/calendar/mock-reservations  — captain/admin only

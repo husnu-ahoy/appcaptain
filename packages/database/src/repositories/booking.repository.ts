@@ -33,7 +33,9 @@ export interface BookingRepository {
   /** Boat owner (Profile id) — used to scope captain access. */
   getBoatCaptainId(boatId: string): Promise<string | null>;
   /** Owner and listing status, used to refuse bookings on non-ACTIVE boats. */
-  getBoatForBooking(boatId: string): Promise<{ ownerId: string; status: string } | null>;
+  getBoatForBooking(
+    boatId: string
+  ): Promise<{ ownerId: string; status: string; structuredRules: Record<string, unknown> | null } | null>;
   /** Future busy ranges for availability calendars. */
   listAvailability(boatId: string): Promise<BookingBlockedRange[]>;
   /** Logged-in customer's own bookings — matched by account email (no customerId column exists). */

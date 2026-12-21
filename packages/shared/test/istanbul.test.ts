@@ -8,6 +8,7 @@ import {
   createBoatSchema,
   getIstanbulHarbour,
   isIstanbulBoat,
+  isIstanbulConditionsAnswered,
   isIstanbulPaymentAnswered,
   istanbulConditionLines,
   istanbulProfilePatchSchema,
@@ -59,7 +60,8 @@ test("profile sections validate on their own", () => {
   assert.ok(!istanbulProfileSchema.safeParse({ schedule: { startTime: "9", endTime: "23:00", minHours: 2 } }).success);
   assert.ok(!istanbulProfileSchema.safeParse({ schedule: { startTime: "09:00", endTime: "23:00", minHours: 0 } }).success);
   assert.ok(!istanbulProfileSchema.safeParse({ conditions: { alcohol: "maybe" } }).success);
-  assert.ok(!istanbulProfileSchema.safeParse({ payment: { remainingMethods: [] } }).success);
+  assert.ok(istanbulProfileSchema.safeParse({ payment: { remainingMethods: [] } }).success, "full payment: nothing paid on board");
+  assert.ok(!istanbulProfileSchema.safeParse({ payment: { remainingMethods: ["cheque"] } }).success);
   assert.ok(!istanbulProfileSchema.safeParse({ menus: [{ id: "a", name: "Balık menü", price: -1, unit: "person" }] }).success);
 });
 
@@ -86,10 +88,24 @@ test("missing sections are named; offers and the swim tour are not asked", () =>
   const full = {
     ports: ["bebek"],
     schedule: { startTime: "09:00", endTime: "23:00", minHours: 2 },
-    conditions: { alcohol: "yes" as const },
+    conditions: {
+      alcohol: "yes",
+      outside_alcohol: "no",
+      outside_food: "no",
+      tea_coffee: "yes",
+      kitchen: "no",
+      barbecue: "no",
+      pets: "no",
+      smoking: "no",
+      music: "yes",
+    } as const,
     payment: { remainingMethods: ["cash" as const] },
   };
   assert.deepEqual(missingIstanbulSections(full), []);
+  // The cabin question moved to the features step: it is not needed here, and alone it is not enough.
+  assert.ok(isIstanbulConditionsAnswered(full));
+  assert.deepEqual(missingIstanbulSections({ ...full, conditions: { cabins: "no" } }), ["Tekne koşulları"]);
+  assert.deepEqual(missingIstanbulSections({ ...full, conditions: { alcohol: "yes" } }), ["Tekne koşulları"]);
   // With the boat's rules: the payment screen's two answers are looked for as well.
   assert.deepEqual(missingIstanbulSections(full, {}), ["Rezervasyon ve ödeme"]);
   assert.deepEqual(missingIstanbulSections(full, { deposit_type_payment_before: "other", cancellation_policy: "flexible" }), [
@@ -107,8 +123,12 @@ test("a save takes one port and the payment answers; stored profiles stay readab
   assert.ok(!istanbulProfilePatchSchema.safeParse({ ports: [] }).success);
   assert.ok(istanbulProfileSchema.safeParse({ ports: ["bebek", "kuleli"] }).success, "older drafts still read");
 
-  const payment = { remainingMethods: ["cash"], depositType: "percent_50", cancellationPolicy: "moderate" };
+  const payment = { remainingMethods: ["cash"], depositType: "percent_20", cancellationPolicy: "moderate" };
   assert.ok(istanbulProfilePatchSchema.safeParse({ payment }).success);
+  // Two choices only: 20% now + 80% on board, or everything at booking (then no on-board method).
+  assert.ok(istanbulProfilePatchSchema.safeParse({ payment: { ...payment, depositType: "full", remainingMethods: [] } }).success);
+  assert.ok(!istanbulProfilePatchSchema.safeParse({ payment: { ...payment, depositType: "percent_50" } }).success);
+  assert.ok(!istanbulProfilePatchSchema.safeParse({ payment: { ...payment, remainingMethods: [] } }).success);
   assert.ok(!istanbulProfilePatchSchema.safeParse({ payment: { remainingMethods: ["cash"] } }).success);
   assert.ok(!istanbulProfilePatchSchema.safeParse({ payment: { ...payment, depositType: "other" } }).success);
   assert.ok(!istanbulProfilePatchSchema.safeParse({ payment: { ...payment, cancellationPolicy: "esnek" } }).success);
@@ -133,7 +153,7 @@ test("validation errors come back in Turkish, never as a bare \"Validation faile
   assert.ok(!pay.success);
   const fields = buildValidationErrorResponse(pay.error).fields;
   assert.deepEqual(fields.map((f) => f.field), ["depositType", "cancellationPolicy"]);
-  assert.equal(fields[0]?.message, "Ön ödeme oranını seç");
+  assert.equal(fields[0]?.message, "Ödeme şeklini seç");
   assert.equal(fields[1]?.message, "İptal koşulunu seç");
 
   assert.equal(validationSummary([]), "Bilgileri kontrol edip tekrar dene.");

@@ -117,3 +117,47 @@ test("rejecting an already closed booking is a 409", async () => {
   repo.rejectIfOpen = async () => null;
   assert.equal(await status(rejectBooking("bk_1", "cap_1", "dolu")), 409);
 });
+
+/* ---------------------- İstanbul: chosen extras ---------------------- */
+
+const istanbulRules = {
+  market: "istanbul",
+  istanbul_profile: JSON.stringify({
+    menus: [{ id: "m1", name: "Balık menü", price: 2500, unit: "person" }],
+    extras: [
+      { id: "e1", name: "DJ", price: 3000, unit: "hour" },
+      { id: "e2", name: "Servis Elemanı", price: 1500, unit: "booking" },
+    ],
+  }),
+};
+
+test("chosen extras are written into the request message, in the profile's order", async () => {
+  repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE", structuredRules: istanbulRules });
+  let sent: { message?: string | null; offerIds?: unknown } = {};
+  repo.createIfAvailable = async (i: never) => {
+    sent = i;
+    return { ok: true, booking: booking() };
+  };
+  await createBooking({ ...input, message: "Doğum günü", offerIds: ["e2", "m1"] });
+  assert.equal("offerIds" in sent, false, "the ids are not stored as a booking column");
+  assert.equal(
+    sent.message,
+    "Doğum günü\n\nSeçilen ekstralar:\n• Menü: Balık menü — ₺2.500 kişi başı\n• Ekstra: Servis Elemanı — ₺1.500 rezervasyon başı"
+  );
+});
+
+test("an unknown extra, or extras on a non-Istanbul boat, are refused before anything is written", async () => {
+  let written = false;
+  repo.createIfAvailable = async () => {
+    written = true;
+    return { ok: true, booking: booking() };
+  };
+  repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE", structuredRules: istanbulRules });
+  assert.equal(await status(createBooking({ ...input, offerIds: ["gone"] })), 400);
+  repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE", structuredRules: { market: "coastal" } });
+  assert.equal(await status(createBooking({ ...input, offerIds: ["m1"] })), 400);
+  assert.equal(written, false);
+  // No extras chosen: the message is left as the guest wrote it.
+  await createBooking({ ...input, message: "Merhaba", offerIds: [] });
+  assert.equal(written, true);
+});

@@ -23,6 +23,7 @@ import {
   faTriangleExclamation,
   faUserCheck,
   LocationPicker,
+  Select,
   type IconDefinition,
 } from "@ahoy/ui";
 import {
@@ -58,6 +59,10 @@ import {
   type FeatureSubTabId,
   type FieldValueMap,
   ISTANBUL_PROFILE_OWNED_RULE_KEYS,
+  ISTANBUL_CABIN_CONDITION_KEY,
+  ISTANBUL_ONLY_BOAT_TYPES,
+  ISTANBUL_SKIPPED_FEATURE_GROUPS,
+  ISTANBUL_SKIPPED_FEATURE_KEYS,
   getFieldBehavior,
   readIstanbulProfile,
 } from "@ahoy/shared";
@@ -312,7 +317,16 @@ export function BoatTypeFeaturesStep({
   onFeatureSubTabChange,
   syncBoat,
   onAutosaveStatusChange,
+  variant,
 }: StepProps) {
+  // İstanbul ilanı: tekne tipi açılır listeden seçilir ("Gezi teknesi" de var), fiyata
+  // dahil mürettebat ve kabin ayrıntıları sorulmaz; kabinde tek soru kalır.
+  const istanbul = variant === "istanbul";
+  const istanbulProfile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
+  const storedCabinUse = istanbulProfile.conditions?.[ISTANBUL_CABIN_CONDITION_KEY];
+  const [cabinUse, setCabinUse] = useState<"yes" | "no" | "">(
+    storedCabinUse === "yes" || storedCabinUse === "no" ? storedCabinUse : ""
+  );
   const initialFeatures = useMemo(() => {
     const map: Record<string, string> = {};
     for (const f of boat.features) map[f.key] = f.value ?? "";
@@ -394,12 +408,18 @@ export function BoatTypeFeaturesStep({
   );
   const requiredFeatureKeys = useMemo(() => {
     if (!isResolvedConfig(config)) return new Set<string>();
-    return new Set(getRequiredFeatureKeysForStep(config.fields, listingModelKeys));
-  }, [config, listingModelKeys]);
+    return new Set(
+      getRequiredFeatureKeysForStep(config.fields, listingModelKeys).filter(
+        (key) => !istanbul || !ISTANBUL_SKIPPED_FEATURE_KEYS.includes(key)
+      )
+    );
+  }, [config, listingModelKeys, istanbul]);
 
   const tabGroups = FEATURE_SUB_TABS.map((tab) => ({
     ...tab,
-    groups: filterFeatureGroupsBySubTab(config.featureGroups, tab.id),
+    groups: filterFeatureGroupsBySubTab(config.featureGroups, tab.id).filter(
+      (g) => !istanbul || !ISTANBUL_SKIPPED_FEATURE_GROUPS.includes(g.key)
+    ),
   })).filter((t) => t.groups.length > 0);
 
   // Alanların gerçekten bu tekne konfigürasyonunda gösterilip gösterilmediği.
@@ -448,7 +468,8 @@ export function BoatTypeFeaturesStep({
     // Motor gücü dolu VEYA motorsuz (yelkenli, motorsuz) seçili olmalı.
     (engineType === EngineType.SAIL_NO_ENGINE ||
       ruleFor("total_engine_power_hp", () => numGreaterThan("total_engine_power_hp", 0)));
-  const cabinsComplete = engineComplete && requiredKeysForTab("cabins").every(isFilled);
+  const cabinsComplete =
+    engineComplete && requiredKeysForTab("cabins").every(isFilled) && (!istanbul || cabinUse !== "");
 
   const tabComplete: Record<FeatureSubTabId, boolean> = {
     identity: identityComplete,
@@ -518,16 +539,32 @@ export function BoatTypeFeaturesStep({
 
   function save() {
     const features = buildFeatureWritesFromValues(values);
+    if (istanbul) {
+      // Sorulmayan alanların eski değerleri ilanda görünmesin diye boşaltılır.
+      const skipped = new Set([
+        ...ISTANBUL_SKIPPED_FEATURE_KEYS,
+        ...config.featureGroups.filter((g) => ISTANBUL_SKIPPED_FEATURE_GROUPS.includes(g.key)).flatMap((g) => g.features.map((f) => f.key)),
+      ]);
+      for (const f of boat.features) {
+        if (skipped.has(f.key) && (f.value ?? "").trim() !== "") {
+          const i = features.findIndex((w) => w.key === f.key);
+          if (i >= 0) features.splice(i, 1);
+          features.push({ key: f.key, value: "" });
+        }
+      }
+    }
     const payload = {
       boatTypeKey,
       features,
       noCrewMembers: noCrewMembers || undefined,
       engineType: engineType || null,
-      cabinConfigurations,
+      cabinConfigurations: istanbul ? [] : cabinConfigurations,
     };
 
     if (isResolvedConfig(config)) {
-      const required = getRequiredFeatureKeysForStep(config.fields, listingModelKeys);
+      const required = getRequiredFeatureKeysForStep(config.fields, listingModelKeys).filter(
+        (key) => !istanbul || !ISTANBUL_SKIPPED_FEATURE_KEYS.includes(key)
+      );
       const result = buildBoatTypeFeaturesSchema(required).safeParse(payload);
       if (!result.success) {
         const { fields, message } = buildValidationErrorResponse(result.error);
@@ -546,6 +583,12 @@ export function BoatTypeFeaturesStep({
             requestedBrand: pending.requestedBrand.trim(),
             requestedModel: pending.requestedModel?.trim() || null,
             boatTypeKey,
+          });
+        }
+        // Kabin cevabı İstanbul profilinin koşullarında durur (ilanda koşullarla görünür).
+        if (istanbul && cabinUse && cabinUse !== storedCabinUse) {
+          return api.updateIstanbulProfile(boat.id, {
+            conditions: { ...(istanbulProfile.conditions ?? {}), [ISTANBUL_CABIN_CONDITION_KEY]: cabinUse },
           });
         }
         return saved;
@@ -646,16 +689,40 @@ export function BoatTypeFeaturesStep({
                 *
               </span>
             </SectionTitle>
-            <ChoiceTiles
-              ariaLabel="Tekne tipi"
-              error={!!fieldErrors.boatTypeKey}
-              value={boatTypeKey}
-              onChange={(v) => {
-                setBoatTypeKey(v);
-                clearFieldError("boatTypeKey");
-              }}
-              options={config.boatTypes.map((t) => ({ value: t.key, label: getBoatTypeLabel(t.key, t.label) }))}
-            />
+            {istanbul ? (
+              <Select
+                aria-label="Tekne tipi"
+                error={!!fieldErrors.boatTypeKey}
+                value={boatTypeKey}
+                onChange={(e) => {
+                  setBoatTypeKey(e.target.value);
+                  clearFieldError("boatTypeKey");
+                }}
+                className="h-12 text-[15px] font-semibold"
+              >
+                <option value="" disabled>
+                  Tekne tipini seç
+                </option>
+                {config.boatTypes.map((t) => (
+                  <option key={t.key} value={t.key}>
+                    {getBoatTypeLabel(t.key, t.label)}
+                  </option>
+                ))}
+              </Select>
+            ) : (
+              <ChoiceTiles
+                ariaLabel="Tekne tipi"
+                error={!!fieldErrors.boatTypeKey}
+                value={boatTypeKey}
+                onChange={(v) => {
+                  setBoatTypeKey(v);
+                  clearFieldError("boatTypeKey");
+                }}
+                options={config.boatTypes
+                  .filter((t) => !ISTANBUL_ONLY_BOAT_TYPES.includes(t.key))
+                  .map((t) => ({ value: t.key, label: getBoatTypeLabel(t.key, t.label) }))}
+              />
+            )}
             {fieldErrors.boatTypeKey ? (
               <p className="mt-2 text-caption text-danger-600">{fieldErrors.boatTypeKey}</p>
             ) : null}
@@ -713,11 +780,40 @@ export function BoatTypeFeaturesStep({
             requiredKeys={requiredFeatureKeys}
             onChange={updateValue}
             onNoCrewMembersChange={setNoCrewMembers}
+            hideIncludedInPrice={istanbul}
           />
-          <CabinConfigurationSection
-            configurations={cabinConfigurations}
-            onChange={setCabinConfigurations}
-          />
+          {istanbul ? (
+            <section data-field="cabinUse">
+              <SectionTitle hint="İlanda tekne koşullarıyla birlikte görünür.">Müşteriye kabin kullandırılıyor mu?</SectionTitle>
+              <div role="radiogroup" aria-label="Müşteriye kabin kullandırılıyor mu?" className="inline-flex gap-1 rounded-full bg-gray-100 p-1">
+                {(
+                  [
+                    ["yes", "Kullandırılır"],
+                    ["no", "Kullandırılmaz"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={cabinUse === value}
+                    onClick={() => setCabinUse(value)}
+                    className={cn(
+                      "h-11 min-w-[140px] rounded-full px-5 text-[15px] font-semibold transition",
+                      cabinUse === value ? "bg-white text-ink shadow-sm" : "text-gray-500 hover:text-ink"
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : (
+            <CabinConfigurationSection
+              configurations={cabinConfigurations}
+              onChange={setCabinConfigurations}
+            />
+          )}
         </>
       ) : null}
 
@@ -2115,10 +2211,11 @@ export function PricingStep({
         {fuelField ? (
           <section className="border-t border-gray-200 pt-8">
             <SectionTitle hint="Misafir fiyata bakarken yakıtın dahil olup olmadığını görür.">
-              Yakıt bu fiyata dahil mi?
+              Yakıt fiyata dahil mi?
             </SectionTitle>
             <FuelField
               hideLabel
+              binary
               fieldKey={fuelField.key}
               label="Yakıt"
               value={String(bookingValues[fuelField.key] ?? "")}

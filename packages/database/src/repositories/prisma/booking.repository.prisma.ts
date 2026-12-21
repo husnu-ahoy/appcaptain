@@ -209,9 +209,15 @@ export class PrismaBookingRepository implements BookingRepository {
   async getBoatForBooking(boatId: string) {
     const boat = await prisma.boat.findUnique({
       where: { id: boatId },
-      select: { ownerId: true, status: true },
+      select: { ownerId: true, status: true, structuredRules: true },
     });
-    return boat ? { ownerId: boat.ownerId, status: String(boat.status) } : null;
+    return boat
+      ? {
+          ownerId: boat.ownerId,
+          status: String(boat.status),
+          structuredRules: (boat.structuredRules as Record<string, unknown> | null) ?? null,
+        }
+      : null;
   }
 
   async getBoatCaptainId(boatId: string) {

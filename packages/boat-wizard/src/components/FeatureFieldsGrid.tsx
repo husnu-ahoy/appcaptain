@@ -63,7 +63,10 @@ export function CrewFieldsSection({
   onNoCrewMembersChange,
   fieldErrors,
   requiredKeys,
+  hideIncludedInPrice,
 }: {
+  /** İstanbul ilanı "fiyata dahil mürettebat sayısı"nı sormaz. */
+  hideIncludedInPrice?: boolean;
   values: Record<string, string>;
   noCrewMembers?: boolean;
   onChange: (key: string, value: string) => void;
@@ -115,6 +118,7 @@ export function CrewFieldsSection({
             )}
           </CounterRow>
         </div>
+        {hideIncludedInPrice ? null : (
         <div data-field={CREW_INCLUDED_FIELD_KEY}>
           <CounterRow
             label="Fiyata Dahil Mürettebat Sayısı"
@@ -130,6 +134,7 @@ export function CrewFieldsSection({
             />
           </CounterRow>
         </div>
+        )}
       </div>
     </section>
   );

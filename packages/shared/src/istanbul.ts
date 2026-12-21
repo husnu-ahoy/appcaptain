@@ -38,6 +38,22 @@ export const ISTANBUL_PROFILE_OWNED_RULE_KEYS: readonly string[] = [
 /** Ön ödeme oranı; değerler genel akıştaki "Depozito Tipi" alanıyla aynıdır. */
 export const ISTANBUL_DEPOSIT_TYPES = ["percent_20", "percent_50", "full"] as const;
 export type IstanbulDepositType = (typeof ISTANBUL_DEPOSIT_TYPES)[number];
+/**
+ * Kaptanın seçebildiği iki ödeme yolu: %20 rezervasyonda Ahoy Boat'a + %80 teknede
+ * kaptana, ya da tamamı rezervasyonda Ahoy Boat'a. "percent_50" yalnız eski kayıtlarda
+ * kalır (okunur ama yeniden seçilemez).
+ */
+export const ISTANBUL_DEPOSIT_CHOICES = ["percent_20", "full"] as const;
+export type IstanbulDepositChoice = (typeof ISTANBUL_DEPOSIT_CHOICES)[number];
+
+/**
+ * Genel akışta özellikler adımında zorunlu olup İstanbul ilanında sorulmayan alanlar:
+ * fiyata dahil mürettebat sayısı ve kabin ayrıntıları (İstanbul'da yalnız "misafire
+ * kabin kullandırılır mı?" sorulur; cevap koşullarda `cabins` anahtarında durur).
+ */
+export const ISTANBUL_SKIPPED_FEATURE_KEYS: readonly string[] = ["crew_members_included_in_the_price"];
+export const ISTANBUL_SKIPPED_FEATURE_GROUPS: readonly string[] = ["cabins", "crew"];
+export const ISTANBUL_CABIN_CONDITION_KEY = "cabins";
 
 /** İptal koşulu; değerler genel akıştaki "İptal Politikası" alanıyla aynıdır. */
 export const ISTANBUL_CANCELLATION_POLICIES = ["flexible", "moderate", "strict"] as const;
@@ -200,9 +216,9 @@ export const ISTANBUL_CONDITIONS: IstanbulConditionDef[] = [
   },
   {
     key: "cabins",
-    question: "Kabinler misafire açık mı?",
+    question: "Müşteriye kabin kullandırılıyor mu?",
     answers: ["yes", "no"],
-    lines: { yes: "Kabinler kullanılabilir", no: "Kabinler misafir kullanımına kapalı" },
+    lines: { yes: "Misafire kabin kullandırılır", no: "Kabinler misafire kapalı" },
   },
 ];
 
@@ -318,8 +334,11 @@ export const istanbulProfileSchema = z.object({
   extras: offerListSchema.optional(),
   payment: z
     .object({
-      /** Teknede ödenecek kalan tutar için kabul edilen yollar. */
-      remainingMethods: z.array(z.enum(ISTANBUL_PAYMENT_METHODS)).min(1, "En az bir ödeme yolu seç"),
+      /**
+       * Teknede ödenecek kalan tutar için kabul edilen yollar. Tamamı rezervasyonda
+       * ödenen ilanlarda boş olabilir.
+       */
+      remainingMethods: z.array(z.enum(ISTANBUL_PAYMENT_METHODS)).max(ISTANBUL_PAYMENT_METHODS.length).default([]),
     })
     .optional(),
 });
@@ -338,11 +357,17 @@ export const istanbulProfilePatchSchema = istanbulProfileSchema.omit({ swim: tru
     .optional(),
   payment: z
     .object({
-      remainingMethods: z.array(z.enum(ISTANBUL_PAYMENT_METHODS)).min(1, "En az bir ödeme yolu seç"),
-      depositType: z.enum(ISTANBUL_DEPOSIT_TYPES, { errorMap: () => ({ message: "Ön ödeme oranını seç" }) }),
+      remainingMethods: z.array(z.enum(ISTANBUL_PAYMENT_METHODS)).max(ISTANBUL_PAYMENT_METHODS.length).default([]),
+      depositType: z.enum(ISTANBUL_DEPOSIT_CHOICES, { errorMap: () => ({ message: "Ödeme şeklini seç" }) }),
       cancellationPolicy: z.enum(ISTANBUL_CANCELLATION_POLICIES, {
         errorMap: () => ({ message: "İptal koşulunu seç" }),
       }),
+    })
+    .superRefine((p, ctx) => {
+      // %80 teknede ödendiği için kaptanın nasıl tahsil ettiği sorulur.
+      if (p.depositType === "percent_20" && p.remainingMethods.length === 0) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["remainingMethods"], message: "En az bir ödeme yolu seç" });
+      }
     })
     .optional(),
 });
@@ -383,8 +408,19 @@ export function missingIstanbulSections(profile: IstanbulProfile, rules?: RulesL
   const missing = new Set<(typeof ISTANBUL_REQUIRED_SECTIONS)[number]>(
     ISTANBUL_REQUIRED_SECTIONS.filter((key) => profile[key] === undefined)
   );
+  if (!isIstanbulConditionsAnswered(profile)) missing.add("conditions");
   if (rules !== undefined && !isIstanbulPaymentAnswered(rules)) missing.add("payment");
   return ISTANBUL_REQUIRED_SECTIONS.filter((key) => missing.has(key)).map((key) => ISTANBUL_SECTION_LABELS[key]);
+}
+
+/**
+ * "Tekne koşulları" ekranının soruları cevaplanmış mı? Kabin sorusu özellikler
+ * adımında (Kabin + Tuvalet) sorulduğu için burada aranmaz.
+ */
+export function isIstanbulConditionsAnswered(profile: IstanbulProfile): boolean {
+  const answers = profile.conditions;
+  if (!answers) return false;
+  return ISTANBUL_CONDITIONS.every((c) => c.key === ISTANBUL_CABIN_CONDITION_KEY || !!answers[c.key]);
 }
 
 /** Ön ödeme oranı ve iptal koşulu seçilmiş mi? */
@@ -394,6 +430,17 @@ export function isIstanbulPaymentAnswered(rules: RulesLike): boolean {
     (ISTANBUL_CANCELLATION_POLICIES as readonly unknown[]).includes(rules?.[ISTANBUL_CANCELLATION_RULE_KEY])
   );
 }
+
+/** Misafirin rezervasyonda seçebileceği menü, paket ve ekstralar, ekrandaki sırayla. */
+export function istanbulBookableOffers(profile: IstanbulProfile): Array<IstanbulOffer & { kind: IstanbulOfferKind }> {
+  return ISTANBUL_OFFER_KINDS.flatMap((kind) => (profile[kind] ?? []).map((o) => ({ ...o, kind })));
+}
+
+export const ISTANBUL_OFFER_KIND_LABELS: Record<IstanbulOfferKind, string> = {
+  menus: "Menü",
+  packages: "Paket",
+  extras: "Ekstra",
+};
 
 /** İlanın "ek hizmetler" satırı: menü, paket ve ekstraların adları; hiç yoksa null. */
 export function istanbulServicesText(profile: IstanbulProfile): string | null {

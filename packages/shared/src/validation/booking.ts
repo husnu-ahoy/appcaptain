@@ -33,6 +33,8 @@ export const createBookingSchema = z
     startTime: timeString.optional().nullable(),
     endTime: timeString.optional().nullable(),
     message: z.string().trim().max(1000).optional().nullable(),
+    /** İstanbul ilanında misafirin seçtiği menü / paket / ekstra kimlikleri. */
+    offerIds: z.array(z.string().min(1).max(40)).max(30).optional(),
   })
   .superRefine((data, ctx) => {
     const start = new Date(data.startDate);

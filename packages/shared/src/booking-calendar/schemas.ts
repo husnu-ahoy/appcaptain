@@ -94,3 +94,39 @@ export const priceOverrideSchema = z.object({
 });
 
 export type PriceOverrideSchema = z.infer<typeof priceOverrideSchema>;
+
+/** Gün bazlı fiyat: seçilen günlere (en fazla 62 gün) standart fiyattan farklı fiyat. */
+export const DAY_PRICE_MAX_DAYS = 62;
+
+const dayRange = {
+  listingModelKey: z.string().min(1, "Kiralama modeli gerekli").max(40),
+  startDate: dateStr,
+  endDate: dateStr,
+};
+
+const rangeCheck = (d: { startDate: string; endDate: string }, ctx: z.RefinementCtx) => {
+  const days = (Date.parse(d.endDate) - Date.parse(d.startDate)) / 86_400_000 + 1;
+  if (days < 1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["endDate"], message: "Bitiş günü başlangıçtan önce olamaz" });
+  if (days > DAY_PRICE_MAX_DAYS) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["endDate"], message: `En fazla ${DAY_PRICE_MAX_DAYS} gün seçebilirsin` });
+  }
+};
+
+export const setDayPriceSchema = z
+  .object({
+    ...dayRange,
+    price: z.number({ invalid_type_error: "Fiyat gerekli" }).positive("Fiyat 0'dan büyük olmalı").max(10_000_000),
+    currency: z.string().length(3).default("TRY"),
+  })
+  .superRefine(rangeCheck);
+export type SetDayPriceInput = z.infer<typeof setDayPriceSchema>;
+
+export const clearDayPriceSchema = z.object(dayRange).superRefine(rangeCheck);
+export type ClearDayPriceInput = z.infer<typeof clearDayPriceSchema>;
+
+export interface DayPriceDTO {
+  date: string;
+  listingModelKey: string;
+  price: number;
+  currency: string;
+}

@@ -11,6 +11,7 @@ const BOAT_TYPE_TR: Record<string, string> = {
   speedboat: 'Sürat Teknesi',
   speed_boat: 'Sürat Teknesi',
   rib: 'Şişme Bot',
+  tour_boat: 'Gezi Teknesi',
   luxury_yacht: 'Lüks Yat',
   fishing_boat: 'Balıkçı Teknesi',
   trawler: 'Trawler',

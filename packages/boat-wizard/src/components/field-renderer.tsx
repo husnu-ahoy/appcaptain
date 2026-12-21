@@ -3,6 +3,7 @@
 import {
   formatDailyAcUsage,
   formatMinRentalDuration,
+  FUEL_EXCLUDED_NOTE,
   FUEL_INCLUDED_NOTE,
   readFuelMode,
   type FuelMode,
@@ -345,7 +346,10 @@ export function FuelField({
   onContactForFuelCostChange,
   fieldError,
   hideLabel,
+  binary,
 }: {
+  /** İstanbul akışı: yalnız "Dahil" / "Dahil değil" (ücret yazılmaz). */
+  binary?: boolean;
   fieldKey: string;
   label: string;
   required?: boolean;
@@ -366,6 +370,31 @@ export function FuelField({
     if (next === "included") onChange(fieldKey, FUEL_INCLUDED_NOTE);
     else if (next === "ask") onChange(fieldKey, "");
     else if (readFuelMode(value, false) !== "priced") onChange(fieldKey, "");
+  }
+
+  if (binary) {
+    const current = mode === "included" ? "included" : mode === "" ? "" : "excluded";
+    const pick = (next: "included" | "excluded") => {
+      setMode(next === "included" ? "included" : "priced");
+      onContactForFuelCostChange?.(false);
+      onChange(fieldKey, next === "included" ? FUEL_INCLUDED_NOTE : FUEL_EXCLUDED_NOTE);
+    };
+    return (
+      <div data-field={fieldKey} className="space-y-3">
+        <OptionRows
+          ariaLabel={label}
+          error={!!fieldError}
+          columns={2}
+          selected={current ? [current] : []}
+          onSelect={pick}
+          options={[
+            { value: "included", label: "Dahil", description: "Misafir yakıt için ayrıca ödeme yapmaz." },
+            { value: "excluded", label: "Dahil değil", description: "Yakıt ücreti fiyata eklenmez; ilanda “dahil değil” yazar." },
+          ]}
+        />
+        {fieldError ? <p className="text-caption text-danger-600">Yakıt için bir seçenek işaretle.</p> : null}
+      </div>
+    );
   }
 
   const rows = (

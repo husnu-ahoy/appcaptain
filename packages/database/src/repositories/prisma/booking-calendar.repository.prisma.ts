@@ -3,8 +3,11 @@ import type {
   BookingCalendarRepository,
   CreateBlockData,
   CreateMockReservationData,
+  DayPriceRow,
   UpdateBlockData,
 } from "../booking-calendar.repository.js";
+
+const dayStart = (day: string) => new Date(`${day}T00:00:00.000Z`);
 import { toBlockResponseDTO, toMockReservationRow } from "../booking-calendar.repository.js";
 
 export class PrismaBookingCalendarRepository
@@ -100,6 +103,45 @@ export class PrismaBookingCalendarRepository
       where: { boatId_listingModelKey: { boatId, listingModelKey } },
       update: { price, currency },
       create: { boatId, listingModelKey, price, currency },
+    });
+  }
+
+  // Gün bazlı fiyat: boat_seasonal_prices tablosunda her gün için tek satır
+  // (startDate = endDate = o gün, UTC gece yarısı). Aralık satırları da okunur.
+  async listDayPrices(boatId: string, from?: string, to?: string): Promise<DayPriceRow[]> {
+    const rows = await prisma.boatSeasonalPrice.findMany({
+      where: {
+        boatId,
+        ...(to ? { startDate: { lte: dayStart(to) } } : {}),
+        ...(from ? { endDate: { gte: dayStart(from) } } : {}),
+      },
+      orderBy: { startDate: "asc" },
+    });
+    const out: DayPriceRow[] = [];
+    for (const r of rows) {
+      for (let d = new Date(r.startDate); d <= r.endDate; d = new Date(d.getTime() + 86_400_000)) {
+        const date = d.toISOString().slice(0, 10);
+        if ((from && date < from) || (to && date > to)) continue;
+        out.push({ date, listingModelKey: r.listingModelKey, price: Number(r.price), currency: r.currency });
+      }
+    }
+    return out;
+  }
+
+  async setDayPrices(boatId: string, listingModelKey: string, days: string[], price: number, currency: string) {
+    await prisma.$transaction([
+      prisma.boatSeasonalPrice.deleteMany({
+        where: { boatId, listingModelKey, startDate: { in: days.map(dayStart) }, endDate: { in: days.map(dayStart) } },
+      }),
+      prisma.boatSeasonalPrice.createMany({
+        data: days.map((day) => ({ boatId, listingModelKey, startDate: dayStart(day), endDate: dayStart(day), price, currency })),
+      }),
+    ]);
+  }
+
+  async clearDayPrices(boatId: string, listingModelKey: string, days: string[]) {
+    await prisma.boatSeasonalPrice.deleteMany({
+      where: { boatId, listingModelKey, startDate: { in: days.map(dayStart) }, endDate: { in: days.map(dayStart) } },
     });
   }
 

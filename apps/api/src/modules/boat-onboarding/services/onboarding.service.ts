@@ -50,6 +50,7 @@ import {
   istanbulServicesText,
   getIstanbulHarbour,
   isIstanbulBoat,
+  ISTANBUL_SKIPPED_FEATURE_KEYS,
   missingIstanbulSections,
   readIstanbulProfile,
   serializeIstanbulProfile,
@@ -102,7 +103,12 @@ export async function buildBoatTypeFeaturesSchemaForBoat(boatId: string) {
   const modelKeys = await listingModelKeysForBoat(boatId);
   if (modelKeys.length === 0) return buildBoatTypeFeaturesSchema([]);
   const fields = await onboardingLookupRepository.getAllFields();
-  const required = getRequiredFeatureKeysForStep(fields, modelKeys);
+  let required = getRequiredFeatureKeysForStep(fields, modelKeys);
+  // İstanbul ilanı fiyata dahil mürettebat sayısını ve kabin ayrıntılarını sormaz.
+  const row = await prisma.boat.findUnique({ where: { id: boatId }, select: { structuredRules: true } });
+  if (isIstanbulBoat(row?.structuredRules as Record<string, unknown> | null)) {
+    required = required.filter((key) => !ISTANBUL_SKIPPED_FEATURE_KEYS.includes(key));
+  }
   return buildBoatTypeFeaturesSchema(required);
 }
 

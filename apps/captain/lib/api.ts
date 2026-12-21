@@ -430,6 +430,16 @@ export const api = {
   ) =>
     request<void>(`/boats/${boatId}/calendar/pricing`, { method: "PATCH", body }),
 
+  /** Standart fiyattan farklı günler. */
+  listDayPrices: (boatId: string) =>
+    request<import("@ahoy/shared").DayPriceDTO[]>(`/boats/${boatId}/calendar/day-prices`),
+
+  setDayPrices: (boatId: string, body: import("@ahoy/shared").SetDayPriceInput) =>
+    request<import("@ahoy/shared").DayPriceDTO[]>(`/boats/${boatId}/calendar/day-prices`, { method: "PUT", body }),
+
+  clearDayPrices: (boatId: string, body: import("@ahoy/shared").ClearDayPriceInput) =>
+    request<void>(`/boats/${boatId}/calendar/day-prices/clear`, { method: "POST", body }),
+
   listMockReservations: (boatId: string) =>
     request<import("@ahoy/shared").MockReservationDTO[]>(
       `/boats/${boatId}/calendar/mock-reservations`

@@ -93,6 +93,8 @@ export function writeIncludedFeePair(
  *  - dahil değil, tura göre değişir: contactForFuelCost = true (ilanda "kaptanla netleştirilir")
  */
 export const FUEL_INCLUDED_NOTE = "Fiyata dahil";
+/** İstanbul akışında "yakıt dahil değil" cevabı; ilanda bu metin görünür. */
+export const FUEL_EXCLUDED_NOTE = "Fiyata dahil değil";
 
 export type FuelMode = "included" | "priced" | "ask" | "";
 

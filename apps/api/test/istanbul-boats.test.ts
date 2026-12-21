@@ -192,7 +192,17 @@ const FULL = {
   ports: ["kuleli"],
   schedule: { startTime: "09:00", endTime: "23:00", minHours: 2, specialDayMinHours: 4 },
   capacity: { dining: 10 },
-  conditions: { alcohol: "yes", outside_food: "paid", pets: "no", smoking: "no", music: "yes" },
+  conditions: {
+    alcohol: "yes",
+    outside_alcohol: "no",
+    outside_food: "paid",
+    tea_coffee: "yes",
+    kitchen: "no",
+    barbecue: "no",
+    pets: "no",
+    smoking: "no",
+    music: "yes",
+  },
   payment: { remainingMethods: ["cash", "transfer"], depositType: "percent_20", cancellationPolicy: "flexible" },
 };
 
@@ -469,12 +479,46 @@ test("an Istanbul listing cannot go to review with sections missing", async () =
 
 test("the payment section writes the prepayment share and the cancellation policy to their rule keys", async () => {
   const boat = await newBoat("istanbul");
-  const res = await save(boat.id, { payment: { remainingMethods: ["card"], depositType: "percent_50", cancellationPolicy: "strict" } });
+  const res = await save(boat.id, { payment: { remainingMethods: ["card"], depositType: "percent_20", cancellationPolicy: "strict" } });
   assert.equal(res.statusCode, 200, res.body);
   const stored = boats.get(boat.id)!;
-  assert.equal(stored.rules.deposit_type_payment_before, "percent_50", "the key the checkout reads");
+  assert.equal(stored.rules.deposit_type_payment_before, "percent_20", "the key the checkout reads");
   assert.equal(stored.rules.cancellation_policy, "strict");
   assert.deepEqual(profileOf(boat.id).payment, { remainingMethods: ["card"] }, "the profile keeps only the payment methods");
+});
+
+test("full payment to Ahoy Boat needs no on-board payment method", async () => {
+  const boat = await newBoat("istanbul");
+  const res = await save(boat.id, { payment: { remainingMethods: [], depositType: "full", cancellationPolicy: "flexible" } });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(boats.get(boat.id)!.rules.deposit_type_payment_before, "full");
+  assert.deepEqual(profileOf(boat.id).payment, { remainingMethods: [] });
+});
+
+test("only the two payment choices are accepted, and 20/80 needs an on-board method", async () => {
+  const boat = await newBoat("istanbul");
+  const fifty = await save(boat.id, { payment: { remainingMethods: ["cash"], depositType: "percent_50", cancellationPolicy: "flexible" } });
+  assert.equal(fifty.statusCode, 400, fifty.body);
+  const noMethod = await save(boat.id, { payment: { remainingMethods: [], depositType: "percent_20", cancellationPolicy: "flexible" } });
+  assert.equal(noMethod.statusCode, 400, noMethod.body);
+  assert.match(noMethod.body, /En az bir ödeme yolu seç/);
+  assert.equal(boats.get(boat.id)!.rules.deposit_type_payment_before, undefined, "nothing written");
+});
+
+test("the cabin answer alone does not count as the conditions screen", async () => {
+  const boat = await newBoat("istanbul");
+  const stored = boats.get(boat.id)!;
+  // The features step (Kabin + Tuvalet) saves only this answer.
+  assert.equal((await save(boat.id, { ...FULL, conditions: { cabins: "no" } })).statusCode, 200);
+  Object.assign(stored, { completedSteps: [...ALL_STEPS], ready: true, photos: 1, pricing: 1 });
+  const early = await call("POST", `/api/v1/boats/${boat.id}/submit`, { token });
+  assert.equal(early.statusCode, 400, early.body);
+  assert.equal(early.json().message, "Eksik bölümler: Tekne koşulları");
+
+  assert.equal((await save(boat.id, { conditions: { ...FULL.conditions, cabins: "no" } })).statusCode, 200);
+  assert.equal(profileOf(boat.id).conditions.cabins, "no", "the cabin answer is kept");
+  stored.ready = true;
+  assert.equal((await call("POST", `/api/v1/boats/${boat.id}/submit`, { token })).statusCode, 200);
 });
 
 test("a draft whose payment section predates the two answers is asked for them", async () => {

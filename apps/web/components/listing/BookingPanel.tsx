@@ -129,8 +129,8 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
 
   const unit = priceUnit(price?.listingModelKey)
   const estimate = useMemo(
-    () => estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime),
-    [price, trip],
+    () => estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime, boat.dayPrices),
+    [price, trip, boat.dayPrices],
   )
   const ready = tripIsComplete(trip, hourly)
 
@@ -279,7 +279,8 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
           <dl className="sh-bk-sum">
             <div>
               <dt>
-                {formatMoney(price.price, price.currency)} × {estimate.label}
+                {estimate.unitPrice != null ? `${formatMoney(estimate.unitPrice, price.currency)} × ` : ''}
+                {estimate.label}
               </dt>
               <dd>{formatMoney(estimate.total, price.currency)}</dd>
             </div>
@@ -356,7 +357,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
         blocked={blocked}
         confirmLabel="Devam et"
         footerNote={v => {
-          const e = estimatePrice(price, v.range.start, v.range.end, v.startTime, v.endTime)
+          const e = estimatePrice(price, v.range.start, v.range.end, v.startTime, v.endTime, boat.dayPrices)
           return e && price ? (
             <>
               <b>{formatMoney(e.total, price.currency)}</b> · {e.label}

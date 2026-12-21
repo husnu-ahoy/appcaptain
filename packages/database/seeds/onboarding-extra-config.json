@@ -5,7 +5,8 @@
     { "key": "sailboat", "label": "Sailboat", "sort_order": 2 },
     { "key": "catamaran", "label": "Catamaran", "sort_order": 3 },
     { "key": "gulet", "label": "Gulet", "sort_order": 4 },
-    { "key": "rib", "label": "RIB / Day Boat", "sort_order": 5 }
+    { "key": "rib", "label": "RIB / Day Boat", "sort_order": 5 },
+    { "key": "tour_boat", "label": "Tour boat", "sort_order": 6 }
   ],
   "listing_models": [
     { "key": "hourly", "label": "Hourly", "sort_order": 1 },

@@ -2,13 +2,21 @@ import type {
   BookingListQuery,
   CreateBookingInput,
 } from "@ahoy/shared";
-import { BoatStatus, PLATFORM_COMMISSION_RATE } from "@ahoy/shared";
+import {
+  BoatStatus,
+  ISTANBUL_OFFER_KIND_LABELS,
+  ISTANBUL_OFFER_UNIT_LABELS,
+  PLATFORM_COMMISSION_RATE,
+  istanbulBookableOffers,
+  isIstanbulBoat,
+  readIstanbulProfile,
+} from "@ahoy/shared";
 import {
   bookingPaymentRepository,
   bookingRepository,
   guestConversationRepository,
 } from "@ahoy/database";
-import { conflict, forbidden, HttpError, notFound } from "../../../lib/errors.js";
+import { badRequest, conflict, forbidden, HttpError, notFound } from "../../../lib/errors.js";
 import { notifyBookingApproved, notifyBookingRejected, notifyBookingRequested } from "../../../lib/mail/notify.js";
 
 const fmtDay = (d: Date) => d.toISOString().slice(0, 10);
@@ -38,7 +46,11 @@ export async function createBooking(input: CreateBookingInput) {
     );
   }
 
-  const result = await bookingRepository.createIfAvailable(input, captainId);
+  const { offerIds, ...request } = input;
+  const offerText = describeSelectedOffers(boat.structuredRules, offerIds);
+  const message = [request.message?.trim(), offerText].filter(Boolean).join("\n\n") || null;
+
+  const result = await bookingRepository.createIfAvailable({ ...request, message }, captainId);
   if (!result.ok) {
     throw conflict(
       `Bu tarihler için zaten bir rezervasyon var (${fmtDay(result.conflict.startDate)} → ${fmtDay(result.conflict.endDate)}).`
@@ -64,6 +76,31 @@ export async function createBooking(input: CreateBookingInput) {
   // The guest gets a receipt and the captain the request (no-op without a mail provider).
   await notifyBookingRequested(booking.id);
   return booking;
+}
+
+/**
+ * İstanbul ilanında misafirin seçtiği menü / paket / ekstralar, kaptanın talepte
+ * okuyacağı metin olarak. Fiyatlar ilandaki gibidir; kesin tutarı kaptan onayda yazar.
+ */
+export function describeSelectedOffers(
+  rules: Record<string, unknown> | null,
+  offerIds: string[] | undefined
+): string | null {
+  if (!offerIds || offerIds.length === 0) return null;
+  if (!isIstanbulBoat(rules)) throw badRequest("Bu ilanda seçilebilir ekstra yok");
+  const offers = istanbulBookableOffers(readIstanbulProfile(rules));
+  const wanted = new Set(offerIds);
+  const known = new Set(offers.map((o) => o.id));
+  if ([...wanted].some((id) => !known.has(id))) {
+    throw badRequest("Seçilen ekstralardan biri artık ilanda yok. Sayfayı yenileyip tekrar seç.");
+  }
+  // İlandaki sırayla: menüler, paketler, ekstralar.
+  const picked = offers.filter((o) => wanted.has(o.id));
+  const money = (n: number) => `₺${Math.round(n).toLocaleString("tr-TR")}`;
+  const lines = picked.map(
+    (o) => `• ${ISTANBUL_OFFER_KIND_LABELS[o.kind]}: ${o.name} — ${money(o.price)} ${ISTANBUL_OFFER_UNIT_LABELS[o.unit]}`
+  );
+  return ["Seçilen ekstralar:", ...lines].join("\n");
 }
 
 export function getAvailability(boatId: string) {

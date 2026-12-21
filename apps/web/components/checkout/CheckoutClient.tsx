@@ -22,14 +22,23 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import { toBoatDetailViewModel, type SerializedBoatDTO } from '@ahoy/shared'
+import {
+  ISTANBUL_OFFER_UNIT_LABELS,
+  istanbulBookableOffers,
+  isIstanbulBoat,
+  readIstanbulProfile,
+  toBoatDetailViewModel,
+  type IstanbulOffer,
+  type IstanbulOfferKind,
+  type SerializedBoatDTO,
+} from '@ahoy/shared'
 import AuthModal from '@/components/auth/AuthModal'
 import HostAvatar from '@/components/listing/HostAvatar'
 import TripPickerModal, { tripIsComplete, type TripValue } from '@/components/listing/TripPickerModal'
 import { buildRules } from '@/components/listing/listingRules'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { fetchAvailability, submitBooking, type BlockedRange } from '@/lib/api'
-import { checkoutHref, depositRatio, estimatePrice, parseCheckoutParams } from '@/lib/bookingPrice'
+import { checkoutHref, depositRatio, estimatePrice, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
 import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, toISODate } from '@/lib/boatFormat'
 import { toRentalType } from '@/lib/pricing'
 import { supabase } from '@/lib/supabase'
@@ -42,7 +51,19 @@ const PAY_OPTIONS: { key: PayMethod; icon: typeof CreditCard; title: string; des
   { key: 'transfer', icon: Building2, title: 'Havale / EFT', desc: 'Kaptan onayından sonra banka havalesiyle ödersin.', how: 'havale veya EFT ile' },
 ]
 
-const STEP_TITLES = ['Ne zaman ödeyeceğini seç', 'Ödeme yöntemini seç', 'Kaptana bir mesaj yaz', 'Talebini gözden geçir']
+type StepId = 'extras' | 'when' | 'method' | 'message' | 'review'
+const STEP_TITLE: Record<StepId, string> = {
+  extras: 'Ekstraları seç',
+  when: 'Ne zaman ödeyeceğini seç',
+  method: 'Ödeme yöntemini seç',
+  message: 'Kaptana bir mesaj yaz',
+  review: 'Talebini gözden geçir',
+}
+const OFFER_GROUPS: { kind: IstanbulOfferKind; title: string }[] = [
+  { kind: 'menus', title: 'Yemek menüleri' },
+  { kind: 'packages', title: 'Paketler' },
+  { kind: 'extras', title: 'Ekstra hizmetler' },
+]
 
 interface Props {
   boat: SerializedBoatDTO
@@ -58,6 +79,15 @@ export default function CheckoutClient({ boat, search }: Props) {
   const hourly = price?.listingModelKey === 'hourly'
   const capRaw = Number(boat.features.find(f => f.key === 'capacity')?.value ?? 8)
   const maxGuests = Number.isFinite(capRaw) && capRaw > 0 ? capRaw : 8
+
+  // İstanbul ilanı: misafir menü / paket / ekstraları burada seçer; ödeme şekli kaptanın seçtiğidir.
+  const rulesMap = boat.structuredRules as Record<string, unknown> | null
+  const istanbul = isIstanbulBoat(rulesMap)
+  const offers = useMemo(() => (istanbul ? istanbulBookableOffers(readIstanbulProfile(rulesMap)) : []), [istanbul, rulesMap])
+  const stepIds: StepId[] = offers.length > 0 ? ['extras', 'when', 'method', 'message', 'review'] : ['when', 'method', 'message', 'review']
+  const titles = stepIds.map(id => STEP_TITLE[id])
+  const last = stepIds.length
+  const idOf = (n: number) => stepIds[n - 1]
 
   const [trip, setTrip] = useState<TripValue>({
     range: { start: initial.start, end: hourly ? initial.start : initial.end },
@@ -75,6 +105,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   const [payWhen, setPayWhen] = useState<PayWhen>('full')
   const [pay, setPay] = useState<PayMethod>('card')
   const [agree, setAgree] = useState(false)
+  const [picked, setPicked] = useState<string[]>([])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -125,9 +156,21 @@ export default function CheckoutClient({ boat, search }: Props) {
     )
   }, [trip, ready, boat.id, price?.listingModelKey, hourly])
 
-  const estimate = estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime)
-  const ratio = depositRatio((boat.structuredRules as Record<string, unknown> | null)?.deposit_type_payment_before)
+  const estimate = estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime, boat.dayPrices)
+  const depositKey = rulesMap?.deposit_type_payment_before
+  const ratio = depositRatio(depositKey)
   const canSplit = !!ratio && ratio < 1
+  // İstanbul'da misafir yalnız kaptanın seçtiği yolu görür: %20 + %80 teknede ya da tamamı.
+  const fixedPay: PayWhen | null = istanbul ? (depositKey === 'full' ? 'full' : canSplit ? 'split' : null) : null
+  useEffect(() => {
+    if (fixedPay) setPayWhen(fixedPay)
+  }, [fixedPay])
+
+  const tripHours = hourly && trip.startTime && trip.endTime ? Math.max(0, (minutesOf(trip.endTime) - minutesOf(trip.startTime)) / 60) : 1
+  const offerCost = (o: IstanbulOffer) => (o.unit === 'person' ? o.price * trip.guests : o.unit === 'hour' ? o.price * tripHours : o.price)
+  const pickedOffers = offers.filter(o => picked.includes(o.id))
+  const extrasTotal = pickedOffers.reduce((sum, o) => sum + offerCost(o), 0)
+  const totalAmount = estimate ? estimate.total + extrasTotal : null
   const rules = useMemo(
     () => buildRules(boat.structuredRules as Record<string, unknown> | null, model.contactForFuelCost, model.fuelCostNote),
     [boat.structuredRules, model.contactForFuelCost, model.fuelCostNote],
@@ -148,10 +191,12 @@ export default function CheckoutClient({ boat, search }: Props) {
     : 'Tarih seçilmedi'
 
   const whenText =
-    payWhen === 'split' && canSplit && estimate
-      ? `Onaydan sonra ${money(estimate.total * ratio!)} · kalanı ${money(estimate.total * (1 - ratio!))}`
-      : estimate
-        ? `Onaydan sonra tamamı: ${money(estimate.total)}`
+    payWhen === 'split' && canSplit && totalAmount != null
+      ? istanbul
+        ? `Onaydan sonra ${money(totalAmount * ratio!)} · teknede ${money(totalAmount * (1 - ratio!))}`
+        : `Onaydan sonra ${money(totalAmount * ratio!)} · kalanı ${money(totalAmount * (1 - ratio!))}`
+      : totalAmount != null
+        ? `Onaydan sonra tamamı: ${money(totalAmount)}`
         : 'Onaydan sonra tamamı'
 
   /* ---------- doğrulama + adım geçişi ---------- */
@@ -160,12 +205,12 @@ export default function CheckoutClient({ boat, search }: Props) {
   const validateStep = (n: number) => {
     const e: Record<string, string> = {}
     if (n === 1 && !ready) e.trip = 'Devam etmek için tarih seç.'
-    if (n === 3) {
+    if (idOf(n) === 'message') {
       if (form.name.trim().length < 2) e.name = 'Ad soyad en az 2 karakter olmalı.'
       if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = 'Geçerli bir e-posta adresi gir.'
       if (form.phone.trim() && form.phone.replace(/\D/g, '').length < 10) e.phone = 'Geçerli bir telefon numarası gir.'
     }
-    if (n === 4 && !agree) e.agree = 'Devam etmek için koşulları kabul etmelisin.'
+    if (idOf(n) === 'review' && !agree) e.agree = 'Devam etmek için koşulları kabul etmelisin.'
     setErrors(e)
     if (e.trip) setPickerOpen(true)
     return Object.keys(e).length === 0
@@ -189,9 +234,9 @@ export default function CheckoutClient({ boat, search }: Props) {
   const next = () => {
     if (!validateStep(step)) return
     // Önceden tamamlanan bir adım düzenlendiyse kalınan yere dön.
-    if (step < 4) return goTo(reached > step + 1 ? reached : step + 1)
+    if (step < last) return goTo(reached > step + 1 ? reached : step + 1)
     // Göndermeden önce tarih ve iletişim adımlarını son kez doğrula.
-    for (const n of [1, 3]) {
+    for (const n of [1, stepIds.indexOf('message') + 1]) {
       if (!validateStep(n)) return goTo(n)
     }
     if (!captcha.check()) return
@@ -203,7 +248,13 @@ export default function CheckoutClient({ boat, search }: Props) {
     if (!trip.range.start || !trip.range.end) return
     setSubmitting(true)
     const payLines = [
-      `Ödeme zamanı: ${payWhen === 'split' && canSplit ? `Ön ödeme (%${Math.round(ratio! * 100)}) + kalan` : 'Tamamı onaydan sonra'}`,
+      `Ödeme zamanı: ${
+        payWhen === 'split' && canSplit
+          ? istanbul
+            ? `%${Math.round(ratio! * 100)} onaydan sonra, %${Math.round((1 - ratio!) * 100)} teknede`
+            : `Ön ödeme (%${Math.round(ratio! * 100)}) + kalan`
+          : 'Tamamı onaydan sonra'
+      }`,
       `Ödeme yöntemi: ${PAY_OPTIONS.find(o => o.key === pay)!.title}`,
     ]
     try {
@@ -219,6 +270,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         startTime: hourly ? trip.startTime : null,
         endTime: hourly ? trip.endTime : null,
         message: [form.message.trim(), payLines.join('\n')].filter(Boolean).join('\n\n'),
+        ...(picked.length > 0 ? { offerIds: picked } : {}),
       }, captcha.token)
       setDone(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -239,6 +291,18 @@ export default function CheckoutClient({ boat, search }: Props) {
     },
     'aria-invalid': !!errors[key],
   })
+
+  const baseLabel = !price
+    ? ''
+    : estimate
+      ? `${estimate.unitPrice != null ? `${formatMoney(estimate.unitPrice, price.currency)} × ` : ''}${estimate.label}`
+      : listingModelLabel(price.listingModelKey, price.listingModelLabel)
+  const extrasRows = pickedOffers.map(o => (
+    <div key={o.id}>
+      <dt>{o.name}</dt>
+      <dd>{money(offerCost(o))}</dd>
+    </div>
+  ))
 
   /* ---------- sağ sütun: özet ---------- */
   const listingRow = (
@@ -298,9 +362,10 @@ export default function CheckoutClient({ boat, search }: Props) {
           <b>Fiyat ayrıntıları</b>
           <dl>
             <div>
-              <dt>{estimate ? `${formatMoney(price.price, price.currency)} × ${estimate.label}` : listingModelLabel(price.listingModelKey, price.listingModelLabel)}</dt>
+              <dt>{baseLabel}</dt>
               <dd>{estimate ? money(estimate.total) : money(price.price)}</dd>
             </div>
+            {extrasRows}
             <div className="sh-co-green">
               <dt>Bugün ödenecek</dt>
               <dd>{money(0)}</dd>
@@ -310,7 +375,7 @@ export default function CheckoutClient({ boat, search }: Props) {
             <span>
               Toplam <u>{price.currency}</u>
             </span>
-            <b>{estimate ? money(estimate.total) : '—'}</b>
+            <b>{totalAmount != null ? money(totalAmount) : '—'}</b>
           </div>
           <button type="button" className="sh-co-link" onClick={() => setBreakdownOpen(true)}>
             Fiyat dökümü
@@ -350,7 +415,7 @@ export default function CheckoutClient({ boat, search }: Props) {
           <span>
             <b>Toplam fiyat</b>
             <p>
-              {estimate ? money(estimate.total) : '—'} <u>{price.currency}</u>
+              {totalAmount != null ? money(totalAmount) : '—'} <u>{price.currency}</u>
             </p>
           </span>
           <button type="button" className="sh-co-pill" onClick={() => setBreakdownOpen(true)}>
@@ -373,18 +438,19 @@ export default function CheckoutClient({ boat, search }: Props) {
     <PriceBreakdown onClose={closeBreakdown}>
       <dl className="sh-co-bd">
         <div>
-          <dt>{estimate ? `${formatMoney(price.price, price.currency)} × ${estimate.label}` : listingModelLabel(price.listingModelKey, price.listingModelLabel)}</dt>
+          <dt>{baseLabel}</dt>
           <dd>{estimate ? money(estimate.total) : money(price.price)}</dd>
         </div>
-        {estimate && canSplit && (
+        {extrasRows}
+        {totalAmount != null && canSplit && payWhen === 'split' && (
           <>
             <div>
               <dt>Kaptan onayından sonra (%{Math.round(ratio! * 100)} ön ödeme)</dt>
-              <dd>{money(estimate.total * ratio!)}</dd>
+              <dd>{money(totalAmount * ratio!)}</dd>
             </div>
             <div>
-              <dt>Kalan tutar</dt>
-              <dd>{money(estimate.total * (1 - ratio!))}</dd>
+              <dt>{istanbul ? 'Teknede kaptana' : 'Kalan tutar'}</dt>
+              <dd>{money(totalAmount * (1 - ratio!))}</dd>
             </div>
           </>
         )}
@@ -396,7 +462,7 @@ export default function CheckoutClient({ boat, search }: Props) {
           <dt>
             Toplam <u>{price.currency}</u>
           </dt>
-          <dd>{estimate ? money(estimate.total) : '—'}</dd>
+          <dd>{totalAmount != null ? money(totalAmount) : '—'}</dd>
         </div>
       </dl>
       <p className="sh-co-fine">Kesin tutar kaptan onayında netleşir. Ekstralar ve yakıt ayrıca belirtilir.</p>
@@ -483,18 +549,67 @@ export default function CheckoutClient({ boat, search }: Props) {
   if (schedule?.checkIn) ruleItems.push({ key: 'schedule', icon: Sailboat, text: `Giriş ${schedule.checkIn}, çıkış ${schedule.checkOut ?? '—'}.` })
   for (const h of rules.house) ruleItems.push({ key: h.label, icon: ShieldCheck, text: houseRuleText(h) })
 
-  const stepBody: Record<number, ReactNode> = {
-    1: (
+  const stepBody: Record<StepId, ReactNode> = {
+    extras: (
+      <>
+        <p className="sh-co-extras-intro">İstersen turuna menü, paket ya da ekstra hizmet ekle. Kesin tutarı kaptan onayda yazar.</p>
+        {OFFER_GROUPS.map(({ kind, title }) => {
+          const list = offers.filter(o => o.kind === kind)
+          if (list.length === 0) return null
+          return (
+            <div key={kind} className="sh-co-extras">
+              <h3 className="sh-co-sub">{title}</h3>
+              <ul>
+                {list.map(o => {
+                  const on = picked.includes(o.id)
+                  return (
+                    <li key={o.id}>
+                      <label className={`sh-co-extra${on ? ' is-on' : ''}`}>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() => setPicked(prev => (prev.includes(o.id) ? prev.filter(x => x !== o.id) : [...prev, o.id]))}
+                        />
+                        <span className="sh-co-extra-text">
+                          <b>{o.name}</b>
+                          {o.description ? <small>{o.description}</small> : null}
+                        </span>
+                        <span className="sh-co-extra-price">
+                          <b>{price ? formatMoney(o.price, price.currency) : o.price}</b>
+                          <small>{ISTANBUL_OFFER_UNIT_LABELS[o.unit]}</small>
+                        </span>
+                      </label>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )
+        })}
+        {errors.trip && <p className="sh-co-err">{errors.trip}</p>}
+      </>
+    ),
+    when: (
       <>
         <div className="sh-co-options" role="radiogroup" aria-label="Ödeme zamanı">
-          <Option checked={payWhen === 'full'} onSelect={() => setPayWhen('full')} title={estimate ? `Onaydan sonra ${money(estimate.total)} öde` : 'Onaydan sonra tamamını öde'}>
-            Kaptan talebini onayladığında tutarın tamamını ödersin.
-          </Option>
-          {canSplit && (
-            <Option checked={payWhen === 'split'} onSelect={() => setPayWhen('split')} title="Bir kısmını onaydan sonra, kalanını daha sonra öde">
-              {estimate
-                ? `Onaydan sonra ${money(estimate.total * ratio!)} (%${Math.round(ratio! * 100)}), kalan ${money(estimate.total * (1 - ratio!))} kaptanın belirttiği zamanda ödenir. Ek ücret alınmaz.`
-                : `Onaydan sonra %${Math.round(ratio! * 100)} ön ödeme, kalanı daha sonra. Ek ücret alınmaz.`}
+          {fixedPay !== 'split' && (
+            <Option checked={payWhen === 'full'} onSelect={() => setPayWhen('full')} title={totalAmount != null ? `Onaydan sonra ${money(totalAmount)} öde` : 'Onaydan sonra tamamını öde'}>
+              {istanbul ? 'Kaptan talebini onayladığında tutarın tamamını Ahoy Boat üzerinden ödersin. Teknede ödeme yapılmaz.' : 'Kaptan talebini onayladığında tutarın tamamını ödersin.'}
+            </Option>
+          )}
+          {canSplit && fixedPay !== 'full' && (
+            <Option
+              checked={payWhen === 'split'}
+              onSelect={() => setPayWhen('split')}
+              title={istanbul ? `%${Math.round(ratio! * 100)} şimdi ayır, %${Math.round((1 - ratio!) * 100)} teknede öde` : 'Bir kısmını onaydan sonra, kalanını daha sonra öde'}
+            >
+              {istanbul
+                ? totalAmount != null
+                  ? `Onaydan sonra ${money(totalAmount * ratio!)} Ahoy Boat üzerinden, kalan ${money(totalAmount * (1 - ratio!))} teknede kaptana ödenir.`
+                  : `Onaydan sonra %${Math.round(ratio! * 100)} Ahoy Boat üzerinden, kalan %${Math.round((1 - ratio!) * 100)} teknede kaptana ödenir.`
+                : totalAmount != null
+                  ? `Onaydan sonra ${money(totalAmount * ratio!)} (%${Math.round(ratio! * 100)}), kalan ${money(totalAmount * (1 - ratio!))} kaptanın belirttiği zamanda ödenir. Ek ücret alınmaz.`
+                  : `Onaydan sonra %${Math.round(ratio! * 100)} ön ödeme, kalanı daha sonra. Ek ücret alınmaz.`}
             </Option>
           )}
         </div>
@@ -504,7 +619,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         {errors.trip && <p className="sh-co-err">{errors.trip}</p>}
       </>
     ),
-    2: (
+    method: (
       <>
         <div className="sh-co-options" role="radiogroup" aria-label="Ödeme yöntemi">
           {PAY_OPTIONS.map(({ key, icon: Icon, title, desc }) => (
@@ -518,7 +633,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         </p>
       </>
     ),
-    3: (
+    message: (
       <>
         <div className="sh-co-host">
           <HostAvatar name={hostName} src={owner?.avatarUrl ?? null} size={52} />
@@ -565,7 +680,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         {(errors.name || errors.email || errors.phone) && <p className="sh-co-err">{errors.name ?? errors.email ?? errors.phone}</p>}
       </>
     ),
-    4: (
+    review: (
       <>
         <dl className="sh-co-review">
           <div>
@@ -588,6 +703,12 @@ export default function CheckoutClient({ boat, search }: Props) {
               <small>En fazla {maxGuests} kişi</small>
             </dd>
           </div>
+          {pickedOffers.length > 0 && (
+            <div>
+              <dt>Ekstralar</dt>
+              <dd>{pickedOffers.map(o => o.name).join(', ')}</dd>
+            </div>
+          )}
           <div>
             <dt>Ödeme</dt>
             <dd>{whenText}</dd>
@@ -631,14 +752,15 @@ export default function CheckoutClient({ boat, search }: Props) {
     ),
   }
 
-  const stepSummary: Record<number, string> = {
-    1: whenText,
-    2: PAY_OPTIONS.find(o => o.key === pay)!.title,
-    3: [form.name.trim(), form.email.trim()].filter(Boolean).join(' · ') || 'İletişim bilgileri',
-    4: '',
+  const stepSummary: Record<StepId, string> = {
+    extras: pickedOffers.length > 0 ? pickedOffers.map(o => o.name).join(', ') : 'Ekstra seçilmedi',
+    when: whenText,
+    method: PAY_OPTIONS.find(o => o.key === pay)!.title,
+    message: [form.name.trim(), form.email.trim()].filter(Boolean).join(' · ') || 'İletişim bilgileri',
+    review: '',
   }
 
-  const primaryLabel = step === 4 ? (submitting ? 'Gönderiliyor…' : 'Rezervasyon talebi gönder') : 'Sonraki'
+  const primaryLabel = step === last ? (submitting ? 'Gönderiliyor…' : 'Rezervasyon talebi gönder') : 'Sonraki'
 
   /* ---------- sayfa ---------- */
   return (
@@ -654,7 +776,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         </Link>
         <h1>
           <span className="sh-co-title-d">Rezervasyon talebi</span>
-          <span className="sh-co-title-m">{step === 1 ? 'İncele ve devam et' : STEP_TITLES[step - 1]}</span>
+          <span className="sh-co-title-m">{step === 1 ? 'İncele ve devam et' : titles[step - 1]}</span>
         </h1>
         <Link href={listingUrl} className="sh-icon-btn sh-co-close" aria-label="Kapat">
           <X size={20} />
@@ -665,7 +787,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         <div className="sh-co-main">
           {step === 1 && mobileSummary}
 
-          {STEP_TITLES.map((title, i) => {
+          {titles.map((title, i) => {
             const n = i + 1
             const active = n === step
             const completed = n < reached && !active
@@ -682,14 +804,14 @@ export default function CheckoutClient({ boat, search }: Props) {
                     </button>
                   )}
                 </header>
-                {completed && stepSummary[n] && <p className="sh-co-step-sum">{stepSummary[n]}</p>}
+                {completed && stepSummary[idOf(n)!] && <p className="sh-co-step-sum">{stepSummary[idOf(n)!]}</p>}
                 {active && (
                   <div className="sh-co-step-body">
-                    {stepBody[n]}
+                    {stepBody[idOf(n)!]}
                     <div className="sh-co-step-foot">
-                      <button type="button" className={`sh-co-next${n === 4 ? ' sh-co-next--wide is-final' : ''}`} onClick={next} disabled={submitting}>
-                        {submitting && n === 4 && <Loader2 size={18} className="sh-spin" aria-hidden="true" />}
-                        {n === 4 ? primaryLabel : 'Sonraki'}
+                      <button type="button" className={`sh-co-next${n === last ? ' sh-co-next--wide is-final' : ''}`} onClick={next} disabled={submitting}>
+                        {submitting && n === last && <Loader2 size={18} className="sh-spin" aria-hidden="true" />}
+                        {n === last ? primaryLabel : 'Sonraki'}
                       </button>
                     </div>
                   </div>
@@ -718,12 +840,12 @@ export default function CheckoutClient({ boat, search }: Props) {
 
       {/* mobil alt çubuk: ilerleme + ana buton */}
       <div className="sh-co-bar">
-        <div className="sh-co-progress" aria-hidden="true">
-          {STEP_TITLES.map((t, i) => (
+        <div className="sh-co-progress" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${titles.length}, 1fr)` }}>
+          {titles.map((t, i) => (
             <span key={t} className={i < step ? 'is-on' : undefined} />
           ))}
         </div>
-        <button type="button" className={`sh-co-next sh-co-next--bar${step === 4 ? ' is-final' : ''}`} onClick={next} disabled={submitting}>
+        <button type="button" className={`sh-co-next sh-co-next--bar${step === last ? ' is-final' : ''}`} onClick={next} disabled={submitting}>
           {submitting && <Loader2 size={18} className="sh-spin" aria-hidden="true" />}
           {primaryLabel}
         </button>

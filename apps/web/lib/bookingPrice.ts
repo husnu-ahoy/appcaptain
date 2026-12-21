@@ -12,6 +12,15 @@ export interface PriceOption {
 export interface Estimate {
   label: string
   total: number
+  /** Birim fiyat: seçilen günlerin hepsi aynı fiyattaysa o fiyat, değilse null (karışık). */
+  unitPrice: number | null
+}
+
+/** Kaptanın takvimde belirli günlere verdiği fiyat (SerializedBoatDTO.dayPrices). */
+export interface DayPrice {
+  date: string
+  listingModelKey: string
+  price: number
 }
 
 /** "10:30" → 630 dakika */
@@ -30,23 +39,34 @@ export function estimatePrice(
   end: Date | null,
   startTime?: string | null,
   endTime?: string | null,
+  dayPrices?: readonly DayPrice[] | null,
 ): Estimate | null {
   if (!option || !start || !end) return null
   const nights = Math.max(0, Math.round((end.getTime() - start.getTime()) / DAY))
+  // Gün bazlı fiyat varsa o gün için onu, yoksa standart fiyatı kullan.
+  const special = new Map(
+    (dayPrices ?? []).filter(d => d.listingModelKey === option.listingModelKey).map(d => [d.date, d.price]),
+  )
+  const priceOn = (offset: number) => special.get(toISODate(new Date(start.getTime() + offset * DAY))) ?? option.price
+  const sumDays = (count: number) => {
+    const list = Array.from({ length: count }, (_, i) => priceOn(i))
+    return { total: list.reduce((a, b) => a + b, 0), unitPrice: list.every(p => p === list[0]) ? (list[0] ?? option.price) : null }
+  }
   switch (option.listingModelKey) {
     case 'hourly': {
       if (!startTime || !endTime) return null
       const hours = (minutesOf(endTime) - minutesOf(startTime)) / 60
       if (hours <= 0) return null
-      return { label: `${hours.toLocaleString('tr-TR')} saat`, total: hours * option.price }
+      const unit = priceOn(0)
+      return { label: `${hours.toLocaleString('tr-TR')} saat`, total: hours * unit, unitPrice: unit }
     }
     case 'daily':
-      return { label: `${nights + 1} gün`, total: (nights + 1) * option.price }
+      return { label: `${nights + 1} gün`, ...sumDays(nights + 1) }
     case 'overnight':
-      return nights > 0 ? { label: `${nights} gece`, total: nights * option.price } : null
+      return nights > 0 ? { label: `${nights} gece`, ...sumDays(nights) } : null
     case 'weekly_charter': {
       const weeks = Math.max(1, Math.ceil(nights / 7))
-      return { label: `${weeks} hafta`, total: weeks * option.price }
+      return { label: `${weeks} hafta`, total: weeks * option.price, unitPrice: option.price }
     }
     default:
       return null

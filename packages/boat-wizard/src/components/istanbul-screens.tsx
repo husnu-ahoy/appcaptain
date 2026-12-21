@@ -28,9 +28,10 @@ import {
 import {
   ISTANBUL_CANCELLATION_POLICIES,
   ISTANBUL_CANCELLATION_RULE_KEY,
+  ISTANBUL_CABIN_CONDITION_KEY,
   ISTANBUL_CONDITIONS,
+  ISTANBUL_DEPOSIT_CHOICES,
   ISTANBUL_DEPOSIT_RULE_KEY,
-  ISTANBUL_DEPOSIT_TYPES,
   ISTANBUL_HARBOURS,
   ISTANBUL_LIMITS,
   ISTANBUL_OFFER_UNIT_LABELS,
@@ -44,7 +45,7 @@ import {
   readIstanbulProfile,
   type IstanbulCancellationPolicy,
   type IstanbulConditionAnswer,
-  type IstanbulDepositType,
+  type IstanbulDepositChoice,
   type IstanbulOffer,
   type IstanbulOfferKind,
   type IstanbulOfferUnit,
@@ -378,7 +379,9 @@ export function IstanbulConditionsScreen({ boat, onSaved, goBack }: IstanbulScre
   const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
   const [answers, setAnswers] = useState<Record<string, IstanbulConditionAnswer>>(profile.conditions ?? {});
   const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
-  const unanswered = ISTANBUL_CONDITIONS.filter((c) => !answers[c.key]).length;
+  // Kabin sorusu "Tekne" ekranının Kabin + Tuvalet sekmesinde sorulur; kayıttaki cevap korunur.
+  const questions = ISTANBUL_CONDITIONS.filter((c) => c.key !== ISTANBUL_CABIN_CONDITION_KEY);
+  const unanswered = questions.filter((c) => !answers[c.key]).length;
 
   return (
     <Screen
@@ -393,7 +396,7 @@ export function IstanbulConditionsScreen({ boat, onSaved, goBack }: IstanbulScre
       errorSummary={errorSummary}
     >
       <div className="divide-y divide-gray-200 border-y border-gray-200">
-        {ISTANBUL_CONDITIONS.map((c) => (
+        {questions.map((c) => (
           <div
             key={c.key}
             data-field={c.key}
@@ -509,6 +512,7 @@ const OFFER_KINDS: Record<
       perBooking("Gül Buketi"),
       perBooking("Karışık Kır Çiçeği Buketi"),
       perPerson("Servis Hizmeti"),
+      perBooking("Servis Elemanı"),
       perHour("Fasıl Ekibi"),
       perHour("Kemancı"),
       perBooking("Boğazda Lazer Gösterisi"),
@@ -834,10 +838,19 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
 /* 5. Rezervasyon ve ödeme                                             */
 /* ------------------------------------------------------------------ */
 
-const DEPOSIT_OPTIONS: Record<IstanbulDepositType, { label: string; tag: string; share: number; description: string }> = {
-  percent_20: { label: "Yüzde 20", tag: "%20", share: 0.2, description: "Kalan %80 teknede ödenir." },
-  percent_50: { label: "Yarısı", tag: "%50", share: 0.5, description: "Kalan %50 teknede ödenir." },
-  full: { label: "Tamamı", tag: "%100", share: 1, description: "Tutarın hepsi rezervasyonda ödenir." },
+const DEPOSIT_OPTIONS: Record<IstanbulDepositChoice, { label: string; tag: string; share: number; description: string }> = {
+  percent_20: {
+    label: "%20 ön ödeme, %80 teknede",
+    tag: "%20 + %80",
+    share: 0.2,
+    description: "Misafir %20'yi rezervasyonda Ahoy Boat'a öder, kalan %80'i teknede sana öder.",
+  },
+  full: {
+    label: "Tam ödeme",
+    tag: "%100",
+    share: 1,
+    description: "Misafir tutarın tamamını rezervasyonda Ahoy Boat'a öder. Teknede ödeme alınmaz.",
+  },
 };
 
 const PAYMENT_METHOD_ICONS = { cash: faMoneyBillWave, transfer: faBuildingColumns, card: faCreditCard } as const;
@@ -852,7 +865,10 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
   const storedPolicy = rules[ISTANBUL_CANCELLATION_RULE_KEY];
 
   const [approval, setApproval] = useState<"INSTANT" | "MANUAL" | "">(profile.payment ? boat.approvalType : "");
-  const [deposit, setDeposit] = useState<IstanbulDepositType | "">(isOneOf(ISTANBUL_DEPOSIT_TYPES, storedDeposit) ? storedDeposit : "");
+  // Eski "%50" kaydı artık sunulmuyor: kaptan iki seçenekten birini yeniden seçer.
+  const [deposit, setDeposit] = useState<IstanbulDepositChoice | "">(
+    isOneOf(ISTANBUL_DEPOSIT_CHOICES, storedDeposit) ? storedDeposit : ""
+  );
   const [methods, setMethods] = useState<IstanbulPaymentMethod[]>(profile.payment?.remainingMethods ?? []);
   const [policy, setPolicy] = useState<IstanbulCancellationPolicy | "">(
     isOneOf(ISTANBUL_CANCELLATION_POLICIES, storedPolicy) ? storedPolicy : ""
@@ -866,8 +882,8 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
 
   const missing = [
     approval === "" ? "onay biçimini" : null,
-    deposit === "" ? "ön ödeme oranını" : null,
-    methods.length === 0 ? "ödeme yolunu" : null,
+    deposit === "" ? "ödeme şeklini" : null,
+    deposit === "percent_20" && methods.length === 0 ? "teknede ödeme yolunu" : null,
     policy === "" ? "iptal koşulunu" : null,
   ].filter(Boolean) as string[];
 
@@ -875,8 +891,8 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
     if (approval && approval !== boat.approvalType) await api.updateApprovalType(boat.id, approval);
     return api.updateIstanbulProfile(boat.id, {
       payment: {
-        remainingMethods: methods,
-        depositType: deposit as IstanbulDepositType,
+        remainingMethods: deposit === "full" ? [] : methods,
+        depositType: deposit as IstanbulDepositChoice,
         cancellationPolicy: policy as IstanbulCancellationPolicy,
       },
     });
@@ -885,7 +901,7 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
   return (
     <Screen
       title="Rezervasyon ve ödeme"
-      description="Rezervasyonların nasıl onaylanacağını, misafirin ne kadar ön ödeme yapacağını ve iptal koşulunu belirle."
+      description="Rezervasyonların nasıl onaylanacağını, misafirin nasıl ödeyeceğini ve iptal koşulunu belirle."
       goBack={goBack}
       busy={busy}
       disabled={missing.length > 0}
@@ -918,16 +934,16 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
       </section>
 
       <section data-field="depositType">
-        <SectionTitle hint="Misafirin rezervasyon sırasında ödediği pay. Kalan tutar teknede ödenir.">
-          Ön ödeme ne kadar olsun?
+        <SectionTitle hint="Misafir rezervasyonda yalnızca seçtiğin ödeme şeklini görür.">
+          Misafir nasıl ödesin?
         </SectionTitle>
         <OptionRows
-          ariaLabel="Ön ödeme oranı"
-          columns={3}
+          ariaLabel="Ödeme şekli"
+          columns={2}
           error={!!fieldErrors.depositType}
           selected={deposit ? [deposit] : []}
           onSelect={setDeposit}
-          options={ISTANBUL_DEPOSIT_TYPES.map((value) => ({
+          options={ISTANBUL_DEPOSIT_CHOICES.map((value) => ({
             value,
             label: DEPOSIT_OPTIONS[value].label,
             tag: DEPOSIT_OPTIONS[value].tag,
@@ -941,35 +957,35 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
               <dd className="font-bold text-ink">{formatPrice(sample)}</dd>
             </div>
             <div>
-              <dt className="text-gray-500">Ön ödeme</dt>
+              <dt className="text-gray-500">Rezervasyonda Ahoy Boat'a</dt>
               <dd className="font-bold text-ink">{formatPrice(Math.round(sample * DEPOSIT_OPTIONS[deposit].share))}</dd>
             </div>
             <div>
-              <dt className="text-gray-500">Teknede ödenecek</dt>
+              <dt className="text-gray-500">Teknede sana</dt>
               <dd className="font-bold text-ink">{formatPrice(sample - Math.round(sample * DEPOSIT_OPTIONS[deposit].share))}</dd>
             </div>
           </dl>
         ) : null}
       </section>
 
-      <section data-field="remainingMethods">
-        <SectionTitle hint="Birden fazla seçebilirsin. Teknede eklenen ekstralar için de geçerlidir.">
-          Teknede ödemeyi nasıl alıyorsun?
-        </SectionTitle>
-        <OptionRows
-          multiple
-          ariaLabel="Teknede ödeme yolları"
-          columns={3}
-          error={!!fieldErrors.remainingMethods}
-          selected={methods}
-          onSelect={(m) => setMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))}
-          options={ISTANBUL_PAYMENT_METHODS.map((value) => ({
-            value,
-            label: ISTANBUL_PAYMENT_METHOD_LABELS[value],
-            icon: PAYMENT_METHOD_ICONS[value],
-          }))}
-        />
-      </section>
+      {deposit === "percent_20" ? (
+        <section data-field="remainingMethods">
+          <SectionTitle hint="Kalan %80 için. Birden fazla seçebilirsin.">Teknede ödemeyi nasıl alıyorsun?</SectionTitle>
+          <OptionRows
+            multiple
+            ariaLabel="Teknede ödeme yolları"
+            columns={3}
+            error={!!fieldErrors.remainingMethods}
+            selected={methods}
+            onSelect={(m) => setMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))}
+            options={ISTANBUL_PAYMENT_METHODS.map((value) => ({
+              value,
+              label: ISTANBUL_PAYMENT_METHOD_LABELS[value],
+              icon: PAYMENT_METHOD_ICONS[value],
+            }))}
+          />
+        </section>
+      ) : null}
 
       <section data-field="cancellationPolicy">
         <SectionTitle hint="Misafir rezervasyondan önce bu koşulu görür.">İptal koşulun hangisi?</SectionTitle>
@@ -1038,7 +1054,11 @@ export function IstanbulSummary({ profile }: { profile: IstanbulProfile }) {
         <SummaryRow label="Paketler">{offerLine(profile.packages)}</SummaryRow>
         <SummaryRow label="Ekstra hizmetler">{offerLine(profile.extras)}</SummaryRow>
         <SummaryRow label="Teknede ödeme">
-          {payment ? payment.remainingMethods.map((m) => ISTANBUL_PAYMENT_METHOD_LABELS[m]).join(" · ") : "Girilmedi"}
+          {!payment
+            ? "Girilmedi"
+            : payment.remainingMethods.length > 0
+              ? payment.remainingMethods.map((m) => ISTANBUL_PAYMENT_METHOD_LABELS[m]).join(" · ")
+              : "Yok, tamamı rezervasyonda ödenir"}
         </SummaryRow>
       </dl>
     </section>

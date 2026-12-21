@@ -92,6 +92,21 @@ function boatPlanUrlFromBoat(boat: {
   return legacy?.trim() ? legacy : null;
 }
 
+/** Gün bazlı fiyatlar (bugün ve sonrası, en fazla ~13 ay), gün gün açılmış. */
+function futureDayPrices(rows: FullBoat["seasonalPrices"]) {
+  const today = new Date().toISOString().slice(0, 10);
+  const limit = new Date(Date.now() + 400 * 86_400_000).toISOString().slice(0, 10);
+  const out: Array<{ date: string; listingModelKey: string; price: number; currency: string }> = [];
+  for (const r of rows) {
+    for (let t = r.startDate.getTime(); t <= r.endDate.getTime(); t += 86_400_000) {
+      const date = new Date(t).toISOString().slice(0, 10);
+      if (date < today || date > limit) continue;
+      out.push({ date, listingModelKey: r.listingModelKey, price: Number(r.price), currency: r.currency });
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
 function serialize(boat: FullBoat): SerializedBoatDTO {
   const boatPlanUrl = boatPlanUrlFromBoat(boat);
   const features = boat.featureValues
@@ -150,6 +165,7 @@ function serialize(boat: FullBoat): SerializedBoatDTO {
       price: Number(p.price),
       currency: p.currency,
     })),
+    dayPrices: futureDayPrices(boat.seasonalPrices),
     extras: boat.extras.map(toExtraDTO),
     documents: boat.documents.map(toDocumentDTO),
     cabinConfigurations: boat.cabinConfigurations.map((c) => ({

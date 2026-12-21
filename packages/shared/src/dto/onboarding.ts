@@ -193,6 +193,11 @@ export interface SerializedBoatDTO {
   amenities: BoatAmenityDTO[];
   photos: BoatPhotoDTO[];
   pricing: BoatPricingDTO[];
+  /**
+   * Standart fiyattan farklı günler (bugünden itibaren), kaptan takviminde girilir.
+   * Eski API sürümleri göndermez.
+   */
+  dayPrices?: Array<{ date: string; listingModelKey: string; price: number; currency: string }>;
   extras: BoatExtraDTO[];
   documents: BoatDocumentDTO[];
   engineType: import("../enums").EngineType | null;

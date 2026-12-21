@@ -456,6 +456,49 @@ export async function updateCalendarPrice(
 }
 
 // -------------------------------------------------------------------
+// Day prices (one day's price differs from the standard price)
+// -------------------------------------------------------------------
+
+function eachDay(startDate: string, endDate: string): string[] {
+  const out: string[] = [];
+  for (let t = Date.parse(`${startDate}T00:00:00Z`); t <= Date.parse(`${endDate}T00:00:00Z`); t += 86_400_000) {
+    out.push(new Date(t).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
+export async function listDayPrices(boatId: string, user: AuthUser, from?: string, to?: string) {
+  await loadBoatForCalendar(boatId, user);
+  return bookingCalendarRepository.listDayPrices(boatId, from, to);
+}
+
+export async function setDayPrices(
+  boatId: string,
+  input: { listingModelKey: string; startDate: string; endDate: string; price: number; currency: string },
+  user: AuthUser,
+) {
+  await loadBoatForCalendar(boatId, user);
+  const enabledKeys = await bookingCalendarRepository.getBoatListingModelKeys(boatId);
+  if (!enabledKeys.includes(input.listingModelKey)) {
+    throw badRequest(`Listing model ${input.listingModelKey} is not enabled for this boat`);
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  if (input.endDate < today) throw badRequest("Geçmiş günlerin fiyatı değiştirilemez");
+  const days = eachDay(input.startDate < today ? today : input.startDate, input.endDate);
+  await bookingCalendarRepository.setDayPrices(boatId, input.listingModelKey, days, input.price, input.currency || "TRY");
+  return bookingCalendarRepository.listDayPrices(boatId, days[0], days.at(-1));
+}
+
+export async function clearDayPrices(
+  boatId: string,
+  input: { listingModelKey: string; startDate: string; endDate: string },
+  user: AuthUser,
+) {
+  await loadBoatForCalendar(boatId, user);
+  await bookingCalendarRepository.clearDayPrices(boatId, input.listingModelKey, eachDay(input.startDate, input.endDate));
+}
+
+// -------------------------------------------------------------------
 // Mock reservations (test tool — captain panel only)
 // -------------------------------------------------------------------
 

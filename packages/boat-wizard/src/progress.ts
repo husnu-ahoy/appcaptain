@@ -1,6 +1,7 @@
 import {
   STEP_ORDER,
   isIstanbulBoat,
+  isIstanbulConditionsAnswered,
   isIstanbulPaymentAnswered,
   readIstanbulProfile,
   type IstanbulProfile,
@@ -45,7 +46,7 @@ export const ISTANBUL_SCREEN_CHECKS: IstanbulScreenCheck[] = [
   { id: "amenities", label: "Donanımlar", stepKey: "AMENITIES", done: stepDone("AMENITIES") },
   { id: "ports", label: "Kalkış limanı", done: (_s, p) => p.ports !== undefined },
   { id: "schedule", label: "Tur düzeni", done: (_s, p) => p.schedule !== undefined },
-  { id: "conditions", label: "Tekne koşulları", done: (_s, p) => p.conditions !== undefined },
+  { id: "conditions", label: "Tekne koşulları", done: (_s, p) => isIstanbulConditionsAnswered(p) },
   { id: "description", label: "Başlık ve açıklama", stepKey: "DESCRIPTION_RULES", done: stepDone("DESCRIPTION_RULES") },
   { id: "photos", label: "Fotoğraflar", stepKey: "PHOTOS", done: stepDone("PHOTOS") },
   { id: "pricing", label: "Fiyat", stepKey: "PRICING", done: stepDone("PRICING") },

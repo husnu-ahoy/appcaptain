@@ -11,7 +11,14 @@ export const BOAT_TYPE_LABELS_TR: Record<string, string> = {
   catamaran: "Katamaran",
   gulet: "Gulet",
   rib: "Şişme bot",
+  tour_boat: "Gezi teknesi",
 };
+
+/**
+ * Yalnız İstanbul ilanlarında sunulan tekne tipleri (Boğaz gezi tekneleri). Ege ve
+ * Akdeniz akışında listelenmez. Veritabanına eklenmesi gerekir (boat_type_options).
+ */
+export const ISTANBUL_ONLY_BOAT_TYPES: readonly string[] = ["tour_boat"];
 
 export function getBoatTypeLabel(key: string, fallback: string): string {
   return BOAT_TYPE_LABELS_TR[key] ?? fallback;

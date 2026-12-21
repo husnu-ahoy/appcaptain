@@ -89,6 +89,12 @@ export interface BookingCalendarRepository {
   getBoatOwnerById(boatId: string): Promise<string | null>;
   /** Upserts the price for a single listing model without touching other models. */
   updateModelPrice(boatId: string, listingModelKey: string, price: number, currency: string): Promise<void>;
+  /** Gün bazlı fiyatlar (her satır tek gün). `from`/`to` dahil, "YYYY-MM-DD". */
+  listDayPrices(boatId: string, from?: string, to?: string): Promise<DayPriceRow[]>;
+  /** Verilen günlerin fiyatını yazar (varsa eskisinin yerine). */
+  setDayPrices(boatId: string, listingModelKey: string, days: string[], price: number, currency: string): Promise<void>;
+  /** Verilen günleri standart fiyata döndürür. */
+  clearDayPrices(boatId: string, listingModelKey: string, days: string[]): Promise<void>;
   createMockReservation(data: CreateMockReservationData): Promise<MockReservationRow>;
   listMockReservations(boatId: string, start: Date, end: Date): Promise<MockReservationRow[]>;
   deleteMockReservation(id: string): Promise<void>;
@@ -125,3 +131,10 @@ export type BookingCalendarBlockRow = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+export interface DayPriceRow {
+  date: string;
+  listingModelKey: string;
+  price: number;
+  currency: string;
+}

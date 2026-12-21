@@ -48,6 +48,8 @@ export interface CreateBookingInput {
   startTime?: string | null;
   endTime?: string | null;
   message?: string | null;
+  /** İstanbul ilanında misafirin seçtiği menü / paket / ekstra kimlikleri. */
+  offerIds?: string[];
 }
 
 export interface BookingListQuery {
