@@ -59,6 +59,7 @@ import MessageCaptainModal from './MessageCaptainModal'
 import AhoyAssistant from '@/components/chat/AhoyAssistant'
 import { groupAmenities, missingAmenities, type AmenityGroup, type MissingAmenity } from './amenityCatalog'
 import { DEFAULT_SPEC_ICON, SPEC_GROUPS, SPEC_ICONS, boatTypeIcon, type FeatureIcon } from './featureIcons'
+import { AcArt, CalendarDayArt, CancelArt, FoodArt, FuelArt, HourglassArt, PawArt, PaymentArt, SmokeArt, WineArt, type TermsArt } from './TermsArt'
 import { buildRules } from './listingRules'
 
 interface Props {
@@ -86,6 +87,8 @@ interface Row {
 /** Başlık + açıklama (öne çıkanlar, koşullar, kurallar). */
 interface Note {
   icon?: AnyIcon
+  /** Renkli, üç boyutlu görünümlü çizim; varsa çizgi ikonun yerine geçer (ücret/koşul ve kural satırları). */
+  art?: TermsArt
   title: string
   text: string
 }
@@ -262,18 +265,19 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
 
   /* ---------- ücret ve koşullar ---------- */
   const terms: Note[] = [
-    minDuration && { icon: Hourglass, title: `Minimum kiralama: ${minDuration}`, text: `Bu tekne en az ${minDuration} için kiralanabilir.` },
-    weeklyDay && { icon: CalendarDays, title: `Haftalık teslim günü: ${weeklyDay}`, text: `Haftalık kiralamalarda giriş ve çıkış ${weeklyDay} günü yapılır.` },
+    minDuration && { icon: Hourglass, art: HourglassArt, title: `Minimum kiralama: ${minDuration}`, text: `Bu tekne en az ${minDuration} için kiralanabilir.` },
+    weeklyDay && { icon: CalendarDays, art: CalendarDayArt, title: `Haftalık teslim günü: ${weeklyDay}`, text: `Haftalık kiralamalarda giriş ve çıkış ${weeklyDay} günü yapılır.` },
     model.contactForFuelCost
-      ? { icon: Fuel, title: 'Yakıt: kaptanla netleştirilir', text: 'Yakıt ücreti rotaya ve seyir süresine göre kaptanla birlikte belirlenir.' }
+      ? { icon: Fuel, art: FuelArt, title: 'Yakıt: kaptanla netleştirilir', text: 'Yakıt ücreti rotaya ve seyir süresine göre kaptanla birlikte belirlenir.' }
       : model.fuelCostNote
         ? model.fuelCostNote === FUEL_INCLUDED_NOTE
-          ? { icon: Fuel, title: 'Yakıt fiyata dahil', text: 'Yakıt için ayrıca ödeme yapılmaz.' }
-          : { icon: Fuel, title: `Yakıt: ${model.fuelCostNote}`, text: 'Yakıt ücreti kullanıma göre hesaplanır.' }
+          ? { icon: Fuel, art: FuelArt, title: 'Yakıt fiyata dahil', text: 'Yakıt için ayrıca ödeme yapılmaz.' }
+          : { icon: Fuel, art: FuelArt, title: `Yakıt: ${model.fuelCostNote}`, text: 'Yakıt ücreti kullanıma göre hesaplanır.' }
         : null,
-    acUsage && { icon: Snowflake, title: `Klima kullanımı: ${acUsage}`, text: 'Kaptanın belirlediği günlük klima kullanım süresidir.' },
+    acUsage && { icon: Snowflake, art: AcArt, title: `Klima kullanımı: ${acUsage}`, text: 'Kaptanın belirlediği günlük klima kullanım süresidir.' },
     {
       icon: CreditCard,
+      art: PaymentArt,
       title: model.depositLabel ? `Ödeme: ${model.depositLabel}` : 'Ödeme',
       text: model.depositLabel
         ? `Kaptan talebini onayladıktan sonra ${model.depositLabel.toLocaleLowerCase('tr')} alınır; o zamana kadar ödeme yapmazsın.`
@@ -281,6 +285,7 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
     },
     model.cancellationLabel && {
       icon: CalendarX2,
+      art: CancelArt,
       title: `İptal politikası: ${model.cancellationLabel.replace(/ iptal$/, '')}`,
       text: 'Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana sorabilirsin.',
     },
@@ -289,10 +294,10 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
   /* ---------- tekne kuralları ---------- */
   const house: Note[] = r.house.map(h => {
     if (h.label === 'Evcil hayvan')
-      return { icon: PawPrint, title: 'Evcil hayvan', text: h.allowed ? `Kabul ediliyor${h.note ? ` (${h.note.toLocaleLowerCase('tr')})` : ''}` : 'Kabul edilmiyor' }
-    if (h.label.startsWith('Sigara')) return { icon: Cigarette, title: 'Sigara', text: 'Yalnızca açık alanda içilebilir' }
-    if (h.label === 'Alkol') return { icon: Wine, title: 'Alkol', text: h.allowed ? 'Serbest' : 'İzin verilmiyor' }
-    return { icon: Utensils, title: h.label, text: h.allowed ? 'Serbest' : 'İzin verilmiyor' }
+      return { icon: PawPrint, art: PawArt, title: 'Evcil hayvan', text: h.allowed ? `Kabul ediliyor${h.note ? ` (${h.note.toLocaleLowerCase('tr')})` : ''}` : 'Kabul edilmiyor' }
+    if (h.label.startsWith('Sigara')) return { icon: Cigarette, art: SmokeArt, title: 'Sigara', text: 'Yalnızca açık alanda içilebilir' }
+    if (h.label === 'Alkol') return { icon: Wine, art: WineArt, title: 'Alkol', text: h.allowed ? 'Serbest' : 'İzin verilmiyor' }
+    return { icon: Utensils, art: FoodArt, title: h.label, text: h.allowed ? 'Serbest' : 'İzin verilmiyor' }
   })
 
   const desc = model.description ?? ''
@@ -645,10 +650,10 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
             {terms.length > 0 && (
               <section className="sh-ld-sec sh-ld-wide">
                 <h2 className="sh-ld-h2">Ücret ve koşullar</h2>
-                <ul className="sh-ld-cols sh-ld-cols--ico">
-                  {terms.map(({ icon: Icon, title, text }) => (
+                <ul className="sh-ld-cols sh-ld-cols--ico sh-ld-cols--art">
+                  {terms.map(({ icon: Icon, art: Art, title, text }) => (
                     <li key={title}>
-                      {Icon && <Icon size={28} strokeWidth={1.4} aria-hidden="true" />}
+                      {Art ? <Art size={56} /> : Icon && <Icon size={28} strokeWidth={1.4} aria-hidden="true" />}
                       <div>
                         <b>{title}</b>
                         <p>{text}</p>
@@ -671,10 +676,10 @@ export default function ListingDetail({ boat, similar, initialStart, initialEnd,
               <section className="sh-ld-sec sh-ld-wide">
                 <h2 className="sh-ld-h2">Tekne kuralları</h2>
                 {house.length > 0 && (
-                  <ul className="sh-ld-cols sh-ld-cols--ico">
-                    {house.map(({ icon: Icon, title, text }) => (
+                  <ul className="sh-ld-cols sh-ld-cols--ico sh-ld-cols--art">
+                    {house.map(({ icon: Icon, art: Art, title, text }) => (
                       <li key={title}>
-                        {Icon && <Icon size={28} strokeWidth={1.4} aria-hidden="true" />}
+                        {Art ? <Art size={56} /> : Icon && <Icon size={28} strokeWidth={1.4} aria-hidden="true" />}
                         <div>
                           <b>{title}</b>
                           <p>{text}</p>
