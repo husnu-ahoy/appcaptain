@@ -12,6 +12,7 @@ import {
   BadgePercent,
   CalendarDays,
   ChevronRight,
+  Compass,
   Heart,
   Info,
   LifeBuoy,
@@ -21,6 +22,7 @@ import {
   MapPin,
   Menu,
   MessageSquare,
+  Sailboat,
   Search,
   Settings,
   Gift,
@@ -32,6 +34,7 @@ import { Logo } from '@/components/home/Logo'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 import { applyPendingInvite } from '@/lib/invite'
 import { displayName, initials } from '@/lib/account'
+import { kindBySlug } from '@/lib/listingUrl'
 
 
 function fmtShort(d: Date) {
@@ -51,16 +54,27 @@ const DEFAULT_SUGGESTIONS: LocationSuggestion[] = [
   { label: 'Antalya', sub: 'Antalya, Türkiye' },
 ]
 
+/** Tekne sayfaları: liste, tip sayfaları (/motoryat-kiralama/...) ve ilanlar. */
+const isBoatPath = (p: string) =>
+  p.startsWith('/tekne-kiralama') || p.startsWith('/listing') || kindBySlug(p.split('/')[1] ?? '') !== null
+const isExperiencePath = (p: string) => p.startsWith('/deneyimler')
+
 /** Masaüstü header'ın ortasındaki sayfa bağlantıları (sayfa en üstteyken). */
 const NAV_LINKS: { href: string; label: string; match: (path: string) => boolean }[] = [
-  { href: '/tekne-kiralama', label: 'Tekneler', match: p => p.startsWith('/tekne-kiralama') || p.startsWith('/listing') },
-  { href: '/deneyimler', label: 'Deneyimler', match: p => p.startsWith('/deneyimler') },
+  { href: '/tekne-kiralama', label: 'Tekneler', match: isBoatPath },
+  { href: '/deneyimler', label: 'Deneyimler', match: isExperiencePath },
   { href: '/neden-ahoy', label: 'Neden AhoyBoat', match: p => p.startsWith('/neden-ahoy') },
 ]
 
+/** Telefonda header'daki bağlantılar gizli: Tekneler ve Deneyimler menüde (sahibin isteği, 12-21). */
+const PHONE_NAV_LINKS: { href: string; label: string; icon: LucideIcon; match: (path: string) => boolean }[] = [
+  { href: '/tekne-kiralama', label: 'Tekneler', icon: Sailboat, match: isBoatPath },
+  { href: '/deneyimler', label: 'Deneyimler', icon: Compass, match: isExperiencePath },
+]
+
 /**
- * Menünün orta bölümü (ikonlu, sağda ok). Tekneler, Deneyimler, Neden Ahoy Boat, Forum, Deniz Rehberi,
- * Rota Haritası, Kaptanlar ve Kaptan Paneli menüde yok (sahibin isteği, 12-20).
+ * Menünün orta bölümü (ikonlu, sağda ok). Neden Ahoy Boat, Forum, Deniz Rehberi, Rota Haritası, Kaptanlar ve
+ * Kaptan Paneli menüde yok (sahibin isteği, 12-20); Tekneler ve Deneyimler yalnız telefonda var (12-21).
  */
 const USER_MENU_LINKS = [
   { href: '/cashback', label: 'Cashback Programı', icon: BadgePercent },
@@ -307,8 +321,14 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
 
               {userMenuOpen && (
                 <div className="nav-user-dropdown" role="menu" aria-label="Kullanıcı menüsü">
+                  {/* nav-ud-phone yalnız telefonda, nav-ud-desk yalnız masaüstünde görünür (ahoy.css). Telefonda
+                      İstek listesi, Mesajlar ve Rezervasyonlarım "Profil" başlığının altında (sahibin isteği, 12-21);
+                      oturum yoksa bu sayfalar giriş ister (AccountGate). */}
                   {user ? (
                     <>
+                      <p className="nav-ud-title nav-ud-phone" role="none">
+                        Profil
+                      </p>
                       <div className="nav-ud-me" role="none">
                         <span className="nav-ud-me-ava" aria-hidden="true">
                           {initials(user)}
@@ -318,7 +338,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                           {user.email && <small>{user.email}</small>}
                         </span>
                       </div>
-                      <div className="nav-ud-divider" aria-hidden="true" />
+                      <div className="nav-ud-divider nav-ud-desk" aria-hidden="true" />
                       <div className="nav-ud-section">
                         {USER_MENU_ACCOUNT.map(({ href, label, icon }) => (
                           <Link
@@ -350,9 +370,34 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                         >
                           <MenuRow icon={LogIn} label="Giriş yap veya kayıt ol" />
                         </button>
+                        {USER_MENU_ACCOUNT.map(({ href, label, icon }) => (
+                          <Link
+                            key={href}
+                            href={href}
+                            className={`nav-ud-item nav-ud-phone${pathname === href ? ' is-current' : ''}`}
+                            role="menuitem"
+                            onClick={() => setUserMenuOpen(false)}
+                          >
+                            <MenuRow icon={icon} label={label} chevron />
+                          </Link>
+                        ))}
                       </div>
                     </>
                   )}
+                  <div className="nav-ud-divider nav-ud-phone" aria-hidden="true" />
+                  <div className="nav-ud-section nav-ud-phone">
+                    {PHONE_NAV_LINKS.map(({ href, label, icon, match }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        className={`nav-ud-item${match(pathname) ? ' is-current' : ''}`}
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        <MenuRow icon={icon} label={label} chevron />
+                      </Link>
+                    ))}
+                  </div>
                   <div className="nav-ud-divider" aria-hidden="true" />
                   <div className="nav-ud-section">
                     {user && (
@@ -368,7 +413,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                     {!user && (
                       <Link
                         href="/favorilerim"
-                        className={`nav-ud-item${pathname === '/favorilerim' ? ' is-current' : ''}`}
+                        className={`nav-ud-item nav-ud-desk${pathname === '/favorilerim' ? ' is-current' : ''}`}
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
                       >
