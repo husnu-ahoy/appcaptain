@@ -227,7 +227,7 @@ export function PopularLocations({
 
         <div className="sh-center">
           <Link href={base} className="sh-btn sh-btn--white">
-            Tüm lokasyonları keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+            Tüm lokasyonlara göz at <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -261,7 +261,7 @@ export function PlanTrip({ boats = [], publishedSlugs = [] }: { boats?: PublicBo
           {/* İstanbul haritası, üstünde yayındaki teknelerin konumları; Google Maps anahtarı yoksa eski görsel. */}
           <HomeMap boats={boats} publishedSlugs={publishedSlugs}>
             <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">
-              Tüm tekneleri görüntüle
+              Tekneleri gör
               <Navigation size={20} fill="currentColor" style={{ transform: 'rotate(0deg)' }} aria-hidden="true" />
             </Link>
           </HomeMap>
