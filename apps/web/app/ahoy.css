@@ -809,6 +809,29 @@ a.sh-arrow { text-decoration: none; }
 .sh-cash-title { margin-top: 30px; font-family: var(--sh-sans); font-weight: 700; font-size: 36px; line-height: 44px; letter-spacing: -0.025em; color: var(--sh-ink); }
 .sh-cash-desc { margin-top: 18px; font-family: var(--sh-sans); font-size: 15px; line-height: 20px; color: #4A4A4A; letter-spacing: -0.02em; max-width: 380px; }
 .sh-cash .sh-btn { margin-top: 32px; font-size: 15px; }
+/* 12-21: başlık logonun renklerinde — yazı "boat" laciverti, "%15’e varan" logodaki "ahoy!" gibi eğik turkuaz hap;
+   hap hafifçe sallanır ve üstünden ışık geçer (hareket azaltılmışsa durur) */
+.sh-cash-title--brand { color: #0C2C45; }
+.sh-cash-hl {
+  display: inline-block; margin: 6px 4px 0 0; padding: 0 0.34em 0.06em;
+  border-radius: 0.5em; color: #fff; font-weight: 800;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 44%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 56%) no-repeat #00B4D8;
+  background-size: 250% 100%; background-position: 120% 0;
+  box-shadow: 0 10px 22px -10px rgba(0, 150, 190, 0.7); transform: rotate(-4deg);
+  animation: sh-cash-wobble 4.5s ease-in-out infinite, sh-cash-shine 4.5s ease-in-out infinite;
+}
+@keyframes sh-cash-wobble {
+  0%, 100% { transform: rotate(-4deg); }
+  45% { transform: rotate(-6.5deg) scale(1.05); }
+  60% { transform: rotate(-3deg) scale(1.02); }
+}
+@keyframes sh-cash-shine {
+  0%, 50% { background-position: 120% 0; }
+  80%, 100% { background-position: -20% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-cash-hl { animation: none; }
+}
 
 /* ==========================================================================
    POPÜLER LOKASYONLAR
@@ -881,7 +904,7 @@ a.sh-arrow { text-decoration: none; }
 .sh-map .sh-btn { position: absolute; left: 36.6%; top: 44.4%; height: 48px; font-size: 15px; }
 /* ana sayfa Boğaz haritası (.sh-map'ten ayrı: arama sayfasının .sh-map{height:100%} kuralı buraya karışmasın).
    Düğme sağ altta (sol altta Karaköy durağını örtüyordu); iğne/kart stilleri arama sayfasıyla ortak */
-.sh-hmap { position: relative; }
+.sh-hmap { position: relative; min-width: 0; } /* uzun tekne adı ızgara sütununu genişletmesin */
 .sh-hmap-canvas { position: relative; height: 436px; border-radius: 22px; overflow: hidden; border: 1px solid #E3E8EE; background: #E8EEF3; }
 .sh-hmap-canvas > img { object-fit: cover; }
 .sh-hmap .sh-btn { position: absolute; right: 20px; bottom: 20px; height: 48px; font-size: 15px; z-index: 5; box-shadow: 0 8px 24px -8px rgba(16, 24, 40, 0.45); }
@@ -911,6 +934,26 @@ a.sh-arrow { text-decoration: none; }
 .sh-hmap-place--left::before { right: -14px; top: 50%; transform: translateY(-50%); }
 .sh-hmap-place--left::after { right: -5px; top: 50%; margin-top: -5px; border-radius: 0 2px 0 0; box-shadow: 2px -2px 3px rgba(16, 24, 40, 0.1); }
 .sh-hmap-place:hover { box-shadow: 0 6px 16px rgba(16, 24, 40, 0.28), inset 0 0 0 1px rgba(24, 61, 133, 0.2); z-index: 6; }
+/* 12-21: duraklar düğme; seçilen lacivert, ötekiler soluklaşır; altta durağın tekne listesi */
+.sh-hmap-place { border: 0; cursor: pointer; }
+.sh-hmap-place:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: 2px; }
+.sh-hmap-place.is-active { z-index: 6; background: var(--sh-navy); color: #fff; box-shadow: 0 6px 18px rgba(24, 61, 133, 0.4); }
+.sh-hmap-place.is-active::after { background: var(--sh-navy); }
+.sh-hmap-canvas.has-place .sh-hmap-place:not(.is-active) { opacity: 0.6; }
+.sh-hmap-canvas.has-place .sh-hmap-pin { z-index: 7; } /* seçilen durağın fiyat iğneleri durak etiketlerinin önünde */
+.sh-hmap .sh-hmap-list { top: 12px; left: 12px; right: auto; bottom: auto; width: 272px; max-width: calc(100% - 24px); margin: 0; padding: 14px 14px 12px; font-family: var(--sh-sans); }
+.sh-hmap-list-title { padding-right: 32px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; color: var(--sh-ink); }
+.sh-hmap-list ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.sh-hmap-list li a { display: flex; align-items: center; gap: 10px; padding: 6px 0; color: inherit; text-decoration: none; }
+.sh-hmap-list li + li a { border-top: 1px solid #EEF0F3; }
+.sh-hmap-list-img { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 46px; overflow: hidden; border-radius: 10px; background: #EEF1F5; color: var(--sh-gray); }
+.sh-hmap-list-img img { object-fit: cover; }
+.sh-hmap-list-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sh-hmap-list-body b { overflow: hidden; font-size: 14px; font-weight: 700; color: var(--sh-ink); text-overflow: ellipsis; white-space: nowrap; }
+.sh-hmap-list-body em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--sh-navy); }
+.sh-hmap-list li a:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.sh-hmap-list-empty { margin-top: 6px; font-size: 14px; color: var(--sh-muted); }
+.sh-hmap-list-all { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--sh-navy); text-decoration: underline; text-underline-offset: 3px; }
 
 .sh-hmap-credit { position: absolute; left: 12px; bottom: 6px; z-index: 2; font-family: var(--sh-sans); font-size: 10px; color: rgba(40, 50, 60, 0.7); text-shadow: 0 0 3px #fff, 0 0 3px #fff; pointer-events: none; }
 .sh-app { position: relative; display: block; height: 436px; border-radius: 22px; overflow: hidden; border: 1px solid #E6E2DF; transition: box-shadow 0.2s, transform 0.2s; }
@@ -1602,6 +1645,7 @@ a.sh-arrow { text-decoration: none; }
   .sh-hmap-place { height: 26px; padding: 0 8px 0 4px; gap: 4px; font-size: 11px; }
   .sh-hmap-place img { height: 16px; }
   .sh-hmap-place--lg { display: none; }
+  .sh-hmap .sh-hmap-list { position: relative; top: auto; left: auto; width: auto; max-width: none; border: 1px solid #E3E8EE; border-top: 0; border-bottom-color: #EEF0F3; border-radius: 0; box-shadow: none; }
   .sh-plan-wrap .sh-map .sh-btn { height: 46px; font-size: 14.5px; }
   /* adımlar: yana kayan kartlar (sağdaki kartın ucu görünür) */
   .sh-steps { display: flex; gap: 12px; margin: 20px -24px 0; padding: 0 24px 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 24px; scrollbar-width: none; overscroll-behavior-x: contain; }

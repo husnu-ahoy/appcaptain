@@ -26,10 +26,11 @@ export function CashbackCard() {
               <Logo />
               <span className="sh-cash-chip">Cashback</span>
             </div>
-            <h2 className="sh-cash-title">
+            {/* "%15’e varan" logodaki "ahoy!" gibi eğik turkuaz hap; kalan yazı logodaki "boat" lacivertinde */}
+            <h2 className="sh-cash-title sh-cash-title--brand">
               Her onaylı rezervasyonda
               <br />
-              %15’e varan cashback
+              <span className="sh-cash-hl">%15’e varan</span> cashback
             </h2>
             <p className="sh-cash-desc">
               İlk kiralamada %5’i seç ya da tekrar eden rezervasyonlarda %15 cashback al—bakiye otomatik olarak işlenir.
