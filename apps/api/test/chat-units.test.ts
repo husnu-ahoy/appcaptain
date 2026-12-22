@@ -159,6 +159,16 @@ describe("tools", () => {
     assert.deepEqual(ids(filterBoats(boats, { location: "yalıkavak" })), ["bodrum-motor"]);
   });
 
+  test("a place typed with a district, a suffix or a comma still matches", () => {
+    assert.deepEqual(ids(filterBoats(boats, { location: "Bodrum'da" })), ["bodrum-motor"]);
+    assert.deepEqual(ids(filterBoats(boats, { location: "Yalıkavak, Bodrum" })), ["bodrum-motor"]);
+    assert.deepEqual(ids(filterBoats(boats, { location: "Yalıkavak, Çeşme" })), []);
+  });
+
+  test("for a group the closest fit comes first", () => {
+    assert.deepEqual(ids(filterBoats([...boats].reverse(), { guests: 5 })), ["cesme-sail", "bodrum-motor"]);
+  });
+
   test("type, size, rental type and flags", () => {
     assert.deepEqual(ids(filterBoats(boats, { boat_type: "motoryacht" })), ["bodrum-motor"], "motor_yacht counts as motoryacht");
     assert.deepEqual(ids(filterBoats(boats, { guests: 10 })), ["bodrum-motor"]);

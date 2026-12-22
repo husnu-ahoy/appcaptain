@@ -42,6 +42,9 @@ function chat(payload: unknown, ip = nextIp()) {
   return app.inject({ method: "POST", url: "/api/v1/public/chat", payload: payload as object, remoteAddress: ip });
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const answerOf = (events: any[]) => events.filter((e) => e.type === "delta").map((e) => e.text).join("");
+
 const hello = { messages: [{ role: "user", content: "Merhaba, rezervasyon nasıl kesinleşiyor?" }], page: "/neden-ahoy" };
 
 describe("GET /api/v1/public/chat/status", () => {
@@ -77,7 +80,7 @@ describe("POST /api/v1/public/chat", () => {
     assert.match(String(headers["x-api-key"] ?? headers.authorization), /test-anthropic-key-not-real/);
     assert.equal(body.model, "claude-haiku-5-5");
     assert.equal(body.stream, true);
-    assert.equal(body.max_tokens, 4096);
+    assert.equal(body.max_tokens, 8192);
     assert.deepEqual(body.output_config, { effort: "medium" });
     assert.equal(body.thinking, undefined, "Claude Haiku 5.5 thinks adaptively; no thinking config is sent");
     assert.equal(body.temperature, undefined);
@@ -222,13 +225,44 @@ describe("POST /api/v1/public/chat", () => {
   });
 
   test("a tool call cut off at max_tokens is never run", async () => {
-    script = () => ({
-      blocks: [{ type: "tool_use", id: "toolu_cut", name: "search_boats", rawJson: '{"location": "Bod' }],
-      stopReason: "max_tokens",
-    });
+    script = (request) =>
+      request.body.tools
+        ? { blocks: [{ type: "tool_use", id: "toolu_cut", name: "search_boats", rawJson: '{"location": "Bod' }], stopReason: "max_tokens" }
+        : { blocks: [{ type: "text", text: "Hangi bölgeyi düşünüyorsun?" }] };
     const events = parseEvents((await chat(hello)).body);
-    assert.equal(mock.requests.length, 1, "no second round");
-    assert.ok(events.some((e) => e.type === "notice" && e.code === "max_tokens"));
+    assert.equal(mock.requests.length, 2, "one tool-free request, no tool round");
+    assert.equal(mock.requests[1]!.body.tools, undefined);
+    assert.equal(answerOf(events), "Hangi bölgeyi düşünüyorsun?");
+    assert.equal(events.at(-1).type, "done");
+  });
+
+  test("a transient API error is tried again without the visitor noticing", async () => {
+    script = (_req, index) => (index === 0 ? { blocks: [], status: 529 } : { blocks: [{ type: "text", text: "Buradayım." }] });
+    const events = parseEvents((await chat(hello)).body);
+    assert.equal(answerOf(events), "Buradayım.");
+    assert.equal(events.some((e) => e.type === "error"), false);
+  });
+
+  test("when the round after a search fails, a short answer uses the result already found", async () => {
+    script = (request, index) => {
+      if (index === 0) return { blocks: [{ type: "thinking" }, { type: "tool_use", id: "toolu_1", name: "get_experience_details", input: { experience_id: "ornek-gun-batimi" } }], stopReason: "tool_use" };
+      return request.body.tools ? { blocks: [], status: 400 } : { blocks: [{ type: "text", text: "Bu bir örnek deneyim." }] };
+    };
+    const events = parseEvents((await chat(hello)).body);
+    const rescue = mock.requests.at(-1)!.body;
+    assert.deepEqual(rescue.thinking, { type: "disabled" });
+    assert.deepEqual(rescue.messages.map((m: { role: string }) => m.role), ["user", "system"]);
+    assert.match(rescue.messages[1].content, /<arac_sonuclari>/);
+    assert.equal(answerOf(events), "Bu bir örnek deneyim.");
+    assert.equal(events.some((e) => e.type === "error"), false);
+  });
+
+  test("an empty answer never reaches the visitor", async () => {
+    script = (request) => (request.body.tools ? { blocks: [{ type: "thinking" }] } : { blocks: [{ type: "text", text: "Nereye gitmek istersin?" }] });
+    assert.equal(answerOf(parseEvents((await chat(hello)).body)), "Nereye gitmek istersin?");
+    script = () => ({ blocks: [{ type: "thinking" }] });
+    const events = parseEvents((await chat(hello)).body);
+    assert.equal(events.at(-1).type, "error", "still nothing: an error with a retry button, not a blank bubble");
   });
 
   test("stops calling tools after three rounds and forces a text answer", async () => {

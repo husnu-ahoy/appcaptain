@@ -92,6 +92,7 @@ const KNOWN_TYPE_KEYS = new Set(Object.values(BOAT_TYPE_KEYS).flat());
 const BOAT_TYPE_TR: Record<string, string> = {
   sailboat: "Yelkenli",
   sailing_yacht: "Yelkenli",
+  tour_boat: "Gezi teknesi",
   motoryacht: "Motoryat",
   motor_yacht: "Motoryat",
   motorboat: "Motorbot",
@@ -232,7 +233,9 @@ const DATE = z
   .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD")
   .refine((value) => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)), "not a real date");
-const LIMIT = z.number().int().min(1).max(6).optional();
+/** A number, also when the model wrote it as a string ("8"). */
+const NUM = z.coerce.number();
+const LIMIT = NUM.pipe(z.number().int().min(1)).transform((n) => Math.min(n, 6)).optional();
 
 const INPUTS = {
   check_boat_availability: z.object({ boat_id: ID, start_date: DATE, end_date: DATE }).strict(),
@@ -244,8 +247,8 @@ const INPUTS = {
       location: z.string().trim().max(80).optional(),
       boat_type: z.enum(BOAT_TYPES).optional(),
       rental_type: z.enum(RENTAL_TYPES).optional(),
-      guests: z.number().int().min(1).max(500).optional(),
-      max_price: z.number().positive().max(100_000_000).optional(),
+      guests: NUM.pipe(z.number().int().min(1).max(500)).optional(),
+      max_price: NUM.pipe(z.number().positive().max(100_000_000)).optional(),
       currency: z.enum(CURRENCIES).optional(),
       instant_booking_only: z.boolean().optional(),
       flexible_cancellation_only: z.boolean().optional(),
@@ -256,7 +259,7 @@ const INPUTS = {
     .object({
       query: z.string().trim().max(80).optional(),
       category: z.enum(EXPERIENCE_CATEGORIES).optional(),
-      max_price: z.number().positive().max(100_000_000).optional(),
+      max_price: NUM.pipe(z.number().positive().max(100_000_000)).optional(),
       limit: LIMIT,
     })
     .strict(),
@@ -266,13 +269,19 @@ export function isToolName(name: string): name is ToolName {
   return Object.prototype.hasOwnProperty.call(INPUTS, name);
 }
 
+/** Models sometimes send null or "" for a filter that was not mentioned: treat it as left out. */
+function withoutEmpty(input: unknown): unknown {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return input ?? {};
+  return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== null && value !== ""));
+}
+
 /**
  * Validates the model's input and runs the tool. Never throws: a failure
  * becomes an error result the model can read and recover from.
  */
 export async function runTool(name: string, input: unknown, now = new Date()): Promise<ToolOutcome> {
   if (!isToolName(name)) return error(`Unknown tool "${name}".`);
-  const parsed = INPUTS[name].safeParse(input);
+  const parsed = INPUTS[name].safeParse(withoutEmpty(input));
   if (!parsed.success) {
     // The raw input goes back so the model can see what it sent (eager input
     // streaming means the API did not validate it).
@@ -353,12 +362,13 @@ function boatCard(boat: {
   coverPhotoUrl: string | null;
   instantBooking: boolean;
   cancellationPolicy: string | null;
+  isSample?: boolean;
 }): ChatCard {
   const cheapest = [...boat.pricing].sort((a, b) => a.price - b.price)[0];
   const subtitle = [boatTypeLabel(boat.boatType), boat.city ?? boat.marina, boat.capacity ? `${boat.capacity} kişi` : null]
     .filter(Boolean)
     .join(" · ");
-  const badges: string[] = [];
+  const badges: string[] = boat.isSample ? ["Örnek ilan"] : [];
   if (boat.instantBooking) badges.push("Anında rezervasyon");
   if (boat.cancellationPolicy === "flexible") badges.push("Esnek iptal");
   return {
@@ -381,14 +391,26 @@ function matchesType(boat: Pick<BoatSummary, "boatType">, type: (typeof BOAT_TYP
 
 export type BoatSearchArgs = z.infer<typeof INPUTS.search_boats>;
 
+/** Words in "Kadıköy, İstanbul'da" that say nothing about the place. */
+const PLACE_NOISE = new Set(["turkiye", "turkey", "civari", "cevresi", "yakini", "yakinlari", "bolgesi", "marina", "tekne", "da", "de", "ta", "te"]);
+
+/** The place as typed, or word by word ("Kadıköy, İstanbul", "Istanbul'da"). */
+function placeWords(location: string): string[] {
+  return fold(location)
+    .replace(/['’`]\S*/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word.length > 2 && !PLACE_NOISE.has(word));
+}
+
 /** The search_boats filters, applied to the public boat list. */
 export function filterBoats<T extends BoatSummary>(items: T[], args: BoatSearchArgs): T[] {
   const currency = args.currency ?? "TRY";
   const where = args.location ? fold(args.location) : null;
-  return items.filter((boat) => {
+  const words = args.location ? placeWords(args.location) : [];
+  const kept = items.filter((boat) => {
     if (where) {
       const haystack = fold([boat.city, boat.marina, boat.country, boat.title].filter(Boolean).join(" "));
-      if (!haystack.includes(where)) return false;
+      if (!haystack.includes(where) && !(words.length > 0 && words.every((word) => haystack.includes(word)))) return false;
     }
     if (args.boat_type && !matchesType(boat, args.boat_type)) return false;
     if (args.rental_type && !boat.listingModels.some((m) => m.key === args.rental_type)) return false;
@@ -403,13 +425,37 @@ export function filterBoats<T extends BoatSummary>(items: T[], args: BoatSearchA
     }
     return true;
   });
+  // For a group, the closest fit first: 8 people see 8-person boats before 60-person ones.
+  return args.guests ? kept.sort((a, b) => (a.capacity ?? 0) - (b.capacity ?? 0)) : kept;
 }
 
 async function searchBoats(args: BoatSearchArgs): Promise<ToolOutcome> {
   const { items } = await publicService.listPublicBoats({ limit: BOAT_SEARCH_POOL });
   const currency = args.currency ?? "TRY";
-  // Örnek ilanlar gerçek tekne değildir; asistan onları önermez.
-  const matches = filterBoats(items.filter((b) => !b.isSample), args);
+  // Örnek ilanlar gerçek tekne değildir: yalnızca gerçek sonuç yoksa, "Örnek ilan" etiketiyle gösterilir.
+  const real = items.filter((b) => !b.isSample);
+  const matches = filterBoats(real, args);
+  const samples = matches.length === 0 ? filterBoats(items.filter((b) => b.isSample), args) : [];
+  if (samples.length > 0) {
+    const listUrl = args.location && samples[0]!.city ? `/tekne-kiralama?city=${encodeURIComponent(samples[0]!.city)}` : "/tekne-kiralama";
+    const picked = samples.slice(0, args.limit ?? 4);
+    return {
+      content: json({
+        total_matches: 0,
+        sample_listings: picked.map((boat) => ({
+          url: `/listing/${boat.id}`,
+          title: boat.title,
+          type: boatTypeLabel(boat.boatType),
+          city: boat.city,
+          marina: boat.marina,
+          capacity: boat.capacity,
+        })),
+        list_page: listUrl,
+        note: "No bookable boat matches this request right now. Only SAMPLE listings match; they are shown to the user as cards labelled 'Örnek ilan'. They are not real boats and cannot be booked: say that plainly, do not quote their prices as offers. This result is final for these criteria: answer now, do not search again with other filters.",
+      }),
+      cards: picked.map(boatCard),
+    };
+  }
 
   const shown = matches.slice(0, args.limit ?? 4);
   const boats = shown.map((boat) => ({
@@ -435,9 +481,9 @@ async function searchBoats(args: BoatSearchArgs): Promise<ToolOutcome> {
 
   const note =
     matches.length === 0
-      ? items.length === 0
-        ? "There are no published boats on Ahoy right now."
-        : `No boat matches these filters. ${items.length} boats are published in total; suggest relaxing a filter or list_boat_locations.`
+      ? real.length === 0
+        ? "There are no bookable boats on Ahoy right now. Answer now; do not search again."
+        : "No bookable boat matches these filters. Say so and suggest which filter to relax; do not repeat the search unless the user changes the request."
       : args.max_price !== undefined
         ? `Price filter compared ${currency} prices only; boats priced in other currencies were left out.`
         : undefined;
@@ -459,8 +505,13 @@ function boatFeature(boat: SerializedBoatDTO, key: string): string | null {
   return boat.features.find((f) => f.key === key)?.value?.trim() || null;
 }
 
+/** A boat by its id, or by the 8-character reference in listing addresses. */
+function loadBoat(id: string) {
+  return id.length === 8 ? publicService.getPublicBoatByRef(id) : publicService.getPublicBoat(id);
+}
+
 async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Promise<ToolOutcome> {
-  const boat = (await publicService.getPublicBoat(args.boat_id)) as (SerializedBoatDTO & { owner?: { name: string | null } | null }) | null;
+  const boat = (await loadBoat(args.boat_id)) as (SerializedBoatDTO & { owner?: { name: string | null } | null }) | null;
   if (!boat) return error("No published boat has this id. It may have been unpublished, or the id is wrong.");
 
   const rules = (boat.structuredRules ?? {}) as Record<string, string | boolean | number | null>;
@@ -568,7 +619,7 @@ async function checkBoatAvailability(args: z.infer<typeof INPUTS.check_boat_avai
   }
 
   const boat = await prisma.boat.findFirst({
-    where: { id: args.boat_id, status: "ACTIVE" },
+    where: { id: args.boat_id.length === 8 ? { endsWith: args.boat_id.toLowerCase() } : args.boat_id, status: "ACTIVE" },
     select: { id: true, title: true },
   });
   if (!boat) return error("No published boat has this id.");
@@ -591,11 +642,21 @@ async function checkBoatAvailability(args: z.infer<typeof INPUTS.check_boat_avai
 }
 
 async function listBoatLocations(): Promise<ToolOutcome> {
-  const locations = await publicService.listPublicLocations();
+  const { items } = await publicService.listPublicBoats({ limit: BOAT_SEARCH_POOL });
+  const real = new Map<string, number>();
+  const sampleOnly = new Set<string>();
+  for (const boat of items) {
+    if (!boat.city) continue;
+    if (boat.isSample) sampleOnly.add(boat.city);
+    else real.set(boat.city, (real.get(boat.city) ?? 0) + 1);
+  }
+  const url = (city: string) => `/tekne-kiralama?city=${encodeURIComponent(city)}`;
   return {
     content: json({
-      locations: locations.map((l) => ({ place: l.city, boats: l.boatCount, url: `/tekne-kiralama?city=${encodeURIComponent(l.city)}` })),
-      total_boats: locations.reduce((sum, l) => sum + l.boatCount, 0),
+      locations: [...real].sort((a, b) => b[1] - a[1]).map(([place, boats]) => ({ place, boats, url: url(place) })),
+      total_boats: [...real.values()].reduce((sum, n) => sum + n, 0),
+      places_with_sample_listings_only: [...sampleOnly].filter((city) => !real.has(city)).map((place) => ({ place, url: url(place) })),
+      note: "Sample listings are not real boats and cannot be booked.",
     }),
   };
 }

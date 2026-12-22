@@ -106,7 +106,7 @@ const envSchema = z.object({
     .transform((value) => value?.trim() || undefined),
   // Unset: medium on Claude Haiku 5.5 (its default), low on the larger models.
   CHAT_EFFORT: z.enum(["low", "medium", "high"]).optional().catch(undefined),
-  CHAT_MAX_TOKENS: z.coerce.number().int().min(1024).max(16000).catch(4096),
+  CHAT_MAX_TOKENS: z.coerce.number().int().min(1024).max(16000).catch(8192),
 
   // E-mail (optional: without a provider nothing is sent and nothing fails).
   // Resend's HTTP API is used when RESEND_API_KEY is set; SMTP_* is the fallback.

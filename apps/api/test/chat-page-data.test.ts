@@ -9,6 +9,10 @@ const BOAT = "cmr0qlk4k0001l504uv2ebgel";
 test("the open listing or experience is recognised from the page path", () => {
   assert.deepEqual(pageSubject(`/listing/${BOAT}`), { kind: "boat", id: BOAT });
   assert.deepEqual(pageSubject(`/deneyimler/${BOAT}`), { kind: "experience", id: BOAT });
+  // current listing addresses end with the last 8 characters of the id
+  assert.deepEqual(pageSubject("/motoryat-kiralama/istanbul/arnavutkoy-8-kisilik-motoryat-uv2ebgel"), { kind: "boat", id: "uv2ebgel" });
+  assert.match(contextMessage(new Date(), "/tekne-kiralama/bodrum/gulet-uv2ebgel"), /tekne kimliği uv2ebgel/);
+  assert.equal(pageSubject("/yelkenli-kiralama/istanbul"), null);
   assert.equal(pageSubject("/tekne-kiralama"), null);
   assert.equal(pageSubject("/"), null);
   assert.equal(pageSubject(null), null);
