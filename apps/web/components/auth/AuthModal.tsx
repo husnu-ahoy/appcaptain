@@ -8,6 +8,7 @@ import { IconBrandAppleFilled } from '@tabler/icons-react'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { supabase } from '@/lib/supabase'
 import { pendingInvite } from '@/lib/invite'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 
 /**
  * Giriş / kayıt penceresi — e-posta ile devam akışı:
@@ -296,8 +297,12 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
         </div>
 
         <div className="sh-auth-media" aria-hidden="true">
-          {/* Fotoğraf: Unsplash, "a white boat with people on it in the water" (eWLlu8-KEAA) — Unsplash Lisansı */}
-          <Image src="/home/auth-boat.webp" alt="" fill sizes="460px" />
+          {/* Fotoğraf: ana sayfanın Deneyimler mobil kapağıyla aynı (home/hero-m-deneyim.webp); gökyüzünde maskot ve kısa balon */}
+          <Image src="/home/hero-m-deneyim.webp" alt="" fill sizes="460px" />
+          <div className="sh-auth-mascot">
+            <DolphinMascot className="sh-auth-mascot-art" />
+            <p className="sh-auth-bubble">Ahoy! Denize açılmaya hazır mısın?</p>
+          </div>
           <div className="sh-auth-perks">
             <p>
               <Gift size={20} strokeWidth={1.8} />

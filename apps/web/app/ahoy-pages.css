@@ -1153,7 +1153,12 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
 .sh-auth-sent p { margin: 12px 0 28px; font-size: 16px; line-height: 25px; color: #3F3F3F; }
 
 .sh-auth-media { position: relative; min-height: 560px; border-radius: 18px; overflow: hidden; background: #DCEAF2; }
-.sh-auth-media img { object-fit: cover; }
+.sh-auth-media img { object-fit: cover; object-position: center top; }
+/* 12-22: maskot sol üstte, gökyüzünde; balon megafonun yanında (components/sh/DolphinMascot, el sallayan hali) */
+.sh-auth-mascot { position: absolute; top: 14px; left: 10px; right: 64px; z-index: 1; display: flex; align-items: flex-end; } /* sağda kapatma düğmesine yer */
+.sh-auth-mascot-art { flex: none; width: 128px; height: 128px; }
+.sh-auth-bubble { position: relative; min-width: 0; max-width: 220px; margin: 0 0 30px -6px; padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: 0 12px 28px -14px rgba(16, 24, 40, 0.45); color: var(--sh-ink); font-family: var(--sh-sans); font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.sh-auth-bubble::before { content: ''; position: absolute; bottom: 12px; left: -6px; width: 12px; height: 12px; border-radius: 2px; background: #fff; transform: rotate(45deg); }
 .sh-auth-media::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, rgba(8, 24, 48, 0) 0%, rgba(8, 24, 48, 0.72) 100%); }
 .sh-auth-perks { position: absolute; left: 20px; right: 20px; bottom: 20px; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
 .sh-auth-perks p { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; }

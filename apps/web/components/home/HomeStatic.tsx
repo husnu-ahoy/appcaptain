@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, Headset, ShieldCheck, Ship, UserRoundCheck } from 'lucide-react'
 import { Logo } from './Logo'
 import { TRUST_FEATURES } from './content'
-import { CAPTAIN_SIGNUP_URL } from '@/lib/siteLinks'
+import JoinButton from './JoinButton'
 
 export { BoatTypeCards, ExperienceCards } from './TypeCards'
 
@@ -63,10 +63,8 @@ export function DiscoverBanner() {
             </h2>
             <p className="sh-disc-desc">Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile rezervasyonunu gönül rahatlığıyla tamamla.</p>
             <div className="sh-disc-ctas">
-              {/* Kaptanlar için: kaptan panelinin kayıt ekranı (partner.ahoyboat.com/signup) */}
-              <a href={CAPTAIN_SIGNUP_URL} className="sh-btn sh-btn--white">
-                Hemen aramıza katıl <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-              </a>
+              {/* Müşteri kayıt penceresini açar (giriş yapmış üyeyi hesabına götürür) */}
+              <JoinButton />
               <Link href="/neden-ahoy" className="sh-btn sh-btn--glass">
                 Neden AhoyBoat
               </Link>
