@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ArrowLeft,
@@ -10,10 +10,10 @@ import {
   Building2,
   CalendarCheck,
   Check,
+  ChevronDown,
   CreditCard,
   Gift,
   Loader2,
-  Lock,
   Minus,
   Plus,
   Sailboat,
@@ -53,14 +53,13 @@ const PAY_OPTIONS: { key: PayMethod; icon: typeof CreditCard; title: string; des
   { key: 'transfer', icon: Building2, title: 'Havale / EFT', desc: 'Kaptan onayından sonra banka havalesiyle ödersin.', how: 'havale veya EFT ile' },
 ]
 
-type StepId = 'extras' | 'when' | 'method' | 'message' | 'review'
-const STEP_TITLE: Record<StepId, string> = {
-  extras: 'Ekstraları seç',
-  when: 'Ne zaman ödeyeceğini seç',
-  method: 'Ödeme yöntemini seç',
-  message: 'Kaptana bir mesaj yaz',
-  review: 'Talebini gözden geçir',
-}
+/** Üç adım (12-22): üstte numaralı çizgi, adım başına tek ekran, özet hep sağda. */
+const STEPS = [
+  { label: 'Ekstralar', title: 'Turuna ekstra ekle' },
+  { label: 'Bilgiler', title: 'Bilgilerini yaz' },
+  { label: 'Ödeme ve onay', title: 'Ödeme şeklini seç ve onayla' },
+] as const
+const LAST = STEPS.length
 const OFFER_GROUPS: { kind: IstanbulOfferKind; title: string }[] = [
   { kind: 'menus', title: 'Yemek menüleri' },
   { kind: 'packages', title: 'Paketler' },
@@ -86,10 +85,6 @@ export default function CheckoutClient({ boat, search }: Props) {
   const rulesMap = boat.structuredRules as Record<string, unknown> | null
   const istanbul = isIstanbulBoat(rulesMap)
   const offers = useMemo(() => (istanbul ? istanbulBookableOffers(readIstanbulProfile(rulesMap)) : []), [istanbul, rulesMap])
-  const stepIds: StepId[] = offers.length > 0 ? ['extras', 'when', 'method', 'message', 'review'] : ['when', 'method', 'message', 'review']
-  const titles = stepIds.map(id => STEP_TITLE[id])
-  const last = stepIds.length
-  const idOf = (n: number) => stepIds[n - 1]
 
   const [trip, setTrip] = useState<TripValue>({
     range: { start: initial.start, end: hourly ? initial.start : initial.end },
@@ -99,6 +94,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   })
   const [step, setStep] = useState(1)
   const [reached, setReached] = useState(1)
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [breakdownOpen, setBreakdownOpen] = useState(false)
   const closeBreakdown = useCallback(() => setBreakdownOpen(false), [])
@@ -192,27 +188,18 @@ export default function CheckoutClient({ boat, search }: Props) {
         : formatLongDate(trip.range.start)
     : 'Tarih seçilmedi'
 
-  const whenText =
-    payWhen === 'split' && canSplit && totalAmount != null
-      ? istanbul
-        ? `Onaydan sonra ${money(totalAmount * ratio!)} · teknede ${money(totalAmount * (1 - ratio!))}`
-        : `Onaydan sonra ${money(totalAmount * ratio!)} · kalanı ${money(totalAmount * (1 - ratio!))}`
-      : totalAmount != null
-        ? `Onaydan sonra tamamı: ${money(totalAmount)}`
-        : 'Onaydan sonra tamamı'
-
   /* ---------- doğrulama + adım geçişi ---------- */
   const clearError = (key: string) => setErrors(({ [key]: _omit, ...rest }) => rest)
 
   const validateStep = (n: number) => {
     const e: Record<string, string> = {}
     if (n === 1 && !ready) e.trip = 'Devam etmek için tarih seç.'
-    if (idOf(n) === 'message') {
+    if (n === 2) {
       if (form.name.trim().length < 2) e.name = 'Ad soyad en az 2 karakter olmalı.'
       if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = 'Geçerli bir e-posta adresi gir.'
       if (form.phone.trim() && form.phone.replace(/\D/g, '').length < 10) e.phone = 'Geçerli bir telefon numarası gir.'
     }
-    if (idOf(n) === 'review' && !agree) e.agree = 'Devam etmek için koşulları kabul etmelisin.'
+    if (n === LAST && !agree) e.agree = 'Devam etmek için koşulları kabul etmelisin.'
     setErrors(e)
     if (e.trip) setPickerOpen(true)
     return Object.keys(e).length === 0
@@ -221,24 +208,22 @@ export default function CheckoutClient({ boat, search }: Props) {
   const goTo = (n: number) => {
     setStep(n)
     setReached(r => Math.max(r, n))
-    requestAnimationFrame(() => {
-      const el = document.getElementById(`co-step-${n}`)
-      if (el && window.innerWidth > 860) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      else window.scrollTo({ top: 0 })
-    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }))
   }
 
-  const back = () => {
-    setStep(s => Math.max(1, s - 1))
-    window.scrollTo({ top: 0 })
+  /** Üstteki adımlardan geçiş: geriye serbest, ileriye önce bulunulan adım doğrulanır. */
+  const jump = (n: number) => {
+    if (n === step || n > reached) return
+    if (n > step && !validateStep(step)) return
+    goTo(n)
   }
 
   const next = () => {
     if (!validateStep(step)) return
-    // Önceden tamamlanan bir adım düzenlendiyse kalınan yere dön.
-    if (step < last) return goTo(reached > step + 1 ? reached : step + 1)
-    // Göndermeden önce tarih ve iletişim adımlarını son kez doğrula.
-    for (const n of [1, stepIds.indexOf('message') + 1]) {
+    if (step < LAST) return goTo(step + 1)
+    // Göndermeden önce tarihi ve iletişim bilgilerini son kez doğrula.
+    for (const n of [1, 2]) {
       if (!validateStep(n)) return goTo(n)
     }
     if (!captcha.check()) return
@@ -326,6 +311,7 @@ export default function CheckoutClient({ boat, search }: Props) {
 
   const summary = (
     <aside className="sh-co-sum" aria-label="Rezervasyon özeti">
+      <h2 className="sh-co-sum-title">Rezervasyon özeti</h2>
       {listingRow}
 
       {model.cancellationLabel && (
@@ -387,53 +373,19 @@ export default function CheckoutClient({ boat, search }: Props) {
     </aside>
   )
 
-  /* ---------- mobil özet (ilk adım) ---------- */
+  /* ---------- telefonda özet: her adımın üstünde, dokununca açılır ---------- */
   const mobileSummary = (
-    <div className="sh-co-msum">
-      {listingRow}
-      <div className="sh-co-sum-row">
+    <details className="sh-co-msum">
+      <summary>
         <span>
-          <b>{hourly ? 'Tarih ve saat' : 'Tarihler'}</b>
-          <p>{dateText}</p>
+          <b>Rezervasyon özeti</b>
+          <small>{dateText}</small>
         </span>
-        <button type="button" className="sh-co-pill" onClick={() => setPickerOpen(true)}>
-          {ready ? 'Değiştir' : 'Tarih seç'}
-        </button>
-      </div>
-      <p className="sh-co-msum-note">
-        <Gift size={18} strokeWidth={1.8} aria-hidden="true" /> Bu rezervasyonda %10’a varan cashback avantajı var.
-      </p>
-      <div className="sh-co-sum-row">
-        <span>
-          <b>Misafirler</b>
-          <p>{trip.guests} misafir</p>
-        </span>
-        <button type="button" className="sh-co-pill" onClick={() => setPickerOpen(true)}>
-          Değiştir
-        </button>
-      </div>
-      {price && (
-        <div className="sh-co-sum-row">
-          <span>
-            <b>Toplam fiyat</b>
-            <p>
-              {totalAmount != null ? money(totalAmount) : '—'} <u>{price.currency}</u>
-            </p>
-          </span>
-          <button type="button" className="sh-co-pill" onClick={() => setBreakdownOpen(true)}>
-            Ayrıntılar
-          </button>
-        </div>
-      )}
-      {model.cancellationLabel && (
-        <div className="sh-co-sum-row">
-          <span>
-            <b>{model.cancellationLabel}</b>
-            <p>Kaptanın iptal politikası geçerlidir.</p>
-          </span>
-        </div>
-      )}
-    </div>
+        <strong>{totalAmount != null ? money(totalAmount) : '—'}</strong>
+        <ChevronDown size={20} strokeWidth={2} aria-hidden="true" />
+      </summary>
+      {summary}
+    </details>
   )
 
   const breakdown = breakdownOpen && price && (
@@ -549,8 +501,8 @@ export default function CheckoutClient({ boat, search }: Props) {
   if (schedule?.checkIn) ruleItems.push({ key: 'schedule', icon: Sailboat, text: `Giriş ${schedule.checkIn}, çıkış ${schedule.checkOut ?? '—'}.` })
   for (const h of rules.house) ruleItems.push({ key: h.label, icon: ShieldCheck, text: houseRuleText(h) })
 
-  const stepBody: Record<StepId, ReactNode> = {
-    extras: (
+  const extrasStep =
+    offers.length > 0 ? (
       <>
         <p className="sh-co-extras-intro">İstersen turuna menü, paket ya da ekstra hizmet ekle. Kesin tutarı kaptan onayda yazar.</p>
         {OFFER_GROUPS.map(({ kind, title }) => {
@@ -586,73 +538,13 @@ export default function CheckoutClient({ boat, search }: Props) {
             </div>
           )
         })}
-        {errors.trip && <p className="sh-co-err">{errors.trip}</p>}
       </>
-    ),
-    when: (
-      <>
-        <div className="sh-co-options" role="radiogroup" aria-label="Ödeme zamanı">
-          {fixedPay !== 'split' && (
-            <Option checked={payWhen === 'full'} onSelect={() => setPayWhen('full')} title={totalAmount != null ? `Onaydan sonra ${money(totalAmount)} öde` : 'Onaydan sonra tamamını öde'}>
-              {istanbul ? 'Kaptan talebini onayladığında tutarın tamamını AhoyBoat üzerinden ödersin. Teknede ödeme yapılmaz.' : 'Kaptan talebini onayladığında tutarın tamamını ödersin.'}
-            </Option>
-          )}
-          {canSplit && fixedPay !== 'full' && (
-            <Option
-              checked={payWhen === 'split'}
-              onSelect={() => setPayWhen('split')}
-              title={istanbul ? `%${Math.round(ratio! * 100)} şimdi ayır, %${Math.round((1 - ratio!) * 100)} teknede öde` : 'Bir kısmını onaydan sonra, kalanını daha sonra öde'}
-            >
-              {istanbul
-                ? totalAmount != null
-                  ? `Onaydan sonra ${money(totalAmount * ratio!)} AhoyBoat üzerinden, kalan ${money(totalAmount * (1 - ratio!))} teknede kaptana ödenir.`
-                  : `Onaydan sonra %${Math.round(ratio! * 100)} AhoyBoat üzerinden, kalan %${Math.round((1 - ratio!) * 100)} teknede kaptana ödenir.`
-                : totalAmount != null
-                  ? `Onaydan sonra ${money(totalAmount * ratio!)} (%${Math.round(ratio! * 100)}), kalan ${money(totalAmount * (1 - ratio!))} kaptanın belirttiği zamanda ödenir. Ek ücret alınmaz.`
-                  : `Onaydan sonra %${Math.round(ratio! * 100)} ön ödeme, kalanı daha sonra. Ek ücret alınmaz.`}
-            </Option>
-          )}
-        </div>
-        <p className="sh-co-reassure">
-          <Lock size={16} strokeWidth={1.9} aria-hidden="true" /> Bugün hiçbir ödeme yapmazsın.
-        </p>
-        {errors.trip && <p className="sh-co-err">{errors.trip}</p>}
-      </>
-    ),
-    method: (
-      <>
-        <div className="sh-co-options" role="radiogroup" aria-label="Ödeme yöntemi">
-          {PAY_OPTIONS.map(({ key, icon: Icon, title, desc }) => (
-            <Option key={key} checked={pay === key} onSelect={() => setPay(key)} title={title} icon={<Icon size={22} strokeWidth={1.6} aria-hidden="true" />}>
-              {desc}
-            </Option>
-          ))}
-        </div>
-        <p className="sh-co-reassure">
-          <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" /> Kart bilgilerin bu adımda istenmez. Kaptan onayladığında ödeme adımı için seninle iletişime geçilir.
-        </p>
-      </>
-    ),
-    message: (
-      <>
-        <div className="sh-co-host">
-          <HostAvatar name={hostName} src={owner?.avatarUrl ?? null} size={52} />
-          <span>
-            <b>{hostName}</b>
-            <small>Kaptanın teknesi ve rotan hakkında bilmesi gerekenleri paylaş.</small>
-          </span>
-        </div>
-        <label className="sh-co-field">
-          <span className="sr-only">Kaptana mesajın</span>
-          <textarea
-            rows={4}
-            value={form.message}
-            onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
-            placeholder={`Merhaba ${hostName}! Rota tercihim, kutlama ya da özel isteklerim…`}
-            maxLength={900}
-          />
-        </label>
+    ) : (
+      <p className="sh-co-none">Bu teknede önceden seçilecek ekstra yok. Özel bir isteğin varsa sonraki adımda kaptana yazabilirsin.</p>
+    )
 
+  const infoStep = (
+    <>
         <h3 className="sh-co-sub">İletişim bilgilerin</h3>
         {!userEmail && (
           <p className="sh-co-login">
@@ -678,20 +570,37 @@ export default function CheckoutClient({ boat, search }: Props) {
           </label>
         </div>
         {(errors.name || errors.email || errors.phone) && <p className="sh-co-err">{errors.name ?? errors.email ?? errors.phone}</p>}
-      </>
-    ),
-    review: (
-      <>
-        <dl className="sh-co-review">
-          <div>
-            <dt>Tarihler</dt>
-            <dd>{dateText}</dd>
-          </div>
-          {/* Misafir sayısı ilan sayfasında sorulmaz; burada, son adımda seçilir (kaptana iletilir). */}
-          <div className="sh-co-guests">
-            <dt>Misafir sayısı</dt>
-            <dd>
-              <span className="sh-co-guests-ctl">
+
+        <h3 className="sh-co-sub">Kaptana mesajın (isteğe bağlı)</h3>
+        <div className="sh-co-host">
+          <HostAvatar name={hostName} src={owner?.avatarUrl ?? null} size={52} />
+          <span>
+            <b>{hostName}</b>
+            <small>Kaptanın teknesi ve rotan hakkında bilmesi gerekenleri paylaş.</small>
+          </span>
+        </div>
+        <label className="sh-co-field">
+          <span className="sr-only">Kaptana mesajın</span>
+          <textarea
+            rows={4}
+            value={form.message}
+            onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
+            placeholder={`Merhaba ${hostName}! Rota tercihim, kutlama ya da özel isteklerim…`}
+            maxLength={900}
+          />
+        </label>
+    </>
+  )
+
+  const payStep = (
+    <>
+        {/* Misafir sayısı ilan sayfasında sorulmaz; burada, son adımda seçilir (kaptana iletilir). */}
+        <div className="sh-co-guests">
+          <span>
+            <b>Misafir sayısı</b>
+            <small>En fazla {maxGuests} kişi</small>
+          </span>
+          <span className="sh-co-guests-ctl">
                 <button type="button" aria-label="Misafir azalt" disabled={trip.guests <= 1} onClick={() => setTrip(t => ({ ...t, guests: t.guests - 1 }))}>
                   <Minus size={15} strokeWidth={2.2} />
                 </button>
@@ -700,24 +609,43 @@ export default function CheckoutClient({ boat, search }: Props) {
                   <Plus size={15} strokeWidth={2.2} />
                 </button>
               </span>
-              <small>En fazla {maxGuests} kişi</small>
-            </dd>
-          </div>
-          {pickedOffers.length > 0 && (
-            <div>
-              <dt>Ekstralar</dt>
-              <dd>{pickedOffers.map(o => o.name).join(', ')}</dd>
-            </div>
+        </div>
+
+        <h3 className="sh-co-sub">Ne zaman ödeyeceksin?</h3>
+        <div className="sh-co-options" role="radiogroup" aria-label="Ödeme zamanı">
+          {fixedPay !== 'split' && (
+            <Option checked={payWhen === 'full'} onSelect={() => setPayWhen('full')} title={totalAmount != null ? `Onaydan sonra ${money(totalAmount)} öde` : 'Onaydan sonra tamamını öde'}>
+              {istanbul ? 'Kaptan talebini onayladığında tutarın tamamını AhoyBoat üzerinden ödersin. Teknede ödeme yapılmaz.' : 'Kaptan talebini onayladığında tutarın tamamını ödersin.'}
+            </Option>
           )}
-          <div>
-            <dt>Ödeme</dt>
-            <dd>{whenText}</dd>
-          </div>
-          <div>
-            <dt>Yöntem</dt>
-            <dd>{PAY_OPTIONS.find(o => o.key === pay)!.title}</dd>
-          </div>
-        </dl>
+          {canSplit && fixedPay !== 'full' && (
+            <Option
+              checked={payWhen === 'split'}
+              onSelect={() => setPayWhen('split')}
+              title={istanbul ? `%${Math.round(ratio! * 100)} şimdi ayır, %${Math.round((1 - ratio!) * 100)} teknede öde` : 'Bir kısmını onaydan sonra, kalanını daha sonra öde'}
+            >
+              {istanbul
+                ? totalAmount != null
+                  ? `Onaydan sonra ${money(totalAmount * ratio!)} AhoyBoat üzerinden, kalan ${money(totalAmount * (1 - ratio!))} teknede kaptana ödenir.`
+                  : `Onaydan sonra %${Math.round(ratio! * 100)} AhoyBoat üzerinden, kalan %${Math.round((1 - ratio!) * 100)} teknede kaptana ödenir.`
+                : totalAmount != null
+                  ? `Onaydan sonra ${money(totalAmount * ratio!)} (%${Math.round(ratio! * 100)}), kalan ${money(totalAmount * (1 - ratio!))} kaptanın belirttiği zamanda ödenir. Ek ücret alınmaz.`
+                  : `Onaydan sonra %${Math.round(ratio! * 100)} ön ödeme, kalanı daha sonra. Ek ücret alınmaz.`}
+            </Option>
+          )}
+        </div>
+
+        <h3 className="sh-co-sub">Nasıl ödeyeceksin?</h3>
+        <div className="sh-co-options" role="radiogroup" aria-label="Ödeme yöntemi">
+          {PAY_OPTIONS.map(({ key, icon: Icon, title, desc }) => (
+            <Option key={key} checked={pay === key} onSelect={() => setPay(key)} title={title} icon={<Icon size={22} strokeWidth={1.6} aria-hidden="true" />}>
+              {desc}
+            </Option>
+          ))}
+        </div>
+        <p className="sh-co-reassure">
+          <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" /> Bugün hiçbir ödeme yapmazsın, kart bilgilerin de istenmez. Kaptan onayladığında ödeme adımı için seninle iletişime geçilir.
+        </p>
         {ruleItems.length > 0 && (
           <>
             <h3 className="sh-co-sub">Tekne kuralları</h3>
@@ -748,80 +676,66 @@ export default function CheckoutClient({ boat, search }: Props) {
             {submitError}
           </p>
         )}
-      </>
-    ),
-  }
+    </>
+  )
 
-  const stepSummary: Record<StepId, string> = {
-    extras: pickedOffers.length > 0 ? pickedOffers.map(o => o.name).join(', ') : 'Ekstra seçilmedi',
-    when: whenText,
-    method: PAY_OPTIONS.find(o => o.key === pay)!.title,
-    message: [form.name.trim(), form.email.trim()].filter(Boolean).join(' · ') || 'İletişim bilgileri',
-    review: '',
-  }
-
-  const primaryLabel = step === last ? (submitting ? 'Gönderiliyor…' : 'Rezervasyon talebi gönder') : 'Sonraki'
+  const primaryLabel = step === LAST ? (submitting ? 'Gönderiliyor…' : 'Rezervasyon talebi gönder') : 'Devam et'
+  const current = STEPS[step - 1]!
 
   /* ---------- sayfa ---------- */
   return (
-    <div className={`sh-co${step === 1 ? ' is-first' : ''}`}>
-      <div className="sh-container sh-co-head">
-        {step > 1 ? (
-          <button type="button" className="sh-icon-btn sh-co-back sh-co-back--m" onClick={back} aria-label="Önceki adım">
+    <div className="sh-co">
+      <div className="sh-co-top">
+        <div className="sh-container sh-co-head">
+          <Link href={listingUrl} className="sh-icon-btn" aria-label="İlana dön">
             <ArrowLeft size={20} />
-          </button>
-        ) : null}
-        <Link href={listingUrl} className="sh-icon-btn sh-co-back sh-co-back--d" aria-label="İlana dön">
-          <ArrowLeft size={20} />
-        </Link>
-        <h1>
-          <span className="sh-co-title-d">Rezervasyon talebi</span>
-          <span className="sh-co-title-m">{step === 1 ? 'İncele ve devam et' : titles[step - 1]}</span>
-        </h1>
-        <Link href={listingUrl} className="sh-icon-btn sh-co-close" aria-label="Kapat">
-          <X size={20} />
-        </Link>
+          </Link>
+          <h1>Rezervasyon talebi</h1>
+        </div>
+
+        <nav className="sh-container" aria-label="Rezervasyon adımları">
+          <ol className="sh-co-steps">
+            {STEPS.map(({ label }, i) => {
+              const n = i + 1
+              return (
+                <li key={label} className={n === step ? 'is-active' : n < step ? 'is-done' : undefined}>
+                  <button type="button" onClick={() => jump(n)} disabled={n > reached || submitting} aria-current={n === step ? 'step' : undefined}>
+                    <span>{n}</span>
+                    {label}
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </nav>
       </div>
 
       <div className="sh-container sh-co-grid">
         <div className="sh-co-main">
-          {step === 1 && mobileSummary}
+          {mobileSummary}
 
-          {titles.map((title, i) => {
-            const n = i + 1
-            const active = n === step
-            const completed = n < reached && !active
-            return (
-              <section key={title} id={`co-step-${n}`} className={`sh-co-step${active ? ' is-active' : ''}${completed ? ' is-done' : ''}`}>
-                <header>
-                  <h2>
-                    <span className="sh-co-step-no">{n}. </span>
-                    {title}
-                  </h2>
-                  {completed && (
-                    <button type="button" className="sh-co-pill" onClick={() => goTo(n)}>
-                      Değiştir
-                    </button>
-                  )}
-                </header>
-                {completed && stepSummary[idOf(n)!] && <p className="sh-co-step-sum">{stepSummary[idOf(n)!]}</p>}
-                {active && (
-                  <div className="sh-co-step-body">
-                    {stepBody[idOf(n)!]}
-                    <div className="sh-co-step-foot">
-                      <button type="button" className={`sh-co-next${n === last ? ' sh-co-next--wide is-final' : ''}`} onClick={next} disabled={submitting}>
-                        {submitting && n === last && <Loader2 size={18} className="sh-spin" aria-hidden="true" />}
-                        {n === last ? primaryLabel : 'Sonraki'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </section>
-            )
-          })}
+          <section key={step} className="sh-co-step" aria-labelledby="co-step-title">
+            <h2 id="co-step-title" ref={headingRef} tabIndex={-1}>
+              {step === 1 && offers.length === 0 ? 'Ekstralar' : current.title}
+            </h2>
+            {step === 1 ? extrasStep : step === 2 ? infoStep : payStep}
+            {errors.trip && <p className="sh-co-err">{errors.trip}</p>}
+            <div className="sh-co-step-foot">
+              {step > 1 && (
+                <button type="button" className="sh-co-prev" onClick={() => goTo(step - 1)} disabled={submitting}>
+                  <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" /> Geri
+                </button>
+              )}
+              <button type="button" className="sh-co-next" onClick={next} disabled={submitting}>
+                {submitting && <Loader2 size={18} className="sh-spin" aria-hidden="true" />}
+                {primaryLabel}
+              </button>
+            </div>
+          </section>
         </div>
 
         <div className="sh-co-side">
+          {summary}
           <div className="sh-co-promo">
             <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
             <p>
@@ -834,21 +748,7 @@ export default function CheckoutClient({ boat, search }: Props) {
               Kaptan onaylamadan ödeme alınmaz; ilanlar yayına girmeden önce incelenir. <Link href="/yardim-merkezi/tekne-kiralama-nasil-isler">Nasıl çalışır?</Link>
             </p>
           </div>
-          {summary}
         </div>
-      </div>
-
-      {/* mobil alt çubuk: ilerleme + ana buton */}
-      <div className="sh-co-bar">
-        <div className="sh-co-progress" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${titles.length}, 1fr)` }}>
-          {titles.map((t, i) => (
-            <span key={t} className={i < step ? 'is-on' : undefined} />
-          ))}
-        </div>
-        <button type="button" className={`sh-co-next sh-co-next--bar${step === last ? ' is-final' : ''}`} onClick={next} disabled={submitting}>
-          {submitting && <Loader2 size={18} className="sh-spin" aria-hidden="true" />}
-          {primaryLabel}
-        </button>
       </div>
 
       {breakdown}
