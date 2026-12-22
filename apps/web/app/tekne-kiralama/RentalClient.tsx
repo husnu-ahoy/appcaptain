@@ -1,7 +1,6 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -76,6 +75,13 @@ const AMENITY_PREVIEW = 6
 const isWinterReady = (b: PublicBoatSummary) => (b.amenities ?? []).some(a => WINTER_AMENITY_KEYS.includes(a.key))
 const amenityLabel = (key: string, fallback: string) => AMENITIES[key]?.label ?? fallback
 
+/** İlanlardaki şehirler ve ilan sayıları, çoktan aza. */
+function cityCounts(list: PublicBoatSummary[]): [string, number][] {
+  const m = new Map<string, number>()
+  for (const b of list) if (b.city) m.set(b.city, (m.get(b.city) ?? 0) + 1)
+  return [...m.entries()].sort((a, b) => b[1] - a[1])
+}
+
 interface Filters {
   city: string
   types: string[]
@@ -133,21 +139,17 @@ interface Props {
   preset?: { types?: string[]; city?: string }
 }
 
-/** A destination page (/tekne-kiralama/{slug}): the page fixes the area; these are its texts. */
+/** A destination page (/tekne-kiralama/{slug}): the page fixes the area. */
 export interface DestinationView {
   slug: string
+  /** The place: "Bodrum". */
   name: string
-  title: string
-  subtitle: string | null
-  intro: string | null
-  /** "Kandilli'de": the name with the locative ending, for "Kandilli'de kiralık tekneler". */
-  nameIn?: string
-  /** "₺950'den başlayan fiyatlarla", from the boats in the area; null when it has none. */
-  priceFrom?: string | null
-  /** The area's boats by type, for quick filters; empty when it has none. */
-  boatTypes?: { key: string; label: string; count: number }[]
-  coverImageUrl: string | null
+  /** The admin's own page title; null for the standard "Bodrum Tekne Kiralama". */
+  title: string | null
   parent: { slug: string; name: string } | null
+  /** Destinations in it, or else around it: the links under the page title. */
+  places: { slug: string; name: string; boatCount: number }[]
+  placesLabel: string
   /** GeoJSON outline of its area, drawn on the map. */
   outline: unknown
 }
@@ -278,7 +280,7 @@ export default function RentalClient({
     : undefined
   const [sort, setSort] = useState<Sort>('recommended')
   const [drawer, setDrawer] = useState(false)
-  /** Pazaryeri başlığındaki seçim pencereleri (yalnız ana liste; destinasyon sayfalarında yok). */
+  /** Pazaryeri başlığındaki seçim pencereleri (ana liste, tekne tipi ve konum sayfaları). */
   const [pick, setPick] = useState<'place' | 'date' | 'type' | null>(null)
   const closePick = useCallback(() => setPick(null), [])
   const [sortOpen, setSortOpen] = useState(false)
@@ -329,11 +331,8 @@ export default function RentalClient({
     }
   }, [drawer])
 
-  const cities = useMemo(() => {
-    const m = new Map<string, number>()
-    for (const b of source) if (b.city) m.set(b.city, (m.get(b.city) ?? 0) + 1)
-    return [...m.entries()].sort((a, b) => b[1] - a[1])
-  }, [source])
+  const cities = useMemo(() => cityCounts(source), [source])
+  const allCities = useMemo(() => cityCounts(boats), [boats])
 
   const types = useMemo(() => {
     const m = new Map<string, { label: string; count: number }>()
@@ -472,10 +471,6 @@ export default function RentalClient({
     return 'Bu numarayla yayında bir ilan bulunamadı.'
   }
   const searchMapArea = (bbox: BBox) => pickArea({ label: 'Haritadaki alan', bbox })
-  const placeName = destination ? destination.name : area ? area.label : f.city
-  const title = destination ? destination.title : placeName ? `${placeName} tekne kiralama` : 'Tekne kiralama'
-  // Boş sonuçta yer adı: tekne tipi sayfasında başlık değil, yer ("Bodrum için …").
-  const emptyPlace = area?.label ?? (f.city || placeName)
 
   const panel = (
     <FilterPanel
@@ -494,11 +489,28 @@ export default function RentalClient({
     />
   )
 
-  // Pazaryeri başlığı (ana liste): seçili tek tip başlığa yazılır, "Gulet Kiralama" gibi.
+  // Pazaryeri başlığı: seçili tek tip başlığa yazılır, "Gulet Kiralama" gibi.
   // Aynı adı taşıyan tipler (sailboat + sailing_yacht = Yelkenli) tek tip sayılır.
   const typeLabels = new Set(f.types.map(t => types.find(([k]) => k === t)?.[1].label ?? t))
   const typeTitle = typeLabels.size === 1 ? `${[...typeLabels][0]} Kiralama` : 'Tekne Kiralama'
   const placeLabel = area ? area.label : f.city || null
+  // Konum sayfasında başlık yeri de söyler: "Bodrum Tekne Kiralama", "Bodrum Gulet Kiralama".
+  const pageTitle = !destination || !placeLabel
+    ? typeTitle
+    : destination.title && f.types.length === 0
+      ? destination.title
+      : `${placeLabel} ${typeTitle}`
+  // Konum sayfasından başka bir yere geçerken seçili tarih ve tekne tipi taşınır.
+  const withSearch = (path: string) => {
+    const qs = new URLSearchParams(dateQuery)
+    if (f.types.length) qs.set('type', f.types.join(','))
+    const q = qs.toString()
+    return q ? `${path}${path.includes('?') ? '&' : '?'}${q}` : path
+  }
+  const cityPath = (city: string) => {
+    const known = destination?.places.find(p => p.name === city)
+    return known ? `/tekne-kiralama/${known.slug}` : `/tekne-kiralama?city=${encodeURIComponent(city)}`
+  }
   const dateLabel = dates.start
     ? dates.end && dates.end.getTime() !== dates.start.getTime()
       ? `${formatDayMonth(dates.start)} – ${formatDayMonth(dates.end)}`
@@ -510,7 +522,7 @@ export default function RentalClient({
   }
   const countLine = searching ? 'Aranıyor…' : countText('')
 
-  const market = !destination && (
+  const market = (
     <header className="sh-mk-head">
       <div className="sh-mk-search" role="search" aria-label="Tekne ara">
         <button type="button" className="sh-mk-field" onClick={() => setPick('place')} aria-haspopup="dialog">
@@ -527,8 +539,8 @@ export default function RentalClient({
         </button>
       </div>
       <h1 className="sh-mk-title">
-        <button type="button" onClick={() => setPick('type')} aria-haspopup="dialog" aria-label={`${typeTitle}: tekne tipini değiştir`}>
-          {typeTitle}
+        <button type="button" onClick={() => setPick('type')} aria-haspopup="dialog" aria-label={`${pageTitle}: tekne tipini değiştir`}>
+          {pageTitle}
           <ChevronDown size={22} strokeWidth={2.2} aria-hidden="true" />
         </button>
       </h1>
@@ -544,12 +556,32 @@ export default function RentalClient({
           </button>
         )}
       </p>
+      {destination && (destination.parent || destination.places.length > 0) && (
+        <nav className="sh-mk-places" aria-label={destination.placesLabel}>
+          <ul>
+            <li className="sh-mk-places-label">{destination.placesLabel}</li>
+            {destination.parent && (
+              <li>
+                <Link href={withSearch(`/tekne-kiralama/${destination.parent.slug}`)}>Tüm {destination.parent.name}</Link>
+              </li>
+            )}
+            {destination.places.map(p => (
+              <li key={p.slug}>
+                <Link href={withSearch(`/tekne-kiralama/${p.slug}`)}>
+                  {p.name}
+                  {/* sayı tüm tipleri kapsar: tip seçiliyken yazılmaz */}
+                  {p.boatCount > 0 && f.types.length === 0 && <small>{p.boatCount} tekne</small>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </header>
   )
 
   const marketSheets =
-    !destination &&
-    (pick === 'place' ? (
+    pick === 'place' ? (
       <PickerSheet title="Lokasyon seç" onClose={closePick}>
         {mapsOn && (
           <div className="sh-mk-placebox">
@@ -569,6 +601,10 @@ export default function RentalClient({
             type="button"
             className={`sh-mk-option${!f.city && !area ? ' is-on' : ''}`}
             onClick={() => {
+              if (destination) {
+                router.push(withSearch('/tekne-kiralama'))
+                return
+              }
               set('city', '')
               setArea(null)
               toResults()
@@ -577,12 +613,17 @@ export default function RentalClient({
             <span>Tüm lokasyonlar</span>
             <small>{boats.length}</small>
           </button>
-          {cities.map(([c, n]) => (
+          {(destination ? allCities : cities).map(([c, n]) => (
             <button
               key={c}
               type="button"
-              className={`sh-mk-option${f.city === c ? ' is-on' : ''}`}
+              className={`sh-mk-option${(destination ? placeLabel : f.city) === c ? ' is-on' : ''}`}
               onClick={() => {
+                if (destination) {
+                  if (c === placeLabel) toResults()
+                  else router.push(withSearch(cityPath(c)))
+                  return
+                }
                 setArea(null)
                 set('city', c)
                 toResults()
@@ -638,92 +679,13 @@ export default function RentalClient({
           ))}
         </div>
       </PickerSheet>
-    ) : null)
+    ) : null
 
   return (
     <MapsProvider>
-    <div className={`sh-home sh-rl-page${destination ? ' sh-rl-page--dest' : ' sh-rl-page--market'}`}>
+    <div className="sh-home sh-rl-page sh-rl-page--market">
       <div className="sh-container">
         {market}
-        {destination && (
-        <>
-        <nav className="sh-crumbs" aria-label="Sayfa yolu">
-          <Link href="/">Ana sayfa</Link>
-          <span aria-hidden="true">/</span>
-          {placeName ? (
-            <>
-              <Link
-                href="/tekne-kiralama"
-                onClick={() => {
-                  set('city', '')
-                  if (!destination) setArea(null)
-                }}
-              >
-                Tekne kiralama
-              </Link>
-              <span aria-hidden="true">/</span>
-              {destination?.parent && (
-                <>
-                  <Link href={`/tekne-kiralama/${destination.parent.slug}`}>{destination.parent.name}</Link>
-                  <span aria-hidden="true">/</span>
-                </>
-              )}
-              <span aria-current="page">{placeName}</span>
-            </>
-          ) : (
-            <span aria-current="page">Tekne kiralama</span>
-          )}
-        </nav>
-        <header className={`sh-rl-head${destination?.coverImageUrl ? ' sh-rl-head--cover' : ''}`}>
-          <div className="sh-rl-head-text">
-            <h1 className="sh-rl-title">{title}</h1>
-            {destination?.subtitle ? (
-              <p className="sh-rl-where">{destination.subtitle}</p>
-            ) : !destination && area?.detail ? (
-              <p className="sh-rl-where">{area.detail} çevresinden kalkan tekneler</p>
-            ) : null}
-            <p className="sh-rl-sub">
-              {destination?.intro ?? 'Doğrulanmış kaptanların teknelerini karşılaştır, sana uygun olanı seç ve rezervasyon talebini gönder.'}
-            </p>
-            {destination?.priceFrom && <p className="sh-rl-from">{destination.priceFrom}</p>}
-            {destination?.boatTypes && destination.boatTypes.length > 0 && (
-              <div className="sh-rl-types">
-                <span>{destination.nameIn ?? destination.name} kiralık tekneler:</span>
-                {destination.boatTypes.map(t => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    aria-pressed={f.types.includes(t.key)}
-                    onClick={() => {
-                      set('types', [t.key])
-                      document.getElementById('rl-count')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    }}
-                  >
-                    {t.label} ({t.count})
-                  </button>
-                ))}
-              </div>
-            )}
-            {mapsOn && (
-              <div className="sh-rl-search">
-                <PlaceSearchBox area={area} onPick={pickArea} onClear={clearArea} />
-              </div>
-            )}
-          </div>
-          {destination?.coverImageUrl && (
-            <div className="sh-rl-cover">
-              <Image
-                src={destination.coverImageUrl}
-                alt={`${destination.nameIn ?? destination.name} kiralık tekneler`}
-                fill
-                priority
-                sizes="(max-width: 860px) 100vw, 480px"
-              />
-            </div>
-          )}
-        </header>
-        </>
-        )}
       </div>
 
       {/* beyaz tabaka: filtreler + sonuçlar */}
@@ -742,7 +704,7 @@ export default function RentalClient({
             {panel}
           </aside>
 
-          <section className="sh-rl-main" id="rl-results" aria-labelledby={destination ? 'rl-count' : undefined} aria-label={destination ? undefined : 'Tekneler'}>
+          <section className="sh-rl-main" id="rl-results" aria-label="Tekneler">
             <div className="sh-rl-bar">
               <div className="sh-rl-bar-text">
                 <h2 className="sh-rl-count" id="rl-count" aria-live="polite">
@@ -834,7 +796,7 @@ export default function RentalClient({
             ) : (
               <div className="sh-empty">
                 <DolphinMascot mood="sad" className="sh-empty-mascot" />
-                <h3>{emptyPlace ? `${emptyPlace} için uygun tekne bulunamadı` : 'Uygun tekne bulunamadı'}</h3>
+                <h3>{placeLabel ? `${placeLabel} için uygun tekne bulunamadı` : 'Uygun tekne bulunamadı'}</h3>
                 <p>
                   {area && source.length === 0
                     ? 'Bu bölgeden kalkan tekne henüz yok. Haritayı uzaklaştırıp "Bu alanda ara"ya basabilir ya da başka bir yer arayabilirsin.'

@@ -50,7 +50,7 @@ function foldIndex(blocks: DestinationBodyBlock[]): number {
 }
 
 /**
- * Under a destination's results: its long text (headings, lists and paragraphs
+ * Under a destination's results: its introduction, its long text (headings, lists and paragraphs
  * from the admin's text), its questions and answers, and links to the places
  * in it and around it (internal links between destination pages).
  *
@@ -59,11 +59,11 @@ function foldIndex(blocks: DestinationBodyBlock[]): number {
  * JavaScript.
  */
 export default function DestinationSections({ page }: { page: DestinationPageData }) {
-  const { name, body } = page.texts
+  const { name, intro, body } = page.texts
   const faq = page.texts.faq ?? []
   const blocks = parseDestinationBody(body)
   const fold = foldIndex(blocks)
-  const hasText = blocks.length > 0 || faq.length > 0
+  const hasText = !!intro || blocks.length > 0 || faq.length > 0
   const hasLinks = page.children.length > 0 || page.nearby.length > 0
   if (!hasText && !hasLinks) return null
   return (
@@ -72,7 +72,8 @@ export default function DestinationSections({ page }: { page: DestinationPageDat
         {hasText && (
           <article className="sh-dst-body">
             {/* Older texts have no headings of their own. */}
-            {blocks.length > 0 && !blocks.some(b => b.type === 'h2') && <h2>{name} hakkında</h2>}
+            {(intro || (blocks.length > 0 && !blocks.some(b => b.type === 'h2'))) && <h2>{name} hakkında</h2>}
+            {intro && <p>{intro}</p>}
             {blocks.slice(0, fold).map((b, i) => (
               <Block key={i} block={b} />
             ))}

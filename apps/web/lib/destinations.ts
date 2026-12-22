@@ -95,6 +95,28 @@ export async function fetchDestinationBoats(slug: string, preview?: string): Pro
   return data?.items ?? []
 }
 
+/**
+ * The links under a destination's title: the places in it or, for a small place, the
+ * ones around it. Places with boats come first; the API's own order otherwise.
+ */
+export function placeLinks(page: DestinationPageData | null) {
+  const inside = !!page && page.children.length > 0
+  const list = inside ? page.children : (page?.nearby ?? [])
+  return {
+    placesLabel: inside ? 'Bölgedeki yerler:' : 'Yakın yerler:',
+    places: list
+      .map(({ slug, name, boatCount }) => ({ slug, name, boatCount }))
+      .sort((a, b) => Number(b.boatCount > 0) - Number(a.boatCount > 0)),
+  }
+}
+
+/** The admin's page title, or null when it only says "Bodrum tekne kiralama" (the page writes that itself). */
+export function ownTitle(page: DestinationPageData): string | null {
+  const { title, name } = page.texts
+  const lower = (s: string) => s.trim().toLocaleLowerCase('tr')
+  return lower(title) === lower(`${name} tekne kiralama`) ? null : title
+}
+
 export interface SitemapData {
   destinations: Array<{ slug: string; updatedAt: string; boatCount: number }>
   /** title, city and boatTypeKey build the listing address; older API versions send only id and date. */

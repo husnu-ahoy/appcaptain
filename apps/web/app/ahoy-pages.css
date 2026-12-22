@@ -2977,8 +2977,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 /* ==========================================================================
    MAP SEARCH: place search, list + map (tekne kiralama, destinations)
    ========================================================================== */
-.sh-rl-where { margin-top: 6px; font-family: var(--sh-sans); font-size: 15px; font-weight: 600; color: var(--sh-navy); }
-.sh-rl-search { margin-top: 18px; max-width: 560px; }
 
 .sh-plc { position: relative; font-family: var(--sh-sans); }
 .sh-plc-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -3063,30 +3061,12 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-map-card-x { position: absolute; z-index: 1; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--sh-ink); cursor: pointer; }
 
 /* Destination pages (/tekne-kiralama/{slug}) */
-.sh-rl-head--cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 440px); gap: 40px; align-items: center; max-width: none; }
-.sh-rl-cover { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 26px; background: #E8EEF3; box-shadow: 0 18px 40px -24px rgba(16, 24, 40, 0.45); }
-.sh-rl-cover img { object-fit: cover; }
-@media (max-width: 860px) {
-  .sh-rl-head--cover { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .sh-rl-cover { order: -1; aspect-ratio: 16 / 9; border-radius: 20px; }
-}
 .sh-preview-bar { position: sticky; top: 96px; z-index: 150; margin: 0; padding: 10px 16px; background: #FFF4D6; color: #6B4E00; text-align: center; font: 600 14px/1.4 var(--sh-sans); box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.35); }
 
 .sh-dst { padding: 56px 0 0; font-family: var(--sh-sans); }
 .sh-dst-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
 .sh-dst-grid--links { grid-template-columns: minmax(0, 1fr); }
 .sh-dst-grid--links .sh-dst-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
-
-/* Destination pages only (/tekne-kiralama/{slug}): calmer type for the SEO texts.
-   The general rental page and the charter pages keep their header sizes. */
-.sh-rl-page--dest .sh-rl-title { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
-.sh-rl-page--dest .sh-rl-where { font-size: 15px; font-weight: 500; }
-.sh-rl-page--dest .sh-rl-sub { max-width: 640px; font-size: 17px; line-height: 1.55; }
-.sh-rl-from { margin-top: 12px; font-family: var(--sh-sans); font-size: 15px; font-weight: 700; color: var(--sh-ink); }
-.sh-rl-types { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-family: var(--sh-sans); font-size: 14px; color: var(--sh-muted); }
-.sh-rl-types button { padding: 5px 12px; border: 1px solid var(--sh-line); border-radius: 999px; background: #fff; font: inherit; font-weight: 600; color: var(--sh-ink); cursor: pointer; }
-.sh-rl-types button:hover,
-.sh-rl-types button[aria-pressed="true"] { border-color: var(--sh-navy); color: var(--sh-navy); }
 
 .sh-dst-body { max-width: 68ch; }
 .sh-dst-body h2 { margin: 40px 0 12px; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; color: var(--sh-ink); }
@@ -3110,8 +3090,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-faq details[open] summary::after { content: "–"; }
 .sh-faq details p { margin: 0 0 16px; font-size: 15.5px; line-height: 1.65; }
 @media (max-width: 860px) {
-  .sh-rl-page--dest .sh-rl-title { font-size: 28px; }
-  .sh-rl-page--dest .sh-rl-sub { font-size: 16px; line-height: 1.55; }
   .sh-dst-body h2 { font-size: 20px; }
 }
 .sh-dst-links { display: flex; flex-direction: column; gap: 28px; }
@@ -3289,7 +3267,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 @media (max-width: 640px) {
   /* --- tekne kiralama + destinasyon sayfaları --- */
   .sh-rl-title { font-size: 28px; }
-  .sh-rl-sub, .sh-rl-page--dest .sh-rl-sub { font-size: 15.5px; line-height: 23px; }
+  .sh-rl-sub { font-size: 15.5px; line-height: 23px; }
   .sh-dst-body p, .sh-dst-body li { font-size: 15.5px; }
   /* tekne kartı: üst satır kart başlığı yerine geçer; fiyat ana sayfadaki bilet fiyatıyla aynı */
   .sh-bc-meta { font-size: 15px; }
@@ -3396,7 +3374,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-rl-page { padding-top: 12px; }
   .sh-rl-head { margin: 8px 0 16px; }
   .sh-rl-title { font-size: 25px; }
-  .sh-rl-sub, .sh-rl-page--dest .sh-rl-sub { margin-top: 6px; font-size: 14.5px; line-height: 21px; }
+  .sh-rl-sub { margin-top: 6px; font-size: 14.5px; line-height: 21px; }
   .sh-rl-sheet { padding-top: 22px; }
   .sh-rl-bar { gap: 12px; margin-bottom: 16px; }
   .sh-rl-count { font-size: 20px; }
@@ -3430,8 +3408,8 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
    /tekne-kiralama pazaryeri başlığı (2026-12-19, sahibin örneğine göre): breadcrumb,
    büyük başlık ve açıklama yok; üstte Lokasyon | Tarih | Ara çubuğu, ortada açılır
    başlık (tekne tipi), altında "N tekne mevcut · Filtreleri temizle", sonra
-   Filtreler (solda) ve sıralama (sağda). Yalnız ana liste; destinasyon sayfaları
-   (.sh-rl-page--dest) kendi SEO başlıklarıyla kalır.
+   Filtreler (solda) ve sıralama (sağda). Ana liste, tekne tipi ve konum
+   sayfaları aynı başlığı kullanır (2026-12-22).
    ========================================================================== */
 .sh-rl-page--market { background: #fff; }
 .sh-rl-page--market .sh-rl-sheet { margin-top: 0; padding-top: 8px; border-radius: 0; }
@@ -3515,6 +3493,16 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* konum sayfaları: başlığın altında yakın yerler, tek satır (sığmazsa yana kayar) */
+.sh-mk-places { margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
+.sh-mk-places::-webkit-scrollbar { display: none; }
+.sh-mk-places ul { display: flex; gap: 8px; width: max-content; margin: 0 auto; padding: 2px; list-style: none; }
+.sh-mk-places-label { align-self: center; padding-right: 2px; color: var(--sh-muted); font-size: 14px; white-space: nowrap; }
+.sh-mk-places a { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--sh-line); border-radius: 999px; background: #fff; color: var(--sh-ink); font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+.sh-mk-places a:hover { border-color: var(--sh-navy); color: var(--sh-navy); }
+.sh-mk-places a:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: -2px; }
+.sh-mk-places small { color: var(--sh-muted); font-size: 13px; font-weight: 500; }
 
 /* seçim pencereleri */
 .sh-mk-placebox { margin-bottom: 8px; }
@@ -3657,8 +3645,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-rl-page .sh-plc-field { gap: 8px; height: 46px; padding: 0 10px 0 16px; }
 .sh-rl-page .sh-plc-ico { width: 18px; height: 18px; }
 .sh-rl-page .sh-plc-clear { width: 26px; height: 26px; }
-.sh-rl-page .sh-rl-types { font-size: 13px; }
-.sh-rl-page .sh-rl-types button { padding: 4px 11px; }
 @media (min-width: 641px) { .sh-rl-page .sh-plc-input { font-size: 15px; } }
 /* harita: "Bu alanda ara" ve telefondaki Harita/Liste düğmesi */
 .sh-rl-page .sh-map-here { gap: 6px; height: 36px; padding: 0 15px; font-size: 13px; }

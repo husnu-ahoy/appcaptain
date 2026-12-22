@@ -5,8 +5,7 @@ import RentalClient from '../RentalClient'
 import DestinationSections from './DestinationSections'
 import { fetchBoats } from '@/lib/api'
 import { readTimes } from '@/lib/bookingPrice'
-import { boatTypeCounts, startingPriceLine } from '@/lib/destinationSummary'
-import { fetchDestinationBoats, fetchDestinationPage } from '@/lib/destinations'
+import { fetchDestinationBoats, fetchDestinationPage, ownTitle, placeLinks } from '@/lib/destinations'
 import { bboxAround, type BBox } from '@/lib/geoArea'
 import { SITE_URL } from '@/lib/siteLinks'
 
@@ -116,14 +115,9 @@ export default async function DestinationPage({ params, searchParams }: Props) {
         destination={{
           slug: page.slug,
           name: page.texts.name,
-          title: page.texts.title,
-          subtitle: page.texts.subtitle,
-          intro: page.texts.intro,
-          nameIn: page.texts.nameIn,
-          priceFrom: startingPriceLine(boats),
-          boatTypes: boatTypeCounts(boats),
-          coverImageUrl: page.coverImageUrl,
+          title: ownTitle(page),
           parent: page.parent,
+          ...placeLinks(page),
           outline: page.area?.geojson ?? null,
         }}
         extra={<DestinationSections page={page} />}

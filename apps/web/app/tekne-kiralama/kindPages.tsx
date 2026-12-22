@@ -7,8 +7,7 @@ import { LinkList } from './[slug]/DestinationSections'
 import { fetchBoats, type PublicBoatSummary } from '@/lib/api'
 import { cleanText } from '@/lib/boatFormat'
 import { readTimes } from '@/lib/bookingPrice'
-import { boatTypeCounts, startingPriceLine } from '@/lib/destinationSummary'
-import { fetchDestinationBoats, fetchDestinationPage, type DestinationPageData } from '@/lib/destinations'
+import { fetchDestinationBoats, fetchDestinationPage, placeLinks, type DestinationPageData } from '@/lib/destinations'
 import { bboxAround, type BBox } from '@/lib/geoArea'
 import { RENTAL_KINDS, kindBySlug, kindOfType, kindPlacePath, placeSlug, type RentalKind } from '@/lib/listingUrl'
 import { breadcrumbLd, ldJson } from '@/lib/structuredData'
@@ -188,11 +187,9 @@ export async function KindPlacePage({ slug, place: placeParam, sp }: { slug: str
   const kind = kindBySlug(slug)
   const place = kind ? await resolvePlace(placeParam) : null
   if (!kind || !place) notFound()
-  const typeBoats = ofKind(kind, place.boats)
   const keys = usedKeys(kind, place.boats)
   const lower = placeTitle(kind, place)
   const title = lower.charAt(0).toLocaleUpperCase('tr') + lower.slice(1)
-  const intro = `${turkishCase(place.name, 'ablative')} kalkan ${kind.label.toLocaleLowerCase('tr')} ilanları. Fotoğrafları, fiyatları ve koşulları karşılaştır; tarihini seç ve kaptana rezervasyon talebini gönder.`
   const page = place.type === 'destination' ? place.page : null
   const b = page?.area?.bbox
   const bbox: BBox | null = page ? (b ? [b.west, b.south, b.east, b.north] : bboxAround(page.center.lat, page.center.lng, 20)) : null
@@ -215,16 +212,10 @@ export async function KindPlacePage({ slug, place: placeParam, sp }: { slug: str
         initialAreaBoats={page ? place.boats : null}
         destination={{
           slug: place.slug,
-          // The last step of the page path ("Tekne kiralama / Bodrum / Bodrum gulet kiralama").
-          name: title,
-          title,
-          subtitle: page?.texts.subtitle ?? null,
-          intro,
-          nameIn: page?.texts.nameIn ?? turkishCase(place.name, 'locative'),
-          priceFrom: startingPriceLine(typeBoats),
-          boatTypes: boatTypeCounts(place.boats),
-          coverImageUrl: page?.coverImageUrl ?? null,
-          parent: page ? { slug: page.slug, name: page.texts.name } : null,
+          name: place.name,
+          title: null,
+          parent: page?.parent ?? null,
+          ...placeLinks(page),
           outline: page?.area?.geojson ?? null,
         }}
         extra={<KindPlaceLinks kind={kind} place={place} />}
