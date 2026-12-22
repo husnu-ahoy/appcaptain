@@ -53,11 +53,12 @@ export const HERO_SUGGESTIONS = [
 
 export const PROMOS = [
   // Fotoğraflar (Pexels Lisansı, 1600 px): 17580433 Antalya'da koyda demirli yelkenli (drone, 90° çevrildi),
-  // 32591534 Kelebekler Vadisi'nde tur teknesi ve yüzenler, 28542713 Göcek Yassıca adaları.
+  // 32591534 Kelebekler Vadisi'nde tur teknesi ve yüzenler.
   { img: '/home/promo-tekne-koy.webp', title: ['Karaya bir süre', 'veda et.'], cta: 'Tekneleri listele', href: '/tekne-kiralama' },
   // Pexels 5046354: yelkenlide kutlama yapan arkadaş grubu (Pexels lisansı) — 12-18, önceki Kelebekler Vadisi görseli yerine
   { img: '/home/promo-deneyim-kutlama.webp', title: ['Sosyal hayatı', 'suya indirdik.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
-  { img: '/home/promo-gocek-koylar.webp', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
+  // Hüsnü'nün gönderdiği fotoğraf (12-22): teknenin pruvasından Boğaz köprüsü — önceki Göcek koyları görseli yerine
+  { img: '/home/promo-bogaz-kopru.webp', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
 ]
 
 /** Kampanya bandı (tanıtım kartlarının altında). Oran ve tarih yürürlükteki kampanyayla aynı olmalı. */
