@@ -1,4 +1,7 @@
-import { BLOG_DEFAULT_AUTHOR, type BlogPostPublic, type SerializedBoatDTO } from '@ahoy/shared'
+import { BLOG_DEFAULT_AUTHOR, type CmsLanguage, type SerializedBoatDTO } from '@ahoy/shared'
+import { postHref } from '@/lib/blogFormat'
+import { BLOG_TEXT, blogHome } from '@/lib/blogText'
+import type { BlogPostPage } from '@/lib/blogTypes'
 import { SITE_URL } from '@/lib/siteLinks'
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { boatTypeLabel, cleanText, lowestPrice } from '@/lib/boatFormat'
@@ -130,8 +133,10 @@ export function breadcrumbLd(items: { name: string; path: string }[]) {
 const absoluteUrl = (src: string) => (src.startsWith('/') ? `${SITE_URL}${src}` : src)
 
 /** A Deniz Rehberi post. Posts signed "Ahoy Boat" are the organisation's own; other names are people. */
-export function blogPostingLd(post: BlogPostPublic, section: string) {
-  const pageUrl = `${SITE_URL}/blog/${post.slug}`
+export function blogPostingLd(post: BlogPostPage, language: CmsLanguage = 'tr') {
+  const pageUrl = `${SITE_URL}${postHref(post.slug, language)}`
+  const t = BLOG_TEXT[language]
+  const image = post.shareImageUrl ?? post.coverImageUrl
   const org = { '@type': 'Organization', '@id': ORG_ID, name: 'AhoyBoat', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/ahoy-boat-primary.png` } }
   return {
     '@context': 'https://schema.org',
@@ -139,15 +144,15 @@ export function blogPostingLd(post: BlogPostPublic, section: string) {
     '@id': `${pageUrl}#article`,
     headline: post.title,
     description: post.seoDescription ?? post.excerpt,
-    ...(post.coverImageUrl ? { image: [absoluteUrl(post.coverImageUrl)] } : {}),
+    ...(image ? { image: [absoluteUrl(image)] } : {}),
     datePublished: post.publishedAt ?? post.updatedAt,
     dateModified: post.updatedAt,
     author: post.authorName === BLOG_DEFAULT_AUTHOR ? org : { '@type': 'Person', name: post.authorName },
     publisher: org,
     mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
-    isPartOf: { '@type': 'Blog', name: 'Deniz Rehberi', url: `${SITE_URL}/blog` },
-    ...(section ? { articleSection: section } : {}),
-    inLanguage: 'tr-TR',
+    isPartOf: { '@type': 'Blog', name: t.name, url: `${SITE_URL}${blogHome(language)}` },
+    ...(post.categoryLabel ? { articleSection: post.categoryLabel } : {}),
+    inLanguage: t.ldLanguage,
   }
 }
 

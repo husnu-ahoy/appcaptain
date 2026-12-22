@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
-import { BLOG_CATEGORIES } from '@ahoy/shared'
-import { fetchAllBlogPosts } from '@/lib/blog'
+import { CMS_LANGUAGES } from '@ahoy/shared'
+import { fetchAllBlogPosts, fetchBlogCategories } from '@/lib/blog'
+import { blogHome } from '@/lib/blogText'
 import { JOBS } from '@/lib/careers'
 import { HELP_ARTICLES, helpHref } from '@/lib/help'
 import { SEA_ROUTES, routeHref } from '@/lib/routes'
@@ -43,8 +44,10 @@ const STATIC_PAGES: Array<{ path: string; priority: number }> = [
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [data, posts] = await Promise.all([fetchSitemapData(), fetchAllBlogPosts()])
-  const usedCategories = BLOG_CATEGORIES.filter(c => posts.some(p => p.category === c.slug))
+  const [data, ...blogs] = await Promise.all([
+    fetchSitemapData(),
+    ...CMS_LANGUAGES.map(async ({ id }) => ({ language: id, posts: await fetchAllBlogPosts(id), categories: await fetchBlogCategories(id) })),
+  ])
   // Older APIs send only id and date: those listings keep the /listing/{id} address (it redirects).
   const listingUrl = (b: (typeof data.boats)[number]) =>
     b.title === undefined ? `/listing/${b.id}` : listingPath({ id: b.id, title: b.title, city: b.city, boatTypeKey: b.boatTypeKey })
@@ -62,7 +65,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map(d => ({ url: `${SITE_URL}/tekne-kiralama/${d.slug}`, lastModified: d.updatedAt, changeFrequency: 'daily' as const, priority: 0.8 })),
     ...[...kindPages].map(path => ({ url: `${SITE_URL}${path}`, changeFrequency: 'daily' as const, priority: 0.7 })),
     ...data.boats.map(b => ({ url: `${SITE_URL}${listingUrl(b)}`, lastModified: b.updatedAt, changeFrequency: 'weekly' as const, priority: 0.6 })),
-    ...usedCategories.map(c => ({ url: `${SITE_URL}${categoryHref(c.slug)}`, changeFrequency: 'weekly' as const, priority: 0.4 })),
-    ...posts.map(p => ({ url: `${SITE_URL}${postHref(p.slug)}`, lastModified: p.publishedAt ?? undefined, changeFrequency: 'monthly' as const, priority: 0.5 })),
+    // The other languages' blog homes join once they have a post (Turkish /blog is in STATIC_PAGES).
+    ...blogs.filter(b => b.language !== 'tr' && b.posts.length > 0).map(b => ({ url: `${SITE_URL}${blogHome(b.language)}`, changeFrequency: 'weekly' as const, priority: 0.4 })),
+    ...blogs.flatMap(b =>
+      b.categories
+        .filter(c => b.posts.some(p => p.category === c.slug))
+        .map(c => ({ url: `${SITE_URL}${categoryHref(c.slug, b.language)}`, changeFrequency: 'weekly' as const, priority: 0.4 })),
+    ),
+    ...blogs.flatMap(b =>
+      b.posts
+        .filter(p => !p.noIndex)
+        .map(p => ({ url: `${SITE_URL}${postHref(p.slug, b.language)}`, lastModified: p.publishedAt ?? undefined, changeFrequency: 'monthly' as const, priority: 0.5 })),
+    ),
   ]
 }

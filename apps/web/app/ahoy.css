@@ -1751,3 +1751,6 @@ a.sh-arrow { text-decoration: none; }
   .sh-hb-tabs button { font-size: 14px; }
   .sh-hero--c .sh-hb-ico { display: none; }
 }
+
+/* Ana sayfa önizlemesi (Sanity'deki "Önizle"): yalnız editör görür */
+.sh-preview-bar { margin: 0; padding: 10px 16px; border-bottom: 1px solid #F1DFA6; background: #FFF4D6; color: #6B4E00; text-align: center; font: 600 14px/1.4 var(--sh-sans); }

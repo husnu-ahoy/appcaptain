@@ -1,23 +1,23 @@
-import { blogCategory } from '@ahoy/shared'
+import type { CmsLanguage } from '@ahoy/shared'
+import { BLOG_TEXT, blogHome } from '@/lib/blogText'
 
 /**
  * Small helpers for blog cards and pages that also run in the browser (the homepage
  * rail), so they stay apart from lib/blog.ts and its fetches.
  */
 
-export const postHref = (slug: string) => `/blog/${slug}`
-export const categoryHref = (slug: string) => `/blog/kategori/${slug}`
+export const postHref = (slug: string, language: CmsLanguage = 'tr') => `${blogHome(language)}/${slug}`
+export const categoryHref = (slug: string, language: CmsLanguage = 'tr') => `${blogHome(language)}/${language === 'tr' ? 'kategori' : 'category'}/${slug}`
 
-/** The category's name, or nothing for a slug this build does not know yet. */
-export const categoryName = (slug: string) => blogCategory(slug)?.name ?? ''
-
-const DATE = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' })
+const dateFormat = (language: CmsLanguage) =>
+  new Intl.DateTimeFormat(BLOG_TEXT[language].dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' })
+const DATES = { tr: dateFormat('tr'), en: dateFormat('en') }
 
 /** "24 Nisan 2026"; empty for a missing or broken date. */
-export function formatBlogDate(iso: string | null | undefined): string {
+export function formatBlogDate(iso: string | null | undefined, language: CmsLanguage = 'tr'): string {
   if (!iso) return ''
   const date = new Date(iso)
-  return Number.isNaN(date.getTime()) ? '' : DATE.format(date)
+  return Number.isNaN(date.getTime()) ? '' : DATES[language].format(date)
 }
 
 /** Same rule as images.remotePatterns in next.config.mjs. */

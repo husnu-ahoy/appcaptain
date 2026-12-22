@@ -2,22 +2,32 @@
   "name": "@ahoy/studio",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "sanity dev --port 3333",
+    "dev": "sanity dev --port 3334",
     "build": "sanity build",
-    "start": "sanity start",
     "deploy": "sanity deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "import:blog": "tsx --conditions=development scripts/import-blog.ts",
+    "import:home": "tsx --conditions=development scripts/import-home.ts"
   },
   "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "sanity": "^3.68.3",
-    "styled-components": "^6.1.13"
+    "@ahoy/shared": "workspace:*",
+    "@sanity/client": "^8.18.0",
+    "@sanity/document-internationalization": "^7.0.5",
+    "@sanity/icons": "^5.4.1",
+    "@sanity/locale-tr-tr": "^1.2.43",
+    "@sanity/preview-url-secret": "^4.1.5",
+    "@sanity/vision": "^7.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
-    "@sanity/vision": "^3.68.3",
-    "@types/react": "^18.3.17",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.2.0",
+    "tsx": "^4.19.2",
     "typescript": "^5.6.3"
   }
 }

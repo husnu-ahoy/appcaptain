@@ -18,7 +18,7 @@ export async function loadLlmsData(full: boolean): Promise<LlmsData> {
   const [published, experiences, posts] = await Promise.all([
     fetchPublishedDestinations(),
     fetchExperiences({ limit: 1 }),
-    fetchAllBlogPosts(MAX_BLOG_POSTS),
+    fetchAllBlogPosts('tr', MAX_BLOG_POSTS),
   ])
   const withBoats = published.filter(d => d.boatCount > 0)
   let destinations: LlmsDestination[] = withBoats.map(d => ({ slug: d.slug, name: d.name, parent: d.parent }))

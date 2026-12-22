@@ -4,6 +4,8 @@ import { ArrowRight, Headset, ShieldCheck, Ship, UserRoundCheck } from 'lucide-r
 import { Logo } from './Logo'
 import { TRUST_FEATURES } from './content'
 import JoinButton from './JoinButton'
+import CashbackBoat from './CashbackBoat'
+import { HomeImage } from './HomeImages'
 
 export { BoatTypeCards, ExperienceCards } from './TypeCards'
 
@@ -14,14 +16,7 @@ export function CashbackCard() {
         <div className="sh-cash">
           {/* Görsel: kullanıcının Figma'da ürettirdiği flybridge motoryat (12-19), şeffaf PNG'den webp'e çevrildi;
               pruva dosyada sola bakar, CSS aynalar. Önceki sürümler (ahşap tekne, Pexels kesimi) git'te. */}
-          <Image
-            className="sh-cash-yacht"
-            src="/home/cashback-tekne.webp"
-            alt="Denizde seyreden flybridge motoryat"
-            width={2640}
-            height={1132}
-            sizes="(max-width: 860px) 100vw, (max-width: 1199px) 50vw, 780px"
-          />
+          <CashbackBoat />
           <div className="sh-cash-copy">
             <div className="sh-cash-brand">
               <Logo />
@@ -54,7 +49,7 @@ export function DiscoverBanner() {
     <div className="sh-disc-wrap" id="neden-ahoy">
       <div className="sh-container">
         <div className="sh-disc sh-disc--trust">
-          <Image src="/home/discover.webp" alt="" fill sizes="(max-width: 860px) 100vw, 1280px" />
+          <HomeImage place="discover" alt="" fill sizes="(max-width: 860px) 100vw, 1280px" />
           <div className="sh-disc-body">
             <h2 className="sh-disc-title">
               AhoyBoat ile

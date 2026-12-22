@@ -1,24 +1,25 @@
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { BLOG_TEXT, type BlogText } from '@/lib/blogText'
 
 /** Previous / next page links; `hrefFor(n)` builds the address of page n (page 1 has no ?sayfa=). */
-export default function BlogPagination({ page, pages, hrefFor }: { page: number; pages: number; hrefFor: (n: number) => string }) {
+export default function BlogPagination({ page, pages, hrefFor, t = BLOG_TEXT.tr }: { page: number; pages: number; hrefFor: (n: number) => string; t?: BlogText }) {
   if (pages <= 1) return null
   return (
-    <nav className="sh-mag-pages" aria-label="Sayfalar">
+    <nav className="sh-mag-pages" aria-label={t.pages}>
       {page > 1 ? (
         <Link href={hrefFor(page - 1)} rel="prev" className="sh-mag-pages-prev">
-          <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" /> Önceki sayfa
+          <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" /> {t.previous}
         </Link>
       ) : (
         <span />
       )}
       <span className="sh-mag-pages-now">
-        Sayfa {page} / {pages}
+        {t.pageOf(page, pages)}
       </span>
       {page < pages ? (
         <Link href={hrefFor(page + 1)} rel="next" className="sh-mag-pages-next">
-          Sonraki sayfa <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
+          {t.next} <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
         </Link>
       ) : (
         <span />

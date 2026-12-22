@@ -270,6 +270,8 @@ export function blogReadingMinutes(body: string): number {
 
 export type BlogInline =
   | { t: "text"; v: string }
+  /** A line break inside a paragraph (only posts from Sanity have it). */
+  | { t: "br" }
   | { t: "strong"; c: BlogInline[] }
   | { t: "em"; c: BlogInline[] }
   | { t: "link"; href: string; external: boolean; c: BlogInline[] };
@@ -283,7 +285,7 @@ export type BlogBlock =
   /** "> [!not] Title" then "> text" lines: a boxed tip. */
   | { type: "note"; title?: string; paragraphs: BlogInline[][] }
   /** A line that is only ![alt](https://… "caption"). */
-  | { type: "image"; src: string; alt: string; caption?: string }
+  | { type: "image"; src: string; alt: string; caption?: string; width?: number; height?: number }
   | { type: "hr" };
 
 /** http(s) URL with a dotted host name; no spaces, quotes or angle brackets. */
@@ -410,7 +412,7 @@ function findClosingBracket(src: string, open: number): number {
 
 /** The plain text of inline nodes (headings' text, alt texts). */
 export function blogInlineText(nodes: BlogInline[]): string {
-  return nodes.map((n) => (n.t === "text" ? n.v : blogInlineText(n.c))).join("");
+  return nodes.map((n) => (n.t === "text" ? n.v : n.t === "br" ? " " : blogInlineText(n.c))).join("");
 }
 
 const HEADING_RE = /^(#{1,3})\s+(.+?)\s*#*\s*$/;

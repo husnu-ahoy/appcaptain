@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import type { CmsLanguage } from '@ahoy/shared'
+import { BLOG_TEXT } from '@/lib/blogText'
 
 /**
  * A sideways row of cards on the blog home (three across on wide screens), with round
@@ -8,7 +10,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
  * `<li>` children; this only scrolls them. An arrow shows only when there is more to see
  * that way; phones swipe instead (the arrows are hidden there by CSS).
  */
-export default function BlogRail({ label, variant = 'cards', children }: { label: string; variant?: 'cards' | 'tiles'; children: ReactNode }) {
+export default function BlogRail({ label, variant = 'cards', language = 'tr', children }: { label: string; variant?: 'cards' | 'tiles'; language?: CmsLanguage; children: ReactNode }) {
+  const t = BLOG_TEXT[language]
   const ref = useRef<HTMLUListElement>(null)
   const [edges, setEdges] = useState({ start: true, end: true })
 
@@ -43,12 +46,12 @@ export default function BlogRail({ label, variant = 'cards', children }: { label
         {children}
       </ul>
       {!edges.start && (
-        <button type="button" className="sh-mag-railbtn sh-mag-railbtn--prev" onClick={() => scroll(-1)} aria-label="Önceki">
+        <button type="button" className="sh-mag-railbtn sh-mag-railbtn--prev" onClick={() => scroll(-1)} aria-label={t.scrollBack}>
           <ChevronLeft size={22} strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}
       {!edges.end && (
-        <button type="button" className="sh-mag-railbtn sh-mag-railbtn--next" onClick={() => scroll(1)} aria-label="Sonraki">
+        <button type="button" className="sh-mag-railbtn sh-mag-railbtn--next" onClick={() => scroll(1)} aria-label={t.scrollOn}>
           <ChevronRight size={22} strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}

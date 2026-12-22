@@ -1,11 +1,11 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
 import { BOAT_TYPE_ART, DEFAULT_BOAT_ART } from '@/app/tekne-kiralama/BoatTypeArt'
 import { BOAT_TYPES, EXPERIENCES } from './content'
+import { HomeImage } from './HomeImages'
 
 /**
  * Ana sayfa kartları (tekne tipleri, deneyimler). Masaüstünde efektler üzerine gelince (CSS :hover).
@@ -76,7 +76,7 @@ export function BoatTypeCards() {
             <div className="sh-tcard-3d">
               <div className="sh-tcard-face sh-tcard-front">
                 <div className="sh-tcard-img">
-                  <Image src={b.img} alt={b.title} fill sizes="(max-width: 860px) 78vw, 296px" />
+                  <HomeImage place={b.image} alt={b.title} fill sizes="(max-width: 860px) 78vw, 296px" />
                 </div>
                 <h3 className="sh-tcard-title">{b.title}</h3>
                 <p className="sh-tcard-meta">{b.meta}</p>
@@ -115,7 +115,7 @@ export function ExperienceCards() {
       {EXPERIENCES.map(x => (
         <Link key={x.title} href={x.href} className="sh-tcard sh-tcard--xp">
           <div className="sh-tcard-img">
-            <Image src={x.img} alt={x.title} fill sizes="(max-width: 860px) 78vw, 296px" />
+            <HomeImage place={x.image} alt={x.title} fill sizes="(max-width: 860px) 78vw, 296px" />
             <span className="sh-tcard-go" aria-hidden="true">
               <ArrowUpRight size={18} strokeWidth={2.2} />
             </span>

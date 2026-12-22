@@ -1,8 +1,7 @@
 import { defineCliConfig } from "sanity/cli";
+import { DATASET, PROJECT_ID } from "./env";
 
 export default defineCliConfig({
-  api: {
-    projectId: process.env.SANITY_STUDIO_PROJECT_ID || "your-project-id",
-    dataset: process.env.SANITY_STUDIO_DATASET || "production",
-  },
+  api: { projectId: PROJECT_ID, dataset: DATASET },
+  studioHost: "ahoyboat",
 });

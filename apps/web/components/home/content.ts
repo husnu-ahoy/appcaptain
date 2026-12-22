@@ -1,5 +1,6 @@
 // Ana sayfa içerikleri — Figma tasarımındaki metin ve görseller.
-// Görseller public/home/ altında (tasarımdan 2x çözünürlükte kesildi).
+// Görseller Sanity'den gelir ("Ana sayfa görselleri"); burada yalnız yerlerinin adı yazar. Yer → sitedeki yedek dosya:
+// packages/shared/src/home-images.ts. Aşağıdaki fotoğraf kaynakları o yedek dosyalar içindir.
 
 /** Hero (tasarım "Hero B · bilet fiyatına denize çık"): metinler ve sekmeler. */
 export const HERO = {
@@ -19,16 +20,16 @@ export const HERO_C = {
   /**
    * Arka planda sırayla değişen fotoğraflar (2880 px, 1440 px retina ekranı karşılar).
    * İlki sayfayla yüklenir; diğerleri sonradan. pos: masaüstü kadrajı. Telefonda (≤860 px) her slaytın kendi
-   * DİKEY fotoğrafı vardır (imgMobile, 1080×1620); mob o fotoğrafın kadrajı. Tarayıcı yalnız ekranına uyanı indirir.
+   * DİKEY fotoğrafı vardır (phone, 1080×1620); mob o fotoğrafın kadrajı. Sanity'de odak noktası seçiliyse o geçerlidir. Tarayıcı yalnız ekranına uyanı indirir.
    */
   slides: [
     // Masaüstü: Unsplash c9XeS3QGhJg (Artem Bryzgalov), Ölüdeniz — Unsplash Lisansı (12-22'ye kadar /neden-ahoy kapağıydı).
     // Telefon: Ölüdeniz (tasarımcının görseli, hero-mobile-oludeniz.webp).
-    { img: '/pages/neden-oludeniz.webp', pos: '50% 60%', imgMobile: '/home/hero-mobile-oludeniz.webp', mob: '50% 40%' },
+    { desktop: 'hero1Desktop', pos: '50% 60%', phone: 'hero1Mobile', mob: '50% 40%' },
     // Masaüstü: Pexels 34762532, Boğaz'da Türk bayraklı yat. Telefon: Pexels 34230163, Boğaz'da yat ve yamaçtaki yalılar (dikey).
-    { img: '/home/hero-istanbul-bogaz.webp', pos: '50% 55%', imgMobile: '/home/hero-m-istanbul.webp', mob: '50% 50%' },
+    { desktop: 'hero2Desktop', pos: '50% 55%', phone: 'hero2Mobile', mob: '50% 50%' },
     // Hüsnü'nün gönderdiği fotoğraf (12-22): tekneden Ortaköy Camii ve Boğaz Köprüsü. Telefon: aynı fotoğrafın dikey kırpımı.
-    { img: '/home/hero-ortakoy.webp', pos: '50% 60%', imgMobile: '/home/hero-m-ortakoy.webp', mob: '50% 0%' },
+    { desktop: 'hero3Desktop', pos: '50% 60%', phone: 'hero3Mobile', mob: '50% 0%' },
   ],
   places: ['Bodrum', 'Göcek', 'Fethiye', 'Marmaris', 'Kaş', 'Çeşme'],
   trust: ['Doğrulanmış kaptanlar', 'Kaptan onaylamadan ödeme yok', '7/24 destek'],
@@ -54,12 +55,12 @@ export const HERO_SUGGESTIONS = [
 export const PROMOS = [
   // Fotoğraflar (Pexels Lisansı, 1600 px): 17580433 Antalya'da koyda demirli yelkenli (drone, 90° çevrildi),
   // 32591534 Kelebekler Vadisi'nde tur teknesi ve yüzenler.
-  { img: '/home/promo-tekne-koy.webp', title: ['Karaya bir süre', 'veda et.'], cta: 'Tekneleri listele', href: '/tekne-kiralama' },
+  { image: 'promoBoats', title: ['Karaya bir süre', 'veda et.'], cta: 'Tekneleri listele', href: '/tekne-kiralama' },
   // Pexels 5046354: yelkenlide kutlama yapan arkadaş grubu (Pexels lisansı) — 12-18, önceki Kelebekler Vadisi görseli yerine
-  { img: '/home/promo-deneyim-kutlama.webp', title: ['Sosyal hayatı', 'suya indirdik.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
+  { image: 'promoExperiences', title: ['Sosyal hayatı', 'suya indirdik.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
   // Hüsnü'nün gönderdiği fotoğraf (12-22): teknenin pruvasından Boğaz köprüsü — önceki Göcek koyları görseli yerine
-  { img: '/home/promo-bogaz-kopru.webp', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
-]
+  { image: 'promoLocations', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
+] as const
 
 /** Kampanya bandı (tanıtım kartlarının altında). Oran ve tarih yürürlükteki kampanyayla aynı olmalı. */
 export const DEAL = {
@@ -76,34 +77,34 @@ export const DEAL = {
  */
 export const BOAT_TYPES = [
   {
-    key: 'motoryacht', img: '/home/tip-motoryat.webp', title: 'Motoryat', meta: '850 tekne mevcut', href: '/tekne-kiralama?type=motoryacht',
+    key: 'motoryacht', image: 'typeMotoryacht', title: 'Motoryat', meta: '850 tekne mevcut', href: '/tekne-kiralama?type=motoryacht',
     back: 'Hızlı ve konforlu: kısa sürede koydan koya, geniş güneşlenme alanı ve kamaralarla.',
     facts: ['Hız ve konfor bir arada', 'Günlük ve saatlik kiralama', 'Kalabalık gruplara uygun'],
   },
   {
-    key: 'gulet', img: '/home/tip-gulet.webp', title: 'Gulet', meta: '400 tekne mevcut', href: '/tekne-kiralama?type=gulet',
+    key: 'gulet', image: 'typeGulet', title: 'Gulet', meta: '400 tekne mevcut', href: '/tekne-kiralama?type=gulet',
     back: 'Geleneksel ahşap tekne: mavi yolculuğun klasiği, geniş güverte ve mürettebatlı seyir.',
     facts: ['Mürettebatlı mavi yolculuk', 'Geniş güverte, çok kamara', 'Haftalık kiralama'],
   },
   {
-    key: 'catamaran', img: '/home/tip-katamaran.webp', title: 'Katamaran', meta: '275 tekne mevcut', href: '/tekne-kiralama?type=catamaran',
+    key: 'catamaran', image: 'typeCatamaran', title: 'Katamaran', meta: '275 tekne mevcut', href: '/tekne-kiralama?type=catamaran',
     back: 'Çift gövde, az yalpa: sakin seyir, geniş yaşam alanı ve sığ koylara girebilme.',
     facts: ['Dengeli ve geniş', 'Aileler için rahat', 'Sığ koylara girebilir'],
   },
   {
-    key: 'sailboat', img: '/home/tip-yelkenli.webp', title: 'Yelkenli', meta: '380 tekne mevcut', href: '/tekne-kiralama?type=sailboat',
+    key: 'sailboat', image: 'typeSailboat', title: 'Yelkenli', meta: '380 tekne mevcut', href: '/tekne-kiralama?type=sailboat',
     back: 'Rüzgârla seyir: sessiz, sportif ve ekonomik; denizi hissetmek isteyenlere.',
     facts: ['Rüzgârla sessiz seyir', 'Sportif ve ekonomik', 'Kaptanlı ya da kaptansız'],
   },
-]
+] as const
 
 /** Fotoğraflar kullanıcıdan (2026-12-22). Kartlar aynı deneyimin örnek sayfasına gider (lib/content/sampleExperiences). */
 export const EXPERIENCES = [
-  { img: '/deneyimler/ornek/bogaz-gun-batimi.webp', title: 'Gün batımı turu', desc: 'Güneş köprünün ardında batarken sen güvertedesin.', href: '/deneyimler/ornek-bogaz-gun-batimi' },
-  { img: '/deneyimler/ornek/bogazda-yoga.webp', title: 'Yoga workshopu', desc: 'Matını ser, nefesini Boğaz’ın ritmine bırak.', href: '/deneyimler/ornek-bogaz-yoga' },
-  { img: '/deneyimler/ornek/evlilik-teklifi.webp', title: 'Evlilik teklifi', desc: 'Çiçekler hazır, tekne yalnızca ikinizin. Sorması senden.', href: '/deneyimler/ornek-bogaz-evlilik-teklifi' },
-  { img: '/deneyimler/ornek/kano-izmir.webp', title: 'Kano dersi', desc: 'Küreğini al, ekibinle aynı ritmi yakala.', href: '/deneyimler/ornek-izmir-kano' },
-]
+  { image: 'experienceSunset', title: 'Gün batımı turu', desc: 'Güneş köprünün ardında batarken sen güvertedesin.', href: '/deneyimler/ornek-bogaz-gun-batimi' },
+  { image: 'experienceYoga', title: 'Yoga workshopu', desc: 'Matını ser, nefesini Boğaz’ın ritmine bırak.', href: '/deneyimler/ornek-bogaz-yoga' },
+  { image: 'experienceProposal', title: 'Evlilik teklifi', desc: 'Çiçekler hazır, tekne yalnızca ikinizin. Sorması senden.', href: '/deneyimler/ornek-bogaz-evlilik-teklifi' },
+  { image: 'experienceCanoe', title: 'Kano dersi', desc: 'Küreğini al, ekibinle aynı ritmi yakala.', href: '/deneyimler/ornek-izmir-kano' },
+] as const
 
 export interface HomeLocation {
   slug: string
@@ -181,7 +182,7 @@ export const TESTIMONIALS = [
     name: 'Ahmet Yıldız',
     role: 'CEO',
     company: 'Mavi Rüzgar Yatçılık',
-    avatar: '/home/avatar-ahmet.webp',
+    avatar: 'testimonialAhmet',
     quote: 'Rezervasyonlarımız düzenli; müşteri erişimi ve dijital altyapı gerçekten işimizi kolaylaştırdı.',
     stat: '%27',
     statDesc: 'Tatil günlerinde daha hızlı rezervasyon ve randevu.',
@@ -191,7 +192,7 @@ export const TESTIMONIALS = [
     name: 'Selin Çelik',
     role: 'Görevli',
     company: 'Ege Deniz Akademisi',
-    avatar: '/home/avatar-selin.webp',
+    avatar: 'testimonialSelin',
     quote: 'Deneyim turlarımızı listeledikten sonra doluluk belirgin şekilde arttı; entegrasyon sorunsuzdu.',
     stat: '%50',
     statDesc: 'Daha fazla doluluk oranı ve hızlı entegrasyon süreci.',
@@ -278,15 +279,15 @@ export const BOSPHORUS_PLACES = [
  * manzaraları (tekne fotoğrafı değil), Pexels lisansı: Ortaköy 12708069, Bebek 40802199, Üsküdar 10858556 (Kız Kulesi),
  * Sarıyer: Tarabya sahili (Unsplash 89_26ee3jRE, aydınlatıldı). Kadıköy: Haydarpaşa Garı (Allie_Caulfield, CC BY 2.0;
  * ad yazma şartı var: Site Haritası sayfasının altındaki satır kaldırılmasın). "Deneyimler" sekmesinde kart arkasını döner ve ikinci fotoğraf
- * görünür (imgExperience): Ortaköy gün batımı 19632405, Bebek sahil yürüyüşü 32435403, Kız Kulesi gün batımı 8848483,
+ * görünür (imageExperience): Ortaköy gün batımı 19632405, Bebek sahil yürüyüşü 32435403, Kız Kulesi gün batımı 8848483,
  * Rumeli Feneri 11414160, Moda İskelesi 31159965. Tekne sayısı API'den (yayındaki lokasyon), deneyim sayısı yayındaki
  * gerçek deneyimlerden gelir; ikisi de yoksa 0 yazılır.
  */
 export const ISTANBUL_LOCATIONS = [
-  { slug: 'ortakoy', name: 'Ortaköy', region: 'Beşiktaş', img: '/home/loc-ortakoy.webp', imgExperience: '/home/loc-ortakoy-deneyim.webp', large: true },
-  { slug: 'bebek', name: 'Bebek', region: 'Beşiktaş', img: '/home/loc-bebek.webp', imgExperience: '/home/loc-bebek-deneyim.webp', large: true },
-  { slug: 'uskudar', name: 'Üsküdar', region: null, img: '/home/loc-uskudar.webp', imgExperience: '/home/loc-uskudar-deneyim.webp', large: false },
-  { slug: 'sariyer', name: 'Sarıyer', region: null, img: '/home/loc-sariyer-sahil.webp', imgExperience: '/home/loc-sariyer-deneyim.webp', large: false },
-  { slug: 'kadikoy', name: 'Kadıköy', region: null, img: '/home/loc-kadikoy-haydarpasa.webp', imgExperience: '/home/loc-kadikoy-deneyim.webp', large: false },
+  { slug: 'ortakoy', name: 'Ortaköy', region: 'Beşiktaş', image: 'ortakoyBoats', imageExperience: 'ortakoyExperiences', large: true },
+  { slug: 'bebek', name: 'Bebek', region: 'Beşiktaş', image: 'bebekBoats', imageExperience: 'bebekExperiences', large: true },
+  { slug: 'uskudar', name: 'Üsküdar', region: null, image: 'uskudarBoats', imageExperience: 'uskudarExperiences', large: false },
+  { slug: 'sariyer', name: 'Sarıyer', region: null, image: 'sariyerBoats', imageExperience: 'sariyerExperiences', large: false },
+  { slug: 'kadikoy', name: 'Kadıköy', region: null, image: 'kadikoyBoats', imageExperience: 'kadikoyExperiences', large: false },
 ] as const
 

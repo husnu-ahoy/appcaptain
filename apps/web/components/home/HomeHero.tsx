@@ -5,10 +5,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowRight, CalendarDays, Headset, Lock, MapPin, Search, ShieldCheck, X } from 'lucide-react'
+import { cmsImageUrl, HOME_IMAGE_FILES, isCmsImageUrl, type HomeImageKey } from '@ahoy/shared'
 import RangeCalendar from '@/components/sh/RangeCalendar'
 import { toISODate } from '@/lib/boatFormat'
 import { HERO, HERO_C, HERO_SUGGESTIONS, HERO_TABS, PROMOS, type HeroTab } from './content'
 import DealBanner from './DealBanner'
+import { HomeImage, useHomeImage, type HomeImageData } from './HomeImages'
 import PickerSheet from '@/components/sh/PickerSheet'
 import type { HeroTicket } from './heroTicket'
 import { destinationByName } from '@/lib/destinations'
@@ -22,8 +24,8 @@ type Field = 'location' | Picker | null
 /** Bu genişlikte tarih seçimi alttan açılan pencerede yapılır (ahoy.css ile aynı kırılım). */
 const MOBILE = '(max-width: 860px)'
 /** Hero C: her fotoğraf bu kadar ekranda kalır; diğer fotoğraflar ilk fotoğraftan bu kadar sonra yüklenir. */
-/** next/image'ın küçültme uç noktası: sayfadaki diğer fotoğraflarla aynı önbellek ve biçim. */
-const optimized = (src: string, w: number) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`
+/** Sanity'deki fotoğrafı Sanity'nin CDN'i, sitedeki yedek dosyayı next/image'ın uç noktası küçültür. */
+const optimized = (src: string, w: number) => (isCmsImageUrl(src) ? cmsImageUrl(src, w) : `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`)
 const optimizedSet = (src: string, widths: number[]) => widths.map(w => `${optimized(src, w)} ${w}w`).join(', ')
 
 const SLIDE_MS = 6500
@@ -60,6 +62,15 @@ export default function HomeHero({
   destinations?: Array<{ name: string; slug: string }>
 }) {
   const router = useRouter()
+  const cmsImage = useHomeImage()
+  // Sanity'nin fotoğrafı açılmazsa hero sitedeki yedek dosyalara döner (HomeImage'daki kuralın aynısı).
+  const [ownPhotos, setOwnPhotos] = useState(false)
+  const image = (place: HomeImageKey): HomeImageData => (ownPhotos ? { src: HOME_IMAGE_FILES[place] } : cmsImage(place))
+  const firstPhoto = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const el = firstPhoto.current
+    if (el?.complete && el.currentSrc && el.naturalWidth === 0) setOwnPhotos(true)
+  }, [])
   const [tab, setTab] = useState<HeroTab>('rental')
   const [field, setField] = useState<Field>(null)
   const [sheet, setSheet] = useState<Sheet | null>(null)
@@ -362,17 +373,19 @@ export default function HomeHero({
         {HERO_C.slides.map((s, i) =>
           i === 0 || moreSlides ? (
             <div
-              key={s.img}
+              key={s.desktop}
               className={`sh-hc-slide${i === slide ? ' is-active' : i === prevSlide ? ' is-prev' : ''}`}
-              style={{ '--pos': s.pos, '--pos-m': s.mob } as CSSProperties}
+              style={{ '--pos': image(s.desktop).position ?? s.pos, '--pos-m': image(s.phone).position ?? s.mob } as CSSProperties}
             >
               {/* Telefon ve masaüstü için ayrı fotoğraf (sanat yönetimi): <picture> yalnız uyan kaynağı indirir.
-                  Boyutlar next/image'ın optimize edici uç noktasından gelir (aynı önbellek, aynı biçim). */}
+                  Boyutlar Sanity'nin CDN'inden gelir. */}
               <picture>
-                <source media="(max-width: 860px)" srcSet={optimizedSet(s.imgMobile, [750, 1080])} sizes="100vw" />
+                <source media="(max-width: 860px)" srcSet={optimizedSet(image(s.phone).src, [750, 1080])} sizes="100vw" />
                 <img
-                  src={optimized(s.img, 1920)}
-                  srcSet={optimizedSet(s.img, [1200, 1920, 3840])}
+                  ref={i === 0 ? firstPhoto : undefined}
+                  onError={() => setOwnPhotos(true)}
+                  src={optimized(image(s.desktop).src, 1920)}
+                  srcSet={optimizedSet(image(s.desktop).src, [1200, 1920, 3840])}
                   sizes="100vw"
                   alt=""
                   decoding="async"
@@ -391,7 +404,7 @@ export default function HomeHero({
         <div className="sh-hc-dots" role="group" aria-label="Hero fotoğrafları">
           {HERO_C.slides.map((s, i) => (
             <button
-              key={s.img}
+              key={s.desktop}
               type="button"
               className={i === slide ? 'is-active' : undefined}
               aria-label={`Fotoğraf ${i + 1} / ${HERO_C.slides.length}`}
@@ -498,7 +511,7 @@ export default function HomeHero({
       <div className="sh-container sh-promos">
         {PROMOS.map(p => (
           <div key={p.cta} className="sh-promo">
-            <Image src={p.img} alt="" fill sizes="(max-width: 860px) 84vw, 405px" />
+            <HomeImage place={p.image} alt="" fill sizes="(max-width: 860px) 84vw, 405px" />
             <p className="sh-promo-title">
               {p.title[0]}
               <br />

@@ -37,7 +37,7 @@ jobs:
       - name: Generate Prisma client
         run: pnpm --filter @ahoy/database db:generate
       - name: Typecheck
-        run: pnpm --filter "./packages/*" --filter @ahoy/api --filter @ahoy/web --filter @ahoy/captain --filter @ahoy/admin typecheck
+        run: pnpm --filter "./packages/*" --filter @ahoy/api --filter @ahoy/web --filter @ahoy/captain --filter @ahoy/admin --filter @ahoy/studio typecheck
       - name: Lint
         run: pnpm --filter @ahoy/web --filter @ahoy/captain --filter @ahoy/admin lint
       - name: Unit, authorization and database (RLS, grants, constraints) tests

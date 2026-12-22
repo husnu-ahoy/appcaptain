@@ -22,6 +22,7 @@ function Inline({ nodes }: { nodes: BlogInline[] }) {
     <>
       {nodes.map((node, i) => {
         if (node.t === "text") return <Fragment key={i}>{node.v}</Fragment>;
+        if (node.t === "br") return <br key={i} />;
         if (node.t === "strong")
           return (
             <strong key={i} className="font-bold text-ink">

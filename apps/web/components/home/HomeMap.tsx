@@ -7,7 +7,9 @@ import { Anchor, ArrowRight, X } from 'lucide-react'
 import type { PublicBoatSummary } from '@/lib/api'
 import { cleanText, formatMoney, lowestPrice } from '@/lib/boatFormat'
 import { listingPathOf } from '@/lib/listingUrl'
+import { HOME_MAP_SIZE } from '@ahoy/shared'
 import { BOSPHORUS_PLACES } from './content'
+import { HomeImage } from './HomeImages'
 
 /**
  * Ana sayfa "Seyahatini planla" haritası: Google kullanılmaz. Boğaz hattı (Sarıyer–Karaköy/Üsküdar) OpenStreetMap
@@ -20,7 +22,7 @@ import { BOSPHORUS_PLACES } from './content'
  *     sayfasına gidilir. İğneye dokununca tek teknenin kartı açılır.
  * Görsel kutuya "cover" ile sığar; işaretler o kırpmaya göre hesaplanır, bu yüzden her ekranda doğru yerde durur.
  */
-const IMG = { src: '/home/map-istanbul.webp', w: 2048, h: 1058 }
+const IMG = { w: HOME_MAP_SIZE.width, h: HOME_MAP_SIZE.height }
 /** Çizimin coğrafi sınırları (render sırasında haritadan okundu). */
 const BOUNDS = { west: 28.808839863092118, south: 41.00500000000022, east: 29.271160136906616, north: 41.18500000000009 }
 
@@ -133,7 +135,7 @@ export default function HomeMap({
   return (
     <div className="sh-hmap">
       <div className={`sh-hmap-canvas${place ? ' has-place' : ''}`} ref={ref} onClick={clear}>
-      <Image src={IMG.src} alt="İstanbul Boğazı haritası" fill sizes="(max-width: 1199px) 100vw, 842px" />
+      <HomeImage place="map" alt="İstanbul Boğazı haritası" fill sizes="(max-width: 1199px) 100vw, 842px" />
       {places.map(pl => (
         <button
           key={pl.slug}

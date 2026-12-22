@@ -1,14 +1,15 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Navigation, Send } from 'lucide-react'
+import type { HomeImageKey } from '@ahoy/shared'
 import type { DestinationCard } from '@/lib/destinations'
 import { subscribeEmail, type PublicBoatSummary } from '@/lib/api'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import HomeMap from './HomeMap'
-import { canOptimizeImage, formatBlogDate, postHref } from '@/lib/blogFormat'
+import { formatBlogDate, postHref } from '@/lib/blogFormat'
+import CmsImage from '@/components/cms/CmsImage'
 import {
   ISTANBUL_LOCATIONS,
   PLAN_STEPS,
@@ -17,6 +18,7 @@ import {
   TESTIMONIALS,
   type LinkItem,
 } from './content'
+import { HomeImage } from './HomeImages'
 
 /* ---------- yatay ray + oklar ---------- */
 
@@ -119,9 +121,9 @@ interface LocationCard {
   slug: string | null
   name: string
   region: string | null
-  img: string
+  image: HomeImageKey
   /** "Deneyimler" sekmesinde kartın arkasında görünen fotoğraf. */
-  imgExperience: string
+  imageExperience: HomeImageKey
   rentals: number | null
   experiences: number | null
   large: boolean
@@ -141,8 +143,8 @@ function locationCards(published: DestinationCard[] | null | undefined, experien
       slug: d ? l.slug : null,
       name: l.name,
       region: l.region,
-      img: l.img,
-      imgExperience: l.imgExperience,
+      image: l.image,
+      imageExperience: l.imageExperience,
       rentals: d ? d.boatCount : null,
       experiences: experienceCounts[l.name] ?? null,
       large: l.large,
@@ -197,8 +199,8 @@ export function PopularLocations({
                     const count = face === 'rental' ? l.rentals : l.experiences
                     return (
                       <div key={face} className={`sh-loc-face sh-loc-face--${face}`} aria-hidden={face !== mode}>
-                        <Image
-                          src={face === 'rental' ? l.img : l.imgExperience}
+                        <HomeImage
+                          place={face === 'rental' ? l.image : l.imageExperience}
                           alt={[l.name, l.region, 'İstanbul'].filter(Boolean).join(', ')}
                           fill
                           sizes={l.large ? '(max-width: 860px) 100vw, 624px' : '(max-width: 860px) 100vw, 402px'}
@@ -267,7 +269,7 @@ export function PlanTrip({ boats = [], publishedSlugs = [] }: { boats?: PublicBo
           </HomeMap>
           {/* QR (görselin içinde): https://www.ahoyboat.com/uygulama — "çok yakında" sayfası. Kart da oraya gider. */}
           <Link href="/uygulama" className="sh-app" aria-label="AhoyBoat uygulaması: çok yakında">
-            <Image src="/home/app-card-qr.webp" alt="AhoyBoat mobil uygulaması ve indirme QR kodu" fill sizes="402px" />
+            <HomeImage place="appCard" alt="AhoyBoat mobil uygulaması ve indirme QR kodu" fill sizes="402px" />
             <p className="sh-app-text">
               Uygulamamız ile
               <br />
@@ -344,7 +346,7 @@ export function Testimonials() {
             <article key={i} className={`sh-testi sh-testi--${tones[i % tones.length]}`}>
               <div className="sh-testi-person">
                 <div className="sh-testi-avatar">
-                  <Image src={t.avatar} alt={t.name} fill sizes="97px" />
+                  <HomeImage place={t.avatar} alt={t.name} fill sizes="97px" />
                 </div>
                 <div>
                   <div className="sh-testi-name">{t.name}</div>
@@ -392,6 +394,7 @@ export interface BlogRailPost {
   title: string
   excerpt: string
   coverImageUrl: string | null
+  coverPosition?: string
   publishedAt: string | null
 }
 
@@ -414,7 +417,7 @@ export function BlogRail({ posts }: { posts: BlogRailPost[] }) {
             <Link key={p.slug} href={postHref(p.slug)} className={`sh-post${p.coverImageUrl ? '' : ' sh-post--text'}`}>
               {p.coverImageUrl && (
                 <div className="sh-post-img">
-                  <Image src={p.coverImageUrl} alt="" fill sizes="(max-width: 860px) 82vw, 400px" unoptimized={!canOptimizeImage(p.coverImageUrl)} />
+                  <CmsImage src={p.coverImageUrl} position={p.coverPosition} alt="" fill sizes="(max-width: 860px) 82vw, 400px" />
                 </div>
               )}
               <div className="sh-post-body">
@@ -530,9 +533,9 @@ export function Newsletter() {
     <div className="sh-nl-wrap">
       <div className="sh-container">
         <div className="sh-nl">
-          <Image className="sh-nl-dimg" src="/home/newsletter.webp" alt="" fill sizes="1280px" />
+          <HomeImage className="sh-nl-dimg" place="newsletterDesktop" alt="" fill sizes="1280px" />
           {/* Mobil bant fotoğrafı: Bernd Dittrich, Unsplash (Sagres, Portekiz) — Unsplash Lisansı */}
-          <Image className="sh-nl-mimg" src="/home/newsletter-mobile.webp" alt="" fill sizes="(max-width: 860px) 100vw, 1px" />
+          <HomeImage className="sh-nl-mimg" place="newsletterMobile" alt="" fill sizes="(max-width: 860px) 100vw, 1px" />
           <div className="sh-nl-card">
             <span className="sh-nl-badge">DENİZ BÜLTENİ</span>
             <h2 className="sh-nl-title">

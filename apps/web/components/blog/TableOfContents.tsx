@@ -8,7 +8,7 @@ interface TocItem {
 }
 
 /** İçindekiler: okunan bölüm vurgulanır; tıklayınca o başlığa kayar. */
-export default function TableOfContents({ items }: { items: TocItem[] }) {
+export default function TableOfContents({ items, title = 'İçindekiler' }: { items: TocItem[]; title?: string }) {
   const [active, setActive] = useState<string | null>(null)
 
   useEffect(() => {
@@ -25,8 +25,8 @@ export default function TableOfContents({ items }: { items: TocItem[] }) {
   }, [items])
 
   return (
-    <nav className="sh-toc" aria-label="İçindekiler">
-      <p className="sh-toc-title">İçindekiler</p>
+    <nav className="sh-toc" aria-label={title}>
+      <p className="sh-toc-title">{title}</p>
       <ol>
         {items.map(item => (
           <li key={item.id}>

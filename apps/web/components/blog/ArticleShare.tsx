@@ -2,9 +2,12 @@
 
 import { useState } from 'react'
 import { Check, Link2 } from 'lucide-react'
+import type { CmsLanguage } from '@ahoy/shared'
+import { BLOG_TEXT } from '@/lib/blogText'
 
 /** Yazının sonunda sade paylaşım satırı. */
-export default function ArticleShare({ title }: { title: string }) {
+export default function ArticleShare({ title, language = 'tr' }: { title: string; language?: CmsLanguage }) {
+  const t = BLOG_TEXT[language]
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -21,10 +24,10 @@ export default function ArticleShare({ title }: { title: string }) {
 
   return (
     <div className="sh-ar-share">
-      <span className="sh-ar-share-label">Paylaş</span>
+      <span className="sh-ar-share-label">{t.share}</span>
       <button type="button" onClick={copy}>
         {copied ? <Check size={16} strokeWidth={2.2} aria-hidden="true" /> : <Link2 size={16} strokeWidth={2} aria-hidden="true" />}
-        {copied ? 'Kopyalandı' : 'Bağlantıyı kopyala'}
+        {copied ? t.copied : t.copy}
       </button>
       <button type="button" onClick={() => open(`https://wa.me/?text=${encodeURIComponent(title)}%20${here()}`)}>
         WhatsApp
