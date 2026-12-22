@@ -4,6 +4,7 @@ import {
   BLOG_CACHE_TAG,
   BLOG_LIMITS,
   BLOG_SLUG_RE,
+  blogDay,
   blogPublishProblems,
   blogReadingMinutes,
   blogStorageFolder,
@@ -153,6 +154,19 @@ function toData(input: BlogPostInput) {
   };
 }
 
+/**
+ * The date the editor chose, as a change to publishedAt. The same day keeps the exact
+ * moment (order within a day), today means now, another day is noon in Turkey.
+ */
+function chosenDate(day: BlogPostInput["publishedOn"], current: FullRow | null): { publishedAt?: Date | null } {
+  if (day === undefined) return {};
+  // A published post always has a date; clearing it only makes sense on a draft.
+  if (day === null) return current?.status === "PUBLISHED" ? {} : { publishedAt: null };
+  if (current?.publishedAt && blogDay(current.publishedAt) === day) return {};
+  const now = new Date();
+  return { publishedAt: day === blogDay(now) ? now : new Date(`${day}T12:00:00+03:00`) };
+}
+
 /* ------------------------------ admin ------------------------------ */
 
 export interface AdminListQuery {
@@ -192,20 +206,25 @@ export async function getForAdmin(id: string): Promise<BlogPostAdmin> {
 /** New posts always start as drafts; publishing is its own step with its own checks. */
 export async function create(input: BlogPostInput, adminId: string): Promise<BlogPostAdmin> {
   const row = await guard(() =>
-    prisma.blogPost.create({ data: { ...toData(input), status: "DRAFT", updatedById: adminId } })
+    prisma.blogPost.create({ data: { ...toData(input), ...chosenDate(input.publishedOn, null), status: "DRAFT", updatedById: adminId } })
   );
   return toAdmin(row);
 }
 
 export async function update(id: string, input: BlogPostInput, adminId: string): Promise<BlogPostAdmin> {
-  await findOrThrow(id);
-  const row = await guard(() => prisma.blogPost.update({ where: { id }, data: { ...toData(input), updatedById: adminId } }));
+  const existing = await findOrThrow(id);
+  const row = await guard(() =>
+    prisma.blogPost.update({
+      where: { id },
+      data: { ...toData(input), ...chosenDate(input.publishedOn, existing), updatedById: adminId },
+    })
+  );
   return toAdmin(row);
 }
 
 export type PublishResult = { ok: true; post: BlogPostAdmin } | { ok: false; problems: string[] };
 
-/** Publishes when blogPublishProblems finds nothing; the first publish date is kept for good. */
+/** Publishes when blogPublishProblems finds nothing; a date chosen by hand or from the first publishing is kept. */
 export async function publish(id: string, adminId: string): Promise<PublishResult> {
   const existing = await findOrThrow(id);
   const problems = blogPublishProblems(existing);

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  blogDay,
   BLOG_CATEGORIES,
   blogOutline,
   blogPostInputSchema,
@@ -44,6 +45,15 @@ test("input: defaults, trimming and category check", () => {
   assert.ok(!blogPostInputSchema.safeParse({ ...ok, category: "yok" }).success);
   assert.ok(!blogPostInputSchema.safeParse({ ...ok, slug: "Büyük Harf" }).success);
   assert.ok(!blogPostInputSchema.safeParse({ ...ok, slug: "kategori" }).success);
+});
+
+test("publish date: today or earlier, a real day, optional", () => {
+  const base = { slug: "ege-koylari", title: "Ege'nin koyları", excerpt: "Kısa ama yeterince uzun bir özet metni.", category: "rota-onerileri" };
+  const on = (publishedOn: unknown) => blogPostInputSchema.safeParse({ ...base, publishedOn }).success;
+  assert.ok(on("2024-02-29") && on(blogDay(new Date())) && on(null) && on(undefined));
+  assert.ok(!on("2023-02-29") && !on("2024-13-01") && !on("1999-12-31") && !on("01.05.2024") && !on(""));
+  assert.ok(!on(blogDay(new Date(Date.now() + 36 * 3600_000))), "no future dates");
+  assert.equal(blogDay("2026-05-01T21:30:00Z"), "2026-05-02", "the day in Turkey");
 });
 
 test("publish problems list what is missing", () => {

@@ -9,6 +9,7 @@ import {
   BLOG_DEFAULT_AUTHOR,
   BLOG_LIMITS,
   blogCategory,
+  blogDay,
   blogPlainText,
   blogPostInputSchema,
   blogPublishProblems,
@@ -35,6 +36,8 @@ interface FormState {
   seoTitle: string;
   seoDescription: string;
   featured: boolean;
+  /** "2026-12-22"; empty on a draft means the day it is published. */
+  publishedOn: string;
 }
 type TextKey = Exclude<keyof FormState, "slugTouched" | "featured">;
 type Busy = null | "save" | "publish" | "unpublish" | "preview" | "delete" | "cover";
@@ -51,6 +54,7 @@ const blankForm = (): FormState => ({
   seoTitle: "",
   seoDescription: "",
   featured: false,
+  publishedOn: "",
 });
 
 function fromPost(p: BlogPostAdmin): FormState {
@@ -67,6 +71,7 @@ function fromPost(p: BlogPostAdmin): FormState {
     seoTitle: p.seoTitle ?? "",
     seoDescription: p.seoDescription ?? "",
     featured: p.featured,
+    publishedOn: p.publishedAt ? blogDay(p.publishedAt) : "",
   };
 }
 
@@ -82,10 +87,11 @@ function toInput(f: FormState): BlogPostInputValues {
     seoTitle: f.seoTitle.trim() || null,
     seoDescription: f.seoDescription.trim() || null,
     featured: f.featured,
+    publishedOn: f.publishedOn || null,
   };
 }
 
-const FORM_FIELDS = ["slug", "title", "excerpt", "body", "category", "coverImageAlt", "authorName", "seoTitle", "seoDescription"];
+const FORM_FIELDS = ["slug", "title", "excerpt", "body", "category", "coverImageAlt", "authorName", "seoTitle", "seoDescription", "publishedOn"];
 /** The API's validation format renames some fields (packages/shared validation/error-format). */
 const SERVER_FIELD: Record<string, string> = { listing_title: "title" };
 
@@ -703,12 +709,6 @@ export default function BlogEditor({ id }: { id?: string }) {
               <StatusBadge published={published} />
             </div>
             <dl className="space-y-1 text-sm">
-              {published && loaded?.publishedAt ? (
-                <div className="flex justify-between gap-3">
-                  <dt className="text-gray-500">Yayın tarihi</dt>
-                  <dd className="text-right text-gray-800">{dateTime(loaded.publishedAt)}</dd>
-                </div>
-              ) : null}
               {loaded ? (
                 <div className="flex justify-between gap-3">
                   <dt className="text-gray-500">Son kayıt</dt>
@@ -718,6 +718,34 @@ export default function BlogEditor({ id }: { id?: string }) {
                 <p className="text-gray-500">Henüz kaydedilmedi.</p>
               )}
             </dl>
+
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <Label htmlFor="blog-date">Yayın tarihi</Label>
+                {!published && form.publishedOn ? (
+                  <button type="button" className="text-xs font-semibold text-brand-600 hover:underline" onClick={() => setField("publishedOn", "")}>
+                    Temizle
+                  </button>
+                ) : null}
+              </div>
+              <Input
+                id="blog-date"
+                type="date"
+                min="2000-01-01"
+                max={blogDay(new Date())}
+                required={published}
+                value={form.publishedOn}
+                onChange={(e) => setField("publishedOn", e.target.value)}
+                error={!!err("publishedOn")}
+              />
+              {err("publishedOn") ? (
+                <p className="mt-1 text-caption text-danger-600">{err("publishedOn")}</p>
+              ) : (
+                <p className="mt-1 text-caption text-gray-500">
+                  {published ? "Geçmiş bir tarih seçebilirsin; blogdaki sıra da buna göre değişir." : "Geçmiş bir tarih seçebilirsin. Boş bırakırsan yayınladığın gün yazılır."}
+                </p>
+              )}
+            </div>
 
             {published ? (
               <p className="text-sm text-gray-600">Kaydettiğin değişiklikler sitede birkaç dakika içinde görünür. Taslağa çekmek için “Yayından kaldır”.</p>

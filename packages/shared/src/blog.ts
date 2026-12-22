@@ -127,6 +127,15 @@ const optionalText = (max: number) =>
     .nullable()
     .transform((v) => (v ? v : undefined));
 
+/** The calendar day of a moment in Turkey, "2026-12-22" (the day blog dates are shown in). */
+export const blogDay = (at: Date | string): string =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(at));
+
+const isRealDay = (v: string) => {
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+};
+
 /** What the admin editor sends when it creates or saves a post (status changes have their own routes). */
 export const blogPostInputSchema = z.object({
   slug: z
@@ -153,6 +162,16 @@ export const blogPostInputSchema = z.object({
   seoTitle: optionalText(BLOG_LIMITS.seoTitle),
   seoDescription: optionalText(BLOG_LIMITS.seoDescription),
   featured: z.boolean().default(false),
+  /**
+   * Publish date chosen by hand, today or earlier (there is no scheduled publishing).
+   * Empty on a draft: the day it is published. Left out: the stored date stays.
+   */
+  publishedOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Geçerli bir tarih seçin")
+    .refine((v) => isRealDay(v) && v >= "2000-01-01", "Geçerli bir tarih seçin")
+    .refine((v) => v <= blogDay(new Date()), "Yayın tarihi ileri bir gün olamaz")
+    .nullish(),
 });
 export type BlogPostInputValues = z.input<typeof blogPostInputSchema>;
 export type BlogPostInput = z.output<typeof blogPostInputSchema>;

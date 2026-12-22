@@ -438,6 +438,32 @@ test("publishing: refused with the problems while not ready; the first publish d
   assert.equal((await call("POST", "/api/v1/admin/blog/post_nope/publish", { token: adminToken })).statusCode, 404);
 });
 
+test("publish date chosen by hand: backdating drafts and published posts, never the future", async () => {
+  type Post = { id: string; status: string; publishedAt: string | null };
+  const save = async (id: string, extra: object) => call("PUT", `/api/v1/admin/blog/${id}`, { token: adminToken, payload: { ...valid, body: LONG_BODY, slug: rows.get(id)!.slug, ...extra } });
+
+  const draft = (await save("post_taslak", { publishedOn: "2025-03-10" })).json() as Post;
+  assert.equal(draft.status, "DRAFT");
+  assert.equal(draft.publishedAt, "2025-03-10T09:00:00.000Z", "noon in Turkey");
+  const pub = (await call("POST", "/api/v1/admin/blog/post_taslak/publish", { token: adminToken })).json() as Post;
+  assert.equal(pub.publishedAt, draft.publishedAt, "publishing keeps the chosen date");
+
+  assert.equal(((await save("post_taslak", { publishedOn: "2024-01-05" })).json() as Post).publishedAt, "2024-01-05T09:00:00.000Z");
+  assert.equal(((await save("post_taslak", {})).json() as Post).publishedAt, "2024-01-05T09:00:00.000Z", "left out: unchanged");
+  assert.equal(((await save("post_taslak", { publishedOn: null })).json() as Post).publishedAt, "2024-01-05T09:00:00.000Z", "a published post keeps a date");
+
+  const exact = new Date("2026-04-01T05:43:21Z");
+  rows.get("post_gocek")!.publishedAt = exact;
+  assert.equal(((await save("post_gocek", { publishedOn: "2026-04-01" })).json() as Post).publishedAt, exact.toISOString(), "same day keeps the moment");
+
+  assert.equal((await save("post_taslak", { publishedOn: "2999-01-01" })).statusCode, 400);
+  const list = (await call("GET", "/api/v1/public/blog")).json() as { items: Post[] };
+  assert.equal(list.items.at(-1)!.id, "post_taslak", "a backdated post moves down the list");
+
+  await call("POST", "/api/v1/admin/blog/post_taslak/unpublish", { token: adminToken });
+  assert.equal(((await save("post_taslak", { publishedOn: null })).json() as Post).publishedAt, null, "a draft may be cleared");
+});
+
 test("deleting removes the post and everything in its storage folder, nothing else", async () => {
   const res = await call("DELETE", "/api/v1/admin/blog/post_gocek", { token: adminToken });
   assert.equal(res.statusCode, 200);

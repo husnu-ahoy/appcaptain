@@ -103,9 +103,9 @@ function cleanList(data: unknown): BlogListResponse {
 }
 
 /**
- * Published posts, newest first, with the old static post merged in. It is older than
- * anything published from the admin panel (publishedAt is set on publishing), so it
- * always sits at the end of the list and only the last page shows it.
+ * Published posts, newest first, with the old static post merged in. It counts as the last
+ * one, so only the last page shows it; there it takes its place by date, because the admin
+ * can give a post an earlier date.
  */
 export async function fetchBlogList(query: BlogListQuery = {}): Promise<BlogListResponse> {
   const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(query.limit ?? BLOG_PAGE_SIZE)))
@@ -130,7 +130,9 @@ export async function fetchBlogList(query: BlogListQuery = {}): Promise<BlogList
     const position = api.total + i
     return !known.has(p.slug) && position >= offset && position < offset + limit
   })
-  return { items: [...api.items, ...extra.map(toCard)].slice(0, limit), total: api.total + legacy.length }
+  const items = [...api.items, ...extra.map(toCard)].slice(0, limit)
+  if (extra.length > 0) items.sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
+  return { items, total: api.total + legacy.length }
 }
 
 /**
