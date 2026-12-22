@@ -8,14 +8,16 @@
  * - loading: dümeni çevirir (yükleniyor)
  * - search: dürbünle bakar (aranıyor)
  * - help: mikrofonlu kulaklık takar, el sallar (Yardım Merkezi)
+ * - coin: ₺ parası tutar, yanında para destesi (cashback)
  * Hareketler hafiftir ve hareket azaltılmışsa durur. Süs görseldir (aria-hidden); boyut `className` ile verilir (kare kutu).
  */
 import type { CSSProperties, ReactElement } from 'react'
 
-export type DolphinMood = 'wave' | 'sad' | 'happy' | 'loading' | 'search' | 'help'
+export type DolphinMood = 'wave' | 'sad' | 'happy' | 'loading' | 'search' | 'help' | 'coin'
 
 const NAVY = '#0C2C45'
 const TQ = '#00B4D8'
+const GOLD = '#FFC83D'
 
 const BODY =
   'M284 124C272 118 252 114 234 114C232 92 214 74 190 70C158 64 130 80 118 108C104 140 100 180 102 220C104 262 116 300 134 330C142 344 156 350 166 342C176 334 184 318 194 300C214 268 236 236 242 200C246 176 244 156 240 144C254 144 270 140 282 134C288 131 288 126 284 124Z'
@@ -223,7 +225,34 @@ function Help() {
   )
 }
 
-const MOODS: Record<DolphinMood, () => ReactElement> = { wave: Wave, sad: Sad, happy: Happy, loading: Loading, search: Search, help: Help }
+/** Yüzgeciyle büyük bir ₺ parası tutar; yanında küçük bir para destesi. */
+function Coin() {
+  return (
+    <>
+      <RaisedFlipper lines />
+      <Body />
+      <path d="M281 135C266 141 249 144 233 141c-4-1-6-3-7-6" />
+      {HAPPY_EYE}
+      <Cap />
+      {/* para destesi */}
+      {[372, 356, 340].map(y => (
+        <path key={y} d={`M250 ${y}v12c0 7 19 13 42 13s42-6 42-13v-12`} fill={GOLD} />
+      ))}
+      <ellipse cx="292" cy="340" rx="42" ry="12.5" fill={GOLD} />
+      <ellipse cx="292" cy="340" rx="27" ry="6.6" strokeWidth="2.2" />
+      {/* büyük para */}
+      <circle cx="300" cy="246" r="62" fill={GOLD} />
+      <circle cx="300" cy="246" r="49" strokeWidth="2.4" />
+      <path d="M297 217v58c20 0 34-12 35-30M281 246l34-14M281 261l34-14" strokeWidth="7" />
+      {/* tutan yüzgeç */}
+      <path d="M232 206c16 10 28 24 34 42 3 11-8 17-17 10-15-12-23-28-26-44" fill="#fff" />
+      <Sparkle x={362} y={176} r={12} />
+      <Sparkle x={338} y={152} r={7} fill="#fff" delay={0.9} />
+    </>
+  )
+}
+
+const MOODS: Record<DolphinMood, () => ReactElement> = { wave: Wave, sad: Sad, happy: Happy, loading: Loading, search: Search, help: Help, coin: Coin }
 
 export default function DolphinMascot({ className, mood = 'wave', arch = true }: { className?: string; mood?: DolphinMood; arch?: boolean }) {
   const Mood = MOODS[mood]

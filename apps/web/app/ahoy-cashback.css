@@ -1,37 +1,69 @@
 /* ==========================================================================
-   Cashback (/cashback, sh-cbp-; eski sh-cb-* sınıfları forum/kaptanlar/site haritasında kullanılmaya
-   devam ediyor) — 2026-12-21 gece, sahibin isteği: ana sayfanın bileşenleri, yazı tipi ve renkleri.
-   Sayfa ana sayfa sınıflarını kullanır (sh-home, sh-hero--c / sh-hc-*, sh-promos, sh-deal, sh-sect--white,
-   sh-cash, sh-section-head / sh-h2 / sh-sub, sh-steps, sh-disc--trust); burada yalnız eklemeler ve
-   bu sayfaya özgü küçük ayarlar var. Hesaplayıcı bileşeni aynı kaldı.
+   Cashback (/cashback, sh-cbp-) — 2026-12-22 yeniden tasarım. Referanstaki düzen (telefonlu hero, numaralı
+   adımlar, koyu sade bant) kendi lacivert/turkuaz renklerimiz, Manrope ve kendi 3B çizimlerimizle.
+   Eski sh-cb-* sınıfları forum/kaptanlar/site haritasında kullanılmaya devam ediyor.
    ========================================================================== */
+.sh-cbp { font-family: var(--sh-sans); color: var(--sh-ink); }
+.sh-cbp-ico { flex-shrink: 0; color: var(--sh-navy); }
+.sh-cbp-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 34px; }
+.sh-cbp-ctas .sh-btn { height: 50px; padding: 0 26px; font-size: 15.5px; }
 
-/* ---- hero: arama kartının yerinde iki düğme; popüler rotaların yerinde kısa bilgi hapları ---- */
-.sh-cbp .sh-hc-title { max-width: 780px; }
-.sh-cbp-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.sh-cbp-hero-ctas .sh-btn { height: 48px; font-size: 15px; }
-.sh-cbp-chips { padding: 0; list-style: none; }
-.sh-cbp-chips li {
-  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  font-family: var(--sh-sans); font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap;
-}
-.sh-cbp-chips li::before { content: ''; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: #9BE3D6; }
+/* ---- hero; üst menünün zemini hero'nun mavisiyle başlar ---- */
+body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: #F3FAFD; }
+.sh-cbp-hero { position: relative; padding: 32px 0 calc(64px + var(--sh-radius-sect)); overflow: hidden; background: linear-gradient(180deg, #F3FAFD 0%, #DFF3FA 100%); }
+.sh-cbp-waves { position: absolute; left: 0; top: 12%; width: 100%; height: 76%; color: #00B4D8; opacity: 0.17; pointer-events: none; }
+.sh-cbp-hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; gap: 40px; }
+.sh-cbp-title { font-size: 54px; line-height: 1.1; font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; }
+.sh-cbp-title > * { display: block; }
+.sh-cbp-title b { font-weight: 700; color: var(--sh-navy); }
+.sh-cbp-lede { max-width: 540px; margin-top: 22px; font-size: 18px; line-height: 1.55; color: #46505E; }
+.sh-cbp-perks { display: flex; gap: 22px; margin: 32px 0 0; padding: 0; list-style: none; }
+.sh-cbp-perks li { display: flex; align-items: flex-start; gap: 11px; flex: 1; font-size: 13.5px; line-height: 1.4; color: #5D6470; }
+.sh-cbp-perks b { display: block; margin-bottom: 2px; font-size: 14.5px; font-weight: 700; color: var(--sh-ink); white-space: nowrap; }
 
-/* ---- hesaplayıcı: ana sayfadaki yatlı Cashback kartının içinde ---- */
-.sh-cash-wrap.sh-cbp-calc { padding: 64px 0 0; }
-.sh-cbp .sh-cash .sh-cash-title { margin-top: 26px; }
-.sh-cbp .sh-cash .sh-cb-calc { max-width: 430px; }
-@media (max-width: 1199px) {
-  .sh-cbp .sh-cash .sh-cb-calc { max-width: none; }
-}
-.sh-cbp .sh-cb-calc { margin-top: 18px; }
-.sh-cbp .sh-cb-sentence { font-size: 19px; line-height: 1.45; font-weight: 500; letter-spacing: -0.01em; color: var(--sh-ink); }
-.sh-cbp .sh-cb-sentence b { font-weight: 700; color: var(--sh-navy); }
-.sh-cbp .sh-cb-amount { font-weight: 700; color: var(--sh-navy); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: rgba(26, 58, 122, 0.4); }
-.sh-cbp .sh-cb-slider { margin-top: 28px; }
-.sh-cbp .sh-cb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sh-cbp-stage { position: relative; display: flex; justify-content: center; height: 580px; }
+.sh-cbp-disc { position: absolute; left: 50%; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #5FD6EC 0%, #00B4D8 46%, #1D63B4 100%); translate: -50% 0; }
+.sh-cbp-stage .sh-cbp-disc { top: 50px; width: 480px; height: 480px; }
+.sh-cbp-a { position: absolute; height: auto; filter: drop-shadow(0 18px 18px rgba(14, 37, 87, 0.2)); animation: sh-cbp-bob 6s ease-in-out infinite; }
+.sh-cbp-a--wallet { right: -14px; bottom: -4px; width: 232px; }
+.sh-cbp-a--c1 { left: 26px; top: 66px; width: 100px; animation-delay: -2s; }
+.sh-cbp-a--c2 { right: 26px; top: 112px; width: 84px; animation-delay: -3.6s; }
+.sh-cbp-a--c3 { left: 0; bottom: 176px; width: 92px; animation-delay: -1s; }
+@keyframes sh-cbp-bob { 50% { transform: translateY(-10px); } }
+
+.sh-cbp-float { position: absolute; display: flex; align-items: center; gap: 12px; padding: 13px 18px 13px 13px; border-radius: 18px; background: #fff; box-shadow: 0 16px 36px -12px rgba(14, 37, 87, 0.32); font-size: 13px; line-height: 1.4; color: #5D6470; }
+.sh-cbp-float b { display: block; font-size: 14px; font-weight: 700; color: var(--sh-ink); }
+.sh-cbp-float--hero { left: -22px; bottom: 44px; max-width: 262px; }
+
+/* telefon */
+.sh-cbp-phone { position: relative; width: 286px; height: 580px; padding: 9px; border-radius: 46px; background: #101B33; box-shadow: 0 34px 60px -22px rgba(14, 37, 87, 0.55), inset 0 0 0 1.5px #3C4A68; rotate: 4deg; }
+.sh-cbp-screen { height: 100%; padding: 50px 17px 18px; border-radius: 37px; background: #fff; overflow: hidden; }
+.sh-cbp-island { position: absolute; left: 50%; top: 20px; width: 78px; height: 22px; border-radius: 99px; background: #101B33; translate: -50% 0; }
+.sh-cbp-ph-tag { font-size: 12px; font-weight: 600; color: #5D6470; }
+.sh-cbp-ph-title { margin-top: 2px; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; }
+.sh-cbp-ph-trip { display: flex; align-items: center; gap: 11px; margin-top: 16px; font-size: 13px; color: #5D6470; }
+.sh-cbp-ph-trip > span:first-child { display: inline-flex; padding: 11px; border-radius: 14px; background: #DDF3FA; color: var(--sh-navy); }
+.sh-cbp-ph-trip b { display: block; font-size: 16px; color: var(--sh-ink); }
+.sh-cbp-ph-opts { display: grid; gap: 10px; margin-top: 18px; }
+.sh-cbp-ph-opts button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 13px 12px; border: 0; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px #DFE4EB; font-family: inherit; color: var(--sh-ink); text-align: left; cursor: pointer; transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+.sh-cbp-ph-opts button[aria-pressed='true'] { background: #EDF8FC; box-shadow: inset 0 0 0 2px var(--sh-navy); }
+.sh-cbp-ph-opts button:focus-visible { outline: 3px solid rgba(0, 180, 216, 0.5); outline-offset: 2px; }
+.sh-cbp-ph-badge { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; background: #E9EDF3; font-size: 14.5px; font-weight: 800; color: var(--sh-navy); }
+[aria-pressed='true'] > .sh-cbp-ph-badge { background: var(--sh-navy); color: #fff; }
+.sh-cbp-ph-name { flex: 1; font-size: 13px; line-height: 1.35; color: #5D6470; }
+.sh-cbp-ph-name b { display: block; font-size: 17px; font-weight: 700; color: var(--sh-ink); }
+.sh-cbp-ph-radio { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #C6CDD8; color: #fff; }
+[aria-pressed='true'] > .sh-cbp-ph-radio { background: var(--sh-navy); box-shadow: none; }
+.sh-cbp-ph-sum { margin-top: 18px; padding-top: 16px; border-top: 1px solid #E8ECF1; font-size: 13px; color: #5D6470; }
+.sh-cbp-ph-sum b { display: block; margin-top: 2px; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; color: var(--sh-navy); animation: sh-cbp-in 0.3s ease; }
+@keyframes sh-cbp-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---- hesaplayıcı ---- */
+.sh-cbp-calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 72px; padding-top: 64px; scroll-margin-top: 60px; }
+.sh-cbp-calc .sh-h2 { font-size: 30px; }
+.sh-cbp-calc .sh-sub, .sh-cbp-how .sh-sub { margin-top: 12px; }
+.sh-cbp .sh-cb-slider label { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 15px; font-weight: 600; color: #5D6470; }
+.sh-cbp .sh-cb-slider output { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); font-variant-numeric: tabular-nums; }
 .sh-cbp .sh-cb-range { display: block; width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
 .sh-cbp .sh-cb-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--sh-navy) var(--p), #E4E4E4 var(--p)); }
 .sh-cbp .sh-cb-range::-moz-range-track { height: 6px; border-radius: 3px; background: #E4E4E4; }
@@ -40,42 +72,107 @@
 .sh-cbp .sh-cb-range::-moz-range-thumb { width: 24px; height: 24px; border: 2px solid var(--sh-navy); border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
 .sh-cbp .sh-cb-range:focus-visible { outline: none; }
 .sh-cbp .sh-cb-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(26, 58, 122, 0.25); }
-.sh-cbp .sh-cb-range-ends { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; color: var(--sh-muted); }
-.sh-cbp .sh-cb-note { margin-top: 18px; font-size: 14px; line-height: 1.5; color: var(--sh-muted); }
+.sh-cbp .sh-cb-range { margin-top: 6px; }
+.sh-cbp .sh-cb-range-ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: 13.5px; color: var(--sh-muted); }
+.sh-cb-split { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; border-radius: 20px; overflow: hidden; }
+.sh-cb-split p { display: flex; flex-direction: column; padding: 18px 30px 20px 22px; background: #E3F5FB; font-size: 13.5px; line-height: 1.5; color: #46505E; }
+.sh-cb-split p:last-child { padding: 18px 20px 20px 36px; background: var(--sh-navy); color: #D3DEF3; }
+.sh-cb-when { font-weight: 600; }
+.sh-cb-split b { margin: 2px 0 4px; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.04em; color: var(--sh-navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sh-cb-split p:last-child b { color: #fff; }
+.sh-cb-or { position: absolute; left: 50%; top: 50%; z-index: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; font-size: 11.5px; font-weight: 700; color: var(--sh-ink); translate: -50% -50%; }
+.sh-cbp .sh-cb-note { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--sh-muted); }
 
-/* ---- adımlar: ana sayfadaki adım satırı; çubuk adım adım dolar ---- */
-.sh-cbp-steps { list-style: none; }
-@media (min-width: 861px) {
-  .sh-cbp-steps { margin: 0; padding: 0; }
+/* ---- adımlar ---- */
+.sh-cbp-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 72px; padding-top: 112px; scroll-margin-top: 40px; }
+.sh-cbp-dolphin { display: block; width: min(460px, 100%); height: auto; margin: 0 auto; }
+.sh-cbp-h2 { font-size: 42px; line-height: 1.12; font-weight: 400; letter-spacing: -0.03em; }
+.sh-cbp-h2 b { display: block; font-weight: 700; color: var(--sh-navy); }
+.sh-cbp-line { margin: 36px 0 0; padding: 0; list-style: none; }
+.sh-cbp-line li { position: relative; padding: 0 0 34px 84px; }
+.sh-cbp-line li:last-child { padding-bottom: 0; }
+.sh-cbp-line li:not(:last-child)::before { content: ''; position: absolute; left: 27px; top: 62px; bottom: 6px; width: 2px; background: repeating-linear-gradient(180deg, #9DDDED 0 6px, transparent 6px 12px); }
+.sh-cbp-num { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #DDF3FA; font-size: 17px; font-weight: 800; color: var(--sh-navy); }
+.sh-cbp-line li:last-child .sh-cbp-num { background: var(--sh-navy); color: #fff; }
+.sh-cbp-line h3 { padding-top: 3px; font-size: 21px; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; }
+.sh-cbp-line p { max-width: 470px; margin-top: 6px; font-size: 15.5px; line-height: 1.55; color: #5D6470; }
+
+/* ---- koşullar ---- */
+.sh-cbp-terms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin: 72px 0 0; padding: 0; list-style: none; }
+.sh-cbp-terms h3 { margin-top: 14px; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
+.sh-cbp-terms p { margin-top: 5px; font-size: 14.5px; line-height: 1.5; color: #5D6470; }
+
+.sh-cbp-where { padding-top: 100px; }
+/* ilan sayfasındaki soru kartları, aynı sınıflarla */
+.sh-cbp-faq { --ld-box: #F7F7F7; padding-top: 100px; }
+.sh-cbp-faq .sh-ld-faq { margin: 0; padding: 0; border: 0; }
+.sh-cbp-faq .sh-ld-h2 { font-size: 30px; }
+
+/* ---- kapanış ---- */
+.sh-cbp-end { padding-top: 72px; padding-bottom: 72px; }
+.sh-cbp-deal { margin-top: 0; }
+.sh-cbp-legal { max-width: 640px; margin: 20px auto 0; font-size: 13px; line-height: 1.5; text-align: center; color: var(--sh-muted); }
+
+@media (max-width: 1199px) {
+  .sh-cbp-title { font-size: 44px; }
+  .sh-cbp-perks { flex-direction: column; gap: 14px; }
+  .sh-cbp-stage .sh-cbp-disc { width: 400px; height: 400px; top: 90px; }
+  .sh-cbp-a--wallet { width: 180px; }
+  .sh-cbp-calc { gap: 40px; }
+  .sh-cbp-how { gap: 36px; }
+  .sh-cbp-a--c1 { left: -14px; top: 26px; width: 74px; }
+  .sh-cbp-a--c2 { right: -8px; top: 96px; width: 66px; }
+  .sh-cbp-a--c3 { left: -10px; bottom: 214px; width: 60px; }
+  .sh-cbp-float--hero { bottom: 22px; }
+  .sh-cbp-terms { grid-template-columns: 1fr 1fr; }
 }
-.sh-cbp-steps .sh-step { cursor: default; }
-.sh-cbp-steps .sh-step-bar::after { background: var(--sh-navy); }
-.sh-cbp-steps .sh-step:nth-child(1) .sh-step-bar::after { width: 33.3%; }
-.sh-cbp-steps .sh-step:nth-child(2) .sh-step-bar::after { width: 66.6%; }
-.sh-cbp-steps .sh-step:nth-child(3) .sh-step-bar::after { width: 100%; }
-.sh-cbp-steps .sh-step-title { margin-top: 28px; color: var(--sh-ink); }
-.sh-cbp-steps .sh-step-desc { margin-top: 12px; color: #4A4A4A; }
-.sh-cbp-step-num { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: var(--sh-navy); }
-
-/* ---- sorular ---- */
-.sh-cbp-faq .sh-gc-faq-list { max-width: none; margin: 0; }
-
-/* ---- kapanış: keşfet bandı, altında küçük not ---- */
-.sh-disc-wrap.sh-cbp-end { padding: 80px 0 72px; }
-.sh-cbp-legal { max-width: 640px; margin: 20px auto 0; font-family: var(--sh-sans); font-size: 13px; line-height: 1.5; text-align: center; color: var(--sh-muted); }
 
 /* ---- telefon ---- */
 @media (max-width: 860px) {
-  .sh-cbp-hero-ctas { justify-content: center; margin-top: 22px; }
-  .sh-cbp-hero-ctas .sh-btn { height: 46px; }
-  .sh-cbp-chips { padding: 0 16px; }
-  .sh-cbp-chips li { height: 38px; flex-shrink: 0; }
-  /* ana sayfa kampanya bandını telefonda gizler; burada oranları taşıdığı için görünür */
+  .sh-cbp-hero { padding: 32px 0 calc(36px + var(--sh-radius-sect)); }
+  .sh-cbp-hero-in { grid-template-columns: 1fr; gap: 34px; }
+  .sh-cbp-title { font-size: 35px; }
+  .sh-cbp-lede { margin-top: 14px; font-size: 16px; }
+  .sh-cbp-perks { margin-top: 22px; }
+  .sh-cbp-ctas { margin-top: 26px; gap: 10px; }
+  .sh-cbp-ctas .sh-btn { height: 48px; padding: 0 20px; font-size: 15px; }
+  .sh-cbp-stage { width: 100%; max-width: 380px; height: 560px; margin: 0 auto; }
+  .sh-cbp-stage .sh-cbp-disc { top: 110px; width: 340px; height: 340px; }
+  .sh-cbp-phone { width: 262px; height: 536px; }
+  .sh-cbp-screen { padding: 46px 14px 14px; }
+  .sh-cbp-a--wallet { right: -8px; bottom: 0; width: 128px; }
+  .sh-cbp-a--c1 { left: 2px; top: 60px; width: 68px; }
+  .sh-cbp-a--c2 { right: 0; top: 104px; width: 58px; }
+  .sh-cbp-a--c3 { display: none; }
+  .sh-cbp-float--hero { left: 0; bottom: 6px; max-width: 214px; padding: 10px 12px 10px 10px; font-size: 12.5px; }
+  .sh-cbp-float--hero b { font-size: 13px; }
+
+  .sh-cbp-calc { grid-template-columns: 1fr; padding-top: 44px; gap: 22px; }
+  .sh-cbp-calc .sh-h2, .sh-cbp-faq .sh-ld-h2 { font-size: 26px; }
+  /* ana sayfa bu bandı telefonda gizler; burada görünür */
   .sh-home.sh-cbp .sh-deal { display: flex; }
-  .sh-cash-wrap.sh-cbp-calc { padding-top: 40px; }
-  .sh-cbp .sh-cb-sentence { font-size: 17px; }
-  .sh-cbp-steps .sh-step:nth-child(n) .sh-step-bar::after { width: 100%; }
-  .sh-cbp-steps .sh-step-title { margin-top: 14px; }
-  .sh-cbp-steps .sh-step-desc { margin-top: 6px; }
-  .sh-disc-wrap.sh-cbp-end { padding: 56px 0 48px; }
+  .sh-cb-split { grid-template-columns: 1fr; border-radius: 20px; }
+  .sh-cb-split p { padding: 16px 20px 24px; }
+  .sh-cb-split p:last-child { padding: 24px 20px 18px; }
+  /* iki parçanın sınırında: satır sayısı değişse de ikinci parçanın üst kenarına bağlı kalır */
+  .sh-cb-or { position: relative; left: auto; top: auto; margin: -22px 0; justify-self: center; translate: none; }
+
+  .sh-cbp-how { grid-template-columns: 1fr; gap: 34px; padding-top: 64px; }
+  .sh-cbp-dolphin { width: 270px; order: 2; }
+  .sh-cbp-h2 { font-size: 31px; }
+  .sh-cbp-line { margin-top: 26px; }
+  .sh-cbp-line li { padding: 0 0 28px 66px; }
+  .sh-cbp-line li:not(:last-child)::before { left: 22px; top: 52px; }
+  .sh-cbp-num { width: 46px; height: 46px; font-size: 15px; }
+  .sh-cbp-line h3 { padding-top: 0; font-size: 18px; }
+  .sh-cbp-line p { font-size: 15px; }
+  .sh-cbp-terms { gap: 26px 18px; margin-top: 44px; }
+  .sh-cbp-terms h3 { font-size: 15.5px; }
+  .sh-cbp-terms p { font-size: 14px; }
+  .sh-cbp-where, .sh-cbp-faq { padding-top: 64px; }
+  .sh-cbp-end { padding-top: 60px; padding-bottom: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-cbp-a, .sh-cbp-ph-sum b { animation: none; }
 }
