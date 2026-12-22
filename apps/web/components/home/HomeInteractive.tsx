@@ -118,7 +118,7 @@ interface LocationCard {
   /** A managed destination's page; null for the designed list. */
   slug: string | null
   name: string
-  region: string
+  region: string | null
   img: string
   /** "Deneyimler" sekmesinde kartın arkasında görünen fotoğraf. */
   imgExperience: string
@@ -199,13 +199,13 @@ export function PopularLocations({
                       <div key={face} className={`sh-loc-face sh-loc-face--${face}`} aria-hidden={face !== mode}>
                         <Image
                           src={face === 'rental' ? l.img : l.imgExperience}
-                          alt={`${l.name}, ${l.region}`}
+                          alt={[l.name, l.region, 'İstanbul'].filter(Boolean).join(', ')}
                           fill
                           sizes={l.large ? '(max-width: 860px) 100vw, 624px' : '(max-width: 860px) 100vw, 402px'}
                         />
                         <h3 className="sh-loc-name">
                           {l.name}
-                          <span className="sh-loc-region">{l.region}</span>
+                          {l.region && <span className="sh-loc-region">{l.region}</span>}
                         </h3>
                         {/* Beyaz kutu: o yerdeki gerçek tekne (ya da deneyim) sayısı, 0 da yazılır. */}
                         {count != null && (
@@ -224,19 +224,6 @@ export function PopularLocations({
             )
           })}
         </div>
-
-        {/* CC BY 2.0 lisansının şartı: fotoğrafçının adı ve lisans bağlantısı */}
-        <p className="sh-loc-credit">
-          Haydarpaşa fotoğrafı:{' '}
-          <a href="https://www.flickr.com/photos/wm_archiv/2719081625/" target="_blank" rel="noopener noreferrer">
-            Allie_Caulfield
-          </a>
-          ,{' '}
-          <a href="https://creativecommons.org/licenses/by/2.0/deed.tr" target="_blank" rel="noopener noreferrer">
-            CC BY 2.0
-          </a>{' '}
-          (kırpıldı, renkleri düzenlendi)
-        </p>
 
         <div className="sh-center">
           <Link href={base} className="sh-btn sh-btn--white">

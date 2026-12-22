@@ -97,11 +97,12 @@ export const BOAT_TYPES = [
   },
 ]
 
+/** Fotoğraflar kullanıcıdan (2026-12-22). Kartlar aynı deneyimin örnek sayfasına gider (lib/content/sampleExperiences). */
 export const EXPERIENCES = [
-  { img: '/deneyimler/ornek/gunbatimi.webp', badge: '52 deneyim mevcut', title: 'Gün Batımı Turu', desc: 'Yelkenler altında eşsiz bir gün batımı anısı edinin', href: '/deneyimler?tur=gun-batimi' },
-  { img: '/home/exp-dalis-v2.webp', badge: '37 deneyim mevcut', title: 'Dalış Kursu', desc: 'Sualtı dünyasını profesyonel rehberlerle keşfedin', href: '/deneyimler?tur=dalis-snorkel' },
-  { img: '/home/newsletter-mobile.webp', badge: '44 deneyim mevcut', title: 'Adalar', desc: 'Saklı koyları ve el değmemiş adaları birlikte gezin', href: '/deneyimler?tur=gunluk-turlar' },
-  { img: '/deneyimler/ornek/balik-tutma.webp', badge: '24 deneyim mevcut', title: 'Balıkçılık Dersi', desc: 'Sabah saatlerinde sessiz koyda geleneksel balıkçılık deneyimleyin', href: '/deneyimler?tur=balik-turlari' },
+  { img: '/deneyimler/ornek/bogaz-gun-batimi.webp', title: 'Gün batımı turu', desc: 'Güneş köprünün ardında batarken sen güvertedesin.', href: '/deneyimler/ornek-bogaz-gun-batimi' },
+  { img: '/deneyimler/ornek/bogazda-yoga.webp', title: 'Yoga workshopu', desc: 'Matını ser, nefesini Boğaz’ın ritmine bırak.', href: '/deneyimler/ornek-bogaz-yoga' },
+  { img: '/deneyimler/ornek/evlilik-teklifi.webp', title: 'Evlilik teklifi', desc: 'Çiçekler hazır, tekne yalnızca ikinizin. Sorması senden.', href: '/deneyimler/ornek-bogaz-evlilik-teklifi' },
+  { img: '/deneyimler/ornek/kano-izmir.webp', title: 'Kano dersi', desc: 'Küreğini al, ekibinle aynı ritmi yakala.', href: '/deneyimler/ornek-izmir-kano' },
 ]
 
 export interface HomeLocation {
@@ -276,16 +277,16 @@ export const BOSPHORUS_PLACES = [
  * Ana sayfa "Popüler Lokasyonlar": İstanbul semtleri (panelde yayında olan lokasyonlar). Fotoğraflar semt
  * manzaraları (tekne fotoğrafı değil), Pexels lisansı: Ortaköy 12708069, Bebek 40802199, Üsküdar 10858556 (Kız Kulesi),
  * Sarıyer: Tarabya sahili (Unsplash 89_26ee3jRE, aydınlatıldı). Kadıköy: Haydarpaşa Garı (Allie_Caulfield, CC BY 2.0;
- * ad yazma şartı var, bölümün altındaki satır kaldırılmasın). "Deneyimler" sekmesinde kart arkasını döner ve ikinci fotoğraf
+ * ad yazma şartı var: Site Haritası sayfasının altındaki satır kaldırılmasın). "Deneyimler" sekmesinde kart arkasını döner ve ikinci fotoğraf
  * görünür (imgExperience): Ortaköy gün batımı 19632405, Bebek sahil yürüyüşü 32435403, Kız Kulesi gün batımı 8848483,
  * Rumeli Feneri 11414160, Moda İskelesi 31159965. Tekne sayısı API'den (yayındaki lokasyon), deneyim sayısı yayındaki
  * gerçek deneyimlerden gelir; ikisi de yoksa 0 yazılır.
  */
 export const ISTANBUL_LOCATIONS = [
-  { slug: 'ortakoy', name: 'Ortaköy', region: 'Beşiktaş, İstanbul', img: '/home/loc-ortakoy.webp', imgExperience: '/home/loc-ortakoy-deneyim.webp', large: true },
-  { slug: 'bebek', name: 'Bebek', region: 'Beşiktaş, İstanbul', img: '/home/loc-bebek.webp', imgExperience: '/home/loc-bebek-deneyim.webp', large: true },
-  { slug: 'uskudar', name: 'Üsküdar', region: 'İstanbul', img: '/home/loc-uskudar.webp', imgExperience: '/home/loc-uskudar-deneyim.webp', large: false },
-  { slug: 'sariyer', name: 'Sarıyer', region: 'İstanbul', img: '/home/loc-sariyer-sahil.webp', imgExperience: '/home/loc-sariyer-deneyim.webp', large: false },
-  { slug: 'kadikoy', name: 'Kadıköy', region: 'İstanbul', img: '/home/loc-kadikoy-haydarpasa.webp', imgExperience: '/home/loc-kadikoy-deneyim.webp', large: false },
+  { slug: 'ortakoy', name: 'Ortaköy', region: 'Beşiktaş', img: '/home/loc-ortakoy.webp', imgExperience: '/home/loc-ortakoy-deneyim.webp', large: true },
+  { slug: 'bebek', name: 'Bebek', region: 'Beşiktaş', img: '/home/loc-bebek.webp', imgExperience: '/home/loc-bebek-deneyim.webp', large: true },
+  { slug: 'uskudar', name: 'Üsküdar', region: null, img: '/home/loc-uskudar.webp', imgExperience: '/home/loc-uskudar-deneyim.webp', large: false },
+  { slug: 'sariyer', name: 'Sarıyer', region: null, img: '/home/loc-sariyer-sahil.webp', imgExperience: '/home/loc-sariyer-deneyim.webp', large: false },
+  { slug: 'kadikoy', name: 'Kadıköy', region: null, img: '/home/loc-kadikoy-haydarpasa.webp', imgExperience: '/home/loc-kadikoy-deneyim.webp', large: false },
 ] as const
 

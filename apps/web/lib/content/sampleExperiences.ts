@@ -16,12 +16,13 @@ import { SAMPLE_EXPERIENCE } from './defaultExperience'
  * Örnek deneyimler: yayında gerçek bir deneyim yokken /deneyimler'de "Örnek
  * deneyim" etiketiyle gösterilir, rezervasyona kapalıdır ve veritabanında yer
  * almaz. İlk gerçek deneyim yayına girdiğinde hepsi kendiliğinden kaybolur.
- * Her biri farklı bir yerdedir; ana başlıklara dağılımı 5 özel tekne, 10 gezi,
- * 5 aktivite.
+ * Ana başlıklara dağılımı 6 özel tekne, 11 gezi, 7 aktivite. İlk dördü
+ * (2026-12-22) ana sayfadaki deneyim kartlarının sayfalarıdır.
  *
  * Fotoğraflar: /deneyimler/ornek altındakiler Unsplash Lisansı ile (Lucas Salmin,
  * Raelle Cameron, Marc Snailum, Xena Comanelea; balik-tutma: Ben Koorengevel;
- * jet-ski: Sam Badmaeva), /home altındakiler sitenin kendi ana sayfa görselleri.
+ * jet-ski: Sam Badmaeva), bogaz-gun-batimi, bogazda-yoga, evlilik-teklifi ve
+ * kano-izmir kullanıcının gönderdiği fotoğraflar, /home altındakiler sitenin kendi ana sayfa görselleri.
  */
 
 type Policy = (typeof CancellationPolicyType)[keyof typeof CancellationPolicyType]
@@ -158,6 +159,133 @@ const { TOUR, ACTIVITY } = ExperienceProductType
 const C = ExperienceCategory
 
 export const SAMPLE_EXPERIENCES: ExperienceDTO[] = [
+  sample(21, {
+    id: 'ornek-bogaz-gun-batimi',
+    title: 'Gün batımı turu',
+    category: C.SUNSET_CRUISE,
+    productType: TOUR,
+    shortDescription: 'Akşamüstü Kuruçeşme’den açılıyor, güneş köprünün ardında batarken Boğaz’ı güverteden izliyoruz.',
+    description: [
+      'Tekne gün batımından yaklaşık bir saat önce Kuruçeşme’den kalkıyor. Önce kıyı boyunca kuzeye çıkıyor, ardından ışığın en güzel olduğu saatte köprüye doğru dönüyoruz.',
+      'Güneş batarken tekne yavaşlıyor; fotoğraf çekmek ya da sadece seyretmek için bolca vaktin oluyor. Dönüşte iki yakanın ışıkları yanmış oluyor.',
+    ],
+    highlights: ['Gün batımına göre kalkış saati', 'Boğaziçi Köprüsü manzarası', 'Fotoğraf için yavaş seyir', 'Çay ve kurabiye ikramı'],
+    keywords: ['istanbul', 'boğaz', 'gün batımı', 'tekne turu'],
+    included: ['Kaptan', 'Çay ve kurabiye', 'Can yeleği ve sigorta'],
+    notIncluded: ['Akşam yemeği', 'Transfer'],
+    toBring: ['İnce bir ceket', 'Fotoğraf makinen'],
+    knowBeforeYouGo: [ON_TIME, 'Kalkış saati mevsime göre değişir.'],
+    durationMinutes: 120,
+    meetingPoint: 'Kuruçeşme İskelesi, İstanbul',
+    lat: 41.0607,
+    lng: 29.0368,
+    meetingTime: 'Gün batımından 1 saat önce',
+    languages: ['Türkçe', 'İngilizce'],
+    maxParticipants: 20,
+    basePrice: 1200,
+    pricingType: PER_PERSON,
+    childDiscountPercent: 50,
+    cancellationPolicy: CancellationPolicyType.FREE_24H,
+    coverPhotoUrl: '/deneyimler/ornek/bogaz-gun-batimi.webp',
+    photoUrls: ['/home/loc-ortakoy-deneyim.webp', '/home/loc-uskudar-deneyim.webp'],
+  }),
+
+  sample(22, {
+    id: 'ornek-bogaz-yoga',
+    title: 'Yoga workshopu',
+    category: C.WORKSHOP_CLASS,
+    productType: ACTIVITY,
+    shortDescription: 'Tekne Boğaz’da süzülürken güvertede bir saatlik yoga dersi. Daha önce hiç yapmamış olsan da katılabilirsin.',
+    description: [
+      'Beşiktaş’tan kalkıp sakin bir noktaya geldiğimizde matlar güverteye seriliyor. Eğitmen nefesle başlıyor, ardından her seviyeye uygun bir akış yaptırıyor.',
+      'Dersin sonunda kısa bir dinlenme, sonra çay ve meyve var. Dönüş yolunda güvertede oturup manzaranın tadını çıkarıyorsun.',
+    ],
+    highlights: ['Açık havada bir saat yoga', 'Her seviyeye uygun akış', 'Mat teknede hazır', 'Ders sonrası çay ve meyve'],
+    keywords: ['istanbul', 'boğaz', 'yoga', 'teknede yoga'],
+    included: ['Yoga eğitmeni', 'Mat', 'Çay ve meyve', 'Can yeleği ve sigorta'],
+    notIncluded: ['Kahvaltı', 'Transfer'],
+    toBring: ['Rahat kıyafet', 'Su şişesi', 'Güneş kremi'],
+    knowBeforeYouGo: [ON_TIME, 'Rüzgârlı havada ders ertelenebilir.', 'Hamileysen ya da bir sağlık sorunun varsa önceden bildir.'],
+    durationMinutes: 120,
+    meetingPoint: 'Beşiktaş İskelesi, İstanbul',
+    lat: 41.0411,
+    lng: 29.0069,
+    meetingTime: '09:00',
+    languages: ['Türkçe', 'İngilizce'],
+    minParticipants: 6,
+    maxParticipants: 30,
+    minAge: 14,
+    basePrice: 950,
+    pricingType: PER_PERSON,
+    cancellationPolicy: CancellationPolicyType.FREE_24H,
+    coverPhotoUrl: '/deneyimler/ornek/bogazda-yoga.webp',
+    photoUrls: ['/home/loc-ortakoy.webp', '/home/loc-bebek.webp'],
+  }),
+
+  sample(23, {
+    id: 'ornek-bogaz-evlilik-teklifi',
+    title: 'Evlilik teklifi',
+    category: C.PRIVATE_CHARTER_EXPERIENCE,
+    productType: TOUR,
+    shortDescription: 'Çiçekler hazır, tekne yalnızca ikinizin. Doğru an gelince kaptan yavaşlıyor, gerisi sende.',
+    description: [
+      'Teklifin nasıl olacağını önceden seninle konuşuyoruz: çiçek, müzik, teknenin duracağı yer. Partnerin için bu sadece akşamüstü bir Boğaz turu.',
+      'Bebek’ten kalkıp seçtiğin noktaya geldiğimizde tekne yavaşlıyor. Sonrasında güvertede birlikte kutluyor, sahile dönmeden kısa bir tur daha atıyoruz.',
+    ],
+    highlights: ['Tekne yalnızca ikinize ait', 'Çiçek ve süsleme hazır', 'Müziği sen seçiyorsun', 'Sürpriz bozulmadan ön hazırlık'],
+    keywords: ['istanbul', 'boğaz', 'evlilik teklifi', 'özel tekne'],
+    included: ['Kaptan ve mürettebat', 'Çiçek buketi', 'Güverte süslemesi', 'Alkolsüz içecekler', 'Can yeleği ve sigorta'],
+    notIncluded: ['Yüzük', 'Fotoğrafçı', 'Akşam yemeği'],
+    toBring: ['Yüzük', 'İnce bir ceket'],
+    knowBeforeYouGo: [ON_TIME, 'Ayrıntıları en az üç gün önceden konuşalım.', WEATHER],
+    durationMinutes: 120,
+    meetingPoint: 'Bebek İskelesi, İstanbul',
+    lat: 41.0768,
+    lng: 29.0437,
+    meetingTime: 'Gün batımından 1 saat önce',
+    languages: ['Türkçe', 'İngilizce'],
+    minParticipants: 2,
+    maxParticipants: 2,
+    minAge: 18,
+    basePrice: 14500,
+    pricingType: PER_GROUP,
+    cancellationPolicy: CancellationPolicyType.FREE_48H,
+    coverPhotoUrl: '/deneyimler/ornek/evlilik-teklifi.webp',
+    photoUrls: ['/deneyimler/ornek/bogaz-gun-batimi.webp', '/deneyimler/ornek/aksam-sofrasi.webp'],
+  }),
+
+  sample(24, {
+    id: 'ornek-izmir-kano',
+    title: 'Kano dersi',
+    category: C.WATER_SPORTS,
+    productType: ACTIVITY,
+    shortDescription: 'Kısa bir kıyı dersinin ardından ekipçe suya iniyor, körfezde aynı ritimde kürek çekiyoruz.',
+    description: [
+      'Kıyıda kürek tutuşunu, oturuşu ve güvenlik kurallarını öğreniyorsun. Ardından eğitmenle birlikte suya iniyor, ilk dakikalarda ritmi yakalamaya çalışıyoruz.',
+      'Rota kıyıya yakın ve sakin sulardan geçiyor. Kısa bir molada körfezin ortasından şehre bakıyor, sonra kürek çekerek geri dönüyoruz.',
+    ],
+    highlights: ['Kıyıda kısa başlangıç dersi', 'Eğitmen suda da yanında', 'Kıyıya yakın, sakin rota', 'Deneyim gerekmez'],
+    keywords: ['izmir', 'kano', 'kürek', 'su sporları'],
+    included: ['Kano ve kürek', 'Eğitmen', 'Can yeleği', 'Sigorta'],
+    notIncluded: ['Yedek kıyafet', 'Transfer'],
+    toBring: ['Yedek kıyafet', 'Şapka ve güneş gözlüğü', 'Güneş kremi'],
+    knowBeforeYouGo: ['Yüzme bilmen gerekiyor.', 'Rüzgârlı havada tur ertelenebilir.'],
+    durationMinutes: 90,
+    meetingPoint: 'İnciraltı Sahili, İzmir',
+    lat: 38.4107,
+    lng: 27.0313,
+    meetingTime: '09:00, 17:00',
+    languages: ['Türkçe', 'İngilizce'],
+    minParticipants: 2,
+    maxParticipants: 8,
+    minAge: 12,
+    basePrice: 850,
+    pricingType: PER_PERSON,
+    cancellationPolicy: CancellationPolicyType.FREE_24H,
+    coverPhotoUrl: '/deneyimler/ornek/kano-izmir.webp',
+    photoUrls: ['/home/blog-2.webp'],
+  }),
+
   SAMPLE_EXPERIENCE,
 
   sample(2, {

@@ -12,7 +12,7 @@ import {
 } from '@ahoy/shared'
 
 /**
- * İlk örnek deneyim (diğer 19 örnek sampleExperiences.ts içinde). Kaptan panelindeki deneyim sihirbazının yedi adımındaki tüm
+ * İlk örnek deneyim (diğer örnekler sampleExperiences.ts içinde). Kaptan panelindeki deneyim sihirbazının yedi adımındaki tüm
  * alanlar doludur (kategori, başlık/açıklama, dahil/hariç, lojistik, fiyatlandırma,
  * iptal politikası, medya). Yayında gerçek bir deneyim yokken /deneyimler'de
  * "Örnek" etiketiyle gösterilir ve rezervasyona kapalıdır; veritabanında yer almaz.

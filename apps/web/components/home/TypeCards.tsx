@@ -115,7 +115,6 @@ export function ExperienceCards() {
       {EXPERIENCES.map(x => (
         <Link key={x.title} href={x.href} className="sh-tcard sh-tcard--xp">
           <div className="sh-tcard-img">
-            <span className="sh-badge">{x.badge}</span>
             <Image src={x.img} alt={x.title} fill sizes="(max-width: 860px) 78vw, 296px" />
             <span className="sh-tcard-go" aria-hidden="true">
               <ArrowUpRight size={18} strokeWidth={2.2} />
