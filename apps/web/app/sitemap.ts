@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next'
 import { BLOG_CATEGORIES } from '@ahoy/shared'
 import { fetchAllBlogPosts } from '@/lib/blog'
+import { JOBS } from '@/lib/careers'
+import { HELP_ARTICLES, helpHref } from '@/lib/help'
+import { SEA_ROUTES, routeHref } from '@/lib/routes'
 import { categoryHref, postHref } from '@/lib/blogFormat'
 import { fetchSitemapData } from '@/lib/destinations'
 import { SITE_URL } from '@/lib/siteLinks'
@@ -25,7 +28,13 @@ const STATIC_PAGES: Array<{ path: string; priority: number }> = [
   { path: '/uygulama', priority: 0.3 },
   { path: '/hakkimizda', priority: 0.4 },
   { path: '/kaptanlar', priority: 0.4 },
-  { path: '/charter-firmalari', priority: 0.4 },
+  { path: '/rotalar', priority: 0.7 },
+  ...SEA_ROUTES.map(r => ({ path: routeHref(r.slug), priority: 0.6 })),
+  { path: '/yardim-merkezi', priority: 0.5 },
+  ...HELP_ARTICLES.map(a => ({ path: helpHref(a.slug), priority: 0.3 })),
+  { path: '/kariyer', priority: 0.4 },
+  ...JOBS.map(j => ({ path: `/kariyer/${j.slug}`, priority: 0.3 })),
+  { path: '/tekne-sahipleri', priority: 0.4 },
   { path: '/partner', priority: 0.4 },
   { path: '/blog', priority: 0.4 },
   { path: '/forum', priority: 0.3 },

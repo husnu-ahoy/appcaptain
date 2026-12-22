@@ -981,6 +981,11 @@ export const Compass = icon(
   </>,
 )
 
+export const Plane = icon(
+  'Plane',
+  <path d="M12 3c.9 0 1.5 1.1 1.5 2.6v3.6l7 4.3v1.8l-7-2.2v3.9l2 1.6v1.4L12 19.2 8.5 20v-1.4l2-1.6v-3.9l-7 2.2v-1.8l7-4.3V5.6C10.5 4.1 11.1 3 12 3z" />,
+)
+
 export const Autopilot = icon(
   'Autopilot',
   <>

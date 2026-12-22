@@ -3,13 +3,16 @@ export type Country = {
   label: string
 }
 
-export type Firm = {
+/** Tekne sahibi / filo. Kayıtlar elle yazılmış örneklerdir, gerçek bir hesaba bağlı değildir (kartta "Örnek profil" yazar). */
+export type Owner = {
   id: string
   slug: string
   name: string
   countryId: string
   countryLabel: string
   city: string
+  /** Kart ve kapak fotoğrafı (temsili). */
+  photo: string
   logoText: string
   logoTone: 'blue' | 'teal' | 'navy' | 'gold' | 'coral'
   summary: string
@@ -30,7 +33,7 @@ export const COUNTRIES: Country[] = [
   { id: 'ae', label: 'BAE' },
 ]
 
-export const FIRMS: Firm[] = [
+export const OWNERS: Owner[] = [
   {
     id: 'f1',
     slug: 'blue-horizon-charter',
@@ -38,6 +41,7 @@ export const FIRMS: Firm[] = [
     countryId: 'tr',
     countryLabel: 'Türkiye',
     city: 'Bodrum',
+    photo: '/home/tip-motoryat.webp',
     logoText: 'BHC',
     logoTone: 'blue',
     summary: 'Blue Horizon Charter ile gulet, motoryat ve yelkenli seçeneklerini tek panelden karşılaştırabilirsiniz.',
@@ -56,6 +60,7 @@ export const FIRMS: Firm[] = [
     countryId: 'tr',
     countryLabel: 'Türkiye',
     city: 'Bodrum',
+    photo: '/home/tip-katamaran.webp',
     logoText: 'MR',
     logoTone: 'teal',
     summary: 'Mavi Rota Yachting, özellikle kısa süreli hafta sonu charter paketlerinde hızlı onay süreci sunar.',
@@ -74,6 +79,7 @@ export const FIRMS: Firm[] = [
     countryId: 'gr',
     countryLabel: 'Yunanistan',
     city: 'Mykonos',
+    photo: '/home/tip-yelkenli.webp',
     logoText: 'AS',
     logoTone: 'navy',
     summary: 'Aegean Sky Boats, Kiklad adaları arasında premium servis seviyesi ve esnek check-in seçenekleriyle öne çıkar.',
@@ -92,6 +98,7 @@ export const FIRMS: Firm[] = [
     countryId: 'gr',
     countryLabel: 'Yunanistan',
     city: 'Paros',
+    photo: '/home/tip-gulet.webp',
     logoText: 'CC',
     logoTone: 'blue',
     summary: 'Cyclades Charter Co., sezonsal etkinliklere uygun özel gezi rotalarıyla öne çıkan bir operatördür.',
@@ -105,6 +112,6 @@ export const FIRMS: Firm[] = [
   },
 ]
 
-export function getFirmBySlug(slug: string): Firm | undefined {
-  return FIRMS.find(firm => firm.slug === slug)
+export function getOwnerBySlug(slug: string): Owner | undefined {
+  return OWNERS.find(o => o.slug === slug)
 }

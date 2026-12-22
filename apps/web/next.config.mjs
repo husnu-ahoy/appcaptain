@@ -32,6 +32,13 @@ function supabaseHost() {
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Eski adresler (2026-12-22): "Charter firmaları" sayfası "Tekne Sahipleri" oldu.
+  async redirects() {
+    return [
+      { source: "/charter-firmalari", destination: "/tekne-sahipleri", permanent: true },
+      { source: "/charter-firmalari/:slug", destination: "/tekne-sahipleri/:slug", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

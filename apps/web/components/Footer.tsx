@@ -18,8 +18,8 @@ const COLUMNS = [
     links: [
       { label: 'Neden AhoyBoat?', href: '/neden-ahoy' },
       { label: 'Basında Biz', href: '#' },
-      { label: 'Kariyer', href: '#' },
-      { label: 'Tekne Sahipleri', href: '/charter-firmalari' },
+      { label: 'Kariyer', href: '/kariyer' },
+      { label: 'Tekne Sahipleri', href: '/tekne-sahipleri' },
     ],
   },
   {
@@ -37,17 +37,17 @@ const COLUMNS = [
     links: [
       { label: 'Denizci Forumu', href: '/forum' },
       { label: 'Deniz Rehberi', href: '/blog' },
-      { label: 'Rota Haritası', href: '/#map-section' },
+      { label: 'Rota Haritası', href: '/rotalar' },
       { label: 'Kaptanlık Eğitimi', href: '/kaptanlar' },
     ],
   },
   {
     title: 'Destek',
     links: [
-      { label: 'Yardım Merkezi', href: '#' },
-      { label: 'Güvenlik', href: '#' },
+      { label: 'Yardım Merkezi', href: '/yardim-merkezi' },
+      { label: 'Güvenlik', href: '/yardim-merkezi/guvenlik' },
       { label: 'AhoyBoat Cashback', href: '/cashback' },
-      { label: 'İptal Politikası', href: '#' },
+      { label: 'İptal Politikası', href: '/yardim-merkezi/iptal-politikasi' },
       { label: 'KVKK Aydınlatma', href: '/gizlilik' },
     ],
   },

@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Tekne sahipleri (/tekne-sahipleri, sh-ow-; eski adı /charter-firmalari) — 2026-12-22.
+   Tekne kiralama sayfasının kabuğu (sh-rl-page--market, sh-mk-*, sh-bgrid, sh-bc) + Ahoy ikonları;
+   burada yalnız bu sayfaya özgü eklemeler var.
+   ========================================================================== */
+.sh-ow { padding-bottom: 72px; color: var(--sh-ink); font-family: var(--sh-sans); }
+.sh-ow h2 { font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+
+/* ---- arama, başlık, ülke düğmeleri ---- */
+.sh-ow .sh-ow-search { gap: 10px; padding: 0 10px 0 20px; }
+.sh-ow-search > svg { flex: none; color: var(--sh-navy); }
+.sh-ow-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--sh-ink); font: 500 16px var(--sh-sans); }
+.sh-ow-search input::-webkit-search-cancel-button { display: none; }
+.sh-ow-search:focus-within { border-color: var(--sh-navy); box-shadow: 0 0 0 3px rgba(24, 61, 133, 0.12); }
+.sh-ow-search button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #F1EEEA; color: var(--sh-ink); cursor: pointer; }
+.sh-ow-title { margin-top: 24px; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+.sh-ow-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 12px; }
+.sh-ow-chips .sh-chip { height: 38px; padding: 0 16px; font-size: 14.5px; }
+.sh-ow-chips .sh-chip[aria-pressed='true'] { background: var(--sh-navy); border-color: var(--sh-navy); color: #fff; }
+
+/* ---- kart ---- */
+@media (min-width: 1200px) { .sh-ow-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; } }
+.sh-ow-card .sh-bc-media img { object-fit: cover; }
+.sh-ow-card .sh-ow-mark { position: absolute; left: 16px; bottom: -22px; z-index: 2; border: 3px solid #fff; }
+.sh-ow-card .sh-bc-body { gap: 6px; padding-top: 32px; }
+.sh-ow-name { font-size: 18px; line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; }
+.sh-ow-name a { color: inherit; text-decoration: none; }
+.sh-ow-name a::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: 24px; }
+.sh-ow-name a:focus-visible { outline: none; }
+.sh-ow-name a:focus-visible::after { outline: 2px solid var(--sh-navy); outline-offset: -2px; }
+.sh-ow-line { display: flex; align-items: flex-start; gap: 8px; font-size: 14.5px; line-height: 20px; color: #5A5A5A; }
+.sh-ow-line svg { flex: none; color: var(--sh-navy); }
+.sh-ow-go { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 700; color: var(--sh-navy); }
+.sh-ow-go svg { transition: translate 0.15s ease; }
+.sh-ow-card:hover .sh-ow-go svg { translate: 3px 0; }
+
+/* ---- monogram ---- */
+.sh-ow-mark { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; font: 800 17px var(--sh-sans); letter-spacing: -0.02em; }
+.sh-ow-mark--lg { width: 80px; height: 80px; font-size: 24px; }
+.sh-ow-mark--blue { background: #E4F2F8; color: var(--sh-navy); }
+.sh-ow-mark--teal { background: #E2F1EE; color: #2E6F66; }
+.sh-ow-mark--navy { background: var(--sh-navy); color: #fff; }
+.sh-ow-mark--gold { background: #F5ECDA; color: #7A5A17; }
+.sh-ow-mark--coral { background: #F8E5DF; color: #A6402A; }
+
+.sh-ow .sh-ow-cta { margin-top: 56px; }
+.sh-ow-cta-ico { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 18px; background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+/* ---- profil sayfası ---- */
+.sh-ow-back { display: inline-flex; align-items: center; gap: 8px; color: var(--sh-navy); font-size: 15px; font-weight: 700; text-decoration: none; }
+.sh-ow-back:hover { text-decoration: underline; }
+.sh-ow-cover { position: relative; height: 380px; margin-top: 16px; overflow: hidden; border-radius: 28px; background: #EEF1F5; }
+.sh-ow-cover img { object-fit: cover; }
+.sh-ow-cover .sh-bc-badge { position: absolute; top: 16px; left: 16px; }
+.sh-ow-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; margin-top: 32px; }
+.sh-ow-head { display: flex; align-items: center; gap: 20px; }
+.sh-ow-head h1 { font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
+.sh-ow-head .sh-ow-line { align-items: center; margin-top: 6px; font-size: 16px; }
+.sh-ow-sum { max-width: 640px; margin: 20px 0 36px; font-size: 17px; line-height: 1.6; color: var(--sh-text); }
+.sh-ow-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.sh-ow-routes a { display: flex; align-items: center; gap: 14px; height: 100%; padding: 16px 18px; border: 1px solid #E4E4E4; border-radius: 18px; color: var(--sh-ink); text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.sh-ow-routes a:hover { border-color: var(--sh-ink); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07); }
+.sh-ow-routes svg { flex: none; color: var(--sh-navy); }
+.sh-ow-routes span { flex: 1; min-width: 0; }
+.sh-ow-routes b { display: block; font-size: 16px; font-weight: 700; }
+.sh-ow-routes small { font-size: 14px; color: var(--sh-muted); }
+.sh-ow-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 40px 0 0; padding: 32px 0 0; border-top: 1px solid var(--sh-line); list-style: none; }
+.sh-ow-boxes svg { color: var(--sh-navy); }
+.sh-ow-boxes h2 { margin: 10px 0 8px; font-size: 18px; }
+.sh-ow-boxes p { font-size: 15px; line-height: 1.5; color: var(--sh-text); }
+.sh-ow-boxes p + p { margin-top: 6px; }
+.sh-ow-aside { position: sticky; top: 112px; padding: 26px; border: 1px solid #E4E4E4; border-radius: 24px; box-shadow: 0 10px 28px -18px rgba(16, 24, 40, 0.3); }
+.sh-ow-aside h2 { font-size: 20px; }
+.sh-ow-aside p { margin: 8px 0 20px; font-size: 15px; line-height: 1.5; color: var(--sh-muted); }
+.sh-ow-aside .sh-btn { width: 100%; }
+.sh-ow-more { margin-top: 64px; }
+.sh-ow-more h2 { margin-bottom: 20px; }
+
+@media (max-width: 860px) {
+  .sh-ow { padding-bottom: 48px; }
+  .sh-ow h2 { font-size: 21px; }
+  .sh-ow-title { margin-top: 18px; font-size: 22px; }
+  /* bant telefonda ana sayfada gizli; burada sayfanın asıl çağrısı, görünür kalır */
+  .sh-ow .sh-ow-cta { display: flex; gap: 16px; margin-top: 32px; padding: 22px 20px; }
+  .sh-ow .sh-ow-cta .sh-deal-title { font-size: 23px; line-height: 1.2; }
+  .sh-ow .sh-ow-cta .sh-btn { width: 100%; margin-left: 0; }
+  .sh-ow-cover { height: 220px; border-radius: 22px; }
+  .sh-ow-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 22px; }
+  .sh-ow-head { gap: 14px; }
+  .sh-ow-head h1 { font-size: 26px; }
+  .sh-ow-mark--lg { width: 64px; height: 64px; font-size: 19px; }
+  .sh-ow-sum { margin: 16px 0 28px; font-size: 16px; }
+  .sh-ow-routes { grid-template-columns: minmax(0, 1fr); }
+  .sh-ow-boxes { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 30px; padding-top: 26px; }
+  .sh-ow-boxes h2 { font-size: 18px; }
+  .sh-ow-aside { position: static; }
+  .sh-ow-more { margin-top: 44px; }
+}

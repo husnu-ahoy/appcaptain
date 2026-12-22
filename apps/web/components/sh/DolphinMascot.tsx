@@ -7,11 +7,12 @@
  * - happy: iki yüzgeç havada, konfeti (talep gönderildi, onaylandı)
  * - loading: dümeni çevirir (yükleniyor)
  * - search: dürbünle bakar (aranıyor)
+ * - help: mikrofonlu kulaklık takar, el sallar (Yardım Merkezi)
  * Hareketler hafiftir ve hareket azaltılmışsa durur. Süs görseldir (aria-hidden); boyut `className` ile verilir (kare kutu).
  */
 import type { CSSProperties, ReactElement } from 'react'
 
-export type DolphinMood = 'wave' | 'sad' | 'happy' | 'loading' | 'search'
+export type DolphinMood = 'wave' | 'sad' | 'happy' | 'loading' | 'search' | 'help'
 
 const NAVY = '#0C2C45'
 const TQ = '#00B4D8'
@@ -194,7 +195,35 @@ function Search() {
   )
 }
 
-const MOODS: Record<DolphinMood, () => ReactElement> = { wave: Wave, sad: Sad, happy: Happy, loading: Loading, search: Search }
+/** Destek ekibi: şapkanın üstünden geçen kulaklık, ağza uzanan mikrofon ve konuşma balonu. */
+function Help() {
+  return (
+    <>
+      <RaisedFlipper lines />
+      <Body />
+      <path d="M281 135C266 141 249 144 233 141c-4-1-6-3-7-6" />
+      {HAPPY_EYE}
+      <Cap />
+      {/* bant */}
+      <path d="M162 122C150 84 152 50 176 34" strokeWidth="11" />
+      <path d="M162 122C150 84 152 50 176 34" stroke="#fff" strokeWidth="4.6" />
+      {/* mikrofon kolu */}
+      <path d="M168 142c10 26 42 36 78 27" strokeWidth="4.4" />
+      <rect x="240" y="158" width="28" height="16" rx="8" transform="rotate(-14 254 166)" fill={TQ} />
+      {/* kulaklık */}
+      <rect x="147" y="106" width="34" height="44" rx="15" fill={NAVY} />
+      <rect x="155" y="115" width="18" height="26" rx="9" fill={TQ} strokeWidth="2.2" />
+      <path d="M238 194c12 14 18 32 16 50-2 9-13 11-18 3-7-13-8-31-4-47" fill="#fff" />
+      {/* konuşma balonu */}
+      <path d="M312 52h44a20 20 0 0 1 20 20v20a20 20 0 0 1-20 20h-32l-18 16 2-17a20 20 0 0 1-16-19V72a20 20 0 0 1 20-20z" fill="#fff" />
+      {[316, 334, 352].map((x, i) => (
+        <circle key={x} className="sh-dm-twinkle" style={{ animationDelay: `${i * 0.3}s` }} cx={x} cy="82" r="4.6" fill={NAVY} stroke="none" />
+      ))}
+    </>
+  )
+}
+
+const MOODS: Record<DolphinMood, () => ReactElement> = { wave: Wave, sad: Sad, happy: Happy, loading: Loading, search: Search, help: Help }
 
 export default function DolphinMascot({ className, mood = 'wave', arch = true }: { className?: string; mood?: DolphinMood; arch?: boolean }) {
   const Mood = MOODS[mood]

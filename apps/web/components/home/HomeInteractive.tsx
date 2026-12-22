@@ -334,7 +334,7 @@ export function Testimonials() {
             <h2 className="sh-h2" id="testi-title">Partnerlerimiz ne diyor?</h2>
             <p className="sh-sub">Tekne sahipleri, charter şirketleri ve sektör liderlerinden gerçek görüşler.</p>
           </div>
-          <Link href="/charter-firmalari" className="sh-link-arrow">
+          <Link href="/tekne-sahipleri" className="sh-link-arrow">
             Partnerlerimizin tüm yorumlarını gör <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
           </Link>
         </div>
@@ -349,7 +349,7 @@ export function Testimonials() {
                 <div>
                   <div className="sh-testi-name">{t.name}</div>
                   <div className="sh-testi-role">
-                    {t.role} @ <Link href="/charter-firmalari">{t.company}</Link>
+                    {t.role} @ <Link href="/tekne-sahipleri">{t.company}</Link>
                   </div>
                 </div>
               </div>
@@ -358,7 +358,7 @@ export function Testimonials() {
               <div className="sh-testi-stat">
                 <span className="sh-testi-num">{t.stat}</span>
                 <span className="sh-testi-num-desc">{t.statDesc}</span>
-                <Link href="/charter-firmalari" className="sh-btn sh-btn--white">
+                <Link href="/tekne-sahipleri" className="sh-btn sh-btn--white">
                   Hikayeyi Oku <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
                 </Link>
               </div>

@@ -11,7 +11,7 @@ import { CAPTAIN_APP_URL, CAPTAIN_SIGNUP_URL } from '@/lib/siteLinks'
 import { cleanText } from '@/lib/boatFormat'
 import { listingPathOf } from '@/lib/listingUrl'
 import { CAPTAINS } from '../kaptanlar/data'
-import { FIRMS } from '../charter-firmalari/data'
+import { OWNERS } from '../tekne-sahipleri/data'
 
 export const metadata: Metadata = {
   title: 'Site haritası — AhoyBoat',
@@ -56,7 +56,7 @@ export default async function SiteHaritasiPage() {
         { href: '/tekne-kiralama?model=weekly_charter', label: 'Mavi yolculuk' },
         { href: '/deneyimler', label: 'Deneyimler' },
         { href: '/#lokasyonlar', label: 'Popüler lokasyonlar' },
-        { href: '/#map-section', label: 'Rota haritası' },
+        { href: '/rotalar', label: 'Rota haritaları' },
       ],
     },
     {
@@ -86,6 +86,8 @@ export default async function SiteHaritasiPage() {
         { href: '/neden-ahoy', label: 'Neden AhoyBoat' },
         { href: '/hakkimizda', label: 'Hakkımızda' },
         { href: '/iletisim', label: 'İletişim' },
+        { href: '/yardim-merkezi', label: 'Yardım Merkezi' },
+        { href: '/kariyer', label: 'Kariyer' },
         { href: '/cashback', label: 'Cashback programı' },
         { href: '/hediye-karti', label: 'Hediye kartı' },
         { href: '/davet', label: 'Arkadaşını davet et' },
@@ -109,14 +111,11 @@ export default async function SiteHaritasiPage() {
       items: [{ href: '/kaptanlar', label: 'Tüm kaptanlar' }, ...CAPTAINS.map(c => ({ href: `/kaptanlar/${c.slug}`, label: c.name }))],
     },
     {
-      id: 'charter',
-      title: 'Charter firmaları',
-      items: [{ href: '/charter-firmalari', label: 'Tüm charter firmaları' }, ...FIRMS.map(f => ({ href: `/charter-firmalari/${f.slug}`, label: f.name }))],
-    },
-    {
       id: 'tekne-sahipleri',
       title: 'Tekne sahipleri',
       items: [
+        { href: '/tekne-sahipleri', label: 'Tüm tekne sahipleri' },
+        ...OWNERS.map(o => ({ href: `/tekne-sahipleri/${o.slug}`, label: o.name })),
         { href: '/partner', label: 'Teknesini AhoyBoat’ta listele' },
         { href: CAPTAIN_SIGNUP_URL, label: 'Kaptan hesabı oluştur', external: true },
         { href: CAPTAIN_APP_URL, label: 'Kaptan Paneli', external: true },
