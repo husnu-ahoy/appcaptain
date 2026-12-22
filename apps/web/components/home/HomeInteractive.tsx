@@ -225,6 +225,19 @@ export function PopularLocations({
           })}
         </div>
 
+        {/* CC BY 2.0 lisansının şartı: fotoğrafçının adı ve lisans bağlantısı */}
+        <p className="sh-loc-credit">
+          Haydarpaşa fotoğrafı:{' '}
+          <a href="https://www.flickr.com/photos/wm_archiv/2719081625/" target="_blank" rel="noopener noreferrer">
+            Allie_Caulfield
+          </a>
+          ,{' '}
+          <a href="https://creativecommons.org/licenses/by/2.0/deed.tr" target="_blank" rel="noopener noreferrer">
+            CC BY 2.0
+          </a>{' '}
+          (kırpıldı, renkleri düzenlendi)
+        </p>
+
         <div className="sh-center">
           <Link href={base} className="sh-btn sh-btn--white">
             Tüm lokasyonlara göz at <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />

@@ -275,7 +275,8 @@ export const BOSPHORUS_PLACES = [
 /**
  * Ana sayfa "Popüler Lokasyonlar": İstanbul semtleri (panelde yayında olan lokasyonlar). Fotoğraflar semt
  * manzaraları (tekne fotoğrafı değil), Pexels lisansı: Ortaköy 12708069, Bebek 40802199, Üsküdar 10858556 (Kız Kulesi),
- * Sarıyer 17043646, Kadıköy 15135011 (Moda sahili). "Deneyimler" sekmesinde kart arkasını döner ve ikinci fotoğraf
+ * Sarıyer: Tarabya sahili (Unsplash 89_26ee3jRE, aydınlatıldı). Kadıköy: Haydarpaşa Garı (Allie_Caulfield, CC BY 2.0;
+ * ad yazma şartı var, bölümün altındaki satır kaldırılmasın). "Deneyimler" sekmesinde kart arkasını döner ve ikinci fotoğraf
  * görünür (imgExperience): Ortaköy gün batımı 19632405, Bebek sahil yürüyüşü 32435403, Kız Kulesi gün batımı 8848483,
  * Rumeli Feneri 11414160, Moda İskelesi 31159965. Tekne sayısı API'den (yayındaki lokasyon), deneyim sayısı yayındaki
  * gerçek deneyimlerden gelir; ikisi de yoksa 0 yazılır.
@@ -284,7 +285,7 @@ export const ISTANBUL_LOCATIONS = [
   { slug: 'ortakoy', name: 'Ortaköy', region: 'Beşiktaş, İstanbul', img: '/home/loc-ortakoy.webp', imgExperience: '/home/loc-ortakoy-deneyim.webp', large: true },
   { slug: 'bebek', name: 'Bebek', region: 'Beşiktaş, İstanbul', img: '/home/loc-bebek.webp', imgExperience: '/home/loc-bebek-deneyim.webp', large: true },
   { slug: 'uskudar', name: 'Üsküdar', region: 'İstanbul', img: '/home/loc-uskudar.webp', imgExperience: '/home/loc-uskudar-deneyim.webp', large: false },
-  { slug: 'sariyer', name: 'Sarıyer', region: 'İstanbul', img: '/home/loc-sariyer.webp', imgExperience: '/home/loc-sariyer-deneyim.webp', large: false },
-  { slug: 'kadikoy', name: 'Kadıköy', region: 'İstanbul', img: '/home/loc-kadikoy.webp', imgExperience: '/home/loc-kadikoy-deneyim.webp', large: false },
+  { slug: 'sariyer', name: 'Sarıyer', region: 'İstanbul', img: '/home/loc-sariyer-sahil.webp', imgExperience: '/home/loc-sariyer-deneyim.webp', large: false },
+  { slug: 'kadikoy', name: 'Kadıköy', region: 'İstanbul', img: '/home/loc-kadikoy-haydarpasa.webp', imgExperience: '/home/loc-kadikoy-deneyim.webp', large: false },
 ] as const
 
