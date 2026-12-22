@@ -643,8 +643,6 @@ a.sh-arrow { text-decoration: none; }
   color: #fff;
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.18);
 }
-/* fotoğraftaki yüz açıkta kalsın diye başlık yukarıda (her genişlikte) */
-.sh-promo--high .sh-promo-title { top: 16px; }
 .sh-promo .sh-btn { position: absolute; left: 27px; top: 171px; height: 44px; font-size: 15px; padding: 0 24px; }
 
 /* kampanya bandı (tanıtım kartlarının altında) */

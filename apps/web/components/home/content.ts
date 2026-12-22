@@ -27,8 +27,8 @@ export const HERO_C = {
     { img: '/pages/neden-oludeniz.webp', pos: '50% 60%', imgMobile: '/home/hero-mobile-oludeniz.webp', mob: '50% 40%' },
     // Masaüstü: Pexels 34762532, Boğaz'da Türk bayraklı yat. Telefon: Pexels 34230163, Boğaz'da yat ve yamaçtaki yalılar (dikey).
     { img: '/home/hero-istanbul-bogaz.webp', pos: '50% 55%', imgMobile: '/home/hero-m-istanbul.webp', mob: '50% 50%' },
-    // Hüsnü'nün gönderdiği fotoğraf (12-22): gün batımında konfetili kutlama. Telefon: aynı fotoğrafın dikey kırpımı.
-    { img: '/home/hero-parti-gunbatimi.webp', pos: '50% 60%', imgMobile: '/home/hero-m-parti-gunbatimi.webp', mob: '50% 0%' },
+    // Hüsnü'nün gönderdiği fotoğraf (12-22): tekneden Ortaköy Camii ve Boğaz Köprüsü. Telefon: aynı fotoğrafın dikey kırpımı.
+    { img: '/home/hero-ortakoy.webp', pos: '50% 60%', imgMobile: '/home/hero-m-ortakoy.webp', mob: '50% 0%' },
   ],
   places: ['Bodrum', 'Göcek', 'Fethiye', 'Marmaris', 'Kaş', 'Çeşme'],
   trust: ['Doğrulanmış kaptanlar', 'Kaptan onaylamadan ödeme yok', '7/24 destek'],
@@ -51,14 +51,14 @@ export const HERO_SUGGESTIONS = [
   { label: 'Çeşme', sub: 'İzmir, Türkiye' },
 ]
 
-export const PROMOS: { img: string; title: [string, string]; cta: string; href: string; high?: boolean }[] = [
+export const PROMOS = [
   // Fotoğraflar (Pexels Lisansı, 1600 px): 17580433 Antalya'da koyda demirli yelkenli (drone, 90° çevrildi),
   // 32591534 Kelebekler Vadisi'nde tur teknesi ve yüzenler.
   { img: '/home/promo-tekne-koy.webp', title: ['Karaya bir süre', 'veda et.'], cta: 'Tekneleri listele', href: '/tekne-kiralama' },
   // Pexels 5046354: yelkenlide kutlama yapan arkadaş grubu (Pexels lisansı) — 12-18, önceki Kelebekler Vadisi görseli yerine
   { img: '/home/promo-deneyim-kutlama.webp', title: ['Sosyal hayatı', 'suya indirdik.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
-  // Hüsnü'nün gönderdiği fotoğraf (12-22): tekneden Ortaköy Camii ve Boğaz Köprüsü. high: başlık gökyüzünde durur, yüzün üstüne gelmez
-  { img: '/home/promo-bogaz-ortakoy.webp', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar', high: true },
+  // Hüsnü'nün gönderdiği fotoğraf (12-22): teknenin pruvasından Boğaz köprüsü — önceki Göcek koyları görseli yerine
+  { img: '/home/promo-bogaz-kopru.webp', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
 ]
 
 /** Kampanya bandı (tanıtım kartlarının altında). Oran ve tarih yürürlükteki kampanyayla aynı olmalı. */

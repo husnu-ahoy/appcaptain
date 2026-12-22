@@ -497,7 +497,7 @@ export default function HomeHero({
 
       <div className="sh-container sh-promos">
         {PROMOS.map(p => (
-          <div key={p.cta} className={p.high ? 'sh-promo sh-promo--high' : 'sh-promo'}>
+          <div key={p.cta} className="sh-promo">
             <Image src={p.img} alt="" fill sizes="(max-width: 860px) 84vw, 405px" />
             <p className="sh-promo-title">
               {p.title[0]}
