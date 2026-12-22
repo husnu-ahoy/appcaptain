@@ -182,3 +182,18 @@ test("an unknown extra, or extras on a non-Istanbul boat, are refused before any
   await createBooking({ ...input, message: "Merhaba", offerIds: [] });
   assert.equal(written, true);
 });
+
+test("a tour shorter than the captain's minimum is refused before anything is written", async () => {
+  let written = 0;
+  repo.createIfAvailable = async () => {
+    written += 1;
+    return { ok: true, booking: booking() };
+  };
+  const schedule = { startTime: "10:00", endTime: "22:00", minHours: 2 };
+  const rules = { market: "istanbul", istanbul_profile: JSON.stringify({ schedule }) };
+  repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE", structuredRules: rules });
+  assert.equal(await status(createBooking({ ...input, startTime: "10:00", endTime: "11:00" })), 400);
+  assert.equal(written, 0);
+  await createBooking({ ...input, startTime: "10:00", endTime: "12:00" });
+  assert.equal(written, 1);
+});

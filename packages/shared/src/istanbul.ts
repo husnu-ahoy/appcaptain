@@ -386,6 +386,18 @@ export function readIstanbulProfile(rules: RulesLike): IstanbulProfile {
   }
 }
 
+/**
+ * Saatlik kiralamada kaptanın kabul ettiği en kısa süre (saat); belirtilmemişse null.
+ * Site daha kısa saat aralığını seçtirmez, API de reddeder.
+ */
+export function minRentalHours(rules: RulesLike): number | null {
+  const fromProfile = readIstanbulProfile(rules).schedule?.minHours;
+  if (fromProfile) return fromProfile;
+  const text = rules?.[ISTANBUL_MIN_DURATION_RULE_KEY];
+  const hours = typeof text === "string" ? Number(/^\s*(\d+)\s*saat/i.exec(text)?.[1]) : NaN;
+  return hours > 0 ? hours : null;
+}
+
 export function serializeIstanbulProfile(profile: IstanbulProfile): string {
   return JSON.stringify(profile);
 }

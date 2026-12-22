@@ -14,6 +14,7 @@ import {
   istanbulProfilePatchSchema,
   istanbulProfileSchema,
   istanbulWorkingHours,
+  minRentalHours,
   missingIstanbulSections,
   readBoatMarket,
   readIstanbulProfile,
@@ -178,4 +179,12 @@ test("every condition has a sentence for each answer it offers", () => {
   const lines = istanbulConditionLines({ pets: "no", alcohol: "yes", unknown_key: "yes" });
   assert.deepEqual(lines.map((l) => l.key), ["alcohol", "pets"], "question order, unknown keys dropped");
   assert.deepEqual(istanbulConditionLines(undefined), []);
+});
+
+test("minRentalHours reads the profile first, then an hour-based rule text", () => {
+  const schedule = { startTime: "10:00", endTime: "22:00", minHours: 3 };
+  assert.equal(minRentalHours({ istanbul_profile: JSON.stringify({ schedule }), min_rental_duration: "2 saat" }), 3);
+  assert.equal(minRentalHours({ min_rental_duration: "2 saat" }), 2);
+  assert.equal(minRentalHours({ min_rental_duration: "3 gece" }), null);
+  assert.equal(minRentalHours(null), null);
 });

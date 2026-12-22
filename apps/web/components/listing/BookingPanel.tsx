@@ -3,11 +3,12 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CircleCheck, Guests as Users, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, type AhoyIcon } from '@/components/icons/ahoyIcons'
+import { Minus, Plus } from 'lucide-react'
+import { CircleCheck, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, type AhoyIcon } from '@/components/icons/ahoyIcons'
 import type { SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
-import { TIME_OPTIONS, checkoutHref, estimatePrice, minutesOf } from '@/lib/bookingPrice'
+import { checkoutHref, endTimesFor, estimatePrice, hourRulesOf, hoursAreValid, startTimesFor, withStartTime } from '@/lib/bookingPrice'
 import { formatDayMonth, formatMoney, listingModelLabel, priceUnit } from '@/lib/boatFormat'
 import TripPickerModal, { tripIsComplete, type TripValue } from './TripPickerModal'
 
@@ -35,11 +36,13 @@ export function useBookingState(
   })
   const price = prices.find(p => p.listingModelKey === priceKey) ?? prices[0] ?? null
   const hourly = price?.listingModelKey === 'hourly'
+  const hours = useMemo(() => (hourly ? hourRulesOf(boat.structuredRules as Record<string, unknown> | null) : null), [hourly, boat.structuredRules])
   const [trip, setTrip] = useState<TripValue>(() => {
     const start = initialRange?.start ?? null
     // Saatlik kiralamada tek gün seçilir.
     const range = start ? { start, end: hourly ? start : (initialRange?.end ?? null) } : { start: null, end: null }
-    const timed = hourly && start ? searchTimes : null
+    // Aramadaki saat bu teknenin kurallarına uymuyorsa (ör. en kısa turdan kısa) saat yeniden seçilir.
+    const timed = hours && start && searchTimes && hoursAreValid(hours, searchTimes.from, searchTimes.to) ? searchTimes : null
     return { range, guests: 1, startTime: timed?.from ?? null, endTime: timed?.to ?? null }
   })
   const [blocked, setBlocked] = useState<BlockedRange[]>([])
@@ -53,7 +56,7 @@ export function useBookingState(
     setTrip(t => ({ ...t, range: { start: null, end: null }, startTime: null, endTime: null }))
   }
 
-  return { prices, price, hourly, trip, setTrip, blocked, selectModel }
+  return { prices, price, hourly, hours, trip, setTrip, blocked, selectModel }
 }
 
 export type BookingState = ReturnType<typeof useBookingState>
@@ -69,7 +72,7 @@ interface Props {
   /** Üst çubuktaki bölüm sekmeleri (sayfadaki section id'leri). */
   sections: ListingSection[]
   maxGuests: number
-  /** Kaptanın girdiği kapasite; fiyat altında "En fazla N kişi" (yoksa yazılmaz). */
+  /** Kaptanın girdiği kapasite; fiyatın yanında "N kişiye kadar grup fiyatı" (yoksa yazılmaz). */
   capacity?: number | null
   approvalLabel: string | null
   cancellationLabel: string | null
@@ -81,7 +84,7 @@ const BAR_OFFSET = 78
 
 export default function BookingPanel({ boat, booking, sections, maxGuests, capacity = null, approvalLabel, cancellationLabel, minDuration }: Props) {
   const router = useRouter()
-  const { prices, price, hourly, trip, setTrip, blocked, selectModel } = booking
+  const { prices, price, hourly, hours, trip, setTrip, blocked, selectModel } = booking
 
   const [calOpen, setCalOpen] = useState(false)
   const [modal, setModal] = useState(false)
@@ -132,7 +135,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     () => estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime, boat.dayPrices),
     [price, trip, boat.dayPrices],
   )
-  const ready = tripIsComplete(trip, hourly)
+  const ready = tripIsComplete(trip, hours)
 
   const tripText = (v: TripValue) =>
     v.range.start
@@ -179,8 +182,6 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
       text: listingModelLabel(price.listingModelKey, price.listingModelLabel),
     },
     minDuration && { icon: Hourglass, text: `En az ${minDuration}` },
-    // Misafir sayısı bu sayfada sorulmaz (rezervasyonun son adımında seçilir); kapasite burada yazar.
-    capacity && { icon: Users, text: `En fazla ${capacity} kişi` },
     approvalLabel && { icon: approvalLabel === 'Anında rezervasyon' ? Zap : ShieldCheck, text: approvalLabel },
     cancellationLabel && { icon: CircleCheck, text: cancellationLabel },
   ].filter(Boolean) as { icon: AhoyIcon; text: string }[]
@@ -189,7 +190,10 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     <>
       {/* ---------- masaüstü kart ---------- */}
       <aside className="sh-bk-card" aria-label="Rezervasyon" ref={cardRef}>
-        {priceLine}
+        <div className="sh-bk-head">
+          {priceLine}
+          {price && capacity && <span className="sh-bk-group">{capacity} kişiye kadar grup fiyatı</span>}
+        </div>
         <p className="sh-bk-sub">Başlangıç fiyatı</p>
 
         {prices.length > 1 && (
@@ -252,22 +256,36 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
               />
             </div>
           )}
-          {hourly && (
+          {hours && (
             <div className="sh-bk-times">
-              <select value={trip.startTime ?? ''} onChange={e => setTrip(t => ({ ...t, startTime: e.target.value || null }))} aria-label="Başlangıç saati">
+              <select value={trip.startTime ?? ''} onChange={e => setTrip(t => withStartTime(hours, t, e.target.value || null))} aria-label="Başlangıç saati">
                 <option value="">Başlangıç</option>
-                {TIME_OPTIONS.map(t => (
+                {startTimesFor(hours).map(t => (
                   <option key={t}>{t}</option>
                 ))}
               </select>
               <select value={trip.endTime ?? ''} onChange={e => setTrip(t => ({ ...t, endTime: e.target.value || null }))} aria-label="Bitiş saati">
                 <option value="">Bitiş</option>
-                {TIME_OPTIONS.filter(t => !trip.startTime || minutesOf(t) > minutesOf(trip.startTime)).map(t => (
+                {endTimesFor(hours, trip.startTime).map(t => (
                   <option key={t}>{t}</option>
                 ))}
               </select>
             </div>
           )}
+          <div className="sh-bk-guests" role="group" aria-label="Misafir sayısı">
+            <span>
+              <small>Misafir</small>
+              <b aria-live="polite">{trip.guests} kişi</b>
+            </span>
+            <div className="sh-stepper sh-stepper--sm">
+              <button type="button" aria-label="Misafir azalt" disabled={trip.guests <= 1} onClick={() => setTrip(t => ({ ...t, guests: t.guests - 1 }))}>
+                <Minus size={15} />
+              </button>
+              <button type="button" aria-label="Misafir arttır" disabled={trip.guests >= maxGuests} onClick={() => setTrip(t => ({ ...t, guests: t.guests + 1 }))}>
+                <Plus size={15} />
+              </button>
+            </div>
+          </div>
         </div>
 
         <button type="button" className="sh-btn sh-btn--navy sh-bk-cta" onClick={reserve}>
@@ -349,10 +367,9 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
 
       <TripPickerModal
         open={modal}
-        title={hourly ? 'Gün ve saat seç' : 'Tarih seçin'}
-        showGuests={false}
+        title={hourly ? 'Gün, saat ve misafir seç' : 'Tarih ve misafir seç'}
         initial={trip}
-        hourly={hourly}
+        hours={hours}
         maxGuests={maxGuests}
         blocked={blocked}
         confirmLabel="Devam et"

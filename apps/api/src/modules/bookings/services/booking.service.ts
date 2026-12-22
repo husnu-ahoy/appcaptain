@@ -10,6 +10,7 @@ import {
   istanbulBookableOffers,
   isIstanbulBoat,
   isSampleListing,
+  minRentalHours,
   readIstanbulProfile,
 } from "@ahoy/shared";
 import {
@@ -36,6 +37,7 @@ export async function createBooking(input: CreateBookingInput) {
   if (isSampleListing(boat.structuredRules)) {
     throw new HttpError(400, "Bu bir örnek ilan; rezervasyon kabul etmez.", "SAMPLE_LISTING");
   }
+  assertMinimumHours(boat.structuredRules, input.startTime, input.endTime);
   const captainId = boat.ownerId;
 
   const open = await bookingRepository.countOpenRequests(input.guestEmail, input.boatId);
@@ -80,6 +82,20 @@ export async function createBooking(input: CreateBookingInput) {
   // The guest gets a receipt and the captain the request (no-op without a mail provider).
   await notifyBookingRequested(booking.id);
   return booking;
+}
+
+/** Saatlik talepte kaptanın belirlediği en kısa turun altına inilemez. */
+function assertMinimumHours(
+  rules: Record<string, unknown> | null,
+  startTime: string | null | undefined,
+  endTime: string | null | undefined
+) {
+  const min = minRentalHours(rules);
+  if (!min || !startTime || !endTime) return;
+  const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  if (minutes(endTime) - minutes(startTime) < min * 60) {
+    throw badRequest(`Bu teknede en kısa tur ${min} saat. Daha uzun bir saat aralığı seç.`);
+  }
 }
 
 /**

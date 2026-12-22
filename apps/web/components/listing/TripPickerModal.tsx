@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { ArrowRight, Minus, Plus, X } from 'lucide-react'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import type { BlockedRange } from '@/lib/api'
-import { TIME_OPTIONS, minutesOf } from '@/lib/bookingPrice'
+import { endTimesFor, hoursAreValid, startTimesFor, withStartTime, type HourRules } from '@/lib/bookingPrice'
 import { formatDayMonth } from '@/lib/boatFormat'
 
 export interface TripValue {
@@ -19,10 +19,9 @@ interface Props {
   open: boolean
   title?: string
   initial: TripValue
-  hourly: boolean
+  /** Saatlik kiralamada saat kuralları; günlük ve haftalıkta null. */
+  hours: HourRules | null
   maxGuests: number
-  /** false: misafir satırı gösterilmez (ilan sayfası; misafir rezervasyonun son adımında seçilir). */
-  showGuests?: boolean
   blocked: BlockedRange[]
   confirmLabel: string
   footerNote?: (v: TripValue) => React.ReactNode
@@ -30,13 +29,14 @@ interface Props {
   onConfirm: (v: TripValue) => void
 }
 
-export function tripIsComplete(v: TripValue, hourly: boolean): boolean {
+export function tripIsComplete(v: TripValue, hours: HourRules | null): boolean {
   if (!v.range.start || !v.range.end) return false
-  if (hourly) return !!v.startTime && !!v.endTime && minutesOf(v.endTime) > minutesOf(v.startTime)
+  if (hours) return hoursAreValid(hours, v.startTime, v.endTime)
   return true
 }
 
-export default function TripPickerModal({ open, title = 'Tarih ve misafir seç', initial, hourly, maxGuests, showGuests = true, blocked, confirmLabel, footerNote, onClose, onConfirm }: Props) {
+export default function TripPickerModal({ open, title = 'Tarih ve misafir seç', initial, hours, maxGuests, blocked, confirmLabel, footerNote, onClose, onConfirm }: Props) {
+  const hourly = !!hours
   const [v, setV] = useState<TripValue>(initial)
   const [error, setError] = useState('')
 
@@ -64,7 +64,7 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seç',
 
   const confirm = () => {
     if (!v.range.start || !v.range.end) return setError(hourly ? 'Lütfen bir gün seç.' : 'Lütfen giriş ve çıkış tarihlerini seç.')
-    if (hourly && !tripIsComplete(v, true)) return setError('Lütfen başlangıç ve bitiş saatini seç.')
+    if (!tripIsComplete(v, hours)) return setError('Lütfen başlangıç ve bitiş saatini seç.')
     onConfirm(v)
   }
 
@@ -87,7 +87,6 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seç',
         </header>
 
         <div className="sh-modal-body">
-          {showGuests && (
           <div className="sh-trip-row">
             <span>
               <b>Misafir</b>
@@ -105,18 +104,18 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seç',
               </button>
             </div>
           </div>
-          )}
 
           <p className="sh-trip-label">{summary}</p>
           <RangeCalendar value={v.range} blocked={blocked} single={hourly} onChange={range => setV(s => ({ ...s, range }))} />
 
-          {hourly && (
+          {hours && (
+            <>
             <div className="sh-trip-times">
               <label>
                 <span>Başlangıç</span>
-                <select value={v.startTime ?? ''} onChange={e => setV(s => ({ ...s, startTime: e.target.value || null }))}>
+                <select value={v.startTime ?? ''} onChange={e => setV(s => withStartTime(hours, s, e.target.value || null))}>
                   <option value="">Saat seçin</option>
-                  {TIME_OPTIONS.map(t => (
+                  {startTimesFor(hours).map(t => (
                     <option key={t} value={t}>
                       {t}
                     </option>
@@ -127,7 +126,7 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seç',
                 <span>Bitiş</span>
                 <select value={v.endTime ?? ''} onChange={e => setV(s => ({ ...s, endTime: e.target.value || null }))}>
                   <option value="">Saat seçin</option>
-                  {TIME_OPTIONS.filter(t => !v.startTime || minutesOf(t) > minutesOf(v.startTime)).map(t => (
+                  {endTimesFor(hours, v.startTime).map(t => (
                     <option key={t} value={t}>
                       {t}
                     </option>
@@ -135,6 +134,8 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seç',
                 </select>
               </label>
             </div>
+            {hours.minHours && <p className="sh-trip-min">Bu teknede en kısa tur {hours.minHours} saat.</p>}
+            </>
           )}
 
           {error && (

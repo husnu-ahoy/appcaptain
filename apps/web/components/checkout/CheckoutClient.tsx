@@ -14,11 +14,8 @@ import {
   CreditCard,
   Gift,
   Loader2,
-  Minus,
-  Plus,
   Sailboat,
   ShieldCheck,
-  Star,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -39,7 +36,7 @@ import { buildRules } from '@/components/listing/listingRules'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { fetchAvailability, submitBooking, type BlockedRange } from '@/lib/api'
-import { checkoutHref, depositRatio, estimatePrice, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
+import { checkoutHref, depositRatio, estimatePrice, hourRulesOf, hoursAreValid, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
 import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, toISODate } from '@/lib/boatFormat'
 import { listingPathOfDetail } from '@/lib/listingUrl'
 import { toRentalType } from '@/lib/pricing'
@@ -84,13 +81,16 @@ export default function CheckoutClient({ boat, search }: Props) {
   // İstanbul ilanı: misafir menü / paket / ekstraları burada seçer; ödeme şekli kaptanın seçtiğidir.
   const rulesMap = boat.structuredRules as Record<string, unknown> | null
   const istanbul = isIstanbulBoat(rulesMap)
+  const hours = useMemo(() => (hourly ? hourRulesOf(rulesMap) : null), [hourly, rulesMap])
   const offers = useMemo(() => (istanbul ? istanbulBookableOffers(readIstanbulProfile(rulesMap)) : []), [istanbul, rulesMap])
 
   const [trip, setTrip] = useState<TripValue>({
     range: { start: initial.start, end: hourly ? initial.start : initial.end },
     guests: Math.min(initial.guests, maxGuests),
-    startTime: initial.startTime,
-    endTime: initial.endTime,
+    // Adresteki saat kurala uymuyorsa (ör. en kısa turdan kısa) boş bırakılır; seçici açılır.
+    ...(!hours || hoursAreValid(hours, initial.startTime, initial.endTime)
+      ? { startTime: initial.startTime, endTime: initial.endTime }
+      : { startTime: null, endTime: null }),
   })
   const [step, setStep] = useState(1)
   const [reached, setReached] = useState(1)
@@ -114,11 +114,11 @@ export default function CheckoutClient({ boat, search }: Props) {
   // Rezervasyon talebi girişsiz gönderilir; API'de TURNSTILE_SECRET_KEY varsa anahtarsız talep reddedilir.
   const captcha = useTurnstile('booking')
 
-  const ready = tripIsComplete(trip, hourly)
+  const ready = tripIsComplete(trip, hours)
 
   useEffect(() => {
     fetchAvailability(boat.id).then(setBlocked).catch(() => setBlocked([]))
-    if (!tripIsComplete(trip, hourly)) setPickerOpen(true)
+    if (!tripIsComplete(trip, hours)) setPickerOpen(true)
     // yalnızca ilk açılışta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boat.id])
@@ -302,8 +302,7 @@ export default function CheckoutClient({ boat, search }: Props) {
       <span>
         <b>{model.title}</b>
         <small>
-          <Star size={13} strokeWidth={0} fill="currentColor" aria-hidden="true" /> Yeni ilan
-          {type && <> · {type}</>}
+          {[type, model.cancellationLabel].filter(Boolean).join(' · ')}
         </small>
       </span>
     </div>
@@ -314,61 +313,65 @@ export default function CheckoutClient({ boat, search }: Props) {
       <h2 className="sh-co-sum-title">Rezervasyon özeti</h2>
       {listingRow}
 
-      {model.cancellationLabel && (
-        <div className="sh-co-sum-sec">
-          <b>{model.cancellationLabel}</b>
-          <p>Kaptanın iptal politikası geçerlidir.</p>
+      <div className="sh-co-sum-sec">
+        <div className="sh-co-sum-row">
+          <span>
+            <b>{hourly ? 'Tarih ve saat' : 'Tarihler'}</b>
+            <p>{dateText}</p>
+          </span>
+          {!done && (
+            <button type="button" className="sh-co-link" onClick={() => setPickerOpen(true)} aria-label={ready ? 'Tarihi değiştir' : 'Tarih seç'}>
+              {ready ? 'Değiştir' : 'Tarih seç'}
+            </button>
+          )}
         </div>
-      )}
-
-      <div className="sh-co-sum-sec sh-co-sum-row">
-        <span>
-          <b>{hourly ? 'Tarih ve saat' : 'Tarihler'}</b>
-          <p>{dateText}</p>
-        </span>
-        {!done && (
-          <button type="button" className="sh-co-pill" onClick={() => setPickerOpen(true)}>
-            {ready ? 'Değiştir' : 'Tarih seç'}
-          </button>
-        )}
-      </div>
-
-      <div className="sh-co-sum-sec sh-co-sum-row">
-        <span>
-          <b>Misafirler</b>
-          <p>{trip.guests} misafir</p>
-        </span>
-        {!done && (
-          <button type="button" className="sh-co-pill" onClick={() => setPickerOpen(true)}>
-            Değiştir
-          </button>
-        )}
+        <div className="sh-co-sum-row">
+          <span>
+            <b>Misafirler</b>
+            <p>{trip.guests} misafir</p>
+          </span>
+          {!done && (
+            <button type="button" className="sh-co-link" onClick={() => setPickerOpen(true)} aria-label="Misafir sayısını değiştir">
+              Değiştir
+            </button>
+          )}
+        </div>
       </div>
 
       {price && (
         <div className="sh-co-sum-sec sh-co-sum-price">
-          <b>Fiyat ayrıntıları</b>
           <dl>
             <div>
               <dt>{baseLabel}</dt>
               <dd>{estimate ? money(estimate.total) : money(price.price)}</dd>
             </div>
-            {extrasRows}
-            <div className="sh-co-green">
-              <dt>Bugün ödenecek</dt>
-              <dd>{money(0)}</dd>
-            </div>
+            {/* Çok ekstra seçilince özet uzamasın: tek satırda toplanır, ayrıntısı fiyat dökümünde. */}
+            {pickedOffers.length > 2 ? (
+              <div>
+                <dt>{pickedOffers.length} ekstra</dt>
+                <dd>{money(extrasTotal)}</dd>
+              </div>
+            ) : (
+              extrasRows
+            )}
           </dl>
-          <div className="sh-co-total">
-            <span>
-              Toplam <u>{price.currency}</u>
-            </span>
-            <b>{totalAmount != null ? money(totalAmount) : '—'}</b>
-          </div>
           <button type="button" className="sh-co-link" onClick={() => setBreakdownOpen(true)}>
             Fiyat dökümü
           </button>
         </div>
+      )}
+
+      {price && (
+        <dl className="sh-co-sum-sec sh-co-total">
+          <div>
+            <dt>Toplam ({price.currency})</dt>
+            <dd>{totalAmount != null ? money(totalAmount) : '—'}</dd>
+          </div>
+          <div className="sh-co-green">
+            <dt>Bugün ödenecek</dt>
+            <dd>{money(0)}</dd>
+          </div>
+        </dl>
       )}
     </aside>
   )
@@ -594,23 +597,6 @@ export default function CheckoutClient({ boat, search }: Props) {
 
   const payStep = (
     <>
-        {/* Misafir sayısı ilan sayfasında sorulmaz; burada, son adımda seçilir (kaptana iletilir). */}
-        <div className="sh-co-guests">
-          <span>
-            <b>Misafir sayısı</b>
-            <small>En fazla {maxGuests} kişi</small>
-          </span>
-          <span className="sh-co-guests-ctl">
-                <button type="button" aria-label="Misafir azalt" disabled={trip.guests <= 1} onClick={() => setTrip(t => ({ ...t, guests: t.guests - 1 }))}>
-                  <Minus size={15} strokeWidth={2.2} />
-                </button>
-                <b aria-live="polite">{trip.guests} kişi</b>
-                <button type="button" aria-label="Misafir arttır" disabled={trip.guests >= maxGuests} onClick={() => setTrip(t => ({ ...t, guests: t.guests + 1 }))}>
-                  <Plus size={15} strokeWidth={2.2} />
-                </button>
-              </span>
-        </div>
-
         <h3 className="sh-co-sub">Ne zaman ödeyeceksin?</h3>
         <div className="sh-co-options" role="radiogroup" aria-label="Ödeme zamanı">
           {fixedPay !== 'split' && (
@@ -736,18 +722,18 @@ export default function CheckoutClient({ boat, search }: Props) {
 
         <div className="sh-co-side">
           {summary}
-          <div className="sh-co-promo">
-            <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
-            <p>
-              <b>Bu rezervasyonda %10’a varan cashback avantajı var.</b> Cashback, sonraki rezervasyonunda kullanman için bakiyene eklenir.
-            </p>
-          </div>
-          <div className="sh-co-guard">
-            <ShieldCheck size={22} strokeWidth={1.8} aria-hidden="true" />
-            <p>
-              Kaptan onaylamadan ödeme alınmaz; ilanlar yayına girmeden önce incelenir. <Link href="/yardim-merkezi/tekne-kiralama-nasil-isler">Nasıl çalışır?</Link>
-            </p>
-          </div>
+          <ul className="sh-co-notes">
+            <li>
+              <Gift size={18} strokeWidth={1.8} aria-hidden="true" />
+              Bu rezervasyonda %10’a varan cashback avantajı var.
+            </li>
+            <li>
+              <ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />
+              <span>
+                Kaptan onaylamadan ödeme alınmaz. <Link href="/yardim-merkezi/tekne-kiralama-nasil-isler">Nasıl çalışır?</Link>
+              </span>
+            </li>
+          </ul>
         </div>
       </div>
 
@@ -755,9 +741,9 @@ export default function CheckoutClient({ boat, search }: Props) {
 
       <TripPickerModal
         open={pickerOpen}
-        title={hourly ? 'Gün ve saat seç' : 'Tarih ve misafir seç'}
+        title={hourly ? 'Gün, saat ve misafir seç' : 'Tarih ve misafir seç'}
         initial={trip}
-        hourly={hourly}
+        hours={hours}
         maxGuests={maxGuests}
         blocked={blocked}
         confirmLabel="Kaydet"

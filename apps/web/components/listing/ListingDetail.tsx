@@ -193,7 +193,7 @@ export default function ListingDetail({
   }
   const capacityRaw = Number(feature('capacity') ?? 8)
   const maxGuests = Number.isFinite(capacityRaw) && capacityRaw > 0 ? capacityRaw : 8
-  // Fiyat altındaki "En fazla N kişi" yalnızca kaptanın girdiği kapasiteyle (varsayılan 8 yazılmaz).
+  // Fiyatın yanındaki "N kişiye kadar grup fiyatı" yalnızca kaptanın girdiği kapasiteyle (varsayılan 8 yazılmaz).
   const capacityKnown = feature('capacity') != null && Number.isFinite(capacityRaw) && capacityRaw > 0 ? capacityRaw : null
   const year = feature('year_of_manufacture')
   const refit = feature('year_of_refit')

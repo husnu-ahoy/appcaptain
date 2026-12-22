@@ -1,3 +1,4 @@
+import { isIstanbulBoat, minRentalHours } from '@ahoy/shared'
 import { toISODate } from './boatFormat'
 
 const DAY = 86_400_000
@@ -127,6 +128,39 @@ export const TIME_OPTIONS = Array.from({ length: 29 }, (_, i) => {
   const mins = 8 * 60 + i * 30
   return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`
 })
+
+/** Saatlik ilanın saat kuralı: İstanbul'da yalnız tam saatler; her ilanda kaptanın en kısa turu. */
+export interface HourRules {
+  times: readonly string[]
+  minHours: number | null
+}
+
+export function hourRulesOf(rules: Record<string, unknown> | null): HourRules {
+  return {
+    times: isIstanbulBoat(rules) ? TIME_OPTIONS.filter(t => t.endsWith(':00')) : TIME_OPTIONS,
+    minHours: minRentalHours(rules),
+  }
+}
+
+/** Seçilen başlangıca göre bitiş saatleri: kaptanın en kısa turundan kısa olanlar listelenmez. */
+export function endTimesFor(r: HourRules, start: string | null): string[] {
+  const from = minutesOf(start ?? r.times[0]!)
+  return r.times.filter(t => minutesOf(t) > from && minutesOf(t) - from >= (r.minHours ?? 0) * 60)
+}
+
+/** Sonuna en kısa tur sığan başlangıç saatleri. */
+export function startTimesFor(r: HourRules): string[] {
+  return r.times.filter(t => endTimesFor(r, t).length > 0)
+}
+
+export function hoursAreValid(r: HourRules, start: string | null, end: string | null): boolean {
+  return !!start && !!end && r.times.includes(start) && endTimesFor(r, start).includes(end)
+}
+
+/** Başlangıç değişince artık uymayan bitiş saati silinir. */
+export function withStartTime<T extends { startTime: string | null; endTime: string | null }>(r: HourRules, v: T, start: string | null): T {
+  return { ...v, startTime: start, endTime: start && !hoursAreValid(r, start, v.endTime) ? null : v.endTime }
+}
 
 /** Aramadan gelen saatlik kiralama saatleri ("10:00"–"14:00"): ikisi de seçenek listesinde ve sıralı olmalı. */
 export function readTimes(from?: string | null, to?: string | null): { from: string; to: string } | null {
