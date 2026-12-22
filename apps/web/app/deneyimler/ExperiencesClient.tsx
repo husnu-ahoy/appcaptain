@@ -287,7 +287,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
             <div className="sh-xh-empty">
               <DolphinMascot mood="sad" className="sh-empty-mascot" />
               <h2>Bu başlıkta henüz deneyim yok</h2>
-              <p>{activeGroup?.desc} Kaptanlar bu başlıkta deneyim ekleyip yayına aldığında burada listelenecek.</p>
+              <p>{activeGroup?.desc} Bu başlıkta yeni bir deneyim yayına alındığında burada göreceksin.</p>
               <div className="sh-xh-empty-actions">
                 {experiences.length > 0 && (
                   <button type="button" className="sh-btn sh-btn--navy" onClick={() => selectGroup(ALL_EXPERIENCES.slug)}>
@@ -412,7 +412,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
 
           <p className="sh-xh-captain">
             <span>
-              <b>Deneyim düzenleyen bir kaptan mısın?</b> Turunu ya da aktiviteni Kaptan Paneli’nden ekle; onaylanınca burada listelenir.
+              <b>Denizde bir deneyim mi düzenliyorsun?</b> Turunu, atölyeni ya da etkinliğini Kaptan Paneli’nden ekle; onaylanınca burada listelenir.
             </span>
             <a href={CAPTAIN_APP_URL}>
               Kaptan Paneli’ne git <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />

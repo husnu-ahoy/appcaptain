@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import RouteList from '@/components/routes/RouteList'
 
-const TITLE = 'Rota Haritaları: Mavi Tur ve Günlük Tekne Rotaları — AhoyBoat'
+const TITLE = 'Rota Haritaları: Durak Durak Tekne Rotaları — AhoyBoat'
 const DESCRIPTION = 'İstanbul, Göcek, Fethiye, Bodrum, Marmaris ve Kekova için haritalı tekne rotaları: duraklar, süre ve yaklaşık mesafe.'
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export default function RotalarPage() {
       <div className="sh-rt-col">
         <header className="sh-rt-head">
           <h1>Rota Haritaları</h1>
-          <p>Nereye gideceğini haritada gör, durakları incele, sonra tekneni seç. Rotalar öneridir; kaptanınla birlikte değiştirebilirsin.</p>
+          <p>Nereden başlayacağını bilmiyorsan haritaya bak, durakları incele, fikir al. Rotalar öneridir; süre ve kalkış seçenekleri teknelerin ilanlarında yazar.</p>
         </header>
         <RouteList />
       </div>

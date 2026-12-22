@@ -19,7 +19,7 @@ export default function NotFound() {
             <span className="l1">Bu koy haritada</span> <span className="l2">yok.</span>
           </h1>
           <p className="ah-404-lede">
-            Aradığın sayfa demir almış ya da adresi değişmiş olabilir. Seni bildiğin sulara geri götürelim.
+            Aradığın sayfa kaldırılmış ya da adresi değişmiş olabilir. Seni doğru yere götürelim.
           </p>
           <div className="ah-404-actions">
             <Link className="sh-btn sh-btn--navy" href="/">

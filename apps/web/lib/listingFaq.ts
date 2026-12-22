@@ -242,7 +242,7 @@ function coastalFaq(boat: SerializedBoatDTO, f: Facts): FaqItem[] {
     {
       q: 'Günlük tur mu, konaklamalı kiralama mı seçmeliyim?',
       a: join(
-        'Günlük turda sabah limandan çıkar, koylarda yüzerek günü denizde geçirir, akşamüstü dönersin. Konaklamalı kiralamada geceleri teknede, sakin bir koyda ya da limanda geçirirsin; mavi yolculuklar çoğunlukla bir hafta sürer.',
+        'Günlük turda sabah limandan çıkar, koylarda yüzerek günü denizde geçirir, akşamüstü dönersin. Konaklamalı kiralamada geceleri teknede, sakin bir koyda ya da limanda geçirirsin.',
         f.models.length > 0 ? `Bu teknenin seçenekleri: ${f.models.join(', ')}.` : '',
       ),
     },
@@ -258,7 +258,7 @@ function coastalFaq(boat: SerializedBoatDTO, f: Facts): FaqItem[] {
       a: join(
         notes ? `Kaptanın notu: biniş ${sentence(checkIn).replace(/\.$/, '')}${checkOut ? `; ayrılış ${sentence(checkOut).replace(/\.$/, '')}` : ''}.` : '',
         weeklyDay ? `Haftalık kiralamalarda teslim günü: ${weeklyDay}.` : '',
-        'Mavi yolculuklarda biniş genellikle öğleden sonra, ayrılış son gün sabah olur; kesin saatleri kaptan, talebini onayladıktan sonra iletir.',
+        'Biniş genellikle öğleden sonra, ayrılış son gün sabah olur; kesin saatleri kaptan, talebini onayladıktan sonra iletir.',
       ),
     },
     {
@@ -284,7 +284,7 @@ function coastalFaq(boat: SerializedBoatDTO, f: Facts): FaqItem[] {
     {
       q: 'Rotamı nasıl planlayabilirim?',
       a: join(
-        `Rotayı bölgeyi ve rüzgârı iyi bilen kaptanla birlikte belirlersin. ${where === 'Kalkış limanından' ? where : `${where} çıkışlı`} günlük turlarda yakındaki koylar gezilir; haftalık kiralamalarda her gün farklı bir koy ya da limana gidilir.`,
+        `Rotayı bölgeyi ve rüzgârı iyi bilen kaptanla birlikte belirlersin. ${where === 'Kalkış limanından' ? where : `${where} çıkışlı`} günlük turlarda yakındaki koylar gezilir; daha uzun kiralamalarda duraklar süreye göre artar.`,
         'Görmek istediğin koyları rezervasyon talebindeki nota yazabilirsin.',
       ),
     },
@@ -292,14 +292,14 @@ function coastalFaq(boat: SerializedBoatDTO, f: Facts): FaqItem[] {
       q: 'Minimum kiralama süresi nedir?',
       a: join(
         f.minDuration ? `Bu teknede en kısa kiralama: ${cleanText(f.minDuration)}.` : 'Kaptanın belirlediği en kısa süre ilanın Ücret ve koşullar bölümünde yazar.',
-        'Yaz aylarında konaklamalı kiralamalar çoğunlukla haftalık yapılır; günlük turlar tek gün için kiralanır.',
+        'Günlük turlar tek gün için kiralanır; konaklamalı kiralamada en kısa süre tekneye göre değişir.',
       ),
     },
     {
       q: 'Teknede kaptan ve mürettebat var mı?',
       a: join(
         f.crew ? `Bu teknede ${f.crew} kişilik mürettebat görev yapar.` : '',
-        'Kaptanlı kiralamada tekneyi kaptan kullanır, sen yalnızca keyfine bakarsın.',
+        'Kaptanlı kiralamada tekneyi kaptan kullanır, sen günün tadını çıkarırsın.',
         f.bareboat ? 'Bu tekne kaptansız da kiralanabilir; bunun için geçerli bir kaptanlık belgesi gerekir.' : '',
       ),
     },

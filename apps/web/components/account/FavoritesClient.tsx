@@ -98,7 +98,7 @@ export default function FavoritesClient() {
             ) : (
               <>
                 <h2>Henüz favori teknen yok</h2>
-                <p>Beğendiğin teknelerde kalbe dokun; hepsi burada, her cihazında seni bekler.</p>
+                <p>Beğendiğin teknelerde kalbe dokun; hepsini burada, her cihazından görürsün.</p>
               </>
             )}
             <Link href="/tekne-kiralama" className="sh-acc-cta">

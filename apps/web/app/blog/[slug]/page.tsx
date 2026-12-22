@@ -136,7 +136,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
               <ArticleShare title={post.title} />
               <div className="sh-mag-rent">
                 <p>
-                  <b>Denize açılmak için tekne mi arıyorsun?</b> Saatlik, günlük ya da haftalık kiralık tekneleri karşılaştırabilirsin.
+                  <b>Okuduklarını denizde görmek ister misin?</b> Tekneleri karşılaştır, kendi planını oluştur.
                 </p>
                 <Link href="/tekne-kiralama" className="sh-mag-more">
                   Tekneleri gör <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />

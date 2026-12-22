@@ -8,9 +8,9 @@ import { DealIcon } from '@/components/home/DealBanner'
 import { Logo } from '@/components/home/Logo'
 
 export const metadata: Metadata = {
-  title: 'AhoyBoat Cashback — Her rota bir sonrakini ucuzlatır',
+  title: 'AhoyBoat Cashback — %4 indirim ya da %10 cashback',
   description:
-    'AhoyBoat’ta ilk onaylı kiralamanda %5, sonraki kiralamalarında %15’e varan cashback. Ek ücret yok, başvuru gerekmez.',
+    'Tekne kiralamalarında ve deneyimlerde seçim senin: anında %4 indirim ya da sonraki rezervasyonunda kullanabileceğin %10 cashback.',
   alternates: { canonical: '/cashback' },
 }
 
@@ -25,19 +25,19 @@ export const metadata: Metadata = {
 
 /** Nerede kazanırsın: ana sayfadaki tanıtım kartlarıyla aynı kart; sitedeki gerçek bölümler, sayı yok. */
 const PROMOS = [
-  { img: '/home/loc-bebek.webp', title: ['Boğaz’da bir tur,', 'cashback kazan.'], cta: 'İstanbul tekneleri', href: '/tekne-kiralama?city=' + encodeURIComponent('İstanbul') },
-  { img: '/home/promo-gocek-koylar.webp', title: ['Koy koy gez,', 'bakiyen biriksin.'], cta: 'Tekneleri keşfet', href: '/tekne-kiralama' },
-  { img: '/home/promo-deneyim-kutlama.webp', title: ['Deneyimlerde de', 'geri kazan.'], cta: 'Deneyimlere bak', href: '/deneyimler' },
+  { img: '/home/loc-bebek.webp', title: ['Aynı şehir,', 'bir avantaj daha.'], cta: 'İstanbul tekneleri', href: '/tekne-kiralama?city=' + encodeURIComponent('İstanbul') },
+  { img: '/home/promo-gocek-koylar.webp', title: ['Tekneni kirala,', 'avantajını seç.'], cta: 'Tekneleri keşfet', href: '/tekne-kiralama' },
+  { img: '/home/promo-deneyim-kutlama.webp', title: ['Deneyimler de', 'sisteme dahil.'], cta: 'Deneyimlere bak', href: '/deneyimler' },
 ]
 
 const STEPS = [
-  { title: 'Rezervasyonunu yap', text: 'Tekneni ya da deneyimini seç, rezervasyon talebini AhoyBoat üzerinden gönder.' },
-  { title: 'Kiralaman tamamlansın', text: 'Kaptan talebini onaylayıp ödemen tamamlandığında ve iptal süresi geçtiğinde cashback hesaplanır.' },
-  { title: 'Bakiyen sıradaki rotanda düşsün', text: 'Kazandığın tutar AhoyBoat bakiyene eklenir; bir sonraki uygun rezervasyonunda indirim olarak kullanırsın.' },
+  { title: 'Tekneni ya da deneyimini seç', text: 'Rezervasyonunu AhoyBoat üzerinden yap. Tekne kiralamaları da deneyimler de sisteme dahildir.' },
+  { title: 'Avantajını belirle', text: 'Bugün daha az ödemek istersen anında %4 indirimi, bir sonrakine biriktirmek istersen %10 cashback’i tercih et.' },
+  { title: 'Sonraki rezervasyonunda kullan', text: 'Cashback’i seçtiysen tutar, ödemen tamamlanıp iptal süresi geçtikten sonra bakiyene eklenir.' },
 ]
 
 const TERMS = [
-  { icon: Wallet, title: 'Ek ücret yok', text: 'Cashback için fazladan bir şey ödemezsin.' },
+  { icon: Wallet, title: 'Ek ücret yok', text: 'İndirim ya da cashback için fazladan bir şey ödemezsin.' },
   { icon: BadgePercent, title: 'Başvuru gerekmez', text: 'Uygun rezervasyonlarda kendiliğinden hesaplanır.' },
   { icon: CircleCheck, title: 'Tamamlananlarda geçerli', text: 'Yalnızca geçerli ve tamamlanmış rezervasyonlar için.' },
   { icon: RefreshCw, title: 'Oranlar değişebilir', text: 'Kampanya dönemine ve iş ortağına göre güncellenebilir.' },
@@ -49,16 +49,16 @@ const FAQ = [
     a: 'Rezervasyonunun ödemesi tamamlandıktan ve iptal süresi geçtikten sonra, uygun rezervasyonlarda bakiyene eklenir.',
   },
   {
-    q: 'Her rezervasyonda aynı oran mı geçerli?',
-    a: 'İlk onaylı kiralamanda %5 geçerlidir. İkinci ve sonraki uygun rezervasyonlarında daha yüksek oranlar uygulanabilir; örneğin %15.',
+    q: 'Oranlar nedir, değişir mi?',
+    a: 'Mevcut sistemde anında indirim %4, sonraki rezervasyonda kullanılabilecek cashback %10’dur. Oranlar kampanya dönemine göre güncellenebilir; geçerli koşulları rezervasyon sırasında görürsün.',
   },
   {
     q: 'İptal veya değişiklikte ne olur?',
     a: 'İptal ve kısmi iade kuralları iş ortağının iptal politikasına göre değişir; cashback yalnızca geçerli ve tamamlanmış rezervasyonlar için hesaplanır.',
   },
   {
-    q: 'Bakiyemi nerede kullanırım?',
-    a: 'Bakiyeni bir sonraki uygun tekne ya da deneyim rezervasyonunda indirim olarak kullanırsın.',
+    q: 'İndirimi mi, cashback’i mi seçmeliyim?',
+    a: 'Bugün daha az ödemek istiyorsan %4 indirim, yakında yeniden denize açılmayı düşünüyorsan %10 cashback daha uygun olabilir. Cashback bakiyeni bir sonraki uygun tekne ya da deneyim rezervasyonunda kullanırsın.',
   },
 ]
 
@@ -75,10 +75,10 @@ export default function CashbackProgramPage() {
           <div className="sh-container sh-hc-inner">
             <div className="sh-hc-copy">
               <h1 className="sh-hc-title" id="cb-title">
-                <span className="l1">Her rota bir sonrakini</span> <span className="l2">ucuzlatır.</span>
+                <span className="l1">İster bugün indirim,</span> <span className="l2">ister sonrakine cashback.</span>
               </h1>
               <p className="sh-hc-lede">
-                AhoyBoat’ta tamamlanan her kiralamada tutarın bir kısmı bakiyene döner; sıradaki rotanda indirim olarak kullanırsın.
+                Rezervasyon avantajını sen seç: anında %4 indirim ya da bir sonraki rezervasyonunda kullanabileceğin %10 cashback.
               </p>
             </div>
             <div className="sh-cbp-hero-ctas">
@@ -92,7 +92,7 @@ export default function CashbackProgramPage() {
             <ul className="sh-hc-places sh-cbp-chips" aria-label="Kısaca">
               <li>Ek ücret yok</li>
               <li>Başvuru gerekmez</li>
-              <li>Tekne ve deneyimlerde</li>
+              <li>Teknelerde ve deneyimlerde</li>
             </ul>
           </div>
         </div>
@@ -117,8 +117,8 @@ export default function CashbackProgramPage() {
           <aside className="sh-deal sh-cbp-deal" aria-label="Cashback oranları">
             <DealIcon />
             <div className="sh-deal-text">
-              <p className="sh-deal-title">İlk kiralamanda %5, sonrakilerde %15’e varan cashback.</p>
-              <p className="sh-deal-sub">Oran, onaylanan ve tamamlanan rezervasyonun tutarı üzerinden hesaplanır ve bakiyene eklenir.</p>
+              <p className="sh-deal-title">Anında %4 indirim ya da %10 cashback: seçim senin.</p>
+              <p className="sh-deal-sub">Cashback, tamamlanan rezervasyonun tutarı üzerinden hesaplanır ve bakiyene eklenir.</p>
             </div>
             <a href="#nasil-isler" className="sh-btn sh-btn--white">
               Nasıl işler?
@@ -139,7 +139,7 @@ export default function CashbackProgramPage() {
                   <Logo />
                   <span className="sh-cash-chip">Cashback</span>
                 </div>
-                <h2 className="sh-cash-title">Ne kadar geri döner?</h2>
+                <h2 className="sh-cash-title">Hangisi sana uygun?</h2>
                 <CashbackCalculator />
               </div>
             </div>
@@ -151,7 +151,7 @@ export default function CashbackProgramPage() {
             <div className="sh-section-head">
               <div>
                 <h2 className="sh-h2">Nasıl işler?</h2>
-                <p className="sh-sub">Üç adımda: rezervasyonunu yap, kiralaman tamamlansın, bakiyen sıradaki rotanda düşsün.</p>
+                <p className="sh-sub">Seç, avantajını belirle, dilersen bir sonrakine sakla.</p>
               </div>
             </div>
             <ol className="sh-steps sh-cbp-steps">
@@ -174,7 +174,7 @@ export default function CashbackProgramPage() {
             <div className="sh-section-head">
               <div>
                 <h2 className="sh-h2">Sıkça sorulanlar</h2>
-                <p className="sh-sub">Cashback’in ne zaman ve nasıl tanımlandığı, bakiyeni nerede kullanacağın.</p>
+                <p className="sh-sub">Oranlar, cashback’in ne zaman tanımlandığı ve bakiyeni nasıl kullanacağın.</p>
               </div>
             </div>
             <GiftFaq items={FAQ} />
@@ -187,11 +187,10 @@ export default function CashbackProgramPage() {
               <Image src="/home/discover.webp" alt="" fill sizes="(max-width: 860px) 100vw, 1280px" />
               <div className="sh-disc-body">
                 <h2 className="sh-disc-title">
-                  Sıradaki rotan
-                  <br />
-                  seni bekliyor
+                  Bugünün planı,<br />
+                  yarının avantajı
                 </h2>
-                <p className="sh-disc-desc">Tekneni seç, rezervasyonunu yap; cashback kendiliğinden hesaplansın.</p>
+                <p className="sh-disc-desc">İster tekneni kirala ister bir deneyime katıl; avantajın hangi biçimde olacağına sen karar ver.</p>
                 <div className="sh-disc-ctas">
                   <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">
                     Tekneleri keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />

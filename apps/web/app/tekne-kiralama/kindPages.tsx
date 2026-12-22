@@ -46,7 +46,7 @@ export async function kindMetadata(slug: string): Promise<Metadata> {
   if (!kind) return NOT_FOUND
   const all = await fetchBoats({ limit: 200 })
   const title = `${titleCase(kind.label)} Kiralama — AhoyBoat`
-  const description = `Türkiye’de kiralık ${kind.label.toLocaleLowerCase('tr')}: ilanları fotoğrafları, fiyatları ve koşullarıyla karşılaştır, doğrulanmış kaptanlara rezervasyon talebi gönder.`
+  const description = `Türkiye’de kiralık ${kind.label.toLocaleLowerCase('tr')}: ilanları fotoğrafları, fiyatları ve koşullarıyla karşılaştır, kendi planını oluşturup rezervasyon talebini gönder.`
   return {
     title,
     description,
@@ -118,7 +118,7 @@ export async function kindPlaceMetadata(slug: string, placeSlugParam: string): P
   if (!kind || !place) return NOT_FOUND
   const url = kindPlacePath(kind, place.slug)
   const title = `${place.name} ${titleCase(kind.label)} Kiralama | AhoyBoat`
-  const description = `${turkishCase(place.name, 'locative')} kiralık ${kind.label.toLocaleLowerCase('tr')}: ilanları fotoğrafları, fiyatları ve koşullarıyla karşılaştır, doğrulanmış kaptanlara rezervasyon talebi gönder.`
+  const description = `${turkishCase(place.name, 'locative')} kiralık ${kind.label.toLocaleLowerCase('tr')}: ilanları fotoğrafları, fiyatları ve koşullarıyla karşılaştır, kendi planını oluşturup rezervasyon talebini gönder.`
   const cover = place.type === 'destination' ? place.page.coverImageUrl : null
   return {
     title,

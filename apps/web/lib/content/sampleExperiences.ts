@@ -283,14 +283,14 @@ export const SAMPLE_EXPERIENCES: ExperienceDTO[] = [
     secondaryCategories: [C.BOAT_TOUR],
     productType: TOUR,
     shortDescription:
-      'Ahşap gulet bütün gün senin grubunun: Yassıca Adaları, Bedri Rahmi Koyu ve Tersane Adası arasında rotayı kaptanla birlikte seçiyorsunuz.',
+      'Ahşap gulet bütün gün senin grubunun: Yassıca Adaları, Bedri Rahmi Koyu ve Tersane Adası arasında rotayı kaptanla birlikte seçiyorsun.',
     description: [
       'Skopea Marina’dan sabah kalkıyoruz. Körfezdeki adalar birbirine yakın olduğu için gün içinde üç dört koyda durmak mümkün; Yassıca Adaları’nın sığ suları, Bedri Rahmi Koyu ve Tersane Adası’ndaki eski tersane kalıntıları en sık uğradığımız yerler.',
-      'Öğle yemeği teknede, mevsim sebzeleri ve ızgarayla hazırlanıyor. Gulet yalnızca sizin; hangi koyda ne kadar kalacağınıza siz karar veriyorsunuz.',
+      'Öğle yemeği teknede, mevsim sebzeleri ve ızgarayla hazırlanıyor. Gulet yalnızca senin grubunun; hangi koyda ne kadar kalacağına sen karar veriyorsun.',
     ],
     highlights: [
       'Gulet bütün gün yalnızca senin grubuna ait',
-      'Rotayı kaptanla birlikte seçersiniz',
+      'Rotayı kaptanla birlikte seçersin',
       'Teknede hazırlanan öğle yemeği',
       'Bedri Rahmi Koyu ve Tersane Adası',
     ],
@@ -417,11 +417,11 @@ export const SAMPLE_EXPERIENCES: ExperienceDTO[] = [
     productType: TOUR,
     shortDescription: 'İki ya da dört kişilik özel tekne, Tavşan Adası’nın önünde gün batımı ve güvertede kurulan akşam sofrası.',
     description: [
-      'Gümüşlük iskelesinden gün batımından bir saat önce kalkıyoruz. Tekne Tavşan Adası’nın önünde demirliyor; isterseniz denize girip adanın sığ kısmında yüzebiliyorsunuz.',
+      'Gümüşlük iskelesinden gün batımından bir saat önce kalkıyoruz. Tekne Tavşan Adası’nın önünde demirliyor; istersen denize girip adanın sığ kısmında yüzebiliyorsun.',
       'Güneş batarken güvertede sofra kuruluyor: meze, günün balığı ya da et seçeneği ve tatlı. Yemek bitince tekne yavaşça iskeleye dönüyor.',
     ],
     highlights: [
-      'Tekne yalnızca ikiniz ya da grubunuz için',
+      'Tekne yalnızca sana ve grubuna ait',
       'Tavşan Adası önünde gün batımı',
       'Güvertede servis edilen akşam yemeği',
       'Balık ya da et menüsü seçeneği',
@@ -546,7 +546,7 @@ export const SAMPLE_EXPERIENCES: ExperienceDTO[] = [
     shortDescription: 'Geniş güverteli katamaran yarım gün senin grubunun: Kalkan’ın batısındaki koylarda yüzme ve şnorkel, güvertede öğle yemeği.',
     description: [
       'Kalkan Limanı’ndan çıkıp batıdaki koylara gidiyoruz. Katamaranın geniş güvertesi kalabalık gruplar için rahat; denize iniş merdiveni kıç tarafta.',
-      'Öğle yemeği güvertede servis ediliyor. Dönüş saatini ve kaç koyda duracağınızı kaptanla birlikte belirliyorsunuz.',
+      'Öğle yemeği güvertede servis ediliyor. Dönüş saatini ve kaç koyda duracağını kaptanla birlikte belirliyorsun.',
     ],
     highlights: ['Katamaran yalnızca senin grubuna ait', 'Yüzme ve şnorkel molaları', 'Güvertede öğle yemeği', 'Geniş ve gölgeli güverte'],
     keywords: ['kalkan', 'özel katamaran', 'koylar', 'şnorkel'],
@@ -664,7 +664,7 @@ export const SAMPLE_EXPERIENCES: ExperienceDTO[] = [
     title: 'Çeşme’de özel motoryatla koylar',
     category: C.PRIVATE_CHARTER_EXPERIENCE,
     productType: TOUR,
-    shortDescription: 'Çeşme Marina’dan kalkan motoryatla Aya Yorgi, Çiftlik ve Boyalık koylarında yüzme; rota ve saatleri siz belirliyorsunuz.',
+    shortDescription: 'Çeşme Marina’dan kalkan motoryatla Aya Yorgi, Çiftlik ve Boyalık koylarında yüzme; rota ve saatleri sen belirliyorsun.',
     description: [
       'Motoryat hızlı olduğu için yarım günde birkaç koya uğramak mümkün. Genellikle Aya Yorgi ile başlayıp Çiftlik Koyu ve Boyalık’ta duruyoruz.',
       'Teknede meyve, kuruyemiş ve içecek ikramı var. Rota ve dönüş saati grubunla kaptan arasında belirleniyor.',

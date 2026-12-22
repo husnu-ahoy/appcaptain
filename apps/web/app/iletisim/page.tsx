@@ -19,7 +19,7 @@ const CHANNELS: { icon: LucideIcon; title: string; text: string; value: string; 
 
 const TOPICS: { icon: LucideIcon; title: string; text: string; href: string; external?: boolean }[] = [
   { icon: CalendarCheck, title: 'Rezervasyonlarım', text: 'Taleplerinin durumu, tarih ve kişi sayısı değişiklikleri.', href: '/rezervasyonlarim' },
-  { icon: BadgePercent, title: 'Cashback programı', text: 'Oranlar, ne zaman tanımlandığı ve nasıl kullanıldığı.', href: '/cashback' },
+  { icon: BadgePercent, title: 'Cashback programı', text: 'İndirim ya da cashback seçeneği, oranlar ve kullanım.', href: '/cashback' },
   { icon: Gift, title: 'Hediye kartı', text: 'Tutarlar, talep süreci ve kart kodunun iletilmesi.', href: '/hediye-karti' },
   { icon: Ship, title: 'Teknemi listelemek istiyorum', text: 'Kaptan paneli, ilan oluşturma ve onay süreci.', href: CAPTAIN_APP_URL, external: true },
   { icon: ShieldCheck, title: 'Gizlilik ve KVKK', text: 'Verilerinin nasıl işlendiği ve hakların.', href: '/gizlilik' },
@@ -31,7 +31,7 @@ export default function IletisimPage() {
       <section className="sh-ct-top" aria-labelledby="ct-title">
         <div className="sh-ct-col">
           <h1 id="ct-title">Merhaba, nasıl yardımcı olabiliriz?</h1>
-          <p>Rezervasyon, ödeme, tekne ya da başka bir konu: aşağıdaki kanallardan birini seç ya da bize yaz.</p>
+          <p>Rezervasyon, ödeme, tekne, deneyim ya da başka bir konu: sana uyan kanalı seç, birlikte bakalım.</p>
         </div>
       </section>
 

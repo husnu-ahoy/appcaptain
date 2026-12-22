@@ -23,7 +23,7 @@ export function organizationLd() {
       alternateName: ['Ahoy', 'ahoyboat.com'],
       url: SITE_URL,
       logo: `${SITE_URL}/brand/ahoy-boat-primary.png`,
-      description: 'Türkiye\'de tekne kiralama ve deniz deneyimleri pazaryeri: gulet, yelkenli, katamaran, motoryat ve RIB; saatlik, günlük, konaklamalı ve haftalık kiralama.',
+      description: 'Türkiye\'de tekne kiralama ve deniz deneyimleri pazaryeri: gulet, yelkenli, katamaran, motoryat ve RIB kiralamaları ile denizde turlar, dersler ve etkinlikler.',
       email: SUPPORT_EMAIL,
       areaServed: { '@type': 'Country', name: 'Türkiye' },
       contactPoint: [

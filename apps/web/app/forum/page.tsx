@@ -6,7 +6,7 @@ import { getForumCategories, getForumThreads } from '@/lib/forumData'
 
 export const metadata: Metadata = {
   title: 'Denizci Forumu — AhoyBoat',
-  description: 'Rotalar, koylar, tekne kiralama ve kaptanlık üzerine sorular ve deneyimler. AhoyBoat denizci forumu.',
+  description: 'Denizle yeni tanışanlardan kaptanlara, denizi seven herkesin soru sorduğu ve bildiğini paylaştığı AhoyBoat topluluğu.',
 }
 
 const RULES = [
@@ -40,12 +40,11 @@ export default function ForumPage() {
             <p className="sh-cb-kicker">AhoyBoat topluluğu</p>
             <h1 id="fm-title" className="sh-cb-title sh-pg-h1">
               Denizci forumu
-              <span>sor, anlat, paylaş.</span>
+              <span>deniz ortak ilgi alanımız.</span>
             </h1>
           </div>
           <p className="sh-pg-sub">
-            Gizli koylardan kiralama ipuçlarına, kaptan seçiminden tekne bakımına; denizle ilgili soruların ve
-            deneyimlerin buluştuğu yer.
+            İster ilk kez denize açılacak ol ister yıllardır dümende: sorunu sor, bildiğini anlat, aynı merakı paylaşan insanlarla buluş.
           </p>
         </div>
       </section>
@@ -69,7 +68,7 @@ export default function ForumPage() {
       {/* kapanış */}
       <section className="sh-sect sh-sect--cream sh-cb-end" aria-label="Deniz rehberi">
         <div className="sh-container">
-          <p className="sh-cb-end-sub">Sorunun cevabı belki deniz rehberinde.</p>
+          <p className="sh-cb-end-sub">Yeni mi başlıyorsun? Deniz Rehberi iyi bir ilk durak.</p>
           <Link href="/blog" className="sh-cb-end-link">
             <span>Rehbere göz at</span>
             <ArrowRight size={52} strokeWidth={1.6} aria-hidden="true" />

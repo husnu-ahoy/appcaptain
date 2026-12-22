@@ -180,7 +180,7 @@ export default function BoatListCard({
         </Link>
         {fav.user ? (
           <p className="sh-bc-perk">
-            <Gift size={14} strokeWidth={1.9} aria-hidden="true" /> %15’e varan cashback
+            <Gift size={14} strokeWidth={1.9} aria-hidden="true" /> %10’a varan cashback
           </p>
         ) : (
           <button type="button" className="sh-bc-perk sh-bc-perk--btn" onClick={() => setAuth(true)}>
@@ -189,7 +189,7 @@ export default function BoatListCard({
         )}
       </div>
 
-      {auth && <AuthModal reason="Favorilerini kaydetmek ve %15’e varan cashback kazanmak için giriş yap." onClose={closeAuth} />}
+      {auth && <AuthModal reason="Favorilerini kaydetmek ve %10’a varan cashback kazanmak için giriş yap." onClose={closeAuth} />}
     </article>
   )
 }

@@ -21,7 +21,7 @@ import { canOptimizeImage, categoryHref, categoryName, postHref } from '@/lib/bl
 export const revalidate = 300
 
 const TITLE = 'Deniz Rehberi | AhoyBoat'
-const DESCRIPTION = 'Rota önerileri, koylar ve limanlar, teknede yaşam, denizcilik ve tekne kiralama üzerine yazılar.'
+const DESCRIPTION = 'Denize ilk adımını atanlar ve daha fazlasını merak edenler için: rotalar, teknede yaşam, denizcilik ve kiralama üzerine anlaşılır yazılar.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -170,7 +170,7 @@ export default async function BlogHomePage() {
           <div className="sh-mag-empty">
             <p className="sh-mag-empty-title">Henüz yayında yazı yok.</p>
             <p>
-              Yazılar yayınlandıkça burada görünecek. Bu arada <Link href="/tekne-kiralama">kiralık teknelere</Link> göz atabilirsin.
+              Yeni yazılar yayınlandıkça burada görünecek. Bu arada <Link href="/tekne-kiralama">teknelere</Link> göz atabilirsin.
             </p>
           </div>
         )}

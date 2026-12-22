@@ -25,7 +25,7 @@ interface Props {
   searchParams: Promise<SearchParams>
 }
 
-const DESCRIPTION = 'Türkiye\'nin en güzel koylarında yelkenli, motor yat, katamaran ve daha fazlasını kiralayın.'
+const DESCRIPTION = 'Kendi planını oluştur: yelkenli, motoryat, gulet ve katamaranları fiyat, süre ve koşullarıyla karşılaştır, tekne kiralama talebini kolayca gönder.'
 
 /** "Bebek" for a searched place, "Haritadaki alan" for a moved map, null without an area. */
 function readArea(sp: SearchParams): GeoArea | null {

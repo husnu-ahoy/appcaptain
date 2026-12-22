@@ -62,8 +62,8 @@ export default async function RoutePage({ params }: Props) {
 
         <section className="sh-rt-cta" aria-labelledby="rt-cta">
           <div>
-            <h2 id="rt-cta">Bu rotaya çıkmak ister misin?</h2>
-            <p>{r.tip} Rota bir öneridir; hava durumuna göre son kararı kaptan verir.</p>
+            <h2 id="rt-cta">Bu rotayı planına katmak ister misin?</h2>
+            <p>{r.tip} Rota bir öneridir. Kiralama süresi ilana göre değişir; seyirde son kararı hava durumuna göre kaptan verir.</p>
           </div>
           <div className="sh-rt-cta-btns">
             <Link href={`/tekne-kiralama/${r.place.slug}`} className="sh-btn sh-btn--navy">{r.place.name} teknelerini gör</Link>

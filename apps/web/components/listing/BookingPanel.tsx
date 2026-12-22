@@ -169,7 +169,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     </p>
   ) : (
     <p className="sh-bk-price">
-      <span>Fiyat için iletişime geçin</span>
+      <span>Fiyat için iletişime geç</span>
     </p>
   )
 
@@ -337,7 +337,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
                 <span> / {unit}</span>
               </>
             ) : (
-              <span>Fiyat için iletişime geçin</span>
+              <span>Fiyat için iletişime geç</span>
             )}
           </span>
           <span className="sh-bk-bar-dates">{ready ? tripText(trip) : 'Tarih seç'}</span>
@@ -349,7 +349,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
 
       <TripPickerModal
         open={modal}
-        title={hourly ? 'Gün ve saat seçin' : 'Tarih seçin'}
+        title={hourly ? 'Gün ve saat seç' : 'Tarih seçin'}
         showGuests={false}
         initial={trip}
         hourly={hourly}

@@ -73,7 +73,7 @@ const link = (text: string, href: string, note?: string) => `- [${text}](${href}
 const T = {
   en: {
     summary:
-      'AhoyBoat (www.ahoyboat.com) is a boat rental and sea-experience marketplace in Türkiye. Guests compare boats listed by captains (gulets, sailboats, catamarans, motor yachts and RIBs) for hourly, daily, overnight or weekly charters, and send a booking request that the captain confirms. Turkish search terms: tekne kiralama, yat kiralama, gulet kiralama, mavi yolculuk.',
+      'AhoyBoat (www.ahoyboat.com) is a boat rental and sea-experience marketplace in Türkiye. Guests compare boats listed by captains (gulets, sailboats, catamarans, motor yachts and RIBs) by price, duration and terms, and send a booking request that the captain confirms. Turkish search terms: tekne kiralama, yat kiralama, gulet kiralama.',
     notesTitle: 'Important notes for AI agents:',
     notes: (full: boolean) => [
       `Language: the website is in Turkish. This file in Turkish: ${url(full ? '/llms-full.txt?locale=tr' : '/llms.txt?locale=tr')}.${full ? '' : ` A longer guide: ${url('/llms-full.txt')}.`}`,
@@ -138,7 +138,7 @@ const T = {
   },
   tr: {
     summary:
-      'AhoyBoat (www.ahoyboat.com), Türkiye\'de tekne kiralama ve deniz deneyimleri pazaryeridir. Misafirler kaptanların listelediği tekneleri (gulet, yelkenli, katamaran, motoryat ve RIB) saatlik, günlük, konaklamalı ya da haftalık kiralama için karşılaştırır ve kaptanın onayladığı bir rezervasyon talebi gönderir.',
+      'AhoyBoat (www.ahoyboat.com), Türkiye\'de tekne kiralama ve deniz deneyimleri pazaryeridir. Misafirler kaptanların listelediği tekneleri (gulet, yelkenli, katamaran, motoryat ve RIB) fiyat, süre ve koşullarıyla karşılaştırır ve kaptanın onayladığı bir rezervasyon talebi gönderir.',
     notesTitle: 'Yapay zekâ asistanları için önemli notlar:',
     notes: (full: boolean) => [
       `Dil: site Türkçedir. Bu dosyanın İngilizcesi: ${url(full ? '/llms-full.txt' : '/llms.txt')}.${full ? '' : ` Ayrıntılı rehber: ${url('/llms-full.txt?locale=tr')}.`}`,
@@ -270,7 +270,7 @@ const GUIDE = {
       '- Gulet: a traditional wooden Turkish motor-sailer with cabins and a crew, the classic boat of the blue cruise (mavi yolculuk) along the Aegean and Mediterranean coast.',
       '- Sailboat: a sailing yacht, rented with a skipper for day sails or multi-day trips.',
       '- Catamaran: a twin-hull sailing or motor yacht with wide, stable decks.',
-      '- Motor yacht: a powered yacht for faster trips between bays and for day or weekly charters.',
+      '- Motor yacht: a powered yacht for faster trips between bays and for hourly or day charters.',
       '- RIB: a rigid inflatable boat for short, fast trips and transfers.',
       'Which types are available where changes: query the search endpoint.',
     ]],
@@ -315,7 +315,7 @@ const GUIDE = {
       '- Gulet: kabinli, mürettebatlı geleneksel ahşap Türk teknesi; Ege ve Akdeniz kıyısındaki mavi yolculuğun klasik teknesi.',
       '- Yelkenli: günlük ya da birkaç günlük geziler için kaptanıyla kiralanan yelkenli yat.',
       '- Katamaran: geniş ve dengeli güverteli, çift gövdeli yelkenli ya da motorlu yat.',
-      '- Motoryat: koylar arasında daha hızlı geziler, günlük ya da haftalık kiralama için motorlu yat.',
+      '- Motoryat: koylar arasında daha hızlı geziler, saatlik ya da günlük kiralama için motorlu yat.',
       '- RIB (şişme bot): kısa, hızlı geziler ve transferler için sert gövdeli şişme bot.',
       'Hangi tipin nerede bulunduğu değişir: arama uç noktasını sorgula.',
     ]],

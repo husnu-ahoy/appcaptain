@@ -14,7 +14,7 @@ export default function CashbackNote() {
         <span className="sh-ld-cb-word">cashback</span>
       </span>
       <span className="sh-ld-cb-text">
-        Her onaylı rezervasyonda <b>%15’e varan</b> cashback kazan, sonraki kiralamanda kullan!
+        <b>%10’a varan</b> cashback avantajını sonraki rezervasyonunda kullan.
       </span>
     </Link>
   )

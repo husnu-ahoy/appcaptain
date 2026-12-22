@@ -18,9 +18,9 @@ import {
 } from '@/components/pages/AboutArt'
 
 export const metadata: Metadata = {
-  title: 'Neden AhoyBoat? — Güvenle tekne kirala',
+  title: 'Neden AhoyBoat? — Tekne kiralama ve deniz deneyimleri',
   description:
-    'AhoyBoat; güvenilir kaptanları ve deniz tutkunlarını tek platformda buluşturarak tekne kiralamayı ve deniz deneyimlerini kolay, şeffaf ve güvenli hale getirir.',
+    'İncelenmiş ilanlar, baştan belli koşullar, kişiselleştirilebilir rezervasyon ve indirim ya da cashback seçeneği: AhoyBoat’u tercih etmen için somut nedenler.',
 }
 
 /**
@@ -34,18 +34,18 @@ export const metadata: Metadata = {
 
 /** Rakamlar: hareketli yuvarlak resim + kalın giriş. */
 const FACTS = [
-  { art: CoastArt, lead: '8.333 km', text: 'Türkiye’nin kıyı şeridi.' },
-  { art: SeasArt, lead: '4 deniz', text: 'Karadeniz, Marmara, Ege ve Akdeniz.' },
-  { art: CashbackArt, lead: '%15 cashback', text: 'Onaylı rezervasyonlarda.' },
-  { art: SupportArt, lead: '7/24 destek', text: 'Türkçe ve İngilizce.' },
+  { art: SeaCareArt, lead: 'Denize saygı', text: 'kıyıları ve deniz yaşamını gözeten bir yaklaşım.' },
+  { art: SeasArt, lead: 'Farklı tekneler', text: 'motoryat, yelkenli, gulet ve katamaran.' },
+  { art: CashbackArt, lead: '%10 cashback', text: 'ya da anında %4 indirim.' },
+  { art: SupportArt, lead: '7/24 destek', text: 'telefon ve WhatsApp ile.' },
 ]
 
 /** Değerler: rakamlardaki resimlerle aynı dilde dört çizim (12-21, sahibin isteği); kart yok, tek zemin. */
 const VALUES = [
-  { art: TrustArt, title: 'Önce güven', text: 'Her ilan yayına girmeden önce incelenir; belgeler ve koşullar açıkça paylaşılır.' },
-  { art: ClarityArt, title: 'Şeffaflık', text: 'Fiyatı, dahil olanları ve kuralları rezervasyondan önce görürsün. Sürpriz yok.' },
-  { art: SeaCareArt, title: 'Denize saygı', text: 'Koyları ve deniz yaşamını koruyan, sorumlu bir deniz turizmini destekliyoruz.' },
-  { art: CaptainsArt, title: 'Yerel kaptanlar', text: 'Bölgesini en iyi tanıyan kaptanların işlerini büyütmelerine destek oluyoruz.' },
+  { art: TrustArt, title: 'İncelenmiş ilanlar', text: 'Kaptanlar tekne belgelerini yükler; ilanlar ekibimiz inceledikten sonra yayına girer.' },
+  { art: ClarityArt, title: 'Baştan belli koşullar', text: 'Fiyata dahil olanları, tekne kurallarını ve iptal politikasını talep göndermeden önce görürsün.' },
+  { art: CoastArt, title: 'Tekne de var, deneyim de', text: 'İster tekneni kirala ister hazır bir tura, atölyeye ya da etkinliğe katıl.' },
+  { art: CaptainsArt, title: 'Kaptanla doğrudan iletişim', text: 'Sorunu rezervasyondan önce kaptana yazar, yanıtı Mesajlar sayfandan takip edersin.' },
 ]
 
 /** Fotoğraflı rota kartları; kalanlar altta yazıyla. */
@@ -71,9 +71,9 @@ export default function NedenAhoyPage() {
         <div className="sh-container sh-pc-fade-body">
           <div className="sh-pc-head sh-pc-head--center">
             <h1 className="sh-pc-h1 sh-pc-h1--duo" id="hk-title">
-              <span className="l1">Mavi kıyıları</span> <span className="l2">herkes için açıyoruz.</span>
+              <span className="l1">Seçmesi kolay,</span> <span className="l2">koşulları açık.</span>
             </h1>
-            <p className="sh-pc-lede">AhoyBoat, Türkiye’nin dört bir yanındaki kaptanları ve deniz tutkunlarını tek bir güvenilir platformda buluşturur.</p>
+            <p className="sh-pc-lede">Farklı tekne ve deneyim seçeneklerini karşılaştır, planını kendine göre düzenle, rezervasyonunu ne bekleyeceğini bilerek yap.</p>
           </div>
         </div>
       </section>
@@ -82,11 +82,11 @@ export default function NedenAhoyPage() {
       <section className="sh-pc-panel sh-pc-vals" aria-labelledby="hk-values">
         <div className="sh-container sh-pc-vals-grid">
           <div className="sh-pc-vals-main">
-            <p className="sh-pc-kicker">Değerlerimiz</p>
+            <p className="sh-pc-kicker">Neyi farklı yapıyoruz?</p>
             <h2 className="sh-pc-h2" id="hk-values">
-              Bu dört ilkeye bağlı kalıyoruz
+              AhoyBoat’u seçmen için dört neden
             </h2>
-            <p className="sh-pc-sub">Her kararımızda ve her yeni özellikte, misafirler ve kaptanlar için.</p>
+            <p className="sh-pc-sub">Aramaya başladığın andan rezervasyonuna kadar işini kolaylaştıran somut farklar.</p>
             <ul className="sh-pc-vgrid">
               {VALUES.map(({ art: Art, title, text }) => (
                 <li key={title}>
@@ -110,32 +110,32 @@ export default function NedenAhoyPage() {
           <Image src="/pages/hakkimizda-gulet.webp" alt="Açık denizde, ufukta seyreden ahşap bir gulet" fill sizes="100vw" />
         </div>
         <div className="sh-container sh-pc-sea-body">
-          <p className="sh-pc-kicker">Hikâyemiz</p>
+          <p className="sh-pc-kicker">Kişiselleştirilebilir rezervasyon</p>
           <h2 className="sh-pc-h2" id="hk-why">
-            Neden varız?
+            Planı sen yaparsın
           </h2>
           <p className="sh-pc-big">
-            Denize açılmak bir ayrıcalık değil, herkesin yaşayabileceği bir deneyim olmalı. Biz bu deneyimi bir otel rezervasyonu kadar kolay hale
-            getirmek için çalışıyoruz.
+            Tarihini, süreni ve kişi sayını seç. Teknede sunuluyorsa menü, paket ve ek hizmetleri rezervasyonuna ekle; gün senin istediğin gibi
+            şekillensin.
           </p>
         </div>
       </section>
 
       {/* ---------- hikâyenin devamı + rakamlar: gri şerit, solda metin, sağda hareketli resimler ---------- */}
-      <section className="sh-pc-panel sh-pc-facts" aria-label="Hikâyemizin devamı ve rakamlar">
+      <section className="sh-pc-panel sh-pc-facts" aria-label="Ödeme, avantajlar ve öne çıkanlar">
         <div className="sh-container sh-pc-facts-grid">
           <div className="sh-pc-facts-story">
             <p>
-              Doğru tekneyi bulmak, kaptanla anlaşmak, fiyatı ve koşulları netleştirmek çoğu zaman telefon trafiği ve belirsizlik demek. AhoyBoat’ta ilanlar
-              incelenir, koşullar baştan yazılıdır, ödeme ise ancak kaptan onayından sonra alınır.
+              Rezervasyon talebi göndermek ücretsizdir. Tekne kiralarken ödeme, kaptan talebini onayladıktan sonra alınır. “Anında rezervasyon” etiketli teknelerde
+              onay beklemezsin.
             </p>
             <p>
-              Kaptanlar için de aynı kolaylığı istiyoruz: teknesini kolayca listeleyen, takvimini ve taleplerini tek panelden yöneten yerel
-              işletmeler.
+              Avantajını da sen seçersin: ister bugünkü rezervasyonunda %4 indirim, ister bir sonrakinde kullanmak üzere %10 cashback. Tekne kiralamaları da
+              deneyimler de sisteme dahildir.
             </p>
             <p className="sh-pc-facts-sign">— AhoyBoat ekibi</p>
           </div>
-          <ul className="sh-pc-facts-list" aria-label="Rakamlarla AhoyBoat">
+          <ul className="sh-pc-facts-list" aria-label="Öne çıkanlar">
             {FACTS.map(({ art: Art, lead, text }) => (
               <li key={lead}>
                 <Art />
@@ -162,8 +162,8 @@ export default function NedenAhoyPage() {
               <Image src="/pages/hakkimizda-misafir.webp" alt="" fill sizes="(max-width: 900px) 100vw, 640px" />
               <span className="sh-pc-duo-body">
                 <span className="sh-pc-duo-label">Misafirler için</span>
-                <span className="sh-pc-duo-title">Hayalindeki tekne, birkaç tıkla.</span>
-                <span className="sh-pc-duo-text">Misafirlere güvenli bir rezervasyon.</span>
+                <span className="sh-pc-duo-title">Sana uyan tekneyi bul.</span>
+                <span className="sh-pc-duo-text">Karşılaştır, kaptana sor, talebini gönder.</span>
                 <span className="sh-btn sh-btn--white sh-pc-duo-cta">
                   Tekneleri keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
                 </span>
@@ -174,8 +174,8 @@ export default function NedenAhoyPage() {
               <Image src="/pages/hakkimizda-kaptan.webp" alt="" fill sizes="(max-width: 900px) 100vw, 640px" />
               <span className="sh-pc-duo-body">
                 <span className="sh-pc-duo-label">Kaptanlar için</span>
-                <span className="sh-pc-duo-title">Tekneni listele, takvimini doldur.</span>
-                <span className="sh-pc-duo-text">Kaptanlara işlerini büyütecek araçlar.</span>
+                <span className="sh-pc-duo-title">Tekneni listele, işini tek yerden yönet.</span>
+                <span className="sh-pc-duo-text">İlan, takvim, talep ve mesajlar aynı panelde.</span>
                 <span className="sh-btn sh-btn--white sh-pc-duo-cta">
                   Kaptan paneline git <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
                 </span>
@@ -190,7 +190,7 @@ export default function NedenAhoyPage() {
         <div className="sh-container">
           <div className="sh-pc-head sh-pc-head--center">
             <h2 className="sh-pc-h2" id="hk-routes">
-              Popüler rotalar
+              Nereden başlamak istersin?
             </h2>
           </div>
           <ul className="sh-pc-routes">
@@ -234,7 +234,7 @@ export default function NedenAhoyPage() {
             <h2 className="sh-pc-h2" id="hk-contact">
               Bize ulaş
             </h2>
-            <p className="sh-pc-sub">Rezervasyon, iş birliği ya da merak ettiğin her şey için buradayız.</p>
+            <p className="sh-pc-sub">Karar vermeden önce sormak istediğin bir şey varsa ekibimiz yardımcı olur.</p>
             <div className="sh-pc-call-actions">
               <a href="tel:08504339070" className="sh-btn sh-btn--navy">
                 <Headset size={18} strokeWidth={1.8} aria-hidden="true" />

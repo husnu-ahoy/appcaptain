@@ -28,7 +28,7 @@ const COPY: Record<Variant, { placeholder: string; short: string; examples: stri
       '8 kişilik bir tekne arıyorum',
       'İstanbul’da gün batımı turu var mı?',
       'Rezervasyonum nasıl kesinleşiyor?',
-      'Haftalık mavi tur için gulet öner',
+      'Hafta sonu için gulet öner',
       'İptal politikaları nasıl işliyor?',
     ],
     label: 'AhoyBoat Asistan',

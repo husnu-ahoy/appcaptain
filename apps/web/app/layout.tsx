@@ -45,11 +45,11 @@ export const metadata: Metadata = {
   // Absolute canonical links and share images everywhere.
   metadataBase: new URL(SITE_URL),
   title: 'AhoyBoat — Tekne Kiralama ve Deniz Deneyimleri',
-  description: 'Lüks yatlar, yelkenliler ve eşsiz deniz deneyimleri. Hayalinizdeki deniz tatilini rezerve edin.',
+  description: 'Dilediğin tekneyi kiralayarak kendi planını oluştur ya da senin için hazırlanan deniz deneyimlerine katıl. AhoyBoat ile denize bir adım daha yakın.',
   keywords: 'tekne kiralama, yelkenli, yat kiralama, deniz deneyimi, bodrum, marmaris',
   openGraph: {
-    title: 'AhoyBoat — Türkiye\'nin Deniz Platformu',
-    description: 'Yelkenliden lüks yata, dalış turundan gün batımı deneyimine.',
+    title: 'AhoyBoat — Tekne Kiralama ve Deniz Deneyimleri',
+    description: 'Tekne kiralamaları ve deniz deneyimleri, tek bir deniz ekosisteminde.',
     type: 'website',
     siteName: 'AhoyBoat',
     locale: 'tr_TR',

@@ -188,7 +188,7 @@ export default function InvitePanel() {
           heading="Arkadaşını davet et"
           url={link}
           title="AhoyBoat"
-          subtitle="Türkiye’de tekne kiralama ve deniz deneyimleri"
+          subtitle="Tekne kiralama ve deniz deneyimleri"
           image="/og-default.jpg"
           onClose={closeShare}
         />

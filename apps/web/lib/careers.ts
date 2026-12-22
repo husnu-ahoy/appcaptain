@@ -32,7 +32,7 @@ export const JOBS: Job[] = [
       'Rezervasyon ve ödeme sorunlarını sonuna kadar takip etmek',
       'Sık gelen soruları ekiple paylaşıp siteyi daha anlaşılır yapmak',
     ],
-    wants: ['Sakin ve anlaşılır bir iletişim dili', 'Müşteri desteğinde deneyim', 'Yazışacak kadar İngilizce'],
+    wants: ['Sakin ve anlaşılır bir iletişim dili', 'Misafir ya da müşteri desteğinde deneyim', 'Yazışacak kadar İngilizce'],
   },
   {
     slug: 'account-manager',

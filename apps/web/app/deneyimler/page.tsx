@@ -18,7 +18,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   if (group) return { title: `${group.label} — AhoyBoat deneyimleri`, description: group.desc }
   return {
     title: 'Deneyimler — AhoyBoat',
-    description: 'Türkiye kıyılarında özel tekne programları, günlük tekne turları, gün batımı, dalış ve su sporları. Kaptanların düzenlediği deneyimleri keşfet.',
+    description: 'Denizde sosyal hayat: tekne turları, gün batımı, dalış, su sporları, dersler ve atölyeler. Sana uygun deniz deneyimini seç.',
   }
 }
 

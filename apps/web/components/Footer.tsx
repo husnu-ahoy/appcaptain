@@ -27,7 +27,7 @@ const COLUMNS = [
     links: [
       { label: 'Hakkımızda', href: '/hakkimizda' },
       { label: 'Arkadaşını Davet Et', href: '/davet' },
-      { label: 'Müşteri Yorumları', href: '#' },
+      { label: 'Misafir Yorumları', href: '#' },
       { label: 'Blog', href: '/blog' },
       { label: 'İletişim', href: '/iletisim' },
     ],

@@ -87,7 +87,7 @@ describe("POST /api/v1/public/chat", () => {
     // Caching: the frozen system prompt, the newest question, and the automatic tail breakpoint.
     assert.equal(body.system.length, 1);
     assert.deepEqual(body.system[0].cache_control, { type: "ephemeral" });
-    assert.ok(body.system[0].text.includes("Ahoy Asistan"));
+    assert.ok(body.system[0].text.includes("AhoyBoat Asistan"));
     assert.deepEqual(body.cache_control, { type: "ephemeral" });
     // Tools: deterministic order, eager input streaming on each.
     const names = body.tools.map((t: { name: string }) => t.name);

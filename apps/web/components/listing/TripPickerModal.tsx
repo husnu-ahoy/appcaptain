@@ -36,7 +36,7 @@ export function tripIsComplete(v: TripValue, hourly: boolean): boolean {
   return true
 }
 
-export default function TripPickerModal({ open, title = 'Tarih ve misafir seçin', initial, hourly, maxGuests, showGuests = true, blocked, confirmLabel, footerNote, onClose, onConfirm }: Props) {
+export default function TripPickerModal({ open, title = 'Tarih ve misafir seç', initial, hourly, maxGuests, showGuests = true, blocked, confirmLabel, footerNote, onClose, onConfirm }: Props) {
   const [v, setV] = useState<TripValue>(initial)
   const [error, setError] = useState('')
 
@@ -63,8 +63,8 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seçin
   if (!open) return null
 
   const confirm = () => {
-    if (!v.range.start || !v.range.end) return setError(hourly ? 'Lütfen bir gün seçin.' : 'Lütfen giriş ve çıkış tarihlerini seçin.')
-    if (hourly && !tripIsComplete(v, true)) return setError('Lütfen başlangıç ve bitiş saatini seçin.')
+    if (!v.range.start || !v.range.end) return setError(hourly ? 'Lütfen bir gün seç.' : 'Lütfen giriş ve çıkış tarihlerini seç.')
+    if (hourly && !tripIsComplete(v, true)) return setError('Lütfen başlangıç ve bitiş saatini seç.')
     onConfirm(v)
   }
 
@@ -74,7 +74,7 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seçin
       : `${formatDayMonth(v.range.start)} — ${v.range.end ? formatDayMonth(v.range.end) : 'çıkış seçin'}`
     : hourly
       ? 'Gün seçin'
-      : 'Giriş tarihini seçin'
+      : 'Giriş tarihini seç'
 
   return createPortal(
     <div className="sh-modal-overlay" onClick={onClose}>

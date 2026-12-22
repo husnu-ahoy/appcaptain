@@ -49,7 +49,7 @@ export default function TripsClient() {
   if (!user) {
     return (
       <div className="sh-acc-page">
-        <AccountGate art={<TripsArt />} title="Rezervasyonlarım" text="Rezervasyon taleplerini ve onaylanan yolculuklarını görmek için giriş yap." />
+        <AccountGate art={<TripsArt />} title="Rezervasyonlarım" text="Rezervasyon taleplerini ve onaylanan rezervasyonlarını görmek için giriş yap." />
       </div>
     )
   }
@@ -106,8 +106,8 @@ export default function TripsClient() {
               <section className="sh-rsv-sect">
                 <div className="sh-rsv-next">
                   <div>
-                    <b>Yaklaşan bir yolculuğun yok</b>
-                    <p>Yeni bir rota için tekneleri keşfetmeye ne dersin?</p>
+                    <b>Yaklaşan bir rezervasyonun yok</b>
+                    <p>Bir sonraki planın deniz olsun; teknelere göz at.</p>
                   </div>
                   <Link href="/tekne-kiralama" className="sh-acc-cta sh-acc-cta--ghost">
                     Tekneleri keşfet

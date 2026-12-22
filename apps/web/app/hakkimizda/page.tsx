@@ -5,13 +5,13 @@ import Link from 'next/link'
 import { ArrowRight, BadgePercent, CalendarDays, MessageCircle, MessagesSquare, Phone, Plus, Sailboat, type LucideIcon } from 'lucide-react'
 import AboutPhoneDemo from '@/components/pages/AboutPhoneDemo'
 import {
-  Cashback,
+  Anchor,
   ChatBubble,
+  Compass,
   FileCheck,
-  InstantBolt,
   Lifebuoy,
-  SecurePayment,
-  Tag,
+  Smile,
+  Sun,
   type AhoyIcon,
 } from '@/components/icons/ahoyIcons'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
@@ -19,7 +19,7 @@ import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 export const metadata: Metadata = {
   title: 'Hakkımızda — AhoyBoat',
   description:
-    'Doğrulanmış kaptanlar, incelenmiş ilanlar, kaptan onayından sonra ödeme ve %15’e varan cashback ile AhoyBoat’ta tekne kiralamak neden daha kolay ve güvenli?',
+    'AhoyBoat neden var? Denizi hayatın bir parçası olarak görüyor, tekne kiralamayı ve deniz deneyimlerini misafirperver bir ekosistemde bir araya getiriyoruz.',
 }
 
 /**
@@ -31,29 +31,29 @@ export const metadata: Metadata = {
  */
 
 const STEPS = [
-  { title: 'Tekneni keşfet', text: 'Konuma, tekne tipine ve bütçene göre filtrele.' },
-  { title: 'Kaptana sor', text: 'Aklına takılanı rezervasyondan önce mesajla sor.' },
-  { title: 'Talebini gönder', text: 'Tarihini ve kişi sayısını seç; bu aşamada ödeme yok.' },
-  { title: 'Denize açıl', text: 'Kaptan onaylayınca rezervasyonun kesinleşir.' },
+  { title: 'Algıyı değiştiriyoruz', text: 'Denize açılmak için tekne sahibi olman ya da tatile çıkman gerekmiyor.' },
+  { title: 'Seçenekleri çoğaltıyoruz', text: 'Farklı zevklere, bütçelere ve beklentilere yer açıyoruz.' },
+  { title: 'Belirsizliği azaltıyoruz', text: 'Fiyat ve koşullar, karar vermeden önce önünde olsun istiyoruz.' },
+  { title: 'Misafiri öne koyuyoruz', text: 'Denizde nasıl hissettiğin, bizim için en az rota kadar önemli.' },
 ]
 
 const PROOFS: { icon: AhoyIcon; title: string; text: string }[] = [
-  { icon: SecurePayment, title: 'Talep ücretsiz', text: 'Ödeme, kaptan talebini onayladıktan sonra alınır.' },
-  { icon: InstantBolt, title: 'Anında rezervasyon', text: 'Etiketli teknelerde onay beklemeden kesinleşir.' },
+  { icon: ChatBubble, title: 'Sorularına yer var', text: 'Aklına takılanı rezervasyondan önce kaptana sorabilirsin.' },
+  { icon: Lifebuoy, title: 'Yalnız bırakmıyoruz', text: 'Bir sorun olduğunda destek ekibimize ulaşabilirsin.' },
 ]
 
 const REASONS: { icon: AhoyIcon; title: string; text: string }[] = [
-  { icon: FileCheck, title: 'İncelenmiş ilanlar', text: 'Her ilan yayına girmeden önce ekibimiz tarafından incelenir.' },
-  { icon: SecurePayment, title: 'Ödeme onaydan sonra', text: 'Talep gönderirken ödeme yapmazsın; ödeme kaptan onaylayınca alınır.' },
-  { icon: Tag, title: 'Açık koşullar', text: 'Fiyata dahil olanlar ve iptal politikası rezervasyondan önce ilanda yazar.' },
-  { icon: ChatBubble, title: 'Kaptana doğrudan sor', text: 'Sorularını rezervasyondan önce kaptana mesajla iletebilirsin.' },
-  { icon: Cashback, title: '%15’e varan cashback', text: 'Onaylanan rezervasyonlarda tutarın %5–15’i AhoyBoat bakiyene eklenir.' },
-  { icon: Lifebuoy, title: 'Destek ekibi yanında', text: 'Bir sorun olursa WhatsApp’tan ya da telefonla bize ulaşabilirsin.' },
+  { icon: Smile, title: 'Deniz herkes için', text: 'Deneyimli bir denizci de olsan ilk kez de açılsan burada yerin var.' },
+  { icon: Lifebuoy, title: 'Denizde misafirperverlik', text: 'Özenle karşılandığın, rahat ettiğin bir gün geçirmeni önemsiyoruz.' },
+  { icon: Compass, title: 'Tek bir ekosistem', text: 'Tekne kiralamaları, turlar, atölyeler ve sosyal etkinlikler bir arada.' },
+  { icon: Sun, title: 'Gündelik hayatın içinde', text: 'Deniz yalnızca yaz tatili değil; bir iş çıkışı ya da hafta sonu buluşması da olabilir.' },
+  { icon: FileCheck, title: 'Güven ve şeffaflık', text: 'İlanları yayından önce inceliyor, koşulların açıkça yazılmasını istiyoruz.' },
+  { icon: Anchor, title: 'Denize saygı', text: 'Kıyıları ve deniz yaşamını gözeten bir denizcilik kültürünü destekliyoruz.' },
 ]
 
 /** Kaptan Paneli'nde gerçekten olan işler (apps/captain: tekneler, takvim, rezervasyonlar, mesajlar, indirimler). */
 const CAPTAIN_TOOLS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Sailboat, title: 'İlanını oluştur', text: 'İstanbul’da saatlik turlar, Ege ve Akdeniz’de günlük ve haftalık kiralama.' },
+  { icon: Sailboat, title: 'İlanını oluştur', text: 'Tekneni ya da düzenlediğin deneyimi adım adım tanıt.' },
   { icon: CalendarDays, title: 'Takvim ve fiyat', text: 'Müsait olmadığın günleri kapat, fiyatlarını güncelle.' },
   { icon: MessagesSquare, title: 'Talepler ve mesajlar', text: 'Rezervasyon taleplerini ve misafir sorularını tek yerden yanıtla.' },
   { icon: BadgePercent, title: 'İndirimler', text: 'Tekne ve deneyimlere tarih ve saat bazlı indirim tanımla.' },
@@ -61,28 +61,28 @@ const CAPTAIN_TOOLS: { icon: LucideIcon; title: string; text: string }[] = [
 
 const FAQ = [
   {
-    q: 'Rezervasyonum nasıl kesinleşiyor?',
-    a: 'Tarihini ve kişi sayısını seçip talep gönderirsin. Kaptan talebini onayladığında rezervasyonun kesinleşir. “Anında rezervasyon” etiketli teknelerde onay beklemeden kesinleşir.',
+    q: 'AhoyBoat nedir?',
+    a: 'Tekne kiralamalarını ve denizde gerçekleşen farklı deneyimleri bir araya getiren dijital bir deniz ekosistemi. Misafirleri kaptanlar, tekne sahipleri ve deneyim organizatörleriyle buluşturuyoruz.',
   },
   {
-    q: 'Ödeme ne zaman alınıyor?',
-    a: 'Talep gönderirken ödeme yapmazsın. Kaptan talebini onayladıktan sonra, ilanda yazan ödeme koşuluna göre (ör. %20 ön ödeme) ödeme alınır.',
+    q: 'Sea Hospitality ne demek?',
+    a: 'Denizde misafirperverlik. Seni yalnızca bir tekneye ulaştırmayı değil; ne bekleyeceğini bildiğin, sorularına yanıt bulduğun ve kendini rahat hissettiğin bir gün geçirmeni önemsiyoruz.',
   },
   {
     q: 'Kaptanlar ve tekneler nasıl doğrulanıyor?',
     a: 'Kaptanlar ilan yayınlanmadan önce ruhsat ve sigorta gibi tekne belgelerini AhoyBoat’a yükler. İlanlar ekibimiz tarafından incelendikten sonra yayına alınır.',
   },
   {
-    q: 'İptal etmem gerekirse ne olur?',
-    a: 'Her ilanda kaptanın belirlediği iptal politikası (esnek, orta veya katı) geçerlidir ve ilan sayfasında yazar. Bir sorun yaşarsan destek ekibimiz yanındadır.',
+    q: 'AhoyBoat’ta neler yapabilirim?',
+    a: 'İki yol var: Bir tekne kiralayıp kendi planını oluşturabilir ya da önceden hazırlanmış bir deneyime katılabilirsin. Hangisinin sana uyduğuna o günkü isteğin karar versin.',
   },
   {
-    q: 'Cashback nasıl çalışıyor?',
-    a: 'Onaylanan rezervasyonlarda tutarın %5 ile %15 arası AhoyBoat bakiyene eklenir; bir sonraki kiralamanda kullanabilirsin.',
+    q: 'Denizcilik bilmem gerekiyor mu?',
+    a: 'Hayır. Kaptanlı teknelerde seyir kaptanın işi. Denizle yeni tanışıyorsan Deniz Rehberi’ndeki yazılarla başlayabilir, aklına takılanı kaptana sorabilirsin.',
   },
   {
-    q: 'Rezervasyondan önce kaptanla konuşabilir miyim?',
-    a: 'Evet. İlan sayfasındaki “Kaptana mesaj gönder” ile soru sorabilir, yanıtları Mesajlar sayfasından takip edebilirsin.',
+    q: 'Teknem ya da düzenlediğim bir deneyim var. Nasıl katılırım?',
+    a: 'Kaptan Paneli’nde ücretsiz hesabını açıp ilanını oluşturabilirsin. İlanın, ekibimiz inceledikten sonra yayına girer.',
   },
 ]
 
@@ -107,21 +107,21 @@ export default function HakkimizdaPage() {
         <div className="sh-container sh-pc-fade-body">
           <div className="sh-pc-head sh-pc-head--center">
             <h1 className="sh-pc-h1 sh-pc-h1--duo" id="ab-title">
-              <span className="l1">Kaptanını bul.</span> <span className="l2">Denize açıl.</span>
+              <span className="l1">Denizle aradaki</span> <span className="l2">mesafeyi kısaltıyoruz.</span>
             </h1>
             <p className="sh-pc-lede">
-              İstanbul’da saatlik Boğaz turlarından Ege ve Akdeniz’de günlük ve haftalık kiralamaya: doğrulanmış kaptanlar,
-              incelenmiş ilanlar ve açık koşullar tek yerde.
+              Denize açılmak çoğu insana hâlâ uzak görünüyor. AhoyBoat bu algıyı değiştirmek, denizi gündelik hayatın doğal bir
+              parçası yapmak için var.
             </p>
           </div>
         </div>
       </section>
 
       {/* ---------- dört adım: büyük numaralar ---------- */}
-      <section className="sh-ab-steps" id="nasil-calisir" aria-labelledby="ab-steps">
+      <section className="sh-ab-steps" id="amacimiz" aria-labelledby="ab-steps">
         <div className="sh-container">
           <h2 className="sh-ab-sr" id="ab-steps">
-            Nasıl çalışır?
+            Neyi değiştirmek istiyoruz?
           </h2>
           <ol className="sh-ab-steps-list">
             {STEPS.map((s, i) => (
@@ -144,9 +144,9 @@ export default function HakkimizdaPage() {
             <AboutPhoneDemo />
           </div>
           <div className="sh-ab-try-copy">
-            <Kicker id="ab-try">Bizi denedin mi?</Kicker>
-            <p className="sh-ab-h2">Limanları tek tek gezmene gerek yok: tekneler, fiyatlar ve koşullar tek yerde.</p>
-            <p className="sh-ab-sub">Kaptanların ilanlarını karşılaştır, aklına takılanı sor, talebini gönder.</p>
+            <Kicker id="ab-try">Sea Hospitality: denizde misafirperverlik</Kicker>
+            <p className="sh-ab-h2">İyi bir ev sahibi, misafirini daha kapıya gelmeden düşünür.</p>
+            <p className="sh-ab-sub">Biz de öyle yapmaya çalışıyoruz: tekneni seçerken, yola çıkarken ve karaya döndüğünde kendini evinde hisset istiyoruz.</p>
             <ul className="sh-ab-proofs">
               {PROOFS.map(({ icon: Icon, title, text }) => (
                 <li key={title}>
@@ -194,7 +194,7 @@ export default function HakkimizdaPage() {
       {/* ---------- altı neden ---------- */}
       <section className="sh-ab-reasons" aria-labelledby="ab-reasons">
         <div className="sh-container">
-          <Kicker id="ab-reasons">AhoyBoat’u seçmen için 6 neden</Kicker>
+          <Kicker id="ab-reasons">Neye inanıyoruz?</Kicker>
           <ul className="sh-ab-reasons-grid">
             {REASONS.map(({ icon: Icon, title, text }) => (
               <li key={title}>
@@ -218,12 +218,11 @@ export default function HakkimizdaPage() {
             <Image src="/pages/hakkimizda/kaptanlar.webp" alt="" fill sizes="(max-width: 860px) 100vw, 1280px" />
             <div className="sh-disc-body">
               <h2 className="sh-disc-title" id="ab-captains">
-                Kaptanlar ve
-                <br />
-                tekne sahipleri
+                Ev sahipliğini<br />
+                birlikte yapıyoruz
               </h2>
               <p className="sh-disc-desc">
-                Tekneni AhoyBoat’ta listele; ilanını, takvimini, fiyatlarını ve mesajlarını Kaptan Paneli’nden yönet.
+                Kaptanlar, tekne sahipleri ve deneyim organizatörleri bu ekosistemin diğer yarısı. İşlerini tek yerden yönetebilmeleri için Kaptan Paneli’ni geliştiriyoruz.
               </p>
               <div className="sh-disc-ctas">
                 <Link href="/partner" className="sh-btn sh-btn--white">

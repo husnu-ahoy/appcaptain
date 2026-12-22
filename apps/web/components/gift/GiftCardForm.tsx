@@ -308,7 +308,7 @@ function GiftCardPreview({
         <div className="sh-gc-pv-sheet">
           <Image src="/brand/ahoy-boat-horizontal.png" alt="AhoyBoat" width={1894} height={469} className="sh-gc-pv-logo" />
           <p className="sh-gc-pv-kicker">AhoyBoat Hediye Kartı</p>
-          <h2 id="gc-pv-title">Denizde unutulmaz bir gün için yer ayırt</h2>
+          <h2 id="gc-pv-title">Denizde geçecek bir gün senin için hazır</h2>
           <div className="sh-gc-pv-grid">
             <div className="sh-gc-pv-how">
               <p>

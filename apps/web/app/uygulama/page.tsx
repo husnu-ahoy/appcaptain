@@ -13,7 +13,7 @@ import { ArrowRight, CalendarDays, Compass, Gift, Heart, Home, MapPin, MessageCi
 export const metadata: Metadata = {
   title: 'AhoyBoat uygulaması — Çok yakında',
   description:
-    'AhoyBoat mobil uygulaması iPhone ve Android için hazırlanıyor: tekne kirala, deneyim rezerve et, kaptanınla mesajlaş ve cashback bakiyeni cebinden takip et.',
+    'AhoyBoat mobil uygulaması iPhone ve Android için hazırlanıyor: tekneler, deneyimler, mesajların ve cashback bakiyen tek uygulamada.',
 }
 
 function AppleGlyph() {
@@ -87,8 +87,8 @@ function HomeScreen() {
       <div className="sh-ap-s-hero">
         <Image src="/home/hero-bodrum-koy.webp" alt="" fill sizes="300px" />
         <p>
-          Mavi koylara
-          <b>bugün demir at.</b>
+          Bugün planın
+          <b>deniz olsun.</b>
         </p>
       </div>
       <div className="sh-ap-s-search">
@@ -165,7 +165,7 @@ function BoatScreen() {
           </span>
         </div>
         <p className="sh-ap-s-cash">
-          <Gift size={13} strokeWidth={2} /> %15’e varan cashback
+          <Gift size={13} strokeWidth={2} /> %10’a varan cashback
         </p>
         <div className="sh-ap-s-book">Rezervasyon yap</div>
       </div>
@@ -183,19 +183,18 @@ export default function AppComingSoonPage() {
               <i aria-hidden="true" /> Çok yakında
             </p>
             <h1 id="ap-title" className="sh-ap-title">
-              Denizdeki her şey
-              <span>tek uygulamada.</span>
+              Deniz ekosistemi
+              <span>cebine geliyor.</span>
             </h1>
             <p className="sh-ap-lede">
-              AhoyBoat uygulaması iPhone ve Android için hazırlanıyor. Tekne kirala, deneyim rezerve et, kaptanınla mesajlaş ve cashback
-              bakiyeni cebinden takip et.
+              AhoyBoat uygulaması iPhone ve Android için hazırlanıyor. Tekneni kiralamak, bir deneyime katılmak ve kaptanınla yazışmak için tek bir uygulama yetecek.
             </p>
             <div className="sh-ap-badges">
               <StoreBadge store="ios" />
               <StoreBadge store="android" />
             </div>
             <p className="sh-ap-note">
-              Uygulama gelene kadar her şey web’de:{' '}
+              Uygulama gelene kadar web sitemizdeyiz:{' '}
               <Link href="/tekne-kiralama">
                 Tekneleri keşfet <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
               </Link>
@@ -220,7 +219,7 @@ export default function AppComingSoonPage() {
           <div className="sh-ap-cta-box">
             <div>
               <p className="sh-ap-cta-title">Beklemene gerek yok.</p>
-              <p className="sh-ap-cta-text">Teknelerin ve deneyimlerin hepsi şimdiden web’de; rezervasyonunu bugün yapabilirsin.</p>
+              <p className="sh-ap-cta-text">Tekneler ve deneyimler şimdiden web sitemizde. Bugünün planını buradan yapabilirsin.</p>
             </div>
             <div className="sh-ap-cta-btns">
               <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">

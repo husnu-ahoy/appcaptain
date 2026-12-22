@@ -99,12 +99,12 @@ const ROUTES: RouteBase[] = [
   },
   {
     slug: 'bodrum-gokova-mavi-tur', // 6B3UMRDzQ9A, 3LHbb1Kr-GM
-    title: 'Bodrum’dan Gökova Mavi Turu',
+    title: 'Bodrum’dan Gökova Körfezi’ne',
     region: 'Bodrum',
     days: 7,
     duration: '7 gün',
     airport: 'Milas–Bodrum',
-    summary: 'Gökova Körfezi’ni baştan sona dolaşan bir haftalık mavi yolculuk. Her sabah başka bir koyda uyanırsın.',
+    summary: 'Gökova Körfezi’ni baştan sona dolaşan yedi günlük bir rota önerisi. Her gün başka bir koyda durursun.',
     tags: ['Sakin koylar', 'Doğa', 'Yüzme molası'],
     loop: true,
     stops: [
@@ -166,12 +166,12 @@ const ROUTES: RouteBase[] = [
   },
   {
     slug: 'fethiye-demre-mavi-tur', // 45Mid-5L_Gw, ha1uMWqW6UA
-    title: 'Fethiye’den Demre’ye Mavi Tur',
+    title: 'Fethiye’den Demre’ye',
     region: 'Göcek ve Fethiye',
     days: 4,
     duration: '4 gün',
     airport: 'Dalaman (dönüşte Antalya)',
-    summary: 'Likya kıyısı boyunca tek yön bir mavi yolculuk. Ölüdeniz’den Kekova’ya her gün manzara değişir.',
+    summary: 'Likya kıyısı boyunca tek yön, dört günlük bir rota önerisi. Ölüdeniz’den Kekova’ya her gün manzara değişir.',
     tags: ['Doğa', 'Tarih', 'Yüzme molası'],
     loop: false,
     stops: [
@@ -195,7 +195,7 @@ const ROUTES: RouteBase[] = [
     days: 1,
     duration: 'Tam gün',
     airport: 'Sabiha Gökçen ya da İstanbul',
-    summary: 'Şehirden çıkmadan yaz tatili. Kalamış’tan kalkıp beş adada yüzme ve yemek molası verirsin.',
+    summary: 'Aynı şehir, bambaşka bir gün. Kalamış’tan kalkıp beş adada yüzme ve yemek molası verirsin.',
     tags: ['Yüzme molası', 'Şehir manzarası'],
     loop: true,
     stops: [
@@ -212,7 +212,7 @@ const ROUTES: RouteBase[] = [
   },
   {
     slug: 'marmaris-fethiye-mavi-tur', // dwybKMUK1R0, GlicMDQiVzo
-    title: 'Marmaris’ten Fethiye’ye Mavi Tur',
+    title: 'Marmaris’ten Fethiye’ye',
     region: 'Marmaris',
     days: 7,
     duration: '7 gün',

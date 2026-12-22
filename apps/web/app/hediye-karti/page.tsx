@@ -7,7 +7,7 @@ import { GiftHeroArtLeft, GiftHeroArtRight } from '@/components/gift/GiftHeroArt
 export const metadata: Metadata = {
   title: 'Hediye kartı — AhoyBoat',
   description:
-    'Sevdiğin birine denizde bir gün hediye et. Tutarı seç, kişisel mesajını yaz; AhoyBoat ekibi ödeme adımını ve kart kodunu e-postayla iletir.',
+    'Sevdiğin birine denizde geçireceği bir gün hediye et. Tutarı seç, mesajını yaz; ödeme adımını ve kart kodunu AhoyBoat ekibi e-postayla iletir.',
   alternates: { canonical: '/hediye-karti' },
 }
 
@@ -15,7 +15,7 @@ const BENEFITS = [
   {
     icon: Sailboat,
     title: 'Tekne ya da deneyim',
-    text: 'Kart AhoyBoat’taki tekne kiralamalarında ve deniz deneyimlerinde geçerli. Nereye, hangi tekneyle gideceğine alıcı karar verir.',
+    text: 'Kart AhoyBoat’taki tekne kiralamalarında ve deniz deneyimlerinde geçerli. Nasıl kullanacağına kartı alan karar verir.',
   },
   {
     icon: Gift,
@@ -60,7 +60,7 @@ export default function GiftCardPage() {
         <GiftHeroArtRight />
         <div className="sh-gc-hero-copy">
           <h1 id="gc-title">Bir AhoyBoat hediye kartı hediye et</h1>
-          <p>Sevdiklerine denizde unutulmaz bir gün armağan et; tekneyi, rotayı ve günü onlar seçsin.</p>
+          <p>Sevdiklerine zaman hediye et: bir tekne mi, bir deneyim mi, hangi gün mü? Kararı onlar versin.</p>
         </div>
       </section>
 
@@ -72,7 +72,7 @@ export default function GiftCardPage() {
 
       <section className="sh-gc-why" aria-labelledby="gc-why">
         <div className="sh-gc-col sh-gc-col--wide">
-          <h2 id="gc-why">Unutulmaz bir hediye, kolayca</h2>
+          <h2 id="gc-why">Düşünülmüş bir hediye, birkaç adımda</h2>
           <ul className="sh-gc-benefits">
             {BENEFITS.map(({ icon: Icon, title, text }) => (
               <li key={title}>

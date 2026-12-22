@@ -153,7 +153,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     step === 'email' ? 'Giriş yap veya kayıt ol' : step === 'signin' ? 'Giriş yap' : step === 'signup' ? 'Hesap oluştur' : 'Şifreni sıfırla'
   const lede =
     step === 'email'
-      ? (reason ?? 'Rezervasyonlarını takip etmek, favorilerini kaydetmek ve cashback kazanmak için devam et.')
+      ? (reason ?? 'Rezervasyonlarını, favorilerini ve cashback avantajını tek yerden takip et.')
       : step === 'signin'
         ? 'Hesabının şifresini girerek devam et.'
         : step === 'signup'
@@ -301,14 +301,14 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
           <Image src="/home/hero-m-deneyim.webp" alt="" fill sizes="460px" />
           <div className="sh-auth-mascot">
             <DolphinMascot className="sh-auth-mascot-art" />
-            <p className="sh-auth-bubble">Ahoy! Denize açılmaya hazır mısın?</p>
+            <p className="sh-auth-bubble">Ahoy! Bugün planın deniz mi?</p>
           </div>
           <div className="sh-auth-perks">
             <p>
               <Gift size={20} strokeWidth={1.8} />
               <span>
-                <b>%15’e varan cashback</b>
-                <small>Her onaylı rezervasyonda bakiyene eklenir</small>
+                <b>%10’a varan cashback</b>
+                <small>Sonraki rezervasyonunda kullanman için</small>
               </span>
             </p>
             <p>

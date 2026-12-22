@@ -1101,7 +1101,7 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, 
 
       <section className="sh-flt-sec sh-flt-contact" aria-labelledby="flt-contact">
         <h3 id="flt-contact">Yardıma mı ihtiyacın var?</h3>
-        <p>Sana uygun tekneyi birlikte bulalım.</p>
+        <p>Planına uygun tekneyi birlikte bulalım.</p>
         <a href={SUPPORT_PHONE.href}>
           <Phone size={18} strokeWidth={1.9} aria-hidden="true" />
           <span>

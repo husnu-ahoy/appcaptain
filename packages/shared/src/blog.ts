@@ -15,7 +15,7 @@ export const BLOG_CATEGORIES = [
   {
     slug: "rota-onerileri",
     name: "Rota önerileri",
-    description: "Günlük turdan haftalık mavi yolculuğa, koy koy rotalar.",
+    description: "Birkaç saatlik turlardan daha uzun seyirlere, durak durak rotalar.",
   },
   {
     slug: "teknede-yasam",
@@ -35,7 +35,7 @@ export const BLOG_CATEGORIES = [
   {
     slug: "kiralama-rehberi",
     name: "Kiralama rehberi",
-    description: "Tekne seçmekten sözleşmeye, kiralamadan önce bilmeniz gerekenler.",
+    description: "Tekne seçmekten sözleşmeye, kiralamadan önce bilmen gerekenler.",
   },
   {
     slug: "tekne-tipleri",

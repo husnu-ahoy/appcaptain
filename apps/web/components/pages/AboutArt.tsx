@@ -241,7 +241,7 @@ export function CaptainsArt() {
 
 /**
  * Değerlerimiz yanındaki eğik telefon: ahoyboat.com ana sayfasının gerçek telefon görüntüsü
- * (390 px genişlikte, 2026-12-20 canlı siteden alındı: public/pages/hakkimizda-site-telefon.webp).
+ * (390 px genişlikte, 2026-12-22 yeni ana sayfa metinleriyle alındı: public/pages/hakkimizda-site-telefon-2.webp).
  */
 export function ValuesPhone() {
   return (
@@ -250,7 +250,7 @@ export function ValuesPhone() {
         <span className="sh-pc-phone-bar">
           <span className="sh-pc-phone-island" />
         </span>
-        <Image src="/pages/hakkimizda-site-telefon.webp" alt="" width={900} height={1948} sizes="(max-width: 640px) 260px, 320px" />
+        <Image src="/pages/hakkimizda-site-telefon-2.webp" alt="" width={900} height={1948} sizes="(max-width: 640px) 260px, 320px" />
       </div>
     </div>
   )

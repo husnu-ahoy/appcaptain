@@ -48,7 +48,7 @@ export default function NotificationPrefs() {
           Kampanyalar ve fırsatlar
         </h3>
         <p className="sh-set-group-desc">
-          Sezon fırsatlarından, yeni rotalardan ve sana özel kampanyalardan haberdar olmak istersen izin ver. İznini istediğin zaman buradan geri
+          Yeni deneyimlerden, tekne fırsatlarından ve kampanyalardan haberdar olmak istersen izin ver. İznini istediğin zaman buradan geri
           alabilirsin.
         </p>
         {error && (

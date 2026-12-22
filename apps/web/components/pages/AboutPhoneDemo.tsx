@@ -9,7 +9,7 @@ import Image from 'next/image'
  */
 
 const SCREENS = [
-  { key: 'home', src: '/pages/hakkimizda/ui-anasayfa.webp', h: 1298 },
+  { key: 'home', src: '/pages/hakkimizda/ui-anasayfa-2.webp', h: 1298 },
   { key: 'list', src: '/pages/hakkimizda/ui-liste.webp', h: 2308 },
   { key: 'listing', src: '/pages/hakkimizda/ui-ilan.webp', h: 2308 },
 ] as const

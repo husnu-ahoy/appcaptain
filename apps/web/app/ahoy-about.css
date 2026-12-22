@@ -74,7 +74,7 @@
 .sh-ab-ui-island { position: absolute; z-index: 5; top: 5px; left: 50%; width: 64px; height: 16px; margin-left: -32px; border-radius: 10px; background: #14171C; }
 /* parmak dokunuşu */
 .sh-ab-ui-tap { position: absolute; z-index: 4; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 6px 16px rgba(16, 24, 40, 0.3); opacity: 0; animation: 18s ease-out infinite; }
-.sh-ab-ui-tap--search { left: 89.2%; top: calc(24px + (100% - 24px) * 0.611); animation-name: sh-ab-ui-tap-search; }
+.sh-ab-ui-tap--search { left: 89.2%; top: calc(24px + (100% - 24px) * 0.638); animation-name: sh-ab-ui-tap-search; }
 .sh-ab-ui-tap--card { left: 50%; top: calc(24px + (100% - 24px) * 0.42); animation-name: sh-ab-ui-tap-card; }
 @keyframes sh-ab-ui-home {
   0%, 22% { transform: none; }

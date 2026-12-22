@@ -5,8 +5,8 @@ import { useId, useState, type CSSProperties } from 'react'
 const MIN = 5000
 const MAX = 200000
 const STEP = 1000
-const FIRST_RATE = 0.05
-const NEXT_RATE = 0.15
+const NOW_RATE = 0.04
+const NEXT_RATE = 0.1
 
 // "TL'lik" / "TL'ye" ekleri her tutarda doğru okunsun diye para birimi "TL" olarak yazılır
 const tl = (n: number) => `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(n)} TL`
@@ -20,9 +20,8 @@ export default function CashbackCalculator() {
   return (
     <div className="sh-cb-calc">
       <p className="sh-cb-sentence" aria-live="polite">
-        <span className="sh-cb-amount">{tl(amount)}</span>’lik bir kiralamada ilk seferinde{' '}
-        <b>{tl(Math.round(amount * FIRST_RATE))}</b>, sonraki kiralamalarında <b>{tl(Math.round(amount * NEXT_RATE))}</b>’ye
-        kadar bakiyene geri döner.
+        <span className="sh-cb-amount">{tl(amount)}</span>’lik bir rezervasyonda ister bugün <b>{tl(Math.round(amount * NOW_RATE))}</b> indirim al, ister sonraki rezervasyonun için{' '}
+        <b>{tl(Math.round(amount * NEXT_RATE))}</b> cashback kazan.
       </p>
       <div className="sh-cb-slider">
         <label htmlFor={id} className="sh-cb-sr">

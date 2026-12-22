@@ -30,13 +30,13 @@ import { CAPTAIN_APP_URL, CAPTAIN_LOGIN_URL, CAPTAIN_SIGNUP_URL } from '@/lib/si
 export const metadata: Metadata = {
   title: 'Tekneni AhoyBoat’ta listele — AhoyBoat Partner',
   description:
-    'Ücretsiz kaptan hesabını oluştur, tekneni AhoyBoat’ta listele; takvimini, rezervasyon taleplerini ve misafir mesajlarını tek panelden yönet.',
+    'Tekne sahipleri, kaptanlar ve deneyim organizatörleri için AhoyBoat: ilanını oluştur, yeni misafirlere ulaş; takvim, talep ve mesajlarını tek panelden yönet.',
 }
 
 const PILLARS = [
-  { icon: Users, title: 'Misafirlerle buluş', text: 'İlanın, tekne kiralamak isteyen misafirlerin arama sonuçlarında yer alır.' },
-  { icon: CalendarCheck, title: 'Daha az iş yükü', text: 'Takvim, talepler ve mesajlar tek panelde; müsaitliğini tek yerden güncellersin.' },
-  { icon: Rocket, title: 'Hızlı başla', text: 'Ücretsiz hesabını aç, ilanını adım adım oluştur; ekibimiz inceleyip yayına alsın.' },
+  { icon: Users, title: 'Yeni misafirlere ulaş', text: 'İlanın, denize açılmak isteyen misafirlerin arama sonuçlarında yer alır.' },
+  { icon: CalendarCheck, title: 'İşini tek yerden yönet', text: 'Takvim, talepler ve mesajlar aynı panelde; müsaitliğini bir kez güncellemen yeterli.' },
+  { icon: Rocket, title: 'Kolayca başla', text: 'Ücretsiz hesabını aç, ilanını adım adım oluştur; ekibimiz inceleyip yayına alsın.' },
 ]
 
 // Sitedeki arama önerileriyle aynı rotalar (NavWrapper)
@@ -60,13 +60,13 @@ const STATS = [
 const KINDS = [
   {
     title: 'Tekne',
-    text: 'Yelkenli, motoryat, gulet ya da katamaranını saatlik, günlük, gecelik veya haftalık kiralamaya aç.',
+    text: 'Yelkenli, motoryat, gulet ya da katamaranını saatlik, günlük ya da gecelik kiralamaya aç.',
     img: '/home/boat-gulet.webp',
     cta: 'Tekne ilanı oluştur',
   },
   {
     title: 'Deneyim',
-    text: 'Tekne turu, dalış ya da balık avı gibi deneyimlerini aynı hesaptan ayrı ilan olarak yayınla.',
+    text: 'Tur, atölye, dalış ya da sosyal etkinlik: düzenlediğin deneyimleri aynı hesaptan ayrı ilan olarak yayınla.',
     img: '/pages/fishing.webp',
     cta: 'Deneyim ilanı oluştur',
   },
@@ -83,7 +83,7 @@ const FAQ = [
   },
   {
     q: 'Fiyatları kim belirliyor?',
-    a: 'Sen. Saatlik, günlük, gecelik ve haftalık kiralama seçeneklerinden sana uyanları seçip fiyatlarını belirlersin; dilediğin zaman panelden güncelleyebilirsin.',
+    a: 'Sen. Saatlik, günlük ve gecelik gibi kiralama seçeneklerinden sana uyanları seçip fiyatlarını belirlersin; dilediğin zaman panelden güncelleyebilirsin.',
   },
   {
     q: 'Rezervasyon talepleri bana nasıl ulaşıyor?',
@@ -111,12 +111,11 @@ export default function PartnerPage() {
         <div className="sh-container sh-pt-hero-grid">
           <div>
             <h1 className="sh-pt-h1">
-              Listele. Yönet.
-              <br />
-              Rezervasyon al.
+              Denizdeki işini<br />
+              birlikte büyütelim.
             </h1>
             <p className="sh-pt-lede">
-              Teknen limanda boş beklemesin. AhoyBoat’ta ilanını oluştur; takvimini, rezervasyon taleplerini ve misafir mesajlarını tek panelden yönet.
+              Teknelerini ve deneyimlerini AhoyBoat’ta yeni misafirlerle buluştur; takvimini, rezervasyon taleplerini ve mesajlarını tek panelden yönet.
             </p>
             <div className="sh-pt-facts">
               <div>
@@ -163,9 +162,8 @@ export default function PartnerPage() {
         <div className="sh-container">
           <div className="sh-pt-band">
             <h2 className="sh-pt-h2 sh-pt-h2--light">
-              Rezervasyonlara merhaba.
-              <br />
-              Karmaşaya elveda.
+              Misafirini sen ağırla.<br />
+              Düzeni birlikte kuralım.
             </h2>
             <ul className="sh-pt-pillars">
               {PILLARS.map(({ icon: Icon, title, text }) => (
@@ -185,15 +183,14 @@ export default function PartnerPage() {
         <div className="sh-container sh-pt-split">
           <div>
             <h2 className="sh-pt-h2">
-              Mavi kıyılarda
-              <br />
-              görünür ol
+              Doğru misafirle<br />
+              buluş
             </h2>
             <p className="sh-pt-text">Misafirler AhoyBoat’ta lokasyona, tekne tipine ve kişi sayısına göre arama yapar; ilanın bu aramalarda karşılarına çıkar.</p>
             <ul className="sh-pt-checks">
               <li>
                 {caret}
-                <span>Göcek’ten Çeşme’ye popüler rotalarda listelen</span>
+                <span>Teknenin bulunduğu bölgedeki aramalarda yer al</span>
                 {/* Partner alt alan adında ana alan adına tam sayfa geçiş gerekir (middleware yönlendirir) */}
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a href="/tekne-kiralama" className="sh-pt-pill">
@@ -202,11 +199,11 @@ export default function PartnerPage() {
               </li>
               <li>
                 {caret}
-                <span>Saatlik, günlük, gecelik ya da haftalık kiralama seçenekleri sun</span>
+                <span>Saatlik, günlük ya da gecelik kiralama seçenekleri sun</span>
               </li>
               <li>
                 {caret}
-                <span>Tur ve deneyimlerini de ayrı ilan olarak yayınla</span>
+                <span>Tur, atölye ve etkinliklerini de ayrı ilan olarak yayınla</span>
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a href="/deneyimler" className="sh-pt-pill">
                   Deneyimleri gör
@@ -247,7 +244,7 @@ export default function PartnerPage() {
               <br />
               tek panelde
             </h2>
-            <p className="sh-pt-text">Rezervasyon taleplerini, takvimini ve misafir mesajlarını aynı yerden yönetirsin.</p>
+            <p className="sh-pt-text">Rezervasyon talepleri, takvim ve misafir mesajları için ayrı ayrı araçlara ihtiyaç duymazsın.</p>
             <ul className="sh-pt-checks">
               <li>
                 {caret}
@@ -278,7 +275,7 @@ export default function PartnerPage() {
         <div className="sh-container">
           <div className="sh-pt-head">
             <h2 className="sh-pt-h2">Dört adımda yayındasın</h2>
-            <p className="sh-pt-text">Hesap açmaktan ilk talebe kadar her şey kaptan panelinde.</p>
+            <p className="sh-pt-text">Hesabını açmandan ilk talebini yanıtlamana kadar bütün adımlar Kaptan Paneli’nde.</p>
           </div>
           <PartnerSteps />
         </div>
@@ -393,7 +390,7 @@ export default function PartnerPage() {
               <path d="M178 40 L300 250 L178 250 Z" />
               <path d="M10 270 H310" strokeWidth="18" strokeLinecap="round" />
             </svg>
-            <h2 className="sh-pt-h2">AhoyBoat’ta bugün başla</h2>
+            <h2 className="sh-pt-h2">AhoyBoat ekosistemine katıl</h2>
             <p>Hesap açmak ücretsiz. İlanını birkaç adımda oluştur; ekibimiz inceleyip yayına alsın.</p>
             <div className="sh-pt-final-ctas">
               <a href={CAPTAIN_SIGNUP_URL} className="sh-btn sh-pt-btn-sky">

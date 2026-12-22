@@ -401,7 +401,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         </button>
       </div>
       <p className="sh-co-msum-note">
-        <Gift size={18} strokeWidth={1.8} aria-hidden="true" /> Onaylanan bu rezervasyonda %15’e varan cashback kazanırsın.
+        <Gift size={18} strokeWidth={1.8} aria-hidden="true" /> Bu rezervasyonda %10’a varan cashback avantajı var.
       </p>
       <div className="sh-co-sum-row">
         <span>
@@ -825,13 +825,13 @@ export default function CheckoutClient({ boat, search }: Props) {
           <div className="sh-co-promo">
             <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
             <p>
-              <b>Bu rezervasyon onaylanınca %15’e varan cashback kazanırsın.</b> Tutar AhoyBoat bakiyene eklenir.
+              <b>Bu rezervasyonda %10’a varan cashback avantajı var.</b> Cashback, sonraki rezervasyonunda kullanman için bakiyene eklenir.
             </p>
           </div>
           <div className="sh-co-guard">
             <ShieldCheck size={22} strokeWidth={1.8} aria-hidden="true" />
             <p>
-              Kaptan onaylamadan ödeme alınmaz; ilanlar yayına girmeden önce incelenir. <Link href="/hakkimizda#nasil-calisir">Nasıl çalışır?</Link>
+              Kaptan onaylamadan ödeme alınmaz; ilanlar yayına girmeden önce incelenir. <Link href="/yardim-merkezi/tekne-kiralama-nasil-isler">Nasıl çalışır?</Link>
             </p>
           </div>
           {summary}
@@ -855,7 +855,7 @@ export default function CheckoutClient({ boat, search }: Props) {
 
       <TripPickerModal
         open={pickerOpen}
-        title={hourly ? 'Gün ve saat seçin' : 'Tarih ve misafir seçin'}
+        title={hourly ? 'Gün ve saat seç' : 'Tarih ve misafir seç'}
         initial={trip}
         hourly={hourly}
         maxGuests={maxGuests}

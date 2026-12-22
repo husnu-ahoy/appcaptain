@@ -7,7 +7,7 @@ import { CashbackArt, TrustArt } from '@/components/pages/AboutArt'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 
 const TITLE = 'Yardım Merkezi — AhoyBoat'
-const DESCRIPTION = 'Tekne kiralama, ödeme, iptal, hesap ve kaptan işlemleri hakkında kısa ve açık yanıtlar.'
+const DESCRIPTION = 'Tekne kiralama, deneyimler, ödeme, iptal ve hesap işlemleri hakkında kısa ve açık yanıtlar.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -36,7 +36,7 @@ export default function YardimMerkeziPage() {
         <Link href="/cashback" className="sh-hp-art sh-hp-art--sand">
           <CashbackArt />
           <b>Cashback programı</b>
-          <span>Kiraladıkça biriken bakiyen nasıl çalışır?</span>
+          <span>%4 indirim ve %10 cashback seçeneği nasıl çalışır?</span>
         </Link>
         <HelpContact />
       </section>

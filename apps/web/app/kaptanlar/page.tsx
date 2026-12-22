@@ -7,7 +7,7 @@ import { CAPTAINS } from './data'
 
 export const metadata: Metadata = {
   title: 'Onaylı Kaptanlar — AhoyBoat',
-  description: 'AhoyBoat kaptanlarını tanıyın: deneyimleri, uzmanlıkları, tekneleri ve misafir yorumları tek yerde.',
+  description: 'AhoyBoat kaptanlarını tanı: deneyimleri, uzmanlıkları, tekneleri ve misafir yorumları tek yerde.',
 }
 
 export default function CaptainsPage() {
@@ -19,13 +19,13 @@ export default function CaptainsPage() {
           <div>
             <p className="sh-cb-kicker">Onaylı kaptanlar</p>
             <h1 id="cp-title" className="sh-cb-title sh-pg-h1">
-              Kaptanını
+              Denizdeki ev sahibini
               <span>tanıyarak seç.</span>
             </h1>
           </div>
           <p className="sh-pg-sub">
-            Hangi denizleri bildiğini, hangi teknelerle çıktığını ve misafirlerinin ne dediğini gör; rotanı
-            kime emanet edeceğine sen karar ver.
+            İyi bir gün, iyi bir ev sahibiyle başlar. Kaptanların deneyimine, teknelerine ve konuştuğu dillere bak; kiminle açılacağına
+            sen karar ver.
           </p>
         </div>
       </section>
@@ -40,7 +40,7 @@ export default function CaptainsPage() {
       {/* kapanış */}
       <section className="sh-sect sh-sect--cream sh-cb-end" aria-label="Tekne kiralama">
         <div className="sh-container">
-          <p className="sh-cb-end-sub">Sıradaki rotan için</p>
+          <p className="sh-cb-end-sub">Kaptanını tanıdın, sıra teknede</p>
           <Link href="/tekne-kiralama" className="sh-cb-end-link">
             <span>Tekneleri keşfet</span>
             <ArrowRight size={52} strokeWidth={1.6} aria-hidden="true" />

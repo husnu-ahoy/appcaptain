@@ -7,14 +7,14 @@ import DolphinMascot from '@/components/sh/DolphinMascot'
 
 export const metadata: Metadata = {
   title: 'Arkadaşını davet et | AhoyBoat',
-  description: 'Davet kodunu ve bağlantını arkadaşlarınla paylaş; denize birlikte açılın.',
+  description: 'Davet kodunu ve bağlantını arkadaşlarınla paylaş; bir sonraki buluşmanız denizde olsun.',
   robots: { index: false, follow: false },
 }
 
 const STEPS = [
   { icon: Link2, title: 'Bağlantını gönder', text: 'Davet bağlantını ya da kodunu WhatsApp, mesaj veya e-postayla arkadaşına ilet.' },
   { icon: UserPlus, title: 'Arkadaşın üye olsun', text: 'Bağlantıyla gelip üye olduğunda davetin hesabına kaydedilir; ek bir şey yapması gerekmez.' },
-  { icon: Sailboat, title: 'Birlikte denize açılın', text: 'Tekneyi ve rotayı birlikte seçin; rezervasyon talebini AhoyBoat üzerinden gönderin.' },
+  { icon: Sailboat, title: 'Buluşma yerini siz seçin', text: 'Tekneye ya da deneyime birlikte karar verin; rezervasyonunuzu AhoyBoat üzerinden yapın.' },
 ]
 
 const FAQ = [
@@ -45,7 +45,7 @@ export default function DavetPage() {
         <GiftHeroArtRight />
         <div className="sh-gc-hero-copy">
           <h1 id="iv-title">Arkadaşını AhoyBoat’a davet et</h1>
-          <p>Denize birlikte açılmak istediğin arkadaşlarına davet bağlantını gönder; üye olduklarında davetin hesaplarına kaydedilir.</p>
+          <p>Bir sonraki buluşmanız denizde olsun. Bağlantını gönder; arkadaşların üye olduğunda davetin hesaplarına kaydedilir.</p>
         </div>
       </section>
 

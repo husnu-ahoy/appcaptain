@@ -4,7 +4,7 @@ import JobList from '@/components/careers/JobList'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { JOBS, applyHref } from '@/lib/careers'
 
-const DESCRIPTION = 'AhoyBoat’taki açık pozisyonlar: destek, iş ortaklıkları, yazılım, tasarım ve pazarlama. Ekibe katıl, denizi herkese yaklaştıralım.'
+const DESCRIPTION = 'AhoyBoat’taki açık pozisyonlar: destek, iş ortaklıkları, yazılım, tasarım ve pazarlama. Denizi herkes için erişilebilir kılmak üzere birlikte çalışalım.'
 
 export const metadata: Metadata = {
   title: 'Kariyer — AhoyBoat',
@@ -25,8 +25,8 @@ export default function KariyerPage() {
           <span className="sh-kr-tag sh-kr-tag--5"><Anchor size={26} strokeWidth={2} /></span>
           <span className="sh-kr-tag sh-kr-tag--6"><Compass size={26} strokeWidth={2} /></span>
         </div>
-        <h1>Rotayı birlikte çizelim.</h1>
-        <p>Denize çıkmayı herkes için kolaylaştırıyoruz. Mürettebatta sana da yer var.</p>
+        <h1>Denizi herkese birlikte açalım.</h1>
+        <p>Denizi hayatın bir parçası yapan, misafirperver bir ekosistem geliştiriyoruz. Mürettebatta sana da yer var.</p>
         <a href="#pozisyonlar" className="sh-btn sh-btn--navy">Açık pozisyonları gör</a>
       </section>
 

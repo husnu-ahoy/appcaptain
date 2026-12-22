@@ -24,7 +24,7 @@ export interface ExperienceType {
 export const ALL_EXPERIENCES = {
   slug: 'tumu',
   label: 'Tüm deneyimler',
-  desc: 'Kaptanların düzenlediği turlar, aktiviteler ve dersler bir arada.',
+  desc: 'Turlardan atölyelere, denizde sosyal hayatın bütün halleri bir arada.',
   image: '/deneyimler/basliklar/tumu.webp',
 }
 
@@ -32,31 +32,31 @@ export const EXPERIENCE_TYPES: ExperienceType[] = [
   {
     slug: 'gunluk-turlar',
     label: 'Günlük tekne turları',
-    desc: 'Koy koy gezip yüzme molası verdiğin günübirlik tekne turları.',
+    desc: 'Günü karada değil güvertede geçirdiğin tekne turları.',
     categories: [ExperienceCategory.BOAT_TOUR],
   },
   {
     slug: 'gun-batimi',
     label: 'Gün batımı turları',
-    desc: 'Güneşi açık denizde, teknenin güvertesinden uğurladığın akşam turları.',
+    desc: 'Günü güvertede kapattığın akşam turları.',
     categories: [ExperienceCategory.SUNSET_CRUISE],
   },
   {
     slug: 'dalis-snorkel',
     label: 'Dalış ve şnorkel',
-    desc: 'Berrak koylarda şnorkel turları ve rehber eşliğinde dalışlar.',
+    desc: 'Şnorkel turları ve rehber eşliğinde dalışlar.',
     categories: [ExperienceCategory.DIVING_SNORKELING],
   },
   {
     slug: 'su-sporlari',
     label: 'Su sporları',
-    desc: 'Jet ski, SUP, kano gibi denizde hareketli aktiviteler.',
+    desc: 'Jet ski, SUP ve kano gibi suyun üstünde hareketli aktiviteler.',
     categories: [ExperienceCategory.WATER_SPORTS],
   },
   {
     slug: 'balik-turlari',
     label: 'Balık turları',
-    desc: 'Kaptanla açık denizde olta ve balıkçılık deneyimleri.',
+    desc: 'Oltanı alıp kaptanla açıldığın balıkçılık deneyimleri.',
     categories: [ExperienceCategory.FISHING],
   },
   {
@@ -68,7 +68,7 @@ export const EXPERIENCE_TYPES: ExperienceType[] = [
   {
     slug: 'dersler',
     label: 'Dersler ve atölyeler',
-    desc: 'Yelken, dalış ya da balıkçılık öğrenebileceğin eğitimler.',
+    desc: 'Yelken, dalış ya da balıkçılık: yeni bir merakın ilk dersi.',
     categories: [ExperienceCategory.WORKSHOP_CLASS],
   },
   {

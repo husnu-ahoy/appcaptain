@@ -92,10 +92,10 @@ export default function OwnersClient() {
           </span>
           <div className="sh-deal-text">
             <p className="sh-deal-title">Senin de teknen mi var?</p>
-            <p className="sh-deal-sub">Teknelerini AhoyBoat’ta listele, rezervasyon taleplerini tek panelden yönet.</p>
+            <p className="sh-deal-sub">AhoyBoat ekosistemine katıl; teknelerini listele, rezervasyon taleplerini tek panelden yönet.</p>
           </div>
           <Link href="/partner" className="sh-btn sh-btn--white">
-            Partner ol
+            AhoyBoat Partner’a git
           </Link>
         </aside>
       </div>
