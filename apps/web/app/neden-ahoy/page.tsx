@@ -65,8 +65,8 @@ export default function NedenAhoyPage() {
       {/* ---------- açılış: fotoğraf beyaza erir ---------- */}
       <section className="sh-pc-panel sh-pc-fade sh-pc-fade--hero" aria-labelledby="hk-title">
         <div className="sh-pc-fade-photo">
-          {/* Fotoğraf: Unsplash (c9XeS3QGhJg, Artem Bryzgalov; Ölüdeniz, Fethiye) — Unsplash Lisansı, 3200 px */}
-          <Image src="/pages/neden-oludeniz.webp" alt="Çam ormanlı dağların arasında turkuaz bir lagün, kumsal ve demirli yatlar" fill priority sizes="100vw" />
+          {/* Fotoğraf: Pexels 13075516 (Marmaris'te yelken yarışı) — Pexels Lisansı. Önceki Ölüdeniz fotoğrafı 12-22'de ana sayfanın ilk kapağı oldu. */}
+          <Image src="/pages/neden-marmaris-yelken.webp" alt="Ormanlı dağların önünde, küçük bir adanın çevresinde seyreden rengârenk yelkenliler" fill priority sizes="100vw" />
         </div>
         <div className="sh-container sh-pc-fade-body">
           <div className="sh-pc-head sh-pc-head--center">

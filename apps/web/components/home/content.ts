@@ -22,9 +22,9 @@ export const HERO_C = {
    * DİKEY fotoğrafı vardır (imgMobile, 1080×1620); mob o fotoğrafın kadrajı. Tarayıcı yalnız ekranına uyanı indirir.
    */
   slides: [
-    // Masaüstü: Unsplash RR9Hb83E_fw (Kaan Kosemen), Kissebükü Koyu, Bodrum — Unsplash Lisansı, yatayda aynalandı.
+    // Masaüstü: Unsplash c9XeS3QGhJg (Artem Bryzgalov), Ölüdeniz — Unsplash Lisansı (12-22'ye kadar /neden-ahoy kapağıydı).
     // Telefon: Ölüdeniz (tasarımcının görseli, hero-mobile-oludeniz.webp).
-    { img: '/home/hero-bodrum-koy.webp', pos: '50% 50%', imgMobile: '/home/hero-mobile-oludeniz.webp', mob: '50% 40%' },
+    { img: '/pages/neden-oludeniz.webp', pos: '50% 60%', imgMobile: '/home/hero-mobile-oludeniz.webp', mob: '50% 40%' },
     // Masaüstü: Pexels 34762532, Boğaz'da Türk bayraklı yat. Telefon: Pexels 34230163, Boğaz'da yat ve yamaçtaki yalılar (dikey).
     { img: '/home/hero-istanbul-bogaz.webp', pos: '50% 55%', imgMobile: '/home/hero-m-istanbul.webp', mob: '50% 50%' },
     // Hüsnü'nün gönderdiği fotoğraf (12-22): gün batımında konfetili kutlama. Telefon: aynı fotoğrafın dikey kırpımı.
