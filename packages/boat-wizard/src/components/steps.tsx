@@ -1006,7 +1006,7 @@ export function AmenitiesStep({
       {categories.length > 1 ? (
         <nav
           aria-label="Donanım kategorileri"
-          className="sticky top-[68px] z-20 -mx-5 flex gap-2 overflow-x-auto border-b border-gray-100 bg-white/95 px-5 py-3 backdrop-blur [scrollbar-width:none] sm:top-[76px] sm:-mx-1 sm:px-1 [&::-webkit-scrollbar]:hidden"
+          className="sticky top-[var(--bw-sticky-top,68px)] z-20 -mx-5 flex gap-2 overflow-x-auto border-b border-gray-100 bg-white/95 px-5 py-3 backdrop-blur [scrollbar-width:none] sm:top-[var(--bw-sticky-top-sm,76px)] sm:-mx-1 sm:px-1 [&::-webkit-scrollbar]:hidden"
         >
           {categories.map((c) => {
             const count = c.amenities.filter(

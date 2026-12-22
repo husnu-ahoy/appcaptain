@@ -63,6 +63,7 @@ export function FocusTopBar({
   actions,
   homeHref = "/",
   homeLabel = "Kaptan paneli ana sayfası",
+  embedded = false,
 }: {
   steps: FocusStep[];
   currentId: string;
@@ -70,22 +71,35 @@ export function FocusTopBar({
   actions?: ReactNode;
   homeHref?: string;
   homeLabel?: string;
+  /**
+   * The host panel draws its own header above the wizard: this bar then has no
+   * logo and does not stick. The sub-step tabs stick under the host header via
+   * the --bw-sticky-top / --bw-sticky-top-sm CSS variables the host sets.
+   */
+  embedded?: boolean;
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/95 backdrop-blur">
+    <header
+      className={cn(
+        "border-b border-gray-200/80",
+        embedded ? "bg-white" : "sticky top-0 z-40 bg-white/95 backdrop-blur"
+      )}
+    >
       <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-3 px-4 sm:h-[76px] sm:px-8">
-        <Link
-          href={homeHref}
-          className="shrink-0 transition-opacity hover:opacity-80"
-          aria-label={homeLabel}
-        >
-          <span className="sm:hidden">
-            <AhoyLogo size={22} compact />
-          </span>
-          <span className="hidden sm:inline-flex">
-            <AhoyLogo size={27} />
-          </span>
-        </Link>
+        {embedded ? null : (
+          <Link
+            href={homeHref}
+            className="shrink-0 transition-opacity hover:opacity-80"
+            aria-label={homeLabel}
+          >
+            <span className="sm:hidden">
+              <AhoyLogo size={22} compact />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <AhoyLogo size={27} />
+            </span>
+          </Link>
+        )}
         <div className="flex min-w-0 flex-1 justify-center">
           <StepMenu steps={steps} currentId={currentId} onSelect={onSelect} />
         </div>

@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AhoyLogo } from "@ahoy/ui";
 import type { BoatMarket } from "@ahoy/shared";
 import { Protected } from "../../../components/protected";
+import { CaptainTopNav } from "../../../components/layout/CaptainNav";
 import { Alert, Button, Icon, PageHeader, type IconName } from "../../../components/ds";
 import { api, ApiError } from "../../../lib/api";
 import { useProfile } from "../../../lib/hooks";
@@ -92,18 +91,7 @@ function NewBoatIntro() {
 
   return (
     <div className="cp-shell">
-      <header className="cp-header">
-        <div className="cp-header-inner cp-container">
-          <Link href="/" className="cp-logo" aria-label="Kaptan paneli ana sayfası">
-            <AhoyLogo size={26} />
-          </Link>
-          <div className="cp-header-actions">
-            <Button variant="secondary" onClick={() => router.push("/boats")}>
-              Çık
-            </Button>
-          </div>
-        </div>
-      </header>
+      <CaptainTopNav active="boats" />
 
       {stage === "region" ? (
         <main className="cp-main cp-boats-focus">

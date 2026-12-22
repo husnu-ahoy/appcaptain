@@ -5,7 +5,7 @@ import { passwordSchema } from "@ahoy/shared";
 import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "../../../components/auth-provider";
-import { Protected, TopBar } from "../../../components/protected";
+import { AppShell } from "../../../components/layout/AppShell";
 import { Alert, Field, Input } from "../../../components/ui";
 import { AuthError, changePassword } from "../../../lib/auth/client";
 
@@ -110,13 +110,8 @@ function ChangePasswordForm() {
 
 export default function ChangePasswordPage() {
   return (
-    <Protected>
-      <div className="cp-shell">
-        <TopBar />
-        <main className="cp-main cp-container">
-          <ChangePasswordForm />
-        </main>
-      </div>
-    </Protected>
+    <AppShell active="password">
+      <ChangePasswordForm />
+    </AppShell>
   );
 }

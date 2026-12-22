@@ -97,6 +97,7 @@ export function IstanbulWizard({
   notice,
   renderFinish,
   statusMessages,
+  embedded,
 }: IstanbulWizardProps) {
   const router = useRouter();
   const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
@@ -189,6 +190,7 @@ export function IstanbulWizard({
           onSelect={(id) => setActive(id as ScreenId)}
           homeHref={homeHref}
           homeLabel={homeLabel}
+          embedded={embedded}
           actions={
             <>
               {canEdit ? (

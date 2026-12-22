@@ -644,3 +644,7 @@ textarea.cp-input { height: auto; min-height: 120px; padding: 14px 16px; line-he
 .cp-toast p { flex: 1; color: var(--cp-muted); font-size: var(--cp-fs-body); }
 .cp-toast b { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
 .cp-toast .cp-btn { flex-shrink: 0; }
+
+/* ---------- sihirbaz adım çubuğu: panelin üst menüsünün altında, kaymaz değil (yer kaplamasın) ---------- */
+.cp-subbar { border-bottom: 1px solid var(--cp-line); background: var(--cp-bg); }
+.cp-subbar-inner { display: flex; min-height: var(--cp-subbar-h); align-items: center; gap: 12px; }

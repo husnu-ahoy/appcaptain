@@ -8,7 +8,7 @@ export default function ExperienceEditPage() {
   const params = useParams<{ id: string }>();
   return (
     <Protected>
-      {/* Sihirbaz kendi odak düzenini (üst çubuk + alt gezinme) çizer. */}
+      {/* Sihirbaz panelin üst menüsünü, altına adım çubuğunu ve alt gezinmeyi çizer. */}
       <ExperienceWizard experienceId={params.id} />
     </Protected>
   );

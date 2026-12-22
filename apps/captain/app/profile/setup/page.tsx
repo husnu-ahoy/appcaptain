@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Button, Icon, PageHeader } from "../../../components/ds";
 import { AddressField } from "../../../components/forms/AddressField";
 import { PhoneField, checkPhone, phoneFromStored, useCountryNames, type PhoneValue } from "../../../components/forms/PhoneField";
-import { Protected, TopBar } from "../../../components/protected";
+import { AppShell } from "../../../components/layout/AppShell";
 import { useAuth } from "../../../components/auth-provider";
 import { Alert, Field, Input, Select, Spinner } from "../../../components/ui";
 import { api, ApiError, uploadToStorage } from "../../../lib/api";
@@ -282,13 +282,8 @@ function ProfileSetupForm() {
 
 export default function ProfileSetupPage() {
   return (
-    <Protected>
-      <div className="cp-shell">
-        <TopBar />
-        <main className="cp-main cp-container">
-          <ProfileSetupForm />
-        </main>
-      </div>
-    </Protected>
+    <AppShell active="profile">
+      <ProfileSetupForm />
+    </AppShell>
   );
 }

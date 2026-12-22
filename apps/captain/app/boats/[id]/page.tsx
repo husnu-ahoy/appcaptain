@@ -7,6 +7,7 @@ import { CaptainBoatWizard } from "../../../components/CaptainBoatWizard";
 import { Protected } from "../../../components/protected";
 import { useProfile } from "../../../lib/hooks";
 import { LoadingScreen } from "../../../components/loading-screen";
+import { CaptainTopNav } from "../../../components/layout/CaptainNav";
 
 export default function BoatWizardPage({
   params,
@@ -26,15 +27,21 @@ export default function BoatWizardPage({
   if (loading || (profile && !profile.isComplete)) {
     return (
       <Protected>
-        <LoadingScreen label="Teknen açılıyor…" />
+        <div className="cp-shell">
+          <CaptainTopNav active="boats" />
+          <LoadingScreen fullScreen={false} label="Teknen açılıyor…" />
+        </div>
       </Protected>
     );
   }
 
   return (
     <Protected>
-      {/* Sihirbaz kendi odak düzenini (üst çubuk + alt gezinme) çizer. */}
-      <CaptainBoatWizard key={id} boatId={id} />
+      {/* Panelin üst menüsü hep üstte; sihirbaz altına adım çubuğunu ve alt gezinmeyi çizer. */}
+      <div className="cp-bw-host">
+        <CaptainTopNav active="boats" />
+        <CaptainBoatWizard key={id} boatId={id} />
+      </div>
     </Protected>
   );
 }

@@ -70,6 +70,8 @@ export interface WizardProps {
   renderFinish?: (ctx: WizardFinishContext) => ReactNode;
   /** Replaces the status banners, which are written to the captain. */
   statusMessages?: Partial<Record<"REJECTED" | "PENDING_REVIEW" | "ACTIVE", ReactNode>>;
+  /** The host draws its own header above the wizard (see FocusTopBar `embedded`). */
+  embedded?: boolean;
 }
 
 export function Wizard({
@@ -81,6 +83,7 @@ export function Wizard({
   notice,
   renderFinish,
   statusMessages,
+  embedded,
 }: WizardProps) {
   const router = useRouter();
   const { config, boat, setBoat, error, loading, reload } = useBoatWizard(boatId);
@@ -168,6 +171,7 @@ export function Wizard({
         notice={notice}
         renderFinish={renderFinish}
         statusMessages={statusMessages}
+        embedded={embedded}
       />
     );
   }
@@ -223,6 +227,7 @@ export function Wizard({
           onSelect={(id) => setActive(id as WizardStep)}
           homeHref={homeHref}
           homeLabel={homeLabel}
+          embedded={embedded}
           actions={
             <>
               {canEditSteps ? (

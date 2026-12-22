@@ -79,14 +79,6 @@ const MODEL_INFO: Record<string, { label: string; unit: string }> = {
   weekly_charter: { label: "Haftalık", unit: "hafta" },
 };
 
-const REASONS: { value: BlockReason; label: string }[] = [
-  { value: BlockReason.MANUAL, label: "Müsait değilim" },
-  { value: BlockReason.MAINTENANCE, label: "Bakım" },
-  { value: BlockReason.OWNER_USE, label: "Kendi kullanımım" },
-  { value: BlockReason.OTHER, label: "Diğer" },
-];
-const REASON_LABEL = Object.fromEntries(REASONS.map((r) => [r.value, r.label])) as Record<string, string>;
-
 type Entry =
   | { kind: "booking"; id: string; start: string; end: string; booking: BookingDTO }
   | { kind: "block"; id: string; start: string; end: string; block: BlockResponseDTO }
@@ -195,7 +187,7 @@ function EntryPill({ entry }: { entry: Entry }) {
       </span>
     );
   }
-  return <span className="cp-cal-pill cp-cal-pill--closed">{REASON_LABEL[entry.block.reason] ?? "Kapalı"}</span>;
+  return <span className="cp-cal-pill cp-cal-pill--closed">Kapalı</span>;
 }
 
 /** Telefonda gün içindeki yazı yerine nokta: işaretlerle aynı tonlar. */
@@ -355,7 +347,7 @@ function EntryCard({ entry, busy, onRemove }: { entry: Entry; busy: boolean; onR
         <Icon name={timed ? "clock" : "lock"} className="cp-cal-entry-icon" />
         <div className="min-w-0 flex-1">
           <p className="cp-cal-entry-title">
-            {timed ? `${b.startTime}–${b.endTime} kapalı` : "Kapalı"} · {REASON_LABEL[b.reason] ?? "Kapalı"}
+            {timed ? `${b.startTime}–${b.endTime} kapalı` : "Kapalı"}
           </p>
           <p className="cp-cal-note mt-1">{when}</p>
           {b.note ? <p className="cp-cal-note mt-2">“{b.note}”</p> : null}
@@ -379,12 +371,10 @@ function CloseForm({
   selection: { start: string; end: string };
   hourly: boolean;
   busy: boolean;
-  onSubmit: (input: { reason: BlockReason; note: string; time: { start: string; end: string } | null }) => void;
+  onSubmit: (input: { time: { start: string; end: string } | null }) => void;
 }) {
   const single = selection.start === selection.end;
   const [mode, setMode] = useState<"day" | "time">("day");
-  const [reason, setReason] = useState<BlockReason>(BlockReason.MANUAL);
-  const [note, setNote] = useState("");
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("13:00");
   const timed = hourly && single && mode === "time";
@@ -438,38 +428,11 @@ function CloseForm({
         </div>
       ) : null}
 
-      <div>
-        <p className="cp-label">Neden?</p>
-        <div className="cp-chips">
-          {REASONS.map((r) => (
-            <button
-              key={r.value}
-              type="button"
-              aria-pressed={reason === r.value}
-              onClick={() => setReason(r.value)}
-              className="cp-chip"
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <label className="block">
-        <span className="cp-label">Not (yalnızca sen görürsün)</span>
-        <Input
-          value={note}
-          maxLength={500}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Örn. telefonla gelen rezervasyon"
-        />
-      </label>
-
       <Button
         size="lg"
         block
         disabled={busy || badTime}
-        onClick={() => onSubmit({ reason, note: note.trim(), time: timed ? { start, end } : null })}
+        onClick={() => onSubmit({ time: timed ? { start, end } : null })}
       >
         {busy ? "Kaydediliyor…" : timed ? `${start}–${end === "23:59" ? "24:00" : end} arasını kapat` : days > 1 ? `${days} günü kapat` : "Bu günü kapat"}
       </Button>
@@ -826,7 +789,8 @@ export function BoatCalendar({
     });
   }
 
-  async function closeDays(input: { reason: BlockReason; note: string; time: { start: string; end: string } | null }) {
+  /** Kaptan yalnızca kapalı / açık seçer; neden sorulmaz, API'ye varsayılan neden gider. */
+  async function closeDays(input: { time: { start: string; end: string } | null }) {
     if (!selection) return;
     setBusy("close");
     setActionError(null);
@@ -835,8 +799,7 @@ export function BoatCalendar({
         ? await api.createBlock(boat.id, {
             boatId: boat.id,
             model: BookingModel.HOURLY,
-            reason: input.reason,
-            note: input.note || undefined,
+            reason: BlockReason.MANUAL,
             date: selection.start,
             startTime: input.time.start,
             endTime: input.time.end,
@@ -844,8 +807,7 @@ export function BoatCalendar({
         : await api.createBlock(boat.id, {
             boatId: boat.id,
             model: BookingModel.DAILY,
-            reason: input.reason,
-            note: input.note || undefined,
+            reason: BlockReason.MANUAL,
             startDate: selection.start,
             endDate: selection.end,
           });
@@ -1035,7 +997,7 @@ export function BoatCalendar({
                                   ? "Test kaydı"
                                   : isTimeBlock(e)
                                     ? `${e.block.startTime}–${e.block.endTime} kapalı`
-                                    : `Kapalı · ${REASON_LABEL[e.block.reason] ?? ""}`}
+                                    : "Kapalı"}
                             </span>
                             <span className="cp-cal-up-when">{rangeLabel(e.start, e.end)}</span>
                           </span>

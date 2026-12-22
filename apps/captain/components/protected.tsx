@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { AhoyLogo } from "@ahoy/ui";
 import { useAuth } from "./auth-provider";
 import { LoadingScreen } from "./loading-screen";
 
@@ -34,30 +32,4 @@ export function Protected({ children }: { children: ReactNode }) {
   if (!isAuthenticated) return null;
 
   return <>{children}</>;
-}
-
-export function TopBar() {
-  const { user, isAuthenticated, signOut } = useAuth();
-  return (
-    <header className="cp-header">
-      <div className="cp-header-inner cp-container">
-        <Link href="/" className="cp-logo" title="Ana sayfaya dön">
-          <AhoyLogo size={26} />
-          <span className="cp-logo-tag">Kaptan</span>
-        </Link>
-        <div className="cp-header-end">
-          {isAuthenticated && user?.email ? (
-            <span className="cp-topbar-user cp-hide-phone">{user.email}</span>
-          ) : (
-            <Link href="/login" className="cp-link">
-              Giriş yap
-            </Link>
-          )}
-          <button onClick={() => signOut()} className="cp-btn cp-btn--secondary cp-btn--sm">
-            Çıkış
-          </button>
-        </div>
-      </div>
-    </header>
-  );
 }

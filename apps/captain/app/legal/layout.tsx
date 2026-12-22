@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { AhoyLogo } from "@ahoy/ui";
 import type { ReactNode } from "react";
-import { TextLink } from "../../components/ds";
+import { LegalHeader } from "../../components/layout/LegalHeader";
 
 const LINKS = [
   { href: "/legal/terms", label: "Kullanım Koşulları" },
@@ -13,17 +12,7 @@ const LINKS = [
 export default function LegalLayout({ children }: { children: ReactNode }) {
   return (
     <div className="cp-shell">
-      <header className="cp-header">
-        <div className="cp-header-inner cp-container">
-          <Link href="/" className="cp-logo">
-            <AhoyLogo size={26} />
-            <span className="cp-logo-tag">Kaptan</span>
-          </Link>
-          <div className="cp-header-actions">
-            <TextLink href="/">Panele dön</TextLink>
-          </div>
-        </div>
-      </header>
+      <LegalHeader />
 
       <main className="cp-main cp-container">
         <div className="cp-narrow">{children}</div>

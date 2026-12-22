@@ -81,6 +81,7 @@
   --cp-page-w: 1280px;      /* .sh-container */
   --cp-gutter: 24px;
   --cp-header-h: 80px;
+  --cp-subbar-h: 64px;      /* sihirbazların adım çubuğu (üst menünün altında) */
   --cp-btn-h: 48px;         /* .sh-btn */
   --cp-btn-h-sm: 44px;
   --cp-btn-h-xs: 36px;      /* küçük düğme, filtre çipi */
@@ -117,6 +118,7 @@
     --cp-space-head: 28px;
     --cp-space-section: 48px;
     --cp-header-h: 64px;
+    --cp-subbar-h: 56px;
   }
 }
 @media (max-width: 560px) {

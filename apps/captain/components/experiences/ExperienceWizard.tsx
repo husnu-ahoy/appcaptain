@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { AhoyLogo } from "@ahoy/ui";
 import { ExperienceStatus, ExperienceStep } from "@ahoy/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -16,6 +14,7 @@ import { Alert, Button, Icon } from "../ds";
 import { EXPERIENCE_STEP_COMPONENTS } from "./steps";
 import { WizardChromeProvider } from "@ahoy/boat-wizard/focus";
 import { LoadingScreen } from "../loading-screen";
+import { CaptainTopNav } from "../layout/CaptainNav";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -111,8 +110,8 @@ function StepMenu({
   );
 }
 
-/** Sihirbazın üst çubuğu: logo, ortada adım menüsü, sağda çıkış. Panelin üst menüsüyle aynı çizgi. */
-function WizardTopBar({
+/** Sihirbazın adım çubuğu: panelin üst menüsünün altında; ortada adım menüsü, sağda çıkış. */
+function WizardStepBar({
   steps,
   currentId,
   onSelect,
@@ -124,22 +123,14 @@ function WizardTopBar({
   actions?: ReactNode;
 }) {
   return (
-    <header className="cp-header">
-      <div className="cp-header-inner cp-container">
-        <Link href="/" className="cp-logo" aria-label="Kaptan paneli ana sayfası">
-          <span className="sm:hidden">
-            <AhoyLogo size={22} compact />
-          </span>
-          <span className="hidden sm:inline-flex">
-            <AhoyLogo size={26} />
-          </span>
-        </Link>
+    <div className="cp-subbar">
+      <div className="cp-subbar-inner cp-container">
         <div className="flex min-w-0 flex-1 justify-center">
           <StepMenu steps={steps} currentId={currentId} onSelect={onSelect} />
         </div>
         <div className="flex shrink-0 items-center gap-2">{actions}</div>
       </div>
-    </header>
+    </div>
   );
 }
 
@@ -201,13 +192,17 @@ export function ExperienceWizard({ experienceId }: { experienceId: string }) {
 
   if (loading) {
     return (
-      <LoadingScreen label="Deneyimin açılıyor…" />
+      <div className="cp-shell">
+        <CaptainTopNav active="experiences" />
+        <LoadingScreen fullScreen={false} label="Deneyimin açılıyor…" />
+      </div>
     );
   }
 
   if (error || !experience) {
     return (
       <div className="cp-shell">
+        <CaptainTopNav active="experiences" />
         <main className="cp-exp-main">
           <Alert variant="danger">{error ?? "Deneyim bulunamadı"}</Alert>
           <Button variant="link" className="mt-6" onClick={() => router.push("/experiences")}>
@@ -233,7 +228,8 @@ export function ExperienceWizard({ experienceId }: { experienceId: string }) {
       value={{ progress, onBack: prevStep ? () => setActive(prevStep) : undefined }}
     >
       <div className="cp-shell">
-        <WizardTopBar
+        <CaptainTopNav active="experiences" />
+        <WizardStepBar
           steps={navItems}
           currentId={active}
           onSelect={(id) => setActive(id as ExperienceStep)}

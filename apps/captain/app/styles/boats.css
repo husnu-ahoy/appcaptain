@@ -119,3 +119,9 @@
 /* ---------- sabit alt çubuk (Devam et / Geri dön) ---------- */
 .cp-boats-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; border-top: 1px solid var(--cp-line); background: var(--cp-bg); }
 .cp-boats-bar-inner { height: var(--cp-header-h); }
+
+/* ---------- tekne sihirbazı ve önizleme: panelin üst menüsü hep üstte ---------- */
+/* Sihirbazın alt adım sekmeleri (paket: --bw-sticky-top) üst menünün altına yapışır. */
+.cp-bw-host { --bw-sticky-top: var(--cp-header-h); --bw-sticky-top-sm: var(--cp-header-h); }
+/* @ahoy/ui önizleme bandı: kendi "sticky top-0 z-40" değeri yerine üst menünün altı */
+.cp-preview-banner { top: var(--cp-header-h); z-index: 20; }
