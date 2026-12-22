@@ -9,11 +9,12 @@
  * - search: dürbünle bakar (aranıyor)
  * - help: mikrofonlu kulaklık takar, el sallar (Yardım Merkezi)
  * - coin: ₺ parası tutar, yanında para destesi (cashback)
+ * - share: telefonunu tutar, kalpler ve bağlantı balonu uçuşur (tanıtım ortaklığı)
  * Hareketler hafiftir ve hareket azaltılmışsa durur. Süs görseldir (aria-hidden); boyut `className` ile verilir (kare kutu).
  */
 import type { CSSProperties, ReactElement } from 'react'
 
-export type DolphinMood = 'wave' | 'sad' | 'happy' | 'loading' | 'search' | 'help' | 'coin'
+export type DolphinMood = 'wave' | 'sad' | 'happy' | 'loading' | 'search' | 'help' | 'coin' | 'share'
 
 const NAVY = '#0C2C45'
 const TQ = '#00B4D8'
@@ -252,7 +253,39 @@ function Coin() {
   )
 }
 
-const MOODS: Record<DolphinMood, () => ReactElement> = { wave: Wave, sad: Sad, happy: Happy, loading: Loading, search: Search, help: Help, coin: Coin }
+/** Telefonda bir tekne paylaşımı; kalpler ve zincir simgeli balon. */
+function Share() {
+  return (
+    <>
+      <RaisedFlipper lines />
+      <Body />
+      <path d="M281 135C266 141 249 144 233 141c-4-1-6-3-7-6" />
+      {HAPPY_EYE}
+      <Cap />
+      {/* telefon */}
+      <g transform="rotate(9 300 262)">
+        <rect x="256" y="186" width="88" height="152" rx="17" fill={NAVY} />
+        <rect x="264" y="194" width="72" height="136" rx="10" fill="#fff" strokeWidth="2.4" />
+        <path d="M264 204a10 10 0 0 1 10-10h52a10 10 0 0 1 10 10v66h-72z" fill={TQ} strokeWidth="2.4" />
+        <path d="M301 212v36M301 214l20 30h-20zM297 220l-14 24h14z" fill="#fff" strokeWidth="2.2" />
+        <path d="M278 251h45c-3 8-8 11-14 11h-19c-6 0-10-4-12-11z" fill="#fff" strokeWidth="2.2" />
+        <path d="M283 286c-4-5-12-2-11 4 1 5 7 8 11 11 4-3 10-6 11-11 1-6-7-9-11-4z" fill="#FF7A5C" strokeWidth="2.2" />
+        <path d="M303 289h24M303 299h15M273 315h54" strokeWidth="2.6" />
+      </g>
+      {/* tutan yüzgeç */}
+      <path d="M232 206c14 10 25 24 30 42 3 11-8 17-17 10-13-12-19-28-22-44" fill="#fff" />
+      {/* bağlantı balonu */}
+      <path d="M314 62h46a19 19 0 0 1 19 19v18a19 19 0 0 1-19 19h-26l-17 15 1-16a19 19 0 0 1-23-18V81a19 19 0 0 1 19-19z" fill="#fff" />
+      <path d="M334 97l8-8M332 84l5-5c8-8 20 3 12 11l-3 3M344 95l-5 5c-8 8-20-3-12-11l3-3" strokeWidth="3" />
+      {/* kalpler */}
+      <path className="sh-dm-twinkle" d="M372 164c-5-6-14-2-13 5 1 6 8 9 13 13 5-4 12-7 13-13 1-7-8-11-13-5z" fill="#FF7A5C" strokeWidth="2.4" />
+      <path className="sh-dm-twinkle" style={{ animationDelay: '0.9s' }} d="M268 60c-3-4-10-2-9 4 1 4 5 6 9 9 4-3 8-5 9-9 1-6-6-8-9-4z" fill="#FF7A5C" strokeWidth="2.2" />
+      <Sparkle x={250} y={20} r={8} fill="#fff" delay={1.5} />
+    </>
+  )
+}
+
+const MOODS: Record<DolphinMood, () => ReactElement> = { wave: Wave, sad: Sad, happy: Happy, loading: Loading, search: Search, help: Help, coin: Coin, share: Share }
 
 export default function DolphinMascot({ className, mood = 'wave', arch = true }: { className?: string; mood?: DolphinMood; arch?: boolean }) {
   const Mood = MOODS[mood]

@@ -45,7 +45,7 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/studio/:path*", destination: "https://ahoyboat.sanity.studio", permanent: false },
-      { source: "/charter-firmalari", destination: "/tekne-sahipleri", permanent: true },
+      { source: "/charter-firmalari", destination: "/tekne-sahipleri/profiller", permanent: true },
       { source: "/charter-firmalari/:slug", destination: "/tekne-sahipleri/:slug", permanent: true },
     ];
   },

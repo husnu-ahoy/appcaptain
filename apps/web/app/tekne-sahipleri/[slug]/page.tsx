@@ -42,7 +42,7 @@ export default async function OwnerPage({ params }: Props) {
   return (
     <div className="sh-home sh-rl-page sh-rl-page--market sh-ow">
       <div className="sh-container">
-        <Link href="/tekne-sahipleri" className="sh-ow-back">
+        <Link href="/tekne-sahipleri/profiller" className="sh-ow-back">
           <ArrowLeft size={18} strokeWidth={2.2} aria-hidden="true" /> Tüm tekne sahipleri
         </Link>
 

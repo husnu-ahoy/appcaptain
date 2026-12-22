@@ -5,40 +5,40 @@ import { Logo } from '@/components/home/Logo'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 
 const TOP_LINKS = [
-  { label: 'Keşfet', href: '/#lokasyonlar' },
+  { label: 'Popüler Lokasyonlar', href: '/#lokasyonlar' },
   { label: 'Tekne Kirala', href: '/tekne-kiralama' },
   { label: 'Deneyimler', href: '/deneyimler' },
-  { label: 'Neden AhoyBoat', href: '/neden-ahoy' },
   { label: 'Kaptan Paneli', href: CAPTAIN_APP_URL },
 ]
 
+/** Her sayfa alt bilgide bir kez geçer: yeni bağlantı eklemeden önce TOP_LINKS'e ve en alttaki satıra da bak. */
 const COLUMNS = [
   {
     title: 'AhoyBoat',
     links: [
+      { label: 'Hakkımızda', href: '/hakkimizda' },
       { label: 'Neden AhoyBoat?', href: '/neden-ahoy' },
-      { label: 'Basında Biz', href: '#' },
       { label: 'Kariyer', href: '/kariyer' },
-      { label: 'Tekne Sahipleri', href: '/tekne-sahipleri' },
+      { label: 'Basında Biz', href: '#' },
+      { label: 'İletişim', href: '/iletisim' },
     ],
   },
   {
-    title: 'Keşfet',
+    title: 'Birlikte',
     links: [
-      { label: 'Hakkımızda', href: '/hakkimizda' },
+      { label: 'Tekne Sahipleri', href: '/tekne-sahipleri' },
+      { label: 'Tanıtım Ortağı Ol', href: '/tanitim-ortagi' },
       { label: 'Arkadaşını Davet Et', href: '/davet' },
-      { label: 'Misafir Yorumları', href: '#' },
-      { label: 'Blog', href: '/blog' },
-      { label: 'İletişim', href: '/iletisim' },
+      { label: 'AhoyBoat Cashback', href: '/cashback' },
     ],
   },
   {
     title: 'Topluluk',
     links: [
-      { label: 'Denizci Forumu', href: '/forum' },
       { label: 'Deniz Rehberi', href: '/blog' },
       { label: 'Rota Haritası', href: '/rotalar' },
-      { label: 'Kaptanlık Eğitimi', href: '/kaptanlar' },
+      { label: 'Denizci Forumu', href: '/forum' },
+      { label: 'Misafir Yorumları', href: '#' },
     ],
   },
   {
@@ -46,9 +46,7 @@ const COLUMNS = [
     links: [
       { label: 'Yardım Merkezi', href: '/yardim-merkezi' },
       { label: 'Güvenlik', href: '/yardim-merkezi/guvenlik' },
-      { label: 'AhoyBoat Cashback', href: '/cashback' },
       { label: 'İptal Politikası', href: '/yardim-merkezi/iptal-politikasi' },
-      { label: 'KVKK Aydınlatma', href: '/gizlilik' },
     ],
   },
 ]
@@ -166,7 +164,7 @@ export default function Footer() {
         <div className="sh-ft-bottom">
           <p className="sh-ft-legal">
             © 2026 AhoyBoat, Inc. <i>·</i>
-            <Link href="/gizlilik">Gizlilik Politikası</Link> <i>·</i>
+            <Link href="/gizlilik">Gizlilik ve KVKK</Link> <i>·</i>
             <Link href="#">Kullanım Koşulları</Link> <i>·</i>
             <Link href="/site-haritasi">Site Haritası</Link> <i>·</i>
             <Link href="#">Çerez Tercihleri</Link>

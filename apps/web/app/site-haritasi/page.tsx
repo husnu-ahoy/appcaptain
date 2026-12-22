@@ -88,6 +88,7 @@ export default async function SiteHaritasiPage() {
         { href: '/iletisim', label: 'İletişim' },
         { href: '/yardim-merkezi', label: 'Yardım Merkezi' },
         { href: '/kariyer', label: 'Kariyer' },
+        { href: '/tanitim-ortagi', label: 'Tanıtım ortaklığı' },
         { href: '/cashback', label: 'Cashback programı' },
         { href: '/hediye-karti', label: 'Hediye kartı' },
         { href: '/davet', label: 'Arkadaşını davet et' },
@@ -114,7 +115,8 @@ export default async function SiteHaritasiPage() {
       id: 'tekne-sahipleri',
       title: 'Tekne sahipleri',
       items: [
-        { href: '/tekne-sahipleri', label: 'Tüm tekne sahipleri' },
+        { href: '/tekne-sahipleri', label: 'Tekne sahipleri için AhoyBoat' },
+        { href: '/tekne-sahipleri/profiller', label: 'Tekne sahibi profilleri' },
         ...OWNERS.map(o => ({ href: `/tekne-sahipleri/${o.slug}`, label: o.name })),
         { href: '/partner', label: 'Teknesini AhoyBoat’ta listele' },
         { href: CAPTAIN_SIGNUP_URL, label: 'Kaptan hesabı oluştur', external: true },

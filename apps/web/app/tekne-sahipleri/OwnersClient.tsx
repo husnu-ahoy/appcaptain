@@ -50,7 +50,7 @@ export default function OwnersClient() {
               </button>
             )}
           </div>
-          <h1 className="sh-ow-title">Tekne Sahipleri</h1>
+          <h1 className="sh-ow-title">Tekne Sahibi Profilleri</h1>
           <p className="sh-mk-count" aria-live="polite">
             {owners.length > 0 ? (
               <>
@@ -94,8 +94,8 @@ export default function OwnersClient() {
             <p className="sh-deal-title">Senin de teknen mi var?</p>
             <p className="sh-deal-sub">AhoyBoat ekosistemine katıl; teknelerini listele, rezervasyon taleplerini tek panelden yönet.</p>
           </div>
-          <Link href="/partner" className="sh-btn sh-btn--white">
-            AhoyBoat Partner’a git
+          <Link href="/tekne-sahipleri" className="sh-btn sh-btn--white">
+            Tekneni ekle
           </Link>
         </aside>
       </div>
