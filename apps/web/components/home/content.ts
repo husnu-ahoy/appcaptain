@@ -27,8 +27,8 @@ export const HERO_C = {
     { img: '/home/hero-bodrum-koy.webp', pos: '50% 50%', imgMobile: '/home/hero-mobile-oludeniz.webp', mob: '50% 40%' },
     // Masaüstü: Pexels 34762532, Boğaz'da Türk bayraklı yat. Telefon: Pexels 34230163, Boğaz'da yat ve yamaçtaki yalılar (dikey).
     { img: '/home/hero-istanbul-bogaz.webp', pos: '50% 55%', imgMobile: '/home/hero-m-istanbul.webp', mob: '50% 50%' },
-    // Masaüstü: Pexels 13353070, Kekova tekne turu. Telefon: Pexels 10955637, teknenin pruvasında üç arkadaş (dikey).
-    { img: '/home/hero-kekova-tekne-turu.webp', pos: '50% 40%', imgMobile: '/home/hero-m-deneyim.webp', mob: '50% 45%' },
+    // Hüsnü'nün gönderdiği fotoğraf (12-22): gün batımında konfetili kutlama. Telefon: aynı fotoğrafın dikey kırpımı.
+    { img: '/home/hero-parti-gunbatimi.webp', pos: '50% 60%', imgMobile: '/home/hero-m-parti-gunbatimi.webp', mob: '50% 0%' },
   ],
   places: ['Bodrum', 'Göcek', 'Fethiye', 'Marmaris', 'Kaş', 'Çeşme'],
   trust: ['Doğrulanmış kaptanlar', 'Kaptan onaylamadan ödeme yok', '7/24 destek'],
