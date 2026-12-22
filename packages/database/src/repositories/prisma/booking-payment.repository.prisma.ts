@@ -47,7 +47,8 @@ export class PrismaBookingPaymentRepository implements BookingPaymentRepository 
 
     const [all, monthly, pending] = await Promise.all([
       prisma.bookingPayment.aggregate({
-        where: { captainId },
+        // Refunded and cancelled (FAILED) records are not earnings.
+        where: { captainId, status: { notIn: [BookingPaymentStatus.REFUNDED, BookingPaymentStatus.FAILED] } },
         _sum: { amount: true, netAmount: true, commission: true },
         _count: true,
       }),
@@ -78,26 +79,5 @@ export class PrismaBookingPaymentRepository implements BookingPaymentRepository 
   async getById(id: string) {
     const row = await prisma.bookingPayment.findUnique({ where: { id } });
     return row ? toBookingPaymentDTO(row) : null;
-  }
-
-  async markPaid(id: string, method?: string | null, note?: string | null) {
-    const row = await prisma.bookingPayment.update({
-      where: { id },
-      data: {
-        status: BookingPaymentStatus.PAID,
-        paidAt: new Date(),
-        method: method ?? null,
-        note: note ?? null,
-      },
-    });
-    return toBookingPaymentDTO(row);
-  }
-
-  async markPayout(id: string) {
-    const row = await prisma.bookingPayment.update({
-      where: { id },
-      data: { status: BookingPaymentStatus.PAYOUT_SENT, payoutAt: new Date() },
-    });
-    return toBookingPaymentDTO(row);
   }
 }

@@ -10,6 +10,7 @@ import {
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { assertTurnstile } from "../../../lib/turnstile.js";
 import { parseDetailed } from "../../../lib/validate.js";
+import { assertCalendarVisible } from "../../booking-calendar/authorization.js";
 import * as service from "../services/booking.service.js";
 
 const idParam = (req: FastifyRequest) => (req.params as { id: string }).id;
@@ -65,8 +66,10 @@ export async function publicBookingRoutes(app: FastifyInstance) {
     return reply.code(201).send({ booking });
   });
 
-  app.get("/bookings/boat/:boatId/availability", async (req) => {
+  app.get("/bookings/boat/:boatId/availability", async (req, reply) => {
     const boatId = (req.params as { boatId: string }).boatId;
+    await assertCalendarVisible(boatId, req, reply);
+    if (reply.sent) return reply;
     const blockedRanges = await service.getAvailability(boatId);
     return { blockedRanges };
   });

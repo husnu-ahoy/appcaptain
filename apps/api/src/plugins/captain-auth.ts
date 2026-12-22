@@ -15,7 +15,6 @@ declare module "fastify" {
   }
   interface FastifyInstance {
     requireAuth: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
-    requireAdmin: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }
 
@@ -68,18 +67,6 @@ export const captainAuthPlugin = fp(async (app) => {
     async (req: FastifyRequest, reply: FastifyReply) => {
       const user = await resolveUser(req);
       if (!refuse(reply, user)) return reply;
-      req.authUser = user;
-    }
-  );
-
-  app.decorate(
-    "requireAdmin",
-    async (req: FastifyRequest, reply: FastifyReply) => {
-      const user = await resolveUser(req);
-      if (!refuse(reply, user)) return reply;
-      if (user.role !== "ADMIN") {
-        return reply.code(403).send({ message: "Forbidden: admin only" });
-      }
       req.authUser = user;
     }
   );

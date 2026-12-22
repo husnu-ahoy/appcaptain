@@ -1,8 +1,10 @@
 import { conversationRepository } from "@ahoy/database";
 import { MessageSenderType } from "@ahoy/shared";
 import { forbidden, notFound, badRequest } from "../../../lib/errors.js";
-import { assertSendRateLimit } from "../../../lib/rate-limit.js";
+import { RateLimiter } from "../../../lib/rate-limit.js";
 import { sanitizeMessageBody } from "../../../lib/sanitize.js";
+
+const sendLimiter = new RateLimiter("captain-reservation-message:user", [{ limit: 30, ms: 60_000 }]);
 
 function mapRepoError(err: unknown): never {
   const msg = err instanceof Error ? err.message : "";
@@ -58,7 +60,7 @@ export async function sendMessage(
   body: string,
   attachmentUrl?: string | null
 ) {
-  assertSendRateLimit(captainId);
+  await sendLimiter.assert(captainId, "Çok fazla mesaj gönderdin. Biraz sonra tekrar dene.");
   const clean = sanitizeMessageBody(body);
   if (!clean) throw badRequest("Mesaj boş olamaz");
 

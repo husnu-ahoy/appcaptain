@@ -10,6 +10,7 @@ import {
 import type { ProfileRole } from "@ahoy/shared";
 import { authRepository } from "@ahoy/database";
 import { captainOrigins } from "../../config/env.js";
+import { HttpError } from "../../lib/errors.js";
 import * as service from "./services/messaging.service.js";
 
 let io: Server | null = null;
@@ -27,7 +28,7 @@ async function verifySocketToken(
     const payload = await app.jwt.verify<{ sub: string; role: ProfileRole }>(token);
     if (!payload.sub) return null;
     const profile = await authRepository.findById(payload.sub);
-    if (!profile) return null;
+    if (!profile || profile.suspendedAt) return null;
     return { id: profile.id, role: profile.role };
   } catch {
     return null;
@@ -106,8 +107,8 @@ export function attachMessagingSocket(app: FastifyInstance) {
         ack?.({ ok: true, message });
       } catch (err) {
         const msg =
-          err instanceof Error && err.message === "RATE_LIMIT"
-            ? "Çok fazla mesaj gönderdin"
+          err instanceof HttpError && err.statusCode === 429
+            ? err.message
             : "Mesaj gönderilemedi";
         socketError(socket, msg);
         ack?.({ ok: false });

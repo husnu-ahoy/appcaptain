@@ -42,6 +42,7 @@ import {
   draftLocationSchema,
   draftPricingSchema,
   BOAT_MARKET_KEY,
+  SAMPLE_LISTING_KEY,
   ISTANBUL_LISTING_MODEL_KEY,
   ISTANBUL_MIN_DURATION_RULE_KEY,
   ISTANBUL_PROFILE_KEY,
@@ -62,14 +63,28 @@ import {
 } from "@ahoy/shared";
 import { badRequest, conflict, notFound } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
+import { assertUploadedFile } from "../../../lib/upload-check.js";
+import { parseDetailed } from "../../../lib/validate.js";
 import {
   DOCUMENTS_BUCKET,
   PHOTOS_BUCKET,
   getSupabaseAdmin,
   publicUrl,
+  storageUnavailable,
 } from "../../../lib/supabase.js";
 
 /* ----------------------------- Helpers ----------------------------- */
+
+/**
+ * Rule keys that decide how the system treats a boat (sample listing, market,
+ * İstanbul profile). They have their own endpoints; the free-form "house rules"
+ * and price fields of the wizard must not set them.
+ */
+const SYSTEM_RULE_KEYS = [SAMPLE_LISTING_KEY, BOAT_MARKET_KEY, ISTANBUL_PROFILE_KEY];
+
+function withoutSystemRules(rules: StructuredRulesMap): StructuredRulesMap {
+  return Object.fromEntries(Object.entries(rules).filter(([key]) => !SYSTEM_RULE_KEYS.includes(key)));
+}
 
 async function assertKeysExist(model: LookupModel, keys: string[]) {
   if (keys.length === 0) return;
@@ -243,7 +258,7 @@ export async function updateLocation(boatId: string, input: LocationInput) {
 
 export async function updateDescriptionRules(boatId: string, input: DescriptionRulesInput) {
   const fieldValues = (input.fieldValues ?? {}) as StructuredRulesMap;
-  const structuredRules: StructuredRulesMap = { ...fieldValues };
+  const structuredRules = withoutSystemRules(fieldValues);
   delete structuredRules.listing_title;
   delete structuredRules.description;
 
@@ -334,7 +349,7 @@ export async function updatePricing(boatId: string, input: PricingInput) {
   await assertKeysExist("listingModelOption", input.pricing.map((p) => p.listingModelKey));
   await boatRepository.replacePricing(boatId, input.pricing);
 
-  const patch: StructuredRulesMap = { ...(input.bookingFields ?? {}) };
+  const patch = withoutSystemRules((input.bookingFields ?? {}) as StructuredRulesMap);
   // On an Istanbul boat these come from the profile; the price step must not blank them.
   if (Object.keys(patch).some((key) => ISTANBUL_PROFILE_OWNED_RULE_KEYS.includes(key))) {
     const boat = await getBoatState(boatId);
@@ -376,7 +391,7 @@ export async function createPhotoUploadUrl(boatId: string, fileName: string) {
   const { data, error } = await getSupabaseAdmin()
     .storage.from(PHOTOS_BUCKET)
     .createSignedUploadUrl(path);
-  if (error) throw badRequest(error.message);
+  if (error) throw storageUnavailable(error);
   return { bucket: PHOTOS_BUCKET, path, token: data.token, signedUrl: data.signedUrl };
 }
 
@@ -387,6 +402,7 @@ export async function registerPhoto(
   isCover?: boolean
 ) {
   assertOwnedStoragePath(storagePath, boatFolder(boatId));
+  await assertUploadedFile(PHOTOS_BUCKET, storagePath, "photo");
   const count = await boatRepository.countPhotos(boatId);
   const makeCover = isCover ?? count === 0;
   if (makeCover) await boatRepository.clearCoverFlags(boatId);
@@ -429,12 +445,13 @@ export async function createBoatPlanUploadUrl(boatId: string, fileName: string) 
   const { data, error } = await getSupabaseAdmin()
     .storage.from(PHOTOS_BUCKET)
     .createSignedUploadUrl(path);
-  if (error) throw badRequest(error.message);
+  if (error) throw storageUnavailable(error);
   return { bucket: PHOTOS_BUCKET, path, token: data.token, signedUrl: data.signedUrl };
 }
 
 export async function registerBoatPlan(boatId: string, storagePath: string) {
   assertOwnedStoragePath(storagePath, boatPlanFolder(boatId));
+  await assertUploadedFile(PHOTOS_BUCKET, storagePath, "boat-plan");
   const url = publicUrl(PHOTOS_BUCKET, storagePath);
   await boatRepository.setBoatPlanUrl(boatId, url);
   await applyStepProgress(boatId, OnboardingStep.PHOTOS);
@@ -473,7 +490,7 @@ export async function createDocumentUploadUrl(
   const { data, error } = await getSupabaseAdmin()
     .storage.from(DOCUMENTS_BUCKET)
     .createSignedUploadUrl(path);
-  if (error) throw badRequest(error.message);
+  if (error) throw storageUnavailable(error);
   return { bucket: DOCUMENTS_BUCKET, path, token: data.token, signedUrl: data.signedUrl };
 }
 
@@ -486,6 +503,7 @@ export async function registerDocument(
     throw badRequest("Unknown document type");
   }
   assertOwnedStoragePath(storagePath, documentFolder(boatId, documentTypeKey));
+  await assertUploadedFile(DOCUMENTS_BUCKET, storagePath, "document");
   const doc = await boatRepository.addDocument(boatId, documentTypeKey, storagePath, null);
   await applyStepProgress(boatId, OnboardingStep.DOCUMENTS);
   return doc;
@@ -556,7 +574,7 @@ export async function saveDraft(boatId: string, input: BoatDraftPatchInput) {
 
   switch (step) {
     case OnboardingStep.LISTING_MODEL: {
-      const parsed = draftListingModelSchema.parse(data);
+      const parsed = parseDetailed(draftListingModelSchema, data);
       const boat = await getBoatState(boatId);
       if (parsed.listingModelKeys !== undefined) {
         if (parsed.listingModelKeys.length > 0) {
@@ -573,7 +591,7 @@ export async function saveDraft(boatId: string, input: BoatDraftPatchInput) {
       break;
     }
     case OnboardingStep.BOAT_TYPE_FEATURES: {
-      const parsed = draftBoatTypeFeaturesSchema.parse(data);
+      const parsed = parseDetailed(draftBoatTypeFeaturesSchema, data);
       const features = sanitizeFeatureWrites(parsed.features ?? []);
       if (parsed.noCrewMembers) {
         const existing = features.find((f) => f.key === "number_of_crew_members");
@@ -608,7 +626,7 @@ export async function saveDraft(boatId: string, input: BoatDraftPatchInput) {
       break;
     }
     case OnboardingStep.AMENITIES: {
-      const parsed = draftAmenitiesSchema.parse(data);
+      const parsed = parseDetailed(draftAmenitiesSchema, data);
       if (parsed.amenities?.length) {
         const amenities = parsed.amenities.map((a) => ({
           amenityKey: a.amenityKey,
@@ -623,7 +641,7 @@ export async function saveDraft(boatId: string, input: BoatDraftPatchInput) {
       break;
     }
     case OnboardingStep.LOCATION: {
-      const parsed = draftLocationSchema.parse(data);
+      const parsed = parseDetailed(draftLocationSchema, data);
       if (parsed.features?.length) {
         await assertKeysExist("featureDefinition", parsed.features.map((f) => f.key));
         await boatRepository.upsertFeatureValues(boatId, parsed.features);
@@ -631,9 +649,9 @@ export async function saveDraft(boatId: string, input: BoatDraftPatchInput) {
       break;
     }
     case OnboardingStep.DESCRIPTION_RULES: {
-      const parsed = draftDescriptionRulesSchema.parse(data);
+      const parsed = parseDetailed(draftDescriptionRulesSchema, data);
       const fieldValues = (parsed.fieldValues ?? {}) as StructuredRulesMap;
-      const structuredRules: StructuredRulesMap = { ...fieldValues };
+      const structuredRules = withoutSystemRules(fieldValues);
       delete structuredRules.listing_title;
       delete structuredRules.description;
       await boatRepository.setDescriptionRules(boatId, {
@@ -644,7 +662,7 @@ export async function saveDraft(boatId: string, input: BoatDraftPatchInput) {
       break;
     }
     case OnboardingStep.PRICING: {
-      const parsed = draftPricingSchema.parse(data);
+      const parsed = parseDetailed(draftPricingSchema, data);
       if (parsed.pricing?.length) {
         await assertKeysExist(
           "listingModelOption",
@@ -659,7 +677,7 @@ export async function saveDraft(boatId: string, input: BoatDraftPatchInput) {
           }))
         );
       }
-      const patch: StructuredRulesMap = { ...(parsed.bookingFields ?? {}) };
+      const patch = withoutSystemRules((parsed.bookingFields ?? {}) as StructuredRulesMap);
       if (parsed.contactForFuelCost !== undefined) {
         patch.contactForFuelCost = parsed.contactForFuelCost;
       }

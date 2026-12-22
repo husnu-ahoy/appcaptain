@@ -47,6 +47,7 @@ export default function AdminsPage() {
 
   async function handleCreate() {
     if (!form.email || !form.fullName || !form.password) { alert("Tüm alanlar zorunludur."); return; }
+    if (form.password.length < 12) { alert("Şifre en az 12 karakter olmalı."); return; }
     setCreating(true);
     try {
       await api.createAdmin(form);
@@ -183,9 +184,11 @@ export default function AdminsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Şifre *</label>
+                <label className="block text-xs text-gray-500 mb-1">Şifre * (en az 12 karakter)</label>
                 <input
                   type="password"
+                  minLength={12}
+                  autoComplete="new-password"
                   value={form.password}
                   onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
                   className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"

@@ -4,6 +4,7 @@ import { prisma, type Prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { sendOwnerWarningEmail } from "../../../lib/email.js";
+import { pageParams } from "../../../lib/query.js";
 
 const REVIEW_SELECT = {
   id: true,
@@ -21,7 +22,7 @@ const REVIEW_SELECT = {
 export async function adminReviewsRoutes(app: FastifyInstance) {
   // ── List reviews ─────────────────────────────────────────────────────
 
-  app.get("/reviews", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/reviews", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const q = req.query as {
       search?: string;
       minRating?: string;
@@ -31,9 +32,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
       page?: string;
       limit?: string;
     };
-    const page = Math.max(1, Number(q.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(q.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(q);
 
     const where: Prisma.ReviewWhereInput = {};
     if (q.search) {
@@ -68,7 +67,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
 
   // ── Single review detail ──────────────────────────────────────────────
 
-  app.get("/reviews/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/reviews/:id", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const review = await prisma.review.findUnique({
       where: { id },
@@ -91,7 +90,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
 
   // ── Hide / restore (soft-delete) ──────────────────────────────────────
 
-  app.patch("/reviews/:id/visibility", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/reviews/:id/visibility", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ hidden: z.boolean() }).safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
@@ -119,7 +118,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
 
   // ── Hard delete ───────────────────────────────────────────────────────
 
-  app.delete("/reviews/:id", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.delete("/reviews/:id", { onRequest: [app.requireAdminPermission("reviews.delete")] }, async (req) => {
     const { id } = req.params as { id: string };
     const review = await prisma.review.findUnique({ where: { id } });
     if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
@@ -140,7 +139,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
 
   // ── Report (flag) a review ────────────────────────────────────────────
 
-  app.post("/reviews/:id/report", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.post("/reviews/:id/report", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ count: z.number().int().min(1).max(100).default(1) }).safeParse(req.body);
     const increment = parsed.success ? parsed.data.count : 1;
@@ -167,7 +166,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
   });
 
   // Clear report flag
-  app.delete("/reviews/:id/report", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.delete("/reviews/:id/report", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const review = await prisma.review.findUnique({ where: { id } });
     if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
@@ -192,7 +191,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
 
   // ── Warn reviewer ─────────────────────────────────────────────────────
 
-  app.post("/reviews/:id/warn", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.post("/reviews/:id/warn", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ message: z.string().min(1).max(1000) }).safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "message is required", "BAD_REQUEST");
@@ -224,7 +223,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
   // ── Owner response management ─────────────────────────────────────────
 
   // Approve owner response
-  app.patch("/reviews/:id/owner-response/approve", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/reviews/:id/owner-response/approve", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const review = await prisma.review.findUnique({ where: { id } });
     if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
@@ -250,7 +249,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
   });
 
   // Remove owner response
-  app.delete("/reviews/:id/owner-response", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.delete("/reviews/:id/owner-response", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const review = await prisma.review.findUnique({ where: { id } });
     if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");

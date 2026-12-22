@@ -380,6 +380,7 @@ model OnboardingFieldInclusion {
   note       String?
 
   @@unique([fieldId, packageKey])
+  @@index([packageKey])
   @@map("onboarding_field_inclusions")
 }
 
@@ -611,6 +612,7 @@ model Boat {
   @@index([ownerId])
   @@index([status])
   @@index([boatTypeKey])
+  @@index([reviewedById])
   @@map("boats")
 }
 
@@ -765,6 +767,7 @@ model Discount {
   @@index([isActive])
   @@index([boatId])
   @@index([experienceId])
+  @@index([createdBy])
   @@map("discounts")
 }
 
@@ -838,6 +841,7 @@ model GuestConversation {
   booking  Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   @@index([captainId, lastAt])
+  @@index([boatId])
   @@map("guest_conversations")
 }
 
@@ -941,6 +945,7 @@ model BoatListingModel {
   listingModel    ListingModelOption @relation(fields: [listingModelKey], references: [key])
 
   @@id([boatId, listingModelKey])
+  @@index([listingModelKey])
   @@map("boat_listing_models")
 }
 
@@ -955,6 +960,7 @@ model BoatFeatureValue {
 
   @@unique([boatId, featureKey])
   @@index([boatId])
+  @@index([featureKey])
   @@map("boat_feature_values")
 }
 
@@ -971,6 +977,7 @@ model BoatAmenity {
 
   @@id([boatId, amenityId])
   @@index([boatId])
+  @@index([amenityId])
   @@map("boat_amenities")
 }
 
@@ -1001,6 +1008,7 @@ model BoatPricing {
 
   @@unique([boatId, listingModelKey])
   @@index([boatId])
+  @@index([listingModelKey])
   @@map("boat_pricing")
 }
 
@@ -1017,6 +1025,7 @@ model BoatSeasonalPrice {
   currency        String             @default("TRY")
 
   @@index([boatId])
+  @@index([listingModelKey])
   @@map("boat_seasonal_prices")
 }
 
@@ -1053,6 +1062,8 @@ model BoatDocument {
 
   @@index([boatId])
   @@index([status])
+  @@index([documentTypeKey])
+  @@index([reviewedById])
   @@map("boat_documents")
 }
 
@@ -1206,6 +1217,7 @@ model Review {
   @@index([boatId])
   @@index([isHidden])
   @@index([reportCount])
+  @@index([customerId])
 }
 
 /* ======================== Booking calendar ========================== */
@@ -1325,6 +1337,8 @@ model SupportTicket {
   @@index([priority])
   @@index([guestEmail])
   @@index([createdAt])
+  @@index([userId])
+  @@index([assignedToId])
   @@map("support_tickets")
 }
 
@@ -1339,6 +1353,7 @@ model TicketMessage {
   createdAt DateTime      @default(now())
 
   @@index([ticketId])
+  @@index([adminId])
   @@map("ticket_messages")
 }
 
@@ -1352,6 +1367,7 @@ model TicketNote {
   createdAt DateTime      @default(now())
 
   @@index([ticketId])
+  @@index([adminId])
   @@map("ticket_notes")
 }
 
@@ -1402,6 +1418,7 @@ model BroadcastCampaign {
   deliveries BroadcastDelivery[]
 
   @@index([sentAt])
+  @@index([sentBy])
   @@map("broadcast_campaigns")
 }
 
@@ -1439,6 +1456,7 @@ model KycDocument {
 
   @@index([profileId])
   @@index([status])
+  @@index([reviewedById])
   @@map("kyc_documents")
 }
 

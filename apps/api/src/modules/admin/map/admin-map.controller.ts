@@ -5,7 +5,7 @@ const LOCATION_FEATURE_KEYS = ["city", "region", "country", "marina"] as const;
 
 export async function adminMapRoutes(app: FastifyInstance) {
   // ── Active boats with coordinates + location metadata ────────────────
-  app.get("/map/boats", { onRequest: [app.requireAdminAuth] }, async () => {
+  app.get("/map/boats", { onRequest: [app.requireAdminPermission("listings.read")] }, async () => {
     const boats = await prisma.boat.findMany({
       where: { status: "ACTIVE" },
       select: {

@@ -1,10 +1,11 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { authRepository, prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { sendPasswordResetEmail, sendOwnerWarningEmail } from "../../../lib/email.js";
+import { pageParams } from "../../../lib/query.js";
 
 const suspendSchema = z.object({
   suspend: z.boolean(),
@@ -17,7 +18,7 @@ const guestSuspendSchema = z.object({
 
 export async function adminUsersRoutes(app: FastifyInstance) {
   // List boat owners with search + status filter
-  app.get("/users", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/users", { onRequest: [app.requireAdminPermission("users.read")] }, async (req) => {
     const query = req.query as {
       search?: string;
       status?: string;
@@ -25,9 +26,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
       limit?: string;
     };
 
-    const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(query);
 
     const where: Record<string, unknown> = {};
     if (query.search) {
@@ -76,7 +75,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   });
 
   // Get full owner profile: boats with per-boat stats, earnings, commission, avg rating
-  app.get("/users/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/users/:id", { onRequest: [app.requireAdminPermission("users.read")] }, async (req) => {
     const { id } = req.params as { id: string };
 
     const profile = await prisma.profile.findUnique({
@@ -172,7 +171,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   });
 
   // Set or clear a badge on a boat owner profile
-  app.patch("/users/:id/badge", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/users/:id/badge", { onRequest: [app.requireAdminPermission("users.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ badge: z.string().max(64).nullable() }).safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
@@ -199,7 +198,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   });
 
   // Send a warning email to a boat owner
-  app.post("/users/:id/warn", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.post("/users/:id/warn", { onRequest: [app.requireAdminPermission("users.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ message: z.string().min(1).max(2000) }).safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
@@ -229,7 +228,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   // ── Guest user (User model) endpoints ────────────────────────────────
 
   // List guest users with filters: search, status, dateFrom, dateTo, country
-  app.get("/users/guests", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/users/guests", { onRequest: [app.requireAdminPermission("users.read")] }, async (req) => {
     const query = req.query as {
       search?: string;
       status?: string;
@@ -240,9 +239,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
       limit?: string;
     };
 
-    const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(query);
 
     type WhereClause = {
       OR?: { email?: { contains: string; mode: "insensitive" }; name?: { contains: string; mode: "insensitive" }; phone?: { contains: string; mode: "insensitive" } }[];
@@ -307,7 +304,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   });
 
   // Get single guest user detail with reservations, spending stats, and reviews
-  app.get("/users/guests/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/users/guests/:id", { onRequest: [app.requireAdminPermission("users.read")] }, async (req) => {
     const { id } = req.params as { id: string };
 
     const user = await prisma.user.findUnique({
@@ -371,7 +368,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   });
 
   // Suspend / permanently ban / unsuspend a guest user
-  app.patch("/users/guests/:id/suspend", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/users/guests/:id/suspend", { onRequest: [app.requireAdminPermission("users.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = guestSuspendSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
@@ -402,7 +399,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   });
 
   // Trigger password reset email for a guest user
-  app.post("/users/guests/:id/reset-password", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.post("/users/guests/:id/reset-password", { onRequest: [app.requireAdminPermission("users.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
 
     const user = await prisma.user.findUnique({ where: { id } });
@@ -413,7 +410,8 @@ export async function adminUsersRoutes(app: FastifyInstance) {
 
     await prisma.user.update({
       where: { id },
-      data: { passwordResetToken: token, passwordResetTokenExpiresAt: expiresAt },
+      // Only the hash is stored: reading the table must not be enough to take an account over.
+      data: { passwordResetToken: createHash("sha256").update(token).digest("hex"), passwordResetTokenExpiresAt: expiresAt },
     });
 
     const emailSent = await sendPasswordResetEmail({ to: user.email, name: user.name, token });
@@ -434,7 +432,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
 
   // Suspend / unsuspend a captain. suspendedAt is what sign-in, refresh and every
   // captain request check (audit A-05); isVerified keeps mirroring it for the panel's lists.
-  app.patch("/users/:id/suspend", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/users/:id/suspend", { onRequest: [app.requireAdminPermission("users.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = suspendSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");

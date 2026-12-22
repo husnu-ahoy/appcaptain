@@ -18,9 +18,9 @@ export const BOOKING_MAX_ADVANCE_DAYS = 730;
 /** Public booking request payload (guest — no account required). */
 export const createBookingSchema = z
   .object({
-    boatId: z.string().min(1, "Tekne seçilmeli"),
+    boatId: z.string().min(1, "Tekne seçilmeli").max(64),
     guestName: z.string().trim().min(2, "Ad Soyad en az 2 karakter olmalı").max(120),
-    guestEmail: z.string().trim().email("Geçerli bir e-posta girin"),
+    guestEmail: z.string().trim().email("Geçerli bir e-posta girin").max(254),
     guestPhone: z.string().trim().max(40).optional().nullable(),
     guestCount: z
       .number({ invalid_type_error: "Misafir sayısı gerekli" })
@@ -92,7 +92,7 @@ export const createBookingSchema = z
   });
 
 export const approveBookingSchema = z.object({
-  totalPrice: z.number().positive().optional().nullable(),
+  totalPrice: z.number().positive().max(99_999_999, "Tutar çok yüksek").optional().nullable(),
 });
 
 export const rejectBookingSchema = z.object({

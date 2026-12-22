@@ -26,12 +26,6 @@ export interface BookingPaymentRepository {
   ): Promise<{ payments: BookingPaymentDTO[]; total: number; page: number; limit: number }>;
   statsForCaptain(captainId: string): Promise<BookingPaymentStats>;
   getById(id: string): Promise<BookingPaymentDTO | null>;
-  markPaid(
-    id: string,
-    method?: string | null,
-    note?: string | null
-  ): Promise<BookingPaymentDTO>;
-  markPayout(id: string): Promise<BookingPaymentDTO>;
 }
 
 export interface BookingPaymentRow {

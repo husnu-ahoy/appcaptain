@@ -51,7 +51,6 @@ export async function request<T>(
 export const api = {
   login: (email: string, password: string) =>
     request<{
-      token: string;
       admin: { id: string; email: string; fullName: string; role: string };
     }>("/admin/auth/login", { method: "POST", body: { email, password } }),
 
@@ -460,8 +459,9 @@ export const api = {
         cancelledBookings: number;
         completedBookings: number;
         todayBookings: number;
-        totalRevenue: number;
-        platformCommission: number;
+        /** Money figures only for roles that may read finance (see `access`). */
+        totalRevenue?: number;
+        platformCommission?: number;
         cancellationRate: number;
         commissionRate: number;
         pendingVerifications: number;
@@ -470,6 +470,7 @@ export const api = {
       };
       recentActivity: { id: string; action: string; targetType: string | null; targetId: string | null; createdAt: string; admin: { fullName: string; email: string } }[];
       weeklyTrend: { date: string; count: number; revenue: number; commission: number }[];
+      access: { finance: boolean; audit: boolean };
     }>("/admin/dashboard"),
 
   // --- Reservations ---

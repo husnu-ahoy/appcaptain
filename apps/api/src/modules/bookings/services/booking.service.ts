@@ -37,6 +37,7 @@ export async function createBooking(input: CreateBookingInput) {
   if (isSampleListing(boat.structuredRules)) {
     throw new HttpError(400, "Bu bir örnek ilan; rezervasyon kabul etmez.", "SAMPLE_LISTING");
   }
+  assertFitsBoat(boat, input);
   assertMinimumHours(boat.structuredRules, input.startTime, input.endTime);
   const captainId = boat.ownerId;
 
@@ -84,6 +85,32 @@ export async function createBooking(input: CreateBookingInput) {
   return booking;
 }
 
+const RENTAL_TYPE_OF_MODEL: Record<string, CreateBookingInput["rentalType"]> = {
+  hourly: "HOURLY",
+  daily: "DAILY",
+  overnight: "STAY",
+  weekly_charter: "WEEKLY",
+};
+
+/** The page enforces these too, but the request comes from the browser and can say anything. */
+function assertFitsBoat(
+  boat: { capacity?: number | null; listingModelKeys?: string[] },
+  input: Pick<CreateBookingInput, "guestCount" | "rentalType" | "startDate" | "endDate" | "startTime" | "endTime">
+) {
+  if (boat.capacity && input.guestCount > boat.capacity) {
+    throw new HttpError(400, `Bu tekne en fazla ${boat.capacity} misafir alır.`, "OVER_CAPACITY");
+  }
+  // Same fallback as the website (lib/pricing.ts): a model it does not know is booked by the day.
+  const offered = (boat.listingModelKeys ?? []).map((key) => RENTAL_TYPE_OF_MODEL[key] ?? "DAILY");
+  if (offered.length > 0 && !offered.includes(input.rentalType)) {
+    throw new HttpError(400, "Bu tekne seçtiğin kiralama türünü sunmuyor.", "RENTAL_TYPE_NOT_OFFERED");
+  }
+  const sameDay = new Date(input.startDate).getTime() === new Date(input.endDate).getTime();
+  if (sameDay && input.startTime && input.endTime && input.endTime <= input.startTime) {
+    throw badRequest("Bitiş saati başlangıçtan sonra olmalı");
+  }
+}
+
 /** Saatlik talepte kaptanın belirlediği en kısa turun altına inilemez. */
 function assertMinimumHours(
   rules: Record<string, unknown> | null,
@@ -123,7 +150,7 @@ export function describeSelectedOffers(
   return ["Seçilen ekstralar:", ...lines].join("\n");
 }
 
-export function getAvailability(boatId: string) {
+export async function getAvailability(boatId: string) {
   return bookingRepository.listAvailability(boatId);
 }
 
@@ -196,8 +223,15 @@ export async function rejectBooking(
   rejectionNote?: string | null
 ) {
   await loadOwnedBooking(id, captainId);
-  const booking = await bookingRepository.rejectIfOpen(id, rejectionNote);
-  if (!booking) throw conflict("Bu rezervasyon artık değiştirilemez");
+  const result = await bookingRepository.rejectIfOpen(id, rejectionNote);
+  if (!result.ok) {
+    throw conflict(
+      result.reason === "paid"
+        ? "Ödemesi alınmış rezervasyonu buradan iptal edemezsin. Destek ekibine yaz, iadeyle birlikte biz iptal edelim."
+        : "Bu rezervasyon artık değiştirilemez"
+    );
+  }
+  const booking = result.booking;
   await notifyBookingRejected(id);
   return booking;
 }

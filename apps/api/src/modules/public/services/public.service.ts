@@ -293,14 +293,14 @@ export async function listPublicLocations(): Promise<PublicLocation[]> {
 }
 
 /**
- * Distinct marina/city names captains have already typed, across all boats
- * regardless of status. Powers the onboarding location search's suggestion
+ * Distinct marina/city names of published boats (the endpoint is public, so
+ * what a captain typed into a draft stays private). Powers the onboarding location search's suggestion
  * list so captains reuse an existing spelling instead of typing a new
  * free-text variant (which would fragment the public locations grouping).
  */
 export async function listLocationSuggestions(): Promise<string[]> {
   const rows = await prisma.boatFeatureValue.findMany({
-    where: { featureKey: { in: ["city", "marina"] }, value: { not: null } },
+    where: { featureKey: { in: ["city", "marina"] }, value: { not: null }, boat: { status: "ACTIVE" } },
     select: { value: true },
     distinct: ["value"],
   });

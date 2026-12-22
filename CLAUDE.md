@@ -3,13 +3,26 @@
 ## Stack
 - Monorepo: pnpm workspaces + Turborepo
 - API: Fastify (port 4000, ESM), Next.js captain app (port 3002), Next.js admin app (port 3001)
-- Database: Prisma 6 + Supabase PostgreSQL. Use `prisma db push` (not migrate dev). Kill API server first (holds Prisma DLL).
+- Database: Prisma 6 + Supabase PostgreSQL. Schema changes go into `packages/database/prisma/migrations` as reviewed SQL plus `schema.prisma`; production runs `prisma migrate deploy` only after the owner approves. Never `db push` or `migrate dev` against the shared database.
 - packages/database MUST build to CJS (`format: "cjs"`, `outfile: "dist/index.cjs"`). Never change this to ESM — Node.js v24 breaks.
 
 ## Auth Systems (three, completely separate)
-- Legacy JWT: `JWT_SECRET`, `@fastify/jwt`, decorates `req.user`
-- Captain JWT: same `JWT_SECRET`, Bearer header, decorates `req.authUser`
-- Admin JWT: `ADMIN_JWT_SECRET` (min 32 chars, required), httpOnly cookie `admin_token`, decorates `req.adminUser`
+- Captain: `JWT_SECRET`, HS256 Bearer token (30 min) + rotating refresh cookie, `app.requireAuth` → `req.authUser`
+- Customer: Supabase Auth access token (audience and role `authenticated`), `app.requireCustomer` → `req.customer`
+- Admin: `ADMIN_JWT_SECRET` (min 32 chars, required), httpOnly cookie `admin_token`, `app.requireAdminPermission("…")` → `req.adminUser`; role and active state are read from the database on every request
+
+## Security rules
+- **Every route has a guard.** `apps/api/test/route-access.test.ts` calls every registered route without a session; a public one must be added to its `PUBLIC` list on purpose.
+- **Admin routes name a permission** from `packages/shared/src/admin-permissions.ts` (money, accounts, deletions: SUPER_ADMIN only). Hiding a button is not access control.
+- **Check ownership on the server** from the session's id, never from an id, role, price, owner or status in the request. Validate every body with a Zod schema and pick fields; never spread `req.body` into Prisma.
+- **The Supabase Data API stays closed**: RLS on for every table, no grants or policies for `anon`/`authenticated`. A migration that creates a table must enable RLS (tested). The browser uses Supabase only for Auth and for signed uploads.
+- **Payment and booking states** change only through `modules/admin/finance/payment-transitions.ts` and the booking repository: conditional update + audit entry in one transaction. Never write a status directly.
+- **Uploads**: path minted by the API, `assertOwnedStoragePath` + `assertUploadedFile` (reads the bytes) before attaching. Identity papers and boat documents only in private buckets, opened through short-lived signed URLs.
+- **Rate limits** use `RateLimiter` (`apps/api/src/lib/rate-limit.ts`, counted in Postgres); an in-memory counter is per server instance and does not count as a limit.
+- **Never return or log** Prisma/Supabase error text, tokens, password hashes. Throw `HttpError`; `lib/errors.ts` translates database refusals.
+- **New third-party script, frame or API host** → `packages/config/csp.mjs`, then run `e2e/browser-security.mjs`. JSON-LD goes through `ldJson`; no other `dangerouslySetInnerHTML`.
+- **Secrets** only in Vercel/Supabase settings. Nothing secret behind `NEXT_PUBLIC_`. This repository is public.
+- Before a push: `pnpm test`, `pnpm audit:deployed`; authorization changes also `pnpm test:integration` (throwaway local Postgres). Do not weaken a security test to make it pass.
 
 ## Admin Panel
 - Branch: super-admin-panel

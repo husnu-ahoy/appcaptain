@@ -36,16 +36,33 @@ function getJwks() {
 
 const hsSecret = env.SUPABASE_JWT_SECRET ? new TextEncoder().encode(env.SUPABASE_JWT_SECRET) : null;
 
+/** Supabase's own claims; everything the account holder can edit lives in user_metadata. */
+const EXPECTED = {
+  audience: "authenticated",
+  ...(env.SUPABASE_URL ? { issuer: `${env.SUPABASE_URL.replace(/\/+$/, "")}/auth/v1` } : {}),
+};
+
+/**
+ * Only a signed-in person's access token passes: the audience and role must be
+ * "authenticated" (not anon or service_role), it must come from this project,
+ * and anonymous Supabase users have no e-mail to match bookings with (A-07).
+ * The e-mail itself is trustworthy because Supabase issues sessions only after
+ * the address is confirmed ("Confirm email" must stay on, docs/SECURITY_REPORT.md).
+ */
 async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
     const { alg } = decodeProtectedHeader(token);
+    let payload: JWTPayload;
     if (alg === "HS256") {
       if (!hsSecret) return null;
-      return (await jwtVerify(token, hsSecret)).payload;
+      ({ payload } = await jwtVerify(token, hsSecret, { ...EXPECTED, algorithms: ["HS256"] }));
+    } else {
+      const keys = getJwks();
+      if (!keys) return null;
+      ({ payload } = await jwtVerify(token, keys, { ...EXPECTED, algorithms: ["ES256", "RS256", "EdDSA"] }));
     }
-    const keys = getJwks();
-    if (!keys) return null;
-    return (await jwtVerify(token, keys, { issuer: `${env.SUPABASE_URL}/auth/v1` })).payload;
+    if (payload.role !== "authenticated" || payload.is_anonymous === true) return null;
+    return payload;
   } catch {
     return null;
   }
@@ -67,9 +84,9 @@ export const customerAuthPlugin = fp(async (app) => {
     const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
     const name =
       typeof meta.full_name === "string" && meta.full_name.trim()
-        ? meta.full_name.trim()
+        ? meta.full_name.trim().slice(0, 120)
         : typeof meta.name === "string" && meta.name.trim()
-          ? meta.name.trim()
+          ? meta.name.trim().slice(0, 120)
           : null;
     req.customer = {
       id: claims.sub,

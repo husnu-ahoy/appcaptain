@@ -258,10 +258,8 @@ export async function updateBlock(
   const existing = await bookingCalendarRepository.getBlockById(id);
   if (!existing) throw notFound("Block not found");
 
-  if (existing.createdBy !== user.id && user.role !== "ADMIN") {
-    const ownerId = await bookingCalendarRepository.getBoatOwnerById(existing.boatId);
-    if (ownerId !== user.id) throw forbidden("You do not have permission to update this block");
-  }
+  const ownerId = await bookingCalendarRepository.getBoatOwnerById(existing.boatId);
+  if (ownerId !== user.id) throw forbidden("You do not have permission to update this block");
 
   // Resolve the final date/time values for overlap check.
   const isHourly = existing.model === BookingModel.HOURLY;
@@ -328,10 +326,8 @@ export async function updateBlock(
 export async function deleteBlock(id: string, user: AuthUser): Promise<void> {
   const existing = await bookingCalendarRepository.getBlockById(id);
   if (!existing) throw notFound("Block not found");
-  if (existing.createdBy !== user.id && user.role !== "ADMIN") {
-    const ownerId = await bookingCalendarRepository.getBoatOwnerById(existing.boatId);
-    if (ownerId !== user.id) throw forbidden("You do not have permission to delete this block");
-  }
+  const ownerId = await bookingCalendarRepository.getBoatOwnerById(existing.boatId);
+  if (ownerId !== user.id) throw forbidden("You do not have permission to delete this block");
   await bookingCalendarRepository.deleteBlock(id);
 }
 

@@ -32,7 +32,9 @@ import {
   faXmark,
   type IconDefinition,
 } from "@ahoy/ui";
+import { adminCan, type AdminPermission } from "@ahoy/shared";
 import { api } from "../lib/api";
+import { useCaptainManager } from "../lib/admin-role";
 
 const LOCALES = [
   { value: "tr", label: "Türkçe", short: "TR" },
@@ -209,6 +211,8 @@ interface NavLinkItem {
   label: string;
   icon: IconDefinition;
   exact?: boolean;
+  /** Hidden from roles without it; the API refuses the page's data either way. */
+  permission?: AdminPermission;
 }
 
 const NAV_GROUPS: { title: string; items: NavLinkItem[] }[] = [
@@ -224,53 +228,59 @@ const NAV_GROUPS: { title: string; items: NavLinkItem[] }[] = [
     items: [
       { href: "/boats", label: "İlanlar", icon: faShip },
       { href: "/experiences", label: "Deneyimler", icon: faStar },
-      { href: "/reservations", label: "Rezervasyonlar", icon: faCalendarCheck },
-      { href: "/users", label: "Kullanıcılar", icon: faUsers },
-      { href: "/kyc", label: "KYC", icon: faIdCard },
+      { href: "/reservations", label: "Rezervasyonlar", icon: faCalendarCheck, permission: "bookings.read" },
+      { href: "/users", label: "Kullanıcılar", icon: faUsers, permission: "users.read" },
+      { href: "/kyc", label: "KYC", icon: faIdCard, permission: "kyc.read" },
     ],
   },
   {
     title: "Finans",
     items: [
-      { href: "/finance", label: "Finans", icon: faWallet },
-      { href: "/discounts", label: "İndirimler", icon: faPercent },
+      { href: "/finance", label: "Finans", icon: faWallet, permission: "finance.read" },
+      { href: "/discounts", label: "İndirimler", icon: faPercent, permission: "discounts.manage" },
     ],
   },
   {
     title: "İçerik ve destek",
     items: [
-      { href: "/reviews", label: "Yorumlar", icon: faCommentDots },
-      { href: "/support", label: "Destek", icon: faHeadset },
-      { href: "/notifications", label: "Bildirimler", icon: faInbox },
+      { href: "/reviews", label: "Yorumlar", icon: faCommentDots, permission: "reviews.moderate" },
+      { href: "/support", label: "Destek", icon: faHeadset, permission: "support.manage" },
+      { href: "/notifications", label: "Bildirimler", icon: faInbox, permission: "notifications.manage" },
     ],
   },
   {
     title: "Katalog",
     items: [
-      { href: "/destinations", label: "Destinasyonlar", icon: faLocationDot },
-      { href: "/blog", label: "Blog", icon: faFileLines },
-      { href: "/brands", label: "Markalar", icon: faTags },
-      { href: "/brand-model-requests", label: "Marka Talepleri", icon: faBuilding },
+      { href: "/destinations", label: "Destinasyonlar", icon: faLocationDot, permission: "content.manage" },
+      { href: "/blog", label: "Blog", icon: faFileLines, permission: "content.manage" },
+      { href: "/brands", label: "Markalar", icon: faTags, permission: "catalogue.manage" },
+      { href: "/brand-model-requests", label: "Marka Talepleri", icon: faBuilding, permission: "catalogue.manage" },
     ],
   },
   {
     title: "Sistem",
     items: [
-      { href: "/settings", label: "Ayarlar", icon: faGear },
-      { href: "/audit-log", label: "Denetim Kaydı", icon: faClipboardList },
+      { href: "/settings", label: "Ayarlar", icon: faGear, permission: "settings.read" },
+      { href: "/audit-log", label: "Denetim Kaydı", icon: faClipboardList, permission: "audit.read" },
     ],
   },
 ];
 
 function AdminSidebar({ className }: { className?: string }) {
   const pathname = usePathname();
+  const { role } = useCaptainManager();
+  // Until the role is known everything shows: the menu must not flicker for the usual case.
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !role || !item.permission || adminCan(role, item.permission)),
+  })).filter((group) => group.items.length > 0);
   return (
     <nav className={cn("flex w-64 shrink-0 flex-col border-r border-gray-200 bg-white px-4 py-5", className)} aria-label="Admin menüsü">
       <Link href="/" className="mb-6 inline-flex px-2 pt-1 transition-opacity hover:opacity-80" title="Dashboard">
         <AhoyLogo size={30} tag="Admin" />
       </Link>
       <div className="flex flex-col gap-5">
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.title}>
             <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-gray-400">{group.title}</p>
             <ul className="space-y-0.5">

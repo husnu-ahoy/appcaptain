@@ -9,6 +9,7 @@ import type {
   ApproveBookingResult,
   BookingRepository,
   CreateBookingResult,
+  RejectBookingResult,
 } from "../booking.repository.js";
 import { toBookingDTO } from "../booking.repository.js";
 import { blockCoversBooking, type BookingWindow } from "../occupancy.js";
@@ -195,29 +196,58 @@ export class PrismaBookingRepository implements BookingRepository {
     });
   }
 
-  async rejectIfOpen(id: string, rejectionNote?: string | null) {
-    // APPROVED stays rejectable: the captain panel uses "reject" to cancel an accepted request.
-    const { count } = await prisma.booking.updateMany({
-      where: { id, status: { in: ACTIVE_STATUSES } },
-      data: { status: BookingStatus.REJECTED, rejectionNote: rejectionNote ?? null },
+  async rejectIfOpen(id: string, rejectionNote?: string | null): Promise<RejectBookingResult> {
+    return prisma.$transaction(async (tx) => {
+      // A payment nobody has made yet is closed with the booking, before anything else:
+      // from here on it can no longer be marked as paid.
+      await tx.bookingPayment.updateMany({
+        where: { bookingId: id, status: "PENDING", booking: { status: { in: ACTIVE_STATUSES } } },
+        data: { status: "FAILED" },
+      });
+      // APPROVED stays rejectable: the captain panel uses "reject" to cancel an accepted request.
+      // Not once money came in: that booking needs a refund, which only the Ahoy team records.
+      const { count } = await tx.booking.updateMany({
+        where: {
+          id,
+          status: { in: ACTIVE_STATUSES },
+          NOT: { bookingPayment: { status: { in: ["PAID", "PAYOUT_SENT"] } } },
+        },
+        data: { status: BookingStatus.REJECTED, rejectionNote: rejectionNote ?? null },
+      });
+      if (count === 0) {
+        const paid = await tx.bookingPayment.count({
+          where: { bookingId: id, status: { in: ["PAID", "PAYOUT_SENT"] }, booking: { status: { in: ACTIVE_STATUSES } } },
+        });
+        return { ok: false as const, reason: paid > 0 ? ("paid" as const) : ("closed" as const) };
+      }
+      const row = await tx.booking.findUniqueOrThrow({ where: { id }, include: includeBoat });
+      return { ok: true as const, booking: toBookingDTO(row) };
     });
-    if (count === 0) return null;
-    const row = await prisma.booking.findUniqueOrThrow({ where: { id }, include: includeBoat });
-    return toBookingDTO(row);
   }
 
   async getBoatForBooking(boatId: string) {
     const boat = await prisma.boat.findUnique({
       where: { id: boatId },
-      select: { ownerId: true, status: true, structuredRules: true },
+      select: {
+        ownerId: true,
+        status: true,
+        structuredRules: true,
+        listingModels: { select: { listingModelKey: true } },
+        pricing: { select: { listingModelKey: true } },
+        featureValues: { where: { featureKey: "capacity" }, select: { value: true } },
+      },
     });
-    return boat
-      ? {
-          ownerId: boat.ownerId,
-          status: String(boat.status),
-          structuredRules: (boat.structuredRules as Record<string, unknown> | null) ?? null,
-        }
-      : null;
+    if (!boat) return null;
+    const capacity = Number(boat.featureValues[0]?.value);
+    return {
+      ownerId: boat.ownerId,
+      status: String(boat.status),
+      structuredRules: (boat.structuredRules as Record<string, unknown> | null) ?? null,
+      capacity: Number.isInteger(capacity) && capacity > 0 ? capacity : null,
+      // Without any price the website has no rental type to choose from and sends the default one.
+      listingModelKeys:
+        boat.pricing.length > 0 ? [...new Set([...boat.listingModels, ...boat.pricing].map((m) => m.listingModelKey))] : [],
+    };
   }
 
   async getBoatCaptainId(boatId: string) {

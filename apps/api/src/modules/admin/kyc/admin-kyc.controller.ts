@@ -4,6 +4,7 @@ import { prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { isProjectStorageUrl, STORAGE_URL_MESSAGE } from "./storage-url.js";
+import { pageParams } from "../../../lib/query.js";
 
 const KYC_DOC_SELECT = {
   id: true,
@@ -20,11 +21,9 @@ const KYC_DOC_SELECT = {
 
 export async function adminKycRoutes(app: FastifyInstance) {
   // ── List KYC documents (queue view) ──────────────────────────────────
-  app.get("/kyc", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/kyc", { onRequest: [app.requireAdminPermission("kyc.read")] }, async (req) => {
     const q = req.query as { status?: string; page?: string; limit?: string };
-    const page = Math.max(1, Number(q.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(q.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(q);
 
     const statusFilter = q.status && ["PENDING", "VERIFIED", "REJECTED"].includes(q.status)
       ? q.status as "PENDING" | "VERIFIED" | "REJECTED"
@@ -48,7 +47,7 @@ export async function adminKycRoutes(app: FastifyInstance) {
   });
 
   // ── Summary stats ─────────────────────────────────────────────────────
-  app.get("/kyc/stats", { onRequest: [app.requireAdminAuth] }, async () => {
+  app.get("/kyc/stats", { onRequest: [app.requireAdminPermission("kyc.read")] }, async () => {
     const [total, pending, verified, rejected, profilesWithKyc] = await Promise.all([
       prisma.kycDocument.count(),
       prisma.kycDocument.count({ where: { status: "PENDING" } }),
@@ -61,7 +60,7 @@ export async function adminKycRoutes(app: FastifyInstance) {
   });
 
   // ── Get KYC docs for a specific profile ─────────────────────────────
-  app.get("/kyc/profiles/:profileId", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/kyc/profiles/:profileId", { onRequest: [app.requireAdminPermission("kyc.read")] }, async (req) => {
     const { profileId } = req.params as { profileId: string };
     const profile = await prisma.profile.findUnique({
       where: { id: profileId },
@@ -79,7 +78,7 @@ export async function adminKycRoutes(app: FastifyInstance) {
   });
 
   // ── Create KYC document entry (admin-side manual entry) ──────────────
-  app.post("/kyc/profiles/:profileId", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.post("/kyc/profiles/:profileId", { onRequest: [app.requireAdminPermission("kyc.manage")] }, async (req) => {
     const { profileId } = req.params as { profileId: string };
     const parsed = z.object({
       type: z.enum(["PASSPORT", "NATIONAL_ID", "DRIVING_LICENSE", "SELFIE", "PROOF_OF_ADDRESS"]),
@@ -117,7 +116,7 @@ export async function adminKycRoutes(app: FastifyInstance) {
   });
 
   // ── Approve or reject a KYC document ─────────────────────────────────
-  app.patch("/kyc/:id", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/kyc/:id", { onRequest: [app.requireAdminPermission("kyc.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({
       status: z.enum(["VERIFIED", "REJECTED", "PENDING"]),
@@ -172,7 +171,7 @@ export async function adminKycRoutes(app: FastifyInstance) {
   });
 
   // ── Delete a KYC document ─────────────────────────────────────────────
-  app.delete("/kyc/:id", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.delete("/kyc/:id", { onRequest: [app.requireAdminPermission("kyc.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const existing = await prisma.kycDocument.findUnique({ where: { id } });
     if (!existing) throw new HttpError(404, "KYC document not found", "NOT_FOUND");

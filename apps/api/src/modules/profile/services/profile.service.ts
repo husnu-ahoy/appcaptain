@@ -4,7 +4,7 @@ import { isSupabasePublicObjectUrl, type ProfileSetupInput } from "@ahoy/shared"
 import { env } from "../../../config/env.js";
 import { badRequest } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
-import { PHOTOS_BUCKET, getSupabaseAdmin, publicUrl } from "../../../lib/supabase.js";
+import { PHOTOS_BUCKET, getSupabaseAdmin, publicUrl, storageUnavailable } from "../../../lib/supabase.js";
 
 /**
  * The shared schema already requires a public Supabase Storage URL; here the
@@ -37,7 +37,7 @@ export async function createAvatarUploadUrl(userId: string, fileName: string) {
   const { data, error } = await getSupabaseAdmin()
     .storage.from(PHOTOS_BUCKET)
     .createSignedUploadUrl(path);
-  if (error) throw badRequest(error.message);
+  if (error) throw storageUnavailable(error);
   return {
     bucket: PHOTOS_BUCKET,
     path,

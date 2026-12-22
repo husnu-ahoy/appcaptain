@@ -7,7 +7,7 @@ import {
   updateBlockSchema,
 } from "@ahoy/shared";
 import { parseDetailed } from "../../lib/validate.js";
-import { loadBoatForCalendar } from "./authorization.js";
+import { assertCalendarVisible, loadBoatForCalendar } from "./authorization.js";
 import * as service from "./booking-calendar.service.js";
 import { BookingModel } from "@ahoy/shared";
 import { badRequest } from "../../lib/errors.js";
@@ -20,8 +20,10 @@ export async function bookingCalendarRoutes(app: FastifyInstance) {
   // ------------------------------------------------------------------
   // GET /boats/:boatId/calendar/availability  — public
   // ------------------------------------------------------------------
-  app.get("/boats/:boatId/calendar/availability", async (req) => {
+  app.get("/boats/:boatId/calendar/availability", async (req, reply) => {
     const bid = boatId(req);
+    await assertCalendarVisible(bid, req, reply);
+    if (reply.sent) return reply;
     const query = parseDetailed(getAvailabilitySchema, req.query);
 
     if (query.rangeStart > query.rangeEnd) {
@@ -112,7 +114,7 @@ export async function bookingCalendarRoutes(app: FastifyInstance) {
       if (typeof listingModelKey !== "string" || !listingModelKey) {
         throw badRequest("listingModelKey is required");
       }
-      if (typeof price !== "number" || price <= 0) {
+      if (typeof price !== "number" || !Number.isFinite(price) || price <= 0 || price > 99_999_999) {
         throw badRequest("price must be a positive number");
       }
       await service.updateCalendarPrice(

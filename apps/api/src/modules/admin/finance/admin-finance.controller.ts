@@ -1,9 +1,14 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { prisma, type Prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { notifyBookingCancelled } from "../../../lib/mail/notify.js";
+import { BookingPaymentStatus, markPaymentPaidSchema } from "@ahoy/shared";
+import { csvCell as esc } from "../../../lib/csv.js";
+import { parseTyped } from "../../../lib/validate.js";
+import { approvePayout, delayPayout, markPaymentPaid, refundPayment } from "./payment-transitions.js";
+import { dateParam, enumParam, pageParams } from "../../../lib/query.js";
 
 const DEFAULT_COMMISSION = "10";
 
@@ -47,10 +52,14 @@ const BOOKING_PAYMENT_LIST_SELECT = {
   },
 } as const;
 
+const payoutSchema = z.object({ action: z.enum(["approve", "delay"]), note: z.string().trim().max(500).optional() });
+const noteSchema = z.object({ note: z.string().trim().max(500).optional() });
+const actorOf = (req: FastifyRequest) => ({ adminId: req.adminUser!.id, ip: req.ip });
+
 export async function adminFinanceRoutes(app: FastifyInstance) {
   // ── Payments list (BookingPayment model) ─────────────────────────────
 
-  app.get("/finance/payments", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/finance/payments", { onRequest: [app.requireAdminPermission("finance.read")] }, async (req) => {
     const q = req.query as {
       status?: string;
       search?: string;
@@ -59,12 +68,10 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
       page?: string;
       limit?: string;
     };
-    const page = Math.max(1, Number(q.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(q.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(q);
 
     const where: Prisma.BookingPaymentWhereInput = {};
-    if (q.status) where.status = q.status as Prisma.EnumBookingPaymentStatusFilter["equals"];
+    where.status = enumParam(q.status, Object.values(BookingPaymentStatus), "durum");
     if (q.search) {
       where.OR = [
         { guestName: { contains: q.search, mode: "insensitive" } },
@@ -74,8 +81,8 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
     }
     if (q.dateFrom || q.dateTo) {
       where.createdAt = {};
-      if (q.dateFrom) where.createdAt.gte = new Date(q.dateFrom);
-      if (q.dateTo) where.createdAt.lte = new Date(q.dateTo);
+      if (q.dateFrom) where.createdAt.gte = dateParam(q.dateFrom, "başlangıç tarihi");
+      if (q.dateTo) where.createdAt.lte = dateParam(q.dateTo, "bitiş tarihi");
     }
 
     const [items, total, revenueAgg, commissionAgg] = await Promise.all([
@@ -113,7 +120,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
 
   // ── Single payment detail ─────────────────────────────────────────────
 
-  app.get("/finance/payments/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/finance/payments/:id", { onRequest: [app.requireAdminPermission("finance.read")] }, async (req) => {
     const { id } = req.params as { id: string };
     const payment = await prisma.bookingPayment.findUnique({
       where: { id },
@@ -123,110 +130,36 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
     return { payment };
   });
 
-  // ── Payout approve / delay ────────────────────────────────────────────
+  // ── State changes: rules and audit entries live in payment-transitions.ts ──
 
-  app.patch("/finance/payments/:id/payout", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/finance/payments/:id/mark-paid", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
-    const parsed = z.object({
-      action: z.enum(["approve", "delay"]),
-      note: z.string().max(500).optional(),
-    }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
-
-    const payment = await prisma.bookingPayment.findUnique({ where: { id } });
-    if (!payment) throw new HttpError(404, "Payment not found", "NOT_FOUND");
-
-    if (parsed.data.action === "approve") {
-      if (payment.status === "PAYOUT_SENT") throw new HttpError(400, "Payout already sent", "BAD_REQUEST");
-      if (payment.status !== "PAID") throw new HttpError(400, "Payment must be PAID to approve payout", "BAD_REQUEST");
-
-      const updated = await prisma.bookingPayment.update({
-        where: { id },
-        data: {
-          status: "PAYOUT_SENT",
-          payoutAt: new Date(),
-          note: parsed.data.note ?? payment.note,
-        },
-        select: { id: true, status: true, payoutAt: true },
-      });
-
-      await createAuditLog({
-        adminId: req.adminUser!.id,
-        action: "PAYOUT_APPROVED",
-        targetType: "BookingPayment",
-        targetId: id,
-        metadata: { captainId: payment.captainId, amount: payment.netAmount, currency: payment.currency },
-        ip: req.ip,
-      });
-
-      return { payment: updated };
-    } else {
-      // delay: keep status as PAID, just add a note
-      const updated = await prisma.bookingPayment.update({
-        where: { id },
-        data: { note: parsed.data.note ?? "Ödeme geciktirildi (admin)" },
-        select: { id: true, status: true, note: true },
-      });
-
-      await createAuditLog({
-        adminId: req.adminUser!.id,
-        action: "PAYOUT_DELAYED",
-        targetType: "BookingPayment",
-        targetId: id,
-        metadata: { captainId: payment.captainId, note: parsed.data.note },
-        ip: req.ip,
-      });
-
-      return { payment: updated };
-    }
+    const input = parseTyped(markPaymentPaidSchema, req.body ?? {});
+    return { payment: await markPaymentPaid(id, input, actorOf(req)) };
   });
 
-  // ── Refund from finance ───────────────────────────────────────────────
-
-  app.post("/finance/payments/:id/refund", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/finance/payments/:id/payout", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
-    const parsed = z.object({ note: z.string().optional() }).safeParse(req.body);
-    const note = parsed.success ? (parsed.data.note ?? "Admin tarafından iade edildi") : "Admin tarafından iade edildi";
+    const { action, note } = parseTyped(payoutSchema, req.body);
+    const payment = action === "approve" ? await approvePayout(id, note, actorOf(req)) : await delayPayout(id, note, actorOf(req));
+    return { payment };
+  });
 
-    const payment = await prisma.bookingPayment.findUnique({
-      where: { id },
-      include: { booking: true },
-    });
-    if (!payment) throw new HttpError(404, "Payment not found", "NOT_FOUND");
-    if (payment.status === "REFUNDED") throw new HttpError(400, "Already refunded", "BAD_REQUEST");
-
-    const previousStatus = payment.status;
-
-    const [updatedPayment, updatedBooking] = await prisma.$transaction([
-      prisma.bookingPayment.update({
-        where: { id },
-        data: { status: "REFUNDED", note },
-        select: { id: true, status: true, amount: true, currency: true },
-      }),
-      prisma.booking.update({
-        where: { id: payment.bookingId },
-        data: { status: "CANCELLED", rejectionNote: note },
-        select: { id: true, status: true },
-      }),
-    ]);
-
-    await createAuditLog({
-      adminId: req.adminUser!.id,
+  app.post("/finance/payments/:id/refund", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
+    const { id } = req.params as { id: string };
+    const { note } = parseTyped(noteSchema, req.body ?? {});
+    const result = await refundPayment({ id }, note ?? "Admin tarafından iade edildi", actorOf(req), {
       action: "PAYMENT_REFUNDED",
       targetType: "BookingPayment",
-      targetId: id,
-      metadata: { amount: payment.amount, currency: payment.currency, previousStatus, note },
-      ip: req.ip,
     });
-
     // The booking is cancelled with the refund: guest and captain hear about it.
-    await notifyBookingCancelled(payment.bookingId);
-    return { payment: updatedPayment, booking: updatedBooking };
+    await notifyBookingCancelled(result.booking.id);
+    return result;
   });
 
   // ── Commission rates ──────────────────────────────────────────────────
 
-  app.get("/finance/commission-rates", { onRequest: [app.requireAdminAuth] }, async () => {
+  app.get("/finance/commission-rates", { onRequest: [app.requireAdminPermission("finance.read")] }, async () => {
     const settings = await prisma.systemSetting.findMany({
       where: { key: { startsWith: "commission_rate" } },
     });
@@ -252,7 +185,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   });
 
   // Set global commission rate
-  app.patch("/finance/commission-rates/global", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/finance/commission-rates/global", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
     const parsed = z.object({ rate: z.number().min(0).max(100) }).safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid rate", "BAD_REQUEST");
 
@@ -275,7 +208,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   });
 
   // Set per-owner commission rate (kept at /users/:id/commission for backward compat)
-  app.patch("/users/:id/commission", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/users/:id/commission", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ rate: z.number().min(0).max(100) }).safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid rate", "BAD_REQUEST");
@@ -302,7 +235,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   });
 
   // Remove per-owner commission override (revert to global rate)
-  app.delete("/users/:id/commission", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.delete("/users/:id/commission", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     await prisma.systemSetting.deleteMany({ where: { key: `commission_rate_owner_${id}` } });
     await createAuditLog({
@@ -318,12 +251,12 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
 
   // ── Reports ───────────────────────────────────────────────────────────
 
-  app.get("/finance/reports", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/finance/reports", { onRequest: [app.requireAdminPermission("finance.read")] }, async (req) => {
     const q = req.query as { period?: string; dateFrom?: string; dateTo?: string };
     const period = (q.period ?? "daily") as "daily" | "weekly" | "monthly";
 
-    const dateFrom = q.dateFrom ? new Date(q.dateFrom) : new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-    const dateTo = q.dateTo ? new Date(q.dateTo) : new Date();
+    const dateFrom = dateParam(q.dateFrom, "başlangıç tarihi") ?? new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+    const dateTo = dateParam(q.dateTo, "bitiş tarihi") ?? new Date();
 
     const payments = await prisma.bookingPayment.findMany({
       where: {
@@ -395,15 +328,24 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   });
 
   // CSV export of all commission data in date range
-  app.get("/finance/reports/export", { onRequest: [app.requireAdminAuth] }, async (req, reply) => {
+  app.get("/finance/reports/export", { onRequest: [app.requireAdminPermission("finance.read")] }, async (req, reply) => {
     const q = req.query as { dateFrom?: string; dateTo?: string };
 
     const where: Prisma.BookingPaymentWhereInput = {};
     if (q.dateFrom || q.dateTo) {
       where.createdAt = {};
-      if (q.dateFrom) where.createdAt.gte = new Date(q.dateFrom);
-      if (q.dateTo) where.createdAt.lte = new Date(q.dateTo);
+      if (q.dateFrom) where.createdAt.gte = dateParam(q.dateFrom, "başlangıç tarihi");
+      if (q.dateTo) where.createdAt.lte = dateParam(q.dateTo, "bitiş tarihi");
     }
+
+    // The file carries guests' and captains' e-mail addresses: who took it out is on record.
+    await createAuditLog({
+      adminId: req.adminUser!.id,
+      action: "FINANCE_REPORT_EXPORTED",
+      targetType: "BookingPayment",
+      metadata: { dateFrom: q.dateFrom ?? null, dateTo: q.dateTo ?? null },
+      ip: req.ip,
+    });
 
     const payments = await prisma.bookingPayment.findMany({
       where,
@@ -427,11 +369,6 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
     });
 
     const headers = ["Tarih", "Misafir", "Misafir E-posta", "Tekne", "Sahip", "Sahip E-posta", "Kiralama Türü", "Başlangıç", "Bitiş", "Tutar", "Komisyon", "Net Tutar", "Para Birimi", "Ödeme Durumu", "Ödeme Yöntemi", "Ödeme Tarihi", "Transfer Tarihi"];
-
-    function esc(v: unknown): string {
-      const s = String(v ?? "");
-      return s.includes(",") || s.includes('"') || s.includes("\n") ? `"${s.replace(/"/g, '""')}"` : s;
-    }
 
     const rows = payments.map((p) => [
       esc(p.createdAt.toISOString().slice(0, 10)),

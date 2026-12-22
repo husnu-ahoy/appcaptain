@@ -5,6 +5,7 @@ import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { sendBroadcastEmail } from "../../../lib/email.js";
 import { env } from "../../../config/env.js";
+import { pageParams } from "../../../lib/query.js";
 
 // ── Notification templates ───────────────────────────────────────────────────
 
@@ -84,19 +85,19 @@ async function deliverCampaign(campaignId: string, recipients: Recipient[], subj
 export async function adminNotificationsRoutes(app: FastifyInstance) {
   // ── Notification templates ───────────────────────────────────────────
 
-  app.get("/notifications/templates", { onRequest: [app.requireAdminAuth] }, async () => {
+  app.get("/notifications/templates", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async () => {
     const templates = await prisma.notificationTemplate.findMany({ orderBy: [{ type: "asc" }, { name: "asc" }] });
     return { templates };
   });
 
-  app.post("/notifications/templates", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.post("/notifications/templates", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const parsed = templateSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
     const template = await prisma.notificationTemplate.create({ data: parsed.data });
     return { template };
   });
 
-  app.patch("/notifications/templates/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/notifications/templates/:id", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = templateSchema.partial().safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
@@ -106,7 +107,7 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
     return { template };
   });
 
-  app.delete("/notifications/templates/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.delete("/notifications/templates/:id", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const existing = await prisma.notificationTemplate.findUnique({ where: { id } });
     if (!existing) throw new HttpError(404, "Template not found", "NOT_FOUND");
@@ -116,7 +117,7 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
 
   // ── Campaign broadcast ───────────────────────────────────────────────
 
-  app.post("/notifications/broadcast", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.post("/notifications/broadcast", { onRequest: [app.requireAdminPermission("notifications.send")] }, async (req) => {
     const parsed = z.object({
       subject: z.string().min(1).max(200),
       message: z.string().min(1).max(10000),
@@ -161,11 +162,9 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
 
   // ── Campaign history ─────────────────────────────────────────────────
 
-  app.get("/notifications/campaigns", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/notifications/campaigns", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const q = req.query as { page?: string; limit?: string };
-    const page = Math.max(1, Number(q.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(q.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(q);
 
     const [items, total] = await Promise.all([
       prisma.broadcastCampaign.findMany({
@@ -206,7 +205,7 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
     return { items: enriched, total, page, limit };
   });
 
-  app.get("/notifications/campaigns/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/notifications/campaigns/:id", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const campaign = await prisma.broadcastCampaign.findUnique({
       where: { id },
@@ -240,11 +239,9 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
   });
 
   // Legacy endpoint for backward compat (list broadcasts from audit log)
-  app.get("/notifications/broadcasts", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/notifications/broadcasts", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const q = req.query as { page?: string; limit?: string };
-    const page = Math.max(1, Number(q.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(q.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(q);
 
     const [items, total] = await Promise.all([
       prisma.auditLog.findMany({
@@ -282,7 +279,7 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
 
   // ── Recipient preview (count before sending) ─────────────────────────
 
-  app.get("/notifications/recipient-count", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/notifications/recipient-count", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const q = req.query as { targetGroup?: string };
     const targetGroup = q.targetGroup ?? "CAPTAIN";
     const recipients = await resolveRecipients(targetGroup);

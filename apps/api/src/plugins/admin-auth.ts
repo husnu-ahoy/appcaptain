@@ -2,7 +2,7 @@ import fp from "fastify-plugin";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { AdminRole } from "@ahoy/shared";
+import { adminCan, type AdminPermission, type AdminRole } from "@ahoy/shared";
 import { env } from "../config/env.js";
 import { prisma } from "@ahoy/database";
 
@@ -18,7 +18,10 @@ declare module "fastify" {
   }
   interface FastifyInstance {
     requireAdminAuth: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
-    requireSuperAdmin: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    /** Hook that admits only roles holding `permission` (see ADMIN_PERMISSIONS in @ahoy/shared). */
+    requireAdminPermission: (
+      permission: AdminPermission,
+    ) => (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }
 
@@ -38,7 +41,7 @@ function extractCookie(req: FastifyRequest): string | null {
 export async function verifyAdminToken(token: string): Promise<AdminAuthUser | null> {
   let payload: { sub: string; email: string; role: AdminRole; jti?: string; iat?: number };
   try {
-    payload = jwt.verify(token, env.ADMIN_JWT_SECRET) as typeof payload;
+    payload = jwt.verify(token, env.ADMIN_JWT_SECRET, { algorithms: ["HS256"] }) as typeof payload;
   } catch {
     return null;
   }
@@ -100,15 +103,18 @@ export const adminAuthPlugin = fp(async (app) => {
     req.adminUser = user;
   });
 
-  app.decorate("requireSuperAdmin", async (req: FastifyRequest, reply: FastifyReply) => {
-    const token = extractCookie(req) ?? extractBearer(req);
-    const user = token ? await verifyAdminToken(token) : null;
-    if (!user) return reply.code(401).send({ message: "Unauthorized" });
-    if (user.role !== "SUPER_ADMIN") {
-      return reply.code(403).send({ message: "Forbidden: super admin only" });
-    }
-    req.adminUser = user;
-  });
+  app.decorate(
+    "requireAdminPermission",
+    (permission: AdminPermission) => async (req: FastifyRequest, reply: FastifyReply) => {
+      const token = extractCookie(req) ?? extractBearer(req);
+      const user = token ? await verifyAdminToken(token) : null;
+      if (!user) return reply.code(401).send({ message: "Unauthorized" });
+      if (!adminCan(user.role, permission)) {
+        return reply.code(403).send({ message: "Bu işlem için yetkin yok.", code: "ADMIN_FORBIDDEN" });
+      }
+      req.adminUser = user;
+    },
+  );
 });
 
 export function signAdminToken(user: AdminAuthUser): string {
@@ -116,6 +122,6 @@ export function signAdminToken(user: AdminAuthUser): string {
   return jwt.sign(
     { sub: user.id, email: user.email, role: user.role, jti },
     env.ADMIN_JWT_SECRET,
-    { expiresIn: "1h" },
+    { expiresIn: "1h", algorithm: "HS256" },
   );
 }

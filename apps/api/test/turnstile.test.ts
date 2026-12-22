@@ -47,9 +47,10 @@ before(async () => {
   const { buildApp } = await import("../src/app.ts");
   app = await buildApp();
   await app.ready();
-  customerToken = await new SignJWT({ email: "misafir@example.com" })
+  customerToken = await new SignJWT({ role: "authenticated", email: "misafir@example.com" })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject("customer-1")
+    .setAudience("authenticated")
     .setExpirationTime("10m")
     .sign(new TextEncoder().encode(SUPABASE_JWT_SECRET));
 });

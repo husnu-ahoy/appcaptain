@@ -1,8 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import { prisma } from "@ahoy/database";
+import { adminCan } from "@ahoy/shared";
 
 export async function adminDashboardRoutes(app: FastifyInstance) {
-  app.get("/dashboard", { onRequest: [app.requireAdminAuth] }, async () => {
+  app.get("/dashboard", { onRequest: [app.requireAdminPermission("dashboard.view")] }, async (req) => {
+    // Everyone sees the work queue; money and the audit trail only those who may open those pages.
+    const role = req.adminUser!.role;
+    const seesFinance = adminCan(role, "finance.read");
+    const seesAudit = adminCan(role, "audit.read");
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const tomorrow = new Date(today);
@@ -51,11 +56,13 @@ export async function adminDashboardRoutes(app: FastifyInstance) {
       prisma.boatDocument.count({ where: { status: "PENDING" } }),
       prisma.supportTicket.count({ where: { status: { in: ["OPEN", "IN_PROGRESS"] } } }),
       prisma.kycDocument.count({ where: { status: "PENDING" } }),
-      prisma.auditLog.findMany({
-        take: 15,
-        orderBy: { createdAt: "desc" },
-        include: { admin: { select: { fullName: true, email: true } } },
-      }),
+      seesAudit
+        ? prisma.auditLog.findMany({
+            take: 15,
+            orderBy: { createdAt: "desc" },
+            include: { admin: { select: { fullName: true, email: true } } },
+          })
+        : Promise.resolve([]),
     ]);
 
     const totalRevenue = revenueResult._sum.totalPrice ?? 0;
@@ -95,8 +102,8 @@ export async function adminDashboardRoutes(app: FastifyInstance) {
     const weeklyTrend = Array.from(trendMap.entries()).map(([date, v]) => ({
       date,
       count: v.count,
-      revenue: Math.round(v.revenue),
-      commission: Math.round(v.commission),
+      revenue: seesFinance ? Math.round(v.revenue) : 0,
+      commission: seesFinance ? Math.round(v.commission) : 0,
     }));
 
     return {
@@ -113,16 +120,21 @@ export async function adminDashboardRoutes(app: FastifyInstance) {
         cancelledBookings,
         completedBookings,
         todayBookings,
-        totalRevenue: Math.round(totalRevenue),
-        platformCommission: Math.round(platformCommission),
+        ...(seesFinance
+          ? {
+              totalRevenue: Math.round(totalRevenue),
+              platformCommission: Math.round(platformCommission),
+              commissionRate: commissionRate * 100,
+            }
+          : {}),
         cancellationRate,
-        commissionRate: commissionRate * 100,
         pendingVerifications,
         pendingSupportTickets,
         pendingKycDocs,
       },
       recentActivity,
       weeklyTrend,
+      access: { finance: seesFinance, audit: seesAudit },
     };
   });
 }

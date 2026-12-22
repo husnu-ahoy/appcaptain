@@ -1,6 +1,8 @@
 # Pull-request and main-branch checks (docs/deployment-security.md#ci).
-# Nothing here deploys or touches a real database: tests use an in-process
-# Postgres (PGlite) and a closed localhost port for DATABASE_URL.
+# Nothing here deploys or touches a real database: unit tests use an in-process
+# Postgres (PGlite) and a closed localhost port for DATABASE_URL; the integration
+# job uses a throwaway Postgres container.
+# Actions are pinned to a commit: a moved tag must not run new code with our token.
 name: CI
 
 on:
@@ -23,9 +25,11 @@ jobs:
       DATABASE_URL: postgresql://test:test@127.0.0.1:9/test
       DIRECT_URL: postgresql://test:test@127.0.0.1:9/test
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4, version comes from package.json "packageManager"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: pnpm
@@ -34,21 +38,81 @@ jobs:
         run: pnpm --filter @ahoy/database db:generate
       - name: Typecheck
         run: pnpm --filter "./packages/*" --filter @ahoy/api --filter @ahoy/web --filter @ahoy/captain --filter @ahoy/admin typecheck
-      - name: Unit, authorization and database tests
+      - name: Lint
+        run: pnpm --filter @ahoy/web --filter @ahoy/captain --filter @ahoy/admin lint
+      - name: Unit, authorization and database (RLS, grants, constraints) tests
         run: pnpm test
-      - name: Dependency audit (fails on critical)
-        run: pnpm audit --prod --audit-level=critical
-        # Admin (next 15.5.19) and studio (sanity) still carry critical advisories; flip
-        # this to blocking once docs/backend-roadmap.md B-9 is done.
-        continue-on-error: true
+      - name: Dependency audit (fails on a critical advisory in a deployed app)
+        run: pnpm audit:deployed
+
+  integration:
+    name: Authorization and race tests on Postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: integration
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres -d integration" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/integration?connection_limit=10
+      DIRECT_URL: postgresql://postgres@127.0.0.1:5432/integration
+      INTEGRATION_CONCURRENT: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ahoy/database db:generate
+      - run: pnpm test:integration
+
+  build:
+    name: Production build (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The site's address ends in /api/v1, the panels' does not (docs: deployment).
+          - { app: web, api: "http://127.0.0.1:9/api/v1" }
+          - { app: captain, api: "http://127.0.0.1:9" }
+          - { app: admin, api: "http://127.0.0.1:9" }
+    env:
+      DATABASE_URL: postgresql://test:test@127.0.0.1:9/test
+      DIRECT_URL: postgresql://test:test@127.0.0.1:9/test
+      NEXT_PUBLIC_API_URL: ${{ matrix.api }}
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-build-only
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ahoy/database db:generate
+      - run: pnpm turbo run build --filter=@ahoy/${{ matrix.app }} --env-mode=loose
 
   secret-scan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

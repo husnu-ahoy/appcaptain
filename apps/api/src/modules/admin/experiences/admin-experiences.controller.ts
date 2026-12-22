@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
+import { pageParams } from "../../../lib/query.js";
 
 const reviewStatusSchema = z
   .object({
@@ -16,7 +17,7 @@ const reviewStatusSchema = z
 
 export async function adminExperiencesRoutes(app: FastifyInstance) {
   // List experiences with filters (review queue + general management)
-  app.get("/experiences", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/experiences", { onRequest: [app.requireAdminPermission("experiences.read")] }, async (req) => {
     const query = req.query as {
       status?: string;
       category?: string;
@@ -25,9 +26,7 @@ export async function adminExperiencesRoutes(app: FastifyInstance) {
       limit?: string;
     };
 
-    const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(query);
 
     const where: Record<string, unknown> = {};
     if (query.status) where.status = query.status;
@@ -65,7 +64,7 @@ export async function adminExperiencesRoutes(app: FastifyInstance) {
   });
 
   // Get single experience detail for review
-  app.get("/experiences/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/experiences/:id", { onRequest: [app.requireAdminPermission("experiences.read")] }, async (req) => {
     const { id } = req.params as { id: string };
 
     const experience = await prisma.experience.findUnique({
@@ -80,7 +79,7 @@ export async function adminExperiencesRoutes(app: FastifyInstance) {
   });
 
   // Approve / request changes / reject a pending-review experience
-  app.patch("/experiences/:id/status", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/experiences/:id/status", { onRequest: [app.requireAdminPermission("experiences.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = reviewStatusSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");

@@ -25,7 +25,7 @@ type LinkTarget = { kind: 'internal' | 'external'; href: string }
 
 export function safeHref(raw: string): LinkTarget | null {
   const href = raw.trim()
-  if (/^\/(?!\/)[^\s]*$/.test(href) || /^#[\w-]*$/.test(href)) return { kind: 'internal', href }
+  if (/^\/(?![/\\])[^\s\\]*$/.test(href) || /^#[\w-]*$/.test(href)) return { kind: 'internal', href }
   if ((/^https:\/\/[^\s]+$/i.test(href) && allowedHttps(href)) || /^tel:\+?[\d\s-]+$/i.test(href) || /^mailto:[^\s@]+@[^\s@]+$/i.test(href)) {
     return { kind: 'external', href }
   }

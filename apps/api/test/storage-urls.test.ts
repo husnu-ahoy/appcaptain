@@ -12,6 +12,7 @@ import type { FastifyInstance } from "fastify";
  */
 
 const db = await import("@ahoy/database");
+const { uploadedFile } = await import("../src/lib/upload-check.ts");
 const { signAdminToken } = await import("../src/plugins/admin-auth.ts");
 const { isProjectStorageUrl, STORAGE_URL_MESSAGE } = await import("../src/modules/admin/kyc/storage-url.ts");
 const { isAvatarUrlInProject } = await import("../src/modules/profile/services/profile.service.ts");
@@ -28,23 +29,24 @@ const OBJECT = `${PROJECT}/storage/v1/object/public/boat-photos/profiles/u1/a.jp
 // ── Pure checks ────────────────────────────────────────────────────────────
 
 test("KYC: only https links into this project's Storage object path are accepted", () => {
-  assert.equal(isProjectStorageUrl(`${PROJECT}/storage/v1/object/public/kyc/x.pdf`, PROJECT), true);
+  assert.equal(isProjectStorageUrl(`${PROJECT}/storage/v1/object/authenticated/kyc/x.pdf`, PROJECT), true);
   assert.equal(isProjectStorageUrl(`${PROJECT}/storage/v1/object/sign/kyc/x.pdf?token=abc`, PROJECT), true);
   for (const bad of [
-    "https://evil.example/storage/v1/object/public/kyc/x.pdf", // foreign host
-    "https://other.supabase.co/storage/v1/object/public/kyc/x.pdf", // another tenant
+    `${PROJECT}/storage/v1/object/public/kyc/x.pdf`, // identity papers in a public bucket
+    "https://evil.example/storage/v1/object/sign/kyc/x.pdf", // foreign host
+    "https://other.supabase.co/storage/v1/object/sign/kyc/x.pdf", // another tenant
     `${PROJECT}/storage/v1/bucket/kyc`, // not an object path
     `${PROJECT}/`,
-    `http://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/kyc/x.pdf`, // plain http
+    `http://abcdefghijklmnopqrst.supabase.co/storage/v1/object/sign/kyc/x.pdf`, // plain http
     "javascript:alert(1)",
     "not a url",
   ]) {
     assert.equal(isProjectStorageUrl(bad, PROJECT), false, bad);
   }
   // Without SUPABASE_URL any *.supabase.co host passes, but nothing else.
-  assert.equal(isProjectStorageUrl("https://other.supabase.co/storage/v1/object/public/kyc/x.pdf", undefined), true);
-  assert.equal(isProjectStorageUrl("https://other.supabase.co.evil.example/storage/v1/object/public/x", undefined), false);
-  assert.equal(isProjectStorageUrl("https://evil.example/storage/v1/object/public/x", undefined), false);
+  assert.equal(isProjectStorageUrl("https://other.supabase.co/storage/v1/object/sign/kyc/x.pdf", undefined), true);
+  assert.equal(isProjectStorageUrl("https://other.supabase.co.evil.example/storage/v1/object/sign/x", undefined), false);
+  assert.equal(isProjectStorageUrl("https://evil.example/storage/v1/object/sign/x", undefined), false);
 });
 
 test("avatarUrl must be a public Supabase Storage object (shared schema) and in this project (API)", () => {
@@ -101,8 +103,9 @@ test("experience photo path must stay inside the captain's own experience folder
     );
   }
 
-  // A path in the right folder passes the check and reaches the storage step,
-  // which in tests fails only because Supabase is not configured.
+  // A path in the right folder reaches the content check, and a real photo reaches
+  // the storage step, which in tests fails only because Supabase is not configured.
+  uploadedFile.readHead = async () => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]);
   await assert.rejects(
     experiences.registerPhoto(expId, captainId, "cap_1/exp_1/uuid-photo.jpg"),
     (err: unknown) => !(err instanceof HttpError) && /Supabase is not configured/.test(String((err as Error).message)),
@@ -191,7 +194,7 @@ test("KYC route accepts a Supabase Storage object link (and no link at all)", as
   created = [];
   const ok = await call("POST", "/api/v1/admin/kyc/profiles/p1", {
     token: superToken,
-    payload: { type: "PASSPORT", publicUrl: "https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/kyc/passport.pdf" },
+    payload: { type: "PASSPORT", publicUrl: "https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/sign/kyc/passport.pdf" },
   });
   assert.equal(ok.statusCode, 200, ok.body);
   const none = await call("POST", "/api/v1/admin/kyc/profiles/p1", { token: superToken, payload: { type: "SELFIE" } });

@@ -1,5 +1,6 @@
 export * from "./security";
 export * from "./enums";
+export * from "./admin-permissions";
 export * from "./constants";
 export * from "./onboarding";
 export * from "./experience";

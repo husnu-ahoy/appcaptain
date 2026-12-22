@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import WebSocket from "ws";
 import { env } from "../config/env.js";
+import { HttpError } from "./errors.js";
 
 let client: SupabaseClient | null = null;
 
@@ -33,4 +34,10 @@ export const EXPERIENCE_PHOTOS_BUCKET = env.SUPABASE_EXPERIENCE_PHOTOS_BUCKET;
 /** Build the public URL for an object in a public bucket. */
 export function publicUrl(bucket: string, path: string): string {
   return getSupabaseAdmin().storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
+/** Storage's own error text stays in the log; the client gets a neutral answer. */
+export function storageUnavailable(error: { message: string }): HttpError {
+  console.error("supabase storage:", error.message);
+  return new HttpError(502, "Dosya yükleme bağlantısı oluşturulamadı. Lütfen tekrar dene.", "STORAGE_ERROR");
 }

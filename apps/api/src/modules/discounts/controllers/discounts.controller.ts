@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import {
   DiscountTarget,
+  adminCan,
   type CreateDiscountInput,
   type DiscountListQuery,
   type UpdateDiscountInput,
@@ -38,7 +39,7 @@ const searchQuery = (req: FastifyRequest) =>
 
 const actorOf = (req: FastifyRequest): DiscountActor => {
   if (req.adminUser) return { userId: req.adminUser.id, isAdmin: true };
-  return { userId: req.authUser!.id, isAdmin: req.authUser!.role === "ADMIN" };
+  return { userId: req.authUser!.id, isAdmin: false };
 };
 
 /**
@@ -52,7 +53,13 @@ export async function adminDiscountRoutes(app: FastifyInstance) {
     const cookieToken = req.cookies?.[ADMIN_TOKEN_COOKIE] ?? null;
     if (cookieToken) {
       const adminUser = await verifyAdminToken(cookieToken);
-      if (adminUser) { req.adminUser = adminUser; return; }
+      if (adminUser) {
+        if (!adminCan(adminUser.role, "discounts.manage")) {
+          return reply.code(403).send({ message: "Bu işlem için yetkin yok.", code: "ADMIN_FORBIDDEN" });
+        }
+        req.adminUser = adminUser;
+        return;
+      }
       // Cookie present but invalid — reject rather than falling through to captain auth
       return reply.code(401).send({ message: "Unauthorized" });
     }

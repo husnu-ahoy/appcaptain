@@ -40,7 +40,13 @@ after(async () => {
 beforeEach(() => {
   stub(db.prisma.adminUser).findUnique = async (args: never) => {
     const { where } = args as unknown as { where: { email?: string; id?: string } };
-    return where.email === ADMIN.email || where.id === ADMIN.id ? ADMIN : null;
+    return where.id === ADMIN.id ? ADMIN : null;
+  };
+  // Sign-in looks the address up without regard to case.
+  stub(db.prisma.adminUser).findFirst = async (args: never) => {
+    const { where } = args as unknown as { where: { email: { equals: string; mode: string } } };
+    assert.equal(where.email.mode, "insensitive");
+    return where.email.equals.toLowerCase() === ADMIN.email ? ADMIN : null;
   };
   // The old per-e-mail counter lived in system_settings; nothing may touch it any more.
   const settings = stub(db.prisma.systemSetting);
@@ -63,10 +69,11 @@ test("an unknown e-mail and a wrong password get the same answer", async () => {
   assert.equal(unknown.json().message, "E-posta veya şifre hatalı");
 });
 
-test("a successful sign-in sets a Lax, HttpOnly cookie and returns the token", async () => {
+test("a successful sign-in sets a Lax, HttpOnly cookie; the token never reaches page scripts", async () => {
   const res = await login(ADMIN.email, RIGHT_ONE);
   assert.equal(res.statusCode, 200);
-  assert.ok(res.json().token);
+  assert.equal(res.json().token, undefined);
+  assert.equal(res.json().admin.email, ADMIN.email);
   const cookie = String(res.headers["set-cookie"]);
   assert.match(cookie, /^admin_token=/);
   assert.match(cookie, /SameSite=Lax/i);

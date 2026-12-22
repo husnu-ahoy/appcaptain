@@ -4,17 +4,19 @@ import { prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { DOCUMENTS_BUCKET, getSupabaseAdmin, PHOTOS_BUCKET } from "../../../lib/supabase.js";
+import { boatFolder, isOwnedStoragePath } from "../../boat-onboarding/storage-paths.js";
 import { sendBoatRejectionEmail, sendBoatApprovalEmail } from "../../../lib/email.js";
+import { pageParams } from "../../../lib/query.js";
 
 const statusSchema = z.object({
   status: z.enum(["DRAFT", "PENDING_REVIEW", "ACTIVE", "REJECTED", "SUSPENDED"]),
-  rejectionReason: z.string().optional(),
+  rejectionReason: z.string().trim().max(2000).optional(),
 });
 
 const bulkStatusSchema = z.object({
   ids: z.array(z.string()).min(1).max(100),
   status: z.enum(["ACTIVE", "SUSPENDED", "REJECTED"]),
-  rejectionReason: z.string().optional(),
+  rejectionReason: z.string().trim().max(2000).optional(),
 });
 
 const bulkDeleteSchema = z.object({
@@ -31,20 +33,20 @@ const editBoatSchema = z.object({
 });
 
 const editPricingSchema = z.object({
-  price: z.number().positive(),
-  currency: z.string().length(3).default("TRY"),
+  price: z.number().positive().max(99_999_999),
+  currency: z.enum(["TRY", "EUR", "USD", "GBP"]).default("TRY"),
 });
 
 /** Signed document links live just long enough to open the file. */
 const DOCUMENT_URL_TTL_SECONDS = 60;
 
 const reorderPhotosSchema = z.object({
-  photos: z.array(z.object({ id: z.string(), sortOrder: z.number().int() })).min(1),
+  photos: z.array(z.object({ id: z.string(), sortOrder: z.number().int().min(0).max(10_000) })).min(1).max(200),
 });
 
 export async function adminBoatsRoutes(app: FastifyInstance) {
   // List available boat type keys (for filter dropdown)
-  app.get("/boats/types", { onRequest: [app.requireAdminAuth] }, async () => {
+  app.get("/boats/types", { onRequest: [app.requireAdminPermission("listings.read")] }, async () => {
     const types = await prisma.boatTypeOption.findMany({
       orderBy: { sortOrder: "asc" },
       select: { key: true, label: true },
@@ -53,7 +55,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // Distinct city/region/country values for location filter suggestions
-  app.get("/boats/cities", { onRequest: [app.requireAdminAuth] }, async () => {
+  app.get("/boats/cities", { onRequest: [app.requireAdminPermission("listings.read")] }, async () => {
     const rows = await prisma.boatFeatureValue.findMany({
       where: { featureKey: { in: ["city", "region", "country", "marina"] }, value: { not: null } },
       select: { value: true },
@@ -65,7 +67,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // List all boats with filters
-  app.get("/boats", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/boats", { onRequest: [app.requireAdminPermission("listings.read")] }, async (req) => {
     const query = req.query as {
       status?: string;
       search?: string;
@@ -79,9 +81,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
       limit?: string;
     };
 
-    const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(query);
 
     const where: Record<string, unknown> = {};
     if (query.status) where.status = query.status;
@@ -152,7 +152,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // Get single boat detail with stats
-  app.get("/boats/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/boats/:id", { onRequest: [app.requireAdminPermission("listings.read")] }, async (req) => {
     const { id } = req.params as { id: string };
 
     const [boat, reservationStats, reviewStats] = await Promise.all([
@@ -210,7 +210,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // Edit core boat fields
-  app.patch("/boats/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/boats/:id", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = editBoatSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
@@ -237,7 +237,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // Update single boat status (approve / reject / suspend)
-  app.patch("/boats/:id/status", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/boats/:id/status", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = statusSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
@@ -290,7 +290,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // Edit pricing for a specific listing model
-  app.patch("/boats/:id/pricing/:listingModelKey", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/boats/:id/pricing/:listingModelKey", { onRequest: [app.requireAdminPermission("listings.pricing")] }, async (req) => {
     const { id, listingModelKey } = req.params as { id: string; listingModelKey: string };
     const parsed = editPricingSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
@@ -316,7 +316,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   // Short-lived signed URL for a private boat document (insurance, licence…).
   // The bucket is private and documents carry no public URL, so this is the
   // only way a reviewer can see the file before approving it (audit A-19).
-  app.get("/boats/:id/documents/:documentId/url", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/boats/:id/documents/:documentId/url", { onRequest: [app.requireAdminPermission("documents.read")] }, async (req) => {
     const { id, documentId } = req.params as { id: string; documentId: string };
 
     const doc = await prisma.boatDocument.findFirst({
@@ -345,14 +345,16 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // Delete a photo
-  app.delete("/boats/:id/photos/:photoId", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.delete("/boats/:id/photos/:photoId", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const { id, photoId } = req.params as { id: string; photoId: string };
 
     const photo = await prisma.boatPhoto.findFirst({ where: { id: photoId, boatId: id } });
     if (!photo) throw new HttpError(404, "Photo not found", "NOT_FOUND");
 
     try {
-      await getSupabaseAdmin().storage.from(PHOTOS_BUCKET).remove([photo.storagePath]);
+      if (isOwnedStoragePath(photo.storagePath, boatFolder(id))) {
+        await getSupabaseAdmin().storage.from(PHOTOS_BUCKET).remove([photo.storagePath]);
+      }
     } catch {
       // Storage deletion failure is non-fatal — remove DB record regardless
     }
@@ -364,11 +366,20 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
       if (next) await prisma.boatPhoto.update({ where: { id: next.id }, data: { isCover: true } });
     }
 
+    await createAuditLog({
+      adminId: req.adminUser!.id,
+      action: "BOAT_PHOTO_DELETED",
+      targetType: "Boat",
+      targetId: id,
+      metadata: { photoId },
+      ip: req.ip,
+    });
+
     return { deleted: photoId };
   });
 
   // Reorder photos
-  app.patch("/boats/:id/photos/reorder", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/boats/:id/photos/reorder", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = reorderPhotosSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
@@ -386,7 +397,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // Set a photo as cover
-  app.patch("/boats/:id/photos/:photoId/cover", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/boats/:id/photos/:photoId/cover", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const { id, photoId } = req.params as { id: string; photoId: string };
 
     const photo = await prisma.boatPhoto.findFirst({ where: { id: photoId, boatId: id } });
@@ -401,7 +412,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // Bulk status change (approve / suspend / reject multiple boats)
-  app.post("/boats/bulk-status", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.post("/boats/bulk-status", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const parsed = bulkStatusSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
 
@@ -429,26 +440,27 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   });
 
   // Bulk delete boats
-  app.delete("/boats/bulk", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.delete("/boats/bulk", { onRequest: [app.requireAdminPermission("listings.delete")] }, async (req) => {
     const parsed = bulkDeleteSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
 
     const { ids } = parsed.data;
 
-    await prisma.$transaction(async (tx) => {
-      const reservations = await tx.reservation.findMany({
-        where: { boatId: { in: ids } },
-        select: { id: true },
-      });
-      const reservationIds = reservations.map((r) => r.id);
-
-      if (reservationIds.length > 0) {
-        await tx.payout.deleteMany({ where: { reservationId: { in: reservationIds } } });
-        await tx.review.deleteMany({ where: { reservationId: { in: reservationIds } } });
-        await tx.reservation.deleteMany({ where: { id: { in: reservationIds } } });
+    // bookings → booking_payments cascade on delete. The same rule as for captains
+    // (onboarding.service deleteBoat): a boat with history is suspended, never erased.
+    const count = await prisma.$transaction(async (tx) => {
+      const [bookings, reservations] = await Promise.all([
+        tx.booking.count({ where: { boatId: { in: ids } } }),
+        tx.reservation.count({ where: { boatId: { in: ids } } }),
+      ]);
+      if (bookings + reservations > 0) {
+        throw new HttpError(
+          409,
+          "Seçilen teknelerden en az birinin rezervasyon geçmişi var, silinemez. Yayından kaldırmak için askıya al.",
+          "BOAT_HAS_BOOKINGS"
+        );
       }
-
-      await tx.boat.deleteMany({ where: { id: { in: ids } } });
+      return (await tx.boat.deleteMany({ where: { id: { in: ids } } })).count;
     });
 
     await createAuditLog({
@@ -456,10 +468,10 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
       action: "BULK_BOATS_DELETED",
       targetType: "Boat",
       targetId: ids.join(","),
-      metadata: { ids, count: ids.length },
+      metadata: { ids, count },
       ip: req.ip,
     });
 
-    return { deleted: ids.length };
+    return { deleted: count };
   });
 }

@@ -1,8 +1,9 @@
 import type { FastifyInstance } from "fastify";
 import { prisma } from "@ahoy/database";
+import { pageParams } from "../../../lib/query.js";
 
 export async function adminAuditLogRoutes(app: FastifyInstance) {
-  app.get("/audit-log", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.get("/audit-log", { onRequest: [app.requireAdminPermission("audit.read")] }, async (req) => {
     const q = req.query as {
       action?: string;
       adminId?: string;
@@ -10,9 +11,7 @@ export async function adminAuditLogRoutes(app: FastifyInstance) {
       page?: string;
       limit?: string;
     };
-    const page = Math.max(1, Number(q.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(q.limit ?? 50)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(q, { defaultLimit: 50 });
 
     const where: Record<string, unknown> = {};
     if (q.action) where.action = q.action;

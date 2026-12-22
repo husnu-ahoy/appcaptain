@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 
 const TABS = [
   { href: "/settings", label: "Genel", exact: true },
-  { href: "/settings/api-keys", label: "API Entegrasyonları" },
   { href: "/settings/admins", label: "Yöneticiler" },
   { href: "/settings/feature-flags", label: "Feature Flags" },
 ];

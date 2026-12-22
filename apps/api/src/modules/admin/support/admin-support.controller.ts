@@ -6,6 +6,7 @@ import { HttpError } from "../../../lib/errors.js";
 import { sendTicketReplyEmail, sendTicketConfirmationEmail } from "../../../lib/email.js";
 import { assertTurnstile } from "../../../lib/turnstile.js";
 import { RateLimiter } from "../../../lib/rate-limit.js";
+import { pageParams } from "../../../lib/query.js";
 
 /**
  * The public ticket form needs no account, so it is limited per network
@@ -71,16 +72,16 @@ export async function adminSupportRoutes(app: FastifyInstance) {
     }
 
     const parsed = z.object({
-      subject: z.string().min(3).max(200),
-      body: z.string().min(10).max(5000),
-      guestEmail: z.string().email(),
-      guestName: z.string().min(1).max(200),
-      guestPhone: z.string().optional(),
-      userId: z.string().optional(),
+      subject: z.string().trim().min(3).max(200),
+      body: z.string().trim().min(10).max(5000),
+      guestEmail: z.string().trim().email().max(254),
+      guestName: z.string().trim().min(1).max(200),
+      guestPhone: z.string().trim().max(40).optional(),
+      // No userId: an anonymous form must not attach a ticket to somebody's account (A-25).
     }).safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
 
-    const { subject, body, guestEmail, guestName, guestPhone, userId } = parsed.data;
+    const { subject, body, guestEmail, guestName, guestPhone } = parsed.data;
 
     const ticket = await prisma.supportTicket.create({
       data: {
@@ -88,7 +89,6 @@ export async function adminSupportRoutes(app: FastifyInstance) {
         guestEmail,
         guestName,
         guestPhone,
-        userId,
         messages: {
           create: { fromAdmin: false, body },
         },
@@ -106,7 +106,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
 
   // ── List tickets ──────────────────────────────────────────────────────
 
-  app.get("/support/tickets", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/support/tickets", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const q = req.query as {
       status?: string;
       priority?: string;
@@ -115,9 +115,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
       page?: string;
       limit?: string;
     };
-    const page = Math.max(1, Number(q.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(q.limit ?? 25)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(q, { defaultLimit: 25 });
 
     const where: Prisma.SupportTicketWhereInput = {};
     if (q.status) where.status = q.status as Prisma.EnumTicketStatusFilter["equals"];
@@ -154,7 +152,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
 
   // ── Single ticket ─────────────────────────────────────────────────────
 
-  app.get("/support/tickets/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/support/tickets/:id", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const ticket = await prisma.supportTicket.findUnique({
       where: { id },
@@ -166,7 +164,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
 
   // ── Update status / priority / assignment ─────────────────────────────
 
-  app.patch("/support/tickets/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/support/tickets/:id", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({
       status: z.enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"]).optional(),
@@ -210,7 +208,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
   });
 
   // Assign to self shortcut
-  app.post("/support/tickets/:id/assign-me", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.post("/support/tickets/:id/assign-me", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const ticket = await prisma.supportTicket.findUnique({ where: { id } });
     if (!ticket) throw new HttpError(404, "Ticket not found", "NOT_FOUND");
@@ -238,7 +236,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
 
   // ── Reply (admin → guest) ─────────────────────────────────────────────
 
-  app.post("/support/tickets/:id/reply", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.post("/support/tickets/:id/reply", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({
       body: z.string().min(1).max(5000),
@@ -290,7 +288,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
 
   // ── Internal note ─────────────────────────────────────────────────────
 
-  app.post("/support/tickets/:id/notes", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.post("/support/tickets/:id/notes", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ body: z.string().min(1).max(2000) }).safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "body is required", "BAD_REQUEST");
@@ -306,7 +304,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
     return { note };
   });
 
-  app.delete("/support/tickets/:ticketId/notes/:noteId", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.delete("/support/tickets/:ticketId/notes/:noteId", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { ticketId, noteId } = req.params as { ticketId: string; noteId: string };
     const note = await prisma.ticketNote.findFirst({ where: { id: noteId, ticketId } });
     if (!note) throw new HttpError(404, "Note not found", "NOT_FOUND");
@@ -322,7 +320,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
 
   // ── Create ticket (admin manual) ──────────────────────────────────────
 
-  app.post("/support/tickets/admin-create", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.post("/support/tickets/admin-create", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const parsed = z.object({
       subject: z.string().min(3).max(200),
       body: z.string().min(1).max(5000),
@@ -359,7 +357,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
 
   // ── Response templates ────────────────────────────────────────────────
 
-  app.get("/support/templates", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/support/templates", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const q = req.query as { category?: string };
     const where: Prisma.ResponseTemplateWhereInput = {};
     if (q.category) where.category = q.category;
@@ -370,7 +368,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
     return { templates };
   });
 
-  app.post("/support/templates", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.post("/support/templates", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const parsed = z.object({
       name: z.string().min(1).max(100),
       body: z.string().min(1).max(5000),
@@ -392,7 +390,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
     return { template };
   });
 
-  app.patch("/support/templates/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.patch("/support/templates/:id", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({
       name: z.string().min(1).max(100).optional(),
@@ -408,7 +406,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
     return { template };
   });
 
-  app.delete("/support/templates/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.delete("/support/templates/:id", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const existing = await prisma.responseTemplate.findUnique({ where: { id } });
     if (!existing) throw new HttpError(404, "Template not found", "NOT_FOUND");

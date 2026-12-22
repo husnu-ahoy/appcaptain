@@ -15,6 +15,8 @@ export function isProjectStorageUrl(value: string, supabaseUrl: string | undefin
     return false;
   }
   if (url.protocol !== "https:" || !url.pathname.startsWith("/storage/v1/object/")) return false;
+  // Identity papers never belong in a public bucket, where anyone with the link can open them.
+  if (url.pathname.startsWith("/storage/v1/object/public/")) return false;
   if (supabaseUrl) {
     try {
       return url.hostname === new URL(supabaseUrl).hostname;
@@ -25,4 +27,4 @@ export function isProjectStorageUrl(value: string, supabaseUrl: string | undefin
   return url.hostname.endsWith(".supabase.co");
 }
 
-export const STORAGE_URL_MESSAGE = "Belge bağlantısı bu projenin Supabase depolamasında olmalı";
+export const STORAGE_URL_MESSAGE = "Belge bağlantısı bu projenin Supabase depolamasındaki özel (herkese açık olmayan) bir dosya olmalı";

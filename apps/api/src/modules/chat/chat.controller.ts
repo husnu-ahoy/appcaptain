@@ -6,6 +6,7 @@ import { HttpError } from "../../lib/errors.js";
 import { assertTurnstile, turnstileMode } from "../../lib/turnstile.js";
 import { parseDetailed } from "../../lib/validate.js";
 import { HARD_DEADLINE_MS, chatEnabled, chatModel, runChatTurn, type ChatEvent } from "./chat.agent.js";
+import { RateLimiter } from "../../lib/rate-limit.js";
 import { instanceLimiter, ipLimiter, sessionLimiter } from "./chat.limits.js";
 import { SUPPORT_WHATSAPP_URL } from "./chat.prompt.js";
 import { issueSession, readSession, type ChatSession } from "./chat.session.js";
@@ -66,6 +67,13 @@ export const chatRequestSchema = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["messages"], message: "Conversation too long" });
     }
   });
+
+/**
+ * Each answer costs money. The limits in chat.limits.ts are per server instance and
+ * stop a burst cheaply; these daily ones are counted in Postgres for all instances.
+ */
+const dailyMessages = new RateLimiter("chat-message:ip", [{ limit: 400, ms: 24 * 60 * 60_000 }]);
+const dailySessions = new RateLimiter("chat-session:ip", [{ limit: 60, ms: 24 * 60 * 60_000 }]);
 
 type ChatRequest = z.infer<typeof chatRequestSchema>;
 
@@ -140,12 +148,16 @@ export async function chatRoutes(app: FastifyInstance) {
     if (ipWait) throw tooMany(reply, ipWait);
     const instanceWait = instanceLimiter.take("all");
     if (instanceWait) throw tooMany(reply, instanceWait);
+    const day = await dailyMessages.hit(req.ip);
+    if (!day.ok) throw tooMany(reply, Math.ceil(day.retryAfterMs / 1000));
 
     let session: ChatSession | null = readSession(body.session);
     let newToken: string | null = null;
     if (!session) {
       const sessionWait = sessionLimiter.take(req.ip);
       if (sessionWait) throw tooMany(reply, sessionWait);
+      const sessions = await dailySessions.hit(req.ip);
+      if (!sessions.ok) throw tooMany(reply, Math.ceil(sessions.retryAfterMs / 1000));
       await assertTurnstile(req, "chat");
       const issued = issueSession();
       session = issued.session;

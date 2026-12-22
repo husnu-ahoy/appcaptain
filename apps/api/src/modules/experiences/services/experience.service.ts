@@ -9,10 +9,12 @@ import {
 } from "@ahoy/shared";
 import { badRequest, forbidden, notFound } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
+import { assertUploadedFile } from "../../../lib/upload-check.js";
 import {
   EXPERIENCE_PHOTOS_BUCKET,
   getSupabaseAdmin,
   publicUrl,
+  storageUnavailable,
 } from "../../../lib/supabase.js";
 import { assertOwnedStoragePath } from "../../boat-onboarding/storage-paths.js";
 import { assertEditableStatus, assertStatusToggle } from "../authorization.js";
@@ -146,7 +148,7 @@ export async function createPhotoUploadUrl(id: string, captainId: string, fileNa
   const { data, error } = await getSupabaseAdmin()
     .storage.from(EXPERIENCE_PHOTOS_BUCKET)
     .createSignedUploadUrl(path);
-  if (error) throw badRequest(error.message);
+  if (error) throw storageUnavailable(error);
   return {
     bucket: EXPERIENCE_PHOTOS_BUCKET,
     path,
@@ -166,6 +168,7 @@ export async function registerPhoto(
   // The browser sends the path back; only the experience's own folder is
   // accepted so a captain cannot attach another captain's object (audit A-20).
   assertOwnedStoragePath(storagePath, experienceFolder(captainId, id));
+  await assertUploadedFile(EXPERIENCE_PHOTOS_BUCKET, storagePath, "photo");
   const url = publicUrl(EXPERIENCE_PHOTOS_BUCKET, storagePath);
   const photoUrls = exp.photoUrls.includes(url) ? exp.photoUrls : [...exp.photoUrls, url];
   const data: { photoUrls: string[]; coverPhotoUrl?: string } = { photoUrls };

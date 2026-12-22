@@ -6,7 +6,7 @@ import { captainAuthPlugin } from "./plugins/captain-auth.js";
 import { customerAuthPlugin } from "./plugins/customer-auth.js";
 import { adminAuthPlugin } from "./plugins/admin-auth.js";
 import { registerRoutes } from "./routes/index.js";
-import { HttpError } from "./lib/errors.js";
+import { asClientError, HttpError } from "./lib/errors.js";
 import { turnstileMode } from "./lib/turnstile.js";
 import { captainOrigins, adminOrigins, webOrigins, env } from "./config/env.js";
 
@@ -89,7 +89,23 @@ export async function buildApp() {
   // into each plugin context when the plugin is created, so a handler set after
   // registerRoutes() never ran (field errors were dropped and 500s echoed
   // internal messages through Fastify's default handler).
-  app.setErrorHandler((error: FastifyError, req, reply) => {
+  // JSON API: nothing here is meant to be framed, sniffed, cached by a shared proxy
+  // when it belongs to a signed-in person, or to run as a document.
+  app.addHook("onSend", async (req, reply, payload) => {
+    reply.header("x-content-type-options", "nosniff");
+    reply.header("referrer-policy", "no-referrer");
+    reply.header("x-frame-options", "DENY");
+    reply.header("content-security-policy", "default-src 'none'; frame-ancestors 'none'");
+    if (isDeployed) reply.header("strict-transport-security", "max-age=31536000; includeSubDomains");
+    if (!reply.hasHeader("cache-control") && (req.headers.authorization || req.headers.cookie)) {
+      reply.header("cache-control", "private, no-store");
+    }
+    return payload;
+  });
+
+  app.setErrorHandler((raw: FastifyError, req, reply) => {
+    const error = asClientError(raw) ?? raw;
+    if (error !== raw) req.log.warn({ err: raw }, "refused by the database or a schema");
     if (error instanceof HttpError) {
       const enriched = error as HttpError & { details?: unknown; fields?: unknown; retryAfterSeconds?: number };
       if (enriched.retryAfterSeconds) reply.header("Retry-After", String(enriched.retryAfterSeconds));
@@ -111,7 +127,7 @@ export async function buildApp() {
     return reply.code(statusCode).send({ message: error.message ?? "Bad Request", code: error.code });
   });
 
-  await app.register(authPlugin); // legacy JWT (phase 0)
+  await app.register(authPlugin); // captain access tokens
   await app.register(captainAuthPlugin);
   await app.register(customerAuthPlugin); // web müşterileri (Supabase oturumu)
   await app.register(adminAuthPlugin);

@@ -18,29 +18,12 @@ export async function listCaptainPayments(
 
 export async function getPayment(
   id: string,
-  requesterId: string,
-  isAdmin: boolean
+  requesterId: string
 ) {
   const payment = await bookingPaymentRepository.getById(id);
   if (!payment) throw notFound("Ödeme bulunamadı");
-  if (!isAdmin && payment.captainId !== requesterId) {
+  if (payment.captainId !== requesterId) {
     throw forbidden("Bu ödemeye erişim yetkiniz yok");
   }
   return payment;
-}
-
-export async function markPaid(
-  id: string,
-  method?: string | null,
-  note?: string | null
-) {
-  const payment = await bookingPaymentRepository.getById(id);
-  if (!payment) throw notFound("Ödeme bulunamadı");
-  return bookingPaymentRepository.markPaid(id, method, note);
-}
-
-export async function markPayout(id: string) {
-  const payment = await bookingPaymentRepository.getById(id);
-  if (!payment) throw notFound("Ödeme bulunamadı");
-  return bookingPaymentRepository.markPayout(id);
 }

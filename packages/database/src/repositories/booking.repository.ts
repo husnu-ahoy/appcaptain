@@ -7,6 +7,10 @@ import type {
   CreateBookingInput,
 } from "@ahoy/shared";
 
+export type RejectBookingResult =
+  | { ok: true; booking: BookingDTO }
+  | { ok: false; reason: "closed" | "paid" };
+
 export interface BookingRepository {
   /** Returns the existing overlapping PENDING/APPROVED booking, if any. */
   findConflict(
@@ -28,14 +32,22 @@ export interface BookingRepository {
   ): Promise<BookingListResponse>;
   /** PENDING → APPROVED, refused if another APPROVED booking overlaps (boat row locked). */
   approveIfPending(id: string, totalPrice?: number | null): Promise<ApproveBookingResult>;
-  /** PENDING/APPROVED → REJECTED; returns null when the booking is already closed. */
-  rejectIfOpen(id: string, rejectionNote?: string | null): Promise<BookingDTO | null>;
+  /** PENDING/APPROVED → REJECTED, unless it is already closed or its payment was collected. */
+  rejectIfOpen(id: string, rejectionNote?: string | null): Promise<RejectBookingResult>;
   /** Boat owner (Profile id) — used to scope captain access. */
   getBoatCaptainId(boatId: string): Promise<string | null>;
-  /** Owner and listing status, used to refuse bookings on non-ACTIVE boats. */
+  /** What a booking request is checked against: status, capacity and the rental models on offer. */
   getBoatForBooking(
     boatId: string
-  ): Promise<{ ownerId: string; status: string; structuredRules: Record<string, unknown> | null } | null>;
+  ): Promise<{
+    ownerId: string;
+    status: string;
+    structuredRules: Record<string, unknown> | null;
+    /** Most guests the captain allows; null when not stated. */
+    capacity: number | null;
+    /** Empty when the boat has no price at all. */
+    listingModelKeys: string[];
+  } | null>;
   /** Future busy ranges for availability calendars. */
   listAvailability(boatId: string): Promise<BookingBlockedRange[]>;
   /** Logged-in customer's own bookings — matched by account email (no customerId column exists). */

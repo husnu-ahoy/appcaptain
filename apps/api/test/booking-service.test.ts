@@ -135,8 +135,14 @@ test("another captain cannot approve or reject the booking", async () => {
 });
 
 test("rejecting an already closed booking is a 409", async () => {
-  repo.rejectIfOpen = async () => null;
+  repo.rejectIfOpen = async () => ({ ok: false, reason: "closed" });
   assert.equal(await status(rejectBooking("bk_1", "cap_1", "dolu")), 409);
+});
+
+test("a booking whose payment was collected cannot be cancelled by the captain", async () => {
+  repo.rejectIfOpen = async () => ({ ok: false, reason: "paid" });
+  await assert.rejects(rejectBooking("bk_1", "cap_1", null), (e: { statusCode: number; message: string }) =>
+    e.statusCode === 409 && /Ödemesi alınmış/.test(e.message));
 });
 
 /* ---------------------- İstanbul: chosen extras ---------------------- */

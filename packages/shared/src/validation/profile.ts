@@ -14,6 +14,11 @@ export const SUPABASE_PUBLIC_OBJECT_PATH = "/storage/v1/object/public/";
 const SUPABASE_PUBLIC_OBJECT_URL =
   /^https:\/\/[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.supabase\.co\/storage\/v1\/object\/public\/\S+$/;
 
+/** Any object of a Supabase Storage bucket: public, signed or authenticated. */
+export function isSupabaseObjectUrl(value: string): boolean {
+  return /^https:\/\/[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.supabase\.co\/storage\/v1\/object\/\S+$/.test(value);
+}
+
 export function isSupabasePublicObjectUrl(value: string): boolean {
   return SUPABASE_PUBLIC_OBJECT_URL.test(value);
 }

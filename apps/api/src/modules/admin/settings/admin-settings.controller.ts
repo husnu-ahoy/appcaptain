@@ -4,7 +4,12 @@ import { prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 
-// Keys that can be read/written through the settings endpoint.
+/**
+ * Keys that can be read/written through the settings endpoint. Credentials are
+ * not among them (audit A-22): the table is plain text, and nothing ever read the
+ * Stripe/iyzico/Google keys it used to accept. They belong in the API's
+ * environment variables.
+ */
 const ALLOWED_SETTING_KEYS = new Set([
   // Platform
   "platform_name",
@@ -18,23 +23,6 @@ const ALLOWED_SETTING_KEYS = new Set([
   "supported_languages",
   // Payment methods
   "supported_payment_methods",
-  // Stripe
-  "stripe_public_key",
-  "stripe_secret_key",
-  // iyzico
-  "iyzico_merchant_id",
-  "iyzico_api_key",
-  "iyzico_secret_key",
-  // Google Maps
-  "google_maps_api_key",
-]);
-
-// These keys have their value masked in list/get responses. Only the bool "isSet" is returned.
-const SENSITIVE_KEYS = new Set([
-  "stripe_secret_key",
-  "iyzico_api_key",
-  "iyzico_secret_key",
-  "google_maps_api_key",
 ]);
 
 const FEATURE_FLAG_PREFIX = "feature_flag_";
@@ -53,18 +41,13 @@ const KNOWN_FEATURE_FLAGS: { name: string; label: string; description: string; d
 ];
 
 const settingSchema = z.object({ value: z.string().min(0).max(5000) });
-const bulkSchema = z.object({ settings: z.record(z.string(), z.string()) });
+const bulkSchema = z.object({ settings: z.record(z.string().max(100), z.string().max(5000)) });
 
-function maskSetting(key: string, value: string) {
-  if (SENSITIVE_KEYS.has(key)) {
-    return { key, value: value ? "••••••••" : "", isSet: value !== "", isSensitive: true };
-  }
-  return { key, value, isSet: true, isSensitive: false };
-}
+const asSetting = (key: string, value: string) => ({ key, value, isSet: value !== "", isSensitive: false });
 
 export async function adminSettingsRoutes(app: FastifyInstance) {
-  // ── Read all settings (sensitive keys masked) ───────────────────────────
-  app.get("/settings", { onRequest: [app.requireAdminAuth] }, async () => {
+  // ── Read all settings ───────────────────────────
+  app.get("/settings", { onRequest: [app.requireAdminPermission("settings.read")] }, async () => {
     const rawAll = await prisma.systemSetting.findMany({
       where: { key: { in: [...ALLOWED_SETTING_KEYS] } },
       orderBy: { key: "asc" },
@@ -73,7 +56,7 @@ export async function adminSettingsRoutes(app: FastifyInstance) {
 
     const settings = [...ALLOWED_SETTING_KEYS].map((key) => {
       const row = existing.get(key);
-      const raw = maskSetting(key, row?.value ?? "");
+      const raw = asSetting(key, row?.value ?? "");
       return { ...raw, updatedAt: row?.updatedAt ?? null };
     });
 
@@ -81,7 +64,7 @@ export async function adminSettingsRoutes(app: FastifyInstance) {
   });
 
   // ── Write a single setting ──────────────────────────────────────────────
-  app.put("/settings/:key", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.put("/settings/:key", { onRequest: [app.requireAdminPermission("settings.manage")] }, async (req) => {
     const { key } = req.params as { key: string };
     if (!ALLOWED_SETTING_KEYS.has(key)) throw new HttpError(400, "Unknown setting key", "BAD_REQUEST");
 
@@ -100,17 +83,15 @@ export async function adminSettingsRoutes(app: FastifyInstance) {
       action: "SETTING_UPDATED",
       targetType: "SystemSetting",
       targetId: key,
-      metadata: SENSITIVE_KEYS.has(key)
-        ? { key, changed: true }
-        : { key, oldValue: previous?.value, newValue: parsed.data.value },
+      metadata: { key, oldValue: previous?.value, newValue: parsed.data.value },
       ip: req.ip,
     });
 
-    return { setting: maskSetting(setting.key, setting.value) };
+    return { setting: asSetting(setting.key, setting.value) };
   });
 
   // ── Bulk update settings ────────────────────────────────────────────────
-  app.patch("/settings", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/settings", { onRequest: [app.requireAdminPermission("settings.manage")] }, async (req) => {
     const parsed = bulkSchema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
 
@@ -138,7 +119,7 @@ export async function adminSettingsRoutes(app: FastifyInstance) {
   });
 
   // ── Feature flags ─────────────────────────────────────────────────────
-  app.get("/feature-flags", { onRequest: [app.requireAdminAuth] }, async () => {
+  app.get("/feature-flags", { onRequest: [app.requireAdminPermission("settings.read")] }, async () => {
     const rows = await prisma.systemSetting.findMany({
       where: { key: { startsWith: FEATURE_FLAG_PREFIX } },
     });
@@ -157,7 +138,7 @@ export async function adminSettingsRoutes(app: FastifyInstance) {
     return { flags };
   });
 
-  app.patch("/feature-flags/:name", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  app.patch("/feature-flags/:name", { onRequest: [app.requireAdminPermission("settings.manage")] }, async (req) => {
     const { name } = req.params as { name: string };
     if (!KNOWN_FEATURE_FLAGS.find((f) => f.name === name)) {
       throw new HttpError(400, "Unknown feature flag", "BAD_REQUEST");

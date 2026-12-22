@@ -14,8 +14,8 @@ import { RateLimiter } from "../../../lib/rate-limit.js";
 import { env } from "../../../config/env.js";
 
 const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
+  email: z.string().trim().email().max(254),
+  password: z.string().min(1).max(200),
 });
 
 const MINUTE = 60 * 1000;
@@ -88,7 +88,7 @@ export async function adminAuthRoutes(app: FastifyInstance) {
     await withRetryAfter(reply, loginIpLimiter.assert(req.ip, LOGIN_LOCKED));
     await withRetryAfter(reply, loginEmailLimiter.assert(emailKey, LOGIN_LOCKED));
 
-    const admin = await prisma.adminUser.findUnique({ where: { email } });
+    const admin = await prisma.adminUser.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });
     if (!admin || !admin.isActive) {
       await bcrypt.compare(password, NO_SUCH_ADMIN_HASH);
       throw wrongCredentials();
@@ -113,8 +113,8 @@ export async function adminAuthRoutes(app: FastifyInstance) {
       maxAge: ADMIN_TOKEN_MAX_AGE,
     });
 
-    return reply.send({
-      token, // kept in body for external API clients / testing
+    // The token travels only in the httpOnly cookie: a script on the page must not be able to read it.
+    return reply.header("cache-control", "no-store").send({
       admin: { id: admin.id, email: admin.email, fullName: admin.fullName, role: admin.role },
     });
   });

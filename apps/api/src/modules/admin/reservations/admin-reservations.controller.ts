@@ -1,9 +1,12 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { prisma, type Prisma } from "@ahoy/database";
-import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { notifyBookingCancelled } from "../../../lib/mail/notify.js";
+import { BookingStatus } from "@ahoy/shared";
+import { parseTyped } from "../../../lib/validate.js";
+import { cancelBookingAsAdmin, refundPayment } from "../finance/payment-transitions.js";
+import { dateParam, enumParam, pageParams } from "../../../lib/query.js";
 
 const BOOKING_PAYMENT_SELECT = {
   id: true,
@@ -20,8 +23,11 @@ const BOOKING_PAYMENT_SELECT = {
   createdAt: true,
 } as const;
 
+const noteSchema = z.object({ note: z.string().trim().max(500).optional() });
+const actorOf = (req: FastifyRequest) => ({ adminId: req.adminUser!.id, ip: req.ip });
+
 export async function adminReservationsRoutes(app: FastifyInstance) {
-  app.get("/reservations", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/reservations", { onRequest: [app.requireAdminPermission("bookings.read")] }, async (req) => {
     const q = req.query as {
       status?: string;
       search?: string;
@@ -30,12 +36,10 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
       page?: string;
       limit?: string;
     };
-    const page = Math.max(1, Number(q.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(q.limit ?? 20)));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = pageParams(q);
 
     const where: Prisma.BookingWhereInput = {};
-    if (q.status) where.status = q.status as Prisma.EnumBookingStatusFilter["equals"];
+    where.status = enumParam(q.status, Object.values(BookingStatus), "durum");
     if (q.search) {
       where.OR = [
         { guestName: { contains: q.search, mode: "insensitive" } },
@@ -45,8 +49,8 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
     }
     if (q.dateFrom || q.dateTo) {
       where.startDate = {};
-      if (q.dateFrom) where.startDate.gte = new Date(q.dateFrom);
-      if (q.dateTo) where.startDate.lte = new Date(q.dateTo);
+      if (q.dateFrom) where.startDate.gte = dateParam(q.dateFrom, "başlangıç tarihi");
+      if (q.dateTo) where.startDate.lte = dateParam(q.dateTo, "bitiş tarihi");
     }
 
     const [items, total] = await Promise.all([
@@ -80,7 +84,7 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
   });
 
   // Full reservation detail including payment info
-  app.get("/reservations/:id", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  app.get("/reservations/:id", { onRequest: [app.requireAdminPermission("bookings.read")] }, async (req) => {
     const { id } = req.params as { id: string };
     const booking = await prisma.booking.findUnique({
       where: { id },
@@ -118,81 +122,25 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
     return { booking };
   });
 
-  // Cancel a booking (admin override)
-  app.patch("/reservations/:id/cancel", { onRequest: [app.requireAdminAuth] }, async (req) => {
+  // Cancel a booking (admin override). Rules and audit entry: finance/payment-transitions.ts.
+  app.patch("/reservations/:id/cancel", { onRequest: [app.requireAdminPermission("bookings.cancel")] }, async (req) => {
     const { id } = req.params as { id: string };
-    const parsed = z.object({ note: z.string().optional() }).safeParse(req.body);
-    const note = parsed.success ? parsed.data.note : undefined;
-
-    const booking = await prisma.booking.findUnique({ where: { id } });
-    if (!booking) throw new HttpError(404, "Reservation not found", "NOT_FOUND");
-    if (booking.status === "CANCELLED") throw new HttpError(400, "Already cancelled", "BAD_REQUEST");
-
-    const updated = await prisma.booking.update({
-      where: { id },
-      data: { status: "CANCELLED", rejectionNote: note ?? "Admin tarafından iptal edildi" },
-      select: { id: true, status: true, rejectionNote: true },
-    });
-
-    await createAuditLog({
-      adminId: req.adminUser!.id,
-      action: "RESERVATION_CANCELLED",
-      targetType: "Booking",
-      targetId: id,
-      metadata: { note, previousStatus: booking.status },
-      ip: req.ip,
-    });
-
+    const { note } = parseTyped(noteSchema, req.body ?? {});
+    const booking = await cancelBookingAsAdmin(id, note, actorOf(req));
     // Guest and captain hear about it (no-op without a mail provider).
     await notifyBookingCancelled(id);
-    return { booking: updated };
+    return { booking };
   });
 
-  // Trigger refund: marks BookingPayment as REFUNDED.
-  // Actual payment gateway refund must be done manually for now (Stripe not wired).
-  app.post("/reservations/:id/refund", { onRequest: [app.requireSuperAdmin] }, async (req) => {
+  // Marks the payment record REFUNDED; the money itself is returned by hand (no provider is wired).
+  app.post("/reservations/:id/refund", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
-    const parsed = z.object({ note: z.string().optional() }).safeParse(req.body);
-    const note = parsed.success ? parsed.data.note : undefined;
-
-    const booking = await prisma.booking.findUnique({
-      where: { id },
-      include: { bookingPayment: true },
-    });
-    if (!booking) throw new HttpError(404, "Reservation not found", "NOT_FOUND");
-    if (!booking.bookingPayment) throw new HttpError(400, "No payment record for this booking", "BAD_REQUEST");
-    if (booking.bookingPayment.status === "REFUNDED") throw new HttpError(400, "Already refunded", "BAD_REQUEST");
-
-    const previousPaymentStatus = booking.bookingPayment.status;
-
-    const [updatedBooking, updatedPayment] = await prisma.$transaction([
-      prisma.booking.update({
-        where: { id },
-        data: { status: "CANCELLED", rejectionNote: note ?? "Admin tarafından iade edildi" },
-        select: { id: true, status: true },
-      }),
-      prisma.bookingPayment.update({
-        where: { bookingId: id },
-        data: { status: "REFUNDED", note: note ?? "Admin tarafından iade edildi" },
-        select: { id: true, status: true, amount: true, currency: true },
-      }),
-    ]);
-
-    await createAuditLog({
-      adminId: req.adminUser!.id,
+    const { note } = parseTyped(noteSchema, req.body ?? {});
+    const result = await refundPayment({ bookingId: id }, note ?? "Admin tarafından iade edildi", actorOf(req), {
       action: "RESERVATION_REFUNDED",
       targetType: "Booking",
-      targetId: id,
-      metadata: {
-        note,
-        amount: booking.bookingPayment.amount,
-        currency: booking.bookingPayment.currency,
-        previousPaymentStatus,
-      },
-      ip: req.ip,
     });
-
     await notifyBookingCancelled(id);
-    return { booking: updatedBooking, payment: updatedPayment };
+    return result;
   });
 }

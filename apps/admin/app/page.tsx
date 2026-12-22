@@ -141,7 +141,7 @@ export default function DashboardPage() {
     );
   if (!data) return null;
 
-  const { stats, recentActivity, weeklyTrend } = data;
+  const { stats, recentActivity, weeklyTrend, access } = data;
 
   const trendSlice = period === "7d" ? weeklyTrend.slice(-7) : weeklyTrend;
   const maxCount = Math.max(...trendSlice.map((d) => d.count), 1);
@@ -252,18 +252,20 @@ export default function DashboardPage() {
         <KpiCard label="İptal oranı" value={`%${stats.cancellationRate}`} icon={faCircleXmark} tone="red" />
       </Section>
 
-      <Section title="Finans">
-        <KpiCard label="Toplam ciro" value={money(stats.totalRevenue)} icon={faWallet} tone="green" />
-        <KpiCard
-          label="Platform komisyonu"
-          value={money(stats.platformCommission)}
-          sub={`%${stats.commissionRate ?? 0} oran`}
-          icon={faPercent}
-          tone="sky"
-        />
-        <KpiCard label="Tamamlanan rezervasyon" value={stats.completedBookings} icon={faArrowTrendUp} tone="navy" />
-        <KpiCard label="İptal edilen rezervasyon" value={stats.cancelledBookings} icon={faCircleXmark} tone="red" />
-      </Section>
+      {access.finance ? (
+        <Section title="Finans">
+          <KpiCard label="Toplam ciro" value={money(stats.totalRevenue)} icon={faWallet} tone="green" />
+          <KpiCard
+            label="Platform komisyonu"
+            value={money(stats.platformCommission)}
+            sub={`%${stats.commissionRate ?? 0} oran`}
+            icon={faPercent}
+            tone="sky"
+          />
+          <KpiCard label="Tamamlanan rezervasyon" value={stats.completedBookings} icon={faArrowTrendUp} tone="navy" />
+          <KpiCard label="İptal edilen rezervasyon" value={stats.cancelledBookings} icon={faCircleXmark} tone="red" />
+        </Section>
+      ) : null}
 
       {/* Grafikler */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -285,7 +287,7 @@ export default function DashboardPage() {
                   style={{ height: `${Math.round((d.count / maxCount) * 100)}%`, minHeight: "3px" }}
                 />
                 <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink px-3 py-2 text-xs font-medium text-white shadow-modal group-hover:block">
-                  {d.date} · {d.count} rezervasyon · {money(d.revenue)}
+                  {d.date} · {d.count} rezervasyon{access.finance ? ` · ${money(d.revenue)}` : ""}
                 </div>
               </div>
             ))}
@@ -296,57 +298,59 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-card border border-gray-200/70 bg-white p-5 shadow-card">
-          <div className="mb-5 flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-[15px] font-bold text-ink">Gelir ve komisyon</h2>
-              <p className="mt-0.5 text-[13px] text-gray-500">
-                Bu dönemde <b className="font-semibold text-ink">{money(periodRevenue)}</b> gelir
-              </p>
-            </div>
-            <div className="flex items-center gap-3 pt-1 text-[12.5px] font-medium text-gray-500">
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-green-500" />
-                Gelir
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-accent-500" />
-                Komisyon
-              </span>
-            </div>
-          </div>
-          <div className="flex h-36 items-end gap-1 border-b border-gray-100">
-            {trendSlice.map((d) => (
-              <div key={d.date} className="group relative flex h-full flex-1 items-end gap-px">
-                <div
-                  className="flex-1 rounded-t-md bg-green-500"
-                  style={{
-                    height: `${Math.round((d.revenue / maxRevenue) * 100)}%`,
-                    minHeight: d.revenue > 0 ? "3px" : "0",
-                  }}
-                />
-                <div
-                  className="flex-1 rounded-t-md bg-accent-500"
-                  style={{
-                    height: `${Math.round((d.commission / maxRevenue) * 100)}%`,
-                    minHeight: d.commission > 0 ? "3px" : "0",
-                  }}
-                />
-                <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink px-3 py-2 text-xs font-medium leading-5 text-white shadow-modal group-hover:block">
-                  {d.date}
-                  <br />
-                  Gelir: {money(d.revenue)}
-                  <br />
-                  Komisyon: {money(d.commission)}
-                </div>
+        {access.finance ? (
+          <div className="rounded-card border border-gray-200/70 bg-white p-5 shadow-card">
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-[15px] font-bold text-ink">Gelir ve komisyon</h2>
+                <p className="mt-0.5 text-[13px] text-gray-500">
+                  Bu dönemde <b className="font-semibold text-ink">{money(periodRevenue)}</b> gelir
+                </p>
               </div>
-            ))}
+              <div className="flex items-center gap-3 pt-1 text-[12.5px] font-medium text-gray-500">
+                <span className="flex items-center gap-1.5">
+                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-green-500" />
+                  Gelir
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-accent-500" />
+                  Komisyon
+                </span>
+              </div>
+            </div>
+            <div className="flex h-36 items-end gap-1 border-b border-gray-100">
+              {trendSlice.map((d) => (
+                <div key={d.date} className="group relative flex h-full flex-1 items-end gap-px">
+                  <div
+                    className="flex-1 rounded-t-md bg-green-500"
+                    style={{
+                      height: `${Math.round((d.revenue / maxRevenue) * 100)}%`,
+                      minHeight: d.revenue > 0 ? "3px" : "0",
+                    }}
+                  />
+                  <div
+                    className="flex-1 rounded-t-md bg-accent-500"
+                    style={{
+                      height: `${Math.round((d.commission / maxRevenue) * 100)}%`,
+                      minHeight: d.commission > 0 ? "3px" : "0",
+                    }}
+                  />
+                  <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink px-3 py-2 text-xs font-medium leading-5 text-white shadow-modal group-hover:block">
+                    {d.date}
+                    <br />
+                    Gelir: {money(d.revenue)}
+                    <br />
+                    Komisyon: {money(d.commission)}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 flex justify-between text-[11.5px] font-medium text-gray-400">
+              <span>{trendSlice[0]?.date}</span>
+              <span>{trendSlice[trendSlice.length - 1]?.date}</span>
+            </div>
           </div>
-          <div className="mt-2 flex justify-between text-[11.5px] font-medium text-gray-400">
-            <span>{trendSlice[0]?.date}</span>
-            <span>{trendSlice[trendSlice.length - 1]?.date}</span>
-          </div>
-        </div>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -354,12 +358,14 @@ export default function DashboardPage() {
         <div className="rounded-card border border-gray-200/70 bg-white shadow-card lg:col-span-2">
           <div className="flex items-center justify-between px-5 pb-2 pt-5">
             <h2 className="text-[15px] font-bold text-ink">Son aktiviteler</h2>
-            <Link href="/audit-log" className="text-[13px] font-semibold text-brand-500 hover:underline">
-              Tümünü gör
-            </Link>
+            {access.audit ? (
+              <Link href="/audit-log" className="text-[13px] font-semibold text-brand-500 hover:underline">
+                Tümünü gör
+              </Link>
+            ) : null}
           </div>
           {recentActivity.length === 0 ? (
-            <p className="px-5 pb-6 pt-2 text-sm text-gray-500">Henüz kayıtlı bir aktivite yok.</p>
+            <p className="px-5 pb-6 pt-2 text-sm text-gray-500">{access.audit ? "Henüz kayıtlı bir aktivite yok." : "Bu bölümü yalnızca Süper Admin görebilir."}</p>
           ) : (
             <ul className="px-2 pb-2">
               {recentActivity.slice(0, 6).map((log) => (

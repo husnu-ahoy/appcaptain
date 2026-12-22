@@ -1,0 +1,28 @@
+-- Manual rollback of migration.sql (Prisma never runs this file).
+alter table public."bookings" drop constraint if exists "bookings_guest_count_check";
+alter table public."bookings" drop constraint if exists "bookings_dates_check";
+alter table public."bookings" drop constraint if exists "bookings_total_price_check";
+alter table public."booking_payments" drop constraint if exists "booking_payments_amounts_check";
+alter table public."boat_pricing" drop constraint if exists "boat_pricing_price_check";
+alter table public."boat_seasonal_prices" drop constraint if exists "boat_seasonal_prices_check";
+alter table public."boat_extras" drop constraint if exists "boat_extras_price_check";
+alter table public."calendar_blocks" drop constraint if exists "calendar_blocks_dates_check";
+alter table public."discounts" drop constraint if exists "discounts_value_check";
+drop index if exists public."onboarding_field_inclusions_packageKey_idx";
+drop index if exists public."boats_reviewedById_idx";
+drop index if exists public."discounts_createdBy_idx";
+drop index if exists public."guest_conversations_boatId_idx";
+drop index if exists public."boat_listing_models_listingModelKey_idx";
+drop index if exists public."boat_feature_values_featureKey_idx";
+drop index if exists public."boat_amenities_amenityId_idx";
+drop index if exists public."boat_pricing_listingModelKey_idx";
+drop index if exists public."boat_seasonal_prices_listingModelKey_idx";
+drop index if exists public."boat_documents_documentTypeKey_idx";
+drop index if exists public."boat_documents_reviewedById_idx";
+drop index if exists public."Review_customerId_idx";
+drop index if exists public."support_tickets_userId_idx";
+drop index if exists public."support_tickets_assignedToId_idx";
+drop index if exists public."ticket_messages_adminId_idx";
+drop index if exists public."ticket_notes_adminId_idx";
+drop index if exists public."broadcast_campaigns_sentBy_idx";
+drop index if exists public."kyc_documents_reviewedById_idx";

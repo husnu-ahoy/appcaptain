@@ -20,6 +20,7 @@ import type { FastifyBaseLogger } from "fastify";
 import { env } from "../../../config/env.js";
 import { HttpError } from "../../../lib/errors.js";
 import { SlidingWindowLimiter } from "../../chat/chat.limits.js";
+import { RateLimiter } from "../../../lib/rate-limit.js";
 
 /**
  * "Başlık ve açıklama" adımında ilan metnini Claude'a yazdırır.
@@ -37,13 +38,16 @@ import { SlidingWindowLimiter } from "../../chat/chat.limits.js";
 export const LISTING_TEXT_MODEL = "claude-haiku-5-5";
 const MAX_OUTPUT_TOKENS = 1_500;
 
-/** Kaptan başına: 10 dakikada 6, günde 30 yazım. Örnek başına sınır sunucu örneğine göredir. */
+/** Kaptan başına: 10 dakikada 6, günde 30 yazım. Bu sayaç sunucu örneğine göredir; günlük sınır aşağıda ortak sayılır. */
 const userLimiter = new SlidingWindowLimiter([
   { limit: 6, ms: 10 * 60_000 },
   { limit: 30, ms: 24 * 60 * 60_000 },
 ]);
 /** Bir sunucu örneğinin saatte yapabileceği toplam yazım. Asıl üst sınır Console'daki aylık harcama sınırıdır. */
 const instanceLimiter = new SlidingWindowLimiter([{ limit: 300, ms: 60 * 60_000 }]);
+
+/** Günlük sınır bütün sunucu örneklerinde ortak (Postgres). */
+const dailyLimiter = new RateLimiter("listing-text:user", [{ limit: 30, ms: 24 * 60 * 60_000 }]);
 
 export function listingTextEnabled(): boolean {
   return Boolean(env.ANTHROPIC_API_KEY);
@@ -223,6 +227,11 @@ export async function generateListingText({ boat, userId, log, client }: Generat
   const wait = userLimiter.take(userId) ?? instanceLimiter.take("all");
   if (wait != null) {
     throw new HttpError(429, `Çok sık denedin. ${Math.ceil(wait / 60)} dakika sonra yeniden dene.`, "AI_RATE_LIMIT");
+  }
+
+  const day = await dailyLimiter.hit(userId);
+  if (!day.ok) {
+    throw new HttpError(429, "Bugünlük yazım hakkın doldu. Yarın yeniden dene.", "AI_RATE_LIMIT");
   }
 
   let response;

@@ -96,9 +96,10 @@ test("a captain may send thirty messages a minute; the 31st is a 429 with Retry-
 
 test("a customer may send ten messages a minute, counted per account e-mail", async () => {
   const secret = new TextEncoder().encode(CUSTOMER_JWT_SIGNING);
-  const token = await new SignJWT({ email: "Misafir@Example.com", user_metadata: { full_name: "Ayşe Yılmaz" } })
+  const token = await new SignJWT({ role: "authenticated", email: "Misafir@Example.com", user_metadata: { full_name: "Ayşe Yılmaz" } })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject("cust-1")
+    .setAudience("authenticated")
     .setIssuedAt()
     .setExpirationTime("1h")
     .sign(secret);

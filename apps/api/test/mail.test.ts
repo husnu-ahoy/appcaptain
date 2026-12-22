@@ -142,7 +142,7 @@ describe("booking e-mails", () => {
     repo.createIfAvailable = async () => ({ ok: true, booking: { ...bookingRow(), captainId: "cap_1", boatId: "boat_1" } });
     repo.getById = async () => ({ ...bookingRow(), captainId: "cap_1" });
     repo.approveIfPending = async () => ({ ok: true, booking: { ...bookingRow(), captainId: "cap_1", boat: { name: "x" } } });
-    repo.rejectIfOpen = async () => ({ ...bookingRow(), status: "REJECTED" });
+    repo.rejectIfOpen = async () => ({ ok: true, booking: { ...bookingRow(), status: "REJECTED" } });
     stub(db.guestConversationRepository).getOrCreateForBooking = async () => ({});
     stub(db.bookingPaymentRepository).existsForBooking = async () => true;
   });

@@ -16,18 +16,8 @@ export async function loadOwnedBoat(boatId: string, user: AuthUser) {
   return boat;
 }
 
-/** Owner or admin may read/review. */
-export async function loadBoatForReview(boatId: string, user: AuthUser) {
-  const boat = await boatRepository.getOwnership(boatId);
-  if (!boat) throw notFound("Boat not found");
-  if (boat.ownerId !== user.id && user.role !== "ADMIN") {
-    throw forbidden("Not allowed");
-  }
-  return boat;
-}
-
 /** Captains: read and edit their own boats (captain JWT, see requireAuth). */
 export const ownerBoatAccess: BoatAccess = {
-  canRead: (req, boatId) => loadBoatForReview(boatId, req.authUser!),
+  canRead: (req, boatId) => loadOwnedBoat(boatId, req.authUser!),
   canEdit: (req, boatId) => loadOwnedBoat(boatId, req.authUser!),
 };
