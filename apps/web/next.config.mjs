@@ -40,9 +40,11 @@ function supabaseHost() {
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // /studio: ekibin içerik ekranı (Sanity Studio). Studio Sanity'de barınır; giriş ve yetki orada denetlenir.
   // Eski adresler (2026-12-22): "Charter firmaları" sayfası "Tekne Sahipleri" oldu.
   async redirects() {
     return [
+      { source: "/studio/:path*", destination: "https://ahoyboat.sanity.studio", permanent: false },
       { source: "/charter-firmalari", destination: "/tekne-sahipleri", permanent: true },
       { source: "/charter-firmalari/:slug", destination: "/tekne-sahipleri/:slug", permanent: true },
     ];
