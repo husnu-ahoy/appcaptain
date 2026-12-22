@@ -25,29 +25,48 @@ export default function CookiesPage() {
       </Section>
 
       <Section title="Kullandığımız Çerezler">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
+        <div className="cp-table-wrap">
+          <table className="cp-table">
             <thead>
-              <tr className="bg-gray-50">
-                <th className="border border-gray-200 px-3 py-2 text-left font-semibold">
-                  Çerez Adı
-                </th>
-                <th className="border border-gray-200 px-3 py-2 text-left font-semibold">Tür</th>
-                <th className="border border-gray-200 px-3 py-2 text-left font-semibold">Amaç</th>
-                <th className="border border-gray-200 px-3 py-2 text-left font-semibold">Süre</th>
+              <tr>
+                <th>Çerez Adı</th>
+                <th>Tür</th>
+                <th>Amaç</th>
+                <th>Süre</th>
               </tr>
             </thead>
             <tbody>
-              {ROWS.map(([name, type, purpose, duration], i) => (
-                <tr key={name} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                  <td className="border border-gray-200 px-3 py-2 font-mono text-xs">{name}</td>
-                  <td className="border border-gray-200 px-3 py-2">{type}</td>
-                  <td className="border border-gray-200 px-3 py-2">{purpose}</td>
-                  <td className="border border-gray-200 px-3 py-2">{duration}</td>
+              {ROWS.map(([name, type, purpose, duration]) => (
+                <tr key={name}>
+                  <td className="cp-legal-code">{name}</td>
+                  <td>{type}</td>
+                  <td>{purpose}</td>
+                  <td>{duration}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <ul className="cp-cards">
+            {ROWS.map(([name, type, purpose, duration]) => (
+              <li key={name} className="cp-card">
+                <p className="cp-legal-card-title cp-legal-code">{name}</p>
+                <dl className="cp-legal-dl">
+                  <div>
+                    <dt>Tür</dt>
+                    <dd>{type}</dd>
+                  </div>
+                  <div>
+                    <dt>Amaç</dt>
+                    <dd>{purpose}</dd>
+                  </div>
+                  <div>
+                    <dt>Süre</dt>
+                    <dd>{duration}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
         </div>
       </Section>
 
@@ -57,13 +76,13 @@ export default function CookiesPage() {
           kapatılması durumunda platform işlevleri kısmen veya tamamen çalışmayabilir.
         </p>
         <p>Tarayıcı bazlı çerez ayarları:</p>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul>
           <li>
             <a
               href="https://support.google.com/chrome/answer/95647"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand-600 hover:underline"
+             
             >
               Google Chrome
             </a>
@@ -73,7 +92,7 @@ export default function CookiesPage() {
               href="https://support.mozilla.org/tr/kb/cerezleri-etkinlestirme-ve-devre-disi-birakma"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand-600 hover:underline"
+             
             >
               Mozilla Firefox
             </a>
@@ -83,7 +102,7 @@ export default function CookiesPage() {
               href="https://support.apple.com/tr-tr/guide/safari/sfri11471/mac"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand-600 hover:underline"
+             
             >
               Safari
             </a>
@@ -94,7 +113,7 @@ export default function CookiesPage() {
       <Section title="İletişim">
         <p>
           Çerez uygulamalarımız hakkında sorularınız için:{" "}
-          <Link href="mailto:privacy@ahoyboat.com" className="text-brand-600 hover:underline">
+          <Link href="mailto:privacy@ahoyboat.com">
             privacy@ahoyboat.com
           </Link>
         </p>

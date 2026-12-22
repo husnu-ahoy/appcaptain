@@ -65,7 +65,8 @@ export default function BoatPreviewPage({
 
   return (
     <Protected>
-      <div className="min-h-screen bg-white">
+      {/* Zemin gövdeden (app/tokens.css --cp-bg) gelir; yazı ağırlığı müşteri sayfasıyla aynı kalsın diye cp-shell kullanılmaz. */}
+      <div className="min-h-screen">
         <BoatPreviewBanner editHref={`/boats/${id}`} completionPercent={completionPercent} />
         <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
           {loading ? (

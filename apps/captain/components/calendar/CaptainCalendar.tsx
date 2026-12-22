@@ -2,23 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Alert,
-  FontAwesomeIcon,
-  Skeleton,
-  cn,
-  faAnchor,
-  faArrowRight,
-  faCheck,
-  faChevronLeft,
-  faChevronRight,
-  faClock,
-  faLock,
-  faPenToSquare,
-  faTrash,
-  faUsers,
-  faXmark,
-} from "@ahoy/ui";
+import { Alert, Button, Icon, Input, Select, Skeleton, StatusDot, StatusTag, type Tone } from "../ds";
 import {
   BlockReason,
   BookingModel,
@@ -31,6 +15,8 @@ import {
 import { api, ApiError } from "../../lib/api";
 import { STATUS_LABELS } from "../../lib/onboarding";
 import type { BoatListItem, SerializedBoat } from "../../lib/types";
+
+const cx = (...p: (string | false | null | undefined)[]) => p.filter(Boolean).join(" ");
 
 // ─── Tarih yardımcıları (hepsi "YYYY-MM-DD" metinleri üzerinde, saat dilimi kaymasız) ──────────
 
@@ -129,55 +115,52 @@ function cover(b: BoatListItem): string | undefined {
   return b.photos?.find((p) => p.isCover)?.publicUrl ?? b.photos?.[0]?.publicUrl ?? undefined;
 }
 
-function BoatThumb({ boat, size = 40 }: { boat: BoatListItem; size?: number }) {
+function BoatThumb({ boat }: { boat: BoatListItem }) {
   const src = cover(boat);
   const [broken, setBroken] = useState(false);
   return (
-    <span className="grid shrink-0 place-items-center overflow-hidden rounded-xl bg-[#EEF3F8] text-gray-400" style={{ width: size, height: size }}>
+    <span className="cp-thumb cp-cal-thumb">
       {src && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="h-full w-full object-cover" onError={() => setBroken(true)} />
+        <img src={src} alt="" onError={() => setBroken(true)} />
       ) : (
-        <FontAwesomeIcon icon={faAnchor} className="text-[14px]" aria-hidden />
+        <Icon name="anchor" />
       )}
     </span>
   );
 }
 
-const STATUS_DOT: Record<string, string> = {
-  ACTIVE: "bg-success-500",
-  PENDING_REVIEW: "bg-amber-400",
-  DRAFT: "bg-gray-400",
-  REJECTED: "bg-danger-500",
-  SUSPENDED: "bg-danger-500",
+const STATUS_TONE: Record<string, Tone> = {
+  ACTIVE: "success",
+  PENDING_REVIEW: "warning",
+  DRAFT: "neutral",
+  REJECTED: "danger",
+  SUSPENDED: "danger",
 };
 
 /** Takvimin yanında sürekli görünen tekne listesi (telefonda yatay kaydırılır). */
 function BoatRail({ boats, value, onChange }: { boats: BoatListItem[]; value: string; onChange: (id: string) => void }) {
   return (
-    <nav aria-label="Tekneler" className="min-w-0 xl:sticky xl:top-24">
-      <p className="mb-2.5 px-1 text-[13px] font-semibold uppercase tracking-wide text-gray-500">Teknelerin ({boats.length})</p>
-      <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 xl:mx-0 xl:max-h-[calc(100vh-150px)] xl:flex-col xl:overflow-y-auto xl:overflow-x-visible xl:px-0 xl:pb-0">
+    <nav aria-label="Tekneler" className="cp-cal-rail">
+      <p className="cp-cal-rail-title">Teknelerin ({boats.length})</p>
+      <ul className="cp-cal-rail-list">
         {boats.map((b) => {
           const on = b.id === value;
           return (
-            <li key={b.id} className="shrink-0 xl:shrink">
+            <li key={b.id}>
               <button
                 type="button"
                 aria-current={on ? "true" : undefined}
                 onClick={() => onChange(b.id)}
-                className={cn(
-                  "flex w-[230px] items-center gap-3 rounded-2xl border p-2 pr-3 text-left transition xl:w-full",
-                  on ? "border-ink bg-white shadow-sm" : "border-gray-200 bg-white/70 hover:border-gray-400 hover:bg-white"
-                )}
+                className="cp-cal-boat"
               >
-                <BoatThumb boat={b} size={44} />
-                <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate text-[14px] text-ink", on ? "font-bold" : "font-semibold")}>
+                <BoatThumb boat={b} />
+                <span className="cp-cal-boat-main">
+                  <span className="cp-cal-boat-name cp-truncate">
                     {b.title || "İsimsiz taslak"}
                   </span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-gray-500">
-                    <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[b.status])} aria-hidden />
+                  <span className="cp-cal-boat-sub">
+                    <StatusDot tone={STATUS_TONE[b.status]} />
                     {STATUS_LABELS[b.status]}
                   </span>
                 </span>
@@ -196,28 +179,28 @@ function EntryPill({ entry }: { entry: Entry }) {
   if (entry.kind === "booking") {
     const pending = entry.booking.status === BookingStatus.PENDING;
     return (
-      <span
-        className={cn(
-          "block truncate rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold leading-tight",
-          pending ? "bg-amber-100 text-amber-800" : "bg-brand-500 text-white"
-        )}
-      >
-        {entry.booking.startTime ? <span className="font-medium opacity-80">{entry.booking.startTime} </span> : null}
+      <span className={cx("cp-cal-pill", pending ? "cp-cal-pill--pending" : "cp-cal-pill--approved")}>
+        {entry.booking.startTime ? <span className="cp-cal-pill-time">{entry.booking.startTime} </span> : null}
         {shortName(entry.booking.guestName)}
       </span>
     );
   }
   if (entry.kind === "test") {
-    return <span className="block truncate rounded-md bg-violet-100 px-1.5 py-0.5 text-[11.5px] font-semibold leading-tight text-violet-700">Test kaydı</span>;
+    return <span className="cp-cal-pill cp-cal-pill--neutral">Test kaydı</span>;
   }
   if (isTimeBlock(entry)) {
     return (
-      <span className="block truncate rounded-md bg-gray-200 px-1.5 py-0.5 text-[11.5px] font-semibold leading-tight text-gray-700">
+      <span className="cp-cal-pill cp-cal-pill--neutral">
         {entry.block.startTime}–{entry.block.endTime}
       </span>
     );
   }
-  return <span className="block truncate text-[11.5px] font-semibold leading-tight text-gray-500">{REASON_LABEL[entry.block.reason] ?? "Kapalı"}</span>;
+  return <span className="cp-cal-pill cp-cal-pill--closed">{REASON_LABEL[entry.block.reason] ?? "Kapalı"}</span>;
+}
+
+/** Telefonda gün içindeki yazı yerine nokta: işaretlerle aynı tonlar. */
+function entryTone(e: Entry): Tone {
+  return e.kind === "booking" ? (e.booking.status === BookingStatus.PENDING ? "warning" : "success") : "neutral";
 }
 
 function MonthGrid({
@@ -246,17 +229,17 @@ function MonthGrid({
 
   return (
     <div>
-      <div className="grid grid-cols-7 border-b border-gray-200 pb-2">
+      <div className="cp-cal-weekdays">
         {WEEKDAYS.map((d) => (
-          <div key={d} className="text-center text-[12.5px] font-semibold text-gray-500">
+          <div key={d} className="cp-cal-weekday">
             {d}
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7">
+      <div className="cp-cal-grid">
         {cells.map((day) => {
           const inMonth = parts(day)[1] === month + 1;
-          if (!inMonth) return <div key={day} className="min-h-[64px] border-b border-r border-gray-100 sm:min-h-[104px]" aria-hidden />;
+          if (!inMonth) return <div key={day} className="cp-cal-day" aria-hidden />;
           const past = day < today;
           const entries = entriesByDay.get(day) ?? [];
           const closed = entries.some((e) => e.kind === "block" && fillsDay(e));
@@ -271,17 +254,12 @@ function MonthGrid({
               onClick={() => onPick(day)}
               aria-pressed={selected}
               aria-label={`${dayLabel(day)}${closed ? ", kapalı" : taken ? ", dolu" : ""}`}
-              className={cn(
-                "relative flex min-h-[64px] flex-col items-stretch gap-1 border-b border-r border-gray-100 p-1.5 text-left transition sm:min-h-[104px] sm:p-2",
-                past ? "cursor-default bg-gray-50/60" : "hover:bg-gray-50",
-                closed && !past && "bg-[repeating-linear-gradient(135deg,#F3F4F6_0,#F3F4F6_6px,#FFFFFF_6px,#FFFFFF_12px)]",
-                selected && "z-10 bg-brand-50 shadow-[inset_0_0_0_2px_#222830] hover:bg-brand-50"
-              )}
+              className={cx("cp-cal-day", closed && !past && "is-closed", selected && "is-selected")}
             >
               <span
-                className={cn(
-                  "mx-auto grid h-7 w-7 place-items-center rounded-full text-[13.5px] font-semibold sm:mx-0",
-                  day === today ? "bg-ink text-white" : past ? "text-gray-300" : closed ? "text-gray-400 line-through" : "text-ink"
+                className={cx(
+                  "cp-cal-num",
+                  day === today ? "is-today" : past ? "is-past" : closed ? "is-closed" : null
                 )}
               >
                 {dayNum}
@@ -290,19 +268,13 @@ function MonthGrid({
                 {entries.slice(0, 2).map((e) => (
                   <EntryPill key={`${e.kind}-${e.id}`} entry={e} />
                 ))}
-                {entries.length > 2 ? <span className="text-[11px] font-semibold text-gray-500">+{entries.length - 2} kayıt</span> : null}
+                {entries.length > 2 ? <span className="cp-cal-more">+{entries.length - 2} kayıt</span> : null}
               </span>
-              {/* Telefonda yazı yerine renkli nokta */}
+              {/* Telefonda yazı yerine nokta */}
               {entries.length > 0 ? (
                 <span className="flex justify-center gap-0.5 sm:hidden" aria-hidden>
                   {entries.slice(0, 3).map((e) => (
-                    <span
-                      key={`${e.kind}-${e.id}`}
-                      className={cn(
-                        "h-1.5 w-1.5 rounded-full",
-                        e.kind === "booking" ? (e.booking.status === BookingStatus.PENDING ? "bg-amber-500" : "bg-brand-500") : e.kind === "test" ? "bg-violet-400" : "bg-gray-400"
-                      )}
-                    />
+                    <StatusDot key={`${e.kind}-${e.id}`} tone={entryTone(e)} />
                   ))}
                 </span>
               ) : null}
@@ -310,14 +282,9 @@ function MonthGrid({
                 const price = !past && !closed && !taken ? priceFor(day) : null;
                 if (!price) return null;
                 return (
-                  <span
-                    className={cn(
-                      "mt-auto hidden truncate text-[12px] sm:block",
-                      price.special ? "font-bold text-accent-700" : "font-medium text-gray-500"
-                    )}
-                  >
+                  <span className={cx("cp-cal-price mt-auto hidden truncate sm:block", price.special && "is-special")}>
                     {money(price.amount, price.currency)}
-                    {price.unit ? <span className={cn("hidden 2xl:inline", price.special ? "text-accent-600" : "text-gray-400")}>/{price.unit}</span> : null}
+                    {price.unit ? <span className="cp-cal-unit hidden 2xl:inline">/{price.unit}</span> : null}
                   </span>
                 );
               })()}
@@ -337,43 +304,43 @@ function EntryCard({ entry, busy, onRemove }: { entry: Entry; busy: boolean; onR
     const b = entry.booking;
     const pending = b.status === BookingStatus.PENDING;
     return (
-      <div className="rounded-2xl border border-gray-200 bg-white p-4">
+      <div className="cp-cal-entry">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-semibold text-ink">{b.guestName}</p>
-            <p className="mt-0.5 text-[13px] text-gray-500">
+            <p className="cp-cal-entry-title cp-truncate">{b.guestName}</p>
+            <p className="cp-cal-note mt-1">
               {when}
               {b.startTime && b.endTime ? ` · ${b.startTime}–${b.endTime}` : ""}
             </p>
           </div>
-          <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold", pending ? "bg-amber-100 text-amber-800" : "bg-brand-50 text-brand-600")}>
+          <StatusTag tone={pending ? "warning" : "success"}>
             {pending ? "Onay bekliyor" : "Onaylandı"}
-          </span>
+          </StatusTag>
         </div>
-        <div className="mt-3 flex items-center justify-between text-[13px] text-gray-600">
+        <div className="cp-cal-entry-facts mt-3 flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5">
-            <FontAwesomeIcon icon={faUsers} className="text-[12px] text-gray-400" aria-hidden />
+            <Icon name="users" />
             {b.guestCount} kişi
           </span>
-          {b.totalPrice != null ? <span className="font-semibold text-ink">{money(b.totalPrice, b.currency)}</span> : null}
+          {b.totalPrice != null ? <span className="cp-cal-strong">{money(b.totalPrice, b.currency)}</span> : null}
         </div>
-        <Link href="/bookings" className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline-offset-4 hover:underline">
+        <Link href="/bookings" className="cp-link mt-3">
           {pending ? "Talebi yanıtla" : "Rezervasyona git"}
-          <FontAwesomeIcon icon={faArrowRight} className="text-[11px]" aria-hidden />
+          <Icon name="arrow-right" className="cp-icon--sm" />
         </Link>
       </div>
     );
   }
   if (entry.kind === "test") {
     return (
-      <div className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
-        <p className="text-[14.5px] font-semibold text-ink">Test kaydı · {entry.test.guestName}</p>
-        <p className="mt-0.5 text-[13px] text-gray-600">
+      <div className="cp-cal-entry">
+        <p className="cp-cal-entry-title">Test kaydı · {entry.test.guestName}</p>
+        <p className="cp-cal-note mt-1">
           {when}. Eski deneme aracıyla eklenmiş; bu günler misafirlere dolu görünür.
         </p>
         {onRemove ? (
-          <button type="button" disabled={busy} onClick={onRemove} className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-danger-600 hover:underline disabled:opacity-50">
-            <FontAwesomeIcon icon={faTrash} className="text-[12px]" aria-hidden />
+          <button type="button" disabled={busy} onClick={onRemove} className="cp-link cp-cal-danger mt-3">
+            <Icon name="x" className="cp-icon--sm" />
             Test kaydını sil
           </button>
         ) : null}
@@ -383,28 +350,21 @@ function EntryCard({ entry, busy, onRemove }: { entry: Entry; busy: boolean; onR
   const b = entry.block;
   const timed = isTimeBlock(entry);
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4">
+    <div className="cp-cal-entry">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gray-100 text-gray-500">
-          <FontAwesomeIcon icon={timed ? faClock : faLock} className="text-[12px]" aria-hidden />
-        </span>
+        <Icon name={timed ? "clock" : "lock"} className="cp-cal-entry-icon" />
         <div className="min-w-0 flex-1">
-          <p className="text-[14.5px] font-semibold text-ink">
+          <p className="cp-cal-entry-title">
             {timed ? `${b.startTime}–${b.endTime} kapalı` : "Kapalı"} · {REASON_LABEL[b.reason] ?? "Kapalı"}
           </p>
-          <p className="mt-0.5 text-[13px] text-gray-500">{when}</p>
-          {b.note ? <p className="mt-1.5 text-[13px] text-gray-600">“{b.note}”</p> : null}
+          <p className="cp-cal-note mt-1">{when}</p>
+          {b.note ? <p className="cp-cal-note mt-2">“{b.note}”</p> : null}
         </div>
       </div>
       {onRemove ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onRemove}
-          className="mt-3 inline-flex h-9 items-center rounded-full border border-gray-300 px-4 text-[13.5px] font-semibold text-ink transition hover:border-ink disabled:opacity-50"
-        >
+        <Button variant="secondary" size="sm" disabled={busy} onClick={onRemove} className="mt-4">
           {busy ? "Açılıyor…" : entry.start === entry.end ? "Yeniden aç" : `${dayCount(entry.start, entry.end)} günü yeniden aç`}
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -434,7 +394,7 @@ function CloseForm({
   return (
     <div className="space-y-5">
       {hourly && single ? (
-        <div role="radiogroup" aria-label="Ne kadar kapansın?" className="grid grid-cols-2 gap-1 rounded-full bg-gray-100 p-1">
+        <div role="radiogroup" aria-label="Ne kadar kapansın?" className="cp-cal-seg grid grid-cols-2 gap-2">
           {(
             [
               ["day", "Tüm gün"],
@@ -447,7 +407,7 @@ function CloseForm({
               role="radio"
               aria-checked={mode === value}
               onClick={() => setMode(value)}
-              className={cn("h-10 rounded-full text-[14px] font-semibold transition", mode === value ? "bg-white text-ink shadow-sm" : "text-gray-500 hover:text-ink")}
+              className={cx("cp-chip", mode === value && "is-active")}
             >
               {label}
             </button>
@@ -464,37 +424,30 @@ function CloseForm({
             ] as const
           ).map(([label, value, set]) => (
             <label key={label} className="block">
-              <span className="mb-1.5 block text-[13px] font-semibold text-gray-600">{label}</span>
-              <select
-                value={value}
-                onChange={(e) => set(e.target.value)}
-                className="h-11 w-full rounded-xl border border-gray-300 bg-white px-3 text-[15px] font-semibold text-ink focus:border-ink focus:outline-none"
-              >
+              <span className="cp-label">{label}</span>
+              <Select value={value} onChange={(e) => set(e.target.value)}>
                 {(label === "Bitiş" ? [...TIMES.slice(1), "23:59"] : TIMES).map((t) => (
                   <option key={t} value={t}>
                     {t === "23:59" ? "24:00" : t}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           ))}
-          {badTime ? <p className="col-span-2 text-[13px] font-medium text-danger-600">Bitiş saati başlangıçtan sonra olmalı.</p> : null}
+          {badTime ? <p className="cp-error col-span-2">Bitiş saati başlangıçtan sonra olmalı.</p> : null}
         </div>
       ) : null}
 
       <div>
-        <p className="mb-2 text-[13px] font-semibold text-gray-600">Neden?</p>
-        <div className="flex flex-wrap gap-2">
+        <p className="cp-label">Neden?</p>
+        <div className="cp-chips">
           {REASONS.map((r) => (
             <button
               key={r.value}
               type="button"
               aria-pressed={reason === r.value}
               onClick={() => setReason(r.value)}
-              className={cn(
-                "h-9 rounded-full border px-3.5 text-[13.5px] font-semibold transition",
-                reason === r.value ? "border-ink bg-ink text-white" : "border-gray-300 bg-white text-ink hover:border-ink"
-              )}
+              className="cp-chip"
             >
               {r.label}
             </button>
@@ -503,25 +456,24 @@ function CloseForm({
       </div>
 
       <label className="block">
-        <span className="mb-1.5 block text-[13px] font-semibold text-gray-600">Not (yalnızca sen görürsün)</span>
-        <input
+        <span className="cp-label">Not (yalnızca sen görürsün)</span>
+        <Input
           value={note}
           maxLength={500}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Örn. telefonla gelen rezervasyon"
-          className="h-11 w-full rounded-xl border border-gray-300 bg-white px-3.5 text-[14.5px] text-ink placeholder:text-gray-400 focus:border-ink focus:outline-none"
         />
       </label>
 
-      <button
-        type="button"
+      <Button
+        size="lg"
+        block
         disabled={busy || badTime}
         onClick={() => onSubmit({ reason, note: note.trim(), time: timed ? { start, end } : null })}
-        className="flex h-12 w-full items-center justify-center rounded-full bg-brand-500 text-[15px] font-semibold text-white transition hover:bg-brand-600 disabled:opacity-50"
       >
         {busy ? "Kaydediliyor…" : timed ? `${start}–${end === "23:59" ? "24:00" : end} arasını kapat` : days > 1 ? `${days} günü kapat` : "Bu günü kapat"}
-      </button>
-      <p className="text-[12.5px] leading-relaxed text-gray-500">Kapattığın zamanlarda misafirler bu tekne için rezervasyon isteği gönderemez.</p>
+      </Button>
+      <p className="cp-cal-note">Kapattığın zamanlarda misafirler bu tekne için rezervasyon isteği gönderemez.</p>
     </div>
   );
 }
@@ -555,21 +507,21 @@ function PriceSection({ boat, onSaved }: { boat: SerializedBoat; onSaved: (key: 
 
   return (
     <section>
-      <h3 className="text-[16px] font-bold text-ink">Standart fiyat</h3>
-      <p className="mt-0.5 text-[13px] text-gray-500">
+      <h3 className="cp-cal-h">Standart fiyat</h3>
+      <p className="cp-cal-text">
         Özel fiyat vermediğin tüm günlerde geçerli. Belirli günlerin fiyatını değiştirmek için takvimden o günleri seç.
       </p>
-      {error ? <p className="mt-2 text-[13px] font-medium text-danger-600">{error}</p> : null}
-      <div className="mt-3 divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
+      {error ? <p className="cp-error mt-2">{error}</p> : null}
+      <div className="cp-cal-rows mt-2">
         {boat.listingModels.map((m) => {
           const info = MODEL_INFO[m.key] ?? { label: m.label ?? m.key, unit: "" };
           const p = boat.pricing.find((x) => x.listingModelKey === m.key);
           const currency = p?.currency ?? "TRY";
           const open = editing === m.key;
           return (
-            <div key={m.key} className="px-4 py-3.5">
+            <div key={m.key} className="cp-cal-price-row">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[14px] font-medium text-gray-600">{info.label}</span>
+                <span className="cp-cal-model">{info.label}</span>
                 {open ? null : (
                   <button
                     type="button"
@@ -578,19 +530,19 @@ function PriceSection({ boat, onSaved }: { boat: SerializedBoat; onSaved: (key: 
                       setValue(p ? String(Math.round(p.price)) : "");
                       setError(null);
                     }}
-                    className="inline-flex items-center gap-2 text-[15px] font-bold text-ink hover:underline"
+                    className="cp-cal-price-btn"
                   >
                     {p && p.price > 0 ? money(p.price, currency) : "Fiyat yok"}
-                    {info.unit ? <span className="text-[13px] font-medium text-gray-500">/{info.unit}</span> : null}
-                    <FontAwesomeIcon icon={faPenToSquare} className="text-[12px] text-gray-400" aria-hidden />
+                    {info.unit ? <span className="cp-cal-price-unit">/{info.unit}</span> : null}
+                    <Icon name="pencil" className="cp-icon--sm cp-cal-subtle" />
                   </button>
                 )}
               </div>
               {open ? (
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-gray-500">₺</span>
-                    <input
+                <div className="mt-3 flex items-center gap-2">
+                  <div className="cp-cal-money">
+                    <span className="cp-cal-money-prefix">₺</span>
+                    <Input
                       autoFocus
                       inputMode="numeric"
                       aria-label={`${info.label} fiyat`}
@@ -600,15 +552,14 @@ function PriceSection({ boat, onSaved }: { boat: SerializedBoat; onSaved: (key: 
                         if (e.key === "Enter") void save(m.key, currency);
                         if (e.key === "Escape") setEditing(null);
                       }}
-                      className="h-11 w-full rounded-xl border border-gray-300 pl-7 pr-3 text-[15px] font-semibold text-ink focus:border-ink focus:outline-none"
                     />
                   </div>
-                  <button type="button" disabled={busy} onClick={() => void save(m.key, currency)} className="h-11 rounded-full bg-brand-500 px-4 text-[14px] font-semibold text-white hover:bg-brand-600 disabled:opacity-50">
+                  <Button variant="secondary" size="lg" disabled={busy} onClick={() => void save(m.key, currency)}>
                     Kaydet
-                  </button>
-                  <button type="button" onClick={() => setEditing(null)} className="h-11 rounded-full px-3 text-[14px] font-semibold text-gray-600 hover:text-ink">
+                  </Button>
+                  <Button variant="ghost" size="lg" onClick={() => setEditing(null)}>
                     Vazgeç
-                  </button>
+                  </Button>
                 </div>
               ) : null}
             </div>
@@ -647,8 +598,8 @@ function DayPriceForm({
 
   return (
     <div>
-      <h4 className="text-[15px] font-bold text-ink">{days > 1 ? "Bu günlerin fiyatı" : "Bu günün fiyatı"}</h4>
-      <p className="mt-1 text-[13px] text-gray-500">
+      <h4 className="cp-cal-h">{days > 1 ? "Bu günlerin fiyatı" : "Bu günün fiyatı"}</h4>
+      <p className="cp-cal-text">
         {specials.length === 0
           ? base
             ? `Standart fiyat geçerli: ${money(base.price, currency)}${suffix}. Değiştirirsen yalnızca seçtiğin ${days > 1 ? `${days} gün` : "gün"} değişir.`
@@ -658,37 +609,37 @@ function DayPriceForm({
             : `${specials.length} gün özel fiyatlı, diğerleri standart fiyatta.`}
       </p>
       {tooMany ? (
-        <p className="mt-3 text-[13px] font-medium text-danger-600">Fiyat için en fazla 62 gün seçebilirsin.</p>
+        <p className="cp-error mt-3">Fiyat için en fazla 62 gün seçebilirsin.</p>
       ) : (
         <>
           <div className="mt-3 flex items-center gap-2">
-            <div className="relative flex-1">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-gray-500">₺</span>
-              <input
+            <div className={cx("cp-cal-money", unit && "cp-cal-money--unit")}>
+              <span className="cp-cal-money-prefix">₺</span>
+              <Input
                 inputMode="numeric"
                 aria-label="Seçili günlerin fiyatı"
                 value={value ? Number(value).toLocaleString("tr-TR") : ""}
                 onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 8))}
                 placeholder="Fiyat"
-                className="h-11 w-full rounded-xl border border-gray-300 pl-7 pr-14 text-[15px] font-semibold text-ink focus:border-ink focus:outline-none"
               />
               {unit ? (
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-500">{suffix}</span>
+                <span className="cp-cal-money-suffix">{suffix}</span>
               ) : null}
             </div>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="lg"
               disabled={busy || amount <= 0}
               onClick={() => onSave(amount)}
-              className="h-11 shrink-0 rounded-full bg-brand-500 px-4 text-[14px] font-semibold text-white transition hover:bg-brand-600 disabled:opacity-50"
+              className="shrink-0"
             >
               {busy ? "Kaydediliyor…" : "Kaydet"}
-            </button>
+            </Button>
           </div>
           {specials.length > 0 ? (
-            <button type="button" disabled={busy} onClick={onReset} className="mt-2 text-[13.5px] font-semibold text-ink underline-offset-4 hover:underline disabled:opacity-50">
+            <Button variant="link" disabled={busy} onClick={onReset} className="mt-3">
               Standart fiyata döndür
-            </button>
+            </Button>
           ) : null}
         </>
       )}
@@ -934,25 +885,25 @@ export function BoatCalendar({
     <div className="space-y-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-2">
-          <h2 className="min-w-[150px] text-[22px] font-extrabold tracking-tight text-ink sm:text-[26px]">
+          <h2 className="cp-cal-month">
             {MONTHS[cursor.month]} {cursor.year}
           </h2>
-          <button type="button" aria-label="Önceki ay" onClick={() => shiftMonth(-1)} className="grid h-10 w-10 place-items-center rounded-full border border-gray-300 bg-white text-ink transition hover:border-ink">
-            <FontAwesomeIcon icon={faChevronLeft} className="text-[12px]" aria-hidden />
-          </button>
-          <button type="button" aria-label="Sonraki ay" onClick={() => shiftMonth(1)} className="grid h-10 w-10 place-items-center rounded-full border border-gray-300 bg-white text-ink transition hover:border-ink">
-            <FontAwesomeIcon icon={faChevronRight} className="text-[12px]" aria-hidden />
-          </button>
-          <button
-            type="button"
+          <Button variant="secondary" size="icon" aria-label="Önceki ay" onClick={() => shiftMonth(-1)}>
+            <Icon name="chevron-left" />
+          </Button>
+          <Button variant="secondary" size="icon" aria-label="Sonraki ay" onClick={() => shiftMonth(1)}>
+            <Icon name="chevron-right" />
+          </Button>
+          <Button
+            variant="secondary"
             onClick={() => {
               const [y, m] = parts(today);
               setCursor({ year: y, month: m - 1 });
             }}
-            className="ml-1 h-10 rounded-full border border-gray-300 bg-white px-4 text-[14px] font-semibold text-ink transition hover:border-ink"
+            className="ml-1"
           >
             Bugün
-          </button>
+          </Button>
         </div>
         {headerSlot}
       </div>
@@ -963,45 +914,44 @@ export function BoatCalendar({
         </Alert>
       ) : null}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <div className="overflow-hidden rounded-[24px] border border-gray-200 bg-white p-3 sm:p-5">
+      <div className="cp-cal-body">
+        <div className="min-w-0">
           {loading ? (
-            <Skeleton className="h-[520px] w-full rounded-2xl" />
+            <Skeleton className="cp-cal-skeleton" />
           ) : loadError ? (
             <Alert variant="danger">{loadError}</Alert>
           ) : (
             <MonthGrid year={cursor.year} month={cursor.month} today={today} entriesByDay={entriesByDay} selection={selection} priceFor={priceFor} onPick={pick} />
           )}
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 px-1 text-[12.5px] text-gray-600">
-            <span className="inline-flex items-center gap-2">
-              <span className="h-3 w-3 rounded border border-gray-300 bg-white" aria-hidden />
+          <div className="cp-cal-legend">
+            <span>
+              <span className="cp-cal-swatch cp-cal-swatch--open" aria-hidden />
               Açık
             </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="h-3 w-3 rounded border border-gray-300 bg-[repeating-linear-gradient(135deg,#E5E7EB_0,#E5E7EB_2px,#FFFFFF_2px,#FFFFFF_4px)]" aria-hidden />
+            <span>
+              <span className="cp-cal-swatch cp-cal-swatch--closed" aria-hidden />
               Kapalı
             </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="h-3 w-3 rounded bg-brand-500" aria-hidden />
+            <span>
+              <span className="cp-cal-swatch cp-cal-swatch--approved" aria-hidden />
               Rezervasyon
             </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="h-3 w-3 rounded bg-amber-300" aria-hidden />
+            <span>
+              <span className="cp-cal-swatch cp-cal-swatch--pending" aria-hidden />
               Onay bekleyen talep
             </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="text-[12px] font-bold text-accent-700" aria-hidden>₺</span>
+            <span>
+              <span className="cp-cal-legend-price" aria-hidden>₺</span>
               Özel fiyatlı gün
             </span>
           </div>
         </div>
 
-        <aside ref={panelRef} className="scroll-mt-24 space-y-6 rounded-[24px] border border-gray-200 bg-white p-5 lg:sticky lg:top-24">
+        <aside ref={panelRef} className="cp-cal-panel space-y-6">
           {notice ? (
-            <p role="status" className="flex items-center gap-2 rounded-xl bg-success-50 px-3.5 py-2.5 text-[13.5px] font-semibold text-success-700">
-              <FontAwesomeIcon icon={faCheck} className="text-[12px]" aria-hidden />
+            <Alert variant="success" role="status">
               {notice}
-            </p>
+            </Alert>
           ) : null}
           {actionError ? <Alert variant="danger">{actionError}</Alert> : null}
 
@@ -1009,20 +959,20 @@ export function BoatCalendar({
             <section>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-[19px] font-bold tracking-tight text-ink">{rangeLabel(selection.start, selection.end)}</h3>
-                  <p className="mt-0.5 text-[13px] text-gray-500">
+                  <h3 className="cp-section-title">{rangeLabel(selection.start, selection.end)}</h3>
+                  <p className="cp-cal-note mt-1">
                     {selection.start === selection.end
                       ? "Birden fazla gün için başka bir güne de tıkla."
                       : `${dayCount(selection.start, selection.end)} gün seçili`}
                   </p>
                 </div>
-                <button type="button" aria-label="Seçimi kaldır" onClick={() => setSelection(null)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-ink">
-                  <FontAwesomeIcon icon={faXmark} aria-hidden />
+                <button type="button" aria-label="Seçimi kaldır" onClick={() => setSelection(null)} className="cp-icon-btn shrink-0">
+                  <Icon name="x" />
                 </button>
               </div>
 
               {inSelection.length > 0 ? (
-                <div className="mt-4 space-y-3">
+                <div className="mt-2">
                   {inSelection.map((e) => (
                     <EntryCard key={`${e.kind}-${e.id}`} entry={e} busy={busy === e.id} onRemove={e.kind === "booking" ? undefined : () => void removeEntry(e)} />
                   ))}
@@ -1031,13 +981,13 @@ export function BoatCalendar({
 
               {pastInSelection ? null : fullyTaken ? (
                 inSelection.every((e) => e.kind === "block") ? null : (
-                <p className="mt-4 text-[13px] leading-relaxed text-gray-500">
+                <p className="cp-cal-note mt-4">
                   Seçtiğin günlerde dolu bir kayıt var. Yeni bir kapatma için yalnızca boş günleri seç.
                 </p>
                 )
               ) : (
-                <div className="mt-5 border-t border-gray-100 pt-5">
-                  <h4 className="mb-4 text-[15px] font-bold text-ink">
+                <div className="cp-cal-divided">
+                  <h4 className="cp-cal-h mb-4">
                     {inSelection.length > 0 ? "Başka saatleri de kapat" : selection.start === selection.end ? "Bu günü kapat" : "Bu günleri kapat"}
                   </h4>
                   <CloseForm key={`${selection.start}-${selection.end}`} selection={selection} hourly={hourly} busy={busy === "close"} onSubmit={(i) => void closeDays(i)} />
@@ -1045,7 +995,7 @@ export function BoatCalendar({
               )}
 
               {pastInSelection || !primary ? null : (
-                <div className="mt-5 border-t border-gray-100 pt-5">
+                <div className="cp-cal-divided">
                   <DayPriceForm
                     key={`${selection.start}-${selection.end}-${selectionSpecials.map((d) => d.price).join(",")}`}
                     selection={selection}
@@ -1062,29 +1012,23 @@ export function BoatCalendar({
           ) : (
             <>
               <section>
-                <h3 className="text-[17px] font-bold text-ink">Günleri yönet</h3>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-gray-600">
+                <h3 className="cp-cal-h">Günleri yönet</h3>
+                <p className="cp-cal-text">
                   Takvimde bir güne tıkla: rezervasyonları gör, günü kapat ya da yeniden aç. Birden fazla gün için başlangıç ve bitiş gününe tıkla.
                 </p>
               </section>
               <section>
-                <h3 className="text-[16px] font-bold text-ink">Yaklaşanlar</h3>
+                <h3 className="cp-cal-h">Yaklaşanlar</h3>
                 {upcoming.length === 0 ? (
-                  <p className="mt-1 text-[13.5px] text-gray-500">Önümüzdeki günlerde rezervasyon ya da kapatma yok.</p>
+                  <p className="cp-cal-text">Önümüzdeki günlerde rezervasyon ya da kapatma yok.</p>
                 ) : (
-                  <ul className="mt-2 divide-y divide-gray-100">
+                  <ul className="cp-list mt-2">
                     {upcoming.map((e) => (
                       <li key={`${e.kind}-${e.id}`}>
-                        <button type="button" onClick={() => goTo(e.start < today ? today : e.start)} className="flex w-full items-center gap-3 py-2.5 text-left">
-                          <span
-                            className={cn(
-                              "h-2.5 w-2.5 shrink-0 rounded-full",
-                              e.kind === "booking" ? (e.booking.status === BookingStatus.PENDING ? "bg-amber-400" : "bg-brand-500") : e.kind === "test" ? "bg-violet-400" : "bg-gray-400"
-                            )}
-                            aria-hidden
-                          />
+                        <button type="button" onClick={() => goTo(e.start < today ? today : e.start)} className="cp-cal-up">
+                          <StatusDot tone={entryTone(e)} />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[14px] font-semibold text-ink">
+                            <span className="cp-cal-up-name cp-truncate">
                               {e.kind === "booking"
                                 ? e.booking.guestName
                                 : e.kind === "test"
@@ -1093,9 +1037,9 @@ export function BoatCalendar({
                                     ? `${e.block.startTime}–${e.block.endTime} kapalı`
                                     : `Kapalı · ${REASON_LABEL[e.block.reason] ?? ""}`}
                             </span>
-                            <span className="block text-[12.5px] text-gray-500">{rangeLabel(e.start, e.end)}</span>
+                            <span className="cp-cal-up-when">{rangeLabel(e.start, e.end)}</span>
                           </span>
-                          <FontAwesomeIcon icon={faChevronRight} className="text-[11px] text-gray-400" aria-hidden />
+                          <Icon name="chevron-right" className="cp-icon--sm cp-cal-subtle" />
                         </button>
                       </li>
                     ))}
@@ -1105,7 +1049,7 @@ export function BoatCalendar({
             </>
           )}
 
-          <div className="border-t border-gray-100 pt-5">
+          <div className="cp-cal-divided">
             <PriceSection
               boat={boat}
               onSaved={(key, value) =>
@@ -1166,13 +1110,13 @@ export function CaptainCalendar({ boats }: { boats: BoatListItem[] }) {
   }, [boatId]);
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[250px_minmax(0,1fr)] xl:items-start">
+    <div className="cp-cal">
       <BoatRail boats={boats} value={boatId} onChange={setBoatId} />
       <div className="min-w-0">
         {boatError ? (
           <Alert variant="danger">{boatError}</Alert>
         ) : !boat ? (
-          <Skeleton className="h-[560px] w-full rounded-[24px]" />
+          <Skeleton className="cp-cal-skeleton" />
         ) : (
           <BoatCalendar key={boat.id} boat={boat} bookings={bookings} />
         )}

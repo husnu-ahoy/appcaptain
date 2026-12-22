@@ -1,12 +1,19 @@
 "use client";
 
-import { AuthLayout, Button } from "@ahoy/ui";
-import { signupFormSchema } from "@ahoy/shared";
+import { AuthLayout, Button } from "../../components/ds";
+import { captainSignupSchema, signupFormSchema, suggestEmailCorrection } from "@ahoy/shared";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AuthTabs, GoogleEntry } from "../../components/auth/AuthEntry";
 import { useAuth } from "../../components/auth-provider";
 import { Alert, Field, Input } from "../../components/ui";
+import { api } from "../../lib/api";
+
+type MailStatus = "ok" | "no-mail" | "unknown";
+
+const NO_MAIL = "Bu adrese e-posta gidemiyor gibi görünüyor. @ işaretinden sonraki kısmı kontrol et.";
+
+const domainOf = (email: string) => email.trim().toLowerCase().split("@").pop() ?? "";
 
 export default function SignupPage() {
   const { signUp, isAuthenticated, loading, redirectAfterAuth } = useAuth();
@@ -17,6 +24,47 @@ export default function SignupPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
+  // Alan adı başına bir DNS sorusu yeter; "unknown" saklanmaz, bir sonraki denemede yeniden sorulur.
+  const mailChecks = useRef(new Map<string, MailStatus>());
+  const latestEmail = useRef("");
+  latestEmail.current = email;
+
+  async function mailStatus(address: string): Promise<MailStatus> {
+    const domain = domainOf(address);
+    const known = mailChecks.current.get(domain);
+    if (known) return known;
+    try {
+      const { status } = await api.checkEmailDomain(address.trim());
+      if (status !== "unknown") mailChecks.current.set(domain, status);
+      return status;
+    } catch {
+      // Kontrol yapılamadıysa kayıt engellenmez.
+      return "unknown";
+    }
+  }
+
+  /** Alandan çıkınca: yazım önerisi ve alan adının e-posta alıp almadığı. */
+  async function checkEmail(value: string) {
+    const address = value.trim();
+    setEmailSuggestion(suggestEmailCorrection(address));
+    if (!captainSignupSchema.shape.email.safeParse(address).success) return;
+    const status = await mailStatus(address);
+    if (status === "no-mail" && latestEmail.current.trim() === address) {
+      setFieldErrors((prev) => ({ ...prev, email: NO_MAIL }));
+    }
+  }
+
+  function changeEmail(value: string) {
+    setEmail(value);
+    setEmailSuggestion(null);
+    setFieldErrors((prev) => {
+      if (!prev.email) return prev;
+      const next = { ...prev };
+      delete next.email;
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
@@ -47,6 +95,10 @@ export default function SignupPage() {
 
     setBusy(true);
     try {
+      if ((await mailStatus(parsed.data.email)) === "no-mail") {
+        setFieldErrors({ email: NO_MAIL });
+        return;
+      }
       await signUp(parsed.data.email, parsed.data.password, parsed.data.fullName);
       await redirectAfterAuth();
     } catch (err) {
@@ -68,7 +120,7 @@ export default function SignupPage() {
     >
     <AuthTabs active="signup" />
     <GoogleEntry disabled={busy} onError={setError} />
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="cp-form" noValidate>
       {error ? <Alert variant="danger">{error}</Alert> : null}
       <Field label="Ad Soyad" error={fieldErrors.fullName}>
         <Input
@@ -78,13 +130,35 @@ export default function SignupPage() {
           placeholder="Kaptan Ahmet"
         />
       </Field>
-      <Field label="E-posta" error={fieldErrors.email}>
+      <Field
+        label="E-posta"
+        error={fieldErrors.email}
+        hint={
+          emailSuggestion ? (
+            <>
+              Bunu mu demek istedin:{" "}
+              <button
+                type="button"
+                className="cp-link"
+                onClick={() => {
+                  changeEmail(emailSuggestion);
+                  void checkEmail(emailSuggestion);
+                }}
+              >
+                {emailSuggestion}
+              </button>
+              ?
+            </>
+          ) : undefined
+        }
+      >
         <Input
           error={!!fieldErrors.email}
           type="email"
           autoComplete="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => changeEmail(e.target.value)}
+          onBlur={(e) => void checkEmail(e.target.value)}
           placeholder="kaptan@example.com"
         />
       </Field>
@@ -108,13 +182,13 @@ export default function SignupPage() {
           placeholder="Şifreni tekrar gir"
         />
       </Field>
-      <Button type="submit" size="lg" className="w-full" loading={busy}>
+      <Button type="submit" size="lg" block loading={busy}>
         Kayıt ol
       </Button>
     </form>
-      <p className="mt-6 text-center text-body-sm text-gray-500">
+      <p className="cp-auth-switch">
         Zaten hesabın var mı?{" "}
-        <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/login" className="cp-link">
           Giriş yap
         </Link>
       </p>

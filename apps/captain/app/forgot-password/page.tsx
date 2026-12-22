@@ -1,6 +1,6 @@
 "use client";
 
-import { AuthLayout, Button } from "@ahoy/ui";
+import { AuthLayout, Button } from "../../components/ds";
 import Link from "next/link";
 import { useState } from "react";
 import { Alert, Field, Input } from "../../components/ui";
@@ -41,17 +41,17 @@ export default function ForgotPasswordPage() {
       footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
       {sent ? (
-        <div className="space-y-4" role="status">
+        <div className="cp-status-block" role="status">
           <Alert variant="success">
             Bu e-posta adresiyle bir kaptan hesabı varsa birkaç dakika içinde sıfırlama bağlantısı gelecek. Gelen kutunu ve spam
             klasörünü kontrol et.
           </Alert>
-          <p className="text-body-sm text-gray-500">
+          <p>
             Bağlantı 1 saat geçerli. E-posta gelmezse birkaç dakika sonra yeniden isteyebilirsin.
           </p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit} className="cp-form" noValidate>
           {error ? <Alert variant="danger">{error}</Alert> : null}
           <Field label="E-posta">
             <Input
@@ -65,14 +65,14 @@ export default function ForgotPasswordPage() {
               placeholder="kaptan@example.com"
             />
           </Field>
-          <Button type="submit" size="lg" className="w-full" loading={busy}>
+          <Button type="submit" size="lg" block loading={busy}>
             Sıfırlama bağlantısı gönder
           </Button>
         </form>
       )}
-      <p className="mt-6 text-center text-body-sm text-gray-500">
+      <p className="cp-auth-switch">
         Şifreni hatırladın mı?{" "}
-        <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/login" className="cp-link">
           Giriş yap
         </Link>
       </p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Alert } from "../../../components/ds";
 import { LegalTitle, Section } from "../components";
 
 export const metadata: Metadata = { title: "KVKK Aydınlatma Metni — Ahoy Kaptan" };
@@ -17,13 +18,13 @@ export default function KvkkPage() {
     <article>
       <LegalTitle title="KVKK Kapsamında Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni" />
 
-      <div className="mb-8 rounded-2xl border border-blue-200 bg-blue-50 p-5">
-        <p className="text-sm text-blue-800">
+      <Alert variant="info" className="cp-legal-intro">
+        <p>
           6698 sayılı Kişisel Verilerin Korunması Kanunu (&quot;KVKK&quot;) uyarınca, SeaHub
           Teknoloji A.Ş. olarak Veri Sorumlusu sıfatıyla kişisel verilerinizi aşağıda açıklanan amaç
           ve kapsamda işlemekteyiz.
         </p>
-      </div>
+      </Alert>
 
       <Section title="1. Veri Sorumlusu">
         <p>
@@ -32,7 +33,7 @@ export default function KvkkPage() {
           Adres: [Şirket Adresi], İstanbul, Türkiye
           <br />
           E-posta:{" "}
-          <Link href="mailto:kvkk@ahoyboat.com" className="text-brand-600 hover:underline">
+          <Link href="mailto:kvkk@ahoyboat.com">
             kvkk@ahoyboat.com
           </Link>
           <br />
@@ -41,31 +42,42 @@ export default function KvkkPage() {
       </Section>
 
       <Section title="2. İşlenen Kişisel Veriler ve İşleme Amaçları">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
+        <div className="cp-table-wrap">
+          <table className="cp-table">
             <thead>
-              <tr className="bg-gray-50">
-                <th className="border border-gray-200 px-3 py-2 text-left font-semibold">
-                  Veri Kategorisi
-                </th>
-                <th className="border border-gray-200 px-3 py-2 text-left font-semibold">
-                  İşleme Amacı
-                </th>
-                <th className="border border-gray-200 px-3 py-2 text-left font-semibold">
-                  Hukuki Dayanak
-                </th>
+              <tr>
+                <th>Veri Kategorisi</th>
+                <th>İşleme Amacı</th>
+                <th>Hukuki Dayanak</th>
               </tr>
             </thead>
             <tbody>
-              {ROWS.map(([cat, purpose, basis], i) => (
-                <tr key={cat} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                  <td className="border border-gray-200 px-3 py-2">{cat}</td>
-                  <td className="border border-gray-200 px-3 py-2">{purpose}</td>
-                  <td className="border border-gray-200 px-3 py-2">{basis}</td>
+              {ROWS.map(([cat, purpose, basis]) => (
+                <tr key={cat}>
+                  <td>{cat}</td>
+                  <td>{purpose}</td>
+                  <td>{basis}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <ul className="cp-cards">
+            {ROWS.map(([cat, purpose, basis]) => (
+              <li key={cat} className="cp-card">
+                <p className="cp-legal-card-title">{cat}</p>
+                <dl className="cp-legal-dl">
+                  <div>
+                    <dt>İşleme Amacı</dt>
+                    <dd>{purpose}</dd>
+                  </div>
+                  <div>
+                    <dt>Hukuki Dayanak</dt>
+                    <dd>{basis}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
         </div>
       </Section>
 
@@ -87,7 +99,7 @@ export default function KvkkPage() {
 
       <Section title="5. KVKK Kapsamındaki Haklarınız">
         <p>KVKK&apos;nın 11. maddesi uyarınca aşağıdaki haklara sahipsiniz:</p>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul>
           <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme</li>
           <li>İşlenmişse bilgi talep etme</li>
           <li>Amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme</li>
@@ -100,7 +112,7 @@ export default function KvkkPage() {
         </ul>
         <p>
           Başvuru:{" "}
-          <Link href="mailto:kvkk@ahoyboat.com" className="text-brand-600 hover:underline">
+          <Link href="mailto:kvkk@ahoyboat.com">
             kvkk@ahoyboat.com
           </Link>{" "}
           adresine kimliğinizi doğrulayan belge ile yazılı başvuru yapabilirsiniz. Başvurular en geç{" "}

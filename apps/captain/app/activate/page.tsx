@@ -1,6 +1,6 @@
 "use client";
 
-import { AuthLayout, Button } from "@ahoy/ui";
+import { AuthLayout, Button } from "../../components/ds";
 import { passwordSchema } from "@ahoy/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -82,11 +82,11 @@ export default function ActivateAccountPage() {
   let body: React.ReactNode = null;
   if (doneEmail) {
     body = (
-      <div className="space-y-4" role="status">
+      <div className="cp-status-block" role="status">
         <Alert variant="success">Hesabın etkinleştirildi. Artık yeni şifrenle giriş yapabilirsin.</Alert>
         <Button
           size="lg"
-          className="w-full"
+          block
           onClick={() => router.push(`/login?activated=1&email=${encodeURIComponent(doneEmail)}`)}
         >
           Giriş yap
@@ -95,25 +95,25 @@ export default function ActivateAccountPage() {
     );
   } else if (token === null || linkInvalid) {
     body = (
-      <div className="space-y-4">
+      <div className="cp-status-block">
         <Alert variant="warning">
           Bu bağlantı geçersiz ya da süresi dolmuş. Davet bağlantıları 7 gün geçerlidir ve yalnızca bir kez
           kullanılabilir. Giriş e-postanı yazarak yeni bir bağlantı isteyebilirsin.
         </Alert>
-        <Button size="lg" className="w-full" onClick={() => router.push("/forgot-password")}>
+        <Button size="lg" block onClick={() => router.push("/forgot-password")}>
           Yeni bağlantı iste
         </Button>
       </div>
     );
   } else if (token && !invite && !error) {
     body = (
-      <div className="flex justify-center py-8">
-        <Spinner className="h-6 w-6" />
+      <div className="cp-status-block">
+        <Spinner />
       </div>
     );
   } else if (token) {
     body = (
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="cp-form" noValidate>
         {error ? <Alert variant="danger">{error}</Alert> : null}
         {invite ? (
           <Field label="Giriş e-postan">
@@ -143,23 +143,23 @@ export default function ActivateAccountPage() {
             placeholder="••••••••"
           />
         </Field>
-        <div className="rounded-xl bg-gray-50 p-3 text-body-sm text-gray-600">
+        <div>
           <Checkbox
             checked={accepted}
             onChange={(e) => setAccepted(e.target.checked)}
             label="Kaptan kullanım koşullarını ve KVKK aydınlatma metnini okudum, kabul ediyorum."
           />
-          <p className="mt-1.5 pl-7 text-caption text-gray-500">
-            <Link href="/legal/terms" target="_blank" className="font-semibold text-brand-600 hover:underline">
+          <p className="cp-check-note">
+            <Link href="/legal/terms" target="_blank" className="cp-link">
               Kullanım koşulları
             </Link>
             {" · "}
-            <Link href="/legal/kvkk" target="_blank" className="font-semibold text-brand-600 hover:underline">
+            <Link href="/legal/kvkk" target="_blank" className="cp-link">
               KVKK aydınlatma metni
             </Link>
           </p>
         </div>
-        <Button type="submit" size="lg" className="w-full" loading={busy}>
+        <Button type="submit" size="lg" block loading={busy}>
           Şifremi belirle
         </Button>
       </form>
@@ -176,9 +176,9 @@ export default function ActivateAccountPage() {
       footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
       {body}
-      <p className="mt-6 text-center text-body-sm text-gray-500">
+      <p className="cp-auth-switch">
         Şifren var mı?{" "}
-        <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/login" className="cp-link">
           Giriş yap
         </Link>
       </p>

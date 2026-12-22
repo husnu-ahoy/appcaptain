@@ -13,17 +13,13 @@ export function LoadingScreen({
   fullScreen?: boolean;
 }) {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className={`flex flex-col items-center justify-center px-6 ${fullScreen ? "min-h-screen bg-cream" : "min-h-[50vh]"}`}
-    >
-      <div className="ahoy-loader flex flex-col items-center">
+    <div role="status" aria-live="polite" className={fullScreen ? "cp-loader cp-loader--full" : "cp-loader"}>
+      <div className="cp-loader-inner">
         {fullScreen ? <AhoyLogo size={34} tag="Kaptan" /> : null}
-        <div className="ahoy-loader-track mt-6" aria-hidden>
-          <span className="ahoy-loader-bar" />
+        <div className="cp-loader-track" aria-hidden>
+          <span className="cp-loader-bar" />
         </div>
-        <p className="ahoy-loader-label mt-4 text-body-sm font-medium text-gray-500">{label}</p>
+        <p className="cp-loader-label">{label}</p>
       </div>
     </div>
   );

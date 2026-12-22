@@ -1,6 +1,6 @@
 "use client";
 
-import { AuthLayout, Button } from "@ahoy/ui";
+import { AuthLayout, Button } from "../../components/ds";
 import { captainLoginSchema, safeRedirectPath } from "@ahoy/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -110,12 +110,12 @@ export default function LoginPage() {
     >
     <AuthTabs active="login" />
     {googleBusy ? (
-      <p role="status" className="mb-4 rounded-xl bg-gray-100 px-4 py-3 text-center text-body-sm font-medium text-gray-700">
+      <p role="status" className="cp-notice cp-notice--info cp-auth-note">
         Google ile giriş yapılıyor…
       </p>
     ) : null}
     <GoogleEntry redirect={redirectTo} disabled={busy || googleBusy} onError={setError} />
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="cp-form" noValidate>
       {sessionExpired ? (
         <Alert variant="warning">
           {sessionExpired === "idle"
@@ -147,23 +147,23 @@ export default function LoginPage() {
           placeholder="••••••••"
         />
       </Field>
-      <div className="flex items-center justify-between gap-3">
+      <div className="cp-form-row">
         <Checkbox
           label="Beni hatırla"
           checked={rememberMe}
           onChange={(e) => setRememberMe(e.target.checked)}
         />
-        <Link href="/forgot-password" className="text-body-sm text-brand-600 hover:underline">
+        <Link href="/forgot-password" className="cp-link">
           Şifremi unuttum
         </Link>
       </div>
-      <Button type="submit" size="lg" className="w-full" loading={busy} disabled={googleBusy}>
+      <Button type="submit" size="lg" block loading={busy} disabled={googleBusy}>
         Giriş yap
       </Button>
     </form>
-      <p className="mt-6 text-center text-body-sm text-gray-500">
+      <p className="cp-auth-switch">
         Hesabın yok mu?{" "}
-        <Link href="/signup" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/signup" className="cp-link">
           Kaptan olarak kayıt ol
         </Link>
       </p>

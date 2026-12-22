@@ -4,6 +4,17 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import { AuthProvider } from "../components/auth-provider";
 import { QueryProvider } from "../lib/providers/QueryProvider";
 import "./globals.css";
+// Tasarım değişkenleri (tek kaynak) ve ortak bileşen stilleri; globals.css'ten sonra yüklenir.
+import "./tokens.css";
+import "./ds.css";
+import "./styles/boats.css";
+import "./styles/bookings.css";
+import "./styles/calendar.css";
+import "./styles/discounts.css";
+import "./styles/experiences.css";
+import "./styles/legal.css";
+import "./styles/messages.css";
+import "./styles/payments.css";
 
 // Ahoy Boat — web sitesiyle aynı yazı tipi (logo için 800 ağırlığı dahil).
 const manrope = Manrope({

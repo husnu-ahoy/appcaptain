@@ -1,0 +1,217 @@
+/* ==========================================================================
+   Takvim (app/calendar/page.tsx + components/calendar/CaptainCalendar.tsx). Yalnız app/tokens.css değişkenleri.
+   Izgara çizgileri ince (--cp-line); seçili gün = marka rengi; rezervasyon işaretleri durum etiketlerinin
+   pastel tonlarında (--cp-tag-*); kapalı günler nötr. Lejant aynı tonları kullanır.
+   ========================================================================== */
+
+.cp-cal-skeleton { width: 100%; height: 560px; }
+.cp-cal-subtle { color: var(--cp-subtle); }
+
+/* ---------- sayfa düzeni: solda tekne listesi (geniş ekran), sağda takvim ---------- */
+.cp-cal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (min-width: 1280px) { .cp-cal { grid-template-columns: 240px minmax(0, 1fr); gap: 40px; } }
+
+/* ---------- tekne seçici: sade satırlar ---------- */
+.cp-cal-rail { min-width: 0; }
+.cp-cal-rail-title { margin-bottom: 8px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-cal-rail-list {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--cp-gutter));
+  padding: 0 var(--cp-gutter) 4px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.cp-cal-rail-list::-webkit-scrollbar { display: none; }
+.cp-cal-rail-list > li { flex-shrink: 0; width: 240px; }
+.cp-cal-boat {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-radius-field);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.cp-cal-boat:hover { border-color: var(--cp-ink); }
+.cp-cal-boat[aria-current="true"] { border-color: var(--cp-ink); box-shadow: inset 0 0 0 1px var(--cp-ink); }
+.cp-cal-thumb { width: var(--cp-btn-h-sm); height: var(--cp-btn-h-sm); }
+.cp-cal-thumb .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); }
+.cp-cal-boat-main { min-width: 0; flex: 1; }
+.cp-cal-boat-name { display: block; font-size: var(--cp-fs-body); }
+.cp-cal-boat[aria-current="true"] .cp-cal-boat-name { font-weight: var(--cp-w-strong); }
+.cp-cal-boat-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+@media (min-width: 1280px) {
+  .cp-cal-rail { position: sticky; top: calc(var(--cp-header-h) + 24px); }
+  .cp-cal-rail-list {
+    max-height: calc(100vh - var(--cp-header-h) - 96px);
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 -8px;
+    padding: 0;
+    overflow-x: visible;
+    overflow-y: auto;
+  }
+  .cp-cal-rail-list > li { width: auto; }
+  .cp-cal-boat { border-color: transparent; }
+  .cp-cal-boat:hover { border-color: transparent; background: var(--cp-hover); }
+  .cp-cal-boat[aria-current="true"] { border-color: transparent; background: var(--cp-hover); box-shadow: none; }
+}
+
+/* ---------- ay başlığı ---------- */
+.cp-cal-month { min-width: 7em; color: var(--cp-ink); font-size: var(--cp-fs-section); font-weight: var(--cp-w-strong); line-height: var(--cp-lh-section); letter-spacing: var(--cp-ls-section); }
+
+/* ---------- takvim + yan panel ---------- */
+.cp-cal-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cp-space-section); align-items: start; }
+@media (min-width: 1024px) { .cp-cal-body { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; } }
+
+/* ---------- ay ızgarası ---------- */
+.cp-cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-bottom: 10px; }
+.cp-cal-weekday { color: var(--cp-muted); font-size: var(--cp-fs-small); text-align: center; }
+/* hücreler arası 1px boşluk + çizgi renginde zemin = ince ızgara çizgileri */
+.cp-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-line);
+}
+.cp-cal-day {
+  position: relative;
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px;
+  border: 0;
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+/* üzerine gelince ince koyu çerçeve (hücre zemini opak kalmalı: zemin rengi ızgara çizgisidir) */
+button.cp-cal-day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--cp-ink); }
+.cp-cal-day:disabled { cursor: default; }
+.cp-cal-day.is-closed { background: var(--cp-tag-neutral-bg); }
+.cp-cal-day.is-selected,
+.cp-cal-day.is-selected:hover:not(:disabled) { z-index: 1; background: var(--cp-tag-info-bg); box-shadow: inset 0 0 0 2px var(--cp-brand); }
+@media (min-width: 640px) { .cp-cal-day { min-height: 104px; padding: 8px; } }
+
+.cp-cal-num {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  font-size: var(--cp-fs-small);
+  font-weight: var(--cp-w-strong);
+}
+@media (min-width: 640px) { .cp-cal-num { margin: 0; } }
+.cp-cal-num.is-today { background: var(--cp-ink); color: var(--cp-on-ink); }
+.cp-cal-num.is-past { color: var(--cp-subtle); font-weight: var(--cp-w-regular); }
+.cp-cal-num.is-closed { color: var(--cp-subtle); text-decoration: line-through; }
+
+/* gün içindeki kayıt işaretleri (pastel) */
+.cp-cal-pill {
+  display: block;
+  overflow: hidden;
+  padding: 1px 6px;
+  border-radius: var(--cp-radius-tag);
+  font-size: var(--cp-fs-micro);
+  font-weight: var(--cp-w-strong);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-cal-pill--approved { background: var(--cp-tag-success-bg); color: var(--cp-tag-success-fg); }
+.cp-cal-pill--pending { background: var(--cp-tag-warning-bg); color: var(--cp-tag-warning-fg); }
+.cp-cal-pill--neutral { background: var(--cp-tag-neutral-bg); color: var(--cp-tag-neutral-fg); }
+.cp-cal-pill--closed { padding: 0; color: var(--cp-muted); }
+.cp-cal-pill-time { font-weight: var(--cp-w-regular); }
+.cp-cal-more { color: var(--cp-muted); font-size: var(--cp-fs-micro); }
+
+/* gün fiyatı: standart gri, özel fiyat koyu */
+.cp-cal-price { color: var(--cp-subtle); font-size: var(--cp-fs-micro); }
+.cp-cal-price.is-special { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+.cp-cal-unit { color: var(--cp-subtle); font-weight: var(--cp-w-regular); }
+
+/* lejant: ızgaradaki tonlarla aynı */
+.cp-cal-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-cal-legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.cp-cal-swatch { width: 12px; height: 12px; flex-shrink: 0; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--cp-line); }
+.cp-cal-swatch--open { background: var(--cp-surface); }
+.cp-cal-swatch--closed { background: var(--cp-tag-neutral-bg); }
+.cp-cal-swatch--approved { background: var(--cp-tag-success-bg); box-shadow: inset 0 0 0 1px var(--cp-dot-success); }
+.cp-cal-swatch--pending { background: var(--cp-tag-warning-bg); box-shadow: inset 0 0 0 1px var(--cp-dot-warning); }
+.cp-cal-legend-price { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+
+/* ---------- yan panel: kutusuz, bölümler ince ayraçla ---------- */
+.cp-cal-panel { scroll-margin-top: calc(var(--cp-header-h) + 16px); }
+@media (min-width: 1024px) { .cp-cal-panel { position: sticky; top: calc(var(--cp-header-h) + 24px); } }
+.cp-cal-divided { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--cp-line); }
+.cp-cal-h { color: var(--cp-ink); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
+.cp-cal-text { margin-top: 4px; color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+.cp-cal-note { color: var(--cp-muted); font-size: var(--cp-fs-small); line-height: var(--cp-lh-body); }
+
+/* seçili günlerdeki kayıtlar: ince ayraçlı satırlar */
+.cp-cal-entry { padding: 16px 0; }
+.cp-cal-entry + .cp-cal-entry { border-top: 1px solid var(--cp-line); }
+.cp-cal-entry-title { font-size: var(--cp-fs-body); font-weight: var(--cp-w-strong); }
+.cp-cal-entry-facts { color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-cal-entry-facts .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); color: var(--cp-subtle); }
+.cp-cal-strong { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+.cp-cal-entry-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); margin-top: 2px; color: var(--cp-muted); }
+.cp-cal-danger { color: var(--cp-tag-danger-fg); }
+.cp-cal-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* "Tüm gün / Belirli saatler" seçimi: eşit genişlikte iki çip */
+.cp-cal-seg .cp-chip { justify-content: center; }
+
+/* yaklaşanlar */
+.cp-cal-up { display: flex; width: 100%; align-items: center; gap: 12px; padding: 12px 0; border: 0; background: none; color: var(--cp-ink); font: inherit; text-align: left; cursor: pointer; }
+.cp-cal-up-name { display: block; font-size: var(--cp-fs-body); font-weight: var(--cp-w-strong); }
+.cp-cal-up:hover .cp-cal-up-name { text-decoration: underline; text-underline-offset: 3px; }
+.cp-cal-up-when { display: block; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+
+/* standart fiyat satırları */
+.cp-cal-rows > * + * { border-top: 1px solid var(--cp-line); }
+.cp-cal-price-row { padding: 14px 0; }
+.cp-cal-model { color: var(--cp-muted); font-size: var(--cp-fs-body); }
+.cp-cal-price-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cp-ink);
+  font: inherit;
+  font-size: var(--cp-fs-strong);
+  font-weight: var(--cp-w-strong);
+  cursor: pointer;
+}
+.cp-cal-price-btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cp-cal-price-unit { color: var(--cp-muted); font-size: var(--cp-fs-small); font-weight: var(--cp-w-regular); }
+
+/* ₺ önekli fiyat alanı + yanındaki düğmeler aynı yükseklikte */
+.cp-cal-money { position: relative; min-width: 0; flex: 1; }
+.cp-cal-money .cp-input { height: var(--cp-btn-h); padding-left: 32px; font-weight: var(--cp-w-strong); }
+.cp-cal-money--unit .cp-input { padding-right: 64px; }
+.cp-cal-money-prefix,
+.cp-cal-money-suffix { position: absolute; top: 50%; color: var(--cp-muted); pointer-events: none; transform: translateY(-50%); }
+.cp-cal-money-prefix { left: 16px; font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
+.cp-cal-money-suffix { right: 16px; font-size: var(--cp-fs-small); }
+.cp-cal-price-row .cp-btn--ghost { padding: 0 12px; }

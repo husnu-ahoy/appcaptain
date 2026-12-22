@@ -1,6 +1,6 @@
 "use client";
 
-import { AuthLayout, Button } from "@ahoy/ui";
+import { AuthLayout, Button } from "../../components/ds";
 import { passwordSchema } from "@ahoy/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -54,29 +54,29 @@ export default function ResetPasswordPage() {
   let body: React.ReactNode = null;
   if (done) {
     body = (
-      <div className="space-y-4" role="status">
+      <div className="cp-status-block" role="status">
         <Alert variant="success">
           Şifren güncellendi. Güvenliğin için açık oturumların kapatıldı; yeni şifrenle giriş yapabilirsin.
         </Alert>
-        <Button size="lg" className="w-full" onClick={() => router.push("/login")}>
+        <Button size="lg" block onClick={() => router.push("/login")}>
           Giriş yap
         </Button>
       </div>
     );
   } else if (token === null || linkInvalid) {
     body = (
-      <div className="space-y-4">
+      <div className="cp-status-block">
         <Alert variant="warning">
           Bu bağlantı geçersiz ya da süresi dolmuş. Bağlantı 1 saat geçerlidir ve yalnızca bir kez kullanılabilir.
         </Alert>
-        <Button size="lg" className="w-full" onClick={() => router.push("/forgot-password")}>
+        <Button size="lg" block onClick={() => router.push("/forgot-password")}>
           Yeni bağlantı iste
         </Button>
       </div>
     );
   } else if (token) {
     body = (
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="cp-form" noValidate>
         {error ? <Alert variant="danger">{error}</Alert> : null}
         <Field label="Yeni şifre" hint="En az 8 karakter, bir büyük harf ve bir rakam.">
           <Input
@@ -101,7 +101,7 @@ export default function ResetPasswordPage() {
             placeholder="••••••••"
           />
         </Field>
-        <Button type="submit" size="lg" className="w-full" loading={busy}>
+        <Button type="submit" size="lg" block loading={busy}>
           Şifremi güncelle
         </Button>
       </form>
@@ -118,8 +118,8 @@ export default function ResetPasswordPage() {
       footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
       {body}
-      <p className="mt-6 text-center text-body-sm text-gray-500">
-        <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+      <p className="cp-auth-switch">
+        <Link href="/login" className="cp-link">
           Girişe dön
         </Link>
       </p>

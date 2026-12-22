@@ -20,7 +20,7 @@ export default function TermsPage() {
 
       <Section title="2. Platform Hizmetleri">
         <p>Ahoy aşağıdaki hizmetleri sunar:</p>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul>
           <li>Tekne listeleme ve yönetim paneli</li>
           <li>Rezervasyon talep ve yönetim sistemi</li>
           <li>Misafir-kaptan iletişim altyapısı</li>
@@ -34,7 +34,7 @@ export default function TermsPage() {
       </Section>
 
       <Section title="3. Kaptan Yükümlülükleri">
-        <ul className="list-disc space-y-1 pl-5">
+        <ul>
           <li>Tekne bilgilerinin eksiksiz ve doğru girilmesi</li>
           <li>Geçerli sigorta, mülkiyet belgesi ve yasal izinlerin temini</li>
           <li>Rezervasyon taleplerine 24 saat içinde yanıt verilmesi</li>
@@ -69,7 +69,7 @@ export default function TermsPage() {
 
       <Section title="6. Hesap Askıya Alma ve Sonlandırma">
         <p>Platform aşağıdaki durumlarda kaptan hesabını askıya alabilir veya sonlandırabilir:</p>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul>
           <li>Yanlış veya yanıltıcı tekne bilgisi paylaşımı</li>
           <li>Birden fazla onaylı rezervasyonu iptal etme</li>
           <li>Misafirlerden gelen doğrulanmış şikayetler</li>
@@ -95,7 +95,7 @@ export default function TermsPage() {
       <Section title="9. İletişim">
         <p>
           Hukuki talepler ve bildirimler için:{" "}
-          <Link href="mailto:legal@ahoyboat.com" className="text-brand-600 hover:underline">
+          <Link href="mailto:legal@ahoyboat.com">
             legal@ahoyboat.com
           </Link>
         </p>

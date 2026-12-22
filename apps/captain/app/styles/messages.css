@@ -1,0 +1,175 @@
+/* ==========================================================================
+   Mesajlar (app/messages/page.tsx, app/messages/[id]/page.tsx). Yalnız app/tokens.css değişkenleri.
+   Gelen kutusu: solda ince ayraçlı konuşma satırları, sağda konuşma. Kutusuz bölümler; çerçeve yalnız
+   iki bölmeyi bir arada tutan ince kenar. Balonlar: kaptan koyu, misafir beyaz + ince kenar.
+   ========================================================================== */
+
+.cp-msg {
+  --cp-msg-list-w: 340px;
+  --cp-msg-offset: 272px;      /* üst menü + sayfa başlığı + alt boşluk */
+  --cp-msg-avatar: 40px;
+  --cp-msg-avatar-sm: 28px;
+  --cp-msg-pad: 24px;
+  display: flex;
+  height: calc(100dvh - var(--cp-msg-offset));
+  min-height: 520px;
+  overflow: hidden;
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-surface);
+}
+.cp-msg--single { --cp-msg-offset: 300px; }
+
+/* avatar: nötr zemin, koyu baş harf */
+.cp-msg-avatar {
+  display: grid;
+  width: var(--cp-msg-avatar);
+  height: var(--cp-msg-avatar);
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cp-fill);
+  color: var(--cp-ink);
+  font-size: var(--cp-fs-body);
+  font-weight: var(--cp-w-strong);
+}
+.cp-msg-avatar--sm { width: var(--cp-msg-avatar-sm); height: var(--cp-msg-avatar-sm); font-size: var(--cp-fs-micro); }
+
+/* ---------- sol: konuşma listesi ---------- */
+.cp-msg-list { width: 100%; min-width: 0; flex-direction: column; border-right: 1px solid var(--cp-line); }
+@media (min-width: 768px) { .cp-msg-list { width: var(--cp-msg-list-w); flex-shrink: 0; } }
+@media (min-width: 1024px) { .cp-msg { --cp-msg-list-w: 380px; } }
+
+.cp-msg-search { position: relative; padding: 16px 16px 8px; }
+.cp-msg-search > .cp-icon { position: absolute; top: calc(50% + 4px); left: 32px; width: var(--cp-icon-sm); height: var(--cp-icon-sm); color: var(--cp-subtle); pointer-events: none; transform: translateY(-50%); }
+.cp-msg-search .cp-input { height: var(--cp-btn-h-sm); padding-left: 44px; font-size: var(--cp-fs-body); }
+
+.cp-msg-items { flex: 1; overflow-y: auto; }
+.cp-msg-state { padding: 8px 16px; }
+
+.cp-msg-item {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--cp-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.cp-msg-item + .cp-msg-item { border-top: 1px solid var(--cp-line); }
+.cp-msg-item:hover { background: var(--cp-hover); }
+.cp-msg-item.is-active { background: var(--cp-hover); box-shadow: inset 2px 0 0 var(--cp-brand); }
+.cp-msg-item:focus-visible { outline: var(--cp-focus-outline); outline-offset: -2px; }
+.cp-msg-item-main { display: block; min-width: 0; flex: 1; }
+.cp-msg-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cp-msg-name { min-width: 0; font-size: var(--cp-fs-strong); font-weight: var(--cp-w-regular); }
+.cp-msg-item.is-unread .cp-msg-name { font-weight: var(--cp-w-strong); }
+.cp-msg-time { flex-shrink: 0; color: var(--cp-subtle); font-size: var(--cp-fs-small); }
+.cp-msg-boat { display: block; margin-top: 2px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-msg-preview-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.cp-msg-preview { min-width: 0; flex: 1; color: var(--cp-muted); font-size: var(--cp-fs-body); }
+.cp-msg-item.is-unread .cp-msg-preview { color: var(--cp-ink); }
+.cp-msg-item .cp-tag { margin-top: 8px; }
+
+/* ---------- sağ: konuşma ---------- */
+.cp-msg-thread { min-width: 0; flex: 1; flex-direction: column; }
+.cp-msg--single .cp-msg-thread { display: flex; }
+.cp-msg-empty { padding: var(--cp-msg-pad); }
+
+.cp-msg-head { display: flex; align-items: center; gap: 12px; padding: 16px var(--cp-msg-pad); border-bottom: 1px solid var(--cp-line); }
+.cp-msg-head-main { min-width: 0; flex: 1; }
+.cp-msg-head-name { font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
+.cp-msg-head-mail { margin-top: 2px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-msg-back { margin-left: -10px; }
+/* ds .cp-icon-btn display'ini ezer: geri düğmesi yalnız telefonda */
+@media (min-width: 768px) { .cp-msg-head .cp-msg-back { display: none; } }
+
+.cp-msg-booking { display: flex; align-items: center; gap: 10px; padding: 12px var(--cp-msg-pad); border-bottom: 1px solid var(--cp-line); color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-msg-booking > .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); color: var(--cp-subtle); }
+.cp-msg-booking-text { min-width: 0; flex: 1; }
+
+.cp-msg-stream { display: flex; flex: 1; flex-direction: column; gap: 16px; overflow-y: auto; padding: var(--cp-msg-pad); }
+.cp-msg-system { align-self: center; max-width: 80%; color: var(--cp-subtle); font-size: var(--cp-fs-small); text-align: center; }
+.cp-msg-line { display: flex; align-items: flex-end; gap: 8px; }
+.cp-msg-line.is-mine { justify-content: flex-end; }
+.cp-msg-line > .cp-msg-avatar { margin-bottom: 22px; }
+.cp-msg-bubble-wrap { display: flex; max-width: 72%; flex-direction: column; align-items: flex-start; }
+.cp-msg-line.is-mine .cp-msg-bubble-wrap { align-items: flex-end; }
+.cp-msg-bubble {
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-radius-card);
+  border-bottom-left-radius: var(--cp-radius-tag);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font-size: var(--cp-fs-body);
+  line-height: var(--cp-lh-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cp-msg-line.is-mine .cp-msg-bubble {
+  border-color: var(--cp-ink);
+  border-radius: var(--cp-radius-card);
+  border-bottom-right-radius: var(--cp-radius-tag);
+  background: var(--cp-ink);
+  color: var(--cp-on-ink);
+}
+.cp-msg-line--wide .cp-msg-bubble { max-width: 80%; }
+.cp-msg-bubble-time { margin-top: 4px; color: var(--cp-subtle); font-size: var(--cp-fs-micro); }
+.cp-msg-bubble .cp-msg-bubble-time { color: var(--cp-muted); }
+.cp-msg-line.is-mine .cp-msg-bubble .cp-msg-bubble-time { color: var(--cp-on-ink); opacity: 0.7; }
+
+/* yazma alanı */
+.cp-msg-foot { padding: 16px var(--cp-msg-pad); border-top: 1px solid var(--cp-line); }
+.cp-msg-foot > .cp-error { margin: 0 0 8px; }
+.cp-msg-compose { display: flex; align-items: flex-end; gap: 12px; }
+.cp-msg-compose-field {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 16px;
+  border: 1.5px solid var(--cp-line-strong);
+  border-radius: var(--cp-radius-field);
+  background: var(--cp-surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cp-msg-compose-field:focus-within { border-color: var(--cp-ink); box-shadow: var(--cp-focus-ring); }
+.cp-msg-compose-field textarea {
+  display: block;
+  width: 100%;
+  max-height: 120px;     /* sayfadaki otomatik yükseklik sınırıyla aynı */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cp-ink);
+  font-family: var(--cp-font);
+  font-size: var(--cp-fs-strong);
+  line-height: var(--cp-lh-body);
+  resize: none;
+  outline: none;
+}
+.cp-msg-compose-field textarea::placeholder { color: var(--cp-subtle); }
+
+/* ---------- telefon: çerçevesiz liste; konuşma açıkken ekranı doldurur ---------- */
+@media (max-width: 860px) {
+  .cp-msg { --cp-msg-offset: 236px; }
+  .cp-msg--single { --cp-msg-offset: 260px; }
+}
+@media (max-width: 767px) {
+  .cp-msg { --cp-msg-pad: 0px; height: auto; min-height: 0; overflow: visible; border: 0; border-radius: 0; }
+  .cp-msg.is-chat, .cp-msg--single { height: calc(100dvh - var(--cp-msg-offset)); min-height: 420px; overflow: hidden; }
+  .cp-msg-list { border-right: 0; }
+  .cp-msg-search { padding: 0 0 8px; }
+  .cp-msg-search > .cp-icon { top: calc(50% - 4px); left: 16px; }
+  .cp-msg-state { padding: 8px 0; }
+  .cp-msg-item { padding: 16px 0; }
+  .cp-msg-item:hover, .cp-msg-item.is-active { background: transparent; box-shadow: none; }
+  .cp-msg-head { padding-top: 0; }
+  .cp-msg-stream { padding-block: 20px; }
+  .cp-msg-bubble-wrap { max-width: 85%; }
+}

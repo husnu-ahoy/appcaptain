@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Ödemeler sayfası (app/payments/page.tsx). Yalnız app/tokens.css değişkenleri.
+   Özet sayılar kutusuz (ince ayraçlar arasında), liste DataTable.
+   ========================================================================== */
+
+/* özet sayılar: Overview ile aynı dil, bağlantısız */
+.cp-pay-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; margin: 0 0 var(--cp-space-section); padding: 0; list-style: none; border-top: 1px solid var(--cp-line); border-bottom: 1px solid var(--cp-line); }
+.cp-pay-summary > li { display: flex; min-width: 0; flex-direction: column; padding: var(--cp-card-pad) 0; }
+.cp-pay-summary-label { color: var(--cp-muted); font-size: var(--cp-fs-body); }
+.cp-pay-summary-value { margin-top: 8px; font-size: var(--cp-fs-number); font-weight: var(--cp-w-strong); line-height: 1.1; letter-spacing: var(--cp-ls-title); white-space: nowrap; }
+@media (max-width: 860px) {
+  .cp-pay-summary { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cp-pay-summary > li { flex-direction: row; align-items: center; gap: 12px; padding: var(--cp-space-row) 0; }
+  .cp-pay-summary > li + li { border-top: 1px solid var(--cp-line); }
+  .cp-pay-summary-label { flex: 1; }
+  .cp-pay-summary-value { margin-top: 0; }
+}
+
+.cp-pay-filters { margin-bottom: var(--cp-space-block); }
+
+/* tablo hücreleri */
+.cp-pay-name { color: var(--cp-ink); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
+.cp-pay-sub { display: block; margin-top: 2px; overflow: hidden; color: var(--cp-muted); font-size: var(--cp-fs-small); text-overflow: ellipsis; white-space: nowrap; }
+.cp-pay-amount { color: var(--cp-ink); font-weight: var(--cp-w-strong); white-space: nowrap; }
+
+/* telefon: kart içeriği */
+.cp-pay-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.cp-pay-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 16px 0 0; font-size: var(--cp-fs-body); }
+.cp-pay-facts dt { margin-bottom: 2px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-pay-facts dd { margin: 0; min-width: 0; }
+
+.cp-pay-note { margin-top: var(--cp-space-head); }

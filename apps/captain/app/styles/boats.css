@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Teknelerim (/boats), yeni tekne (/boats/new). Yalnız app/tokens.css değişkenleri.
+   ds'ye taşınabilir: tekne kartı (cp-boats-card), açma/kapama anahtarı (cp-boats-switch),
+   seçim kartı (cp-boats-choice), sabit alt çubuk (cp-boats-bar).
+   ========================================================================== */
+
+/* ---------- tekne kartı: web ana sayfa .sh-tcard gibi, görsel + altında başlık / alt satır ---------- */
+.cp-boats-card { position: relative; display: flex; min-width: 0; flex-direction: column; color: inherit; text-decoration: none; }
+.cp-boats-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-fill);
+  color: var(--cp-muted);
+}
+.cp-boats-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.cp-boats-card:hover .cp-boats-media img { transform: scale(1.03); }
+.cp-boats-media .cp-icon { color: var(--cp-subtle); }
+.cp-boats-nophoto { font-size: var(--cp-fs-small); }
+.cp-boats-body { display: flex; min-width: 0; flex: 1; flex-direction: column; padding-top: var(--cp-space-block); }
+.cp-boats-name {
+  min-width: 0;
+  color: var(--cp-ink);
+  font-size: var(--cp-fs-section);
+  font-weight: var(--cp-w-strong);
+  line-height: var(--cp-lh-section);
+  letter-spacing: var(--cp-ls-section);
+}
+.cp-boats-name.is-untitled { color: var(--cp-muted); }
+.cp-boats-name a { color: inherit; text-decoration: none; }
+.cp-boats-name a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.cp-boats-meta { color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+.cp-boats-meta strong { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+.cp-boats-skel { aspect-ratio: 4 / 3; border-radius: var(--cp-radius-card); }
+
+/* kartın "…" düğmesi: fotoğrafın üstünde beyaz, ince kenarlı yuvarlak */
+.cp-icon-btn.cp-boats-more { width: var(--cp-btn-h-xs); height: var(--cp-btn-h-xs); background: var(--cp-surface); box-shadow: inset 0 0 0 1px var(--cp-btn-line); }
+.cp-icon-btn.cp-boats-more:hover { background: var(--cp-surface); box-shadow: inset 0 0 0 1px var(--cp-btn-line-hover); }
+.cp-icon-btn.cp-boats-more:disabled { opacity: 0.5; cursor: not-allowed; }
+.cp-menu-item.cp-boats-danger, .cp-menu-item.cp-boats-danger .cp-icon { color: var(--cp-tag-danger-fg); }
+
+/* listenin sonundaki "Yeni tekne ekle" kartı: görsel yerinde ince kenarlı boş kutu */
+.cp-boats-add .cp-boats-media { border: 1px solid var(--cp-line); background: var(--cp-surface); transition: border-color 0.15s; }
+.cp-boats-add .cp-boats-media .cp-icon { color: var(--cp-ink); }
+.cp-boats-add:hover .cp-boats-media { border-color: var(--cp-ink); }
+
+/* ---------- açma / kapama anahtarı (Anında rezervasyon) ---------- */
+.cp-boats-switch-label { color: var(--cp-ink); font-size: var(--cp-fs-body); }
+.cp-boats-switch {
+  position: relative;
+  width: calc(2 * var(--cp-badge) + 4px);
+  height: calc(var(--cp-badge) + 4px);
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-subtle);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.cp-boats-switch[aria-checked="true"] { background: var(--cp-brand); }
+.cp-boats-switch > span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: var(--cp-badge);
+  height: var(--cp-badge);
+  border-radius: 50%;
+  background: var(--cp-surface);
+  transition: transform 0.15s;
+}
+.cp-boats-switch[aria-checked="true"] > span { transform: translateX(var(--cp-badge)); }
+.cp-boats-switch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- /boats/new: seçim kartı (bölge) ---------- */
+.cp-boats-choice {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--cp-card-pad);
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cp-boats-choice:hover { border-color: var(--cp-ink); }
+.cp-boats-choice[aria-checked="true"] { border-color: var(--cp-brand); box-shadow: inset 0 0 0 1px var(--cp-brand); }
+.cp-boats-choice-mark { position: absolute; top: var(--cp-card-pad); right: var(--cp-card-pad); color: var(--cp-brand); }
+.cp-boats-choice-title {
+  margin-top: var(--cp-space-block);
+  font-size: var(--cp-fs-section);
+  font-weight: var(--cp-w-strong);
+  line-height: var(--cp-lh-section);
+  letter-spacing: var(--cp-ls-section);
+}
+.cp-boats-choice-text { margin-top: 6px; color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+
+/* /boats/new: ortada dar sütun (metin sola dayalı), altta sabit çubuk için boşluk */
+.cp-main.cp-boats-focus { padding-bottom: calc(var(--cp-header-h) + var(--cp-space-section)); }
+.cp-boats-narrow { width: min(var(--cp-narrow-w), calc(100% - 2 * var(--cp-gutter))); margin-inline: auto; }
+
+/* ilan adımları listesi: numara + başlık + tek cümle, aralarında ince ayraç */
+.cp-boats-steps { margin: 0; padding: 0; list-style: none; }
+.cp-boats-steps > li { display: flex; gap: var(--cp-space-row); padding: var(--cp-card-pad) 0; }
+.cp-boats-steps > li + li { border-top: 1px solid var(--cp-line); }
+.cp-boats-steps > li:first-child { padding-top: 0; }
+.cp-boats-steps > li:last-child { padding-bottom: 0; }
+.cp-boats-step-num { width: var(--cp-icon-lg); flex-shrink: 0; font-size: var(--cp-fs-section); font-weight: var(--cp-w-strong); line-height: var(--cp-lh-section); }
+.cp-boats-step-text { margin-top: 4px; color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+
+/* ---------- sabit alt çubuk (Devam et / Geri dön) ---------- */
+.cp-boats-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; border-top: 1px solid var(--cp-line); background: var(--cp-bg); }
+.cp-boats-bar-inner { height: var(--cp-header-h); }

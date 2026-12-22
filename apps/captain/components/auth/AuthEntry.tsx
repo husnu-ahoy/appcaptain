@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "@ahoy/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { googleSignInAvailable, startGoogleSignIn } from "../../lib/auth/google";
@@ -12,30 +11,20 @@ export function AuthTabs({ active }: { active: "login" | "signup" }) {
     { id: "signup", href: "/signup", label: "Kayıt ol" },
   ] as const;
   return (
-    <nav aria-label="Giriş ya da kayıt" className="mb-6 grid grid-cols-2 gap-1 rounded-full bg-gray-100 p-1">
-      {tabs.map((tab) => {
-        const on = tab.id === active;
-        return (
-          <Link
-            key={tab.id}
-            href={tab.href}
-            aria-current={on ? "page" : undefined}
-            className={cn(
-              "flex h-11 items-center justify-center rounded-full text-[15px] font-semibold transition",
-              on ? "bg-white text-ink shadow-sm" : "text-gray-500 hover:text-ink"
-            )}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Giriş ya da kayıt" className="cp-tabs cp-auth-tabs">
+      {tabs.map((tab) => (
+        <Link key={tab.id} href={tab.href} aria-current={tab.id === active ? "page" : undefined} className="cp-tab">
+          {tab.label}
+        </Link>
+      ))}
     </nav>
   );
 }
 
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 18 18" className="h-[18px] w-[18px]" aria-hidden focusable="false">
+    // Google'ın kendi logosu: renkleri marka kuralı gereği sabit.
+    <svg viewBox="0 0 18 18" className="cp-icon cp-icon--sm" aria-hidden focusable="false">
       <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z" />
       <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z" />
       <path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z" />
@@ -74,7 +63,7 @@ export function GoogleEntry({
   if (!available) return null;
 
   return (
-    <div className="mb-5">
+    <div>
       <button
         type="button"
         disabled={disabled || leaving}
@@ -85,15 +74,13 @@ export function GoogleEntry({
             onError(err instanceof Error ? err.message : "Google ile giriş başlatılamadı.");
           });
         }}
-        className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-gray-300 bg-white text-[15px] font-semibold text-ink transition hover:border-ink hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-60"
+        className="cp-btn cp-btn--secondary cp-btn--lg cp-btn--block"
       >
         <GoogleMark />
         {leaving ? "Google'a yönlendiriliyorsun…" : "Google ile devam et"}
       </button>
-      <div className="mt-5 flex items-center gap-3 text-[13px] text-gray-400" aria-hidden>
-        <span className="h-px flex-1 bg-gray-200" />
+      <div className="cp-or" aria-hidden>
         veya e-posta ile
-        <span className="h-px flex-1 bg-gray-200" />
       </div>
     </div>
   );

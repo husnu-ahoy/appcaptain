@@ -193,11 +193,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         <div
           role="alertdialog"
           aria-live="assertive"
-          className="fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-[0_16px_40px_-12px_rgba(16,24,40,0.35)] sm:bottom-6"
+          className="cp-toast"
         >
-          <p className="flex-1 text-body-sm text-gray-700">
+          <p>
             Bir süredir işlem yapmadın. Güvenliğin için oturumun{" "}
-            <b className="text-ink">{idleWarning} dakika</b> içinde kapanacak.
+            <b>{idleWarning} dakika</b> içinde kapanacak.
           </p>
           <button
             type="button"
@@ -205,7 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               recordActivity(true);
               setIdleWarning(null);
             }}
-            className="shrink-0 rounded-full bg-brand-500 px-4 py-2 text-body-sm font-semibold text-white transition hover:opacity-90"
+            className="cp-btn cp-btn--primary cp-btn--sm"
           >
             Devam et
           </button>

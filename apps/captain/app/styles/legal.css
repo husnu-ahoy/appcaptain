@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Yasal sayfalar (app/legal/*). Yalnız app/tokens.css değişkenleri.
+   Okunabilir genişlikte (.cp-narrow) uzun metin: büyük başlık, kutusuz bölümler, boşlukla ayrım.
+   ========================================================================== */
+
+.cp-legal-updated { margin-top: 8px; margin-bottom: var(--cp-space-head); color: var(--cp-muted); font-size: var(--cp-fs-body); }
+
+/* bölüm: başlık + metin; ayraç yok, boşlukla ayrılır */
+.cp-legal-section + .cp-legal-section { margin-top: var(--cp-space-head); }
+.cp-legal-section > .cp-section-title { margin-bottom: 12px; }
+.cp-legal-body { color: var(--cp-muted); font-size: var(--cp-fs-strong); line-height: 1.65; }
+.cp-legal-body > * + * { margin-top: 12px; }
+.cp-legal-body strong { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+.cp-legal-body ul { padding-left: 22px; list-style: disc; }
+.cp-legal-body li + li { margin-top: 6px; }
+.cp-legal-body li::marker { color: var(--cp-subtle); }
+.cp-legal-body a {
+  color: var(--cp-ink);
+  font-weight: var(--cp-w-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.cp-legal-body a:hover { text-decoration-thickness: 2px; }
+
+/* bilgi kutusu (Alert) metinle aynı boyda */
+.cp-legal-intro { margin-bottom: var(--cp-space-head); }
+
+/* tablo: .cp-table (dikey çizgi yok); telefonda .cp-cards kart listesi */
+.cp-legal-body .cp-table { color: var(--cp-ink); }
+.cp-legal-body .cp-table th { line-height: var(--cp-lh-body); }
+.cp-legal-body .cp-table td { line-height: var(--cp-lh-body); vertical-align: baseline; }
+.cp-legal-body .cp-cards { padding-left: 0; list-style: none; }
+.cp-legal-body .cp-cards > li + li { margin-top: 12px; }
+.cp-legal-card-title { color: var(--cp-ink); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
+.cp-legal-dl { margin-top: 8px; font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+.cp-legal-dl > div + div { margin-top: 6px; }
+.cp-legal-dl dt { color: var(--cp-subtle); font-size: var(--cp-fs-small); }
+.cp-legal-dl dd { color: var(--cp-ink); }
+.cp-legal-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--cp-fs-small); }
+.cp-legal-card-title.cp-legal-code { font-size: var(--cp-fs-body); }

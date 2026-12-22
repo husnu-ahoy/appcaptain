@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ConversationDetailDTO, MessageDTO } from "@ahoy/shared";
-import { Button, Skeleton } from "@ahoy/ui";
 import { AppShell } from "../../../components/layout/AppShell";
+import { Alert, Button, PageHeader, SkeletonRows, StatusTag, TextLink } from "../../../components/ds";
 import { api, ApiError } from "../../../lib/api";
 import { useMessagingSocket } from "../../../lib/hooks/useMessagingSocket";
 import { MessageSenderType } from "@ahoy/shared";
@@ -103,78 +102,66 @@ function ChatContent({ conversationId }: { conversationId: string }) {
   }, [conversationId, connected, draft, sendMessage, sending]);
 
   if (loading) {
-    return (
-      <div className="space-y-3">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
+    return <SkeletonRows count={3} />;
   }
 
   if (error && !conversation) {
-    return <p className="text-sm text-red-600">{error}</p>;
+    return <Alert variant="danger">{error}</Alert>;
   }
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] flex-col rounded-card border border-gray-200/70 bg-white shadow-card">
-      <div className="border-b border-gray-200 px-4 py-3">
-        <Link href="/messages" className="text-sm text-brand-600 hover:underline">
-          ← Mesajlara dön
-        </Link>
-        <h1 className="mt-1 text-lg font-semibold text-gray-900">
-          {conversation?.customerName ?? "Sohbet"}
-        </h1>
-        {conversation?.boatTitle ? (
-          <p className="text-sm text-gray-500">{conversation.boatTitle}</p>
-        ) : null}
-        {!connected ? (
-          <p className="mt-1 text-xs text-amber-600">Canlı bağlantı yok — REST yedek modu</p>
-        ) : null}
-      </div>
+    <>
+      <PageHeader
+        eyebrow={<TextLink href="/messages">← Mesajlara dön</TextLink>}
+        title={conversation?.customerName ?? "Sohbet"}
+        lead={conversation?.boatTitle}
+        actions={
+          !connected ? <StatusTag tone="warning">Canlı bağlantı yok — REST yedek modu</StatusTag> : null
+        }
+      />
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
-        {messages.map((message) => {
-          const mine = message.senderType === MessageSenderType.CAPTAIN;
-          return (
-            <div key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div
-                className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
-                  mine ? "bg-brand-600 text-white" : "bg-gray-100 text-gray-900"
-                }`}
-              >
-                <p className="whitespace-pre-wrap break-words">{message.body}</p>
-                <p className={`mt-1 text-[10px] ${mine ? "text-white/70" : "text-gray-500"}`}>
-                  {formatTime(message.createdAt)}
-                </p>
+      <div className="cp-msg cp-msg--single">
+        <div className="cp-msg-thread">
+          <div className="cp-msg-stream">
+            {messages.map((message) => {
+              const mine = message.senderType === MessageSenderType.CAPTAIN;
+              return (
+                <div key={message.id} className={`cp-msg-line cp-msg-line--wide${mine ? " is-mine" : ""}`}>
+                  <div className="cp-msg-bubble">
+                    <p>{message.body}</p>
+                    <p className="cp-msg-bubble-time">{formatTime(message.createdAt)}</p>
+                  </div>
+                </div>
+              );
+            })}
+            <div ref={bottomRef} />
+          </div>
+
+          <div className="cp-msg-foot">
+            {error ? <p className="cp-error">{error}</p> : null}
+            <div className="cp-msg-compose">
+              <div className="cp-msg-compose-field">
+                <textarea
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      void handleSend();
+                    }
+                  }}
+                  rows={2}
+                  placeholder="Mesajınızı yazın…"
+                />
               </div>
+              <Button onClick={() => void handleSend()} disabled={sending || !draft.trim()}>
+                Gönder
+              </Button>
             </div>
-          );
-        })}
-        <div ref={bottomRef} />
-      </div>
-
-      <div className="border-t border-gray-200 p-4">
-        {error ? <p className="mb-2 text-xs text-red-600">{error}</p> : null}
-        <div className="flex gap-2">
-          <textarea
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void handleSend();
-              }
-            }}
-            rows={2}
-            placeholder="Mesajınızı yazın…"
-            className="flex-1 resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          />
-          <Button onClick={() => void handleSend()} disabled={sending || !draft.trim()}>
-            Gönder
-          </Button>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

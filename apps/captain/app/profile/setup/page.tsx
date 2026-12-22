@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button } from "@ahoy/ui";
+import { Button, Icon, PageHeader } from "../../../components/ds";
+import { AddressField } from "../../../components/forms/AddressField";
+import { PhoneField, checkPhone, phoneFromStored, useCountryNames, type PhoneValue } from "../../../components/forms/PhoneField";
 import { Protected, TopBar } from "../../../components/protected";
 import { useAuth } from "../../../components/auth-provider";
 import { Alert, Field, Input, Select, Spinner } from "../../../components/ui";
@@ -26,7 +28,8 @@ function ProfileSetupForm() {
   const { user } = useAuth();
   const { data: profile, loading, error, reload } = useProfile();
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState<PhoneValue>(() => phoneFromStored(""));
+  const countryName = useCountryNames();
   const [companyName, setCompanyName] = useState("");
   const [address, setAddress] = useState("");
   const [language, setLanguage] = useState("tr");
@@ -48,7 +51,8 @@ function ProfileSetupForm() {
   function findErrors(): Partial<Record<FieldKey, string>> {
     const errors: Partial<Record<FieldKey, string>> = {};
     if (fullName.trim().length < 2) errors.fullName = "Adını ve soyadını yaz.";
-    if (phone.trim().length < 6) errors.phone = "Telefon numaranı yaz (en az 6 hane).";
+    const phoneCheck = checkPhone(phone, countryName);
+    if (!phoneCheck.ok) errors.phone = phoneCheck.error;
     if (companyName.trim().length < 2) errors.companyName = "Şirket ya da işletme adını yaz.";
     if (!avatarUrl.trim()) errors.avatarUrl = "Bir profil fotoğrafı ya da logo yükle.";
     if (address.trim().length < 3) errors.address = "Adresini ya da bulunduğun yeri yaz.";
@@ -70,7 +74,7 @@ function ProfileSetupForm() {
   useEffect(() => {
     if (!profile) return;
     setFullName(profile.fullName ?? "");
-    setPhone(profile.phone ?? "");
+    setPhone(phoneFromStored(profile.phone));
     setCompanyName(profile.companyName ?? "");
     setAddress(profile.address ?? "");
     setLanguage(profile.language ?? "tr");
@@ -101,10 +105,12 @@ function ProfileSetupForm() {
     }
     setFieldErrors({});
     setBusy(true);
+    const phoneCheck = checkPhone(phone, countryName);
     try {
       await api.updateProfile({
         fullName: fullName.trim(),
-        phone: phone.trim(),
+        // Uluslararası biçim, ör. "+90 532 123 45 67" (findErrors geçerliliği denetledi).
+        phone: phoneCheck.ok ? phoneCheck.value : phone.national.trim(),
         companyName: companyName.trim(),
         avatarUrl: avatarUrl.trim(),
         address: address.trim(),
@@ -136,33 +142,35 @@ function ProfileSetupForm() {
   }
 
   return (
-    <div className="mx-auto max-w-[640px] px-4 py-10 sm:px-6">
-      <div className="mb-8 space-y-1">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Profil bilgileri</h1>
-        <p className="text-body-sm text-gray-500">
-          Tekne eklemeye başlamadan önce iletişim bilgilerini tamamla. E-posta adresin giriş
-          adresindir; şifreni{" "}
-          <Link href="/profile/password" className="font-semibold text-brand-600 hover:underline">
-            Şifre değiştir
-          </Link>{" "}
-          sayfasından değiştirebilirsin.
-        </p>
-      </div>
+    <div className="cp-form-page">
+      <PageHeader
+        title="Profil bilgileri"
+        lead={
+          <>
+            Tekne eklemeye başlamadan önce iletişim bilgilerini tamamla. E-posta adresin giriş
+            adresindir; şifreni{" "}
+            <Link href="/profile/password" className="cp-link">
+              Şifre değiştir
+            </Link>{" "}
+            sayfasından değiştirebilirsin.
+          </>
+        }
+      />
 
       {error || saveError ? (
-        <div className="mb-4">
+        <div className="cp-section-gap">
           <Alert>{error ?? saveError}</Alert>
         </div>
       ) : null}
       {errorCount > 0 ? (
-        <div className="mb-4" role="alert">
+        <div className="cp-section-gap" role="alert">
           <Alert variant="warning">
             {errorCount === 1 ? "1 alan eksik." : `${errorCount} alan eksik.`} Aşağıda işaretli yerleri doldurup tekrar kaydet.
           </Alert>
         </div>
       ) : null}
 
-      <div className="space-y-6">
+      <div className="cp-form">
         <Field label="E-posta">
           <Input value={user?.email ?? profile?.email ?? ""} disabled />
         </Field>
@@ -184,15 +192,11 @@ function ProfileSetupForm() {
 
         <div data-field="phone">
           <Field label="Telefon *" error={fieldErrors.phone}>
-            <Input
-              type="tel"
+            <PhoneField
               value={phone}
               error={!!fieldErrors.phone}
-              maxLength={40}
-              autoComplete="tel"
-              placeholder="05xx xxx xx xx"
-              onChange={(e) => {
-                setPhone(e.target.value);
+              onChange={(next) => {
+                setPhone(next);
                 clear("phone");
               }}
             />
@@ -215,44 +219,41 @@ function ProfileSetupForm() {
         </div>
 
         <div data-field="avatarUrl">
-        <Field label="Profil fotoğrafı / logo *" error={fieldErrors.avatarUrl}>
-          <div className="flex items-center gap-4">
-            {avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={avatarUrl}
-                alt="Profil"
-                className="h-16 w-16 rounded-full border border-gray-200 object-cover"
-              />
-            ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-xs text-gray-400">
-                Logo
-              </div>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              disabled={uploading}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void onAvatar(f);
-                e.target.value = "";
-              }}
-              className="text-sm"
-            />
-            {uploading ? <Spinner /> : null}
-          </div>
-        </Field>
+          <Field label="Profil fotoğrafı / logo *" error={fieldErrors.avatarUrl}>
+            <div className="cp-upload">
+              {avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarUrl} alt="Profil" className="cp-upload-preview" />
+              ) : (
+                <span className="cp-upload-preview cp-upload-empty cp-label-micro">Logo</span>
+              )}
+              <label className="cp-btn cp-btn--secondary cp-btn--sm" aria-disabled={uploading || undefined}>
+                <Icon name="upload" />
+                Fotoğraf yükle
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploading}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void onAvatar(f);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              {uploading ? <Spinner /> : null}
+            </div>
+          </Field>
         </div>
 
         <div data-field="address">
           <Field label="Adres / konum *" error={fieldErrors.address}>
-            <Input
+            <AddressField
               value={address}
               error={!!fieldErrors.address}
               maxLength={300}
-              onChange={(e) => {
-                setAddress(e.target.value);
+              onChange={(text) => {
+                setAddress(text);
                 clear("address");
               }}
             />
@@ -270,7 +271,7 @@ function ProfileSetupForm() {
         </Field>
       </div>
 
-      <div className="mt-8 flex justify-end">
+      <div className="cp-form-actions">
         <Button size="lg" loading={busy} onClick={save}>
           Kaydet ve devam et
         </Button>
@@ -282,9 +283,11 @@ function ProfileSetupForm() {
 export default function ProfileSetupPage() {
   return (
     <Protected>
-      <div className="min-h-screen bg-white">
+      <div className="cp-shell">
         <TopBar />
-        <ProfileSetupForm />
+        <main className="cp-main cp-container">
+          <ProfileSetupForm />
+        </main>
       </div>
     </Protected>
   );

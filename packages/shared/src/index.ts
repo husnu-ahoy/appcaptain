@@ -43,6 +43,7 @@ export * from "./validation/discount";
 export * from "./validation/booking";
 
 export * from "./booking-calendar/index";
+export * from "./email-typo";
 
 /* Cross-cutting API envelope types. */
 export interface Paginated<T> {

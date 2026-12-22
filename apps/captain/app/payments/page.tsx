@@ -2,35 +2,31 @@
 
 import { useEffect, useState } from "react";
 import {
-  FontAwesomeIcon,
-  faArrowTrendUp,
-  faClock,
-  faFilter,
-  faPercent,
-  faReceipt,
-  faSpinner,
-  faWallet,
-  type IconDefinition,
-} from "@ahoy/ui";
-import {
   BOOKING_PAYMENT_STATUS_LABELS,
   BookingPaymentStatus,
   formatBookingPaymentAmount,
   type BookingPaymentDTO,
   type BookingPaymentStats,
 } from "@ahoy/shared";
+import {
+  Alert,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  SkeletonRows,
+  StatusTag,
+  type Tone,
+} from "../../components/ds";
 import { AppShell } from "../../components/layout/AppShell";
 import { api, ApiError } from "../../lib/api";
 
-const STATUS_STYLE: Record<
-  BookingPaymentStatus,
-  { bg: string; text: string; border: string }
-> = {
-  PENDING: { bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" },
-  PAID: { bg: "bg-green-50", text: "text-green-700", border: "border-green-200" },
-  PAYOUT_SENT: { bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
-  REFUNDED: { bg: "bg-gray-50", text: "text-gray-600", border: "border-gray-200" },
-  FAILED: { bg: "bg-red-50", text: "text-red-600", border: "border-red-200" },
+// Durum etiketleri küçük ve pastel (components/ds StatusTag).
+const STATUS_TONE: Record<BookingPaymentStatus, Tone> = {
+  PENDING: "warning",
+  PAID: "success",
+  PAYOUT_SENT: "info",
+  REFUNDED: "neutral",
+  FAILED: "danger",
 };
 
 const FILTERS: Array<{ value: "" | BookingPaymentStatus; label: string }> = [
@@ -41,28 +37,40 @@ const FILTERS: Array<{ value: "" | BookingPaymentStatus; label: string }> = [
   { value: BookingPaymentStatus.REFUNDED, label: "İade" },
 ];
 
-function StatCard({
-  label,
-  value,
-  icon,
-  color,
-  bg,
-}: {
-  label: string;
-  value: string;
-  icon: IconDefinition;
-  color: string;
-  bg: string;
-}) {
+function paymentDate(p: BookingPaymentDTO): string {
+  return new Date(p.createdAt).toLocaleDateString("tr-TR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function GuestCell({ p }: { p: BookingPaymentDTO }) {
   return (
-    <div className="rounded-card border border-gray-200/70 bg-white p-5 shadow-card">
-      <div className={`mb-4 flex h-10 w-10 items-center justify-center rounded-xl ${bg}`}>
-        <FontAwesomeIcon icon={icon} className={color} aria-hidden />
-      </div>
-      <p className="text-[26px] font-extrabold leading-none tracking-tight text-ink">{value}</p>
-      <p className="mt-2 text-[13.5px] font-medium text-gray-500">{label}</p>
+    <div className="min-w-0">
+      <p className="cp-pay-name">{p.guestName}</p>
+      <p className="cp-pay-sub">{p.guestEmail}</p>
     </div>
   );
+}
+
+function GrossCell({ p }: { p: BookingPaymentDTO }) {
+  return (
+    <>
+      <span className="cp-pay-amount">{formatBookingPaymentAmount(p.amount, p.currency)}</span>
+      <span className="cp-pay-sub">
+        Komisyon: {formatBookingPaymentAmount(p.commission, p.currency)}
+      </span>
+    </>
+  );
+}
+
+function NetCell({ p }: { p: BookingPaymentDTO }) {
+  return <span className="cp-pay-amount">{formatBookingPaymentAmount(p.netAmount, p.currency)}</span>;
+}
+
+function StatusCell({ p }: { p: BookingPaymentDTO }) {
+  return <StatusTag tone={STATUS_TONE[p.status]}>{BOOKING_PAYMENT_STATUS_LABELS[p.status]}</StatusTag>;
 }
 
 function PaymentsContent() {
@@ -99,148 +107,110 @@ function PaymentsContent() {
         {
           label: "Bu Ay Kazanç",
           value: formatBookingPaymentAmount(stats.monthlyEarnings, "TRY"),
-          icon: faArrowTrendUp,
-          color: "text-green-600",
-          bg: "bg-green-50",
         },
         {
           label: "Ödeme Bekleyen",
           value: formatBookingPaymentAmount(stats.pendingPayout, "TRY"),
-          icon: faClock,
-          color: "text-amber-600",
-          bg: "bg-amber-50",
         },
         {
           label: "Toplam Brüt",
           value: formatBookingPaymentAmount(stats.totalRevenue, "TRY"),
-          icon: faWallet,
-          color: "text-blue-600",
-          bg: "bg-blue-50",
         },
         {
           label: "Platform Komisyonu",
           value: formatBookingPaymentAmount(stats.totalCommission, "TRY"),
-          icon: faPercent,
-          color: "text-gray-500",
-          bg: "bg-gray-50",
         },
       ]
     : [];
 
   return (
     <>
-      <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {cards.map((card) => (
-          <StatCard key={card.label} {...card} />
-        ))}
-      </div>
+      {/* Özet: kutusuz, ince ayraçlar arasında */}
+      {cards.length > 0 ? (
+        <ul className="cp-pay-summary">
+          {cards.map((card) => (
+            <li key={card.label}>
+              <span className="cp-pay-summary-label">{card.label}</span>
+              <span className="cp-pay-summary-value">{card.value}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <FontAwesomeIcon icon={faFilter} className="text-xs text-gray-400" aria-hidden />
+      <div className="cp-chips cp-pay-filters">
         {FILTERS.map((f) => (
           <button
             key={f.value || "all"}
+            type="button"
             onClick={() => setFilter(f.value)}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-              filter === f.value
-                ? "border-brand-600 bg-brand-600 text-white"
-                : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
-            }`}
+            aria-pressed={filter === f.value}
+            className="cp-chip"
           >
             {f.label}
           </button>
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-card border border-gray-200/70 bg-white shadow-card">
-        {loading ? (
-          <div className="flex h-48 items-center justify-center">
-            <FontAwesomeIcon icon={faSpinner} spin className="text-2xl text-brand-500" aria-hidden />
-          </div>
-        ) : error ? (
-          <div className="flex h-48 items-center justify-center px-6 text-center text-sm text-red-600">
-            {error}
-          </div>
-        ) : payments.length === 0 ? (
-          <div className="flex h-48 flex-col items-center justify-center px-6 text-center">
-            <FontAwesomeIcon icon={faReceipt} className="mb-3 text-3xl text-gray-300" aria-hidden />
-            <p className="font-medium text-gray-500">Henüz ödeme yok</p>
-            <p className="mt-1 text-sm text-gray-400">
-              Rezervasyon onayladığınızda beklenen kazançlarınız burada listelenir.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-100">
-                  {["Misafir", "Tekne", "Tarih", "Brüt", "Net (Size)", "Durum"].map((h) => (
-                    <th
-                      key={h}
-                      className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-400"
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {payments.map((p) => {
-                  const s = STATUS_STYLE[p.status];
-                  return (
-                    <tr key={p.id} className="transition-colors hover:bg-gray-50">
-                      <td className="px-5 py-4">
-                        <p className="text-sm font-semibold text-gray-900">{p.guestName}</p>
-                        <p className="text-xs text-gray-400">{p.guestEmail}</p>
-                      </td>
-                      <td className="px-5 py-4">
-                        <p className="text-sm text-gray-700">{p.boatName}</p>
-                      </td>
-                      <td className="px-5 py-4">
-                        <p className="text-sm text-gray-600">
-                          {new Date(p.createdAt).toLocaleDateString("tr-TR", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </p>
-                      </td>
-                      <td className="px-5 py-4">
-                        <p className="text-sm font-bold text-gray-900">
-                          {formatBookingPaymentAmount(p.amount, p.currency)}
-                        </p>
-                        <p className="text-[10px] text-gray-400">
-                          Komisyon: {formatBookingPaymentAmount(p.commission, p.currency)}
-                        </p>
-                      </td>
-                      <td className="px-5 py-4">
-                        <p className="text-sm font-bold text-green-600">
-                          {formatBookingPaymentAmount(p.netAmount, p.currency)}
-                        </p>
-                      </td>
-                      <td className="px-5 py-4">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold ${s.bg} ${s.text} ${s.border}`}
-                        >
-                          <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
-                          {BOOKING_PAYMENT_STATUS_LABELS[p.status]}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {loading ? (
+        <SkeletonRows count={3} />
+      ) : error ? (
+        <Alert variant="danger">{error}</Alert>
+      ) : payments.length === 0 ? (
+        <EmptyState
+          title="Henüz ödeme yok"
+          text="Rezervasyon onayladığınızda beklenen kazançlarınız burada listelenir."
+        />
+      ) : (
+        <DataTable
+          rows={payments}
+          rowKey={(p) => p.id}
+          columns={[
+            { key: "guest", header: "Misafir", cell: (p) => <GuestCell p={p} /> },
+            { key: "boat", header: "Tekne", cell: (p) => p.boatName },
+            { key: "date", header: "Tarih", cell: (p) => paymentDate(p) },
+            { key: "gross", header: "Brüt", cell: (p) => <GrossCell p={p} />, numeric: true },
+            { key: "net", header: "Net (Size)", cell: (p) => <NetCell p={p} />, numeric: true },
+            { key: "status", header: "Durum", cell: (p) => <StatusCell p={p} /> },
+          ]}
+          card={(p) => (
+            <>
+              <div className="cp-pay-card-head">
+                <GuestCell p={p} />
+                <StatusCell p={p} />
+              </div>
+              <dl className="cp-pay-facts">
+                <div>
+                  <dt>Tekne</dt>
+                  <dd>{p.boatName}</dd>
+                </div>
+                <div>
+                  <dt>Tarih</dt>
+                  <dd>{paymentDate(p)}</dd>
+                </div>
+                <div>
+                  <dt>Brüt</dt>
+                  <dd>
+                    <GrossCell p={p} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Net (Size)</dt>
+                  <dd>
+                    <NetCell p={p} />
+                  </dd>
+                </div>
+              </dl>
+            </>
+          )}
+        />
+      )}
 
-      <div className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-4">
-        <p className="text-sm text-blue-700">
+      <Alert variant="info" className="cp-pay-note">
+        <p>
           Ödemeler rezervasyon onaylandıktan sonra platform üzerinden tahsil edilir. Net kazancınız
           rezervasyon tamamlandıktan sonra 3-5 iş günü içinde hesabınıza aktarılır.
         </p>
-      </div>
+      </Alert>
     </>
   );
 }
@@ -248,10 +218,7 @@ function PaymentsContent() {
 export default function PaymentsPage() {
   return (
     <AppShell active="payments">
-      <div className="mb-6">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Ödemeler</h1>
-        <p className="mt-1 text-sm text-gray-600">Kazançlarınız ve ödeme durumlarınız</p>
-      </div>
+      <PageHeader title="Ödemeler" lead="Kazançlarınız ve ödeme durumlarınız" />
       <PaymentsContent />
     </AppShell>
   );

@@ -39,23 +39,21 @@ export function Protected({ children }: { children: ReactNode }) {
 export function TopBar() {
   const { user, isAuthenticated, signOut } = useAuth();
   return (
-    <header className="sticky top-0 z-10 border-b border-gray-200 bg-cream/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-content items-center justify-between px-4 py-3">
-        <Link href="/" className="inline-flex transition-opacity hover:opacity-80" title="Ana sayfaya dön">
-          <AhoyLogo size={26} tag="Kaptan" />
+    <header className="cp-header">
+      <div className="cp-header-inner cp-container">
+        <Link href="/" className="cp-logo" title="Ana sayfaya dön">
+          <AhoyLogo size={26} />
+          <span className="cp-logo-tag">Kaptan</span>
         </Link>
-        <div className="flex items-center gap-3 text-body-sm text-gray-600">
+        <div className="cp-header-end">
           {isAuthenticated && user?.email ? (
-            <span className="hidden sm:inline">{user.email}</span>
+            <span className="cp-topbar-user cp-hide-phone">{user.email}</span>
           ) : (
-            <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+            <Link href="/login" className="cp-link">
               Giriş yap
             </Link>
           )}
-          <button
-            onClick={() => signOut()}
-            className="rounded-full border border-gray-300 bg-white px-4 py-1.5 font-semibold text-ink transition hover:bg-gray-100"
-          >
+          <button onClick={() => signOut()} className="cp-btn cp-btn--secondary cp-btn--sm">
             Çıkış
           </button>
         </div>

@@ -1,6 +1,5 @@
-// Captain re-exports the shared design-system primitives so all screens use a
-// single source of truth (@ahoy/ui). Add app-specific wrappers here only
-// when truly captain-specific.
+// Kaptan paneli form ve geri bildirim bileşenleri. Eskiden @ahoy/ui'dan (admin paneliyle ortak)
+// geliyordu; artık aynı props'larla panelin kendi tasarım sistemi (components/ds) kullanılıyor.
 export {
   Input,
   Textarea,
@@ -14,4 +13,4 @@ export {
   Badge,
   FormErrorBanner,
   Modal,
-} from "@ahoy/ui";
+} from "./ds";

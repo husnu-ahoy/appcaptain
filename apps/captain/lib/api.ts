@@ -82,12 +82,29 @@ async function request<T>(
   return data as T;
 }
 
+/** One published destination as /public/destinations lists it (fields the panel uses). */
+export interface PublicDestination {
+  slug: string;
+  kind: string;
+  name: string;
+  subtitle: string | null;
+  parent: { slug: string; name: string } | null;
+}
+
 export const api = {
   // ---- Password reset (no auth) ----
   forgotPassword: (email: string) =>
     request<{ ok: true }>("/auth/forgot-password", { method: "POST", body: { email }, auth: false }),
   resetPassword: (token: string, password: string) =>
     request<{ ok: true }>("/auth/reset-password", { method: "POST", body: { token, password }, auth: false }),
+
+  /** Sign-up form: can the address's domain receive mail? DNS only, no mail is sent. */
+  checkEmailDomain: (email: string) =>
+    request<{ status: "ok" | "no-mail" | "unknown" }>("/auth/email-check", {
+      method: "POST",
+      body: { email },
+      auth: false,
+    }),
 
   // ---- Account invitation (accounts opened by the Ahoy team; no auth) ----
   inspectInvite: (token: string) =>
@@ -168,6 +185,10 @@ export const api = {
     id: string,
     body: { features: { key: string; value?: string | null }[] }
   ) => request<SerializedBoat>(`/boats/${id}/location`, { method: "PUT", body }),
+
+  /** Published destinations (the website's popular locations), in the admin's order. */
+  getPublicDestinations: () =>
+    request<{ items: PublicDestination[] }>("/public/destinations", { auth: false }),
 
   /** Marina/city names other captains have already typed — powers the location search's suggestion list. */
   getLocationSuggestions: () =>

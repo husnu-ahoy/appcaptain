@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Kaptan paneli tasarım değişkenleri: TEK KAYNAK.
+   Sayfalar ve bileşenler renk / ölçü yazmaz; yalnız bu değişkenleri kullanır (app/ds.css).
+
+   Değerler apps/web ana sayfasından okundu (2026-12-22, canlı sayfa + kaynak):
+   - renkler ............ apps/web/app/ahoy.css :root (--sh-ink, --sh-muted, --sh-gray, --sh-line, --sh-navy)
+   - kart ............... ana sayfa tekne kartları .sh-tcard-img / .sh-tcard-face (16px köşe, 1px açık kenar)
+   - yazı ............... Manrope; .sh-h2 (36px), .sh-sub (17px), .sh-tcard-title (22px), .sh-tcard-meta (15px)
+   - düğmeler ........... apps/web/app/ahoy-buttons.css (beyaz + lacivert hap düğme, 3px alt kenar)
+   - form alanı ......... apps/web/app/ahoy-pages.css .sh-auth-input (56px, 12px köşe)
+   - genişlik ........... .sh-container (1280px, kenarlarda 24px)
+   - açılır menü ........ .sh-nav .nav-user-dropdown
+   Ağırlık: en fazla iki (500 normal, 600 vurgulu).
+   ========================================================================== */
+:root {
+  /* ---- renk: siyah / gri / beyaz; marka rengi yalnız ana düğme ve aktif durum ---- */
+  --cp-bg: #FFFFFF;
+  --cp-surface: #FFFFFF;
+  --cp-ink: #222830;              /* --sh-ink: başlık ve ana metin */
+  --cp-muted: #5E5E5E;            /* --sh-muted: ikincil metin */
+  --cp-subtle: #8C8C8C;           /* --sh-gray: üçüncül metin, ikon */
+  --cp-line: #E7E2DC;             /* --sh-line: kart kenarı, ayraç */
+  --cp-line-strong: #DDDDDD;      /* .sh-auth-input kenarı: form alanları */
+  --cp-btn-line: #E4E1DD;         /* beyaz düğme kenarı */
+  --cp-btn-line-hover: #DAD6D1;
+  --cp-fill: #F3F0EC;             /* küçük görsel yer tutucusu, iskelet, ilerleme çubuğu zemini */
+  --cp-hover: rgba(30, 36, 48, 0.05); /* .sh-nav-links a:hover */
+  --cp-selection: rgba(24, 61, 133, 0.16); /* seçili metin zemini (eski panelle aynı) */
+  --cp-overlay: rgba(14, 32, 53, 0.4);
+  --cp-brand: #183D85;            /* --sh-navy */
+  --cp-brand-hover: #12316D;
+  --cp-brand-edge: #0E2557;       /* lacivert düğmenin alt kenarı */
+  --cp-on-brand: #FFFFFF;
+  --cp-on-ink: #FFFFFF;
+
+  /* ---- durum etiketleri: küçük, sade, pastel ---- */
+  --cp-tag-neutral-bg: #F3F0EC;  --cp-tag-neutral-fg: #57534E;
+  --cp-tag-success-bg: #E9F4EF;  --cp-tag-success-fg: #2B6A55;
+  --cp-tag-warning-bg: #FBF1DF;  --cp-tag-warning-fg: #835815;
+  --cp-tag-danger-bg: #FBEDEB;   --cp-tag-danger-fg: #993A33;
+  --cp-tag-info-bg: #EEF2FA;     --cp-tag-info-fg: #183D85;   /* web menü öğesi vurgu zemini */
+  --cp-dot-success: #4E9C84;
+  --cp-dot-warning: #D2A24C;
+  --cp-dot-danger: #C8645C;
+  --cp-dot-neutral: #B5AFA8;
+
+  /* ---- yazı ---- */
+  --cp-font: var(--font-sans), "Manrope", system-ui, sans-serif;
+  --cp-w-regular: 500;
+  --cp-w-strong: 600;
+  --cp-fs-title: 36px;   --cp-lh-title: 1.15;   --cp-ls-title: -0.02em;  /* .sh-h2 */
+  --cp-fs-section: 22px; --cp-lh-section: 1.3;  --cp-ls-section: -0.02em; /* .sh-tcard-title */
+  --cp-fs-lead: 17px;    --cp-lh-lead: 1.5;     /* .sh-sub */
+  --cp-fs-strong: 16px;  /* düğme, menü, satır başlığı (.sh-btn, .sh-nav-links) */
+  --cp-fs-body: 15px;    --cp-lh-body: 1.45;    /* .sh-tcard-meta */
+  --cp-fs-small: 13px;
+  --cp-fs-micro: 12px;   /* durum etiketi, sayı rozeti */
+  --cp-fs-number: 36px;  /* özet sayıları: başlıkla aynı */
+  --cp-ls-tight: -0.01em;
+
+  /* ---- biçim ---- */
+  --cp-radius-card: 16px;   /* ana sayfa tekne kartı */
+  --cp-radius-field: 12px;  /* form alanı, küçük görsel */
+  --cp-radius-menu: 22px;   /* açılır menü */
+  --cp-radius-pill: 999px;
+  --cp-radius-tag: 6px;
+  --cp-shadow-card: none;   /* kartlar gölgesiz; yalnız ince kenar */
+  --cp-shadow-btn: inset 0 0 0 1px var(--cp-btn-line), 0 3px 0 rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --cp-shadow-btn-hover: inset 0 0 0 1px var(--cp-btn-line-hover), 0 6px 16px rgba(16, 24, 40, 0.12);
+  --cp-shadow-btn-brand: 0 3px 0 var(--cp-brand-edge), 0 1px 3px rgba(16, 24, 40, 0.18);
+  --cp-shadow-btn-brand-hover: 0 3px 0 var(--cp-brand-edge), 0 8px 18px -6px rgba(14, 37, 87, 0.5);
+  --cp-shadow-menu: 0 24px 56px -20px rgba(16, 24, 40, 0.32);
+  --cp-focus-ring: 0 0 0 3px rgba(30, 36, 48, 0.08);
+  --cp-focus-outline: 2px solid var(--cp-ink);
+  --cp-icon-stroke: 1.6;
+  --cp-icon: 20px;
+  --cp-icon-sm: 16px;
+  --cp-icon-lg: 24px;
+
+  /* ---- ölçü ve boşluk ---- */
+  --cp-page-w: 1280px;      /* .sh-container */
+  --cp-gutter: 24px;
+  --cp-header-h: 80px;
+  --cp-btn-h: 48px;         /* .sh-btn */
+  --cp-btn-h-sm: 44px;
+  --cp-btn-h-xs: 36px;      /* küçük düğme, filtre çipi */
+  --cp-btn-px: 24px;
+  --cp-field-h: 56px;       /* .sh-auth-input */
+  --cp-avatar: 34px;        /* .sh-menu-avatar */
+  --cp-thumb: 56px;
+  --cp-badge: 20px;
+  --cp-space-page: 48px;    /* başlığın üstü */
+  --cp-space-head: 40px;    /* sayfa başlığı → içerik (.sh-section-head ≈ 42px) */
+  --cp-space-section: 64px; /* bölümler arası */
+  --cp-space-block: 24px;   /* bölüm başlığı → içerik */
+  --cp-space-row: 20px;     /* liste satırı üst/alt */
+  --cp-card-pad: 24px;
+  --cp-aside-w: 400px;      /* ana sayfa sağ sütunu */
+  --cp-form-page-w: 640px;  /* tek sütun form sayfaları (profil) */
+  --cp-toast-w: 448px;      /* alttaki oturum uyarısı */
+  --cp-picker-w: 360px;     /* ülke kodu / adres önerileri listesi */
+  --cp-picker-h: 320px;
+  --cp-flag-w: 24px;        /* bayrak 3:2 */
+  --cp-flag-h: 16px;
+  --cp-radius-flag: 3px;
+  --cp-form-w: 420px;      /* giriş/kayıt formu */
+  --cp-modal-w: 560px;
+  --cp-narrow-w: 720px;    /* tek sütunlu form sayfaları */
+}
+
+/* web ana sayfasıyla aynı kırılımlar: 860px ve 560px */
+@media (max-width: 860px) {
+  :root {
+    --cp-fs-title: 28px;
+    --cp-fs-number: 28px;
+    --cp-space-page: 36px;
+    --cp-space-head: 28px;
+    --cp-space-section: 48px;
+    --cp-header-h: 64px;
+  }
+}
+@media (max-width: 560px) {
+  :root {
+    --cp-fs-title: 26px;
+    --cp-fs-section: 19px;
+    --cp-fs-lead: 15.5px;
+    --cp-gutter: 20px;
+    --cp-space-page: 24px;
+    --cp-space-head: 24px;
+    --cp-space-section: 40px;
+    --cp-space-block: 16px;
+    --cp-space-row: 16px;
+    --cp-card-pad: 20px;
+    --cp-thumb: 52px;
+  }
+}

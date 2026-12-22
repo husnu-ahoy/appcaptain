@@ -1,0 +1,95 @@
+/* ==========================================================================
+   İndirimler sayfası (app/discounts/page.tsx). Yalnız app/tokens.css değişkenleri.
+   Özet sayılar kutusuz (ince ayraçlar arasında), liste DataTable, form ds Modal içinde.
+   ========================================================================== */
+
+/* özet sayılar: Overview ile aynı dil, bağlantısız */
+.cp-disc-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; margin: 0 0 var(--cp-space-section); padding: 0; list-style: none; border-top: 1px solid var(--cp-line); border-bottom: 1px solid var(--cp-line); }
+.cp-disc-summary > li { display: flex; flex-direction: column; padding: var(--cp-card-pad) 0; }
+.cp-disc-summary-label { color: var(--cp-muted); font-size: var(--cp-fs-body); }
+.cp-disc-summary-value { margin-top: 8px; font-size: var(--cp-fs-number); font-weight: var(--cp-w-strong); line-height: 1.1; letter-spacing: var(--cp-ls-title); }
+@media (max-width: 860px) {
+  .cp-disc-summary { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cp-disc-summary > li { flex-direction: row; align-items: center; gap: 12px; padding: var(--cp-space-row) 0; }
+  .cp-disc-summary > li + li { border-top: 1px solid var(--cp-line); }
+  .cp-disc-summary-label { flex: 1; }
+  .cp-disc-summary-value { margin-top: 0; }
+}
+
+.cp-disc-alert { margin-bottom: var(--cp-space-block); }
+
+/* arama + hedef çipleri */
+.cp-disc-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: var(--cp-space-block); }
+.cp-disc-search { position: relative; width: 100%; max-width: 320px; }
+.cp-disc-search > .cp-icon { position: absolute; top: 50%; left: 16px; width: var(--cp-icon-sm); height: var(--cp-icon-sm); color: var(--cp-subtle); pointer-events: none; transform: translateY(-50%); }
+.cp-disc-search .cp-input { height: var(--cp-btn-h-sm); padding-left: 44px; border-width: 1px; border-color: var(--cp-line); border-radius: var(--cp-radius-pill); font-size: var(--cp-fs-body); }
+.cp-disc-search .cp-input:focus { border-color: var(--cp-ink); }
+@media (max-width: 560px) { .cp-disc-search { max-width: none; } }
+
+.cp-disc-loading { display: flex; align-items: center; gap: 10px; }
+
+/* tablo hücreleri */
+.cp-disc-name { color: var(--cp-ink); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
+.cp-disc-desc { max-width: 28ch; margin-top: 2px; overflow: hidden; color: var(--cp-muted); font-size: var(--cp-fs-small); text-overflow: ellipsis; white-space: nowrap; }
+.cp-disc-sub { display: block; margin-top: 2px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-disc-muted { color: var(--cp-subtle); }
+.cp-disc-meta { display: inline-flex; align-items: center; gap: 6px; }
+.cp-disc-nowrap { white-space: nowrap; }
+.cp-disc-meta .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); color: var(--cp-subtle); }
+.cp-disc-value { color: var(--cp-ink); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); white-space: nowrap; }
+.cp-disc-actions { display: flex; justify-content: flex-end; gap: 4px; }
+
+/* aç/kapa anahtarı: açıkken marka rengi (aktif durum) */
+.cp-disc-switch { display: inline-flex; width: 44px; height: 24px; flex-shrink: 0; align-items: center; padding: 2px; border: 0; border-radius: var(--cp-radius-pill); background: var(--cp-dot-neutral); cursor: pointer; transition: background-color 0.15s; }
+.cp-disc-switch::after { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--cp-surface); transition: transform 0.15s; }
+.cp-disc-switch.is-on { background: var(--cp-brand); }
+.cp-disc-switch.is-on::after { transform: translateX(20px); }
+.cp-disc-switch:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .cp-disc-switch, .cp-disc-switch::after { transition: none; } }
+
+/* telefon: kart içeriği */
+.cp-disc-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.cp-disc-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 16px 0 0; font-size: var(--cp-fs-body); }
+.cp-disc-facts dt { margin-bottom: 2px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-disc-facts dd { margin: 0; min-width: 0; }
+.cp-disc-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--cp-line); }
+.cp-disc-card-foot .cp-disc-actions { margin-right: -10px; }
+
+/* silme penceresi */
+.cp-disc-confirm { color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+.cp-disc-confirm-name { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+
+/* oluşturma / düzenleme formu */
+.cp-disc-modal-lead { margin-bottom: 24px; color: var(--cp-muted); font-size: var(--cp-fs-body); }
+.cp-disc-optional { margin-left: 6px; color: var(--cp-subtle); font-size: var(--cp-fs-small); font-weight: var(--cp-w-regular); }
+.cp-disc-sublabel { margin-bottom: 6px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-disc-state { color: var(--cp-muted); font-size: var(--cp-fs-body); }
+
+.cp-disc-option {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--cp-line-strong);
+  border-radius: var(--cp-radius-field);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cp-disc-option:hover { border-color: var(--cp-ink); }
+.cp-disc-option[aria-pressed="true"] { border-color: var(--cp-ink); box-shadow: inset 0 0 0 1px var(--cp-ink); }
+.cp-disc-option-title { display: block; font-size: var(--cp-fs-body); font-weight: var(--cp-w-strong); }
+.cp-disc-option-text { display: block; margin-top: 2px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+
+/* % / ₺ seçimi + değer */
+.cp-disc-seg { display: inline-flex; height: var(--cp-field-h); flex-shrink: 0; gap: 4px; padding: 4px; border: 1.5px solid var(--cp-line-strong); border-radius: var(--cp-radius-field); }
+.cp-disc-seg button { min-width: 44px; padding: 0 12px; border: 0; border-radius: var(--cp-radius-tag); background: transparent; color: var(--cp-muted); font: inherit; font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.cp-disc-seg button:hover { color: var(--cp-ink); }
+.cp-disc-seg button[aria-pressed="true"] { background: var(--cp-brand); color: var(--cp-on-brand); }
+.cp-disc-amount { position: relative; }
+.cp-disc-amount-unit { position: absolute; top: 50%; left: 16px; color: var(--cp-muted); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); pointer-events: none; transform: translateY(-50%); }
+.cp-disc-amount .cp-input { padding-left: 40px; }
+
+.cp-disc-toggle { display: inline-flex; align-items: center; gap: 12px; color: var(--cp-ink); font-size: var(--cp-fs-body); cursor: pointer; }

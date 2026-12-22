@@ -11,7 +11,7 @@ export default function PrivacyPage() {
 
       <Section title="1. Toplanan Veriler">
         <p>Platform, aşağıdaki kişisel verileri işlemektedir:</p>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul>
           <li>
             <strong>Kimlik:</strong> Ad, soyad, T.C. kimlik numarası (ödeme doğrulama için)
           </li>
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="2. Verilerin Kullanım Amacı">
-        <ul className="list-disc space-y-1 pl-5">
+        <ul>
           <li>Platform hizmetlerinin sunulması ve rezervasyon yönetimi</li>
           <li>Kimlik doğrulama ve dolandırıcılık önleme</li>
           <li>Ödeme ve komisyon hesaplamaları</li>
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
 
       <Section title="3. Veri Paylaşımı">
         <p>Kişisel verileriniz yalnızca şu durumlarda üçüncü taraflarla paylaşılır:</p>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul>
           <li>Yasal zorunluluk (mahkeme kararı, resmi talep)</li>
           <li>Ödeme işlemcileri (şifreli iletişim, PCI-DSS uyumlu)</li>
           <li>Rezervasyon onayında misafirin ad ve iletişim bilgisi kaptanla paylaşılır</li>
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
       <Section title="5. Çerezler">
         <p>
           Platform, oturum yönetimi ve analitik için çerez kullanır. Detaylar için{" "}
-          <Link href="/legal/cookies" className="text-brand-600 hover:underline">
+          <Link href="/legal/cookies">
             Çerez Politikası
           </Link>
           &apos;nı inceleyin.
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="7. Haklarınız">
-        <ul className="list-disc space-y-1 pl-5">
+        <ul>
           <li>Verilerinize erişim ve kopyasını talep etme</li>
           <li>Yanlış verilerin düzeltilmesini isteme</li>
           <li>Kişisel verilerinizin silinmesini talep etme (yasal istisnalar saklı)</li>
@@ -84,7 +84,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           Talepler için:{" "}
-          <Link href="mailto:privacy@ahoyboat.com" className="text-brand-600 hover:underline">
+          <Link href="mailto:privacy@ahoyboat.com">
             privacy@ahoyboat.com
           </Link>
         </p>

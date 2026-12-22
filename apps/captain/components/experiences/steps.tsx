@@ -17,14 +17,20 @@ import {
   ExperienceStep,
   ValidationFieldError,
 } from "@ahoy/shared";
-import { Button, cn, FontAwesomeIcon, faTrash, faXmark, LocationPicker } from "@ahoy/ui";
+import { LocationPicker } from "@ahoy/ui";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError, uploadToStorage } from "../../lib/api";
-import { Checkbox, Field, Input, Label, Select, Textarea } from "../ui";
+import { Button, Checkbox, Field, FieldError, Icon, Input, Label, Select, Textarea } from "../ds";
 import { ChipInput } from "./ChipInput";
-import { LinesField, StepShell } from "./form-utils";
-import { ChoiceTiles, SectionTitle, ToggleTile, UploadDropzone } from "@ahoy/boat-wizard/focus";
+import {
+  ChoiceTiles,
+  LinesField,
+  SectionTitle,
+  StepShell,
+  ToggleTile,
+  UploadDropzone,
+} from "./form-utils";
 
 const INCLUDED_SUGGESTIONS = ["Kaptan", "Yakıt", "Ekipman", "Sigorta", "Atıştırmalık", "Su"];
 const EXCLUDED_SUGGESTIONS = ["Ulaşım", "Öğle yemeği", "Kişisel harcamalar", "Bahşiş"];
@@ -117,7 +123,7 @@ export function CategoryStep({ experience, onSaved, onNext }: ExperienceStepProp
     >
       <section>
         <SectionTitle>
-          Kategori <span className="text-danger-500">*</span>
+          Kategori <span className="cp-label-req">*</span>
         </SectionTitle>
         <ChoiceTiles<ExperienceCategory>
           ariaLabel="Kategori"
@@ -198,8 +204,7 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
 
   const isValid = Object.keys(localErrors).length === 0;
   const errFor = (key: string) => (attempted ? localErrors[key] : undefined);
-  const counterClass = (below: boolean) =>
-    cn("mt-1 text-xs", below ? "text-danger-600" : "text-gray-500");
+  const counterClass = (below: boolean) => (below ? "cp-error" : "cp-hint");
 
   function handleSubmit() {
     setAttempted(true);
@@ -236,20 +241,9 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
       error={error}
       fieldErrors={fieldErrors}
       footer={
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={saving}
-          aria-disabled={!isValid}
-          className={cn(
-            "inline-flex h-12 items-center justify-center rounded-full px-7 text-[15px] font-semibold transition-all disabled:opacity-60",
-            isValid
-              ? "bg-brand-500 text-white hover:bg-brand-600"
-              : "cursor-not-allowed bg-gray-200 text-gray-400"
-          )}
-        >
+        <Button size="lg" onClick={handleSubmit} disabled={saving} aria-disabled={!isValid}>
           {saving ? "Kaydediliyor…" : "Kaydet ve ilerle"}
-        </button>
+        </Button>
       }
     >
       <Field>
@@ -260,9 +254,7 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
           maxLength={120}
           error={!!errFor("title")}
         />
-        {errFor("title") ? (
-          <p className="mt-1 text-xs text-danger-600">{errFor("title")}</p>
-        ) : null}
+        <FieldError>{errFor("title")}</FieldError>
         <p className={counterClass(titleLen < 10)}>
           {titleLen} / 120{titleLen < 10 ? " (en az 10)" : ""}
         </p>
@@ -284,9 +276,7 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
           onChange={(e) => setShortDescription(e.target.value)}
           error={!!errFor("shortDescription")}
         />
-        {errFor("shortDescription") ? (
-          <p className="mt-1 text-xs text-danger-600">{errFor("shortDescription")}</p>
-        ) : null}
+        <FieldError>{errFor("shortDescription")}</FieldError>
         <p className={counterClass(shortLen < 20)}>
           {shortLen} / 300{shortLen < 20 ? " (en az 20)" : ""}
         </p>
@@ -299,9 +289,7 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
           onChange={(e) => setFullDescription(e.target.value)}
           error={!!errFor("fullDescription")}
         />
-        {errFor("fullDescription") ? (
-          <p className="mt-1 text-xs text-danger-600">{errFor("fullDescription")}</p>
-        ) : null}
+        <FieldError>{errFor("fullDescription")}</FieldError>
         <p className={counterClass(fullLen < 100)}>
           {fullLen} / 5000{fullLen < 100 ? " (en az 100)" : ""}
         </p>
@@ -314,9 +302,7 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
           onChange={setHighlights}
           required
         />
-        {errFor("highlights") ? (
-          <p className="mt-1 text-xs text-danger-600">{errFor("highlights")}</p>
-        ) : null}
+        <FieldError>{errFor("highlights")}</FieldError>
       </div>
       <LinesField
         label="Anahtar kelimeler"
@@ -512,7 +498,7 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
       </Field>
       <Field>
         <Label>Buluşma noktası *</Label>
-        <p className="mb-2 text-xs text-gray-500">
+        <p className="cp-exp-help">
           Haritadan konum ara, tıkla veya işaretçiyi sürükle. Seçtiğin nokta katılımcılara
           gösterilir.
         </p>
@@ -567,7 +553,7 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
         />
       </Field>
       {pickupOffered ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="cp-exp-grid grid gap-4 sm:grid-cols-2">
           <Field>
             <Label>Hizmet bölgeleri / oteller</Label>
             <Textarea
@@ -584,7 +570,7 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
         </div>
       ) : null}
       <LinesField label="Diller" value={languages} onChange={setLanguages} required />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="cp-exp-grid grid gap-4 sm:grid-cols-2">
         <Field>
           <Label>Min katılımcı *</Label>
           <Input type="number" value={minParticipants} onChange={(e) => setMinParticipants(e.target.value)} />
@@ -594,7 +580,7 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
           <Input type="number" value={maxParticipants} onChange={(e) => setMaxParticipants(e.target.value)} />
         </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="cp-exp-grid grid gap-4 sm:grid-cols-2">
         <Field>
           <Label>Minimum yaş</Label>
           <Select value={minAge} onChange={(e) => setMinAge(e.target.value)}>
@@ -698,36 +684,32 @@ function CustomerInfoFieldBuilder({
   return (
     <Field>
       <Label>Müşteriden istenecek ek bilgiler</Label>
-      <p className="mb-2 text-xs text-gray-500">
+      <p className="cp-exp-help">
         Rezervasyon sırasında müşteriden istenecek özel alanlar (ör. pasaport no, diyet kısıtlaması).
       </p>
       {experience.customerInfoFields.length > 0 ? (
-        <ul className="mb-3 space-y-2">
+        <ul className="cp-list cp-exp-items mb-4">
           {experience.customerInfoFields.map((f) => (
-            <li
-              key={f.id}
-              className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2 text-sm"
-            >
-              <span>
+            <li key={f.id} className="cp-exp-item flex items-center justify-between gap-3">
+              <span className="min-w-0">
                 {f.label}{" "}
-                <span className="text-xs text-gray-400">
+                <span className="cp-exp-faint">
                   ({CUSTOMER_INFO_FIELD_TYPE_LABELS[f.fieldType]}
                   {f.required ? ", zorunlu" : ""})
                 </span>
               </span>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon"
+                icon="trash-2"
                 disabled={removingId === f.id}
                 onClick={() => void handleRemove(f.id)}
-                className="text-gray-400 transition-colors hover:text-red-500 disabled:opacity-50"
-              >
-                <FontAwesomeIcon icon={faTrash} className="text-[13px]" aria-hidden />
-              </button>
+              />
             </li>
           ))}
         </ul>
       ) : null}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Alan adı (ör. Pasaport No)" />
         <Select value={fieldType} onChange={(e) => setFieldType(e.target.value as CustomerInfoFieldType)}>
           {Object.entries(CUSTOMER_INFO_FIELD_TYPE_LABELS).map(([key, l]) => (
@@ -739,24 +721,19 @@ function CustomerInfoFieldBuilder({
       </div>
       {fieldType === CustomerInfoFieldType.DROPDOWN ? (
         <Input
-          className="mt-2"
+          className="mt-3"
           value={options}
           onChange={(e) => setOptions(e.target.value)}
           placeholder="Seçenekler (virgülle ayır)"
         />
       ) : null}
-      <div className="mt-2 flex items-center justify-between">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Checkbox checked={required} onChange={(e) => setRequired(e.target.checked)} label="Zorunlu alan" />
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void handleAdd()}
-          className="rounded-full border-2 border-brand-500 px-4 py-1.5 text-xs font-semibold text-brand-600 transition-colors hover:bg-brand-500 hover:text-white disabled:opacity-50"
-        >
+        <Button variant="secondary" size="sm" icon="plus" disabled={busy} onClick={() => void handleAdd()}>
           {busy ? "Ekleniyor…" : "Alan Ekle"}
-        </button>
+        </Button>
       </div>
-      {error ? <p className="mt-1 text-xs text-danger-600">{error}</p> : null}
+      <FieldError>{error}</FieldError>
     </Field>
   );
 }
@@ -794,7 +771,7 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
         </Button>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="cp-exp-grid grid gap-4 sm:grid-cols-2">
         <Field>
           <Label>Temel fiyat *</Label>
           <Input type="number" min="0" step="0.01" value={basePrice} onChange={(e) => setBasePrice(e.target.value)} />
@@ -806,7 +783,7 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
       </div>
       <section>
         <SectionTitle>
-          Fiyatlandırma tipi <span className="text-danger-500">*</span>
+          Fiyatlandırma tipi <span className="cp-label-req">*</span>
         </SectionTitle>
         <ChoiceTiles<ExperiencePricingType>
           columns={2}
@@ -891,49 +868,42 @@ function SeasonalPricingBuilder({
   return (
     <Field>
       <Label>Sezonluk fiyat kuralları</Label>
-      <p className="mb-2 text-xs text-gray-500">
+      <p className="cp-exp-help">
         Belirli tarih aralıkları için farklı bir fiyat tanımla (ör. yüksek sezon).
       </p>
       {experience.seasonalPricingRules.length > 0 ? (
-        <ul className="mb-3 space-y-2">
+        <ul className="cp-list cp-exp-items mb-4">
           {experience.seasonalPricingRules.map((r) => (
-            <li
-              key={r.id}
-              className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2 text-sm"
-            >
-              <span>
+            <li key={r.id} className="cp-exp-item flex items-center justify-between gap-3">
+              <span className="min-w-0">
                 {r.label ? `${r.label}: ` : ""}
                 {new Date(r.startDate).toLocaleDateString("tr-TR")} –{" "}
                 {new Date(r.endDate).toLocaleDateString("tr-TR")} —{" "}
-                <span className="font-semibold">{r.price.toLocaleString("tr-TR")}</span>
+                <span className="cp-exp-strong">{r.price.toLocaleString("tr-TR")}</span>
               </span>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon"
+                icon="trash-2"
                 disabled={removingId === r.id}
                 onClick={() => void handleRemove(r.id)}
-                className="text-gray-400 transition-colors hover:text-red-500 disabled:opacity-50"
-              >
-                <FontAwesomeIcon icon={faTrash} className="text-[13px]" aria-hidden />
-              </button>
+              />
             </li>
           ))}
         </ul>
       ) : null}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Etiket (ör. Yüksek Sezon)" />
         <Input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Fiyat" />
         <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
       </div>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => void handleAdd()}
-        className="mt-2 rounded-full border-2 border-brand-500 px-4 py-1.5 text-xs font-semibold text-brand-600 transition-colors hover:bg-brand-500 hover:text-white disabled:opacity-50"
-      >
-        {busy ? "Ekleniyor…" : "Kural Ekle"}
-      </button>
-      {error ? <p className="mt-1 text-xs text-danger-600">{error}</p> : null}
+      <div className="mt-4">
+        <Button variant="secondary" size="sm" icon="plus" disabled={busy} onClick={() => void handleAdd()}>
+          {busy ? "Ekleniyor…" : "Kural Ekle"}
+        </Button>
+      </div>
+      <FieldError>{error}</FieldError>
     </Field>
   );
 }
@@ -988,7 +958,7 @@ export function CancellationStep({ experience, onSaved, onNext }: ExperienceStep
     >
       <section>
         <SectionTitle>
-          İptal politikası <span className="text-danger-500">*</span>
+          İptal politikası <span className="cp-label-req">*</span>
         </SectionTitle>
         <ChoiceTiles<CancellationPolicyType>
           columns={2}
@@ -1009,44 +979,38 @@ export function CancellationStep({ experience, onSaved, onNext }: ExperienceStep
       ) : null}
       <Field>
         <Label>Zaman dilimli iptal kesinti tablosu</Label>
-        <p className="mb-2 text-xs text-gray-500">
+        <p className="cp-exp-help">
           “Tur tarihinden X gün öncesine kadar %Y iade” şeklinde birden fazla kademe ekleyebilirsin.
         </p>
         {tiers.map((tier, i) => (
-          <div key={i} className="mb-2 flex items-center gap-2">
-            <Input
-              type="number"
-              min="0"
-              value={tier.daysBefore}
-              onChange={(e) => updateTier(i, { daysBefore: Number(e.target.value) })}
-              className="w-24"
-            />
-            <span className="text-xs text-gray-500 whitespace-nowrap">gün öncesine kadar %</span>
-            <Input
-              type="number"
-              min="0"
-              max="100"
-              value={tier.refundPercent}
-              onChange={(e) => updateTier(i, { refundPercent: Number(e.target.value) })}
-              className="w-20"
-            />
-            <span className="text-xs text-gray-500 whitespace-nowrap">iade</span>
-            <button
-              type="button"
-              onClick={() => removeTier(i)}
-              className="ml-auto text-gray-400 transition-colors hover:text-red-500"
-            >
-              <FontAwesomeIcon icon={faTrash} className="text-[13px]" aria-hidden />
-            </button>
+          <div key={i} className="cp-exp-tier mb-4 flex flex-wrap items-center gap-2">
+            {/* Telefonda cümle iki satıra bölünür: "7 gün öncesine kadar %" / "100 iade" */}
+            <span className="flex items-center gap-2">
+              <Input
+                type="number"
+                min="0"
+                value={tier.daysBefore}
+                onChange={(e) => updateTier(i, { daysBefore: Number(e.target.value) })}
+              />
+              <span className="cp-exp-inline">gün öncesine kadar %</span>
+            </span>
+            <span className="flex flex-1 items-center gap-2">
+              <Input
+                type="number"
+                min="0"
+                max="100"
+                value={tier.refundPercent}
+                onChange={(e) => updateTier(i, { refundPercent: Number(e.target.value) })}
+                className="cp-exp-tier-pct"
+              />
+              <span className="cp-exp-inline">iade</span>
+              <Button variant="ghost" size="icon" icon="trash-2" onClick={() => removeTier(i)} className="ml-auto" />
+            </span>
           </div>
         ))}
-        <button
-          type="button"
-          onClick={addTier}
-          className="rounded-full border-2 border-brand-500 px-4 py-1.5 text-xs font-semibold text-brand-600 transition-colors hover:bg-brand-500 hover:text-white"
-        >
+        <Button variant="secondary" size="sm" icon="plus" onClick={addTier}>
           Kademe Ekle
-        </button>
+        </Button>
       </Field>
     </StepShell>
   );
@@ -1134,24 +1098,22 @@ export function MediaStep({ experience, onSaved }: ExperienceStepProps) {
     >
       <section>
         <SectionTitle hint="Deneyimin vitrinde bu fotoğrafla görünür.">
-          Kapak fotoğrafı <span className="text-danger-500">*</span>
+          Kapak fotoğrafı <span className="cp-label-req">*</span>
         </SectionTitle>
         {experience.coverPhotoUrl ? (
-          <figure className="relative mb-4 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
+          <figure className="cp-exp-photo is-cover mb-4">
             {/* Supabase'den gelen uzak URL; next/image için domain yapılandırması gerektirmesin diye <img>. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={experience.coverPhotoUrl} alt="Kapak" className="aspect-[16/9] w-full object-cover" />
-            <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-[12.5px] font-semibold text-brand-600 shadow-sm">
-              Kapak fotoğrafı
-            </span>
+            <img src={experience.coverPhotoUrl} alt="Kapak" />
+            <span className="cp-exp-photo-tag">Kapak fotoğrafı</span>
             <button
               type="button"
               aria-label="Kapak fotoğrafını sil"
               disabled={removingUrl === experience.coverPhotoUrl}
               onClick={() => void handleRemovePhoto(experience.coverPhotoUrl)}
-              className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-ink shadow-sm transition-colors hover:bg-danger-600 hover:text-white disabled:opacity-50"
+              className="cp-exp-photo-x"
             >
-              <FontAwesomeIcon icon={faXmark} className="text-[14px]" aria-hidden />
+              <Icon name="x" />
             </button>
           </figure>
         ) : null}
@@ -1169,22 +1131,22 @@ export function MediaStep({ experience, onSaved }: ExperienceStepProps) {
         />
       </section>
 
-      <section className="border-t border-gray-200 pt-8">
+      <section className="cp-exp-divider">
         <SectionTitle hint="Galeri için en az 5 fotoğraf önerilir.">Galeri</SectionTitle>
         {experience.photoUrls.length > 0 ? (
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {experience.photoUrls.map((url) => (
-              <figure key={url} className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
+              <figure key={url} className="cp-exp-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="" className="aspect-[4/3] w-full object-cover" />
+                <img src={url} alt="" />
                 <button
                   type="button"
                   aria-label="Fotoğrafı sil"
                   disabled={removingUrl === url}
                   onClick={() => void handleRemovePhoto(url)}
-                  className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-ink shadow-sm transition-colors hover:bg-danger-600 hover:text-white disabled:opacity-50"
+                  className="cp-exp-photo-x"
                 >
-                  <FontAwesomeIcon icon={faXmark} className="text-[12px]" aria-hidden />
+                  <Icon name="x" />
                 </button>
               </figure>
             ))}

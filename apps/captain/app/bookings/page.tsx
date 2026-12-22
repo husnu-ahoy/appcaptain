@@ -1,18 +1,5 @@
 "use client";
 
-import {
-  Alert,
-  Button,
-  FontAwesomeIcon,
-  faCalendarCheck,
-  faCalendarDays,
-  faCheck,
-  faEnvelope,
-  faPhone,
-  faSpinner,
-  faUsers,
-  faXmark,
-} from "@ahoy/ui";
 import { useEffect, useMemo, useState } from "react";
 import {
   BOOKING_STATUS_LABELS,
@@ -23,6 +10,7 @@ import {
 } from "@ahoy/shared";
 import { AppShell } from "../../components/layout/AppShell";
 import { useAuth } from "../../components/auth-provider";
+import { Alert, Button, EmptyState, Icon, List, PageHeader, SkeletonRows, StatusTag, type Tone } from "../../components/ds";
 import { Field, Input, Modal, Textarea } from "../../components/ui";
 import { api, ApiError } from "../../lib/api";
 
@@ -37,12 +25,13 @@ const STATUS_FILTERS: StatusFilter[] = [
   BookingStatus.COMPLETED,
 ];
 
-const STATUS_BADGE: Record<BookingStatus, string> = {
-  [BookingStatus.PENDING]: "bg-amber-50 text-amber-700 border-amber-200",
-  [BookingStatus.APPROVED]: "bg-green-50 text-green-700 border-green-200",
-  [BookingStatus.REJECTED]: "bg-red-50 text-red-600 border-red-200",
-  [BookingStatus.CANCELLED]: "bg-gray-50 text-gray-600 border-gray-200",
-  [BookingStatus.COMPLETED]: "bg-blue-50 text-blue-700 border-blue-200",
+// Küçük, pastel durum etiketi tonları (components/ds StatusTag).
+const STATUS_TONE: Record<BookingStatus, Tone> = {
+  [BookingStatus.PENDING]: "warning",
+  [BookingStatus.APPROVED]: "success",
+  [BookingStatus.REJECTED]: "danger",
+  [BookingStatus.CANCELLED]: "neutral",
+  [BookingStatus.COMPLETED]: "neutral",
 };
 
 function formatDate(value: string | Date): string {
@@ -65,90 +54,72 @@ function BookingCard({
   onReject: (b: BookingDTO) => void;
   busy: boolean;
 }) {
+  // Kutusuz satır: solda misafir ve rezervasyon bilgileri, sağda tutar ve (bekleyen taleplerde) işlemler.
   return (
-    <div className="rounded-card border border-gray-200/70 bg-white p-5 shadow-card">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="truncate font-bold text-ink">{booking.guestName}</h3>
-          <p className="mt-0.5 flex items-center gap-1.5 text-body-sm text-gray-500">
-            <FontAwesomeIcon icon={faEnvelope} className="text-[12px]" aria-hidden />
-            {booking.guestEmail}
-          </p>
-          {booking.guestPhone ? (
-            <p className="mt-0.5 flex items-center gap-1.5 text-body-sm text-gray-500">
-              <FontAwesomeIcon icon={faPhone} className="text-[12px]" aria-hidden />
-              {booking.guestPhone}
-            </p>
-          ) : null}
-        </div>
-        <span
-          className={`shrink-0 rounded-full border px-3 py-1.5 text-caption font-semibold ${
-            STATUS_BADGE[booking.status]
-          }`}
-        >
-          {BOOKING_STATUS_LABELS[booking.status]}
-        </span>
-      </div>
+    <li className="cp-bk-item">
+      <div className="cp-bk-main">
+        <h3 className="cp-row-title">
+          <span className="cp-truncate">{booking.guestName}</span>
+          <StatusTag tone={STATUS_TONE[booking.status]}>{BOOKING_STATUS_LABELS[booking.status]}</StatusTag>
+        </h3>
 
-      {booking.boat?.name ? (
-        <p className="mb-3 text-body-sm font-medium text-gray-700">{booking.boat.name}</p>
-      ) : null}
+        {booking.boat?.name ? <p className="cp-bk-boat">{booking.boat.name}</p> : null}
 
-      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-gray-50 p-3">
-        <FontAwesomeIcon icon={faCalendarDays} className="text-[15px] text-brand-600" aria-hidden />
-        <span className="text-body-sm font-medium text-gray-700">
-          {formatDate(booking.startDate)} → {formatDate(booking.endDate)}
-        </span>
-        <span className="ml-auto flex items-center gap-1.5 text-caption text-gray-500">
-          <FontAwesomeIcon icon={faUsers} className="text-[12px]" aria-hidden />
-          {booking.guestCount} kişi · {RENTAL_TYPE_LABELS[booking.rentalType]}
-        </span>
-      </div>
-
-      {booking.totalPrice != null ? (
-        <p className="mb-3 text-body-sm text-gray-600">
-          Fiyat:{" "}
-          <span className="font-semibold text-ink">
-            {formatBookingPrice(booking.totalPrice, booking.currency)}
+        <p className="cp-bk-facts">
+          <span>
+            <Icon name="calendar-days" />
+            {formatDate(booking.startDate)} → {formatDate(booking.endDate)}
+          </span>
+          <span>
+            <Icon name="users" />
+            {booking.guestCount} kişi · {RENTAL_TYPE_LABELS[booking.rentalType]}
           </span>
         </p>
-      ) : null}
 
-      {booking.message ? (
-        <p className="mb-4 rounded-xl bg-brand-50/60 p-3 text-body-sm italic text-gray-600">
-          “{booking.message}”
+        <p className="cp-row-meta cp-bk-contact">
+          <span>
+            <Icon name="mail" />
+            {booking.guestEmail}
+          </span>
+          {booking.guestPhone ? (
+            <span>
+              <Icon name="phone" />
+              {booking.guestPhone}
+            </span>
+          ) : null}
         </p>
-      ) : null}
 
-      {booking.status === BookingStatus.REJECTED && booking.rejectionNote ? (
-        <p className="mb-4 rounded-xl bg-red-50 p-3 text-body-sm text-red-600">
-          Red nedeni: {booking.rejectionNote}
-        </p>
-      ) : null}
+        {booking.message ? <p className="cp-bk-quote">“{booking.message}”</p> : null}
 
-      {booking.status === BookingStatus.PENDING ? (
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onApprove(booking)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-brand-500 py-2.5 text-body-sm font-semibold text-white transition-colors hover:bg-brand-600 disabled:opacity-60"
-          >
-            <FontAwesomeIcon icon={faCheck} className="text-[13px]" aria-hidden />
-            Onayla
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onReject(booking)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-red-200 bg-white py-2.5 text-body-sm font-semibold text-red-500 transition-colors hover:bg-red-50 disabled:opacity-60"
-          >
-            <FontAwesomeIcon icon={faXmark} className="text-[13px]" aria-hidden />
-            Reddet
-          </button>
+        {booking.status === BookingStatus.REJECTED && booking.rejectionNote ? (
+          <p className="cp-bk-reason">Red nedeni: {booking.rejectionNote}</p>
+        ) : null}
+      </div>
+
+      {booking.totalPrice != null || booking.status === BookingStatus.PENDING ? (
+        <div className="cp-bk-side">
+          {booking.totalPrice != null ? (
+            <p className="cp-bk-price">
+              Fiyat:{" "}
+              <span className="cp-bk-price-value">
+                {formatBookingPrice(booking.totalPrice, booking.currency)}
+              </span>
+            </p>
+          ) : null}
+
+          {booking.status === BookingStatus.PENDING ? (
+            <div className="cp-bk-actions">
+              <Button variant="secondary" icon="check" disabled={busy} onClick={() => onApprove(booking)}>
+                Onayla
+              </Button>
+              <Button variant="danger" icon="x" disabled={busy} onClick={() => onReject(booking)}>
+                Reddet
+              </Button>
+            </div>
+          ) : null}
         </div>
       ) : null}
-    </div>
+    </li>
   );
 }
 
@@ -217,20 +188,23 @@ function BookingsContent() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Rezervasyonlar</h1>
-        <p className="mt-1 text-body-sm text-gray-500">
-          Teknelerine gelen rezervasyon taleplerini onayla veya reddet.
-          {pendingCount > 0 ? (
-            <span className="ml-1 font-semibold text-brand-600">
-              {pendingCount} bekleyen talep.
-            </span>
-          ) : null}
-        </p>
-      </div>
+    <>
+      <PageHeader
+        title="Rezervasyonlar"
+        lead={
+          <>
+            Teknelerine gelen rezervasyon taleplerini onayla veya reddet.
+            {pendingCount > 0 ? (
+              <span className="cp-bk-pending">
+                {" "}
+                {pendingCount} bekleyen talep.
+              </span>
+            ) : null}
+          </>
+        }
+      />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="cp-chips cp-bk-filters">
         {STATUS_FILTERS.map((s) => {
           const activeChip = filter === s;
           const label = s === "ALL" ? "Tümü" : BOOKING_STATUS_LABELS[s];
@@ -238,12 +212,9 @@ function BookingsContent() {
             <button
               key={s}
               type="button"
+              aria-pressed={activeChip}
               onClick={() => setFilter(s)}
-              className={`rounded-full border px-4 py-1.5 text-body-sm font-medium transition-colors ${
-                activeChip
-                  ? "border-brand-600 bg-brand-600 text-white"
-                  : "border-gray-200 text-gray-600 hover:border-brand-300 hover:text-brand-600"
-              }`}
+              className="cp-chip"
             >
               {label}
             </button>
@@ -251,24 +222,17 @@ function BookingsContent() {
         })}
       </div>
 
-      {error ? <Alert>{error}</Alert> : null}
+      {error ? <Alert className="mb-6">{error}</Alert> : null}
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-52 animate-pulse rounded-2xl bg-gray-100" />
-          ))}
-        </div>
+        <SkeletonRows count={4} />
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white py-16 text-center">
-          <FontAwesomeIcon icon={faCalendarCheck} className="mb-3 text-[28px] text-gray-300" aria-hidden />
-          <p className="font-semibold text-ink">Henüz rezervasyon talebi yok</p>
-          <p className="mt-1 text-body-sm text-gray-500">
-            İlanların yayına alındığında gelen talepler burada görünecek.
-          </p>
-        </div>
+        <EmptyState
+          title="Henüz rezervasyon talebi yok"
+          text="İlanların yayına alındığında gelen talepler burada görünecek."
+        />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <List>
           {filtered.map((b) => (
             <BookingCard
               key={b.id}
@@ -278,7 +242,7 @@ function BookingsContent() {
               onReject={setRejectTarget}
             />
           ))}
-        </div>
+        </List>
       )}
 
       {approveTarget ? (
@@ -298,7 +262,7 @@ function BookingsContent() {
           onConfirm={(note) => handleReject(rejectTarget.id, note)}
         />
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -327,19 +291,16 @@ function ApproveModal({
           <Button
             onClick={() => onConfirm(price ? Number(price) : null)}
             disabled={busy}
+            loading={busy}
+            icon="check"
           >
-            {busy ? (
-              <FontAwesomeIcon icon={faSpinner} spin className="text-[14px]" aria-hidden />
-            ) : (
-              <FontAwesomeIcon icon={faCheck} className="text-[14px]" aria-hidden />
-            )}
             Onayla
           </Button>
         </>
       }
     >
-      <p className="mb-4 text-body-sm text-gray-600">
-        <span className="font-semibold text-ink">{booking.guestName}</span> için{" "}
+      <p className="cp-bk-modal-text">
+        <span className="cp-bk-modal-name">{booking.guestName}</span> için{" "}
         {formatDate(booking.startDate)} – {formatDate(booking.endDate)} tarihli talebi
         onaylıyorsun. İstersen toplam fiyatı belirtebilirsin.
       </p>
@@ -382,19 +343,16 @@ function RejectModal({
             variant="danger"
             onClick={() => onConfirm(note.trim() || null)}
             disabled={busy}
+            loading={busy}
+            icon="x"
           >
-            {busy ? (
-              <FontAwesomeIcon icon={faSpinner} spin className="text-[14px]" aria-hidden />
-            ) : (
-              <FontAwesomeIcon icon={faXmark} className="text-[14px]" aria-hidden />
-            )}
             Reddet
           </Button>
         </>
       }
     >
-      <p className="mb-4 text-body-sm text-gray-600">
-        <span className="font-semibold text-ink">{booking.guestName}</span> adlı misafirin
+      <p className="cp-bk-modal-text">
+        <span className="cp-bk-modal-name">{booking.guestName}</span> adlı misafirin
         talebini reddediyorsun. İstersen bir açıklama ekleyebilirsin.
       </p>
       <Field label="Red nedeni — opsiyonel">

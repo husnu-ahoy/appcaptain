@@ -6,6 +6,7 @@ import * as captainInvite from "../services/captain-invite.service.js";
 import * as passwordReset from "../services/password-reset.service.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import { env } from "../../../config/env.js";
+import { checkMailDomain, mailDomainOf } from "../../../lib/mail-domain.js";
 import * as service from "../services/auth.service.js";
 
 const forgotSchema = z.object({ email: z.string().trim().email("Geçerli bir e-posta gir").max(254) });
@@ -18,6 +19,7 @@ const activateSchema = z.object({
     errorMap: () => ({ message: "Devam etmek için kullanım koşullarını ve KVKK aydınlatma metnini kabul etmelisin." }),
   }),
 });
+const emailCheckSchema = z.object({ email: z.string().trim().email("Geçerli bir e-posta gir").max(254) });
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Mevcut şifreni gir").max(200),
   newPassword: passwordSchema,
@@ -39,6 +41,8 @@ const resetIpLimiter = new RateLimiter("captain-reset:ip", [{ limit: 10, ms: 15 
 const inviteIpLimiter = new RateLimiter("captain-invite:ip", [{ limit: 20, ms: 15 * MINUTE }]);
 // Wrong current passwords per signed-in captain: no guessing through this form.
 const changePasswordLimiter = new RateLimiter("captain-change-password:user", [{ limit: 5, ms: 15 * MINUTE }]);
+// Sign-up form's e-mail check: one DNS lookup per call, never mail.
+const emailCheckIpLimiter = new RateLimiter("captain-email-check:ip", [{ limit: 40, ms: 15 * MINUTE }]);
 
 const TOO_MANY = "Çok fazla deneme. Biraz sonra tekrar dene.";
 
@@ -90,6 +94,17 @@ export async function captainAuthRoutes(app: FastifyInstance) {
     const body = parseDetailed(captainSignupSchema, req.body);
     const session = await withRetryAfter(reply, service.signup(app, body, req.ip));
     return reply.code(201).send(sessionResponse(reply, session));
+  });
+
+  /**
+   * Sign-up form: can the address's domain receive mail? DNS only (MX, then
+   * A/AAAA); says nothing about accounts. "unknown" must not block the form.
+   */
+  app.post("/auth/email-check", async (req, reply) => {
+    const { email } = parseDetailed(emailCheckSchema, req.body);
+    await withRetryAfter(reply, emailCheckIpLimiter.assert(req.ip, TOO_MANY));
+    const domain = mailDomainOf(email);
+    return { status: domain ? await checkMailDomain(domain) : "no-mail" };
   });
 
   app.post("/auth/login", async (req, reply) => {

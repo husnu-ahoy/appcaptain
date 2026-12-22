@@ -1,0 +1,233 @@
+/* ==========================================================================
+   Deneyimlerim listesi + deneyim sihirbazı (app/experiences, components/experiences).
+   Yalnız app/tokens.css değişkenleri. ds'ye taşınabilir: sihirbaz çerçevesi (üst çubuk, adım menüsü,
+   alt gezinme), seçim kartı (.cp-exp-tile), etiket girişi (.cp-exp-chipbox), yükleme alanı (.cp-exp-drop).
+   ========================================================================== */
+
+/* ---------- ortak metin ---------- */
+.cp-exp-strong { font-weight: var(--cp-w-strong); }
+.cp-exp-faint { color: var(--cp-subtle); font-weight: var(--cp-w-regular); }
+.cp-exp-text { color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+/* alan etiketinin altında, alanın üstünde kısa açıklama */
+.cp-exp-help { margin-bottom: 10px; color: var(--cp-muted); font-size: var(--cp-fs-small); line-height: var(--cp-lh-body); }
+.cp-exp-inline { color: var(--cp-muted); font-size: var(--cp-fs-small); white-space: nowrap; }
+
+/* ---------- Deneyimlerim listesi ---------- */
+.cp-exp-row { padding: var(--cp-space-row) 0; }
+.cp-exp-row .cp-row-title { font-size: var(--cp-fs-strong); }
+.cp-exp-price { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+.cp-exp-progress-head { display: flex; justify-content: space-between; margin-top: 12px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-exp-progress-head + .cp-progress { margin-top: 6px; }
+.cp-exp-actions .cp-link { font-size: var(--cp-fs-body); }
+.cp-exp-actions .cp-link .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); }
+.cp-exp-actions .cp-link:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 767px) {
+  /* telefonda eylemler görselin altında değil, metinle aynı hizada başlar */
+  .cp-exp-actions { padding-left: calc(var(--cp-thumb) + 16px); }
+}
+
+/* ---------- sihirbaz: sayfa ---------- */
+.cp-exp-main {
+  width: min(var(--cp-narrow-w), calc(100% - 2 * var(--cp-gutter)));
+  margin-inline: auto;
+  padding-top: var(--cp-space-page);
+  /* sabit alt çubuğun altında içerik kalmasın */
+  padding-bottom: calc(var(--cp-header-h) * 2);
+}
+.cp-exp-main > .cp-eyebrow { margin-bottom: var(--cp-space-block); }
+
+/* ---------- sihirbaz: üst çubuktaki adım menüsü ---------- */
+.cp-exp-steps { min-width: 0; }
+.cp-chip.cp-exp-steps-btn { max-width: 100%; min-width: 0; font-weight: var(--cp-w-strong); }
+.cp-exp-steps-btn[aria-expanded="true"] { border-color: var(--cp-ink); }
+.cp-exp-steps-btn .cp-icon { color: var(--cp-muted); transition: transform 0.15s; }
+.cp-exp-steps-btn[aria-expanded="true"] .cp-icon { transform: rotate(180deg); }
+.cp-exp-steps-btn .cp-truncate { min-width: 0; }
+.cp-exp-steps-count { flex-shrink: 0; color: var(--cp-subtle); font-variant-numeric: tabular-nums; }
+.cp-menu.cp-exp-steps-menu { left: 50%; right: auto; transform: translateX(-50%); }
+.cp-exp-steps-menu .cp-menu-item.is-active { background: var(--cp-hover); font-weight: var(--cp-w-strong); }
+.cp-exp-steps-menu .cp-menu-item:disabled { color: var(--cp-subtle); background: transparent; cursor: not-allowed; }
+.cp-exp-steps-mark {
+  display: inline-grid;
+  width: var(--cp-icon);
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--cp-muted);
+  font-size: var(--cp-fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.cp-menu-item.is-active .cp-exp-steps-mark { color: var(--cp-ink); }
+
+/* ---------- sihirbaz: alt gezinme çubuğu ---------- */
+.cp-exp-footer { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; background: var(--cp-surface); }
+.cp-exp-footer-track { height: 2px; background: var(--cp-line); }
+.cp-exp-footer-track > span { display: block; height: 100%; background: var(--cp-ink); transition: width 0.4s ease-out; }
+.cp-exp-footer-inner { height: var(--cp-header-h); }
+@media (prefers-reduced-motion: reduce) {
+  .cp-exp-footer-track > span, .cp-exp-steps-btn .cp-icon { transition: none; }
+}
+/* "Kaydet ve ilerle" geçersizken soluk ama tıklanabilir (hata alanlarını gösterir) */
+.cp-exp-footer .cp-btn--primary[aria-disabled="true"],
+.cp-exp-footer .cp-btn--primary[aria-disabled="true"]:hover:not(:disabled),
+.cp-exp-footer .cp-btn--primary[aria-disabled="true"]:active:not(:disabled) {
+  background: var(--cp-brand);
+  box-shadow: none;
+  opacity: 0.5;
+  translate: none;
+  cursor: not-allowed;
+}
+
+/* ---------- sihirbaz: bölüm başlığı (seçim grupları) ---------- */
+.cp-exp-qtitle { color: var(--cp-ink); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); line-height: var(--cp-lh-body); }
+.cp-exp-qtitle + .cp-exp-help { margin-top: 4px; margin-bottom: 0; }
+.cp-exp-optional { margin-left: 6px; color: var(--cp-subtle); font-size: var(--cp-fs-body); font-weight: var(--cp-w-regular); }
+/* ızgaradaki yan yana alanlar: .cp-field + .cp-field üst boşluğu yalnız alt alta alanlar için */
+.cp-exp-grid > .cp-field + .cp-field { margin-top: 0; }
+/* bölüm ayracı: kutu yerine ince çizgi */
+.cp-exp-divider { padding-top: var(--cp-space-head); border-top: 1px solid var(--cp-line); }
+
+/* ---------- seçim kartı (tek ya da çok seçimli) ---------- */
+.cp-exp-tile {
+  position: relative;
+  display: flex;
+  min-height: var(--cp-field-h);
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 40px 12px 16px;
+  border: 1px solid var(--cp-line-strong);
+  border-radius: var(--cp-radius-field);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font: inherit;
+  font-size: var(--cp-fs-body);
+  font-weight: var(--cp-w-regular);
+  line-height: var(--cp-lh-body);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.cp-exp-tile:hover { border-color: var(--cp-ink); }
+.cp-exp-tile.is-active { border-color: var(--cp-ink); background: var(--cp-hover); box-shadow: inset 0 0 0 1px var(--cp-ink); font-weight: var(--cp-w-strong); }
+.cp-exp-tile.is-error:not(.is-active) { border-color: var(--cp-tag-danger-fg); }
+.cp-exp-tile-text { color: var(--cp-muted); font-size: var(--cp-fs-small); font-weight: var(--cp-w-regular); }
+.cp-icon.cp-exp-tile-check { position: absolute; top: 50%; right: 14px; width: var(--cp-icon-sm); height: var(--cp-icon-sm); transform: translateY(-50%); }
+
+/* ---------- etiket girişi (ChipInput) ---------- */
+.cp-exp-chipbox {
+  display: flex;
+  min-height: var(--cp-field-h);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--cp-line-strong);
+  border-radius: var(--cp-radius-field);
+  background: var(--cp-surface);
+  cursor: text;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cp-exp-chipbox:focus-within { border-color: var(--cp-ink); box-shadow: var(--cp-focus-ring); }
+.cp-exp-chipbox input {
+  min-width: 40%;
+  flex: 1;
+  height: var(--cp-btn-h-xs);
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--cp-ink);
+  font-family: var(--cp-font);
+  font-size: var(--cp-fs-strong);
+  outline: none;
+}
+.cp-exp-chipbox input::placeholder { color: var(--cp-subtle); }
+.cp-exp-tagchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 12px;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-fill);
+  color: var(--cp-ink);
+  font-size: var(--cp-fs-body);
+  line-height: var(--cp-lh-body);
+}
+.cp-exp-tagchip button {
+  display: grid;
+  width: var(--cp-badge);
+  height: var(--cp-badge);
+  place-items: center;
+  border: 0;
+  border-radius: var(--cp-radius-pill);
+  background: transparent;
+  color: var(--cp-muted);
+  cursor: pointer;
+}
+.cp-exp-tagchip button:hover { background: var(--cp-surface); color: var(--cp-ink); }
+.cp-exp-tagchip .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); }
+.cp-exp-chipbox + .cp-hint { margin-top: 8px; }
+.cp-exp-suggest .cp-chip .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); color: var(--cp-muted); }
+
+/* ---------- eklenen öğe listesi (müşteri alanları, sezon kuralları) ---------- */
+.cp-exp-items { border-top: 1px solid var(--cp-line); border-bottom: 1px solid var(--cp-line); }
+.cp-exp-item { padding: 8px 0; font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+
+/* ---------- iptal kademeleri ---------- */
+.cp-exp-tier .cp-input { width: calc(var(--cp-field-h) * 1.75); }
+.cp-exp-tier .cp-input.cp-exp-tier-pct { width: calc(var(--cp-field-h) * 1.5); }
+
+/* ---------- fotoğraf yükleme alanı ---------- */
+.cp-exp-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: var(--cp-space-head) var(--cp-card-pad);
+  border: 1.5px dashed var(--cp-line-strong);
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  text-align: center;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.cp-exp-drop.is-compact { flex-direction: row; flex-wrap: wrap; gap: 12px 16px; padding: var(--cp-space-row) var(--cp-card-pad); text-align: left; }
+.cp-exp-drop.is-compact .cp-exp-drop-body { min-width: 0; flex: 1; }
+.cp-exp-drop.is-drag { border-color: var(--cp-ink); background: var(--cp-hover); }
+.cp-exp-drop.is-busy { opacity: 0.7; }
+.cp-exp-drop > .cp-icon { color: var(--cp-muted); }
+.cp-exp-drop-title { font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
+.cp-exp-drop-text { max-width: 48ch; margin-top: 4px; color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+
+/* ---------- fotoğraflar ---------- */
+.cp-exp-photo { position: relative; overflow: hidden; border: 1px solid var(--cp-line); border-radius: var(--cp-radius-card); background: var(--cp-fill); }
+.cp-exp-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.cp-exp-photo.is-cover img { aspect-ratio: 16 / 9; }
+.cp-exp-photo-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 8px;
+  border-radius: var(--cp-radius-tag);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font-size: var(--cp-fs-micro);
+  font-weight: var(--cp-w-strong);
+}
+.cp-exp-photo-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: var(--cp-btn-h-xs);
+  height: var(--cp-btn-h-xs);
+  place-items: center;
+  border: 1px solid var(--cp-line);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.cp-exp-photo-x:hover { background: var(--cp-fill); }
+.cp-exp-photo-x:disabled { opacity: 0.5; cursor: not-allowed; }
+.cp-exp-photo-x .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); }

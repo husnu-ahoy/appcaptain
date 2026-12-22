@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@ahoy/ui";
+import { Button, PageHeader } from "../../../components/ds";
 import { passwordSchema } from "@ahoy/shared";
 import Link from "next/link";
 import { useState } from "react";
@@ -50,16 +50,18 @@ function ChangePasswordForm() {
   }
 
   return (
-    <div className="mx-auto max-w-[520px] px-4 py-10 sm:px-6">
-      <div className="mb-8 space-y-1">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Şifre değiştir</h1>
-        <p className="text-body-sm text-gray-500">
-          {user?.email ? <>Giriş e-postan: {user.email}. </> : null}
-          Şifreni değiştirdiğinde diğer cihazlardaki oturumların kapanır; bu cihazda oturumun açık kalır.
-        </p>
-      </div>
+    <div className="cp-form-page">
+      <PageHeader
+        title="Şifre değiştir"
+        lead={
+          <>
+            {user?.email ? <>Giriş e-postan: {user.email}. </> : null}
+            Şifreni değiştirdiğinde diğer cihazlardaki oturumların kapanır; bu cihazda oturumun açık kalır.
+          </>
+        }
+      />
 
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="cp-form" noValidate>
         {done ? (
           <Alert variant="success" role="status">
             Şifren değiştirildi. Diğer cihazlardaki oturumların kapatıldı.
@@ -93,8 +95,8 @@ function ChangePasswordForm() {
             onChange={(e) => setConfirm(e.target.value)}
           />
         </Field>
-        <div className="flex items-center justify-between gap-3 pt-2">
-          <Link href="/forgot-password" className="text-body-sm text-brand-600 hover:underline">
+        <div className="cp-form-row cp-form-row--end">
+          <Link href="/forgot-password" className="cp-link">
             Mevcut şifremi hatırlamıyorum
           </Link>
           <Button type="submit" size="lg" loading={busy}>
@@ -109,9 +111,11 @@ function ChangePasswordForm() {
 export default function ChangePasswordPage() {
   return (
     <Protected>
-      <div className="min-h-screen bg-white">
+      <div className="cp-shell">
         <TopBar />
-        <ChangePasswordForm />
+        <main className="cp-main cp-container">
+          <ChangePasswordForm />
+        </main>
       </div>
     </Protected>
   );
