@@ -7,7 +7,6 @@ import { Loader2, X } from 'lucide-react'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { requestGiftCard } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
-import DolphinMascot from '@/components/sh/DolphinMascot'
 import { GIFT_DESIGNS, GiftDesignCard, type GiftDesignId } from './giftDesigns'
 
 /** Tutar çipleri ve serbest tutar sınırları (API ile aynı: 250–50.000 TL, tam sayı). */
@@ -114,7 +113,6 @@ export default function GiftCardForm() {
   if (state === 'done') {
     return (
       <div className="sh-gc-done" role="status">
-        <DolphinMascot mood="happy" className="sh-gc-done-mascot" />
         <h2>Talebin bize ulaştı</h2>
         <p>
           {tl(finalAmount!)} tutarındaki hediye kartı talebini aldık{reference ? ` (talep no ${reference})` : ''}. Ödeme adımını ve kart kodunu{' '}
@@ -144,7 +142,6 @@ export default function GiftCardForm() {
         <p className="sh-gc-q" id={`${ids}-design-label`}>
           Hangi tasarımı beğendin?
         </p>
-        <DolphinMascot className="sh-gc-mascot" />
       </div>
       <div className="sh-gc-designs" role="radiogroup" aria-labelledby={`${ids}-design-label`}>
         {GIFT_DESIGNS.map(d => {

@@ -39,9 +39,8 @@
 .sh-gc-card .sh-gc-card-mark { position: absolute; right: 6%; bottom: 9%; width: 29%; height: auto; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.22)); }
 .sh-gc-card--panel .sh-gc-card-mark { filter: none; }
 .sh-gc-designs + .sh-gc-q { margin-top: 36px; }
-/* maskot: ilk sorunun sağında; davet sayfasında geniş ekranda sütunun sağ boşluğunda, dar ekranda panelin üstünde */
+/* maskot yalnızca davet sayfasında (hediye kartından 12-22'de kaldırıldı): geniş ekranda sütunun sağ boşluğunda, dar ekranda panelin üstünde */
 .sh-gc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.sh-gc-head .sh-gc-mascot { flex: none; width: 150px; height: 150px; margin: -36px -6px -4px 0; }
 .sh-iv-col { position: relative; }
 .sh-iv-mascot { position: absolute; top: -8px; right: -190px; width: 170px; height: 170px; }
 @media (max-width: 1299px) {
@@ -85,7 +84,6 @@
 
 /* ---- gönderildi ---- */
 .sh-gc-done { max-width: 640px; margin: 0 auto; text-align: center; }
-.sh-gc-done-mascot { width: 160px; height: 160px; margin: -24px auto -8px; }
 .sh-gc-done h2 { margin-top: 22px; font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
 .sh-gc-done p { margin-top: 14px; font-size: 16px; line-height: 1.55; color: var(--sh-text); }
 .sh-gc-done-note { font-size: 14px !important; color: #6B655F !important; }
@@ -180,7 +178,6 @@
   .sh-gc-q ~ .sh-gc-q { margin-top: 30px; }
   .sh-gc-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sh-gc-designs { gap: 12px; }
-  .sh-gc-head .sh-gc-mascot { width: 104px; height: 104px; margin: -20px -4px -2px 0; }
   .sh-iv-mascot { width: 96px; height: 96px; }
   .sh-gc-card, .sh-gc-design { border-radius: 12px; }
   .sh-gc-design::after { border-radius: 17px; }

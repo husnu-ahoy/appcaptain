@@ -9,6 +9,7 @@
 import * as React from "react";
 import { AhoyLogo } from "@ahoy/ui";
 import { Icon, type IconName } from "./icons";
+import { DolphinMascot } from "./DolphinMascot";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -294,22 +295,26 @@ export interface AuthLayoutProps {
   imageTitle?: string;
   imageText?: string;
   highlights?: string[];
+  /** Fotoğrafın sol altında el sallayan maskot ve megafonun yanında kısa bir konuşma balonu. */
+  mascotMessage?: string;
   footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
 /**
- * Solda form, sağda (geniş ekranda) fotoğraflı kart: fotoğrafın üstüne yazı ve koyu geçiş
- * konmaz, başlık ve maddeler fotoğrafın altında düz metin olarak durur. Telefonda yalnız form.
+ * Solda form, sağda (geniş ekranda) fotoğraflı kart: fotoğrafın üstüne koyu geçiş konmaz,
+ * başlık ve maddeler fotoğrafın altında düz metin olarak durur; `mascotMessage` verilirse
+ * fotoğrafın köşesinde maskot ve kısa balon çıkar. Telefonda yalnız form.
  */
 export function AuthLayout({
   tag,
   title,
   subtitle,
-  imageSrc = "/auth-hero.webp",
+  imageSrc = "/auth-istanbul.webp",
   imageTitle,
   imageText,
   highlights,
+  mascotMessage,
   footer,
   children,
 }: AuthLayoutProps) {
@@ -334,6 +339,12 @@ export function AuthLayout({
           <div className="cp-auth-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imageSrc} alt="" />
+            {mascotMessage ? (
+              <div className="cp-auth-mascot">
+                <DolphinMascot className="cp-auth-mascot-art" />
+                <p className="cp-auth-bubble">{mascotMessage}</p>
+              </div>
+            ) : null}
           </div>
           {imageTitle || imageText || highlights?.length ? (
             <div className="cp-auth-card-text">

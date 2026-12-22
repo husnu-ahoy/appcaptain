@@ -116,6 +116,7 @@ export default function SignupPage() {
       imageTitle="Tekneni denize açılmak isteyenlerle buluştur."
       imageText="İlanını oluştur, takvimini yönet ve her onaylı rezervasyonda kazancını takip et."
       highlights={["Ücretsiz kayıt", "Adım adım ilan sihirbazı", "Kazanç takibi"]}
+      mascotMessage="Ahoy kaptan! İlk ilanını birlikte hazırlayalım."
       footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
     <AuthTabs active="signup" />

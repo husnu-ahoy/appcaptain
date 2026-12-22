@@ -81,7 +81,9 @@
   --cp-page-w: 1280px;      /* .sh-container */
   --cp-gutter: 24px;
   --cp-header-h: 80px;
-  --cp-subbar-h: 64px;      /* sihirbazların adım çubuğu (üst menünün altında) */
+  --cp-subbar-h: 64px;
+  --cp-mascot: 148px;       /* kayıt ekranındaki maskot (kare) */
+  --cp-bubble-w: 260px;     /* maskotun konuşma balonu */      /* sihirbazların adım çubuğu (üst menünün altında) */
   --cp-btn-h: 48px;         /* .sh-btn */
   --cp-btn-h-sm: 44px;
   --cp-btn-h-xs: 36px;      /* küçük düğme, filtre çipi */
