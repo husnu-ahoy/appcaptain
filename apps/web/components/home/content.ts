@@ -51,14 +51,14 @@ export const HERO_SUGGESTIONS = [
   { label: 'Çeşme', sub: 'İzmir, Türkiye' },
 ]
 
-export const PROMOS = [
+export const PROMOS: { img: string; title: [string, string]; cta: string; href: string; high?: boolean }[] = [
   // Fotoğraflar (Pexels Lisansı, 1600 px): 17580433 Antalya'da koyda demirli yelkenli (drone, 90° çevrildi),
   // 32591534 Kelebekler Vadisi'nde tur teknesi ve yüzenler.
   { img: '/home/promo-tekne-koy.webp', title: ['Karaya bir süre', 'veda et.'], cta: 'Tekneleri listele', href: '/tekne-kiralama' },
   // Pexels 5046354: yelkenlide kutlama yapan arkadaş grubu (Pexels lisansı) — 12-18, önceki Kelebekler Vadisi görseli yerine
   { img: '/home/promo-deneyim-kutlama.webp', title: ['Sosyal hayatı', 'suya indirdik.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
-  // Hüsnü'nün gönderdiği fotoğraf (12-22): teknenin pruvasından Boğaz köprüsü — önceki Göcek koyları görseli yerine
-  { img: '/home/promo-bogaz-kopru.webp', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
+  // Hüsnü'nün gönderdiği fotoğraf (12-22): tekneden Ortaköy Camii ve Boğaz Köprüsü. high: başlık gökyüzünde durur, yüzün üstüne gelmez
+  { img: '/home/promo-bogaz-ortakoy.webp', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar', high: true },
 ]
 
 /** Kampanya bandı (tanıtım kartlarının altında). Oran ve tarih yürürlükteki kampanyayla aynı olmalı. */
