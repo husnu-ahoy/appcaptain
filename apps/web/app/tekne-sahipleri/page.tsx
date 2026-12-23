@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react'
 import { CalendarDays, ChatBubble, CircleCheck, Compass, MeetingPin, Tag } from '@/components/icons/ahoyIcons'
 import ListingFaq from '@/components/listing/ListingFaq'
 import OwnerDemo from '@/components/partner/OwnerDemo'
-import { BoatArt, StepFlag, WaveEdge } from '@/components/partner/PartnerArt'
+import { StepFlag, WaveEdge } from '@/components/partner/PartnerArt'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { CAPTAIN_LOGIN_URL, CAPTAIN_SIGNUP_URL } from '@/lib/siteLinks'
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 }
 
 /**
- * /tekne-sahipleri (12-23): tekne sahipleri için tanıtım sayfası; fotoğraflı hero, altta kendi çizimlerimiz. Yalnız Kaptan
+ * /tekne-sahipleri (12-23): tekne sahipleri için tanıtım sayfası; fotoğraflı hero, altta 3B tekneler ve kendi çizimlerimiz. Yalnız Kaptan
  * Paneli'nde gerçekten olan özellikler anlatılır; sayı, puan ve tekne sahibi yorumu yok (gerçekleri olunca eklenir).
  * Örnek profillerin listesi /tekne-sahipleri/profiller'e taşındı. Kurallar ahoy-partners.css'te (sh-to-).
  */
@@ -30,6 +30,7 @@ const REASONS = [
   { icon: Compass, title: 'Deneyimlerini de ekle', text: 'Tur, atölye ya da gün batımı gezisi. Aynı hesaptan ayrı ilan olarak yayınla.' },
 ]
 
+/** Görseller kendi 3B modellerimizin çıktısı: hepsi 600×756, tekne alta yaslı; direkler karttan taşar. */
 const BOATS = [
   { art: 'gulet', name: 'Gulet' },
   { art: 'yelkenli', name: 'Yelkenli' },
@@ -107,7 +108,7 @@ export default function BoatOwnersPage() {
             <ul>
               {BOATS.map(b => (
                 <li key={b.art}>
-                  <BoatArt name={b.art} />
+                  <Image src={`/pages/ortaklar/tekneler/${b.art}.webp`} alt="" width={600} height={756} sizes="(max-width: 700px) 44vw, 210px" className="sh-to-boat-art" />
                   <b>{b.name}</b>
                   {b.note && <small>{b.note}</small>}
                 </li>

@@ -46,10 +46,10 @@
 .sh-to-types { margin-top: 104px; padding: 80px 0 84px; background: #E8F7FC; }
 .sh-to-types ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; margin: 72px 0 0; padding: 0; list-style: none; }
 .sh-to-types li { display: flex; flex-direction: column; align-items: center; min-height: 226px; padding: 0 14px 22px; border-radius: 20px; background: #fff; text-align: center; }
-.sh-to-boat-art { width: 100%; max-width: 178px; height: auto; margin-top: -30px; overflow: visible; }
+.sh-to-boat-art { width: calc(100% + 16px); max-width: 208px; height: auto; margin: -44px -8px 0; }
 .sh-to-types li b { margin-top: 14px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
-.sh-to-types li small { margin-top: 2px; font-size: 14px; color: #5D6470; }
 li:nth-child(even) > svg > .sh-to-bob { animation-delay: -2.1s; }
+.sh-to-types li small { margin-top: 2px; font-size: 14px; color: #5D6470; }
 
 /* ---- örnek panel ---- */
 .sh-to-panel { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); align-items: center; gap: 72px; padding-top: 112px; }
@@ -170,7 +170,7 @@ li:nth-child(even) > svg > .sh-to-bob { animation-delay: -2.1s; }
   .sh-to-types { margin-top: 60px; padding: 52px 0 48px; }
   .sh-to-types ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 12px; margin-top: 60px; }
   .sh-to-types li { min-height: 0; padding-bottom: 18px; }
-  .sh-to-boat-art { max-width: 146px; }
+  .sh-to-boat-art { max-width: 176px; }
 
   .sh-to-panel { padding-top: 64px; }
   .sh-to-demo { grid-template-columns: 1fr; gap: 12px; padding: 16px; border-radius: 24px; }
