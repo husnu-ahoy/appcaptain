@@ -32,6 +32,7 @@ async function loadBoat(boatId: string) {
 const adminBoatAccess: BoatAccess = {
   canRead: (_req, boatId) => loadBoat(boatId),
   canEdit: (_req, boatId) => loadBoat(boatId),
+  actorId: (req) => `admin:${req.adminUser!.id}`,
   async onChanged(req, boatId, change) {
     await createAuditLog({
       adminId: req.adminUser!.id,

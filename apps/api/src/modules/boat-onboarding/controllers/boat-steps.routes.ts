@@ -29,6 +29,11 @@ export interface BoatAccess {
   canRead(req: FastifyRequest, boatId: string): Promise<unknown>;
   /** Throws (403/404) unless the caller may change this boat. */
   canEdit(req: FastifyRequest, boatId: string): Promise<unknown>;
+  /**
+   * Who is making the request, for per-person limits: the captain or the admin.
+   * The shared routes must not read `req.authUser`; it is empty in the admin panel.
+   */
+  actorId(req: FastifyRequest): string;
   /** Runs after a successful change; the admin mount writes the audit log here. */
   onChanged?(req: FastifyRequest, boatId: string, change: string): Promise<void>;
 }
@@ -105,7 +110,7 @@ export function registerBoatStepRoutes(app: FastifyInstance, access: BoatAccess)
   app.post("/boats/:id/listing-text", async (req) => {
     await access.canEdit(req, idParam(req));
     const boat = (await service.getBoatState(idParam(req))) as SerializedBoatDTO;
-    return generateListingText({ boat, userId: req.authUser!.id, log: req.log });
+    return generateListingText({ boat, userId: access.actorId(req), log: req.log });
   });
 
   // Autosave: frequent and partial, so it is not reported to onChanged.

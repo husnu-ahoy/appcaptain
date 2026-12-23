@@ -20,4 +20,5 @@ export async function loadOwnedBoat(boatId: string, user: AuthUser) {
 export const ownerBoatAccess: BoatAccess = {
   canRead: (req, boatId) => loadOwnedBoat(boatId, req.authUser!),
   canEdit: (req, boatId) => loadOwnedBoat(boatId, req.authUser!),
+  actorId: (req) => req.authUser!.id,
 };

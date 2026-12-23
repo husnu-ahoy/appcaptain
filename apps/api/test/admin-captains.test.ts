@@ -1,5 +1,7 @@
 import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import type { FastifyInstance } from "fastify";
 import { startMockResend } from "./mail-mock-resend.ts";
 
@@ -15,6 +17,34 @@ process.env.RESEND_API_KEY = "re_test_key_not_real";
 process.env.RESEND_API_URL = resend.url;
 process.env.CAPTAIN_ORIGIN = "https://captain.example";
 delete process.env.CAPTAIN_APP_URL;
+
+// Stand-in for the Claude API ("başlık ve açıklamayı yaz"): answers every request with the same text.
+const aiText = {
+  title: "Bodrum'da 12 kişilik gulet kiralama · Gün Batımı",
+  description: "Gün Batımı, Bodrum'da 12 kişiyi ağırlayan bir gulet.\n\nTekne 24 metre uzunluğunda ve 2015 yapımı.",
+};
+const aiRequests: Array<{ metadata: { user_id: string } }> = [];
+const claude = createServer(async (req, res) => {
+  let raw = "";
+  for await (const chunk of req) raw += chunk;
+  aiRequests.push(JSON.parse(raw));
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify({
+      id: "msg_mock",
+      type: "message",
+      role: "assistant",
+      model: "mock",
+      content: [{ type: "text", text: JSON.stringify(aiText) }],
+      stop_reason: "end_turn",
+      stop_sequence: null,
+      usage: { input_tokens: 1, output_tokens: 1 },
+    })
+  );
+});
+await new Promise<void>((done) => claude.listen(0, "127.0.0.1", done));
+process.env.ANTHROPIC_API_KEY = "test-anthropic-key-not-real";
+process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${(claude.address() as AddressInfo).port}`;
 
 const db = await import("@ahoy/database");
 const { signAdminToken } = await import("../src/plugins/admin-auth.ts");
@@ -116,6 +146,7 @@ before(async () => {
   await app.ready();
 });
 after(async () => {
+  claude.close();
   await app?.close();
   await resend.close();
 });
@@ -483,6 +514,33 @@ test("an admin starts a listing for a captain and edits it through the same step
   const ownerJwt = app.jwt.sign({ sub: captain.id, role: "OWNER" });
   assert.equal((await call("GET", `/api/v1/boats/${boatId}`, { token: ownerJwt })).statusCode, 200);
   assert.equal((await call("GET", `/api/v1/admin/onboarding/boats/${boatId}`, { token: ownerJwt })).statusCode, 401);
+});
+
+test("the AI writes title and description in both panels, counted per writer", async () => {
+  const captain = seedCaptain();
+  const boat: FakeBoat = { id: "boatAi", ownerId: captain.id, status: "DRAFT", title: null, ready: false, photos: 0, pricing: 0 };
+  boats.set(boat.id, boat);
+  const feature = (key: string, value: string) => ({ key, label: key, group: "g", value });
+  stub(db.boatRepository).getState = async () => ({
+    ...boatState(boat),
+    boatType: { id: "t", key: "gulet", label: "Gulet", sortOrder: 1 },
+    structuredRules: {},
+    features: [feature("boat_name", "Gün Batımı"), feature("capacity", "12"), feature("city", "Bodrum"), feature("length_ft_m", "24")],
+    amenities: [],
+    listingModels: [],
+    engineType: null,
+  });
+
+  const byAdmin = await call("POST", `/api/v1/admin/onboarding/boats/${boat.id}/listing-text`, { token: adminToken, payload: {} });
+  assert.equal(byAdmin.statusCode, 200, byAdmin.body);
+  assert.equal(byAdmin.json().title, aiText.title);
+
+  const ownerJwt = app.jwt.sign({ sub: captain.id, role: "OWNER" });
+  const byCaptain = await call("POST", `/api/v1/boats/${boat.id}/listing-text`, { token: ownerJwt, payload: {} });
+  assert.equal(byCaptain.statusCode, 200, byCaptain.body);
+
+  assert.equal(aiRequests.length, 2);
+  assert.notEqual(aiRequests[0]!.metadata.user_id, aiRequests[1]!.metadata.user_id);
 });
 
 test("finishing: an incomplete listing is refused; 'Yayınla' puts a complete one live", async () => {
