@@ -28,7 +28,7 @@ export const avatarUrlSchema = z
   .max(500)
   .url()
   .refine(isSupabasePublicObjectUrl, {
-    message: "Profil fotoğrafı Supabase depolamasındaki herkese açık bir dosya olmalı",
+    message: "Kaptan fotoğrafı Supabase depolamasındaki herkese açık bir dosya olmalı",
   });
 
 export const profileSetupSchema = z.object({

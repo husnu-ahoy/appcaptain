@@ -97,6 +97,7 @@ export function IstanbulWizard({
   notice,
   renderFinish,
   statusMessages,
+  listingPreview,
   embedded,
 }: IstanbulWizardProps) {
   const router = useRouter();
@@ -179,6 +180,7 @@ export function IstanbulWizard({
     syncBoat: (b) => void setBoat(b),
     onAutosaveStatusChange: setAutosaveStatus,
     variant: "istanbul",
+    listingPreview,
   };
 
   return (
@@ -207,7 +209,7 @@ export function IstanbulWizard({
         <main
           className={
             isPreview
-              ? "mx-auto w-full max-w-[1100px] px-5 pb-36 pt-10 sm:px-8"
+              ? "mx-auto w-full max-w-[1280px] px-5 pb-36 pt-10 sm:px-8"
               : "mx-auto w-full max-w-[720px] px-5 pb-36 pt-10 sm:px-8 sm:pt-14"
           }
         >
@@ -249,10 +251,21 @@ export function IstanbulWizard({
             ) : isPreview ? (
               <>
                 <PreviewStep {...stepProps} goBack={() => goTo(SCREENS.length - 1)} />
-                {/* Genel önizlemede yeri olmayan İstanbul bilgileri (limanlar, tur düzeni, menüler …). */}
-                <div className="mt-10">
-                  <IstanbulSummary profile={profile} />
-                </div>
+                {/* Tekne sayfasında yeri olmayan bilgiler (menüler, paketler, teknede ödeme …). */}
+                {listingPreview ? (
+                  <details className="group mt-8">
+                    <summary className="cursor-pointer text-[15px] font-semibold text-ink underline underline-offset-4">
+                      Girdiğin tur bilgilerinin özeti
+                    </summary>
+                    <div className="mt-5">
+                      <IstanbulSummary profile={profile} />
+                    </div>
+                  </details>
+                ) : (
+                  <div className="mt-10">
+                    <IstanbulSummary profile={profile} />
+                  </div>
+                )}
               </>
             ) : current?.step ? (
               <current.step.component key={current.id} {...stepProps} />

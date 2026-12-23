@@ -54,7 +54,7 @@ function ProfileSetupForm() {
     const phoneCheck = checkPhone(phone, countryName);
     if (!phoneCheck.ok) errors.phone = phoneCheck.error;
     if (companyName.trim().length < 2) errors.companyName = "Şirket ya da işletme adını yaz.";
-    if (!avatarUrl.trim()) errors.avatarUrl = "Bir profil fotoğrafı ya da logo yükle.";
+    if (!avatarUrl.trim()) errors.avatarUrl = "Kaptan fotoğrafını yükle.";
     if (address.trim().length < 3) errors.address = "Adresini ya da bulunduğun yeri yaz.";
     return errors;
   }
@@ -219,13 +219,13 @@ function ProfileSetupForm() {
         </div>
 
         <div data-field="avatarUrl">
-          <Field label="Profil fotoğrafı / logo *" error={fieldErrors.avatarUrl}>
+          <Field label="Kaptan fotoğrafı *" error={fieldErrors.avatarUrl}>
             <div className="cp-upload">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatarUrl} alt="Profil" className="cp-upload-preview" />
+                <img src={avatarUrl} alt="Kaptan fotoğrafı" className="cp-upload-preview" />
               ) : (
-                <span className="cp-upload-preview cp-upload-empty cp-label-micro">Logo</span>
+                <span className="cp-upload-preview cp-upload-empty cp-label-micro">Foto</span>
               )}
               <label className="cp-btn cp-btn--secondary cp-btn--sm" aria-disabled={uploading || undefined}>
                 <Icon name="upload" />

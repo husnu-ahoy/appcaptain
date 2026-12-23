@@ -1,4 +1,4 @@
-import { isIstanbulBoat, minRentalHours } from '@ahoy/shared'
+import { hourlyRentalTotal, isIstanbulBoat, minRentalHours, readIstanbulProfile, type IstanbulHourPrices } from '@ahoy/shared'
 import { toISODate } from './boatFormat'
 
 const DAY = 86_400_000
@@ -32,6 +32,7 @@ export function minutesOf(t: string): number {
 
 /**
  * Tahmini tutar — kesin tutarı kaptan onayda belirler.
+ * hourPrices: İstanbul ilanında süreye özel toplam fiyatlar; o güne özel fiyat verilmişse geçmez.
  * daily: gün sayısı (uçlar dahil), overnight: gece, weekly_charter: hafta (yukarı yuvarlanır), hourly: saat.
  */
 export function estimatePrice(
@@ -41,6 +42,7 @@ export function estimatePrice(
   startTime?: string | null,
   endTime?: string | null,
   dayPrices?: readonly DayPrice[] | null,
+  hourPrices?: IstanbulHourPrices | null,
 ): Estimate | null {
   if (!option || !start || !end) return null
   const nights = Math.max(0, Math.round((end.getTime() - start.getTime()) / DAY))
@@ -59,7 +61,9 @@ export function estimatePrice(
       const hours = (minutesOf(endTime) - minutesOf(startTime)) / 60
       if (hours <= 0) return null
       const unit = priceOn(0)
-      return { label: `${hours.toLocaleString('tr-TR')} saat`, total: hours * unit, unitPrice: unit }
+      const label = `${hours.toLocaleString('tr-TR')} saat`
+      const total = unit === option.price ? hourlyRentalTotal(hours, unit, hourPrices) : hours * unit
+      return { label, total, unitPrice: total === hours * unit ? unit : null }
     }
     case 'daily':
       return { label: `${nights + 1} gün`, ...sumDays(nights + 1) }
@@ -72,6 +76,11 @@ export function estimatePrice(
     default:
       return null
   }
+}
+
+/** İstanbul ilanının süreye özel fiyatları (yoksa null). */
+export function hourPricesOf(rules: Record<string, unknown> | null): IstanbulHourPrices | null {
+  return isIstanbulBoat(rules) ? (readIstanbulProfile(rules).pricing?.hourPrices ?? null) : null
 }
 
 /** Ön ödeme oranı (structuredRules.deposit_type_payment_before) */

@@ -18,6 +18,7 @@ import { Alert, Spinner } from "@ahoy/ui";
 import { AutosaveStatusIndicator } from "./autosave-status";
 import { FocusTopBar, TopBarButton, WizardChromeProvider, type FocusStep } from "./focus";
 import { IstanbulWizard } from "./IstanbulWizard";
+import type { ListingPreviewOptions } from "./ListingPreviewFrame";
 import {
   AmenitiesStep,
   BoatTypeFeaturesStep,
@@ -70,6 +71,8 @@ export interface WizardProps {
   renderFinish?: (ctx: WizardFinishContext) => ReactNode;
   /** Replaces the status banners, which are written to the captain. */
   statusMessages?: Partial<Record<"REJECTED" | "PENDING_REVIEW" | "ACTIVE", ReactNode>>;
+  /** Shows the preview of Istanbul boats as the real page of the web site (ListingPreviewFrame). */
+  listingPreview?: ListingPreviewOptions;
   /** The host draws its own header above the wizard (see FocusTopBar `embedded`). */
   embedded?: boolean;
 }
@@ -83,6 +86,7 @@ export function Wizard({
   notice,
   renderFinish,
   statusMessages,
+  listingPreview,
   embedded,
 }: WizardProps) {
   const router = useRouter();
@@ -171,6 +175,7 @@ export function Wizard({
         notice={notice}
         renderFinish={renderFinish}
         statusMessages={statusMessages}
+        listingPreview={listingPreview}
         embedded={embedded}
       />
     );

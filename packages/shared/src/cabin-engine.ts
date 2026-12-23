@@ -16,12 +16,12 @@ export const WC_TYPE_LABELS: Record<WcType, string> = {
 };
 
 export const ENGINE_TYPE_LABELS: Record<EngineType, string> = {
-  [EngineType.INBOARD]: "Inboard",
-  [EngineType.OUTBOARD]: "Outboard",
-  [EngineType.STERN_DRIVE]: "Stern Drive (Inboard/Outboard)",
-  [EngineType.JET_DRIVE]: "Jet Drive",
-  [EngineType.ELECTRIC]: "Electric",
-  [EngineType.SAIL_NO_ENGINE]: "Sail (No Engine)",
+  [EngineType.INBOARD]: "İçten takma",
+  [EngineType.OUTBOARD]: "Dıştan takma",
+  [EngineType.STERN_DRIVE]: "Kuyruklu (içten motorlu, dıştan tahrikli)",
+  [EngineType.JET_DRIVE]: "Su jeti",
+  [EngineType.ELECTRIC]: "Elektrikli",
+  [EngineType.SAIL_NO_ENGINE]: "Yelkenli (motorsuz)",
 };
 
 export const FUEL_FIELDS_HIDDEN_FOR_ENGINE = new Set([

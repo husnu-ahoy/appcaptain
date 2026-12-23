@@ -11,6 +11,12 @@ import {
   type ExperienceDTO,
   type SerializedBoatDTO,
   isSampleListing,
+  isIstanbulBoat,
+  istanbulCancellationText,
+  istanbulHourPriceList,
+  istanbulServiceFee,
+  brandModelText,
+  ISTANBUL_OFFER_UNIT_LABELS,
 } from "@ahoy/shared";
 import * as publicService from "../public/services/public.service.js";
 import { getAvailability } from "../bookings/services/booking.service.js";
@@ -533,6 +539,9 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
   else if (rules.welcome_at_additional_charge) house.push("Evcil hayvan ek ücretle kabul ediliyor");
 
   const cancellation = ruleText(rules, "cancellation_policy");
+  const istanbul = isIstanbulBoat(rules);
+  const hourPrices = istanbulHourPriceList(rules);
+  const serviceFee = istanbulServiceFee(rules);
   const deposit = ruleText(rules, "deposit_type_payment_before");
   const city = boatFeature(boat, "city");
   const marina = boatFeature(boat, "marina");
@@ -555,7 +564,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
     crew: boatFeature(boat, "number_of_crew_members"),
     length_m: boatFeature(boat, "length_ft_m"),
     year: boatFeature(boat, "year_of_manufacture"),
-    brand_model: [boatFeature(boat, "manufacturer_brand"), boatFeature(boat, "model")].filter(Boolean).join(" ") || null,
+    brand_model: brandModelText(boatFeature(boat, "manufacturer_brand"), boatFeature(boat, "model")),
     engine_hp: boatFeature(boat, "total_engine_power_hp"),
     description: clip(boat.description, 700),
     rental_types_and_prices: boat.pricing.map((p) => ({
@@ -563,7 +572,20 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
       price: `${money(p.price, p.currency)} / ${PRICE_UNIT[p.listingModelKey] ?? p.listingModelKey}`,
     })),
     instant_booking: instantBooking,
+    ...(hourPrices.length > 0
+      ? { total_price_by_duration: hourPrices.map((p) => `${p.hours} saat: ${money(p.price, "TRY")}`) }
+      : {}),
+    ...(serviceFee
+      ? {
+          service_fee: !serviceFee.charged
+            ? "yok"
+            : serviceFee.amount
+              ? `${money(serviceFee.amount, "TRY")} ${ISTANBUL_OFFER_UNIT_LABELS[serviceFee.unit]}`
+              : "var, tutarını kaptan bildirir",
+        }
+      : {}),
     cancellation_policy: cancellation ? CANCELLATION_TR[cancellation] ?? cancellation : null,
+    ...(istanbul && cancellation ? { cancellation_terms: istanbulCancellationText(cancellation) } : {}),
     payment: deposit ? DEPOSIT_TR[deposit] ?? deposit : "talep onaylandıktan sonra",
     check_in_out: {
       stay: [ruleText(rules, "check_in"), ruleText(rules, "check_out")],

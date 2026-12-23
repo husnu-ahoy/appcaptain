@@ -125,3 +125,6 @@
 .cp-bw-host { --bw-sticky-top: var(--cp-header-h); --bw-sticky-top-sm: var(--cp-header-h); }
 /* @ahoy/ui önizleme bandı: kendi "sticky top-0 z-40" değeri yerine üst menünün altı */
 .cp-preview-banner { top: var(--cp-header-h); z-index: 20; }
+/* Sitedeki tekne sayfası çerçevede: üst menü ve bandın altında kalan yükseklik. */
+.cp-preview-site { flex: 1; display: flex; min-height: 480px; }
+.cp-preview-site > iframe { flex: 1; height: auto; }

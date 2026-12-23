@@ -60,6 +60,15 @@ export const AMENITIES: Record<string, { label: string }> = {
   life_raft: { label: 'Can salı' },
   signal_flags: { label: 'İşaret bayrakları' },
   epirb_emergency_position_indicating_radio_beacons: { label: 'EPIRB acil durum vericisi' },
+  // Yalnız İstanbul ilanlarında sorulanlar (@ahoy/shared ISTANBUL_ONLY_AMENITIES)
+  outdoor_speakers: { label: 'Dış mekân hoparlörü' },
+  guest_wc: { label: 'WC' },
+  kitchen: { label: 'Mutfak' },
+  indoor_seating: { label: 'Kapalı oturma alanı' },
+  emergency_tiller: { label: 'Acil durum yekesi' },
+  distress_flares: { label: 'Tehlike işaret fişeği' },
+  fire_extinguisher: { label: 'Yangın söndürücü' },
+  flashlight: { label: 'Cep feneri' },
   first_aid_kit: { label: 'İlk yardım çantası' },
 }
 

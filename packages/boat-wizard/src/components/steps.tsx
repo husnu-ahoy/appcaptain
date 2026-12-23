@@ -59,7 +59,13 @@ import {
   type FieldValueMap,
   ISTANBUL_PROFILE_OWNED_RULE_KEYS,
   ISTANBUL_CABIN_CONDITION_KEY,
+  ISTANBUL_OFFER_UNIT_LABELS,
+  ISTANBUL_ONLY_AMENITIES,
   ISTANBUL_ONLY_BOAT_TYPES,
+  ISTANBUL_PACKAGE_HOURS,
+  ISTANBUL_SERVICE_FEE_UNITS,
+  type IstanbulPackageHour,
+  type IstanbulServiceFeeUnit,
   ISTANBUL_SKIPPED_FEATURE_GROUPS,
   ISTANBUL_SKIPPED_FEATURE_KEYS,
   getFieldBehavior,
@@ -76,7 +82,7 @@ import {
 import { useStepDraftAutosave } from "../hooks/useAutosaveDraft";
 import { prefetchBrandCatalog } from "../brand-catalog";
 import type { OnboardingConfig, ResolvedOnboardingConfig, SerializedBoat } from "../types";
-import { Alert, Field, Input, Modal, Spinner, Textarea } from "@ahoy/ui";
+import { Alert, Field, Input, Modal, Select, Spinner, Textarea } from "@ahoy/ui";
 import {
   DynamicOnboardingFields,
   FuelField,
@@ -98,6 +104,7 @@ import {
 } from "./CabinConfigurationSection";
 import { StepValidationAlert } from "./step-validation-alert";
 import { AiSparkle } from "./AiSparkle";
+import { ListingPreviewFrame, type ListingPreviewOptions } from "./ListingPreviewFrame";
 import {
   ChoiceTiles,
   SectionTitle,
@@ -135,6 +142,8 @@ export interface StepProps {
    * own screens, so the shared steps leave those parts out.
    */
   variant?: "istanbul";
+  /** Önizleme sitedeki tekne sayfasıyla çizilir (yalnız önizleme adımı okur). */
+  listingPreview?: ListingPreviewOptions;
 }
 
 function StepShell({
@@ -713,6 +722,7 @@ export function BoatTypeFeaturesStep({
               boatTypeKey={boatTypeKey}
               values={values}
               isGulet={isGuletBoatType(boatTypeKey)}
+              allowCustomBuilt={istanbul}
               fieldErrors={fieldErrors}
               onChange={updateValue}
               onPendingRequestChange={(req) => {
@@ -839,6 +849,7 @@ export function AmenitiesStep({
   goBack,
   syncBoat,
   onAutosaveStatusChange,
+  variant,
 }: StepProps) {
   const initial = useMemo(() => {
     const map: Record<string, AmenityState> = {};
@@ -852,7 +863,16 @@ export function AmenitiesStep({
     return map;
   }, [boat.amenities]);
 
-  const categories = config.amenityCategories;
+  // Yalnız İstanbul'da sorulan donanımlar (WC, mutfak, yangın söndürücü …) genel akışta listelenmez.
+  const categories = useMemo(
+    () =>
+      variant === "istanbul"
+        ? config.amenityCategories
+        : config.amenityCategories
+            .map((c) => ({ ...c, amenities: c.amenities.filter((a) => !ISTANBUL_ONLY_AMENITIES.includes(a.key)) }))
+            .filter((c) => c.amenities.length > 0),
+    [config.amenityCategories, variant]
+  );
   const modelKeys = useMemo(() => boat.listingModels.map((m) => m.key), [boat.listingModels]);
   const requiredAmenityKeys = useMemo(() => {
     if (!isResolvedConfig(config)) return [];
@@ -2083,6 +2103,36 @@ export function PhotosStep({ boat, config, reload, goBack, onSaved }: StepProps)
 
 /* ----------------------- Step 6: Pricing -------------------------- */
 
+/** Binlik ayraçlı tam lira kutusu. */
+function LiraInput({
+  value,
+  onChange,
+  placeholder,
+  ariaLabel,
+}: {
+  value: string;
+  onChange: (digits: string) => void;
+  placeholder?: string;
+  ariaLabel: string;
+}) {
+  return (
+    <div className="relative">
+      <Input
+        inputMode="numeric"
+        autoComplete="off"
+        aria-label={ariaLabel}
+        value={value ? Number(value).toLocaleString("tr-TR") : ""}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7))}
+        className="pr-10 font-semibold"
+      />
+      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-gray-400">
+        ₺
+      </span>
+    </div>
+  );
+}
+
 export function PricingStep({
   boat,
   config,
@@ -2158,6 +2208,15 @@ export function PricingStep({
   const [contactForFuelCost, setContactForFuelCost] = useState(
     boat.structuredRules?.contactForFuelCost === true
   );
+  const storedPricing = useMemo(() => readIstanbulProfile(boat.structuredRules).pricing, [boat.structuredRules]);
+  const [hourPrices, setHourPrices] = useState<Partial<Record<IstanbulPackageHour, string>>>(() =>
+    Object.fromEntries(
+      ISTANBUL_PACKAGE_HOURS.map((h) => [h, String(storedPricing?.hourPrices?.[`${h}` as const] ?? "")])
+    )
+  );
+  const [serviceCharged, setServiceCharged] = useState<boolean | null>(storedPricing?.serviceFee?.charged ?? null);
+  const [serviceAmount, setServiceAmount] = useState(String(storedPricing?.serviceFee?.amount ?? ""));
+  const [serviceUnit, setServiceUnit] = useState<IstanbulServiceFeeUnit>(storedPricing?.serviceFee?.unit ?? "person");
   const { busy, fieldErrors, errorSummary, run, clearFieldError } = useStepSaver(onSaved);
   const models = boat.listingModels;
   const timeOrderErrors = getInvalidCheckTimeGroupTitles(bookingValues);
@@ -2186,6 +2245,15 @@ export function PricingStep({
       currency: "TRY" as const,
     }));
 
+    if (variant === "istanbul" && serviceCharged === null) {
+      return Promise.reject(
+        new ApiError(400, "Servis ücreti olup olmadığını seç.", {
+          code: "VALIDATION_ERROR",
+          fields: [{ field: "serviceFee", message: "Servis ücreti olup olmadığını seç." }],
+        })
+      );
+    }
+
     const payload = {
       pricing,
       bookingFields: outgoingBookingFields(),
@@ -2202,7 +2270,23 @@ export function PricingStep({
       }
     }
 
-    return api.updatePricing(boat.id, payload);
+    if (variant !== "istanbul") return api.updatePricing(boat.id, payload);
+    // Süre fiyatları ve servis ücreti İstanbul profilinde durur.
+    const amount = Number(serviceAmount || 0);
+    return api.updatePricing(boat.id, payload).then(() =>
+      api.updateIstanbulProfile(boat.id, {
+        pricing: {
+          hourPrices: Object.fromEntries(
+            ISTANBUL_PACKAGE_HOURS.filter((h) => Number(hourPrices[h] || 0) > 0).map((h) => [String(h), Number(hourPrices[h])])
+          ),
+          serviceFee: {
+            charged: serviceCharged === true,
+            amount: serviceCharged && amount > 0 ? amount : null,
+            unit: serviceUnit,
+          },
+        },
+      })
+    );
   }
 
   if (models.length === 0) {
@@ -2233,6 +2317,7 @@ export function PricingStep({
     const minHours = readIstanbulProfile(boat.structuredRules).schedule?.minHours;
     const fuelField = extraServiceFields.find((f) => getFieldBehavior(f.key).special === "fuel_contact_flag");
     const otherExtraFields = extraServiceFields.filter((f) => f !== fuelField);
+    const sevenHourPrice = Number(hourPrices[7] || 0);
     const money = (n: number) => `₺${Math.round(n).toLocaleString("tr-TR")}`;
 
     return (
@@ -2285,6 +2370,83 @@ export function PricingStep({
               En kısa tur ({minHours} saat)
               <span className="font-bold text-ink">{money(priceNumber * minHours)}</span>
             </p>
+          ) : null}
+        </section>
+
+        <section className="border-t border-gray-200 pt-8" data-field="hourPrices">
+          <SectionTitle hint="İsteğe bağlı. Turun toplam fiyatını yaz; boş bıraktığın sürelerde saatlik fiyatın geçerli olur.">
+            Süreye özel fiyatlar
+          </SectionTitle>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
+            {ISTANBUL_PACKAGE_HOURS.filter((h) => h >= (minHours ?? 0)).map((h) => (
+              <Field key={h} label={`${h} saat`}>
+                <LiraInput
+                  ariaLabel={`${h} saatlik turun toplam fiyatı (₺)`}
+                  value={hourPrices[h] ?? ""}
+                  placeholder={priceNumber > 0 ? (priceNumber * h).toLocaleString("tr-TR") : "0"}
+                  onChange={(v) => setHourPrices((p) => ({ ...p, [h]: v }))}
+                />
+              </Field>
+            ))}
+          </div>
+          <p className="mt-4 text-[14px] leading-relaxed text-gray-500">
+            {sevenHourPrice > 0 && priceNumber > 0
+              ? `7 saatten uzun turlarda 7 saat fiyatının üstüne her saat için saatlik fiyat eklenir. Örneğin 9 saat: ${money(
+                  sevenHourPrice
+                )} + 2 × ${money(priceNumber)} = ${money(sevenHourPrice + 2 * priceNumber)}.`
+              : "7 saatten uzun turlarda 7 saat fiyatının üstüne her saat için saatlik fiyat eklenir."}{" "}
+            Takvimde özel fiyat verdiğin günlerde o günün saatlik fiyatı geçerli olur.
+          </p>
+        </section>
+
+        <section className="border-t border-gray-200 pt-8" data-field="serviceFee">
+          <SectionTitle hint="Misafir bunu rezervasyondan önce ilanda görür.">Servis ücreti var mı?</SectionTitle>
+          <div role="radiogroup" aria-label="Servis ücreti" className="inline-flex gap-1 rounded-full bg-gray-100 p-1">
+            {(
+              [
+                [true, "Var"],
+                [false, "Yok"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                role="radio"
+                aria-checked={serviceCharged === value}
+                onClick={() => {
+                  setServiceCharged(value);
+                  clearFieldError("serviceFee");
+                }}
+                className={cn(
+                  "h-11 min-w-[110px] rounded-full px-5 text-[15px] font-semibold transition",
+                  serviceCharged === value ? "bg-white text-ink shadow-sm" : "text-gray-500 hover:text-ink"
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {fieldErrors.serviceFee ? (
+            <p className="mt-2 text-[14px] font-medium text-danger-600">{fieldErrors.serviceFee}</p>
+          ) : null}
+          {serviceCharged ? (
+            <div className="mt-5 grid max-w-[460px] grid-cols-2 gap-4">
+              <Field label="Tutar">
+                <LiraInput ariaLabel="Servis ücreti (₺)" value={serviceAmount} placeholder="0" onChange={setServiceAmount} />
+              </Field>
+              <Field label="Nasıl alınıyor?">
+                <Select value={serviceUnit} onChange={(e) => setServiceUnit(e.target.value as IstanbulServiceFeeUnit)}>
+                  {ISTANBUL_SERVICE_FEE_UNITS.map((u) => (
+                    <option key={u} value={u}>
+                      {ISTANBUL_OFFER_UNIT_LABELS[u]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <p className="col-span-2 text-[14px] leading-relaxed text-gray-500">
+                Yazdığın tutar misafirin gördüğü toplama eklenir. Boş bırakırsan ilanda “tutarı kaptan bildirir” yazar.
+              </p>
+            </div>
           ) : null}
         </section>
 
@@ -2577,7 +2739,7 @@ export function DocumentsStep({ boat, config, reload, goBack }: StepProps) {
 
 /* ------------------- Step 8: Customer preview (read-only) ----------------- */
 
-export function PreviewStep({ boat, goBack }: StepProps) {
+export function PreviewStep({ boat, goBack, listingPreview }: StepProps) {
   const model = useMemo(() => toBoatDetailViewModel(boat), [boat]);
 
   return (
@@ -2602,7 +2764,16 @@ export function PreviewStep({ boat, goBack }: StepProps) {
         title="Bu bir önizlemedir"
         description="Müşteriler bu sayfayı ilan onaylandıktan sonra görür."
       />
-      <BoatDetailView model={model} bookingDisabled showPlaceholders />
+      {listingPreview ? (
+        <ListingPreviewFrame
+          {...listingPreview}
+          boat={boat}
+          className="h-[78vh] min-h-[560px] overflow-hidden rounded-2xl border border-gray-200"
+          fallback={<BoatDetailView model={model} bookingDisabled showPlaceholders />}
+        />
+      ) : (
+        <BoatDetailView model={model} bookingDisabled showPlaceholders />
+      )}
     </StepShell>
   );
 }

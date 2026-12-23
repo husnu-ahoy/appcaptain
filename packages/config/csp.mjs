@@ -23,11 +23,13 @@ function originOf(value) {
 const socketOf = (origin) => origin.replace(/^http/, "ws");
 
 /**
- * @param {{ apiUrl?: string, supabaseUrl?: string, dev?: boolean }} options
+ * @param {{ apiUrl?: string, supabaseUrl?: string, dev?: boolean, frames?: string[], ancestors?: string[] }} options
+ * `frames`: extra origins this app may open in a frame; `ancestors`: origins that may frame this page
+ * (nobody by default). Both serve the listing preview only (preview.mjs).
  * The production origins are always allowed: they are the fallbacks in the apps' code, and a
  * missing build variable must not cut a panel off from its API.
  */
-export function contentSecurityPolicy({ apiUrl, supabaseUrl, dev = false } = {}) {
+export function contentSecurityPolicy({ apiUrl, supabaseUrl, dev = false, frames = [], ancestors = [] } = {}) {
   const own = new Set(
     [
       originOf(apiUrl),
@@ -51,13 +53,13 @@ export function contentSecurityPolicy({ apiUrl, supabaseUrl, dev = false } = {})
     "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
     "media-src": ["'self'", "blob:", ...own],
     "connect-src": ["'self'", "data:", "blob:", ...connect, ...google, turnstile, ...(dev ? ["ws:", "http://localhost:*"] : [])],
-    "frame-src": [turnstile, "https://*.google.com"],
+    "frame-src": [turnstile, "https://*.google.com", ...frames],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
-    "frame-ancestors": ["'none'"],
+    "frame-ancestors": ancestors.length > 0 ? ancestors : ["'none'"],
   };
   return Object.entries(directives)
     .map(([name, values]) => `${name} ${[...new Set(values)].join(" ")}`)

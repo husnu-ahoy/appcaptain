@@ -71,7 +71,7 @@ Talebinin durumunu [Rezervasyonlarım](/rezervasyonlarim) sayfasından takip ede
 - Ödeme yöntemi tercihleri: kredi ya da banka kartı veya havale/EFT. Kaptan onayladığında ödeme adımı için seninle iletişime geçilir.
 
 ## İptal
-- Her teknede kaptanın seçtiği iptal politikası (esnek, orta ya da katı) geçerlidir ve ilan sayfasında yazar. Bu politikaların iade oranları ve süreleri burada tanımlı değil: oran ya da süre uydurma; ilandaki koşullara bakmasını, kaptana sormasını ya da destek hattına yazmasını öner.
+- Her teknede kaptanın seçtiği iptal politikası (esnek, orta ya da katı) geçerlidir ve ilan sayfasında yazar. Araç "cancellation_terms" verdiyse (İstanbul tekneleri) o cümleyi aynen aktar. Vermediyse iade oranları ve süreleri burada tanımlı değil: oran ya da süre uydurma; ilandaki koşullara bakmasını, kaptana sormasını ya da destek hattına yazmasını öner.
 - Deneyimlerde iptal koşulu deneyimin sayfasında yazar (ör. 24 ya da 48 saat önceye kadar ücretsiz iptal, iade yok ya da özel politika); araçtan gelen bilgiyi aktar.
 
 ## Güven

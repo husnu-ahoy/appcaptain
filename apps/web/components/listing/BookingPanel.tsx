@@ -5,10 +5,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Minus, Plus } from 'lucide-react'
 import { CircleCheck, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, type AhoyIcon } from '@/components/icons/ahoyIcons'
-import type { SerializedBoatDTO } from '@ahoy/shared'
+import { ISTANBUL_OFFER_UNIT_LABELS, istanbulHourPriceList, istanbulServiceFee, type SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
-import { checkoutHref, endTimesFor, estimatePrice, hourRulesOf, hoursAreValid, startTimesFor, withStartTime } from '@/lib/bookingPrice'
+import { checkoutHref, endTimesFor, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid, startTimesFor, withStartTime } from '@/lib/bookingPrice'
 import { formatDayMonth, formatMoney, listingModelLabel, priceUnit } from '@/lib/boatFormat'
 import TripPickerModal, { tripIsComplete, type TripValue } from './TripPickerModal'
 
@@ -77,12 +77,14 @@ interface Props {
   approvalLabel: string | null
   cancellationLabel: string | null
   minDuration: string | null
+  /** Panel önizlemesinde rezervasyon adımına geçilmez; yerine bu çağrılır. */
+  onPreview?: () => void
 }
 
 /** Üst çubuğun yüksekliği; sekmeye tıklanınca bölüm bu kadar aşağıda durur. */
 const BAR_OFFSET = 78
 
-export default function BookingPanel({ boat, booking, sections, maxGuests, capacity = null, approvalLabel, cancellationLabel, minDuration }: Props) {
+export default function BookingPanel({ boat, booking, sections, maxGuests, capacity = null, approvalLabel, cancellationLabel, minDuration, onPreview }: Props) {
   const router = useRouter()
   const { prices, price, hourly, hours, trip, setTrip, blocked, selectModel } = booking
 
@@ -131,10 +133,15 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
   }, [])
 
   const unit = priceUnit(price?.listingModelKey)
+  const rules = boat.structuredRules as Record<string, unknown> | null
+  const hourPrices = useMemo(() => hourPricesOf(rules), [rules])
+  const packages = useMemo(() => (hourly ? istanbulHourPriceList(rules) : []), [hourly, rules])
   const estimate = useMemo(
-    () => estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime, boat.dayPrices),
-    [price, trip, boat.dayPrices],
+    () => estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime, boat.dayPrices, hourPrices),
+    [price, trip, boat.dayPrices, hourPrices],
   )
+  const fee = useMemo(() => istanbulServiceFee(rules), [rules])
+  const feeTotal = (guests: number) => (fee?.amount ? fee.amount * (fee.unit === 'person' ? guests : 1) : 0)
   const ready = tripIsComplete(trip, hours)
 
   const tripText = (v: TripValue) =>
@@ -145,6 +152,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
       : 'Tarih seçin'
 
   const goCheckout = (v: TripValue) => {
+    if (onPreview) return onPreview()
     router.push(
       checkoutHref(boat.id, {
         start: v.range.start,
@@ -195,6 +203,17 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
           {price && capacity && <span className="sh-bk-group">{capacity} kişiye kadar grup fiyatı</span>}
         </div>
         <p className="sh-bk-sub">Başlangıç fiyatı</p>
+
+        {packages.length > 0 && price && (
+          <ul className="sh-bk-hours" aria-label="Süreye özel fiyatlar">
+            {packages.map(p => (
+              <li key={p.hours}>
+                <span>{p.hours} saat</span>
+                <b>{formatMoney(p.price, price.currency)}</b>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {prices.length > 1 && (
           <div className="sh-toggle sh-bk-models" role="tablist" aria-label="Kiralama türü">
@@ -302,9 +321,18 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
               </dt>
               <dd>{formatMoney(estimate.total, price.currency)}</dd>
             </div>
+            {fee?.charged && (
+              <div>
+                <dt>
+                  Servis ücreti
+                  {fee.amount && fee.unit === 'person' ? ` (${ISTANBUL_OFFER_UNIT_LABELS.person})` : ''}
+                </dt>
+                <dd>{fee.amount ? formatMoney(feeTotal(trip.guests), price.currency) : 'Kaptan bildirir'}</dd>
+              </div>
+            )}
             <div className="sh-bk-total">
               <dt>Tahmini toplam</dt>
-              <dd>{formatMoney(estimate.total, price.currency)}</dd>
+              <dd>{formatMoney(estimate.total + feeTotal(trip.guests), price.currency)}</dd>
             </div>
           </dl>
         )}
@@ -374,10 +402,10 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
         blocked={blocked}
         confirmLabel="Devam et"
         footerNote={v => {
-          const e = estimatePrice(price, v.range.start, v.range.end, v.startTime, v.endTime, boat.dayPrices)
+          const e = estimatePrice(price, v.range.start, v.range.end, v.startTime, v.endTime, boat.dayPrices, hourPrices)
           return e && price ? (
             <>
-              <b>{formatMoney(e.total, price.currency)}</b> · {e.label}
+              <b>{formatMoney(e.total + feeTotal(v.guests), price.currency)}</b> · {e.label}
             </>
           ) : (
             tripText(v)

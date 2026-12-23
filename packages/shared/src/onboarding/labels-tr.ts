@@ -83,6 +83,14 @@ export const AMENITY_LABELS_TR: Record<string, string> = {
   life_raft: "Can salı",
   signal_flags: "İşaret bayrakları",
   epirb_emergency_position_indicating_radio_beacons: "EPIRB acil durum vericisi",
+  outdoor_speakers: "Dış mekân hoparlörü",
+  guest_wc: "WC",
+  kitchen: "Mutfak",
+  indoor_seating: "Kapalı oturma alanı",
+  emergency_tiller: "Acil durum yekesi",
+  distress_flares: "Tehlike işaret fişeği",
+  fire_extinguisher: "Yangın söndürücü",
+  flashlight: "Cep feneri",
   first_aid_kit: "İlk yardım çantası",
 };
 

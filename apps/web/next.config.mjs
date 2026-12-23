@@ -1,17 +1,20 @@
 import { contentSecurityPolicy } from "../../packages/config/csp.mjs";
+import { PREVIEW_PATH, previewPanelOrigins } from "../../packages/config/preview.mjs";
 
 /**
  * Baseline security headers (docs/deployment-security.md, SEC-18). The Content-Security-Policy
  * and the reasons behind it are in packages/config/csp.mjs.
  */
-const securityHeaders = [
-  { key: "X-Frame-Options", value: "DENY" },
+const securityHeaders = (ancestors = []) => [
+  // Çerçeve izni olan sayfada (ilan önizlemesi) sınır frame-ancestors'tadır; bu başlık liste bilmez.
+  ...(ancestors.length > 0 ? [] : [{ key: "X-Frame-Options", value: "DENY" }]),
   {
     key: "Content-Security-Policy",
     value: contentSecurityPolicy({
       apiUrl: process.env.NEXT_PUBLIC_API_URL,
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
       dev: process.env.NODE_ENV === "development",
+      ancestors,
     }),
   },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -50,8 +53,12 @@ const nextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: `/((?!${PREVIEW_PATH.slice(1)}$).*)`, headers: securityHeaders() },
+      { source: PREVIEW_PATH, headers: securityHeaders(previewPanelOrigins()) },
+    ];
   },
+  env: { NEXT_PUBLIC_PREVIEW_PANELS: previewPanelOrigins().join(" ") },
   transpilePackages: ["@ahoy/ui", "@ahoy/shared"],
   images: {
     remotePatterns: [

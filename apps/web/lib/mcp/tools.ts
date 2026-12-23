@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ApprovalType, toBoatDetailViewModel } from '@ahoy/shared'
+import { ApprovalType, brandModelText, toBoatDetailViewModel } from '@ahoy/shared'
 import type { PublicBoatSummary } from '@/lib/api'
 import type { DestinationCard } from '@/lib/destinations'
 import { boatTypeLabel, cleanText } from '@/lib/boatFormat'
@@ -569,7 +569,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
     prices: readPrices(boat.pricing),
     instant_booking: boat.approvalType === ApprovalType.INSTANT,
     cancellation_policy: text(rules.cancellation_policy),
-    cancellation_policy_label: text(view.cancellationLabel),
+    cancellation_policy_label: text([view.cancellationLabel, view.cancellationText].filter(Boolean).join(': ')),
     payment_terms: text(view.depositLabel),
     conditions: view.policyLines.filter(l => text(l.label) && text(l.value)).map(l => ({ label: text(l.label)!, value: text(l.value)! })),
     amenities: boat.amenities.filter(a => a.isIncluded).map(a => cleanText(a.label)),
@@ -630,7 +630,7 @@ function detailsText(d: {
     d.crew !== null ? `${d.crew} crew` : null,
     d.length_m ? `${d.length_m} m` : null,
     d.year ? `built ${d.year}` : null,
-    [d.brand, d.model].filter(Boolean).join(' ') || null,
+    brandModelText(d.brand, d.model),
   ].filter(Boolean)
   const lines = [
     `${d.title ?? 'Untitled listing'} (id ${d.id}) — ${typeText(d.boat_type, d.boat_type_label) ?? 'boat'}${place ? ` in ${place}` : ''}`,

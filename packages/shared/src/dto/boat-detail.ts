@@ -1,5 +1,13 @@
 import type { SerializedBoatDTO } from "./onboarding";
 import { ApprovalType } from "../enums";
+import { brandModelText } from "../brand-model";
+import {
+  ISTANBUL_OFFER_UNIT_LABELS,
+  isIstanbulBoat,
+  istanbulCancellationText,
+  istanbulHourPriceList,
+  istanbulServiceFee,
+} from "../istanbul";
 import { getAmenityLabel, getBoatTypeLabel } from "../onboarding/labels-tr";
 import {
   getFieldBehavior,
@@ -87,6 +95,8 @@ export interface BoatDetailViewModel {
   boatPlanUrl: string | null;
   contactForFuelCost: boolean;
   fuelCostNote: string | null;
+  /** İptal koşulunun açıklaması; yalnız süreleri tanımlı ilanlarda (İstanbul tekneleri). */
+  cancellationText?: string | null;
 }
 
 const DEPOSIT_LABELS: Record<string, string> = {
@@ -169,8 +179,7 @@ function readLocation(boat: SerializedBoatDTO): BoatDetailLocation | null {
 function readSubtitle(features: Map<string, string>): string | null {
   const brand = features.get("manufacturer_brand");
   const model = features.get("model");
-  const parts = [brand, model].filter(Boolean);
-  return parts.length > 0 ? parts.join(" · ") : null;
+  return brandModelText(brand, model, " · ");
 }
 
 function readStats(features: Map<string, string>): BoatDetailStat[] {
@@ -219,6 +228,20 @@ function readPolicyLines(
       label: PRICING_FIELD_LABELS[key] ?? key.replace(/_/g, " "),
       value: formatted,
     });
+  }
+
+  const lira = (n: number) => `${n.toLocaleString("tr-TR")} ₺`;
+  const hourPrices = istanbulHourPriceList(rules);
+  if (hourPrices.length > 0) {
+    lines.push({
+      label: "Süreye özel toplam fiyatlar",
+      value: hourPrices.map((p) => `${p.hours} saat ${lira(p.price)}`).join(" · "),
+    });
+  }
+  const fee = istanbulServiceFee(rules);
+  if (fee) {
+    const value = !fee.charged ? "Yok" : fee.amount ? `${lira(fee.amount)} ${ISTANBUL_OFFER_UNIT_LABELS[fee.unit]}` : "Var, tutarını kaptan bildirir";
+    lines.push({ label: "Servis ücreti", value });
   }
 
   for (const group of INCLUDED_FEE_FIELD_GROUPS) {
@@ -327,6 +350,7 @@ export function toBoatDetailViewModel(boat: SerializedBoatDTO): BoatDetailViewMo
     policyLines: readPolicyLines(rules),
     depositLabel: readDepositLabel(rules),
     cancellationLabel: readCancellationLabel(rules),
+    cancellationText: isIstanbulBoat(rules) ? istanbulCancellationText(rules.cancellation_policy) : null,
     approvalLabel: readApprovalLabel(boat.approvalType),
     documentBadges,
     location: readLocation(boat),

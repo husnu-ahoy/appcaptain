@@ -59,6 +59,38 @@ export const ISTANBUL_CABIN_CONDITION_KEY = "cabins";
 export const ISTANBUL_CANCELLATION_POLICIES = ["flexible", "moderate", "strict"] as const;
 export type IstanbulCancellationPolicy = (typeof ISTANBUL_CANCELLATION_POLICIES)[number];
 
+/** İstanbul teknelerinde ücretsiz iptal, turdan bu kadar gün öncesine kadar geçerlidir. */
+export const ISTANBUL_FREE_CANCELLATION_DAYS: Record<IstanbulCancellationPolicy, number> = {
+  flexible: 1,
+  moderate: 3,
+  strict: 7,
+};
+
+/**
+ * Seçilen iptal koşulunun misafire ve kaptana gösterilen cümlesi. İstanbul'da kısmi iade
+ * yoktur: süre içinde tam iade, sonrasında iade yok. Genel akıştaki süreler farklıdır.
+ */
+export function istanbulCancellationText(policy: unknown): string | null {
+  if (!(ISTANBUL_CANCELLATION_POLICIES as readonly unknown[]).includes(policy)) return null;
+  const days = ISTANBUL_FREE_CANCELLATION_DAYS[policy as IstanbulCancellationPolicy];
+  return `Turdan ${days} gün öncesine kadar ücretsiz iptal, tam iade. ${days} günden az kaldığında iade yapılmaz.`;
+}
+
+/**
+ * Genel akışın donanım listesinde gösterilmeyen, yalnız İstanbul ilanlarında sorulan
+ * donanımlar (veritabanındaki satırlar "hourly" modeline bağlıdır).
+ */
+export const ISTANBUL_ONLY_AMENITIES: readonly string[] = [
+  "outdoor_speakers",
+  "guest_wc",
+  "kitchen",
+  "indoor_seating",
+  "emergency_tiller",
+  "distress_flares",
+  "fire_extinguisher",
+  "flashlight",
+];
+
 /** Yeni tekne isteği: bölge sorusunun cevabı (eski panel sürümleri göndermez). */
 export const createBoatSchema = z.object({ market: z.enum(BOAT_MARKETS).optional() });
 export type CreateBoatInput = z.infer<typeof createBoatSchema>;
@@ -267,6 +299,13 @@ export const ISTANBUL_LIMITS = {
   maxGuests: 500,
 } as const;
 
+/** Kaptanın saatlik fiyatın yanında isteğe bağlı toplam fiyat verebildiği süreler (saat). */
+export const ISTANBUL_PACKAGE_HOURS = [2, 3, 4, 5, 6, 7] as const;
+export type IstanbulPackageHour = (typeof ISTANBUL_PACKAGE_HOURS)[number];
+
+export const ISTANBUL_SERVICE_FEE_UNITS = ["person", "booking"] as const;
+export type IstanbulServiceFeeUnit = (typeof ISTANBUL_SERVICE_FEE_UNITS)[number];
+
 /* ------------------------------------------------------------------ */
 /* Şema                                                                */
 /* ------------------------------------------------------------------ */
@@ -284,6 +323,8 @@ export const istanbulOfferSchema = z.object({
   unit: z.enum(ISTANBUL_OFFER_UNITS),
 });
 export type IstanbulOffer = z.infer<typeof istanbulOfferSchema>;
+
+const packagePriceSchema = z.number().positive("Fiyat 0’dan büyük olmalı").max(ISTANBUL_LIMITS.maxPrice).optional();
 
 const offerListSchema = z.array(istanbulOfferSchema).max(ISTANBUL_LIMITS.offersPerKind);
 
@@ -329,6 +370,30 @@ export const istanbulProfileSchema = z.object({
     })
     .optional(),
   conditions: z.record(z.string().max(40), z.enum(ISTANBUL_CONDITION_ANSWERS)).optional(),
+  /** Saatlik fiyatın yanındaki bilgiler; saatlik fiyatın kendisi teknenin fiyat kaydındadır. */
+  pricing: z
+    .object({
+      /** Süreye özel toplam fiyatlar (₺); boş süreler saatlik fiyatla hesaplanır. */
+      hourPrices: z
+        .object({
+          "2": packagePriceSchema,
+          "3": packagePriceSchema,
+          "4": packagePriceSchema,
+          "5": packagePriceSchema,
+          "6": packagePriceSchema,
+          "7": packagePriceSchema,
+        })
+        .optional(),
+      /** Servis ücreti var mı; varsa tutarı boş bırakılabilir (kaptan bildirir). */
+      serviceFee: z
+        .object({
+          charged: z.boolean(),
+          amount: packagePriceSchema.nullable(),
+          unit: z.enum(ISTANBUL_SERVICE_FEE_UNITS).optional(),
+        })
+        .optional(),
+    })
+    .optional(),
   menus: offerListSchema.optional(),
   packages: offerListSchema.optional(),
   extras: offerListSchema.optional(),
@@ -396,6 +461,41 @@ export function minRentalHours(rules: RulesLike): number | null {
   const text = rules?.[ISTANBUL_MIN_DURATION_RULE_KEY];
   const hours = typeof text === "string" ? Number(/^\s*(\d+)\s*saat/i.exec(text)?.[1]) : NaN;
   return hours > 0 ? hours : null;
+}
+
+export type IstanbulHourPrices = NonNullable<NonNullable<IstanbulProfile["pricing"]>["hourPrices"]>;
+
+/**
+ * Saatlik kiralamanın toplamı. Süre için kaptanın verdiği fiyat varsa o; 7 saatin üstünde
+ * 7 saat fiyatı + kalan saatler × saatlik fiyat; diğer her durumda saat × saatlik fiyat.
+ */
+export function hourlyRentalTotal(hours: number, hourly: number, hourPrices?: IstanbulHourPrices | null): number {
+  const priceFor = (h: number) => hourPrices?.[String(h) as keyof IstanbulHourPrices];
+  const exact = priceFor(hours);
+  if (exact) return exact;
+  const longest = priceFor(7);
+  if (hours > 7 && longest) return longest + (hours - 7) * hourly;
+  return hours * hourly;
+}
+
+/** Misafire gösterilecek süre fiyatları; en kısa turdan kısa süreler atlanır. */
+export function istanbulHourPriceList(rules: RulesLike): Array<{ hours: IstanbulPackageHour; price: number }> {
+  if (!isIstanbulBoat(rules)) return [];
+  const prices = readIstanbulProfile(rules).pricing?.hourPrices;
+  const min = minRentalHours(rules) ?? 0;
+  return ISTANBUL_PACKAGE_HOURS.flatMap((hours) => {
+    const price = prices?.[String(hours) as keyof IstanbulHourPrices];
+    return price && hours >= min ? [{ hours, price }] : [];
+  });
+}
+
+/** Servis ücreti: null = kaptan belirtmedi; `amount` null = var ama tutarı yazılmadı. */
+export function istanbulServiceFee(
+  rules: RulesLike
+): { charged: boolean; amount: number | null; unit: IstanbulServiceFeeUnit } | null {
+  const fee = isIstanbulBoat(rules) ? readIstanbulProfile(rules).pricing?.serviceFee : undefined;
+  if (!fee) return null;
+  return { charged: fee.charged, amount: fee.charged ? (fee.amount ?? null) : null, unit: fee.unit ?? "booking" };
 }
 
 export function serializeIstanbulProfile(profile: IstanbulProfile): string {

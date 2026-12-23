@@ -37,7 +37,10 @@ import {
 import {
   ApprovalType,
   FUEL_INCLUDED_NOTE,
+  ISTANBUL_OFFER_UNIT_LABELS,
   SAMPLE_LISTING_NOTICE,
+  istanbulHourPriceList,
+  istanbulServiceFee,
   isSampleListing,
   toBoatDetailViewModel,
   type SerializedBoatDTO,
@@ -59,7 +62,7 @@ import MessageCaptainModal from './MessageCaptainModal'
 import AhoyAssistant from '@/components/chat/AhoyAssistant'
 import { groupAmenities, missingAmenities, type AmenityGroup, type MissingAmenity } from './amenityCatalog'
 import { DEFAULT_SPEC_ICON, SPEC_GROUPS, SPEC_ICONS, boatTypeIcon, type FeatureIcon } from './featureIcons'
-import { AcArt, CalendarDayArt, CancelArt, FoodArt, FuelArt, HourglassArt, PawArt, PaymentArt, SmokeArt, WineArt, type TermsArt } from './TermsArt'
+import { AcArt, CalendarDayArt, CancelArt, FoodArt, FuelArt, HourglassArt, PawArt, PaymentArt, PriceTagArt, SmokeArt, WineArt, type TermsArt } from './TermsArt'
 import { buildRules } from './listingRules'
 import ListingFaq from './ListingFaq'
 import type { FaqItem } from '@/lib/listingFaq'
@@ -78,6 +81,8 @@ interface Props {
   faq?: FaqItem[]
   /** En altta: yakındaki destinasyonlar ve bu konumdaki tekne tipleri (sunucuda çizilir). */
   placeLinks?: ReactNode
+  /** Kaptan panelindeki önizleme (app/onizleme): sayfa aynıdır; rezervasyon, mesaj ve favori çalışmaz. */
+  preview?: boolean
 }
 
 type AnyIcon = FeatureIcon
@@ -137,6 +142,7 @@ export default function ListingDetail({
   assistant = false,
   faq = [],
   placeLinks = null,
+  preview = false,
 }: Props) {
   const model = useMemo(() => toBoatDetailViewModel(boat), [boat])
   const booking = useBookingState(boat, searchRange(initialStart, initialEnd), initialTimes)
@@ -166,12 +172,15 @@ export default function ListingDetail({
   /* ---------- ilan sahibi + kaptana mesaj ---------- */
   const owner = boat.owner ?? null
   const hostName = owner?.name ?? 'Kaptan'
+  const previewNote = () => showToast('Bu bir önizleme, bu düğme yayında çalışır')
   const openMessage = () => {
+    if (preview) return previewNote()
     if (!fav.ready) return
     if (!fav.user) setAuthFor('message')
     else setMsgOpen(true)
   }
   const toggleFavorite = async () => {
+    if (preview) return previewNote()
     if (!fav.ready) return
     if (!fav.user) {
       setPendingFavorite(boat.id)
@@ -227,7 +236,7 @@ export default function ListingDetail({
     instant
       ? { icon: Zap, title: 'Anında rezervasyon', text: 'Talebin kaptan onayı beklemeden kesinleşir.' }
       : { icon: ShieldCheck, title: 'Kaptan onaylı rezervasyon', text: 'Kaptan talebini genellikle birkaç saat içinde yanıtlar.' },
-    model.cancellationLabel && { icon: CalendarCheck, title: model.cancellationLabel, text: 'Bu teknede kaptanın belirlediği iptal politikası geçerlidir.' },
+    model.cancellationLabel && { icon: CalendarCheck, title: model.cancellationLabel, text: model.cancellationText ?? 'Bu teknede kaptanın belirlediği iptal politikası geçerlidir.' },
     docs.length > 0 && { icon: FileCheck2, title: 'Belgeli tekne', text: `${joinTr(docs)} AhoyBoat’a yüklendi.` },
   ].filter(Boolean) as Note[]
 
@@ -237,6 +246,9 @@ export default function ListingDetail({
   const missing = useMemo(() => missingAmenities(boat.amenities), [boat.amenities])
 
   /* ---------- hizmetler ve ekstralar ---------- */
+  const rulesMap = boat.structuredRules as Record<string, unknown> | null
+  const serviceFee = istanbulServiceFee(rulesMap)
+  const hourPrices = istanbulHourPriceList(rulesMap)
   const services: Row[] = [
     crew > 0 && {
       key: 'crew',
@@ -251,6 +263,16 @@ export default function ListingDetail({
       : model.fuelCostNote
         ? { key: 'fuel', icon: Fuel, label: 'Yakıt', value: model.fuelCostNote }
         : null,
+    serviceFee && {
+      key: 'service-fee',
+      icon: Utensils,
+      label: 'Servis ücreti',
+      value: !serviceFee.charged
+        ? 'Yok'
+        : serviceFee.amount
+          ? `${formatMoney(serviceFee.amount, 'TRY')} · ${ISTANBUL_OFFER_UNIT_LABELS[serviceFee.unit]}`
+          : 'Var, tutarını kaptan bildirir',
+    },
     ...amenities
       .filter(a => a.isExtra)
       .map(a => ({ key: `am-${a.key}`, icon: a.icon, label: a.label, value: a.price ? `Ücretli · ${a.price.replace('+', '')}` : 'Ücretli' })),
@@ -280,6 +302,14 @@ export default function ListingDetail({
 
   /* ---------- ücret ve koşullar ---------- */
   const terms: Note[] = [
+    hourPrices.length > 0 && {
+      icon: Tag,
+      art: PriceTagArt,
+      title: 'Süreye özel fiyatlar',
+      text: `${hourPrices.map(p => `${p.hours} saat ${formatMoney(p.price, 'TRY')}`).join(' · ')}. ${
+        hourPrices.some(p => p.hours === 7) ? 'Daha uzun turlarda 7 saat fiyatına ek saatler saatlik fiyattan eklenir.' : 'Diğer sürelerde saatlik fiyat geçerlidir.'
+      }`,
+    },
     minDuration && { icon: Hourglass, art: HourglassArt, title: `Minimum kiralama: ${minDuration}`, text: `Bu tekne en az ${minDuration} için kiralanabilir.` },
     weeklyDay && { icon: CalendarDays, art: CalendarDayArt, title: `Haftalık teslim günü: ${weeklyDay}`, text: `Haftalık kiralamalarda giriş ve çıkış ${weeklyDay} günü yapılır.` },
     model.contactForFuelCost
@@ -302,7 +332,7 @@ export default function ListingDetail({
       icon: CalendarX2,
       art: CancelArt,
       title: `İptal politikası: ${model.cancellationLabel.replace(/ iptal$/, '')}`,
-      text: 'Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana sorabilirsin.',
+      text: model.cancellationText ?? 'Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana sorabilirsin.',
     },
   ].filter(Boolean) as Note[]
 
@@ -371,7 +401,7 @@ export default function ListingDetail({
               </p>
             </div>
             <div className="sh-ld-actions">
-              <button type="button" className="sh-ld-act" onClick={() => setShareOpen(true)} aria-label="Paylaş">
+              <button type="button" className="sh-ld-act" onClick={() => (preview ? previewNote() : setShareOpen(true))} aria-label="Paylaş">
                 <Share size={18} strokeWidth={2} aria-hidden="true" />
                 <span>Paylaş</span>
               </button>
@@ -579,6 +609,7 @@ export default function ListingDetail({
                   approvalLabel={model.approvalLabel}
                   cancellationLabel={model.cancellationLabel}
                   minDuration={minDuration}
+                  onPreview={preview ? previewNote : undefined}
                 />
                 {/* rezervasyon kutusunun altında ayrı cashback kartı (12-21; içerikteki cashback ve "ahoy! güvende" kutuları kaldırıldı) */}
                 <CashbackNote />

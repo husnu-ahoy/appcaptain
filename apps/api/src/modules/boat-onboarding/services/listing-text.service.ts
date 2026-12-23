@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod/v4";
 import {
+  brandModelText,
   ENGINE_TYPE_LABELS,
   HULL_MATERIAL_OPTIONS,
   ISTANBUL_CONDITIONS,
@@ -92,7 +93,7 @@ export function buildListingFacts(boat: SerializedBoatDTO): string[] {
   if (boat.boatType) add("Tekne tipi", getBoatTypeLabel(boat.boatType.key, boat.boatType.label));
   const brand = clean(feature(boat, "manufacturer_brand"));
   const model = clean(feature(boat, "model"));
-  add("Marka ve model", [brand, model].filter(Boolean).join(" "));
+  add("Marka ve model", brandModelText(brand, model));
 
   const capacity = num(feature(boat, "capacity"));
   if (capacity) add("Yolcu kapasitesi", `${capacity} kişi`);

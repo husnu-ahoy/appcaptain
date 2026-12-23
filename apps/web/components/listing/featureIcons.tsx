@@ -79,6 +79,15 @@ export const AMENITY_ICONS: Record<string, FeatureIcon> = {
   signal_flags: I.SignalFlag,
   epirb_emergency_position_indicating_radio_beacons: I.Epirb,
   first_aid_kit: I.FirstAid,
+  // Yalnız İstanbul ilanları
+  outdoor_speakers: I.Speaker,
+  guest_wc: I.Toilet,
+  kitchen: I.Cooktop,
+  indoor_seating: I.Sofa,
+  emergency_tiller: I.ShipWheel,
+  distress_flares: I.SignalFlag,
+  fire_extinguisher: I.FireExtinguisher,
+  flashlight: I.Flashlight,
 }
 
 /* ---------------- teknik özellikler ---------------- */

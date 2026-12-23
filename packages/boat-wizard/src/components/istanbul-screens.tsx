@@ -43,6 +43,8 @@ import {
   ISTANBUL_PAYMENT_METHODS,
   ISTANBUL_SHORE_LABELS,
   getIstanbulHarbour,
+  hourlyRentalTotal,
+  istanbulCancellationText,
   istanbulWorkingHours,
   readIstanbulProfile,
   type IstanbulCancellationPolicy,
@@ -59,7 +61,6 @@ import { useMemo, useState, type ReactNode } from "react";
 import { api } from "../api";
 import type { SerializedBoat } from "../types";
 import { useStepSaver } from "../validation-errors";
-import { CANCELLATION_POLICY_OPTIONS } from "./field-renderer";
 import {
   CounterRow,
   OptionRows,
@@ -995,6 +996,12 @@ const DEPOSIT_OPTIONS: Record<IstanbulDepositChoice, { label: string; tag: strin
   },
 };
 
+const CANCELLATION_NAMES: Record<IstanbulCancellationPolicy, string> = {
+  flexible: "Esnek",
+  moderate: "Orta",
+  strict: "Katı",
+};
+
 const PAYMENT_METHOD_ICONS = { cash: faMoneyBillWave, transfer: faBuildingColumns, card: faCreditCard } as const;
 
 const isOneOf = <T extends string>(list: readonly T[], value: unknown): value is T =>
@@ -1020,7 +1027,7 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
   // Örnek hesap: saatlik fiyat ve en kısa tur girilmişse, ön ödemenin kaç lira ettiğini gösterir.
   const hourly = boat.pricing.find((p) => p.listingModelKey === "hourly")?.price;
   const hours = profile.schedule?.minHours;
-  const sample = hourly && hours ? Number(hourly) * hours : null;
+  const sample = hourly && hours ? hourlyRentalTotal(hours, Number(hourly), profile.pricing?.hourPrices) : null;
 
   const missing = [
     approval === "" ? "onay biçimini" : null,
@@ -1136,7 +1143,11 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
           error={!!fieldErrors.cancellationPolicy}
           selected={policy ? [policy] : []}
           onSelect={setPolicy}
-          options={CANCELLATION_POLICY_OPTIONS.map((o) => ({ value: o.value, label: o.label, description: o.description }))}
+          options={ISTANBUL_CANCELLATION_POLICIES.map((value) => ({
+            value,
+            label: CANCELLATION_NAMES[value],
+            description: istanbulCancellationText(value) ?? undefined,
+          }))}
         />
       </section>
     </Screen>
@@ -1165,6 +1176,8 @@ function offerLine(list: IstanbulOffer[] | undefined) {
 export function IstanbulSummary({ profile }: { profile: IstanbulProfile }) {
   const ports = (profile.ports ?? []).map((slug) => getIstanbulHarbour(slug)?.name).filter(Boolean);
   const { schedule, conditions, payment } = profile;
+  const serviceFee = profile.pricing?.serviceFee;
+  const hourPrices = Object.entries(profile.pricing?.hourPrices ?? {}).filter((e): e is [string, number] => !!e[1]);
   return (
     <section className="rounded-card border border-gray-200 p-5 sm:p-7">
       <h2 className="text-[19px] font-bold tracking-[-0.01em] text-ink">İstanbul tur bilgileri</h2>
@@ -1191,6 +1204,20 @@ export function IstanbulSummary({ profile }: { profile: IstanbulProfile }) {
           ) : (
             "Girilmedi"
           )}
+        </SummaryRow>
+        {hourPrices.length > 0 ? (
+          <SummaryRow label="Süreye özel fiyatlar">
+            {hourPrices.map(([hours, price]) => `${hours} saat ${formatPrice(price)}`).join(" · ")}
+          </SummaryRow>
+        ) : null}
+        <SummaryRow label="Servis ücreti">
+          {!serviceFee
+            ? "Girilmedi"
+            : !serviceFee.charged
+              ? "Yok"
+              : serviceFee.amount
+                ? `${formatPrice(serviceFee.amount)} ${ISTANBUL_OFFER_UNIT_LABELS[serviceFee.unit ?? "booking"]}`
+                : "Var, tutarı kaptan bildirir"}
         </SummaryRow>
         <SummaryRow label="Yemek menüleri">{offerLine(profile.menus)}</SummaryRow>
         <SummaryRow label="Paketler">{offerLine(profile.packages)}</SummaryRow>

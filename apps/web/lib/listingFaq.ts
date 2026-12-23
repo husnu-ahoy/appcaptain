@@ -74,6 +74,7 @@ function facts(boat: SerializedBoatDTO) {
     deposit,
     instant: boat.approvalType === ApprovalType.INSTANT,
     cancellation: model.cancellationLabel,
+    cancellationText: model.cancellationText ?? null,
     models: boat.listingModels.map(m => listingModelLabel(m.key, m.label)),
     bareboat: boat.listingModels.some(m => m.key === 'bareboat'),
     place: cleanText(model.location?.marina || model.location?.city || ''),
@@ -93,6 +94,7 @@ function approvalLine(f: Facts) {
 }
 
 function cancellationLine(f: Facts) {
+  if (f.cancellation && f.cancellationText) return `Bu ilanda “${f.cancellation}” koşulu geçerli: ${f.cancellationText}`
   return f.cancellation
     ? `Bu ilanda “${f.cancellation}” koşulu geçerli; ayrıntılar ilanın Ücret ve koşullar bölümünde yazar.`
     : 'İptal koşulunu kaptan belirler ve ilanın Ücret ve koşullar bölümünde yazar.'
@@ -185,6 +187,7 @@ function istanbulFaq(f: Facts): FaqItem[] {
       a: join(
         'Fiyata dahil olanlar ve ekstralar ilanın Ücret ve koşullar bölümünde tek tek yazar.',
         f.fuelKnown && f.fuel,
+        profile.pricing?.serviceFee && (profile.pricing.serviceFee.charged ? 'Bu teknede ayrıca servis ücreti alınır.' : 'Bu teknede servis ücreti alınmaz.'),
         menus + packages > 0 || (profile.extras?.length ?? 0) > 0
           ? 'Menüler, paketler ve ek hizmetler ayrıca ücretlendirilir; seçtiklerin rezervasyon özetinde toplam tutara eklenir.'
           : '',

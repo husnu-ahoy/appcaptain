@@ -5,6 +5,7 @@
  */
 export { Wizard, type WizardFinishContext, type WizardProps } from "./components/Wizard";
 export { IstanbulSummary } from "./components/istanbul-screens";
+export { ListingPreviewFrame, type ListingPreviewOptions } from "./components/ListingPreviewFrame";
 export {
   FocusTopBar,
   TopBarButton,

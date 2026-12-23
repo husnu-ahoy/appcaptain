@@ -22,6 +22,7 @@ import {
 import {
   ISTANBUL_OFFER_UNIT_LABELS,
   istanbulBookableOffers,
+  istanbulServiceFee,
   isIstanbulBoat,
   readIstanbulProfile,
   toBoatDetailViewModel,
@@ -36,7 +37,7 @@ import { buildRules } from '@/components/listing/listingRules'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { fetchAvailability, submitBooking, type BlockedRange } from '@/lib/api'
-import { checkoutHref, depositRatio, estimatePrice, hourRulesOf, hoursAreValid, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
+import { checkoutHref, depositRatio, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
 import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, toISODate } from '@/lib/boatFormat'
 import { listingPathOfDetail } from '@/lib/listingUrl'
 import { toRentalType } from '@/lib/pricing'
@@ -154,7 +155,7 @@ export default function CheckoutClient({ boat, search }: Props) {
     )
   }, [trip, ready, boat.id, price?.listingModelKey, hourly])
 
-  const estimate = estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime, boat.dayPrices)
+  const estimate = estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime, boat.dayPrices, hourPricesOf(rulesMap))
   const depositKey = rulesMap?.deposit_type_payment_before
   const ratio = depositRatio(depositKey)
   const canSplit = !!ratio && ratio < 1
@@ -168,7 +169,10 @@ export default function CheckoutClient({ boat, search }: Props) {
   const offerCost = (o: IstanbulOffer) => (o.unit === 'person' ? o.price * trip.guests : o.unit === 'hour' ? o.price * tripHours : o.price)
   const pickedOffers = offers.filter(o => picked.includes(o.id))
   const extrasTotal = pickedOffers.reduce((sum, o) => sum + offerCost(o), 0)
-  const totalAmount = estimate ? estimate.total + extrasTotal : null
+  // Servis ücreti (İstanbul): tutarı yazılıysa toplama girer, yazılmadıysa kaptan bildirir.
+  const serviceFee = useMemo(() => istanbulServiceFee(rulesMap), [rulesMap])
+  const feeTotal = serviceFee?.amount ? serviceFee.amount * (serviceFee.unit === 'person' ? trip.guests : 1) : 0
+  const totalAmount = estimate ? estimate.total + feeTotal + extrasTotal : null
   const rules = useMemo(
     () => buildRules(boat.structuredRules as Record<string, unknown> | null, model.contactForFuelCost, model.fuelCostNote),
     [boat.structuredRules, model.contactForFuelCost, model.fuelCostNote],
@@ -284,6 +288,12 @@ export default function CheckoutClient({ boat, search }: Props) {
     : estimate
       ? `${estimate.unitPrice != null ? `${formatMoney(estimate.unitPrice, price.currency)} × ` : ''}${estimate.label}`
       : listingModelLabel(price.listingModelKey, price.listingModelLabel)
+  const feeRow = serviceFee?.charged ? (
+    <div>
+      <dt>Servis ücreti</dt>
+      <dd>{serviceFee.amount ? money(feeTotal) : 'Kaptan bildirir'}</dd>
+    </div>
+  ) : null
   const extrasRows = pickedOffers.map(o => (
     <div key={o.id}>
       <dt>{o.name}</dt>
@@ -345,6 +355,7 @@ export default function CheckoutClient({ boat, search }: Props) {
               <dt>{baseLabel}</dt>
               <dd>{estimate ? money(estimate.total) : money(price.price)}</dd>
             </div>
+            {feeRow}
             {/* Çok ekstra seçilince özet uzamasın: tek satırda toplanır, ayrıntısı fiyat dökümünde. */}
             {pickedOffers.length > 2 ? (
               <div>
@@ -398,6 +409,7 @@ export default function CheckoutClient({ boat, search }: Props) {
           <dt>{baseLabel}</dt>
           <dd>{estimate ? money(estimate.total) : money(price.price)}</dd>
         </div>
+        {feeRow}
         {extrasRows}
         {totalAmount != null && canSplit && payWhen === 'split' && (
           <>
@@ -500,7 +512,7 @@ export default function CheckoutClient({ boat, search }: Props) {
     ? null
     : (rules.schedules.find(s => (s.title === 'Günlük kiralama') === (price?.listingModelKey === 'daily')) ?? rules.schedules[0] ?? null)
   const ruleItems: { key: string; icon: LucideIcon; text: string }[] = []
-  if (model.cancellationLabel) ruleItems.push({ key: 'cancel', icon: CalendarCheck, text: `${model.cancellationLabel} politikası geçerlidir.` })
+  if (model.cancellationLabel) ruleItems.push({ key: 'cancel', icon: CalendarCheck, text: model.cancellationText ? `${model.cancellationLabel}: ${model.cancellationText}` : `${model.cancellationLabel} politikası geçerlidir.` })
   if (schedule?.checkIn) ruleItems.push({ key: 'schedule', icon: Sailboat, text: `Giriş ${schedule.checkIn}, çıkış ${schedule.checkOut ?? '—'}.` })
   for (const h of rules.house) ruleItems.push({ key: h.label, icon: ShieldCheck, text: houseRuleText(h) })
 

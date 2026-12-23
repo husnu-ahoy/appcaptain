@@ -1,7 +1,10 @@
 "use client";
 
 import { configureBoatWizardApi, Wizard } from "@ahoy/boat-wizard";
+import { useMemo } from "react";
 import { api, uploadToStorage } from "../lib/api";
+import { useProfile } from "../lib/hooks";
+import { listingPreviewOptions } from "../lib/listing-preview";
 
 // The shared wizard calls the captain's own endpoints (/boats/...) with the
 // captain's session; uploads go through the Supabase client as before.
@@ -12,5 +15,7 @@ configureBoatWizardApi({ ...api, uploadToStorage });
  * (CaptainTopNav), so the wizard's bar has no logo and does not stick.
  */
 export function CaptainBoatWizard({ boatId }: { boatId: string }) {
-  return <Wizard boatId={boatId} embedded />;
+  const { data: profile } = useProfile();
+  const listingPreview = useMemo(() => listingPreviewOptions(profile), [profile]);
+  return <Wizard boatId={boatId} listingPreview={listingPreview} embedded />;
 }

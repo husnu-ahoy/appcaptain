@@ -2,6 +2,8 @@
 
 import {
   BOAT_BRAND_CATEGORY_LABELS,
+  CUSTOM_BUILT_BRAND_NAME,
+  CUSTOM_BUILT_MODEL_NAME,
   GULET_BRAND_NAME,
   NOT_IN_LIST,
   type BoatBrandCategory,
@@ -22,6 +24,9 @@ export interface BrandModelPendingRequest {
   requestedModel?: string | null;
 }
 
+/** "Özel yapım" seçeneğinin listedeki değeri (katalogda karşılığı yok). */
+const CUSTOM_BUILT_OPTION = "__CUSTOM_BUILT__";
+
 const BRAND_KEYS = new Set(["manufacturer_brand", "model"]);
 
 export function isBrandModelFieldKey(key: string): boolean {
@@ -34,6 +39,7 @@ export function BrandModelFields({
   onChange,
   onPendingRequestChange,
   isGulet,
+  allowCustomBuilt = false,
   fieldErrors,
 }: {
   boatTypeKey: string;
@@ -41,6 +47,8 @@ export function BrandModelFields({
   onChange: (key: string, value: string) => void;
   onPendingRequestChange?: (request: BrandModelPendingRequest | null) => void;
   isGulet: boolean;
+  /** Marka listesinde "Özel yapım" seçeneği (İstanbul ilanları). */
+  allowCustomBuilt?: boolean;
   fieldErrors?: FieldErrorsMap;
 }) {
   const [brands, setBrands] = useState<BoatBrandDTO[]>([]);
@@ -52,6 +60,18 @@ export function BrandModelFields({
   const [brandMode, setBrandMode] = useState<"catalog" | "custom">("catalog");
   const [modelMode, setModelMode] = useState<"catalog" | "custom">("catalog");
   const [selectedBrandId, setSelectedBrandId] = useState("");
+
+  const customBuilt =
+    allowCustomBuilt && !isGulet && (values.manufacturer_brand ?? "").trim() === CUSTOM_BUILT_BRAND_NAME;
+
+  // Özel yapımda model de bellidir; "listede yok" modu kapanır.
+  useEffect(() => {
+    if (!customBuilt) return;
+    setBrandMode("catalog");
+    setModelMode("catalog");
+    setSelectedBrandId("");
+    if (!(values.model ?? "").trim()) onChange("model", CUSTOM_BUILT_MODEL_NAME);
+  }, [customBuilt, values.model, onChange]);
 
   useEffect(() => {
     prefetchBrandCatalog().then(() => setCatalogReady(true));
@@ -84,7 +104,7 @@ export function BrandModelFields({
   }, [isGulet, values.manufacturer_brand, onChange]);
 
   useEffect(() => {
-    if (isGulet || brandsFor !== boatTypeKey) return;
+    if (isGulet || customBuilt || brandsFor !== boatTypeKey) return;
     const brandId = values.manufacturer_brand_id ?? "";
     const brandName = (values.manufacturer_brand ?? "").trim();
     const byId = brandId ? brands.find((b) => b.id === brandId) : undefined;
@@ -101,7 +121,7 @@ export function BrandModelFields({
     } else if (brandName) {
       setBrandMode("custom");
     }
-  }, [boatTypeKey, brandsFor, isGulet, brands, values.manufacturer_brand, values.manufacturer_brand_id, onChange]);
+  }, [boatTypeKey, brandsFor, isGulet, customBuilt, brands, values.manufacturer_brand, values.manufacturer_brand_id, onChange]);
 
   // Kayıtlı model adı katalogda varsa seçili gelir; yoksa yazı kutusunda kalır.
   useEffect(() => {
@@ -133,7 +153,7 @@ export function BrandModelFields({
   }, [selectedBrandId, brandMode, isGulet]);
 
   useEffect(() => {
-    if (isGulet) {
+    if (isGulet || customBuilt) {
       onPendingRequestChange?.(null);
       return;
     }
@@ -151,6 +171,7 @@ export function BrandModelFields({
     values.manufacturer_brand,
     values.model,
     isGulet,
+    customBuilt,
     onPendingRequestChange,
   ]);
 
@@ -162,6 +183,17 @@ export function BrandModelFields({
   }, [brands]);
 
   function selectBrand(brandId: string) {
+    if (brandId === CUSTOM_BUILT_OPTION) {
+      setBrandMode("catalog");
+      setModelMode("catalog");
+      setSelectedBrandId("");
+      setModels([]);
+      onChange("manufacturer_brand_id", "");
+      onChange("manufacturer_brand", CUSTOM_BUILT_BRAND_NAME);
+      onChange("model_id", "");
+      onChange("model", CUSTOM_BUILT_MODEL_NAME);
+      return;
+    }
     if (brandId === NOT_IN_LIST) {
       setBrandMode("custom");
       setSelectedBrandId("");
@@ -247,7 +279,7 @@ export function BrandModelFields({
             />
           ) : (
             <Select
-              value={selectedBrandId}
+              value={customBuilt ? CUSTOM_BUILT_OPTION : selectedBrandId}
               disabled={!catalogReady}
               error={!!fieldErrors?.manufacturer_brand}
               onChange={(e) => selectBrand(e.target.value)}
@@ -255,6 +287,7 @@ export function BrandModelFields({
             <option value="">
               {!catalogReady ? "Yükleniyor…" : "Marka seçin…"}
             </option>
+            {allowCustomBuilt ? <option value={CUSTOM_BUILT_OPTION}>{CUSTOM_BUILT_BRAND_NAME}</option> : null}
             {brandGroups.length > 1
               ? brandGroups.map(([category, items]) => (
                   <optgroup key={category} label={BOAT_BRAND_CATEGORY_LABELS[category]}>
@@ -291,7 +324,11 @@ export function BrandModelFields({
 
       <div data-field="model">
         <Field label="Model" error={fieldErrors?.model}>
-          {brandMode === "custom" || modelMode === "custom" ? (
+          {customBuilt ? (
+            <Select disabled value="custom">
+              <option value="custom">{values.model || CUSTOM_BUILT_MODEL_NAME}</option>
+            </Select>
+          ) : brandMode === "custom" || modelMode === "custom" ? (
             <Input
               value={values.model ?? ""}
               error={!!fieldErrors?.model}

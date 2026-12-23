@@ -31,7 +31,7 @@ const VALIDATION_FIELD_LABELS: Record<string, string> = {
   fullName: "Ad soyad",
   phone: "Telefon",
   companyName: "Şirket / işletme adı",
-  avatarUrl: "Profil fotoğrafı / logo",
+  avatarUrl: "Kaptan fotoğrafı",
   address: "Adres / konum",
   language: "Dil",
   // İstanbul tekne akışı

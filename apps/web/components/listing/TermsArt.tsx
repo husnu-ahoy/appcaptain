@@ -82,6 +82,26 @@ export const HourglassArt: TermsArt = props => {
   )
 }
 
+/* ---------- Fiyat etiketi: süreye özel fiyatlar ---------- */
+export const PriceTagArt: TermsArt = props => {
+  const p = usePrefix()
+  return (
+    <Frame {...props}>
+      <defs>
+        <Grad id={`${p}t`} from="#4FA3E8" to="#1F4FA8" />
+        <Grad id={`${p}k`} from="#FFC66B" to="#E8891A" vertical />
+      </defs>
+      <Shadow id={`${p}sh`} rx={16} />
+      <path d="M31 9h19a5 5 0 0 1 5 5v19a5 5 0 0 1-1.5 3.5L35 55a5 5 0 0 1-7 0L9.5 36.500a5 5 0 0 1 0-7L27.500 10.500A5 5 0 0 1 31 9z" fill={`url(#${p}t)`} />
+      <path d="M31 12h18" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity=".45" />
+      <circle cx="46" cy="18" r="4.200" fill="#fff" />
+      <circle cx="46" cy="18" r="2.200" fill={INK} opacity=".55" />
+      <circle cx="29" cy="35" r="10" fill={`url(#${p}k)`} />
+      <path d="M29 29.500V35l3.800 2.400" fill="none" stroke="#fff" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" />
+    </Frame>
+  )
+}
+
 /* ---------- Takvim gövdesi (teslim günü, iptal) ---------- */
 function CalendarBody({ p, badge }: { p: string; badge: ReactNode }) {
   return (

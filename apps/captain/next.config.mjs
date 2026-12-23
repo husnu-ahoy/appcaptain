@@ -2,6 +2,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
 import { contentSecurityPolicy } from "../../packages/config/csp.mjs";
+import { previewSiteOrigin } from "../../packages/config/preview.mjs";
 
 // Load env from the monorepo root so we keep a single .env file.
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +20,7 @@ const securityHeaders = [
       apiUrl: process.env.NEXT_PUBLIC_API_URL,
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
       dev: process.env.NODE_ENV === "development",
+      frames: [previewSiteOrigin()],
     }),
   },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -39,6 +41,8 @@ const nextConfig = {
   outputFileTracingRoot: resolve(__dirname, "../.."),
   transpilePackages: ["@ahoy/ui", "@ahoy/shared", "@ahoy/boat-wizard"],
   env: {
+    // İlan önizlemesinin açacağı site (packages/config/preview.mjs).
+    NEXT_PUBLIC_WEB_URL: previewSiteOrigin(),
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,

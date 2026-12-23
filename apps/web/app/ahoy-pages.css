@@ -4362,3 +4362,12 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc--compact .sh-pc-vgrid h3 { font-size: 18px; line-height: 24px; }
   .sh-pc--compact .sh-pc-vgrid p { font-size: 15px; line-height: 23px; }
 }
+
+/* Süreye özel fiyatlar (İstanbul, rezervasyon kartı) */
+.sh-bk-hours { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; margin: 14px 0 0; padding: 0; list-style: none; }
+.sh-bk-hours li { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; line-height: 20px; color: #5D6470; }
+.sh-bk-hours b { font-weight: 700; color: var(--sh-ink); font-variant-numeric: tabular-nums; }
+
+/* Kaptan panelindeki ilan önizlemesi (/onizleme): yalnız tekne sayfası, sitenin üst menüsü ve alt bilgisi yok */
+body:has(.sh-preview) > :not(main):not(.sh-bk-top):not(.sh-modal-overlay):not(script) { display: none; }
+.sh-preview-wait { padding: 120px 24px; text-align: center; color: #5D6470; }

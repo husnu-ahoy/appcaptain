@@ -27,7 +27,7 @@ export function getProfile(userId: string) {
 
 export function updateProfile(userId: string, input: ProfileSetupInput) {
   if (!isAvatarUrlInProject(input.avatarUrl)) {
-    throw badRequest("Profil fotoğrafı bu projenin Supabase depolamasında olmalı");
+    throw badRequest("Kaptan fotoğrafı bu projenin Supabase depolamasında olmalı");
   }
   return profileRepository.updateOwnerProfile(userId, input);
 }
