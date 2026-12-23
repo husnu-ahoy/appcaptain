@@ -4,11 +4,12 @@ import { hello } from "./format.js";
 
 export function captainPasswordReset(opts: { name: string | null; url: string; validMinutes: number }): RenderedEmail {
   return renderEmail({
-    subject: "Şifreni sıfırla – Ahoy Kaptan",
+    subject: "Şifreni sıfırla – AhoyBoat Kaptan",
     preheader: "Yeni şifreni belirlemek için bağlantı içeride.",
+    side: "Kaptan",
     heading: "Şifreni sıfırla",
     greeting: hello(opts.name, "kaptan"),
-    paragraphs: ["Ahoy kaptan hesabın için şifre sıfırlama isteği aldık. Yeni şifreni belirlemek için aşağıdaki düğmeye tıkla."],
+    paragraphs: ["AhoyBoat kaptan hesabın için şifre sıfırlama isteği aldık. Yeni şifreni belirlemek için aşağıdaki düğmeye tıkla."],
     button: { label: "Yeni şifre belirle", url: opts.url },
     notes: [
       `Bağlantı ${opts.validMinutes} dakika geçerli ve yalnızca bir kez kullanılabilir.`,
@@ -20,11 +21,12 @@ export function captainPasswordReset(opts: { name: string | null; url: string; v
 
 export function captainPasswordChanged(opts: { name: string | null }): RenderedEmail {
   return renderEmail({
-    subject: "Şifren değiştirildi – Ahoy Kaptan",
+    subject: "Şifren değiştirildi – AhoyBoat Kaptan",
+    side: "Kaptan",
     heading: "Şifren değiştirildi",
     greeting: hello(opts.name, "kaptan"),
     paragraphs: [
-      "Ahoy kaptan hesabının şifresi az önce değiştirildi ve açık oturumların kapatıldı.",
+      "AhoyBoat kaptan hesabının şifresi az önce değiştirildi ve açık oturumların kapatıldı.",
       "Bu değişikliği sen yapmadıysan hemen destek ekibimize yaz.",
     ],
     button: { label: "Giriş yap", url: captainUrl("/giris") },
@@ -34,16 +36,25 @@ export function captainPasswordChanged(opts: { name: string | null }): RenderedE
 
 export function captainWelcome(opts: { name: string | null }): RenderedEmail {
   return renderEmail({
-    subject: "Ahoy'a hoş geldin, kaptan",
+    subject: "AhoyBoat'a hoş geldin, kaptan",
     preheader: "İlk ilanını oluştur, incelemeden sonra yayına girsin.",
-    heading: "Ahoy'a hoş geldin",
+    side: "Kaptan",
+    art: "wave",
+    heading: "AhoyBoat'a hoş geldin",
     greeting: hello(opts.name, "kaptan"),
     paragraphs: [
-      "Kaptan hesabın hazır. İlk ilanını oluşturup incelemeye gönderdiğinde ekibimiz kontrol eder; onaylanınca ilanın yayına girer ve misafirler rezervasyon talebi gönderebilir.",
-      "Rezervasyon talepleri ve misafir mesajları geldiğinde sana e-postayla haber vereceğiz.",
+      "Kaptan hesabın hazır. Şimdi ilk ilanını oluşturabilirsin.",
     ],
+    steps: {
+      title: "İlanın nasıl yayına girer?",
+      items: [
+        { icon: "edit", text: "İlanını oluştur ve incelemeye gönder." },
+        { icon: "check", text: "Ekibimiz ilanını kontrol eder; onaylanınca ilanın yayına girer." },
+        { icon: "date", text: "Misafirler rezervasyon talebi gönderir. Talep ve mesajları sana e-postayla haber veririz." },
+      ],
+    },
     button: { label: "İlanını oluştur", url: captainUrl("/teknelerim/yeni") },
-    footer: "Bu e-postayı Ahoy'da kaptan hesabı açtığın için aldın.",
+    footer: "Bu e-postayı AhoyBoat'ta kaptan hesabı açtığın için aldın.",
   });
 }
 
@@ -79,21 +90,30 @@ export function captainAccountInvite(opts: {
         ? "İlanların da hazırlandı; aşağıda durumlarını görebilirsin."
         : "Giriş yaptıktan sonra ilk ilanını oluşturabilirsin.";
   return renderEmail({
-    subject: "Kaptan hesabın hazır – Ahoy",
+    subject: "Kaptan hesabın hazır – AhoyBoat",
     preheader: "Şifreni belirle, kaptan paneline giriş yap.",
+    side: "Kaptan",
+    art: "wave",
     heading: opts.reason === "team" ? "Kaptan hesabın oluşturuldu" : "Kaptan hesabını etkinleştir",
     greeting: hello(opts.name, "kaptan"),
     paragraphs: [
       opts.reason === "team"
-        ? `Ahoy ekibi senin için bir kaptan hesabı açtı; kaydın başarıyla tamamlandı. ${listingLine}`
+        ? `AhoyBoat ekibi senin için bir kaptan hesabı açtı; kaydın başarıyla tamamlandı. ${listingLine}`
         : `Kaptan hesabın için henüz şifre belirlenmemiş. Aşağıdaki düğmeyle şifreni belirleyip giriş yapabilirsin.`,
-      "Şifreni belirledikten sonra kaptan panelinden ilanlarını düzenleyebilir, rezervasyon taleplerini ve misafir mesajlarını yönetebilir, profil bilgilerini ve şifreni istediğin zaman değiştirebilirsin.",
     ],
     details: [
-      { label: "Giriş e-postan", value: opts.email },
-      ...boats.map((b) => ({ label: b.title || "İsimsiz ilan", value: LISTING_STATUS_LABEL[b.status] ?? b.status })),
+      { icon: "mail" as const, label: "Giriş e-postan", value: opts.email },
+      ...boats.map((b) => ({ icon: "boat" as const, label: b.title || "İsimsiz ilan", value: LISTING_STATUS_LABEL[b.status] ?? b.status })),
     ],
-    quote: opts.note?.trim() ? { label: "Ahoy ekibinden not", text: opts.note.trim() } : undefined,
+    quote: opts.note?.trim() ? { label: "AhoyBoat ekibinden not", text: opts.note.trim() } : undefined,
+    steps: {
+      title: "Kaptan panelinde neler yaparsın?",
+      items: [
+        { icon: "boat", text: "İlanlarını düzenlersin." },
+        { icon: "date", text: "Rezervasyon taleplerini ve takvimini yönetirsin." },
+        { icon: "chat", text: "Misafirlerin mesajlarını yanıtlarsın." },
+      ],
+    },
     button: { label: "Şifreni belirle ve giriş yap", url: opts.url },
     notes: [
       `Bağlantı ${opts.validDays} gün geçerli ve yalnızca bir kez kullanılabilir.`,
@@ -101,14 +121,16 @@ export function captainAccountInvite(opts: {
     ],
     footer:
       opts.reason === "team"
-        ? "Bu e-postayı Ahoy ekibi senin adına bir kaptan hesabı açtığı için aldın. Bir yanlışlık olduğunu düşünüyorsan destek ekibimize yaz."
+        ? "Bu e-postayı AhoyBoat ekibi senin adına bir kaptan hesabı açtığı için aldın. Bir yanlışlık olduğunu düşünüyorsan destek ekibimize yaz."
         : "Bu e-postayı kaptan hesabın için giriş bağlantısı istendiği için aldın. Bu isteği sen yapmadıysan e-postayı yok say.",
   });
 }
 
 export function captainAccountActivated(opts: { name: string | null }): RenderedEmail {
   return renderEmail({
-    subject: "Kaptan hesabın etkin – Ahoy",
+    subject: "Kaptan hesabın etkin – AhoyBoat",
+    side: "Kaptan",
+    art: "happy",
     heading: "Hesabın etkinleştirildi",
     greeting: hello(opts.name, "kaptan"),
     paragraphs: [

@@ -58,7 +58,10 @@ async function changeBoatStatus(
 ) {
   const boat = await prisma.boat.findUnique({
     where: { id: boatId },
-    include: { owner: { select: { email: true, fullName: true } } },
+    include: {
+      owner: { select: { email: true, fullName: true } },
+      photos: { select: { publicUrl: true }, orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }], take: 1 },
+    },
   });
   if (!boat) throw notFound("İlan bulunamadı");
   if (status === "REJECTED" && !rejectionReason) throw badRequest("Reddetme sebebini yaz; kaptana e-postayla gönderilir.");
@@ -87,11 +90,12 @@ async function changeBoatStatus(
 
   // Both return false when mail is not configured or the provider refuses.
   let emailSent = false;
-  const boatTitle = boat.title ?? "İlanınız";
+  const photoUrl = boat.photos?.[0]?.publicUrl ?? null;
+  const boatTitle = boat.title?.trim() || "İsimsiz tekne";
   if (boat.owner.email && status === "REJECTED") {
-    emailSent = await sendBoatRejectionEmail({ to: boat.owner.email, boatTitle, rejectionReason: rejectionReason! });
+    emailSent = await sendBoatRejectionEmail({ to: boat.owner.email, boatTitle, rejectionReason: rejectionReason!, photoUrl });
   } else if (boat.owner.email && status === "ACTIVE" && boat.status !== "ACTIVE") {
-    emailSent = await sendBoatApprovalEmail({ to: boat.owner.email, boatTitle });
+    emailSent = await sendBoatApprovalEmail({ to: boat.owner.email, boatTitle, boatId, photoUrl });
   }
 
   await createAuditLog({

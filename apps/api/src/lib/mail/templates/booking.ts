@@ -1,4 +1,4 @@
-import { renderEmail, type RenderedEmail } from "../layout.js";
+import { renderEmail, type EmailBody, type MailRow, type RenderedEmail } from "../layout.js";
 import { captainUrl, webUrl } from "../links.js";
 import { RENTAL_TYPE_LABEL, bookingWhen, bookingWhenShort, hello, money, reference } from "./format.js";
 
@@ -18,39 +18,61 @@ export interface BookingMailData {
   message: string | null;
   rejectionNote: string | null;
   captainName: string | null;
+  photoUrl?: string | null;
 }
 
-function details(b: BookingMailData, opts: { withGuest?: boolean; priceLabel: string }) {
-  const rows = [
-    ...(opts.withGuest ? [{ label: "Misafir", value: b.guestName }] : []),
-    { label: "Tekne", value: b.boatTitle },
-    { label: "Tarih", value: bookingWhen(b) },
-    { label: "Kiralama", value: RENTAL_TYPE_LABEL[b.rentalType] ?? b.rentalType },
-    { label: "Kişi", value: String(b.guestCount) },
-  ];
+/** The booking as one card: boat photo and name, then what, when and how much. */
+function bookingCard(b: BookingMailData, opts: { withGuest?: boolean; priceLabel: string }): Pick<EmailBody, "card" | "details" | "total"> {
   const price = money(b.totalPrice, b.currency);
-  if (price) rows.push({ label: opts.priceLabel, value: price });
-  rows.push({ label: "Talep no", value: reference(b.id) });
-  return rows;
+  const rows: MailRow[] = [
+    ...(opts.withGuest ? [{ icon: "user", label: "Misafir", value: b.guestName } as const] : []),
+    { icon: "date", label: "Tarih", value: bookingWhen(b) },
+    { icon: "boat", label: "Kiralama", value: RENTAL_TYPE_LABEL[b.rentalType] ?? b.rentalType },
+    { icon: "guests", label: "Kişi", value: String(b.guestCount) },
+    { icon: "ref", label: "Talep no", value: reference(b.id) },
+  ];
+  return {
+    card: { label: "Tekne", title: b.boatTitle, photoUrl: b.photoUrl },
+    details: rows,
+    ...(price ? { total: { label: opts.priceLabel, value: price } } : {}),
+  };
 }
 
-const GUEST_FOOTER = "Bu e-postayı Ahoy'daki rezervasyon talebinle ilgili olduğu için aldın.";
-const CAPTAIN_FOOTER = "Bu e-postayı Ahoy'daki teknenle ilgili bir rezervasyon için aldın.";
+/** For cancelled and declined bookings: just the boat, the day and the reference. */
+function shortCard(b: BookingMailData): Pick<EmailBody, "card" | "details"> {
+  return {
+    card: { label: "Tekne", title: b.boatTitle },
+    details: [
+      { icon: "date", label: "Tarih", value: bookingWhen(b) },
+      { icon: "ref", label: "Talep no", value: reference(b.id) },
+    ],
+  };
+}
+
+const GUEST_FOOTER = "Bu e-postayı AhoyBoat'taki rezervasyon talebinle ilgili olduğu için aldın.";
+const CAPTAIN_FOOTER = "Bu e-postayı AhoyBoat'taki teknenle ilgili bir rezervasyon için aldın.";
 
 export function guestRequestReceived(b: BookingMailData): RenderedEmail {
   return renderEmail({
     subject: `Talebin alındı: ${b.boatTitle}`,
     preheader: "Kaptan talebini inceliyor; yanıt gelince sana haber vereceğiz.",
+    art: "wave",
     heading: "Rezervasyon talebin kaptana iletildi",
     greeting: hello(b.guestName),
     paragraphs: [
-      `${b.boatTitle} için gönderdiğin talebi aldık ve kaptana ilettik. Kaptan talebini onayladığında ya da reddettiğinde sana e-posta göndereceğiz.`,
-      "Bu aşamada hiçbir ödeme alınmadı. Ödeme, kaptan talebi onayladıktan sonra yapılır.",
+      `${b.boatTitle} için gönderdiğin talebi aldık ve kaptana ilettik. Bu aşamada hiçbir ödeme alınmadı.`,
     ],
-    details: details(b, { priceLabel: "Tahmini tutar" }),
+    ...bookingCard(b, { priceLabel: "Tahmini tutar" }),
     quote: b.message ? { label: "Kaptana notun", text: b.message } : undefined,
-    button: { label: "Rezervasyonlarım", url: webUrl("/rezervasyonlarim") },
-    notes: ["Kaptanın bir sorusu olursa Mesajlarım bölümünden sana yazar; yanıtını oradan verebilirsin."],
+    steps: {
+      title: "Sırada ne var?",
+      items: [
+        { icon: "time", text: "Kaptan talebini inceler. Onayladığında ya da reddettiğinde sana e-posta göndeririz." },
+        { icon: "chat", text: "Kaptanın bir sorusu olursa Mesajlarım bölümünden sana yazar; yanıtını oradan verebilirsin." },
+        { icon: "pay", text: "Ödeme, kaptan talebi onayladıktan sonra yapılır." },
+      ],
+    },
+    button: { label: "Talebimi gör", url: webUrl("/rezervasyonlarim") },
     footer: GUEST_FOOTER,
   });
 }
@@ -59,15 +81,16 @@ export function captainNewRequest(b: BookingMailData): RenderedEmail {
   return renderEmail({
     subject: `Yeni rezervasyon talebi: ${b.boatTitle} (${bookingWhenShort(b)})`,
     preheader: `${b.guestName}, ${b.guestCount} kişi için talep gönderdi.`,
+    side: "Kaptan",
     heading: "Yeni bir rezervasyon talebin var",
     greeting: hello(b.captainName, "kaptan"),
     paragraphs: [
-      `${b.guestName}, ${b.boatTitle} için rezervasyon talebi gönderdi. Talebi kaptan panelinden onaylayabilir ya da reddedebilirsin.`,
-      "Hızlı yanıt, misafirin planını kesinleştirmesini kolaylaştırır.",
+      `${b.guestName}, ${b.boatTitle} için rezervasyon talebi gönderdi. Talebi kaptan panelinden onaylayabilir ya da reddedebilirsin. Hızlı yanıt, misafirin planını kesinleştirmesini kolaylaştırır.`,
     ],
-    details: details(b, { withGuest: true, priceLabel: "Tahmini tutar" }),
+    ...bookingCard(b, { withGuest: true, priceLabel: "Tahmini tutar" }),
     quote: b.message ? { label: "Misafirin notu", text: b.message } : undefined,
     button: { label: "Talebi incele", url: captainUrl("/rezervasyonlar") },
+    secondary: { label: "Mesajlar", url: captainUrl("/mesajlar") },
     footer: CAPTAIN_FOOTER,
   });
 }
@@ -76,15 +99,23 @@ export function guestApproved(b: BookingMailData): RenderedEmail {
   return renderEmail({
     subject: `Rezervasyonun onaylandı: ${b.boatTitle}`,
     preheader: `${bookingWhenShort(b)} için kaptan talebini onayladı.`,
+    art: "happy",
     heading: "Rezervasyonun onaylandı",
     greeting: hello(b.guestName),
     paragraphs: [
       `Kaptan, ${b.boatTitle} için gönderdiğin rezervasyon talebini onayladı.`,
-      "Ödeme ve buluşma ayrıntıları için kaptan seninle iletişime geçecek. Sorularını Mesajlarım bölümünden kaptana yazabilirsin.",
     ],
-    details: details(b, { priceLabel: "Toplam tutar" }),
+    ...bookingCard(b, { priceLabel: "Toplam tutar" }),
+    steps: {
+      title: "Sırada ne var?",
+      items: [
+        { icon: "pay", text: "Kaptan, ödeme ve buluşma ayrıntıları için seninle iletişime geçer." },
+        { icon: "chat", text: "Sorularını Mesajlarım bölümünden kaptana yazabilirsin." },
+        { icon: "edit", text: "Planın değişirse en kısa sürede kaptana ya da destek ekibimize haber ver." },
+      ],
+    },
     button: { label: "Rezervasyonu gör", url: webUrl("/rezervasyonlarim") },
-    notes: ["Planın değişirse en kısa sürede kaptana ya da destek ekibimize haber ver."],
+    secondary: { label: "Kaptana yaz", url: webUrl("/mesajlarim") },
     footer: GUEST_FOOTER,
   });
 }
@@ -93,12 +124,14 @@ export function guestRejected(b: BookingMailData): RenderedEmail {
   return renderEmail({
     subject: `Talebin onaylanmadı: ${b.boatTitle}`,
     preheader: "Bu talep için hiçbir ödeme alınmadı.",
+    art: "sad",
     heading: "Rezervasyon talebin onaylanmadı",
     greeting: hello(b.guestName),
     paragraphs: [
-      `Üzgünüz, kaptan ${b.boatTitle} için ${bookingWhen(b)} tarihli talebini onaylayamadı.`,
-      "Bu talep için hiçbir ödeme alınmadı. Aynı tarihler için başka teknelere göz atabilirsin.",
+      `Üzgünüz, kaptan ${b.boatTitle} için gönderdiğin talebi onaylayamadı. Bu talep için hiçbir ödeme alınmadı.`,
+      "Aynı tarihler için başka teknelere göz atabilirsin.",
     ],
+    ...shortCard(b),
     quote: b.rejectionNote ? { label: "Kaptanın notu", text: b.rejectionNote } : undefined,
     button: { label: "Diğer teknelere bak", url: webUrl("/tekne-kiralama") },
     footer: GUEST_FOOTER,
@@ -110,13 +143,13 @@ export function guestCancelled(b: BookingMailData): RenderedEmail {
   return renderEmail({
     subject: `Rezervasyonun iptal edildi: ${b.boatTitle}`,
     preheader: `${bookingWhenShort(b)} tarihli rezervasyonun iptal edildi.`,
+    art: "sad",
     heading: "Rezervasyonun iptal edildi",
     greeting: hello(b.guestName),
     paragraphs: [
-      `${b.boatTitle} için ${bookingWhen(b)} tarihli rezervasyonun iptal edildi.`,
-      "Bir sorunun olursa bu e-postayı yanıtlayarak destek ekibimize yazabilirsin.",
+      `${b.boatTitle} için ${bookingWhenShort(b)} tarihli rezervasyonun iptal edildi. Bir sorunun olursa bu e-postayı yanıtlayarak destek ekibimize yazabilirsin.`,
     ],
-    details: [{ label: "Talep no", value: reference(b.id) }],
+    ...shortCard(b),
     button: { label: "Diğer teknelere bak", url: webUrl("/tekne-kiralama") },
     footer: GUEST_FOOTER,
   });
@@ -125,11 +158,12 @@ export function guestCancelled(b: BookingMailData): RenderedEmail {
 export function captainCancelled(b: BookingMailData): RenderedEmail {
   return renderEmail({
     subject: `Rezervasyon iptal edildi: ${b.boatTitle} (${bookingWhenShort(b)})`,
+    side: "Kaptan",
     heading: "Bir rezervasyon iptal edildi",
     greeting: hello(b.captainName, "kaptan"),
-    paragraphs: [`${b.guestName} adına ${bookingWhen(b)} tarihli ${b.boatTitle} rezervasyonu Ahoy tarafından iptal edildi.`],
-    details: [{ label: "Talep no", value: reference(b.id) }],
-    button: { label: "Rezervasyonlar", url: captainUrl("/rezervasyonlar") },
+    paragraphs: [`${b.guestName} adına yapılan rezervasyon AhoyBoat tarafından iptal edildi.`],
+    ...shortCard(b),
+    button: { label: "Rezervasyonlarım", url: captainUrl("/rezervasyonlar") },
     footer: CAPTAIN_FOOTER,
   });
 }

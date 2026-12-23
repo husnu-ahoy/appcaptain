@@ -45,7 +45,7 @@ export function mailProvider(): "resend" | "smtp" | null {
 
 export function mailFrom(): string {
   if (env.MAIL_FROM) return env.MAIL_FROM;
-  return env.SMTP_FROM.includes("<") ? env.SMTP_FROM : `Ahoy <${env.SMTP_FROM}>`;
+  return env.SMTP_FROM.includes("<") ? env.SMTP_FROM : `AhoyBoat <${env.SMTP_FROM}>`;
 }
 
 export function isEmailAddress(value: string | null | undefined): value is string {

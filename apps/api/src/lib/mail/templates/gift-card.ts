@@ -20,23 +20,24 @@ export interface GiftCardRequestMail {
 export function giftCardRequestForTeam(r: GiftCardRequestMail): RenderedEmail {
   return renderEmail({
     subject: `Hediye kartı talebi: ${money(r.amount, "TRY")} [${reference(r.ticketId)}]`,
+    side: "Ekip",
     heading: "Yeni hediye kartı talebi",
     paragraphs: [
       "Web sitesinden bir hediye kartı talebi geldi. Ödeme bağlantısını ve kart kodunu gönderene sen ilet; site para tahsil etmedi.",
     ],
     details: [
-      { label: "Tutar", value: money(r.amount, "TRY") ?? `${r.amount} TL` },
-      ...(r.design ? [{ label: "Kart tasarımı", value: r.design }] : []),
-      { label: "Alıcı", value: r.recipientName },
-      { label: "Alıcının e-postası", value: r.recipientEmail ?? "Yazılmadı: kodu gönderene ilet" },
-      { label: "Gönderen", value: r.senderName },
-      { label: "Gönderenin e-postası", value: r.senderEmail },
-      ...(r.senderPhone ? [{ label: "Telefon", value: r.senderPhone }] : []),
-      { label: "Talep no", value: reference(r.ticketId) },
+      { icon: "gift", label: "Tutar", value: money(r.amount, "TRY") ?? `${r.amount} TL` },
+      ...(r.design ? [{ icon: "tag" as const, label: "Kart tasarımı", value: r.design }] : []),
+      { icon: "user", label: "Alıcı", value: r.recipientName },
+      { icon: "mail", label: "Alıcının e-postası", value: r.recipientEmail ?? "Yazılmadı: kodu gönderene ilet" },
+      { icon: "user", label: "Gönderen", value: r.senderName },
+      { icon: "mail", label: "Gönderenin e-postası", value: r.senderEmail },
+      ...(r.senderPhone ? [{ icon: "phone" as const, label: "Telefon", value: r.senderPhone }] : []),
+      { icon: "ref", label: "Talep no", value: reference(r.ticketId) },
     ],
     ...(r.message ? { quote: { label: "Karttaki mesaj", text: r.message } } : {}),
     button: { label: "Destek talepleri", url: adminUrl("/support") },
-    footer: "Bu e-postayı Ahoy ekibine gelen hediye kartı talepleri için aldın.",
+    footer: "Bu e-postayı AhoyBoat ekibine gelen hediye kartı talepleri için aldın.",
   });
 }
 
@@ -47,18 +48,19 @@ export function giftCardRequestForTeam(r: GiftCardRequestMail): RenderedEmail {
 export function giftCardRequestReceived(opts: { ticketId: string; amount: number }): RenderedEmail {
   return renderEmail({
     subject: `Hediye kartı talebin alındı [${reference(opts.ticketId)}]`,
+    art: "wave",
     heading: "Hediye kartı talebin alındı",
     greeting: hello(null),
     paragraphs: [
-      "Talebini aldık. Ahoy ekibi ödeme adımını ve hediye kartı kodunu e-postayla sana iletecek.",
+      "Talebini aldık. AhoyBoat ekibi ödeme adımını ve hediye kartı kodunu e-postayla sana iletecek.",
       "Ödeme tamamlanmadan kart kodu oluşturulmaz; bu e-posta bir ödeme ya da kart değildir.",
     ],
     details: [
-      { label: "Tutar", value: money(opts.amount, "TRY") ?? `${opts.amount} TL` },
-      { label: "Talep no", value: reference(opts.ticketId) },
+      { icon: "gift", label: "Tutar", value: money(opts.amount, "TRY") ?? `${opts.amount} TL` },
+      { icon: "ref", label: "Talep no", value: reference(opts.ticketId) },
     ],
-    button: { label: "Hediye kartı", url: webUrl("/hediye-karti") },
+    button: { label: "Hediye kartı sayfası", url: webUrl("/hediye-karti") },
     notes: ["Bu talebi sen oluşturmadıysan bu e-postayı yok sayabilirsin."],
-    footer: "Bu e-postayı bu adres için Ahoy'da bir hediye kartı talebi oluşturulduğu için aldın.",
+    footer: "Bu e-postayı bu adres için AhoyBoat'ta bir hediye kartı talebi oluşturulduğu için aldın.",
   });
 }

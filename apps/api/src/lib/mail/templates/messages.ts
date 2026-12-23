@@ -10,12 +10,13 @@ export interface MessageMailData {
 }
 
 const FOOTER =
-  "Bu e-postayı Ahoy'da sana yeni bir mesaj geldiği için aldın. Arka arkaya gelen mesajlar için tek e-posta gönderiyoruz.";
+  "Bu e-postayı AhoyBoat'ta sana yeni bir mesaj geldiği için aldın. Arka arkaya gelen mesajlar için tek e-posta gönderiyoruz.";
 
 export function newMessageForCaptain(m: MessageMailData): RenderedEmail {
   return renderEmail({
     subject: m.boatTitle ? `${m.senderName} sana yazdı: ${m.boatTitle}` : `${m.senderName} sana yazdı`,
     preheader: excerpt(m.content, 90),
+    side: "Kaptan",
     heading: "Yeni mesajın var",
     greeting: hello(m.recipientName, "kaptan"),
     paragraphs: [`${m.senderName}, ${m.boatTitle ?? "ilanın"} hakkında sana mesaj gönderdi.`],
@@ -33,7 +34,7 @@ export function newMessageForGuest(m: MessageMailData): RenderedEmail {
     greeting: hello(m.recipientName),
     paragraphs: [`${m.senderName}, ${m.boatTitle ?? "talebin"} hakkında sana mesaj gönderdi.`],
     quote: { label: m.senderName, text: excerpt(m.content, 600) },
-    button: { label: "Mesajlarım", url: webUrl("/mesajlarim") },
+    button: { label: "Mesajı yanıtla", url: webUrl("/mesajlarim") },
     footer: FOOTER,
   });
 }

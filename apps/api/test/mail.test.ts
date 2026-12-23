@@ -1,5 +1,6 @@
 import { after, before, beforeEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import type { FastifyInstance } from "fastify";
 import { startMockResend } from "./mail-mock-resend.ts";
 
@@ -19,7 +20,7 @@ for (const key of ["CAPTAIN_APP_URL", "WEB_APP_URL", "MAIL_FROM", "TURNSTILE_SEC
 const db = await import("@ahoy/database");
 const { env } = await import("../src/config/env.ts");
 const { esc, html, safeHref } = await import("../src/lib/mail/html.ts");
-const { renderEmail } = await import("../src/lib/mail/layout.ts");
+const { renderEmail, mailPhoto } = await import("../src/lib/mail/layout.ts");
 const { sendMail } = await import("../src/lib/mail/send.ts");
 const notify = await import("../src/lib/mail/notify.ts");
 const legacy = await import("../src/lib/email.ts");
@@ -96,6 +97,33 @@ describe("html and layout", () => {
   });
 });
 
+describe("photos and pictures", () => {
+  const stored = "https://abc.supabase.co/storage/v1/object/public/boat-photos/b1/kapak.webp";
+
+  test("only our own photos get into an e-mail", () => {
+    assert.equal(mailPhoto(stored), `https://www.ahoyboat.com/_next/image?url=${encodeURIComponent(stored)}&w=1200&q=75`);
+    assert.ok(mailPhoto("https://www.ahoyboat.com/home/hero.webp"));
+    for (const bad of ["https://evil.example/storage/v1/object/public/x.png", "https://evil.example/a.supabase.co/x", "http://abc.supabase.co/storage/v1/object/public/x.png", "javascript:alert(1)", "", null])
+      assert.equal(mailPhoto(bad), null, String(bad));
+    assert.ok(!/['()]/.test(mailPhoto(`${stored}');x:url('y`)!), "the address cannot leave the CSS url()");
+  });
+
+  test("the card shows the photo; without one it stays a plain card", () => {
+    const card = (photoUrl: string | null) => renderEmail({ subject: "S", heading: "H", card: { label: "Tekne", title: "Mavi <b>", photoUrl } });
+    assert.ok(card(stored).html.includes("_next/image?url="));
+    assert.ok(!card(null).html.includes("_next/image"));
+    assert.ok(card(null).html.includes("Mavi &lt;b&gt;") && card(null).text.includes("Tekne: Mavi <b>"));
+  });
+
+  test("every picture a template may name exists in apps/web/public/mail", () => {
+    const source = readFileSync(new URL("../src/lib/mail/layout.ts", import.meta.url), "utf8");
+    const names = (type: string) => [...source.match(new RegExp(`export type ${type} =([^;]+);`))![1]!.matchAll(/"([a-z]+)"/g)].map((m) => m[1]);
+    const files = ["logo", ...names("MailIcon").map((n) => `icon-${n}`), ...names("MailArt").map((n) => `ahoy-${n}`)];
+    assert.ok(files.length > 20);
+    for (const file of files) assert.ok(existsSync(new URL(`../../web/public/mail/${file}.png`, import.meta.url)), file);
+  });
+});
+
 describe("sending through Resend", () => {
   test("posts the e-mail with the key, sender, reply-to, tag and idempotency key", async () => {
     const ok = await sendMail({ to: "ayse@example.com", tag: "test", idempotencyKey: "k-1", ...renderEmail({ subject: "S", heading: "H" }) });
@@ -103,7 +131,7 @@ describe("sending through Resend", () => {
     const [mail] = resend.sent;
     assert.equal(mail!.headers.authorization, "Bearer re_test_key_not_real");
     assert.equal(mail!.headers["idempotency-key"], "k-1");
-    assert.equal(mail!.body.from, "Ahoy <noreply@ahoyboat.com>");
+    assert.equal(mail!.body.from, "AhoyBoat <noreply@ahoyboat.com>");
     assert.equal(mail!.body.reply_to, "destek@ahoyboat.com");
     assert.deepEqual(mail!.body.tags, [{ name: "category", value: "test" }]);
     assert.deepEqual(mail!.body.to, ["ayse@example.com"]);

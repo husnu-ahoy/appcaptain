@@ -13,12 +13,12 @@ import { prisma } from "@ahoy/database";
 import { mailProvider, sendMail } from "./mail/send.js";
 import * as admin from "./mail/templates/admin.js";
 
-export async function sendBoatRejectionEmail(opts: { to: string; boatTitle: string; rejectionReason: string }): Promise<boolean> {
-  return sendMail({ to: opts.to, tag: "boat-rejected", ...admin.boatRejected({ boatTitle: opts.boatTitle, reason: opts.rejectionReason }) });
+export async function sendBoatRejectionEmail(opts: { to: string; boatTitle: string; rejectionReason: string; photoUrl?: string | null }): Promise<boolean> {
+  return sendMail({ to: opts.to, tag: "boat-rejected", ...admin.boatRejected({ boatTitle: opts.boatTitle, reason: opts.rejectionReason, photoUrl: opts.photoUrl }) });
 }
 
-export async function sendBoatApprovalEmail(opts: { to: string; boatTitle: string }): Promise<boolean> {
-  return sendMail({ to: opts.to, tag: "boat-approved", ...admin.boatApproved({ boatTitle: opts.boatTitle }) });
+export async function sendBoatApprovalEmail(opts: { to: string; boatTitle: string; boatId?: string; photoUrl?: string | null }): Promise<boolean> {
+  return sendMail({ to: opts.to, tag: "boat-approved", ...admin.boatApproved(opts) });
 }
 
 /**
@@ -41,6 +41,7 @@ export async function sendModeratorNewListingEmail(opts: {
   boatTitle: string | null;
   ownerEmail: string | null;
   ownerName: string | null;
+  photoUrl?: string | null;
 }): Promise<boolean> {
   if (!mailProvider()) return false;
   try {

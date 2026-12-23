@@ -109,7 +109,7 @@ test("a link works once, signs every device out, and dies with the old password"
   assert.notEqual(currentHash, captain.passwordHash, "stored as a new bcrypt hash");
   assert.ok(currentHash.startsWith("$2"));
   assert.equal(revoked, 1, "refresh tokens revoked");
-  assert.equal(resend.sent[0]!.body.subject, "Şifren değiştirildi – Ahoy Kaptan");
+  assert.equal(resend.sent[0]!.body.subject, "Şifren değiştirildi – AhoyBoat Kaptan");
 
   const again = await post("/api/v1/auth/reset-password", { token, password: SECOND_NEW });
   assert.equal(again.statusCode, 400);

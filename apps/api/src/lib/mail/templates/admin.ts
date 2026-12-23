@@ -9,30 +9,37 @@ import { hello, reference } from "./format.js";
  * a user, captain or admin is escaped by the layout.
  */
 
-const CAPTAIN_FOOTER = "Bu e-postayı Ahoy'daki kaptan hesabınla ilgili olduğu için aldın.";
+const CAPTAIN_FOOTER = "Bu e-postayı AhoyBoat'taki kaptan hesabınla ilgili olduğu için aldın.";
 
-export function boatRejected(opts: { boatTitle: string; reason: string }): RenderedEmail {
+export function boatRejected(opts: { boatTitle: string; reason: string; photoUrl?: string | null }): RenderedEmail {
   return renderEmail({
     subject: `İlanın onaylanmadı: ${opts.boatTitle}`,
+    side: "Kaptan",
     heading: "İlanın onaylanmadı",
     greeting: "Merhaba kaptan,",
     paragraphs: [
-      `${opts.boatTitle} ilanını inceledik ve şu an yayına alamıyoruz.`,
-      "Aşağıdaki gerekçeye göre ilanını düzenleyip yeniden incelemeye gönderebilirsin.",
+      `${opts.boatTitle} ilanını inceledik ve şu an yayına alamıyoruz. Aşağıdaki gerekçeye göre düzenleyip yeniden incelemeye gönderebilirsin.`,
     ],
+    card: { label: "İlan", title: opts.boatTitle, photoUrl: opts.photoUrl },
     quote: { label: "Gerekçe", text: opts.reason },
-    button: { label: "İlanlarım", url: captainUrl("/teknelerim") },
+    button: { label: "İlanını düzenle", url: captainUrl("/teknelerim") },
     footer: CAPTAIN_FOOTER,
   });
 }
 
-export function boatApproved(opts: { boatTitle: string }): RenderedEmail {
+export function boatApproved(opts: { boatTitle: string; boatId?: string; photoUrl?: string | null }): RenderedEmail {
   return renderEmail({
     subject: `İlanın yayında: ${opts.boatTitle}`,
+    side: "Kaptan",
+    art: "happy",
     heading: "İlanın yayında",
     greeting: "Merhaba kaptan,",
     paragraphs: [`${opts.boatTitle} ilanını inceledik ve onayladık. İlanın artık yayında; misafirler rezervasyon talebi gönderebilir.`],
-    button: { label: "İlanlarım", url: captainUrl("/teknelerim") },
+    card: { label: "İlan", title: opts.boatTitle, photoUrl: opts.photoUrl },
+    button: opts.boatId
+      ? { label: "İlanını sitede gör", url: webUrl(`/listing/${encodeURIComponent(opts.boatId)}`) }
+      : { label: "İlanlarım", url: captainUrl("/teknelerim") },
+    ...(opts.boatId ? { secondary: { label: "İlanlarım", url: captainUrl("/teknelerim") } } : {}),
     footer: CAPTAIN_FOOTER,
   });
 }
@@ -42,20 +49,22 @@ export function moderatorNewListing(opts: {
   boatTitle: string | null;
   ownerEmail: string | null;
   ownerName: string | null;
+  photoUrl?: string | null;
 }): RenderedEmail {
   const title = opts.boatTitle || "(isimsiz)";
   return renderEmail({
     subject: `İncelenecek yeni ilan: ${title}`,
+    side: "Ekip",
     heading: "Yeni ilan incelemede",
     paragraphs: ["Aşağıdaki ilan incelemeye gönderildi."],
+    card: { label: "İlan", title, photoUrl: opts.photoUrl },
     details: [
-      { label: "İlan", value: title },
-      { label: "Kaptan", value: opts.ownerName || "—" },
-      { label: "E-posta", value: opts.ownerEmail || "—" },
-      { label: "İlan ID", value: opts.boatId },
+      { icon: "captain", label: "Kaptan", value: opts.ownerName || "—" },
+      { icon: "mail", label: "E-posta", value: opts.ownerEmail || "—" },
+      { icon: "ref", label: "İlan ID", value: opts.boatId },
     ],
-    button: { label: "Admin panelinde aç", url: adminUrl(`/boats/${encodeURIComponent(opts.boatId)}`) },
-    footer: "Bu e-postayı Ahoy admin hesabın olduğu için aldın.",
+    button: { label: "İlanı incele", url: adminUrl(`/boats/${encodeURIComponent(opts.boatId)}`) },
+    footer: "Bu e-postayı AhoyBoat admin hesabın olduğu için aldın.",
   });
 }
 
@@ -66,28 +75,29 @@ export function moderatorNewListing(opts: {
  */
 export function guestPasswordReset(opts: { name: string | null }): RenderedEmail {
   return renderEmail({
-    subject: "Şifreni sıfırla – Ahoy",
+    subject: "Şifreni sıfırla – AhoyBoat",
     heading: "Şifreni sıfırla",
     greeting: hello(opts.name),
     paragraphs: [
-      "Ahoy destek ekibi hesabın için şifre sıfırlama başlattı.",
-      "Ahoy'a gidip Giriş yap'a tıkla, açılan pencerede Şifremi unuttum'u seç ve e-posta adresini yaz. Yeni şifre belirleme bağlantısını hemen e-postana göndereceğiz.",
+      "AhoyBoat destek ekibi hesabın için şifre sıfırlama başlattı.",
+      "AhoyBoat'a gidip Giriş yap'a tıkla, açılan pencerede Şifremi unuttum'u seç ve e-posta adresini yaz. Yeni şifre belirleme bağlantısını hemen e-postana göndereceğiz.",
     ],
-    button: { label: "Ahoy'a git", url: webUrl("/hesabim") },
+    button: { label: "AhoyBoat'a git", url: webUrl("/hesabim") },
     notes: ["Bu isteği beklemiyorsan bu e-postayı yok sayabilirsin; şifren değişmez."],
-    footer: "Bu e-postayı Ahoy hesabının güvenliğiyle ilgili olduğu için aldın.",
+    footer: "Bu e-postayı AhoyBoat hesabının güvenliğiyle ilgili olduğu için aldın.",
   });
 }
 
 export function ownerWarning(opts: { name: string | null; message: string; audience?: "captain" | "guest" }): RenderedEmail {
   return renderEmail({
-    subject: "Hesabınla ilgili önemli bir bildirim – Ahoy",
+    subject: "Hesabınla ilgili önemli bir bildirim – AhoyBoat",
+    ...(opts.audience === "guest" ? {} : { side: "Kaptan" as const }),
     heading: "Hesabınla ilgili bir uyarı",
     greeting: opts.audience === "guest" ? hello(opts.name) : hello(opts.name, "kaptan"),
-    paragraphs: ["Ahoy ekibi hesabınla ilgili aşağıdaki uyarıyı iletiyor:"],
+    paragraphs: ["AhoyBoat ekibi hesabınla ilgili aşağıdaki uyarıyı iletiyor:"],
     quote: { text: opts.message },
     notes: ["Sorun için bu e-postayı yanıtlayarak destek ekibimize yazabilirsin."],
-    footer: opts.audience === "guest" ? "Bu e-postayı Ahoy hesabınla ilgili olduğu için aldın." : CAPTAIN_FOOTER,
+    footer: opts.audience === "guest" ? "Bu e-postayı AhoyBoat hesabınla ilgili olduğu için aldın." : CAPTAIN_FOOTER,
   });
 }
 
@@ -98,7 +108,7 @@ export function broadcast(opts: { name: string | null; subject: string; body: st
     heading: opts.subject,
     greeting: opts.name ? hello(opts.name) : undefined,
     paragraphs: opts.body.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean),
-    footer: "Bu duyuruyu Ahoy hesabın olduğu için aldın.",
+    footer: "Bu duyuruyu AhoyBoat hesabın olduğu için aldın.",
     trailer: href === "#" ? undefined : html`<img src="${href}" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px;">`,
   });
 }
@@ -106,12 +116,13 @@ export function broadcast(opts: { name: string | null; subject: string; body: st
 export function ticketReply(opts: { name: string | null; subject: string; ticketId: string; body: string }): RenderedEmail {
   return renderEmail({
     subject: `Re: ${opts.subject} [${reference(opts.ticketId)}]`,
+    art: "help",
     heading: "Destek talebine yanıt geldi",
     greeting: hello(opts.name),
     paragraphs: ["Destek ekibimiz talebine yanıt verdi:"],
     quote: { label: `Talep ${reference(opts.ticketId)}`, text: opts.body },
     notes: ["Bu e-postayı yanıtlayarak destek ekibimize yazabilirsin."],
-    footer: "Bu e-postayı Ahoy'daki destek talebinle ilgili olduğu için aldın.",
+    footer: "Bu e-postayı AhoyBoat'taki destek talebinle ilgili olduğu için aldın.",
   });
 }
 
@@ -123,10 +134,11 @@ export function ticketReply(opts: { name: string | null; subject: string; ticket
 export function ticketConfirmation(opts: { ticketId: string }): RenderedEmail {
   return renderEmail({
     subject: `Destek talebin alındı [${reference(opts.ticketId)}]`,
+    art: "help",
     heading: "Destek talebin alındı",
     paragraphs: ["Talebini aldık; destek ekibimiz en kısa sürede yanıtlayacak."],
-    details: [{ label: "Talep no", value: reference(opts.ticketId) }],
+    details: [{ icon: "ref", label: "Talep no", value: reference(opts.ticketId) }],
     notes: ["Bu talebi sen oluşturmadıysan bu e-postayı yok sayabilirsin."],
-    footer: "Bu e-postayı bu adres için Ahoy'da bir destek talebi açıldığı için aldın.",
+    footer: "Bu e-postayı bu adres için AhoyBoat'ta bir destek talebi açıldığı için aldın.",
   });
 }

@@ -18,7 +18,7 @@ import { renderEmail, type EmailBody } from "../src/lib/mail/layout.js";
 // Supabase's placeholder after rendering.
 const URL_STAND_IN = "https://supabase.invalid/confirmation-url";
 const TOKEN = "{{ .Token }}";
-const FOOTER = "Bu e-postayı bu adresle Ahoy'da işlem yapıldığı için aldın.";
+const FOOTER = "Bu e-postayı bu adresle AhoyBoat'ta işlem yapıldığı için aldın.";
 const IGNORE = "Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; hesabında bir değişiklik olmaz.";
 
 const templates: Array<{ file: string; supabase: string; body: EmailBody }> = [
@@ -26,10 +26,11 @@ const templates: Array<{ file: string; supabase: string; body: EmailBody }> = [
     file: "confirm-signup.html",
     supabase: "Confirm sign up",
     body: {
-      subject: "Ahoy hesabını doğrula",
+      subject: "AhoyBoat hesabını doğrula",
       preheader: "Doğrulama kodun içeride.",
+      art: "wave",
       heading: "E-posta adresini doğrula",
-      paragraphs: ["Ahoy'a hoş geldin! Devam etmek için bu kodu gir ya da aşağıdaki düğmeye tıkla."],
+      paragraphs: ["AhoyBoat'a hoş geldin! Devam etmek için bu kodu gir ya da aşağıdaki düğmeye tıkla."],
       code: TOKEN,
       button: { label: "E-postamı doğrula", url: URL_STAND_IN },
       notes: ["Kod ve bağlantı kısa bir süre geçerlidir.", IGNORE],
@@ -40,10 +41,10 @@ const templates: Array<{ file: string; supabase: string; body: EmailBody }> = [
     file: "magic-link.html",
     supabase: "Magic link or OTP",
     body: {
-      subject: "Ahoy giriş kodun",
+      subject: "AhoyBoat giriş kodun",
       preheader: "Giriş kodun içeride.",
       heading: "Giriş kodun",
-      paragraphs: ["Ahoy'da devam etmek için bu kodu gir ya da aşağıdaki düğmeye tıkla."],
+      paragraphs: ["AhoyBoat'ta devam etmek için bu kodu gir ya da aşağıdaki düğmeye tıkla."],
       code: TOKEN,
       button: { label: "Giriş yap", url: URL_STAND_IN },
       notes: ["Kod ve bağlantı kısa bir süre geçerlidir ve yalnızca bir kez kullanılabilir.", IGNORE],
@@ -54,10 +55,10 @@ const templates: Array<{ file: string; supabase: string; body: EmailBody }> = [
     file: "reset-password.html",
     supabase: "Reset password",
     body: {
-      subject: "Ahoy şifreni sıfırla",
+      subject: "AhoyBoat şifreni sıfırla",
       preheader: "Yeni şifre belirleme bağlantın içeride.",
       heading: "Şifreni sıfırla",
-      paragraphs: ["Ahoy hesabın için şifre sıfırlama isteği aldık. Yeni şifreni belirlemek için aşağıdaki düğmeye tıkla."],
+      paragraphs: ["AhoyBoat hesabın için şifre sıfırlama isteği aldık. Yeni şifreni belirlemek için aşağıdaki düğmeye tıkla."],
       button: { label: "Yeni şifre belirle", url: URL_STAND_IN },
       notes: ["Bağlantı kısa bir süre geçerlidir ve yalnızca bir kez kullanılabilir.", IGNORE],
       footer: FOOTER,
@@ -67,7 +68,7 @@ const templates: Array<{ file: string; supabase: string; body: EmailBody }> = [
     file: "reauthentication.html",
     supabase: "Reauthentication",
     body: {
-      subject: "Ahoy doğrulama kodun",
+      subject: "AhoyBoat doğrulama kodun",
       preheader: "Doğrulama kodun içeride.",
       heading: "Doğrulama kodun",
       paragraphs: ["Hesabında önemli bir değişikliği onaylamak için bu kodu gir."],

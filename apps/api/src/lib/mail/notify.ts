@@ -31,7 +31,13 @@ async function loadBooking(id: string) {
       currency: true,
       message: true,
       rejectionNote: true,
-      boat: { select: { title: true, owner: { select: { email: true, fullName: true } } } },
+      boat: {
+        select: {
+          title: true,
+          owner: { select: { email: true, fullName: true } },
+          photos: { select: { publicUrl: true }, orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }], take: 1 },
+        },
+      },
     },
   });
   if (!row) return null;
@@ -50,6 +56,7 @@ async function loadBooking(id: string) {
     message: row.message?.trim() || null,
     rejectionNote: row.rejectionNote?.trim() || null,
     captainName: row.boat.owner.fullName,
+    photoUrl: row.boat.photos?.[0]?.publicUrl ?? null,
   };
   return { data, guestEmail: row.guestEmail, captainEmail: row.boat.owner.email };
 }

@@ -583,14 +583,15 @@ export async function submitForReview(boatId: string) {
 
   await boatRepository.markSubmitted(boatId);
 
-  // Notify all active moderators — fire-and-forget, must not block or fail the submission
-  prisma.profile.findUnique({ where: { id: boat.ownerId }, select: { email: true, fullName: true } })
+  // Notify all active moderators. Awaited: a Vercel function may stop right after the response. Never fails the submission.
+  await prisma.profile.findUnique({ where: { id: boat.ownerId }, select: { email: true, fullName: true } })
     .then((owner) =>
       sendModeratorNewListingEmail({
         boatId,
         boatTitle: boat.title ?? null,
         ownerEmail: owner?.email ?? null,
         ownerName: owner?.fullName ?? null,
+        photoUrl: (boat.photos.find((p) => p.isCover) ?? boat.photos[0])?.publicUrl ?? null,
       })
     )
     .catch(() => {});

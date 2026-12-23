@@ -2,7 +2,7 @@
 
 Web sitesindeki müşteri hesaplarının e-postalarını (kayıt doğrulama, giriş kodu,
 şifre sıfırlama) Supabase gönderir. Bu klasördeki şablonlar API'nin gönderdiği
-e-postalarla aynı Ahoy tasarımını kullanır. Tasarım değişirse yeniden üretmek için:
+e-postalarla aynı AhoyBoat tasarımını kullanır. Tasarım değişirse yeniden üretmek için:
 
 ```
 pnpm --filter @ahoy/api exec tsx scripts/supabase-email-templates.ts
@@ -18,7 +18,7 @@ Supabase → **Authentication → Emails → SMTP Settings → Enable custom SMT
 | Alan | Değer |
 | --- | --- |
 | Sender email | `noreply@ahoyboat.com` (Resend'de doğrulanmış alan adı) |
-| Sender name | `Ahoy` |
+| Sender name | `AhoyBoat` |
 | Host | `smtp.resend.com` |
 | Port | `465` |
 | Username | `resend` |
@@ -34,10 +34,10 @@ dosyanın içeriğinin tamamını "Message body" alanına yapıştırın.
 
 | Supabase şablonu | Konu (Subject) | Dosya |
 | --- | --- | --- |
-| Confirm sign up | `Ahoy hesabını doğrula` | `confirm-signup.html` |
-| Magic link or OTP | `Ahoy giriş kodun` | `magic-link.html` |
-| Reset password | `Ahoy şifreni sıfırla` | `reset-password.html` |
-| Reauthentication | `Ahoy doğrulama kodun` | `reauthentication.html` |
+| Confirm sign up | `AhoyBoat hesabını doğrula` | `confirm-signup.html` |
+| Magic link or OTP | `AhoyBoat giriş kodun` | `magic-link.html` |
+| Reset password | `AhoyBoat şifreni sıfırla` | `reset-password.html` |
+| Reauthentication | `AhoyBoat doğrulama kodun` | `reauthentication.html` |
 
 `Confirm sign up` ve `Magic link or OTP` şablonlarında hem kod (`{{ .Token }}`) hem bağlantı
 (`{{ .ConfirmationURL }}`) vardır: yeni bir kullanıcı kodla doğrulama yaparken
@@ -52,4 +52,4 @@ değiştirme bilerek yok, müşteriler davetle eklenmiyor.
 - **Authentication → Sign In / Providers → Email**: "Confirm email" açık kalmalı. API,
   oturumdaki e-postayı doğrulanmış kabul eder.
 - Kendi adresinizle web'de kayıt olun ve şifre sıfırlamayı deneyin. E-postalar
-  Ahoy tasarımıyla ve `noreply@ahoyboat.com` adresinden gelmeli.
+  AhoyBoat tasarımıyla ve `noreply@ahoyboat.com` adresinden gelmeli.
