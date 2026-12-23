@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Minus, Plus } from 'lucide-react'
 import { CircleCheck, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, type AhoyIcon } from '@/components/icons/ahoyIcons'
-import { ISTANBUL_OFFER_UNIT_LABELS, istanbulHourPriceList, istanbulServiceFee, type SerializedBoatDTO } from '@ahoy/shared'
+import { istanbulHourPriceList, istanbulServiceFee, type SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
 import { checkoutHref, endTimesFor, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid, startTimesFor, withStartTime } from '@/lib/bookingPrice'
@@ -141,7 +141,6 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     [price, trip, boat.dayPrices, hourPrices],
   )
   const fee = useMemo(() => istanbulServiceFee(rules), [rules])
-  const feeTotal = (guests: number) => (fee?.amount ? fee.amount * (fee.unit === 'person' ? guests : 1) : 0)
   const ready = tripIsComplete(trip, hours)
 
   const tripText = (v: TripValue) =>
@@ -321,18 +320,15 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
               </dt>
               <dd>{formatMoney(estimate.total, price.currency)}</dd>
             </div>
-            {fee?.charged && (
+            {fee && (
               <div>
-                <dt>
-                  Servis ücreti
-                  {fee.amount && fee.unit === 'person' ? ` (${ISTANBUL_OFFER_UNIT_LABELS.person})` : ''}
-                </dt>
-                <dd>{fee.amount ? formatMoney(feeTotal(trip.guests), price.currency) : 'Kaptan bildirir'}</dd>
+                <dt>Servis ücreti</dt>
+                <dd>Ayrıca ödenir</dd>
               </div>
             )}
             <div className="sh-bk-total">
               <dt>Tahmini toplam</dt>
-              <dd>{formatMoney(estimate.total + feeTotal(trip.guests), price.currency)}</dd>
+              <dd>{formatMoney(estimate.total, price.currency)}</dd>
             </div>
           </dl>
         )}
@@ -405,7 +401,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
           const e = estimatePrice(price, v.range.start, v.range.end, v.startTime, v.endTime, boat.dayPrices, hourPrices)
           return e && price ? (
             <>
-              <b>{formatMoney(e.total + feeTotal(v.guests), price.currency)}</b> · {e.label}
+              <b>{formatMoney(e.total, price.currency)}</b> · {e.label}
             </>
           ) : (
             tripText(v)

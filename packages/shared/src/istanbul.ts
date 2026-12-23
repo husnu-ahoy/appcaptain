@@ -303,9 +303,6 @@ export const ISTANBUL_LIMITS = {
 export const ISTANBUL_PACKAGE_HOURS = [2, 3, 4, 5, 6, 7] as const;
 export type IstanbulPackageHour = (typeof ISTANBUL_PACKAGE_HOURS)[number];
 
-export const ISTANBUL_SERVICE_FEE_UNITS = ["person", "booking"] as const;
-export type IstanbulServiceFeeUnit = (typeof ISTANBUL_SERVICE_FEE_UNITS)[number];
-
 /* ------------------------------------------------------------------ */
 /* Şema                                                                */
 /* ------------------------------------------------------------------ */
@@ -384,14 +381,8 @@ export const istanbulProfileSchema = z.object({
           "7": packagePriceSchema,
         })
         .optional(),
-      /** Servis ücreti var mı; varsa tutarı boş bırakılabilir (kaptan bildirir). */
-      serviceFee: z
-        .object({
-          charged: z.boolean(),
-          amount: packagePriceSchema.nullable(),
-          unit: z.enum(ISTANBUL_SERVICE_FEE_UNITS).optional(),
-        })
-        .optional(),
+      /** Servis ücreti var mı? Yalnız var / yok sorulur, tutar yazılmaz. */
+      serviceFee: z.object({ charged: z.boolean() }).optional(),
     })
     .optional(),
   menus: offerListSchema.optional(),
@@ -489,13 +480,20 @@ export function istanbulHourPriceList(rules: RulesLike): Array<{ hours: Istanbul
   });
 }
 
-/** Servis ücreti: null = kaptan belirtmedi; `amount` null = var ama tutarı yazılmadı. */
-export function istanbulServiceFee(
-  rules: RulesLike
-): { charged: boolean; amount: number | null; unit: IstanbulServiceFeeUnit } | null {
-  const fee = isIstanbulBoat(rules) ? readIstanbulProfile(rules).pricing?.serviceFee : undefined;
-  if (!fee) return null;
-  return { charged: fee.charged, amount: fee.charged ? (fee.amount ?? null) : null, unit: fee.unit ?? "booking" };
+/** Servis ücreti alınıyor mu? null = kaptan belirtmedi. */
+export function istanbulServiceFee(rules: RulesLike): boolean | null {
+  return isIstanbulBoat(rules) ? (readIstanbulProfile(rules).pricing?.serviceFee?.charged ?? null) : null;
+}
+
+/** İstanbul teknelerinde istenen belgelerin adları (anahtarlar ortak, ad İstanbul'a özel). */
+const ISTANBUL_DOCUMENT_LABELS: Record<string, string> = {
+  certificate_of_insurance: "Yolcu sigortası",
+  certificate_of_ownership: "Denize elverişlilik belgesi",
+};
+
+/** Belgenin İstanbul'daki adı; İstanbul teknesi değilse ya da özel adı yoksa null. */
+export function istanbulDocumentLabel(rules: RulesLike, documentTypeKey: string): string | null {
+  return isIstanbulBoat(rules) ? (ISTANBUL_DOCUMENT_LABELS[documentTypeKey] ?? null) : null;
 }
 
 export function serializeIstanbulProfile(profile: IstanbulProfile): string {

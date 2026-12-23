@@ -169,10 +169,9 @@ export default function CheckoutClient({ boat, search }: Props) {
   const offerCost = (o: IstanbulOffer) => (o.unit === 'person' ? o.price * trip.guests : o.unit === 'hour' ? o.price * tripHours : o.price)
   const pickedOffers = offers.filter(o => picked.includes(o.id))
   const extrasTotal = pickedOffers.reduce((sum, o) => sum + offerCost(o), 0)
-  // Servis ücreti (İstanbul): tutarı yazılıysa toplama girer, yazılmadıysa kaptan bildirir.
+  // Servis ücreti (İstanbul): yalnız var / yok bilinir, toplama girmez.
   const serviceFee = useMemo(() => istanbulServiceFee(rulesMap), [rulesMap])
-  const feeTotal = serviceFee?.amount ? serviceFee.amount * (serviceFee.unit === 'person' ? trip.guests : 1) : 0
-  const totalAmount = estimate ? estimate.total + feeTotal + extrasTotal : null
+  const totalAmount = estimate ? estimate.total + extrasTotal : null
   const rules = useMemo(
     () => buildRules(boat.structuredRules as Record<string, unknown> | null, model.contactForFuelCost, model.fuelCostNote),
     [boat.structuredRules, model.contactForFuelCost, model.fuelCostNote],
@@ -288,10 +287,10 @@ export default function CheckoutClient({ boat, search }: Props) {
     : estimate
       ? `${estimate.unitPrice != null ? `${formatMoney(estimate.unitPrice, price.currency)} × ` : ''}${estimate.label}`
       : listingModelLabel(price.listingModelKey, price.listingModelLabel)
-  const feeRow = serviceFee?.charged ? (
+  const feeRow = serviceFee ? (
     <div>
       <dt>Servis ücreti</dt>
-      <dd>{serviceFee.amount ? money(feeTotal) : 'Kaptan bildirir'}</dd>
+      <dd>Ayrıca ödenir</dd>
     </div>
   ) : null
   const extrasRows = pickedOffers.map(o => (

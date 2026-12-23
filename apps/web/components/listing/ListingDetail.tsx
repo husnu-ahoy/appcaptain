@@ -37,9 +37,9 @@ import {
 import {
   ApprovalType,
   FUEL_INCLUDED_NOTE,
-  ISTANBUL_OFFER_UNIT_LABELS,
   SAMPLE_LISTING_NOTICE,
   istanbulHourPriceList,
+  istanbulDocumentLabel,
   istanbulServiceFee,
   isSampleListing,
   toBoatDetailViewModel,
@@ -221,7 +221,12 @@ export default function ListingDetail({
   const minDuration = cond('Minimum')
   const weeklyDay = cond('Haftalık')
   const acUsage = cond('Günlük klima')
-  const docs = boat.documents.map(d => DOC_LABELS[d.documentTypeKey] ?? d.documentTypeLabel)
+  const docs = boat.documents.map(
+    d =>
+      istanbulDocumentLabel(boat.structuredRules as Record<string, unknown> | null, d.documentTypeKey) ??
+      DOC_LABELS[d.documentTypeKey] ??
+      d.documentTypeLabel,
+  )
 
   /* ---------- özet satırı: "Yelkenli · 8 kişi · 1 kabin · 14 m · 2019" ---------- */
   const facts = [
@@ -263,15 +268,11 @@ export default function ListingDetail({
       : model.fuelCostNote
         ? { key: 'fuel', icon: Fuel, label: 'Yakıt', value: model.fuelCostNote }
         : null,
-    serviceFee && {
+    serviceFee !== null && {
       key: 'service-fee',
       icon: Utensils,
       label: 'Servis ücreti',
-      value: !serviceFee.charged
-        ? 'Yok'
-        : serviceFee.amount
-          ? `${formatMoney(serviceFee.amount, 'TRY')} · ${ISTANBUL_OFFER_UNIT_LABELS[serviceFee.unit]}`
-          : 'Var, tutarını kaptan bildirir',
+      value: serviceFee ? 'Var' : 'Yok',
     },
     ...amenities
       .filter(a => a.isExtra)

@@ -14,9 +14,9 @@ import {
   isIstanbulBoat,
   istanbulCancellationText,
   istanbulHourPriceList,
+  istanbulDocumentLabel,
   istanbulServiceFee,
   brandModelText,
-  ISTANBUL_OFFER_UNIT_LABELS,
 } from "@ahoy/shared";
 import * as publicService from "../public/services/public.service.js";
 import { getAvailability } from "../bookings/services/booking.service.js";
@@ -575,15 +575,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
     ...(hourPrices.length > 0
       ? { total_price_by_duration: hourPrices.map((p) => `${p.hours} saat: ${money(p.price, "TRY")}`) }
       : {}),
-    ...(serviceFee
-      ? {
-          service_fee: !serviceFee.charged
-            ? "yok"
-            : serviceFee.amount
-              ? `${money(serviceFee.amount, "TRY")} ${ISTANBUL_OFFER_UNIT_LABELS[serviceFee.unit]}`
-              : "var, tutarını kaptan bildirir",
-        }
-      : {}),
+    ...(serviceFee === null ? {} : { service_fee: serviceFee ? "var, tutarı toplama dahil değil" : "yok" }),
     cancellation_policy: cancellation ? CANCELLATION_TR[cancellation] ?? cancellation : null,
     ...(istanbul && cancellation ? { cancellation_terms: istanbulCancellationText(cancellation) } : {}),
     payment: deposit ? DEPOSIT_TR[deposit] ?? deposit : "talep onaylandıktan sonra",
@@ -607,7 +599,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
     check_in_notes: clip(boat.checkInNotes, 300),
     check_out_notes: clip(boat.checkOutNotes, 300),
     captain_first_name: boat.owner?.name ?? null,
-    documents_on_file: boat.documents.map((d) => d.documentTypeLabel),
+    documents_on_file: boat.documents.map((d) => istanbulDocumentLabel(rules, d.documentTypeKey) ?? d.documentTypeLabel),
   };
 
   return {

@@ -6,6 +6,7 @@ import {
   istanbulCancellationText,
   istanbulHourPriceList,
   istanbulProfilePatchSchema,
+  istanbulDocumentLabel,
   istanbulServiceFee,
   serializeIstanbulProfile,
   toBoatDetailViewModel,
@@ -46,19 +47,20 @@ test("en kısa turdan kısa süreler misafire gösterilmez; genel ilanda liste b
   assert.deepEqual(istanbulHourPriceList({ ...rulesOf(profile), market: "coastal" }), []);
 });
 
-test("servis ücreti: yok, tutarsız var, tutarlı var, belirtilmemiş", () => {
+test("servis ücreti yalnız var / yok; eski tutarlı kayıt da okunur", () => {
   assert.equal(istanbulServiceFee(rulesOf({})), null);
-  assert.deepEqual(istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: false, amount: 300 } } })), {
-    charged: false,
-    amount: null,
-    unit: "booking",
-  });
-  assert.equal(istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: true } } }))?.amount, null);
-  assert.deepEqual(istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: true, amount: 300, unit: "person" } } })), {
-    charged: true,
-    amount: 300,
-    unit: "person",
-  });
+  assert.equal(istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: false } } })), false);
+  assert.equal(istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: true } } })), true);
+  const old = { market: "istanbul", istanbul_profile: '{"pricing":{"serviceFee":{"charged":true,"amount":250,"unit":"person"}}}' };
+  assert.equal(istanbulServiceFee(old), true);
+});
+
+test("belge adları yalnız İstanbul teknelerinde değişir", () => {
+  const ist = { market: "istanbul" };
+  assert.equal(istanbulDocumentLabel(ist, "certificate_of_insurance"), "Yolcu sigortası");
+  assert.equal(istanbulDocumentLabel(ist, "certificate_of_ownership"), "Denize elverişlilik belgesi");
+  assert.equal(istanbulDocumentLabel(ist, "captain_license"), null);
+  assert.equal(istanbulDocumentLabel({}, "certificate_of_insurance"), null);
 });
 
 test("kayıt isteği sıfır ya da eksi süre fiyatını reddeder", () => {

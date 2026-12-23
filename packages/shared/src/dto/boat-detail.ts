@@ -2,9 +2,9 @@ import type { SerializedBoatDTO } from "./onboarding";
 import { ApprovalType } from "../enums";
 import { brandModelText } from "../brand-model";
 import {
-  ISTANBUL_OFFER_UNIT_LABELS,
   isIstanbulBoat,
   istanbulCancellationText,
+  istanbulDocumentLabel,
   istanbulHourPriceList,
   istanbulServiceFee,
 } from "../istanbul";
@@ -239,10 +239,7 @@ function readPolicyLines(
     });
   }
   const fee = istanbulServiceFee(rules);
-  if (fee) {
-    const value = !fee.charged ? "Yok" : fee.amount ? `${lira(fee.amount)} ${ISTANBUL_OFFER_UNIT_LABELS[fee.unit]}` : "Var, tutarını kaptan bildirir";
-    lines.push({ label: "Servis ücreti", value });
-  }
+  if (fee !== null) lines.push({ label: "Servis ücreti", value: fee ? "Var" : "Yok" });
 
   for (const group of INCLUDED_FEE_FIELD_GROUPS) {
     const { mode, fee } = readIncludedFeePair(
@@ -333,7 +330,7 @@ export function toBoatDetailViewModel(boat: SerializedBoatDTO): BoatDetailViewMo
 
   const boatPlanUrl = boat.features.find((f) => f.key === "boat_plan")?.value ?? null;
 
-  const documentBadges = boat.documents.map((d) => `${d.documentTypeLabel} mevcut`);
+  const documentBadges = boat.documents.map((d) => `${istanbulDocumentLabel(rules, d.documentTypeKey) ?? d.documentTypeLabel} mevcut`);
 
   return {
     title: boat.title ?? "İsimsiz tekne",

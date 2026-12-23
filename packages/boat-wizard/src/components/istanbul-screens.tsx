@@ -43,7 +43,6 @@ import {
   ISTANBUL_PAYMENT_METHODS,
   ISTANBUL_SHORE_LABELS,
   getIstanbulHarbour,
-  hourlyRentalTotal,
   istanbulCancellationText,
   istanbulWorkingHours,
   readIstanbulProfile,
@@ -981,19 +980,10 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
 /* 5. Rezervasyon ve ödeme                                             */
 /* ------------------------------------------------------------------ */
 
-const DEPOSIT_OPTIONS: Record<IstanbulDepositChoice, { label: string; tag: string; share: number; description: string }> = {
-  percent_20: {
-    label: "%20 ön ödeme, %80 teknede",
-    tag: "%20 + %80",
-    share: 0.2,
-    description: "Misafir %20'yi rezervasyonda Ahoy Boat'a öder, kalan %80'i teknede sana öder.",
-  },
-  full: {
-    label: "Tam ödeme",
-    tag: "%100",
-    share: 1,
-    description: "Misafir tutarın tamamını rezervasyonda Ahoy Boat'a öder. Teknede ödeme alınmaz.",
-  },
+/** Kaptan yalnız ödeme şeklini görür; açıklama ya da örnek hesap yazılmaz. */
+const DEPOSIT_LABELS: Record<IstanbulDepositChoice, string> = {
+  percent_20: "20'ye 80",
+  full: "Tam ödeme",
 };
 
 const CANCELLATION_NAMES: Record<IstanbulCancellationPolicy, string> = {
@@ -1023,11 +1013,6 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
     isOneOf(ISTANBUL_CANCELLATION_POLICIES, storedPolicy) ? storedPolicy : ""
   );
   const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
-
-  // Örnek hesap: saatlik fiyat ve en kısa tur girilmişse, ön ödemenin kaç lira ettiğini gösterir.
-  const hourly = boat.pricing.find((p) => p.listingModelKey === "hourly")?.price;
-  const hours = profile.schedule?.minHours;
-  const sample = hourly && hours ? hourlyRentalTotal(hours, Number(hourly), profile.pricing?.hourPrices) : null;
 
   const missing = [
     approval === "" ? "onay biçimini" : null,
@@ -1083,38 +1068,15 @@ export function IstanbulPaymentScreen({ boat, onSaved, goBack }: IstanbulScreenP
       </section>
 
       <section data-field="depositType">
-        <SectionTitle hint="Misafir rezervasyonda yalnızca seçtiğin ödeme şeklini görür.">
-          Misafir nasıl ödesin?
-        </SectionTitle>
+        <SectionTitle>Misafir nasıl ödesin?</SectionTitle>
         <OptionRows
           ariaLabel="Ödeme şekli"
           columns={2}
           error={!!fieldErrors.depositType}
           selected={deposit ? [deposit] : []}
           onSelect={setDeposit}
-          options={ISTANBUL_DEPOSIT_CHOICES.map((value) => ({
-            value,
-            label: DEPOSIT_OPTIONS[value].label,
-            tag: DEPOSIT_OPTIONS[value].tag,
-            description: DEPOSIT_OPTIONS[value].description,
-          }))}
+          options={ISTANBUL_DEPOSIT_CHOICES.map((value) => ({ value, label: DEPOSIT_LABELS[value] }))}
         />
-        {sample && deposit ? (
-          <dl className="mt-4 grid gap-x-8 gap-y-2 rounded-2xl bg-cream/70 px-5 py-4 text-[14.5px] sm:grid-cols-3">
-            <div>
-              <dt className="text-gray-500">Örnek: {hours} saatlik tur</dt>
-              <dd className="font-bold text-ink">{formatPrice(sample)}</dd>
-            </div>
-            <div>
-              <dt className="text-gray-500">Rezervasyonda Ahoy Boat'a</dt>
-              <dd className="font-bold text-ink">{formatPrice(Math.round(sample * DEPOSIT_OPTIONS[deposit].share))}</dd>
-            </div>
-            <div>
-              <dt className="text-gray-500">Teknede sana</dt>
-              <dd className="font-bold text-ink">{formatPrice(sample - Math.round(sample * DEPOSIT_OPTIONS[deposit].share))}</dd>
-            </div>
-          </dl>
-        ) : null}
       </section>
 
       {deposit === "percent_20" ? (
@@ -1211,13 +1173,7 @@ export function IstanbulSummary({ profile }: { profile: IstanbulProfile }) {
           </SummaryRow>
         ) : null}
         <SummaryRow label="Servis ücreti">
-          {!serviceFee
-            ? "Girilmedi"
-            : !serviceFee.charged
-              ? "Yok"
-              : serviceFee.amount
-                ? `${formatPrice(serviceFee.amount)} ${ISTANBUL_OFFER_UNIT_LABELS[serviceFee.unit ?? "booking"]}`
-                : "Var, tutarı kaptan bildirir"}
+          {!serviceFee ? "Girilmedi" : serviceFee.charged ? "Var" : "Yok"}
         </SummaryRow>
         <SummaryRow label="Yemek menüleri">{offerLine(profile.menus)}</SummaryRow>
         <SummaryRow label="Paketler">{offerLine(profile.packages)}</SummaryRow>

@@ -59,16 +59,14 @@ import {
   type FieldValueMap,
   ISTANBUL_PROFILE_OWNED_RULE_KEYS,
   ISTANBUL_CABIN_CONDITION_KEY,
-  ISTANBUL_OFFER_UNIT_LABELS,
   ISTANBUL_ONLY_AMENITIES,
   ISTANBUL_ONLY_BOAT_TYPES,
   ISTANBUL_PACKAGE_HOURS,
-  ISTANBUL_SERVICE_FEE_UNITS,
   type IstanbulPackageHour,
-  type IstanbulServiceFeeUnit,
   ISTANBUL_SKIPPED_FEATURE_GROUPS,
   ISTANBUL_SKIPPED_FEATURE_KEYS,
   getFieldBehavior,
+  istanbulDocumentLabel,
   readIstanbulProfile,
 } from "@ahoy/shared";
 import { useMemo, useRef, useState, useEffect, useCallback, type ReactNode } from "react";
@@ -82,7 +80,7 @@ import {
 import { useStepDraftAutosave } from "../hooks/useAutosaveDraft";
 import { prefetchBrandCatalog } from "../brand-catalog";
 import type { OnboardingConfig, ResolvedOnboardingConfig, SerializedBoat } from "../types";
-import { Alert, Field, Input, Modal, Select, Spinner, Textarea } from "@ahoy/ui";
+import { Alert, Field, Input, Modal, Spinner, Textarea } from "@ahoy/ui";
 import {
   DynamicOnboardingFields,
   FuelField,
@@ -2215,8 +2213,6 @@ export function PricingStep({
     )
   );
   const [serviceCharged, setServiceCharged] = useState<boolean | null>(storedPricing?.serviceFee?.charged ?? null);
-  const [serviceAmount, setServiceAmount] = useState(String(storedPricing?.serviceFee?.amount ?? ""));
-  const [serviceUnit, setServiceUnit] = useState<IstanbulServiceFeeUnit>(storedPricing?.serviceFee?.unit ?? "person");
   const { busy, fieldErrors, errorSummary, run, clearFieldError } = useStepSaver(onSaved);
   const models = boat.listingModels;
   const timeOrderErrors = getInvalidCheckTimeGroupTitles(bookingValues);
@@ -2272,18 +2268,13 @@ export function PricingStep({
 
     if (variant !== "istanbul") return api.updatePricing(boat.id, payload);
     // Süre fiyatları ve servis ücreti İstanbul profilinde durur.
-    const amount = Number(serviceAmount || 0);
     return api.updatePricing(boat.id, payload).then(() =>
       api.updateIstanbulProfile(boat.id, {
         pricing: {
           hourPrices: Object.fromEntries(
             ISTANBUL_PACKAGE_HOURS.filter((h) => Number(hourPrices[h] || 0) > 0).map((h) => [String(h), Number(hourPrices[h])])
           ),
-          serviceFee: {
-            charged: serviceCharged === true,
-            amount: serviceCharged && amount > 0 ? amount : null,
-            unit: serviceUnit,
-          },
+          serviceFee: { charged: serviceCharged === true },
         },
       })
     );
@@ -2428,25 +2419,6 @@ export function PricingStep({
           </div>
           {fieldErrors.serviceFee ? (
             <p className="mt-2 text-[14px] font-medium text-danger-600">{fieldErrors.serviceFee}</p>
-          ) : null}
-          {serviceCharged ? (
-            <div className="mt-5 grid max-w-[460px] grid-cols-2 gap-4">
-              <Field label="Tutar">
-                <LiraInput ariaLabel="Servis ücreti (₺)" value={serviceAmount} placeholder="0" onChange={setServiceAmount} />
-              </Field>
-              <Field label="Nasıl alınıyor?">
-                <Select value={serviceUnit} onChange={(e) => setServiceUnit(e.target.value as IstanbulServiceFeeUnit)}>
-                  {ISTANBUL_SERVICE_FEE_UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {ISTANBUL_OFFER_UNIT_LABELS[u]}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <p className="col-span-2 text-[14px] leading-relaxed text-gray-500">
-                Yazdığın tutar misafirin gördüğü toplama eklenir. Boş bırakırsan ilanda “tutarı kaptan bildirir” yazar.
-              </p>
-            </div>
           ) : null}
         </section>
 
@@ -2669,7 +2641,7 @@ export function DocumentsStep({ boat, config, reload, goBack }: StepProps) {
                     <FontAwesomeIcon icon={docs.length > 0 ? faCheck : faFileLines} className="text-[15px]" aria-hidden />
                   </span>
                   <h3 className="min-w-0 text-[15.5px] font-bold text-ink">
-                    {dt.label}
+                    {istanbulDocumentLabel(boat.structuredRules, dt.key) ?? dt.label}
                     {dt.required ? <span className="text-danger-500"> *</span> : null}
                   </h3>
                 </div>
