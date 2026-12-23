@@ -98,3 +98,10 @@ export {
   type ResolvedPlace,
   type ReverseGeocodeResult,
 } from "./hooks/use-place-autocomplete";
+export {
+  matchOurPlaces,
+  toOurPlace,
+  type OurPlace,
+  type PickedPlace,
+  type PublicDestination,
+} from "./lib/our-places";

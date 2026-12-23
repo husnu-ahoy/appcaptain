@@ -123,6 +123,66 @@ test("a boat opened for a captain carries the region the admin picked", async ()
   assert.equal(drafts, 2);
 });
 
+/** Everything prefillLocation writes, in one place. */
+function watchLocation() {
+  const saved: { key: string; value: string | null }[] = [];
+  const repo = stub(db.boatRepository);
+  repo.upsertFeatureValues = async (...args: never[]) => void saved.push(...(args[1] as typeof saved));
+  // The draft remembers its region, as the database would.
+  let kept: Record<string, unknown> = {};
+  const getState = repo.getState!;
+  repo.mergeStructuredRules = async (...args: never[]) => void (kept = { ...kept, ...(args[1] as object) });
+  repo.getState = async (id: never) => {
+    const b = await getState(id);
+    return b ? { ...(b as object), structuredRules: kept } : null;
+  };
+  return { value: (key: string) => saved.find((f) => f.key === key)?.value, count: () => saved.length, rules: () => kept };
+}
+const YALIKAVAK = { latitude: 37.1056, longitude: 27.2847, address: "Yalıkavak Marina, Bodrum/Muğla", marina: "Yalıkavak Marina", city: "Bodrum", region: "Muğla", country: "Türkiye", placeId: "g1" };
+const BEBEK = { latitude: 41.077, longitude: 29.043, address: "Bebek, Beşiktaş, İstanbul", city: "Beşiktaş", region: "İstanbul" };
+
+test("the picked place fills the new boat: a pin on the coast, the nearest harbour in Istanbul", async () => {
+  let saved = watchLocation();
+  assert.equal((await call("POST", `/captains/${OWNER}/boats`, "ADMIN", { market: "coastal", location: YALIKAVAK })).statusCode, 201);
+  assert.deepEqual([saved.value("marina"), saved.value("latitude"), saved.value("google_place_id")], ["Yalıkavak Marina", "37.1056", "g1"]);
+
+  saved = watchLocation();
+  assert.equal((await call("POST", `/captains/${OWNER}/boats`, "ADMIN", { market: "istanbul", location: BEBEK })).statusCode, 201);
+  assert.equal(saved.value("marina"), "Bebek");
+  assert.match(JSON.stringify(saved.rules()), /bebek/);
+
+  // A place that does not belong to the chosen region is left out; the draft still opens.
+  for (const body of [{ market: "istanbul", location: YALIKAVAK }, { market: "coastal", location: BEBEK }]) {
+    saved = watchLocation();
+    assert.equal((await call("POST", `/captains/${OWNER}/boats`, "ADMIN", body)).statusCode, 201);
+    assert.equal(saved.count(), 0);
+  }
+  assert.equal((await call("POST", `/captains/${OWNER}/boats`, "ADMIN", { market: "coastal", location: { ...BEBEK, latitude: 141 } })).statusCode, 400);
+});
+
+test("without a picked place the captain's saved address decides, when it names one of our destinations", async () => {
+  const captain = (address: string | null) => {
+    stub(db.prisma.profile).findUnique = async () => ({ id: OWNER, email: "kaptan@example.com", role: "OWNER", isVerified: true, address });
+  };
+  stub(db.prisma.destination).findMany = async () => [
+    { kind: "DISTRICT", centerLat: 37.03, centerLng: 27.43, content: { tr: { name: "Bodrum", subtitle: "Muğla" } } },
+  ];
+  captain("Neyzen Tevfik Cd., Bodrum/Muğla");
+  let saved = watchLocation();
+  await call("POST", `/captains/${OWNER}/boats`, "ADMIN", { market: "coastal" });
+  assert.deepEqual([saved.value("city"), saved.value("region"), saved.value("latitude")], ["Bodrum", "Muğla", "37.03"]);
+  captain("Çeşme");
+  saved = watchLocation();
+  assert.equal((await call("POST", `/captains/${OWNER}/boats`, "ADMIN", { market: "coastal" })).statusCode, 201);
+  assert.equal(saved.count(), 0);
+  // A lookup that fails does not cost the draft.
+  captain("Bodrum");
+  stub(db.prisma.destination).findMany = async () => {
+    throw new Error("down");
+  };
+  assert.equal((await call("POST", `/captains/${OWNER}/boats`, "ADMIN", { market: "coastal" })).statusCode, 201);
+});
+
 test("a waiting listing can be approved; the first approval also dates the submission", async () => {
   const res = await call("PATCH", "/boats/ready/status", "MODERATOR", { status: "ACTIVE" });
   assert.equal(res.statusCode, 200, res.body);

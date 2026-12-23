@@ -1,3 +1,4 @@
+import type { PickedPlace, PublicDestination } from "@ahoy/ui";
 import {
   BoatBrandCategory,
   BOAT_BRAND_CATEGORY_LABELS,
@@ -34,7 +35,8 @@ export async function request<T>(
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
-    credentials: "include", // sends httpOnly cookie automatically on every request
+    // The admin session cookie; /public routes allow any origin but no credentials (see app.ts CORS).
+    credentials: path.startsWith("/public/") ? "omit" : "include",
   });
 
   const text = await res.text();
@@ -332,9 +334,10 @@ export const api = {
     ),
 
   // --- Owner (Profile) Users ---
-  listUsers: (query: { search?: string; status?: string; page?: number; limit?: number } = {}) => {
+  listUsers: (query: { search?: string; status?: string; location?: string; page?: number; limit?: number } = {}) => {
     const params = new URLSearchParams();
     if (query.search) params.set("search", query.search);
+    if (query.location) params.set("location", query.location);
     if (query.status) params.set("status", query.status);
     if (query.page) params.set("page", String(query.page));
     if (query.limit) params.set("limit", String(query.limit));
@@ -429,8 +432,13 @@ export const api = {
       body: { note: note?.trim() || undefined },
     }),
   /** Starts an empty listing owned by the captain; the wizard fills it in. */
-  createBoatForCaptain: (captainId: string, market: BoatMarket) =>
-    request<{ id: string; ownerId: string }>(`/admin/captains/${captainId}/boats`, { method: "POST", body: { market } }),
+  /** `place`: where the captain is; the new draft starts there. */
+  createBoatForCaptain: (captainId: string, market: BoatMarket, place?: PickedPlace | null) =>
+    request<{ id: string; ownerId: string }>(`/admin/captains/${captainId}/boats`, { method: "POST",
+      body: { market, ...(place?.latitude != null && place.longitude != null ? { location: place } : {}) },
+    }),
+  /** The site's popular locations. */
+  getPublicDestinations: () => request<{ items: PublicDestination[] }>("/public/destinations"),
 
   // --- Guest Users ---
   listGuests: (query: { search?: string; page?: number; limit?: number } = {}) => {

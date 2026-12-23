@@ -58,19 +58,34 @@ export async function adminUsersRoutes(app: FastifyInstance) {
     const query = req.query as {
       search?: string;
       status?: string;
+      location?: string;
       page?: string;
       limit?: string;
     };
 
     const { page, limit, skip } = pageParams(query);
 
-    const where: Record<string, unknown> = {};
+    const where: Prisma.ProfileWhereInput = {};
     if (query.search) {
       where.OR = [
         { email: { contains: query.search, mode: "insensitive" } },
         { fullName: { contains: query.search, mode: "insensitive" } },
         { phone: { contains: query.search, mode: "insensitive" } },
         { companyName: { contains: query.search, mode: "insensitive" } },
+        { address: { contains: query.search, mode: "insensitive" } },
+      ];
+    }
+    // A place name: captains whose own address or one of whose boats is there.
+    const place = query.location?.trim();
+    if (place) {
+      const contains = { contains: place, mode: "insensitive" as const };
+      where.AND = [
+        {
+          OR: [
+            { address: contains },
+            { boats: { some: { featureValues: { some: { featureKey: { in: ["marina", "city", "region", "address"] }, value: contains } } } } },
+          ],
+        },
       ];
     }
     if (query.status === "active") where.isVerified = true;

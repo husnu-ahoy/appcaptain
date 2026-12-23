@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button, Icon, PageHeader } from "../../../components/ds";
-import { AddressField } from "../../../components/forms/AddressField";
+import { AddressField } from "@ahoy/ui/panel/address-field";
 import { PhoneField, checkPhone, phoneFromStored, useCountryNames, type PhoneValue } from "../../../components/forms/PhoneField";
 import { AppShell } from "../../../components/layout/AppShell";
 import { useAuth } from "../../../components/auth-provider";
@@ -249,6 +249,8 @@ function ProfileSetupForm() {
         <div data-field="address">
           <Field label="Adres / konum *" error={fieldErrors.address}>
             <AddressField
+              apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
+              loadPlaces={api.getPublicDestinations}
               value={address}
               error={!!fieldErrors.address}
               maxLength={300}

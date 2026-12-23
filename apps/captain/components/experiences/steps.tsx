@@ -17,7 +17,7 @@ import {
   ExperienceStep,
   ValidationFieldError,
 } from "@ahoy/shared";
-import { LocationPicker } from "@ahoy/ui";
+import { LocationPicker, toOurPlace, type OurPlace } from "@ahoy/ui";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError, uploadToStorage } from "../../lib/api";
@@ -446,8 +446,13 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
   const { saving, error, fieldErrors, save } = useStepSave(ExperienceStep.LOGISTICS);
 
   const [knownLocations, setKnownLocations] = useState<string[]>([]);
+  const [popularPlaces, setPopularPlaces] = useState<OurPlace[]>([]);
   useEffect(() => {
     api.getLocationSuggestions().then(setKnownLocations).catch(() => {});
+    api
+      .getPublicDestinations()
+      .then((res) => setPopularPlaces(res.items.map(toOurPlace)))
+      .catch(() => {});
   }, []);
 
   function toggleAccessibility(option: string) {
@@ -506,6 +511,7 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
           apiKey={googleMapsApiKey}
           mapId={googleMapId}
           knownLocations={knownLocations}
+          popularPlaces={popularPlaces}
           value={{
             latitude: meetingPointLat ? Number(meetingPointLat) : null,
             longitude: meetingPointLng ? Number(meetingPointLng) : null,

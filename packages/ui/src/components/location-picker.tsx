@@ -19,6 +19,7 @@ import {
   FontAwesomeIcon,
 } from "../icons";
 import { cn } from "../lib/cn";
+import { foldPlace, matchOurPlaces, type OurPlace } from "../lib/our-places";
 import { Button } from "./button";
 import { Field, Input } from "./form";
 import { Spinner } from "./feedback";
@@ -52,6 +53,8 @@ export type LocationPickerProps = {
   className?: string;
   /** Marina/city names already used by other listings, offered first while typing. */
   knownLocations?: string[];
+  /** The site's popular locations, offered before everything else; picking one moves the pin. */
+  popularPlaces?: OurPlace[];
 };
 
 /** Google's id for trying advanced markers; production should set its own Map ID. */
@@ -59,6 +62,8 @@ export const DEMO_MAP_ID = "DEMO_MAP_ID";
 const DEFAULT_CENTER = { lat: 38.32, lng: 26.3 };
 const DEFAULT_ZOOM = 6;
 const PIN_ZOOM = 15;
+/** Our locations are towns and shores: close enough to place the pin by hand. */
+const AREA_ZOOM = 13;
 
 function formatCoord(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
@@ -107,7 +112,7 @@ export function LocationPicker(props: LocationPickerProps) {
 }
 
 function GoogleLocationPicker(props: LocationPickerProps) {
-  const { mapId, value, onChange, className, knownLocations = [] } = props;
+  const { mapId, value, onChange, className, knownLocations = [], popularPlaces = [] } = props;
   const status = useApiLoadingStatus();
   const authFailed = useGoogleMapsAuthFailed();
   const map = useMap();
@@ -137,6 +142,14 @@ function GoogleLocationPicker(props: LocationPickerProps) {
     return filtered.slice(0, 6);
   }, [knownLocations, query]);
 
+  // The saved text is not a search: until something is typed the field offers the popular ones.
+  const popular = useMemo(
+    () => matchOurPlaces(popularPlaces, query === (value.marina || value.address || "") ? "" : query),
+    [popularPlaces, query, value.marina, value.address]
+  );
+  const popularNames = new Set(popular.map((p) => foldPlace(p.name)));
+  const otherKnown = matchingKnown.filter((name) => !popularNames.has(foldPlace(name)));
+
   if (authFailed || status === APILoadingStatus.AUTH_FAILURE || status === APILoadingStatus.FAILED) {
     return (
       <MapUnavailable
@@ -152,6 +165,26 @@ function GoogleLocationPicker(props: LocationPickerProps) {
     onChange({ ...value, marina: name, address: name });
     setQuery(name);
     setOpen(false);
+  }
+
+  function pickPopular(p: OurPlace) {
+    setOpen(false);
+    setQuery(p.name);
+    const { latitude, longitude, ...rest } = p.place;
+    // A whole province has no point of its own: the search goes on inside it.
+    if (latitude == null || longitude == null) return;
+    onChange({
+      latitude,
+      longitude,
+      address: rest.address,
+      marina: rest.marina ?? "",
+      city: rest.city ?? "",
+      region: rest.region ?? "",
+      country: rest.country,
+      placeId: null,
+    });
+    map?.panTo({ lat: latitude, lng: longitude });
+    map?.setZoom(AREA_ZOOM);
   }
 
   async function pick(suggestion: PlaceSuggestion) {
@@ -218,7 +251,7 @@ function GoogleLocationPicker(props: LocationPickerProps) {
     });
   }
 
-  const showList = open && (query.trim().length >= 2 || matchingKnown.length > 0);
+  const showList = open && (query.trim().length >= 2 || popular.length > 0 || matchingKnown.length > 0);
 
   return (
     <div className={cn("space-y-4", className)}>
@@ -247,10 +280,31 @@ function GoogleLocationPicker(props: LocationPickerProps) {
             className="absolute z-20 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-gray-200 bg-white py-1 shadow-lg"
             onMouseDown={(e) => e.preventDefault()}
           >
-            {matchingKnown.length > 0 ? (
+            {popular.length > 0 ? (
+              <div className="border-b border-gray-100 pb-1">
+                <p className="px-3 pb-1 pt-2 text-caption font-semibold text-gray-500">Popüler lokasyonlar</p>
+                {popular.map((p) => (
+                  <button
+                    key={p.key}
+                    type="button"
+                    role="option"
+                    aria-selected={false}
+                    className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-gray-50"
+                    onClick={() => pickPopular(p)}
+                  >
+                    <FontAwesomeIcon icon={faAnchor} className="mt-1 text-[12px] text-gray-400" aria-hidden />
+                    <span>
+                      <span className="block text-body-sm font-medium text-gray-900">{p.name}</span>
+                      {p.sub ? <span className="block text-caption text-gray-500">{p.sub}</span> : null}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {otherKnown.length > 0 ? (
               <div className="border-b border-gray-100 pb-1">
                 <p className="px-3 pb-1 pt-2 text-caption font-semibold uppercase tracking-wide text-gray-400">Daha önce kullanılan</p>
-                {matchingKnown.map((name) => (
+                {otherKnown.map((name) => (
                   <button
                     key={name}
                     type="button"

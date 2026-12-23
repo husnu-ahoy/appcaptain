@@ -1,13 +1,14 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { Prisma, prisma } from "@ahoy/database";
-import { createBoatSchema } from "@ahoy/shared";
+import { boatStartLocationSchema, createBoatSchema, type BoatStartLocation } from "@ahoy/shared";
 import { createAuditLog } from "../audit.js";
 import { badRequest, conflict, HttpError, notFound } from "../../../lib/errors.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { sendCaptainInvite } from "../../auth-captain/services/captain-invite.service.js";
 import * as onboarding from "../../boat-onboarding/services/onboarding.service.js";
+import * as destinations from "../../destinations/destination.service.js";
 import { requireCaptainManager } from "./access.js";
 
 /**
@@ -62,6 +63,24 @@ const PROFILE_SELECT = {
   isVerified: true,
   createdAt: true,
 } as const;
+
+const createCaptainBoatSchema = createBoatSchema.extend({ location: boatStartLocationSchema.optional() });
+
+/** The captain's saved address as a place, when it names one of our published destinations. */
+async function placeOfCaptain(address: string | null): Promise<BoatStartLocation | null> {
+  const found = address ? await destinations.findByAddress(address) : null;
+  if (!found) return null;
+  const around = (found.subtitle ?? "").replace(/\s*\([^)]*\)\s*/g, " ").split(",").map((s) => s.trim()).filter(Boolean);
+  return {
+    latitude: found.centerLat,
+    longitude: found.centerLng,
+    address: address!,
+    marina: found.kind === "MARINA" ? found.name : null,
+    city: around.length > 1 ? around[0] : found.kind === "MARINA" ? null : found.name,
+    region: around.at(-1) ?? null,
+    country: "Türkiye",
+  };
+}
 
 async function loadCaptain(id: string) {
   const profile = await prisma.profile.findUnique({
@@ -236,9 +255,16 @@ export async function adminCaptainsRoutes(app: FastifyInstance) {
   app.post("/captains/:id/boats", async (req, reply) => {
     const id = idParam(req);
     // Region first, as in the captain panel: it decides which listing flow opens.
-    const { market } = parseDetailed(createBoatSchema, req.body ?? {});
-    await loadCaptain(id);
-    const boat = await onboarding.createDraft(id, market);
+    const { market, location } = parseDetailed(createCaptainBoatSchema, req.body ?? {});
+    const { profile } = await loadCaptain(id);
+    let boat = await onboarding.createDraft(id, market);
+    // The boat starts where the captain is; the draft stands even when that cannot be filled in.
+    try {
+      const place = location ?? (await placeOfCaptain(profile.address));
+      if (place) boat = await onboarding.prefillLocation(boat.id, place);
+    } catch (err) {
+      req.log.warn({ err, boatId: boat.id }, "captain boat: location not prefilled");
+    }
     await createAuditLog({
       adminId: req.adminUser!.id,
       action: "BOAT_CREATED_FOR_CAPTAIN",

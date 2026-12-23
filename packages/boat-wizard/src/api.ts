@@ -10,6 +10,7 @@ import type {
   OnboardingStep,
   ValidationFieldError,
 } from "@ahoy/shared";
+import type { PublicDestination } from "@ahoy/ui";
 import type {
   OnboardingConfig,
   ResolvedOnboardingConfig,
@@ -90,6 +91,8 @@ export interface BoatWizardApi {
   writeListingText(id: string): Promise<ListingTextDTO>;
   /** Marina/city names already typed by captains, for the location search. */
   getLocationSuggestions(): Promise<string[]>;
+  /** The site's popular locations, offered first in the location search. */
+  getPublicDestinations(): Promise<{ items: PublicDestination[] }>;
   updateDescriptionRules(
     id: string,
     body: { title: string; description?: string; fieldValues?: FieldValues }

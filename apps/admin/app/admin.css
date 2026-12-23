@@ -131,3 +131,6 @@ a.cp-admin-stat:hover { border-color: var(--cp-ink); }
   .cp-admin .cp-cal-rail-list { display: flex; flex-direction: row; max-height: none; overflow-x: auto; overflow-y: hidden; }
   .cp-admin .cp-cal-rail-list > li { width: 240px; }
 }
+
+/* Yan yana alanlar aynı hizada başlar */
+.cp-admin .grid > .cp-field { margin-top: 0; }

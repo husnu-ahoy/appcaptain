@@ -11,6 +11,7 @@
     "./styles.css": "./src/styles.css",
     "./panel": "./src/panel/index.tsx",
     "./panel/calendar": "./src/panel/BoatCalendar.tsx",
+    "./panel/address-field": "./src/panel/AddressField.tsx",
     "./panel/dates": "./src/panel/dates.ts",
     "./panel/date-picker": "./src/panel/DatePicker.tsx",
     "./panel/tokens.css": "./src/panel/tokens.css",

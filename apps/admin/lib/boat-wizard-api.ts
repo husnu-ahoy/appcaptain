@@ -59,6 +59,7 @@ export function adminBoatWizardApi(captainId: string): BoatWizardApi {
     updateIstanbulProfile: (id, body) => request(`${boat(id)}/istanbul-profile`, { method: "PUT", body }),
     writeListingText: (id) => request(`${boat(id)}/listing-text`, { method: "POST", body: {} }),
     getLocationSuggestions: () => request("/public/location-suggestions", { anonymous: true }),
+    getPublicDestinations: () => request("/public/destinations", { anonymous: true }),
     updateDescriptionRules: (id, body) => request(`${boat(id)}/description-rules`, { method: "PUT", body }),
     updatePricing: (id, body) => request(`${boat(id)}/pricing`, { method: "PUT", body }),
     // The admin finish panel publishes or queues explicitly; this is the plain "send to review".

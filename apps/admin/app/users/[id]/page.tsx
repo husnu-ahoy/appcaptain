@@ -191,7 +191,7 @@ export default function OwnerDetailPage() {
         </div>
       </div>
 
-      <AddBoatDialog open={addingBoat} onClose={closeAdd} captain={{ id, name: profile.fullName ?? profile.email ?? "bu kaptanın" }} />
+      <AddBoatDialog open={addingBoat} onClose={closeAdd} captain={{ id, name: profile.fullName ?? profile.email ?? "bu kaptanın", address: profile.address }} />
       {justCreated ? (
         <Alert variant="success">
           <strong>Kaptan hesabı oluşturuldu.</strong> Şimdi kaptan adına teknesini ekleyebilir, hazır olduğunda kaptana

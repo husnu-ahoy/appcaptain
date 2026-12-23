@@ -80,7 +80,7 @@ import {
 import { useStepDraftAutosave } from "../hooks/useAutosaveDraft";
 import { prefetchBrandCatalog } from "../brand-catalog";
 import type { OnboardingConfig, ResolvedOnboardingConfig, SerializedBoat } from "../types";
-import { Alert, Field, Input, Modal, Spinner, Textarea } from "@ahoy/ui";
+import { Alert, Field, Input, Modal, Spinner, Textarea, toOurPlace, type OurPlace } from "@ahoy/ui";
 import {
   DynamicOnboardingFields,
   FuelField,
@@ -1307,20 +1307,26 @@ export function LocationStep({
   const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
 
   const [knownLocations, setKnownLocations] = useState<string[]>([]);
+  const [popularPlaces, setPopularPlaces] = useState<OurPlace[]>([]);
   useEffect(() => {
     api.getLocationSuggestions().then(setKnownLocations).catch(() => {});
+    api
+      .getPublicDestinations()
+      .then((res) => setPopularPlaces(res.items.map(toOurPlace)))
+      .catch(() => {});
   }, []);
 
-  const savedPlaceId = initialFeatures.google_place_id ?? "";
   const buildFeatures = useCallback(() => {
     const features: Array<{ key: string; value: string | null }> = LOCATION_FIELD_KEYS.map((key) => ({
       key,
       value: values[key]?.trim() || "",
     })).filter((f) => f.value);
-    // A free pin no longer marks the Google place picked earlier: clear the saved id.
-    if (!values.google_place_id && savedPlaceId) features.push({ key: "google_place_id", value: null });
+    // Another place was picked: what belonged to the old one (its marina, its Google id) is cleared.
+    for (const key of ["google_place_id", "marina", "city", "region"] as const) {
+      if (!values[key]?.trim() && initialFeatures[key]) features.push({ key, value: null });
+    }
     return features;
-  }, [values, savedPlaceId]);
+  }, [values, initialFeatures]);
 
   useStepDraftAutosave({
     boatId: boat.id,
@@ -1372,6 +1378,7 @@ export function LocationStep({
         mapId={googleMapId}
         value={pickerValue}
         knownLocations={knownLocations}
+        popularPlaces={popularPlaces}
         onChange={(next) => {
           setValues((prev) => ({
             ...prev,

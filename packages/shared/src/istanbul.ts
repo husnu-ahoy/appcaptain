@@ -93,6 +93,19 @@ export const ISTANBUL_ONLY_AMENITIES: readonly string[] = [
 
 /** Yeni tekne isteği: bölge sorusunun cevabı (eski panel sürümleri göndermez). */
 export const createBoatSchema = z.object({ market: z.enum(BOAT_MARKETS).optional() });
+
+/** Where a captain's boat leaves from, as picked in the admin panel; fills the new draft. */
+export const boatStartLocationSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  address: z.string().trim().min(1).max(300),
+  marina: z.string().trim().max(160).nullish(),
+  city: z.string().trim().max(120).nullish(),
+  region: z.string().trim().max(120).nullish(),
+  country: z.string().trim().max(120).nullish(),
+  placeId: z.string().trim().max(300).nullish(),
+});
+export type BoatStartLocation = z.infer<typeof boatStartLocationSchema>;
 export type CreateBoatInput = z.infer<typeof createBoatSchema>;
 
 type RulesLike = Record<string, unknown> | null | undefined;
@@ -165,6 +178,15 @@ export const ISTANBUL_HARBOURS: IstanbulHarbour[] = [
 
 const HARBOUR_BY_SLUG = new Map(ISTANBUL_HARBOURS.map((h) => [h.slug, h]));
 export const getIstanbulHarbour = (slug: string) => HARBOUR_BY_SLUG.get(slug);
+
+/** The harbour within walking distance of a point; undefined when none is that close. */
+export function nearestIstanbulHarbour(latitude: number, longitude: number, maxKm = 1.5): IstanbulHarbour | undefined {
+  const kmTo = (h: IstanbulHarbour) =>
+    Math.hypot((h.latitude - latitude) * 111.2, (h.longitude - longitude) * 111.2 * Math.cos((latitude * Math.PI) / 180));
+  return ISTANBUL_HARBOURS.map((harbour) => ({ harbour, km: kmTo(harbour) }))
+    .filter((x) => x.km <= maxKm)
+    .sort((a, b) => a.km - b.km)[0]?.harbour;
+}
 
 /* ------------------------------------------------------------------ */
 /* Koşullar                                                            */

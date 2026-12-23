@@ -340,6 +340,25 @@ export async function listPublished(opts: { homepage?: boolean } = {}) {
   return { items: rows.map((r) => card(r, counts.get(r.id) ?? 0)) };
 }
 
+/**
+ * The published destination an address names: "Yalıkavak Marina, Bodrum/Muğla" → Bodrum. The
+ * address is read piece by piece from the start; provinces and whole coasts are too wide.
+ */
+export async function findByAddress(address: string) {
+  const rows = await prisma.destination.findMany({
+    where: { status: "PUBLISHED", kind: { notIn: ["PROVINCE", "REGION"] } },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { content: true, kind: true, centerLat: true, centerLng: true },
+  });
+  const fold = (text: string) => text.trim().toLocaleLowerCase("tr");
+  const named = rows.map((row) => ({ row, texts: destinationTexts(row.content) }));
+  for (const part of address.split(/[,/]/).map(fold)) {
+    const hit = named.find(({ texts }) => fold(texts.name) === part);
+    if (hit) return { ...hit.row, name: hit.texts.name, subtitle: hit.texts.subtitle };
+  }
+  return null;
+}
+
 const km = (aLat: number, aLng: number, bLat: number, bLng: number) => {
   const toRad = (d: number) => (d * Math.PI) / 180;
   const h =

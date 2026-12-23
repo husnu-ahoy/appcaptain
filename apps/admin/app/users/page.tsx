@@ -23,12 +23,13 @@ const STATUS_OPTIONS = [
 const LIMIT = 20;
 
 export default function AdminUsersPage() {
-  const { values: f, page, set, setPage } = useUrlFilters(["search", "status"]);
+  const { values: f, page, set, setPage } = useUrlFilters(["search", "status", "location"]);
   const { data, error, loading, reload } = useLoad(JSON.stringify([f, page]), () => api.listUsers({ ...f, page, limit: LIMIT }));
+  const { data: places } = useLoad("places", () => api.getPublicDestinations());
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const can = useAdminCan();
   const { canManage } = useCaptainManager();
-  const [boatFor, setBoatFor] = useState<{ id: string; name: string } | undefined>();
+  const [boatFor, setBoatFor] = useState<{ id: string; name: string; address: string | null } | undefined>();
   const closeAdd = useCallback(() => setBoatFor(undefined), []);
 
   async function toggleSuspend(user: User) {
@@ -65,7 +66,15 @@ export default function AdminUsersPage() {
       />
       <AddBoatDialog open={!!boatFor} captain={boatFor} onClose={closeAdd} />
       <div className="cp-admin-filters">
-        <SearchInput value={f.search} onChange={(search) => set({ search })} placeholder="Ad, e-posta, firma ya da telefon ara" />
+        <SearchInput value={f.search} onChange={(search) => set({ search })} placeholder="Ad, e-posta, telefon ya da konum ara" />
+        <select aria-label="Konum" value={f.location} onChange={(e) => set({ location: e.target.value })} className="cp-input w-auto max-w-[200px]">
+          <option value="">Tüm konumlar</option>
+          {[...new Set([...(places?.items.map((d) => d.name) ?? []), ...(f.location ? [f.location] : [])])].map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
         <select aria-label="Durum" value={f.status} onChange={(e) => set({ status: e.target.value })} className="cp-input w-auto">
           {STATUS_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -87,7 +96,7 @@ export default function AdminUsersPage() {
               <thead>
                 <tr>
                   <th className="px-4 py-3 text-left">Kaptan</th>
-                  <th className="px-4 py-3 text-left">Telefon</th>
+                  <th className="px-4 py-3 text-left">Konum</th>
                   <th className="px-4 py-3 text-left">İlan</th>
                   <th className="px-4 py-3 text-left">Kayıt</th>
                   <th className="px-4 py-3 text-left">Durum</th>
@@ -104,10 +113,13 @@ export default function AdminUsersPage() {
                           {user.badge ? <StatusTag tone="info">{user.badge}</StatusTag> : null}
                         </span>
                         <span className="cp-admin-stat-label block [overflow-wrap:anywhere]">{user.email ?? "—"}</span>
+                        {user.phone ? <span className="cp-admin-stat-label block">{user.phone}</span> : null}
                         {user.companyName ? <span className="cp-admin-stat-label block">{user.companyName}</span> : null}
                       </Link>
                     </td>
-                    <td data-label="Telefon" className="whitespace-nowrap px-4 py-3">{user.phone ?? "—"}</td>
+                    <td data-label="Konum" className="px-4 py-3">
+                      <span className="block min-w-[8rem] [overflow-wrap:anywhere]">{user.address ?? "—"}</span>
+                    </td>
                     <td data-label="İlan" className="px-4 py-3">{user._count.boats}</td>
                     <td data-label="Kayıt" className="whitespace-nowrap px-4 py-3">{dateTr(user.createdAt)}</td>
                     <td data-label="Durum" className="px-4 py-3">
@@ -126,7 +138,7 @@ export default function AdminUsersPage() {
                             size="sm"
                             variant="secondary"
                             icon="plus"
-                            onClick={() => setBoatFor({ id: user.id, name: user.fullName ?? user.email ?? "bu kaptanın" })}
+                            onClick={() => setBoatFor({ id: user.id, name: user.fullName ?? user.email ?? "bu kaptanın", address: user.address })}
                           >
                             Tekne ekle
                           </Button>

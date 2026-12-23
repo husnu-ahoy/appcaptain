@@ -2,74 +2,58 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { APIProvider } from "@vis.gl/react-google-maps";
-import { useGoogleMapsAuthFailed, usePlaceAutocomplete, type PlaceSuggestion } from "@ahoy/ui";
-import { Icon } from "../ds";
-import { api, type PublicDestination } from "../../lib/api";
+import { isSpecificSpot, useGoogleMapsAuthFailed, usePlaceAutocomplete, type PlaceSuggestion, type ResolvedPlace } from "../hooks/use-place-autocomplete";
+import { matchOurPlaces, toOurPlace, type OurPlace, type PickedPlace, type PublicDestination } from "../lib/our-places";
+import { Icon } from "./icons";
 
 /**
  * Adres / konum: yazarken önce sitenin popüler lokasyonları, altında Google Maps
- * önerileri çıkar. Seçilen yerin adı kutuya yazılır ve öyle kaydedilir (veritabanı
- * değişmez); kaptan isterse elle düzeltebilir ya da serbest yazabilir.
+ * önerileri çıkar. Seçilen yerin adı kutuya yazılır ve öyle kaydedilir; elle düzeltilebilir
+ * ya da serbest yazılabilir. `onPick` verilirse yerin koordinatı da gelir.
  * Google anahtarı yoksa ya da Google reddederse yalnız bizim öneriler kalır.
  */
-
-interface OurPlace {
-  key: string;
-  name: string;
-  sub: string;
-  /** Kutuya yazılacak metin, ör. "Bebek, Beşiktaş, İstanbul". */
-  label: string;
-  folded: string;
-}
 
 interface GoogleResults {
   suggestions: PlaceSuggestion[];
   loading: boolean;
+  resolve: (suggestion: PlaceSuggestion) => Promise<ResolvedPlace | null>;
 }
 
-/** Boş kutuya tıklanınca gösterilen popüler yer sayısı. */
-const FIRST_LOOK = 8;
-const OUR_MAX = 6;
 const GOOGLE_MAX = 5;
-
-const fold = (text: string) =>
-  text
-    .toLocaleLowerCase("tr")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/ı/g, "i");
-
-function toPlace(d: PublicDestination): OurPlace {
-  // "Beşiktaş, İstanbul (Boğaz)" → "Beşiktaş, İstanbul"; il kartının alt yazısı ("Boğaz ve Adalar") adres değildir.
-  const subtitle = (d.subtitle ?? "").replace(/\s*\([^)]*\)\s*/g, " ").trim();
-  const sub = d.kind === "PROVINCE" ? "" : subtitle || d.parent?.name || "";
-  const label = sub ? `${d.name}, ${sub}` : d.name;
-  return { key: d.slug, name: d.name, sub, label, folded: fold(`${d.name} ${sub}`) };
-}
-
-let ourPlaces: Promise<OurPlace[]> | null = null;
-function loadOurPlaces(): Promise<OurPlace[]> {
-  ourPlaces ??= api
-    .getPublicDestinations()
-    .then((res) => res.items.map(toPlace))
-    .catch(() => {
-      ourPlaces = null;
-      return [];
-    });
-  return ourPlaces;
-}
 
 export interface AddressFieldProps {
   value: string;
   onChange: (text: string) => void;
   error?: boolean;
   maxLength?: number;
+  /** Google Maps browser key; without it only our own places are offered. */
+  apiKey?: string;
+  /** GET /public/destinations of the app this field sits in. */
+  loadPlaces: () => Promise<{ items: PublicDestination[] }>;
+  /** The picked place with its position; null once the text is edited by hand. */
+  onPick?: (place: PickedPlace | null) => void;
+}
+
+/** A Google result as our own shape; no position for a whole province. */
+function fromGoogle(p: ResolvedPlace, text: string): PickedPlace {
+  const wide = p.types.some((t) => t === "administrative_area_level_1" || t === "country");
+  return {
+    name: p.name,
+    address: text,
+    latitude: wide ? null : p.lat,
+    longitude: wide ? null : p.lng,
+    marina: isSpecificSpot(p.types) ? p.name : null,
+    city: p.city,
+    region: p.region,
+    country: p.country,
+    placeId: wide ? null : p.placeId,
+  };
 }
 
 export function AddressField(props: AddressFieldProps) {
   // Google yalnız kaptan yazmaya başlayınca aranır; kayıtlı adres açılışta aranmaz.
   const [query, setQuery] = useState("");
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const { apiKey } = props;
   const render = (google: GoogleResults | null) => (
     <AddressCombo {...props} query={query} setQuery={setQuery} google={google} />
   );
@@ -83,8 +67,8 @@ export function AddressField(props: AddressFieldProps) {
 
 function WithGoogle({ query, children }: { query: string; children: (google: GoogleResults | null) => ReactNode }) {
   const failed = useGoogleMapsAuthFailed();
-  const { ready, suggestions, loading } = usePlaceAutocomplete(query);
-  return <>{children(failed || !ready ? null : { suggestions, loading })}</>;
+  const { ready, suggestions, loading, resolve } = usePlaceAutocomplete(query);
+  return <>{children(failed || !ready ? null : { suggestions, loading, resolve })}</>;
 }
 
 type Option =
@@ -96,6 +80,8 @@ function AddressCombo({
   onChange,
   error,
   maxLength = 300,
+  loadPlaces,
+  onPick,
   query,
   setQuery,
   google,
@@ -105,15 +91,20 @@ function AddressCombo({
   const [active, setActive] = useState(-1);
   const listId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
+  // Counts picks and edits: a slow answer from Google must not overwrite a later choice.
+  const turn = useRef(0);
 
   useEffect(() => {
     let alive = true;
-    void loadOurPlaces().then((list) => {
-      if (alive) setPlaces(list);
-    });
+    loadPlaces()
+      .then((res) => {
+        if (alive) setPlaces(res.items.map(toOurPlace));
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -125,13 +116,7 @@ function AddressCombo({
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
-  const ours = useMemo(() => {
-    const q = fold(query.trim());
-    if (!q) return places.slice(0, FIRST_LOOK);
-    const starts = places.filter((p) => fold(p.name).startsWith(q));
-    const contains = places.filter((p) => !starts.includes(p) && p.folded.includes(q));
-    return [...starts, ...contains].slice(0, OUR_MAX);
-  }, [places, query]);
+  const ours = useMemo(() => matchOurPlaces(places, query), [places, query]);
 
   const googleItems = query.trim() && google ? google.suggestions.slice(0, GOOGLE_MAX) : [];
 
@@ -153,6 +138,15 @@ function AddressCombo({
     setQuery("");
     setOpen(false);
     setActive(-1);
+    const mine = ++turn.current;
+    if (!onPick) return;
+    if (option.kind === "ours") onPick(option.place.place);
+    else {
+      onPick(null);
+      void google?.resolve(option.suggestion).then((p) => {
+        if (p && turn.current === mine) onPick(fromGoogle(p, text));
+      });
+    }
   }
 
   const optionId = (o: Option) => `${listId}-${o.key}`;
@@ -174,6 +168,8 @@ function AddressCombo({
         onFocus={() => setOpen(true)}
         onChange={(e) => {
           onChange(e.target.value);
+          turn.current++;
+          onPick?.(null);
           setQuery(e.target.value);
           setOpen(true);
           setActive(-1);

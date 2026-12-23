@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Alert, Button, Field, Input, Textarea } from "@ahoy/ui/panel";
+import { AddressField } from "@ahoy/ui/panel/address-field";
 import { api, ApiError, type CaptainAccount } from "../../../lib/api";
 
 const dateTime = (value: string) =>
@@ -307,8 +308,14 @@ function EditPanel({
         <Field label="Firma adı" error={fieldErrors.companyName || undefined}>
           <Input value={form.companyName} onChange={(e) => set("companyName", e.target.value)} error={!!fieldErrors.companyName} />
         </Field>
-        <Field label="Adres / liman" error={fieldErrors.address || undefined}>
-          <Input value={form.address} onChange={(e) => set("address", e.target.value)} error={!!fieldErrors.address} />
+        <Field label="Konum / marina" error={fieldErrors.address || undefined}>
+          <AddressField
+            apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
+            loadPlaces={api.getPublicDestinations}
+            value={form.address}
+            onChange={(text) => set("address", text)}
+            error={!!fieldErrors.address}
+          />
         </Field>
       </div>
       <div className="flex gap-2">

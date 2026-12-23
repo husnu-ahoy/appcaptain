@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { BoatMarket } from "@ahoy/shared";
-import { Alert, Button, Field, Input, Select } from "@ahoy/ui/panel";
-import { RegionChoice } from "../../../components/AddBoatDialog";
+import { Alert, Button, Field, Icon, Input, Select } from "@ahoy/ui/panel";
+import type { PickedPlace } from "@ahoy/ui";
+import { AddressField } from "@ahoy/ui/panel/address-field";
+import { marketOf, RegionChoice } from "../../../components/AddBoatDialog";
 import { api, ApiError, type CaptainInput } from "../../../lib/api";
 import { captainManagerNotice, useCaptainManager } from "../../../lib/admin-role";
 
@@ -37,6 +39,7 @@ export default function NewCaptainPage() {
   // Which button is working: "boat" = create and open the listing wizard, "account" = create only.
   const [busy, setBusy] = useState<"boat" | "account" | null>(null);
   const [market, setMarket] = useState<BoatMarket | null>(null);
+  const [place, setPlace] = useState<PickedPlace | null>(null);
   const { role, canManage } = useCaptainManager();
 
   function set<K extends keyof CaptainInput>(key: K, value: string) {
@@ -63,7 +66,7 @@ export default function NewCaptainPage() {
       const { profile } = await api.createCaptain(form);
       if (thenAddBoat && market) {
         try {
-          const boat = await api.createBoatForCaptain(profile.id, market);
+          const boat = await api.createBoatForCaptain(profile.id, market, place);
           router.push(`/boat-wizard/${boat.id}`);
           return;
         } catch {
@@ -88,8 +91,9 @@ export default function NewCaptainPage() {
 
   return (
     <div className="max-w-[980px]">
-      <Link href="/users" className="mb-2 inline-block text-sm text-gray-400 hover:text-gray-600">
-        ← Kaptanlar
+      <Link href="/users" className="cp-link mb-3">
+        <Icon name="arrow-left" className="cp-icon--sm" />
+        Kaptanlar
       </Link>
       <h1 className="cp-title">Yeni kaptan hesabı</h1>
       <p className="mt-1 max-w-[620px] text-sm text-gray-500">
@@ -123,7 +127,7 @@ export default function NewCaptainPage() {
                 ) : null}
               </Alert>
             ) : null}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
               <Field label="Ad soyad" required error={fieldErrors.fullName || undefined}>
                 <Input
                   value={form.fullName}
@@ -166,11 +170,16 @@ export default function NewCaptainPage() {
                   error={!!fieldErrors.companyName}
                 />
               </Field>
-              <Field label="Adres / liman" error={fieldErrors.address || undefined}>
-                <Input
+              <Field label="Konum / marina" error={fieldErrors.address || undefined}>
+                <AddressField
+                  apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
+                  loadPlaces={api.getPublicDestinations}
                   value={form.address}
-                  onChange={(e) => set("address", e.target.value)}
-                  placeholder="Örn. Bodrum Marina"
+                  onChange={(text) => set("address", text)}
+                  onPick={(picked) => {
+                    setPlace(picked);
+                    if (picked) setMarket(marketOf(`${picked.address} ${picked.region ?? ""}`));
+                  }}
                   error={!!fieldErrors.address}
                 />
               </Field>

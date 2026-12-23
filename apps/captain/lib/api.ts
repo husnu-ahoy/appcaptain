@@ -1,3 +1,4 @@
+import type { PublicDestination } from "@ahoy/ui";
 import { getAccessToken } from "./auth/token-store";
 import { refreshSession } from "./auth/client";
 import { notifySessionExpired } from "./auth/session-events";
@@ -83,14 +84,6 @@ async function request<T>(
 }
 
 /** One published destination as /public/destinations lists it (fields the panel uses). */
-export interface PublicDestination {
-  slug: string;
-  kind: string;
-  name: string;
-  subtitle: string | null;
-  parent: { slug: string; name: string } | null;
-}
-
 export const api = {
   // ---- Password reset (no auth) ----
   forgotPassword: (email: string) =>

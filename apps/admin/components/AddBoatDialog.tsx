@@ -47,6 +47,12 @@ export function RegionChoice({ value, onChange }: { value: BoatMarket | null; on
   );
 }
 
+/** The region an address belongs to; null when there is no address to tell by. */
+export function marketOf(address: string | null | undefined): BoatMarket | null {
+  if (!address?.trim()) return null;
+  return /istanbul/.test(address.toLocaleLowerCase("tr").normalize("NFC")) ? "istanbul" : "coastal";
+}
+
 /**
  * "Tekne ekle", from every place of the panel: first the region (İstanbul or Ege ve Akdeniz), then
  * the captain whose account the boat belongs to, unless the page already knows the captain. Continues in the same
@@ -60,9 +66,10 @@ export function AddBoatDialog({
   open: boolean;
   onClose: () => void;
   /** Set when the page already belongs to a captain. */
-  captain?: { id: string; name: string };
+  captain?: { id: string; name: string; address?: string | null };
 }) {
   const router = useRouter();
+  const captainAddress = captain?.address;
   const access = useCaptainManager();
   const [market, setMarket] = useState<BoatMarket | null>(null);
   const [step, setStep] = useState<"region" | "captain">("region");
@@ -74,12 +81,12 @@ export function AddBoatDialog({
 
   useEffect(() => {
     if (!open) return;
-    setMarket(null);
+    setMarket(marketOf(captainAddress));
     setStep("region");
     setQuery("");
     setError(null);
     setBusyId(null);
-  }, [open]);
+  }, [open, captainAddress]);
 
   // Newest captains first; typing searches name, e-mail, company and phone.
   useEffect(() => {

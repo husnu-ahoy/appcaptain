@@ -50,6 +50,8 @@ import {
   ISTANBUL_SERVICES_RULE_KEY,
   istanbulServicesText,
   getIstanbulHarbour,
+  nearestIstanbulHarbour,
+  type BoatStartLocation,
   isIstanbulBoat,
   ISTANBUL_SKIPPED_FEATURE_KEYS,
   missingIstanbulSections,
@@ -255,6 +257,40 @@ export async function updateLocation(boatId: string, input: LocationInput) {
   return getBoatState(boatId);
 }
 
+/** That definition arrived with a later migration than the other location fields. */
+const knowsGooglePlaceId = async () =>
+  (await onboardingLookupRepository.countByKeys("featureDefinition", ["google_place_id"])) === 1;
+
+/**
+ * Fills a new draft with the place the team picked for the captain. An Istanbul boat gets
+ * the harbour next to it as its departure port; any other boat gets the pin. The pin's step
+ * stays open: whoever fills the listing still confirms it on the map.
+ */
+export async function prefillLocation(boatId: string, place: BoatStartLocation) {
+  const boat = await getBoatState(boatId);
+  const harbour = nearestIstanbulHarbour(place.latitude, place.longitude);
+  if (isIstanbulBoat(boat.structuredRules)) {
+    return harbour ? updateIstanbulProfile(boatId, { ports: [harbour.slug] }) : boat;
+  }
+  // The other flow is for the Aegean and the Mediterranean.
+  if (harbour || place.region === "İstanbul") return boat;
+  const features = (
+    [
+      ["country", place.country],
+      ["region", place.region],
+      ["city", place.city],
+      ["marina", place.marina],
+      ["latitude", String(place.latitude)],
+      ["longitude", String(place.longitude)],
+      ["address", place.address],
+      ["google_place_id", (await knowsGooglePlaceId()) ? place.placeId : null],
+    ] as const
+  ).flatMap(([key, value]) => (value ? [{ key, value }] : []));
+  await assertKeysExist("featureDefinition", features.map((f) => f.key));
+  await boatRepository.upsertFeatureValues(boatId, features);
+  return getBoatState(boatId);
+}
+
 /* ------------------- Step 5: Description & rules ------------------- */
 
 export async function updateDescriptionRules(boatId: string, input: DescriptionRulesInput) {
@@ -331,12 +367,8 @@ export async function updateIstanbulProfile(boatId: string, patch: IstanbulProfi
       { key: "address", value: `${home.name}, ${home.district}, İstanbul` },
     ];
     await assertKeysExist("featureDefinition", features.map((f) => f.key));
-    // The pin is the harbour from our own list, not a Google place: clear an older
-    // Google place id. That definition arrived with a later migration than the rest,
-    // so a database without it still saves the port.
-    if ((await onboardingLookupRepository.countByKeys("featureDefinition", ["google_place_id"])) === 1) {
-      features.push({ key: "google_place_id", value: null });
-    }
+    // The pin is the harbour from our own list, not a Google place: clear an older id.
+    if (await knowsGooglePlaceId()) features.push({ key: "google_place_id", value: null });
     await boatRepository.upsertFeatureValues(boatId, features);
     await applyStepProgress(boatId, OnboardingStep.LOCATION);
   }
