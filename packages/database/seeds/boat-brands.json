@@ -19,6 +19,36 @@
         {
           "name": "Ketch Rig Gulet",
           "notes": "Standart marka/model sistemi yok — genelde tersane/usta bazında özel yapım. Kaptan formunda Brand alanı 'Custom Built / Gulet' sabit seçenek, Model alanı yerine serbest metin: 'Tersane Adı + Yapım Yılı'."
+        },
+        {
+          "name": "Tirhandil",
+          "notes": null
+        },
+        {
+          "name": "Motorsailer",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "AB Yachts",
+      "models": [
+        {
+          "name": "80",
+          "notes": null
+        },
+        {
+          "name": "92",
+          "notes": null
+        },
+        {
+          "name": "100",
+          "notes": null
+        },
+        {
+          "name": "116",
+          "notes": null
         }
       ]
     },
@@ -36,6 +66,202 @@
         },
         {
           "name": "58 Fly",
+          "notes": null
+        },
+        {
+          "name": "39",
+          "notes": null
+        },
+        {
+          "name": "48 Coupe",
+          "notes": null
+        },
+        {
+          "name": "50 Fly",
+          "notes": null
+        },
+        {
+          "name": "56 Fly",
+          "notes": null
+        },
+        {
+          "name": "60 Fly",
+          "notes": null
+        },
+        {
+          "name": "62 Fly",
+          "notes": null
+        },
+        {
+          "name": "70 Fly",
+          "notes": null
+        },
+        {
+          "name": "Navetta 48",
+          "notes": null
+        },
+        {
+          "name": "Navetta 50",
+          "notes": null
+        },
+        {
+          "name": "Navetta 52",
+          "notes": null
+        },
+        {
+          "name": "Navetta 53",
+          "notes": null
+        },
+        {
+          "name": "Navetta 58",
+          "notes": null
+        },
+        {
+          "name": "Navetta 62",
+          "notes": null
+        },
+        {
+          "name": "Navetta 64",
+          "notes": null
+        },
+        {
+          "name": "Navetta 66",
+          "notes": null
+        },
+        {
+          "name": "Navetta 68",
+          "notes": null
+        },
+        {
+          "name": "Navetta 70",
+          "notes": null
+        },
+        {
+          "name": "Navetta 75",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Aicon",
+      "models": [
+        {
+          "name": "52",
+          "notes": null
+        },
+        {
+          "name": "56",
+          "notes": null
+        },
+        {
+          "name": "64",
+          "notes": null
+        },
+        {
+          "name": "75",
+          "notes": null
+        },
+        {
+          "name": "85 Fly",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Airon Marine",
+      "models": [
+        {
+          "name": "325",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Alen",
+      "models": [
+        {
+          "name": "42",
+          "notes": null
+        },
+        {
+          "name": "55",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Apreamare",
+      "models": [
+        {
+          "name": "Smeraldo 7",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Astondoa",
+      "models": [
+        {
+          "name": "36 S",
+          "notes": null
+        },
+        {
+          "name": "46",
+          "notes": null
+        },
+        {
+          "name": "377 Coupe",
+          "notes": null
+        },
+        {
+          "name": "577 Coupe",
+          "notes": null
+        },
+        {
+          "name": "66 Flybridge",
+          "notes": null
+        },
+        {
+          "name": "677 Coupe",
+          "notes": null
+        },
+        {
+          "name": "AS5",
+          "notes": null
+        },
+        {
+          "name": "AS8",
+          "notes": null
+        },
+        {
+          "name": "100 Century",
+          "notes": null
+        },
+        {
+          "name": "110 Century",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Axopar",
+      "models": [
+        {
+          "name": "22",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "Brabus Shadow 500",
           "notes": null
         }
       ]
@@ -67,6 +293,380 @@
         {
           "name": "72",
           "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "42",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "46",
+          "notes": null
+        },
+        {
+          "name": "47",
+          "notes": null
+        },
+        {
+          "name": "48",
+          "notes": null
+        },
+        {
+          "name": "52",
+          "notes": null
+        },
+        {
+          "name": "53",
+          "notes": null
+        },
+        {
+          "name": "54",
+          "notes": null
+        },
+        {
+          "name": "62",
+          "notes": null
+        },
+        {
+          "name": "64",
+          "notes": null
+        },
+        {
+          "name": "68S",
+          "notes": null
+        },
+        {
+          "name": "78",
+          "notes": null
+        },
+        {
+          "name": "80",
+          "notes": null
+        },
+        {
+          "name": "103",
+          "notes": null
+        },
+        {
+          "name": "105",
+          "notes": null
+        },
+        {
+          "name": "Atlantis 34",
+          "notes": null
+        },
+        {
+          "name": "Atlantis 38",
+          "notes": null
+        },
+        {
+          "name": "Atlantis 43",
+          "notes": null
+        },
+        {
+          "name": "Atlantis 45",
+          "notes": null
+        },
+        {
+          "name": "Atlantis 50",
+          "notes": null
+        },
+        {
+          "name": "Atlantis 51",
+          "notes": null
+        },
+        {
+          "name": "Fly 53",
+          "notes": null
+        },
+        {
+          "name": "Fly 62",
+          "notes": null
+        },
+        {
+          "name": "Fly 68",
+          "notes": null
+        },
+        {
+          "name": "Fly 70",
+          "notes": null
+        },
+        {
+          "name": "Fly 72",
+          "notes": null
+        },
+        {
+          "name": "Fly 78",
+          "notes": null
+        },
+        {
+          "name": "Fly 82",
+          "notes": null
+        },
+        {
+          "name": "Grande 26M",
+          "notes": null
+        },
+        {
+          "name": "Grande 27M",
+          "notes": null
+        },
+        {
+          "name": "Grande 30M",
+          "notes": null
+        },
+        {
+          "name": "Grande 32M",
+          "notes": null
+        },
+        {
+          "name": "Grande 35M",
+          "notes": null
+        },
+        {
+          "name": "Grande 36M",
+          "notes": null
+        },
+        {
+          "name": "Grande 44M",
+          "notes": null
+        },
+        {
+          "name": "Grande Trideck",
+          "notes": null
+        },
+        {
+          "name": "Magellano 43",
+          "notes": null
+        },
+        {
+          "name": "Magellano 53",
+          "notes": null
+        },
+        {
+          "name": "Magellano 60",
+          "notes": null
+        },
+        {
+          "name": "Magellano 66",
+          "notes": null
+        },
+        {
+          "name": "Magellano 76",
+          "notes": null
+        },
+        {
+          "name": "Magellano 25M",
+          "notes": null
+        },
+        {
+          "name": "Magellano 27M",
+          "notes": null
+        },
+        {
+          "name": "Magellano 30M",
+          "notes": null
+        },
+        {
+          "name": "S6",
+          "notes": null
+        },
+        {
+          "name": "S7",
+          "notes": null
+        },
+        {
+          "name": "S8",
+          "notes": null
+        },
+        {
+          "name": "S10",
+          "notes": null
+        },
+        {
+          "name": "Seadeck 6",
+          "notes": null
+        },
+        {
+          "name": "Seadeck 7",
+          "notes": null
+        },
+        {
+          "name": "Seadeck 9",
+          "notes": null
+        },
+        {
+          "name": "Verve 40",
+          "notes": null
+        },
+        {
+          "name": "Verve 42",
+          "notes": null
+        },
+        {
+          "name": "Verve 47",
+          "notes": null
+        },
+        {
+          "name": "Verve 48",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Baia",
+      "models": [
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "54 Aqua",
+          "notes": null
+        },
+        {
+          "name": "80",
+          "notes": null
+        },
+        {
+          "name": "Italia 70",
+          "notes": null
+        },
+        {
+          "name": "Atlantica 78",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Bavaria (Motor)",
+      "models": [
+        {
+          "name": "Sport 38",
+          "notes": null
+        },
+        {
+          "name": "Sport 39",
+          "notes": null
+        },
+        {
+          "name": "Sport 43",
+          "notes": null
+        },
+        {
+          "name": "S29",
+          "notes": null
+        },
+        {
+          "name": "S30",
+          "notes": null
+        },
+        {
+          "name": "S33",
+          "notes": null
+        },
+        {
+          "name": "S36",
+          "notes": null
+        },
+        {
+          "name": "S40",
+          "notes": null
+        },
+        {
+          "name": "S45",
+          "notes": null
+        },
+        {
+          "name": "SR33",
+          "notes": null
+        },
+        {
+          "name": "SR35",
+          "notes": null
+        },
+        {
+          "name": "SR36",
+          "notes": null
+        },
+        {
+          "name": "SR38",
+          "notes": null
+        },
+        {
+          "name": "SR41",
+          "notes": null
+        },
+        {
+          "name": "R40",
+          "notes": null
+        },
+        {
+          "name": "R40 Fly",
+          "notes": null
+        },
+        {
+          "name": "R55",
+          "notes": null
+        },
+        {
+          "name": "R55 Fly",
+          "notes": null
+        },
+        {
+          "name": "Virtess",
+          "notes": null
+        },
+        {
+          "name": "Vida",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Bayliner",
+      "models": [
+        {
+          "name": "2855",
+          "notes": null
+        },
+        {
+          "name": "E16",
+          "notes": null
+        },
+        {
+          "name": "Trophy",
+          "notes": null
+        },
+        {
+          "name": "VR4",
+          "notes": null
+        },
+        {
+          "name": "VR5",
+          "notes": null
+        },
+        {
+          "name": "VR6",
+          "notes": null
         }
       ]
     },
@@ -85,6 +685,726 @@
         {
           "name": "Gran Turismo 50",
           "notes": null
+        },
+        {
+          "name": "Antares 7",
+          "notes": null
+        },
+        {
+          "name": "Antares 7 Fishing",
+          "notes": null
+        },
+        {
+          "name": "Antares 8",
+          "notes": null
+        },
+        {
+          "name": "Antares 8 Fishing",
+          "notes": null
+        },
+        {
+          "name": "Antares 9",
+          "notes": null
+        },
+        {
+          "name": "Antares 11",
+          "notes": null
+        },
+        {
+          "name": "Antares 11 Coupe",
+          "notes": null
+        },
+        {
+          "name": "Antares 11 Fly",
+          "notes": null
+        },
+        {
+          "name": "Antares 12 Coupe",
+          "notes": null
+        },
+        {
+          "name": "Antares 12 Fly",
+          "notes": null
+        },
+        {
+          "name": "Antares 980",
+          "notes": null
+        },
+        {
+          "name": "Flyer 6",
+          "notes": null
+        },
+        {
+          "name": "Flyer 7 SPACEdeck",
+          "notes": null
+        },
+        {
+          "name": "Flyer 7 SUNdeck",
+          "notes": null
+        },
+        {
+          "name": "Flyer 8 SPACEdeck",
+          "notes": null
+        },
+        {
+          "name": "Flyer 8 SUNdeck",
+          "notes": null
+        },
+        {
+          "name": "Flyer 9 SPACEdeck",
+          "notes": null
+        },
+        {
+          "name": "Flyer 9 SUNdeck",
+          "notes": null
+        },
+        {
+          "name": "Flyer 10",
+          "notes": null
+        },
+        {
+          "name": "Flyer 650",
+          "notes": null
+        },
+        {
+          "name": "Flyer 750",
+          "notes": null
+        },
+        {
+          "name": "Gran Turismo 35",
+          "notes": null
+        },
+        {
+          "name": "Gran Turismo 36",
+          "notes": null
+        },
+        {
+          "name": "Gran Turismo 38",
+          "notes": null
+        },
+        {
+          "name": "Gran Turismo 40",
+          "notes": null
+        },
+        {
+          "name": "Gran Turismo 45",
+          "notes": null
+        },
+        {
+          "name": "Gran Turismo 46",
+          "notes": null
+        },
+        {
+          "name": "Gran Turismo 49",
+          "notes": null
+        },
+        {
+          "name": "Grand Trawler 62",
+          "notes": null
+        },
+        {
+          "name": "Grand Trawler 63",
+          "notes": null
+        },
+        {
+          "name": "Monte Carlo 5",
+          "notes": null
+        },
+        {
+          "name": "Ombrine 800",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 35",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 37",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 41",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 42",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 43",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 44",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 47",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 48",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 49",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 50",
+          "notes": null
+        },
+        {
+          "name": "Swift Trawler 54",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Benetti",
+      "models": [
+        {
+          "name": "Classic 115",
+          "notes": null
+        },
+        {
+          "name": "Classic Supreme 132",
+          "notes": null
+        },
+        {
+          "name": "Delfino 93",
+          "notes": null
+        },
+        {
+          "name": "Delfino 95",
+          "notes": null
+        },
+        {
+          "name": "Tradition 105",
+          "notes": null
+        },
+        {
+          "name": "Mediterraneo 116",
+          "notes": null
+        },
+        {
+          "name": "Oasis 36M",
+          "notes": null
+        },
+        {
+          "name": "Oasis 42M",
+          "notes": null
+        },
+        {
+          "name": "Motopanfilo 37M",
+          "notes": null
+        },
+        {
+          "name": "Motopanfilo 45M",
+          "notes": null
+        },
+        {
+          "name": "B.Yond 40M",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Bering",
+      "models": [
+        {
+          "name": "65",
+          "notes": null
+        },
+        {
+          "name": "72",
+          "notes": null
+        },
+        {
+          "name": "77",
+          "notes": null
+        },
+        {
+          "name": "78",
+          "notes": null
+        },
+        {
+          "name": "88",
+          "notes": null
+        },
+        {
+          "name": "110",
+          "notes": null
+        },
+        {
+          "name": "125",
+          "notes": null
+        },
+        {
+          "name": "145",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Bertram",
+      "models": [
+        {
+          "name": "28 Flybridge",
+          "notes": null
+        },
+        {
+          "name": "31",
+          "notes": null
+        },
+        {
+          "name": "35",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Bilgin",
+      "models": [
+        {
+          "name": "96",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Bluegame",
+      "models": [
+        {
+          "name": "47",
+          "notes": null
+        },
+        {
+          "name": "BG42",
+          "notes": null
+        },
+        {
+          "name": "BG54",
+          "notes": null
+        },
+        {
+          "name": "BG64",
+          "notes": null
+        },
+        {
+          "name": "BG74",
+          "notes": null
+        },
+        {
+          "name": "BGF45",
+          "notes": null
+        },
+        {
+          "name": "BGM75",
+          "notes": null
+        },
+        {
+          "name": "BGX63",
+          "notes": null
+        },
+        {
+          "name": "BGX73",
+          "notes": null
+        },
+        {
+          "name": "BGX83",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Boston Whaler",
+      "models": [
+        {
+          "name": "Conquest 285",
+          "notes": null
+        },
+        {
+          "name": "Conquest 345",
+          "notes": null
+        },
+        {
+          "name": "Outrage 250",
+          "notes": null
+        },
+        {
+          "name": "Outrage 280",
+          "notes": null
+        },
+        {
+          "name": "Outrage 330",
+          "notes": null
+        },
+        {
+          "name": "Outrage 380",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Canados",
+      "models": [
+        {
+          "name": "86",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Cantieri di Pisa",
+      "models": [
+        {
+          "name": "Pegasus 80",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Carver",
+      "models": [
+        {
+          "name": "43",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Chaparral",
+      "models": [
+        {
+          "name": "210 SSI",
+          "notes": null
+        },
+        {
+          "name": "230",
+          "notes": null
+        },
+        {
+          "name": "330",
+          "notes": null
+        },
+        {
+          "name": "Signature 310",
+          "notes": null
+        },
+        {
+          "name": "Signature 350",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Chris-Craft",
+      "models": [
+        {
+          "name": "Corsair 25",
+          "notes": null
+        },
+        {
+          "name": "Launch 25",
+          "notes": null
+        },
+        {
+          "name": "Launch 28",
+          "notes": null
+        },
+        {
+          "name": "Launch 32",
+          "notes": null
+        },
+        {
+          "name": "Catalina 28",
+          "notes": null
+        },
+        {
+          "name": "Catalina 34",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Cobalt",
+      "models": [
+        {
+          "name": "220",
+          "notes": null
+        },
+        {
+          "name": "A29",
+          "notes": null
+        },
+        {
+          "name": "A36",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Conam",
+      "models": [
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "58",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Cranchi",
+      "models": [
+        {
+          "name": "24",
+          "notes": null
+        },
+        {
+          "name": "47",
+          "notes": null
+        },
+        {
+          "name": "58",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "CSL 27",
+          "notes": null
+        },
+        {
+          "name": "Endurance 31",
+          "notes": null
+        },
+        {
+          "name": "Endurance 39",
+          "notes": null
+        },
+        {
+          "name": "Mediterranee 47",
+          "notes": null
+        },
+        {
+          "name": "Mediterranee 50",
+          "notes": null
+        },
+        {
+          "name": "Eco Trawler 43",
+          "notes": null
+        },
+        {
+          "name": "M44 HT",
+          "notes": null
+        },
+        {
+          "name": "T36",
+          "notes": null
+        },
+        {
+          "name": "T43",
+          "notes": null
+        },
+        {
+          "name": "Z35",
+          "notes": null
+        },
+        {
+          "name": "Zaffiro 32",
+          "notes": null
+        },
+        {
+          "name": "A32",
+          "notes": null
+        },
+        {
+          "name": "A46 Luxury Tender",
+          "notes": null
+        },
+        {
+          "name": "A47",
+          "notes": null
+        },
+        {
+          "name": "A48",
+          "notes": null
+        },
+        {
+          "name": "A64",
+          "notes": null
+        },
+        {
+          "name": "E26 Classic",
+          "notes": null
+        },
+        {
+          "name": "E26 Rider",
+          "notes": null
+        },
+        {
+          "name": "Sessantadue 62",
+          "notes": null
+        },
+        {
+          "name": "Sessantasette 67",
+          "notes": null
+        },
+        {
+          "name": "Settantotto 78",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Crownline",
+      "models": [
+        {
+          "name": "208",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Custom Built / Motoryat",
+      "models": [
+        {
+          "name": "Özel Yapım Motoryat",
+          "notes": null
+        },
+        {
+          "name": "Özel Yapım Trawler",
+          "notes": null
+        },
+        {
+          "name": "Özel Yapım Lobster",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Custom Line",
+      "models": [
+        {
+          "name": "94",
+          "notes": null
+        },
+        {
+          "name": "97",
+          "notes": null
+        },
+        {
+          "name": "106",
+          "notes": null
+        },
+        {
+          "name": "112",
+          "notes": null
+        },
+        {
+          "name": "120",
+          "notes": null
+        },
+        {
+          "name": "Navetta 26",
+          "notes": null
+        },
+        {
+          "name": "Navetta 30",
+          "notes": null
+        },
+        {
+          "name": "Navetta 33",
+          "notes": null
+        },
+        {
+          "name": "Navetta 35",
+          "notes": null
+        },
+        {
+          "name": "Navetta 37",
+          "notes": null
+        },
+        {
+          "name": "Navetta 38",
+          "notes": null
+        },
+        {
+          "name": "Navetta 42",
+          "notes": null
+        },
+        {
+          "name": "Navetta 50",
+          "notes": null
+        },
+        {
+          "name": "Saetta 106",
+          "notes": null
+        },
+        {
+          "name": "Saetta 128",
+          "notes": null
+        },
+        {
+          "name": "Saetta 140",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Dalla Pieta",
+      "models": [
+        {
+          "name": "DP 50",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Dominator",
+      "models": [
+        {
+          "name": "680",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Doral",
+      "models": [
+        {
+          "name": "360",
+          "notes": null
+        },
+        {
+          "name": "Monticello",
+          "notes": null
         }
       ]
     },
@@ -102,6 +1422,124 @@
         },
         {
           "name": "Phantom 65",
+          "notes": null
+        },
+        {
+          "name": "F//Line 33",
+          "notes": null
+        },
+        {
+          "name": "Corniche 31",
+          "notes": null
+        },
+        {
+          "name": "Phantom 40",
+          "notes": null
+        },
+        {
+          "name": "Squadron 48",
+          "notes": null
+        },
+        {
+          "name": "Squadron 53",
+          "notes": null
+        },
+        {
+          "name": "Squadron 55",
+          "notes": null
+        },
+        {
+          "name": "Squadron 58",
+          "notes": null
+        },
+        {
+          "name": "Squadron 60",
+          "notes": null
+        },
+        {
+          "name": "Squadron 62",
+          "notes": null
+        },
+        {
+          "name": "Squadron 65",
+          "notes": null
+        },
+        {
+          "name": "Squadron 68",
+          "notes": null
+        },
+        {
+          "name": "Squadron 78",
+          "notes": null
+        },
+        {
+          "name": "Targa 30",
+          "notes": null
+        },
+        {
+          "name": "Targa 38",
+          "notes": null
+        },
+        {
+          "name": "Targa 40",
+          "notes": null
+        },
+        {
+          "name": "Targa 44",
+          "notes": null
+        },
+        {
+          "name": "Targa 45",
+          "notes": null
+        },
+        {
+          "name": "Targa 47",
+          "notes": null
+        },
+        {
+          "name": "Targa 47 GT",
+          "notes": null
+        },
+        {
+          "name": "Targa 47 Open",
+          "notes": null
+        },
+        {
+          "name": "Targa 48",
+          "notes": null
+        },
+        {
+          "name": "Targa 50",
+          "notes": null
+        },
+        {
+          "name": "Targa 52",
+          "notes": null
+        },
+        {
+          "name": "Targa 58 GTO",
+          "notes": null
+        },
+        {
+          "name": "Targa 62",
+          "notes": null
+        },
+        {
+          "name": "Targa 63 GTO",
+          "notes": null
+        },
+        {
+          "name": "Targa 65",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Falcon",
+      "models": [
+        {
+          "name": "102",
           "notes": null
         }
       ]
@@ -133,6 +1571,196 @@
         {
           "name": "850",
           "notes": null
+        },
+        {
+          "name": "460",
+          "notes": null
+        },
+        {
+          "name": "52",
+          "notes": null
+        },
+        {
+          "name": "58",
+          "notes": null
+        },
+        {
+          "name": "580",
+          "notes": null
+        },
+        {
+          "name": "620",
+          "notes": null
+        },
+        {
+          "name": "630",
+          "notes": null
+        },
+        {
+          "name": "670",
+          "notes": null
+        },
+        {
+          "name": "68",
+          "notes": null
+        },
+        {
+          "name": "690",
+          "notes": null
+        },
+        {
+          "name": "70",
+          "notes": null
+        },
+        {
+          "name": "800",
+          "notes": null
+        },
+        {
+          "name": "860",
+          "notes": null
+        },
+        {
+          "name": "920",
+          "notes": null
+        },
+        {
+          "name": "940",
+          "notes": null
+        },
+        {
+          "name": "1000",
+          "notes": null
+        },
+        {
+          "name": "1000 Skydeck",
+          "notes": null
+        },
+        {
+          "name": "Infynito 80",
+          "notes": null
+        },
+        {
+          "name": "Infynito 90",
+          "notes": null
+        },
+        {
+          "name": "Infynito 100",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Fiart",
+      "models": [
+        {
+          "name": "Seawalker 35",
+          "notes": null
+        },
+        {
+          "name": "Seawalker 39",
+          "notes": null
+        },
+        {
+          "name": "Seawalker 43",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Fjord",
+      "models": [
+        {
+          "name": "36 MY Tender",
+          "notes": null
+        },
+        {
+          "name": "36 Open",
+          "notes": null
+        },
+        {
+          "name": "38 Open",
+          "notes": null
+        },
+        {
+          "name": "38 Xpress",
+          "notes": null
+        },
+        {
+          "name": "39 XL",
+          "notes": null
+        },
+        {
+          "name": "39 XP",
+          "notes": null
+        },
+        {
+          "name": "40 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "40 Open",
+          "notes": null
+        },
+        {
+          "name": "41 XL",
+          "notes": null
+        },
+        {
+          "name": "42 Open",
+          "notes": null
+        },
+        {
+          "name": "44 Open",
+          "notes": null
+        },
+        {
+          "name": "440 Open",
+          "notes": null
+        },
+        {
+          "name": "440 Sport",
+          "notes": null
+        },
+        {
+          "name": "48 Open",
+          "notes": null
+        },
+        {
+          "name": "490 Open",
+          "notes": null
+        },
+        {
+          "name": "490 Sport",
+          "notes": null
+        },
+        {
+          "name": "52 Open",
+          "notes": null
+        },
+        {
+          "name": "53 XL",
+          "notes": null
+        },
+        {
+          "name": "56 Open",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Four Winns",
+      "models": [
+        {
+          "name": "Horizon 210",
+          "notes": null
+        },
+        {
+          "name": "H260",
+          "notes": null
         }
       ]
     },
@@ -150,6 +1778,376 @@
         },
         {
           "name": "560 Fly",
+          "notes": null
+        },
+        {
+          "name": "305 HTS",
+          "notes": null
+        },
+        {
+          "name": "330",
+          "notes": null
+        },
+        {
+          "name": "335 GTO",
+          "notes": null
+        },
+        {
+          "name": "360 Fly",
+          "notes": null
+        },
+        {
+          "name": "365 HTS",
+          "notes": null
+        },
+        {
+          "name": "375 GTO",
+          "notes": null
+        },
+        {
+          "name": "400 Fly",
+          "notes": null
+        },
+        {
+          "name": "405 HTS",
+          "notes": null
+        },
+        {
+          "name": "410 HTC",
+          "notes": null
+        },
+        {
+          "name": "420 Fly",
+          "notes": null
+        },
+        {
+          "name": "425 HTS",
+          "notes": null
+        },
+        {
+          "name": "430 HTC",
+          "notes": null
+        },
+        {
+          "name": "430 EXP",
+          "notes": null
+        },
+        {
+          "name": "435 GTC",
+          "notes": null
+        },
+        {
+          "name": "435 GTI",
+          "notes": null
+        },
+        {
+          "name": "435 GTO",
+          "notes": null
+        },
+        {
+          "name": "440 Fly",
+          "notes": null
+        },
+        {
+          "name": "450 HTC",
+          "notes": null
+        },
+        {
+          "name": "470 Skydeck",
+          "notes": null
+        },
+        {
+          "name": "480 Fly",
+          "notes": null
+        },
+        {
+          "name": "485 HTS",
+          "notes": null
+        },
+        {
+          "name": "500 Fly",
+          "notes": null
+        },
+        {
+          "name": "510 Skydeck",
+          "notes": null
+        },
+        {
+          "name": "520 Fly",
+          "notes": null
+        },
+        {
+          "name": "560 Skydeck",
+          "notes": null
+        },
+        {
+          "name": "570 Skydeck",
+          "notes": null
+        },
+        {
+          "name": "620 Fly",
+          "notes": null
+        },
+        {
+          "name": "640 Fly",
+          "notes": null
+        },
+        {
+          "name": "650 Skydeck",
+          "notes": null
+        },
+        {
+          "name": "680 Fly",
+          "notes": null
+        },
+        {
+          "name": "700 Skydeck",
+          "notes": null
+        },
+        {
+          "name": "800 Fly",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Gianetti",
+      "models": [
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "48",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Gobbi",
+      "models": [
+        {
+          "name": "225 S",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Goldfish",
+      "models": [
+        {
+          "name": "38",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Grandezza",
+      "models": [
+        {
+          "name": "34 OC",
+          "notes": null
+        },
+        {
+          "name": "37 CA",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Greenline",
+      "models": [
+        {
+          "name": "39",
+          "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "42",
+          "notes": null
+        },
+        {
+          "name": "45 Coupe",
+          "notes": null
+        },
+        {
+          "name": "45 Fly",
+          "notes": null
+        },
+        {
+          "name": "48 Coupe",
+          "notes": null
+        },
+        {
+          "name": "48 Fly",
+          "notes": null
+        },
+        {
+          "name": "50 Coupe",
+          "notes": null
+        },
+        {
+          "name": "50 Fly",
+          "notes": null
+        },
+        {
+          "name": "58 Coupe",
+          "notes": null
+        },
+        {
+          "name": "58 Fly",
+          "notes": null
+        },
+        {
+          "name": "68 Ocean Class",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Gulf Craft",
+      "models": [
+        {
+          "name": "Oryx 36",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Hatteras",
+      "models": [
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "75",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Horizon",
+      "models": [
+        {
+          "name": "E56",
+          "notes": null
+        },
+        {
+          "name": "E84",
+          "notes": null
+        },
+        {
+          "name": "FD85",
+          "notes": null
+        },
+        {
+          "name": "Elegance 115",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Innovazioni e Progetti",
+      "models": [
+        {
+          "name": "Mira 36",
+          "notes": null
+        },
+        {
+          "name": "Mira 44",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Invictus",
+      "models": [
+        {
+          "name": "200",
+          "notes": null
+        },
+        {
+          "name": "270",
+          "notes": null
+        },
+        {
+          "name": "GT280",
+          "notes": null
+        },
+        {
+          "name": "GT320",
+          "notes": null
+        },
+        {
+          "name": "GT370",
+          "notes": null
+        },
+        {
+          "name": "ST550",
+          "notes": null
+        },
+        {
+          "name": "TT280",
+          "notes": null
+        },
+        {
+          "name": "TT420",
+          "notes": null
+        },
+        {
+          "name": "TT460",
+          "notes": null
+        },
+        {
+          "name": "TT550",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Itama",
+      "models": [
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "54",
+          "notes": null
+        },
+        {
+          "name": "62",
+          "notes": null
+        },
+        {
+          "name": "62RS",
+          "notes": null
+        },
+        {
+          "name": "70",
+          "notes": null
+        },
+        {
+          "name": "75",
           "notes": null
         }
       ]
@@ -169,6 +2167,410 @@
         {
           "name": "Leader 36",
           "notes": null
+        },
+        {
+          "name": "Cap Camarat 5.5 CC",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 5.5 WA",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 6.0 CC",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 6.5 CC",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 6.5 WA",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 7.5 CC",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 7.5 WA",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 9.0 CC",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 9.0 WA",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 10.5 CC",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 10.5 WA",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 12.5 WA",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 635",
+          "notes": null
+        },
+        {
+          "name": "Cap Camarat 755",
+          "notes": null
+        },
+        {
+          "name": "DB/37",
+          "notes": null
+        },
+        {
+          "name": "DB/43",
+          "notes": null
+        },
+        {
+          "name": "EX 34",
+          "notes": null
+        },
+        {
+          "name": "Leader 9",
+          "notes": null
+        },
+        {
+          "name": "Leader 30",
+          "notes": null
+        },
+        {
+          "name": "Leader 33",
+          "notes": null
+        },
+        {
+          "name": "Leader 40",
+          "notes": null
+        },
+        {
+          "name": "Leader 46",
+          "notes": null
+        },
+        {
+          "name": "Leader 805",
+          "notes": null
+        },
+        {
+          "name": "Merry Fisher 605",
+          "notes": null
+        },
+        {
+          "name": "Merry Fisher 695",
+          "notes": null
+        },
+        {
+          "name": "Merry Fisher 755",
+          "notes": null
+        },
+        {
+          "name": "Merry Fisher 795",
+          "notes": null
+        },
+        {
+          "name": "Merry Fisher 1095",
+          "notes": null
+        },
+        {
+          "name": "Merry Fisher 1095 Coupe",
+          "notes": null
+        },
+        {
+          "name": "Merry Fisher 1095 Fly",
+          "notes": null
+        },
+        {
+          "name": "Merry Fisher 1295 Coupe",
+          "notes": null
+        },
+        {
+          "name": "Merry Fisher 1295 Fly",
+          "notes": null
+        },
+        {
+          "name": "NC 11",
+          "notes": null
+        },
+        {
+          "name": "NC 14",
+          "notes": null
+        },
+        {
+          "name": "NC 33",
+          "notes": null
+        },
+        {
+          "name": "NC 37",
+          "notes": null
+        },
+        {
+          "name": "TH33",
+          "notes": null
+        },
+        {
+          "name": "TH38",
+          "notes": null
+        },
+        {
+          "name": "Velasco 37",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Karnic",
+      "models": [
+        {
+          "name": "1851",
+          "notes": null
+        },
+        {
+          "name": "601",
+          "notes": null
+        },
+        {
+          "name": "701",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Lazzara",
+      "models": [
+        {
+          "name": "92",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Magnum Marine",
+      "models": [
+        {
+          "name": "44",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Maiora",
+      "models": [
+        {
+          "name": "24S",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "126",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Majesty Yachts",
+      "models": [
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "52",
+          "notes": null
+        },
+        {
+          "name": "61",
+          "notes": null
+        },
+        {
+          "name": "155",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Mangusta",
+      "models": [
+        {
+          "name": "65",
+          "notes": null
+        },
+        {
+          "name": "72",
+          "notes": null
+        },
+        {
+          "name": "80",
+          "notes": null
+        },
+        {
+          "name": "90",
+          "notes": null
+        },
+        {
+          "name": "104 REV",
+          "notes": null
+        },
+        {
+          "name": "105",
+          "notes": null
+        },
+        {
+          "name": "107",
+          "notes": null
+        },
+        {
+          "name": "108",
+          "notes": null
+        },
+        {
+          "name": "130",
+          "notes": null
+        },
+        {
+          "name": "132",
+          "notes": null
+        },
+        {
+          "name": "165",
+          "notes": null
+        },
+        {
+          "name": "165 REV",
+          "notes": null
+        },
+        {
+          "name": "Oceano 39",
+          "notes": null
+        },
+        {
+          "name": "Oceano 42",
+          "notes": null
+        },
+        {
+          "name": "Oceano 43",
+          "notes": null
+        },
+        {
+          "name": "Oceano 44",
+          "notes": null
+        },
+        {
+          "name": "Oceano 50",
+          "notes": null
+        },
+        {
+          "name": "GranSport 33",
+          "notes": null
+        },
+        {
+          "name": "GranSport 34",
+          "notes": null
+        },
+        {
+          "name": "GranSport 38",
+          "notes": null
+        },
+        {
+          "name": "GranSport 45",
+          "notes": null
+        },
+        {
+          "name": "GranSport 50",
+          "notes": null
+        },
+        {
+          "name": "GranSport 54",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Marex",
+      "models": [
+        {
+          "name": "375",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Marquis",
+      "models": [
+        {
+          "name": "69",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Mazu Yachts",
+      "models": [
+        {
+          "name": "38",
+          "notes": null
+        },
+        {
+          "name": "42",
+          "notes": null
+        },
+        {
+          "name": "52",
+          "notes": null
+        },
+        {
+          "name": "62",
+          "notes": null
+        },
+        {
+          "name": "82",
+          "notes": null
+        },
+        {
+          "name": "92DS",
+          "notes": null
+        },
+        {
+          "name": "112DS",
+          "notes": null
+        },
+        {
+          "name": "132DS",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Menorquin",
+      "models": [
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "160",
+          "notes": null
         }
       ]
     },
@@ -186,6 +2588,72 @@
         },
         {
           "name": "MCY 86",
+          "notes": null
+        },
+        {
+          "name": "MCY 66",
+          "notes": null
+        },
+        {
+          "name": "MCY 80",
+          "notes": null
+        },
+        {
+          "name": "MCY 96",
+          "notes": null
+        },
+        {
+          "name": "MCY 105",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Nimbus",
+      "models": [
+        {
+          "name": "305 Coupe",
+          "notes": null
+        },
+        {
+          "name": "305 Drophead",
+          "notes": null
+        },
+        {
+          "name": "320 Coupe",
+          "notes": null
+        },
+        {
+          "name": "365 Coupe",
+          "notes": null
+        },
+        {
+          "name": "405 Coupe",
+          "notes": null
+        },
+        {
+          "name": "405 Flybridge",
+          "notes": null
+        },
+        {
+          "name": "495 Coupe",
+          "notes": null
+        },
+        {
+          "name": "495 Flybridge",
+          "notes": null
+        },
+        {
+          "name": "T9",
+          "notes": null
+        },
+        {
+          "name": "C9",
+          "notes": null
+        },
+        {
+          "name": "W9",
           "notes": null
         }
       ]
@@ -209,6 +2677,80 @@
         {
           "name": "78 Flybridge",
           "notes": null
+        },
+        {
+          "name": "22XP",
+          "notes": null
+        },
+        {
+          "name": "27XP",
+          "notes": null
+        },
+        {
+          "name": "30XP",
+          "notes": null
+        },
+        {
+          "name": "38XPC",
+          "notes": null
+        },
+        {
+          "name": "39MXPC",
+          "notes": null
+        },
+        {
+          "name": "40MXP",
+          "notes": null
+        },
+        {
+          "name": "45XP",
+          "notes": null
+        },
+        {
+          "name": "47MXP",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Ocean Alexander",
+      "models": [
+        {
+          "name": "85",
+          "notes": null
+        },
+        {
+          "name": "90R",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Olympic",
+      "models": [
+        {
+          "name": "30 SR",
+          "notes": null
+        },
+        {
+          "name": "580",
+          "notes": null
+        },
+        {
+          "name": "585 Speedster",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Pardo",
+      "models": [
+        {
+          "name": "52",
+          "notes": null
         }
       ]
     },
@@ -230,6 +2772,206 @@
         },
         {
           "name": "9X",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "46",
+          "notes": null
+        },
+        {
+          "name": "56",
+          "notes": null
+        },
+        {
+          "name": "57",
+          "notes": null
+        },
+        {
+          "name": "62",
+          "notes": null
+        },
+        {
+          "name": "64",
+          "notes": null
+        },
+        {
+          "name": "7X",
+          "notes": null
+        },
+        {
+          "name": "72",
+          "notes": null
+        },
+        {
+          "name": "80",
+          "notes": null
+        },
+        {
+          "name": "140",
+          "notes": null
+        },
+        {
+          "name": "GTX70",
+          "notes": null
+        },
+        {
+          "name": "GTX80",
+          "notes": null
+        },
+        {
+          "name": "GTX116",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Posillipo",
+      "models": [
+        {
+          "name": "Technema 65",
+          "notes": null
+        },
+        {
+          "name": "Technema 80",
+          "notes": null
+        },
+        {
+          "name": "Technema 82",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Prestige",
+      "models": [
+        {
+          "name": "32",
+          "notes": null
+        },
+        {
+          "name": "36",
+          "notes": null
+        },
+        {
+          "name": "400",
+          "notes": null
+        },
+        {
+          "name": "400 Fly",
+          "notes": null
+        },
+        {
+          "name": "420",
+          "notes": null
+        },
+        {
+          "name": "420 S",
+          "notes": null
+        },
+        {
+          "name": "440",
+          "notes": null
+        },
+        {
+          "name": "450",
+          "notes": null
+        },
+        {
+          "name": "450 Fly",
+          "notes": null
+        },
+        {
+          "name": "46",
+          "notes": null
+        },
+        {
+          "name": "460",
+          "notes": null
+        },
+        {
+          "name": "460 S",
+          "notes": null
+        },
+        {
+          "name": "500",
+          "notes": null
+        },
+        {
+          "name": "500 S",
+          "notes": null
+        },
+        {
+          "name": "520",
+          "notes": null
+        },
+        {
+          "name": "550",
+          "notes": null
+        },
+        {
+          "name": "590",
+          "notes": null
+        },
+        {
+          "name": "620",
+          "notes": null
+        },
+        {
+          "name": "620 S",
+          "notes": null
+        },
+        {
+          "name": "630",
+          "notes": null
+        },
+        {
+          "name": "680",
+          "notes": null
+        },
+        {
+          "name": "C4.3",
+          "notes": null
+        },
+        {
+          "name": "F4.3",
+          "notes": null
+        },
+        {
+          "name": "F4.9",
+          "notes": null
+        },
+        {
+          "name": "F5.7",
+          "notes": null
+        },
+        {
+          "name": "F6.7",
+          "notes": null
+        },
+        {
+          "name": "M48",
+          "notes": null
+        },
+        {
+          "name": "M6",
+          "notes": null
+        },
+        {
+          "name": "M7",
+          "notes": null
+        },
+        {
+          "name": "M8",
+          "notes": null
+        },
+        {
+          "name": "X70",
           "notes": null
         }
       ]
@@ -257,6 +2999,270 @@
         {
           "name": "F58",
           "notes": null
+        },
+        {
+          "name": "30DS",
+          "notes": null
+        },
+        {
+          "name": "360",
+          "notes": null
+        },
+        {
+          "name": "54",
+          "notes": null
+        },
+        {
+          "name": "56",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "62",
+          "notes": null
+        },
+        {
+          "name": "64",
+          "notes": null
+        },
+        {
+          "name": "68",
+          "notes": null
+        },
+        {
+          "name": "85",
+          "notes": null
+        },
+        {
+          "name": "88",
+          "notes": null
+        },
+        {
+          "name": "95",
+          "notes": null
+        },
+        {
+          "name": "440",
+          "notes": null
+        },
+        {
+          "name": "470",
+          "notes": null
+        },
+        {
+          "name": "C48",
+          "notes": null
+        },
+        {
+          "name": "C48 Open",
+          "notes": null
+        },
+        {
+          "name": "F45",
+          "notes": null
+        },
+        {
+          "name": "F55",
+          "notes": null
+        },
+        {
+          "name": "F62",
+          "notes": null
+        },
+        {
+          "name": "F65",
+          "notes": null
+        },
+        {
+          "name": "F70",
+          "notes": null
+        },
+        {
+          "name": "R35",
+          "notes": null
+        },
+        {
+          "name": "S60",
+          "notes": null
+        },
+        {
+          "name": "S62",
+          "notes": null
+        },
+        {
+          "name": "S65",
+          "notes": null
+        },
+        {
+          "name": "S66",
+          "notes": null
+        },
+        {
+          "name": "S72",
+          "notes": null
+        },
+        {
+          "name": "S74",
+          "notes": null
+        },
+        {
+          "name": "S80",
+          "notes": null
+        },
+        {
+          "name": "V39",
+          "notes": null
+        },
+        {
+          "name": "V40",
+          "notes": null
+        },
+        {
+          "name": "V42",
+          "notes": null
+        },
+        {
+          "name": "V45",
+          "notes": null
+        },
+        {
+          "name": "V48",
+          "notes": null
+        },
+        {
+          "name": "V52",
+          "notes": null
+        },
+        {
+          "name": "V53",
+          "notes": null
+        },
+        {
+          "name": "V56",
+          "notes": null
+        },
+        {
+          "name": "V57",
+          "notes": null
+        },
+        {
+          "name": "V58",
+          "notes": null
+        },
+        {
+          "name": "V65",
+          "notes": null
+        },
+        {
+          "name": "X80",
+          "notes": null
+        },
+        {
+          "name": "X90",
+          "notes": null
+        },
+        {
+          "name": "X95",
+          "notes": null
+        },
+        {
+          "name": "Y72",
+          "notes": null
+        },
+        {
+          "name": "Y80",
+          "notes": null
+        },
+        {
+          "name": "Y85",
+          "notes": null
+        },
+        {
+          "name": "Y95",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Rand Boats",
+      "models": [
+        {
+          "name": "Picnic 18",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Regal",
+      "models": [
+        {
+          "name": "2250",
+          "notes": null
+        },
+        {
+          "name": "2860",
+          "notes": null
+        },
+        {
+          "name": "3350",
+          "notes": null
+        },
+        {
+          "name": "28 Express",
+          "notes": null
+        },
+        {
+          "name": "35 Sport Coupe",
+          "notes": null
+        },
+        {
+          "name": "42 Fly",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Rinker",
+      "models": [
+        {
+          "name": "192",
+          "notes": null
+        },
+        {
+          "name": "Fiesta Vee 310",
+          "notes": null
+        },
+        {
+          "name": "360 Express",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Rio",
+      "models": [
+        {
+          "name": "Rio 850",
+          "notes": null
+        },
+        {
+          "name": "Daytona 34",
+          "notes": null
+        },
+        {
+          "name": "Espera 34",
+          "notes": null
+        },
+        {
+          "name": "Paranà 38",
+          "notes": null
         }
       ]
     },
@@ -275,6 +3281,218 @@
         {
           "name": "88 Folgore",
           "notes": null
+        },
+        {
+          "name": "100 Corsaro",
+          "notes": null
+        },
+        {
+          "name": "102 Corsaro Super",
+          "notes": null
+        },
+        {
+          "name": "110 Dolcevita",
+          "notes": null
+        },
+        {
+          "name": "112 Dolcevita Super",
+          "notes": null
+        },
+        {
+          "name": "130 Bellissima",
+          "notes": null
+        },
+        {
+          "name": "58 Capri",
+          "notes": null
+        },
+        {
+          "name": "63 Virtus",
+          "notes": null
+        },
+        {
+          "name": "66 Ribelle",
+          "notes": null
+        },
+        {
+          "name": "68 Diable",
+          "notes": null
+        },
+        {
+          "name": "75 Venere",
+          "notes": null
+        },
+        {
+          "name": "76 Bahamas",
+          "notes": null
+        },
+        {
+          "name": "76 Perseo Super",
+          "notes": null
+        },
+        {
+          "name": "82 Diva",
+          "notes": null
+        },
+        {
+          "name": "88 Florida",
+          "notes": null
+        },
+        {
+          "name": "90 Argo",
+          "notes": null
+        },
+        {
+          "name": "96 Argo Super",
+          "notes": null
+        },
+        {
+          "name": "56 Rivale Super",
+          "notes": null
+        },
+        {
+          "name": "76 Bahamas Super",
+          "notes": null
+        },
+        {
+          "name": "Aquarama",
+          "notes": null
+        },
+        {
+          "name": "Aquariva Super",
+          "notes": null
+        },
+        {
+          "name": "Aquariva Special",
+          "notes": null
+        },
+        {
+          "name": "Dolceriva",
+          "notes": null
+        },
+        {
+          "name": "El-Iseo",
+          "notes": null
+        },
+        {
+          "name": "Iseo",
+          "notes": null
+        },
+        {
+          "name": "Iseo Super",
+          "notes": null
+        },
+        {
+          "name": "Rivamare",
+          "notes": null
+        },
+        {
+          "name": "Rivarama 44",
+          "notes": null
+        },
+        {
+          "name": "Opera 85",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Riviera",
+      "models": [
+        {
+          "name": "445",
+          "notes": null
+        },
+        {
+          "name": "545",
+          "notes": null
+        },
+        {
+          "name": "5000 Sport Yacht",
+          "notes": null
+        },
+        {
+          "name": "78 Motor Yacht",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Rodman",
+      "models": [
+        {
+          "name": "20",
+          "notes": null
+        },
+        {
+          "name": "56",
+          "notes": null
+        },
+        {
+          "name": "890",
+          "notes": null
+        },
+        {
+          "name": "1040",
+          "notes": null
+        },
+        {
+          "name": "1200",
+          "notes": null
+        },
+        {
+          "name": "1250",
+          "notes": null
+        },
+        {
+          "name": "Muse 44",
+          "notes": null
+        },
+        {
+          "name": "Muse 54",
+          "notes": null
+        },
+        {
+          "name": "Muse 74",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Ryck",
+      "models": [
+        {
+          "name": "280",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Salpa",
+      "models": [
+        {
+          "name": "18 Soleil",
+          "notes": null
+        },
+        {
+          "name": "20",
+          "notes": null
+        },
+        {
+          "name": "30 Soleil",
+          "notes": null
+        },
+        {
+          "name": "33 Soleil",
+          "notes": null
+        },
+        {
+          "name": "40 Soleil",
+          "notes": null
         }
       ]
     },
@@ -292,6 +3510,510 @@
         },
         {
           "name": "SX88",
+          "notes": null
+        },
+        {
+          "name": "57",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "SL78",
+          "notes": null
+        },
+        {
+          "name": "SL80",
+          "notes": null
+        },
+        {
+          "name": "SL86",
+          "notes": null
+        },
+        {
+          "name": "SL86A",
+          "notes": null
+        },
+        {
+          "name": "SL90A",
+          "notes": null
+        },
+        {
+          "name": "SL96A",
+          "notes": null
+        },
+        {
+          "name": "SL106",
+          "notes": null
+        },
+        {
+          "name": "SL110A",
+          "notes": null
+        },
+        {
+          "name": "SL118",
+          "notes": null
+        },
+        {
+          "name": "SL120A",
+          "notes": null
+        },
+        {
+          "name": "SD92",
+          "notes": null
+        },
+        {
+          "name": "SD96",
+          "notes": null
+        },
+        {
+          "name": "SD112",
+          "notes": null
+        },
+        {
+          "name": "SD118",
+          "notes": null
+        },
+        {
+          "name": "SD126",
+          "notes": null
+        },
+        {
+          "name": "SD132",
+          "notes": null
+        },
+        {
+          "name": "SP92",
+          "notes": null
+        },
+        {
+          "name": "SP110",
+          "notes": null
+        },
+        {
+          "name": "SX76",
+          "notes": null
+        },
+        {
+          "name": "SX100",
+          "notes": null
+        },
+        {
+          "name": "SX112",
+          "notes": null
+        },
+        {
+          "name": "SX120",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Sasga",
+      "models": [
+        {
+          "name": "Menorquin 34",
+          "notes": null
+        },
+        {
+          "name": "Menorquin 42",
+          "notes": null
+        },
+        {
+          "name": "Menorquin 54",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Saver",
+      "models": [
+        {
+          "name": "585",
+          "notes": null
+        },
+        {
+          "name": "620",
+          "notes": null
+        },
+        {
+          "name": "650",
+          "notes": null
+        },
+        {
+          "name": "750 WA",
+          "notes": null
+        },
+        {
+          "name": "795",
+          "notes": null
+        },
+        {
+          "name": "870 WA",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Saxdor",
+      "models": [
+        {
+          "name": "200",
+          "notes": null
+        },
+        {
+          "name": "270 GTO",
+          "notes": null
+        },
+        {
+          "name": "320 GTC",
+          "notes": null
+        },
+        {
+          "name": "320 GTO",
+          "notes": null
+        },
+        {
+          "name": "350 GTW",
+          "notes": null
+        },
+        {
+          "name": "400 GTC",
+          "notes": null
+        },
+        {
+          "name": "400 GTO",
+          "notes": null
+        },
+        {
+          "name": "400 GTS",
+          "notes": null
+        },
+        {
+          "name": "460 GTC",
+          "notes": null
+        },
+        {
+          "name": "460 GTS",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Sea Ray",
+      "models": [
+        {
+          "name": "210",
+          "notes": null
+        },
+        {
+          "name": "230 Select",
+          "notes": null
+        },
+        {
+          "name": "240",
+          "notes": null
+        },
+        {
+          "name": "270",
+          "notes": null
+        },
+        {
+          "name": "300",
+          "notes": null
+        },
+        {
+          "name": "350 SLX",
+          "notes": null
+        },
+        {
+          "name": "410 Express",
+          "notes": null
+        },
+        {
+          "name": "450",
+          "notes": null
+        },
+        {
+          "name": "500 Sundancer",
+          "notes": null
+        },
+        {
+          "name": "L650",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 240",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 260",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 265",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 270",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 280",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 310",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 320",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 340",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 350",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 370",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 375",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 380",
+          "notes": null
+        },
+        {
+          "name": "Sundancer 510",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Sealine",
+      "models": [
+        {
+          "name": "C330",
+          "notes": null
+        },
+        {
+          "name": "C335",
+          "notes": null
+        },
+        {
+          "name": "C390",
+          "notes": null
+        },
+        {
+          "name": "C430",
+          "notes": null
+        },
+        {
+          "name": "C530",
+          "notes": null
+        },
+        {
+          "name": "F380",
+          "notes": null
+        },
+        {
+          "name": "F42",
+          "notes": null
+        },
+        {
+          "name": "F430",
+          "notes": null
+        },
+        {
+          "name": "F450",
+          "notes": null
+        },
+        {
+          "name": "F530",
+          "notes": null
+        },
+        {
+          "name": "S29",
+          "notes": null
+        },
+        {
+          "name": "S330",
+          "notes": null
+        },
+        {
+          "name": "S335",
+          "notes": null
+        },
+        {
+          "name": "S380",
+          "notes": null
+        },
+        {
+          "name": "S390",
+          "notes": null
+        },
+        {
+          "name": "S450",
+          "notes": null
+        },
+        {
+          "name": "SC38",
+          "notes": null
+        },
+        {
+          "name": "SC42",
+          "notes": null
+        },
+        {
+          "name": "T50",
+          "notes": null
+        },
+        {
+          "name": "T60",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Sessa Marine",
+      "models": [
+        {
+          "name": "C35",
+          "notes": null
+        },
+        {
+          "name": "C42",
+          "notes": null
+        },
+        {
+          "name": "C44",
+          "notes": null
+        },
+        {
+          "name": "C46",
+          "notes": null
+        },
+        {
+          "name": "C52",
+          "notes": null
+        },
+        {
+          "name": "C68",
+          "notes": null
+        },
+        {
+          "name": "Key Largo 19",
+          "notes": null
+        },
+        {
+          "name": "Key Largo 36",
+          "notes": null
+        },
+        {
+          "name": "Oyster 35",
+          "notes": null
+        },
+        {
+          "name": "Allegra 21",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Silverton",
+      "models": [
+        {
+          "name": "45",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Sirena Yachts",
+      "models": [
+        {
+          "name": "48",
+          "notes": null
+        },
+        {
+          "name": "48 Coupe",
+          "notes": null
+        },
+        {
+          "name": "58",
+          "notes": null
+        },
+        {
+          "name": "58 Coupe",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "68",
+          "notes": null
+        },
+        {
+          "name": "78",
+          "notes": null
+        },
+        {
+          "name": "88",
+          "notes": null
+        },
+        {
+          "name": "118",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Starfisher",
+      "models": [
+        {
+          "name": "650",
+          "notes": null
+        },
+        {
+          "name": "790",
+          "notes": null
+        },
+        {
+          "name": "870",
+          "notes": null
+        },
+        {
+          "name": "27",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Stingray",
+      "models": [
+        {
+          "name": "234",
           "notes": null
         }
       ]
@@ -315,6 +4037,366 @@
         {
           "name": "Predator 74",
           "notes": null
+        },
+        {
+          "name": "Manhattan 53",
+          "notes": null
+        },
+        {
+          "name": "Manhattan 55",
+          "notes": null
+        },
+        {
+          "name": "Manhattan 56",
+          "notes": null
+        },
+        {
+          "name": "Manhattan 62",
+          "notes": null
+        },
+        {
+          "name": "Manhattan 63",
+          "notes": null
+        },
+        {
+          "name": "Manhattan 68",
+          "notes": null
+        },
+        {
+          "name": "Manhattan 70",
+          "notes": null
+        },
+        {
+          "name": "Manhattan 73",
+          "notes": null
+        },
+        {
+          "name": "Manhattan 80",
+          "notes": null
+        },
+        {
+          "name": "Manhattan 94",
+          "notes": null
+        },
+        {
+          "name": "Martinique 38",
+          "notes": null
+        },
+        {
+          "name": "Portofino 32",
+          "notes": null
+        },
+        {
+          "name": "Portofino 40",
+          "notes": null
+        },
+        {
+          "name": "Portofino 47",
+          "notes": null
+        },
+        {
+          "name": "Portofino 48",
+          "notes": null
+        },
+        {
+          "name": "Portofino 53",
+          "notes": null
+        },
+        {
+          "name": "Predator 50",
+          "notes": null
+        },
+        {
+          "name": "Predator 55",
+          "notes": null
+        },
+        {
+          "name": "Predator 60",
+          "notes": null
+        },
+        {
+          "name": "Predator 62",
+          "notes": null
+        },
+        {
+          "name": "Predator 64",
+          "notes": null
+        },
+        {
+          "name": "Predator 65",
+          "notes": null
+        },
+        {
+          "name": "Predator 65 SportFly",
+          "notes": null
+        },
+        {
+          "name": "Predator 68",
+          "notes": null
+        },
+        {
+          "name": "Predator 72",
+          "notes": null
+        },
+        {
+          "name": "Predator 75",
+          "notes": null
+        },
+        {
+          "name": "Predator 75 SportFly",
+          "notes": null
+        },
+        {
+          "name": "Predator 80",
+          "notes": null
+        },
+        {
+          "name": "Predator 84",
+          "notes": null
+        },
+        {
+          "name": "Predator 108",
+          "notes": null
+        },
+        {
+          "name": "Superhawk 34",
+          "notes": null
+        },
+        {
+          "name": "Superhawk 43",
+          "notes": null
+        },
+        {
+          "name": "Superhawk 48",
+          "notes": null
+        },
+        {
+          "name": "Superhawk 55",
+          "notes": null
+        },
+        {
+          "name": "76 Yacht",
+          "notes": null
+        },
+        {
+          "name": "82 Ocean Enclosed",
+          "notes": null
+        },
+        {
+          "name": "88 Yacht",
+          "notes": null
+        },
+        {
+          "name": "90 Ocean",
+          "notes": null
+        },
+        {
+          "name": "100 Yacht",
+          "notes": null
+        },
+        {
+          "name": "131 Yacht",
+          "notes": null
+        },
+        {
+          "name": "134 Superyacht",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Targa",
+      "models": [
+        {
+          "name": "35",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Tiara",
+      "models": [
+        {
+          "name": "3600",
+          "notes": null
+        },
+        {
+          "name": "43 LE",
+          "notes": null
+        },
+        {
+          "name": "34 LS",
+          "notes": null
+        },
+        {
+          "name": "38 LS",
+          "notes": null
+        },
+        {
+          "name": "43 LS",
+          "notes": null
+        },
+        {
+          "name": "48 LS",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Uniesse",
+      "models": [
+        {
+          "name": "55",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Vanquish",
+      "models": [
+        {
+          "name": "VQ52",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Wally",
+      "models": [
+        {
+          "name": "43 Wallytender",
+          "notes": null
+        },
+        {
+          "name": "48 Wallytender",
+          "notes": null
+        },
+        {
+          "name": "50 Wallypower",
+          "notes": null
+        },
+        {
+          "name": "58 Wallypower",
+          "notes": null
+        },
+        {
+          "name": "Wallynano 37",
+          "notes": null
+        },
+        {
+          "name": "WHY100",
+          "notes": null
+        },
+        {
+          "name": "WHY200",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Wellcraft",
+      "models": [
+        {
+          "name": "330",
+          "notes": null
+        },
+        {
+          "name": "Scarab 32 Sport",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "MOTORYACHT",
+      "name": "Windy",
+      "models": [
+        {
+          "name": "27 Solano",
+          "notes": null
+        },
+        {
+          "name": "29 Coho",
+          "notes": null
+        },
+        {
+          "name": "29 Huracan",
+          "notes": null
+        },
+        {
+          "name": "31 Zonda",
+          "notes": null
+        },
+        {
+          "name": "32 Grand Zonda",
+          "notes": null
+        },
+        {
+          "name": "34 Alize",
+          "notes": null
+        },
+        {
+          "name": "37 Shamal",
+          "notes": null
+        },
+        {
+          "name": "39 Camira",
+          "notes": null
+        },
+        {
+          "name": "40 Camira",
+          "notes": null
+        },
+        {
+          "name": "46 Chinook",
+          "notes": null
+        },
+        {
+          "name": "SR26",
+          "notes": null
+        },
+        {
+          "name": "SR40",
+          "notes": null
+        },
+        {
+          "name": "SR44",
+          "notes": null
+        },
+        {
+          "name": "SR52",
+          "notes": null
+        },
+        {
+          "name": "SR53",
+          "notes": null
+        },
+        {
+          "name": "SR60",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "Bombard",
+      "models": [
+        {
+          "name": "Explorer 500",
+          "notes": null
+        },
+        {
+          "name": "Sunrider 550",
+          "notes": null
         }
       ]
     },
@@ -333,6 +4415,104 @@
         {
           "name": "Navigator 610",
           "notes": null
+        },
+        {
+          "name": "Eagle 3.5",
+          "notes": null
+        },
+        {
+          "name": "Eagle 4",
+          "notes": null
+        },
+        {
+          "name": "Eagle 5",
+          "notes": null
+        },
+        {
+          "name": "Eagle 6.7",
+          "notes": null
+        },
+        {
+          "name": "Eagle 8",
+          "notes": null
+        },
+        {
+          "name": "Eagle 10",
+          "notes": null
+        },
+        {
+          "name": "Eagle 650",
+          "notes": null
+        },
+        {
+          "name": "Eagle 780",
+          "notes": null
+        },
+        {
+          "name": "Falcon 300",
+          "notes": null
+        },
+        {
+          "name": "Falcon 330",
+          "notes": null
+        },
+        {
+          "name": "Falcon 360",
+          "notes": null
+        },
+        {
+          "name": "Falcon 380",
+          "notes": null
+        },
+        {
+          "name": "Falcon 400",
+          "notes": null
+        },
+        {
+          "name": "Falcon 420",
+          "notes": null
+        },
+        {
+          "name": "Falcon 450",
+          "notes": null
+        },
+        {
+          "name": "Falcon 480",
+          "notes": null
+        },
+        {
+          "name": "Falcon 500",
+          "notes": null
+        },
+        {
+          "name": "Navigator 19",
+          "notes": null
+        },
+        {
+          "name": "Navigator 20",
+          "notes": null
+        },
+        {
+          "name": "Navigator 22",
+          "notes": null
+        },
+        {
+          "name": "Navigator 24",
+          "notes": null
+        },
+        {
+          "name": "Navigator 26",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "BWA",
+      "models": [
+        {
+          "name": "Six One Platinum",
+          "notes": null
         }
       ]
     },
@@ -346,6 +4526,114 @@
         },
         {
           "name": "Tempest 850",
+          "notes": null
+        },
+        {
+          "name": "Tempest 430",
+          "notes": null
+        },
+        {
+          "name": "Tempest 480",
+          "notes": null
+        },
+        {
+          "name": "Tempest 530",
+          "notes": null
+        },
+        {
+          "name": "Tempest 570",
+          "notes": null
+        },
+        {
+          "name": "Tempest 600",
+          "notes": null
+        },
+        {
+          "name": "Tempest 650",
+          "notes": null
+        },
+        {
+          "name": "Tempest 700",
+          "notes": null
+        },
+        {
+          "name": "Tempest 775",
+          "notes": null
+        },
+        {
+          "name": "Tempest 800",
+          "notes": null
+        },
+        {
+          "name": "Tempest 900",
+          "notes": null
+        },
+        {
+          "name": "Tempest 1000",
+          "notes": null
+        },
+        {
+          "name": "Tempest 38",
+          "notes": null
+        },
+        {
+          "name": "Tempest 40",
+          "notes": null
+        },
+        {
+          "name": "Tempest 42",
+          "notes": null
+        },
+        {
+          "name": "Tempest 44",
+          "notes": null
+        },
+        {
+          "name": "Tempest 50",
+          "notes": null
+        },
+        {
+          "name": "Cap 19 Open",
+          "notes": null
+        },
+        {
+          "name": "Cap 21 Open",
+          "notes": null
+        },
+        {
+          "name": "Cap 25 Open",
+          "notes": null
+        },
+        {
+          "name": "Cap 25 WA",
+          "notes": null
+        },
+        {
+          "name": "Cap 28 WA",
+          "notes": null
+        },
+        {
+          "name": "Cap 33 WA",
+          "notes": null
+        },
+        {
+          "name": "Freedom 16",
+          "notes": null
+        },
+        {
+          "name": "Freedom 18",
+          "notes": null
+        },
+        {
+          "name": "Freedom 20",
+          "notes": null
+        },
+        {
+          "name": "Stradivari 43",
+          "notes": null
+        },
+        {
+          "name": "Stradivari 52",
           "notes": null
         }
       ]
@@ -365,6 +4653,158 @@
         {
           "name": "Patrol 750",
           "notes": null
+        },
+        {
+          "name": "Classic 260",
+          "notes": null
+        },
+        {
+          "name": "Classic 290",
+          "notes": null
+        },
+        {
+          "name": "Classic 310",
+          "notes": null
+        },
+        {
+          "name": "Classic 340",
+          "notes": null
+        },
+        {
+          "name": "Classic 360",
+          "notes": null
+        },
+        {
+          "name": "Classic 380",
+          "notes": null
+        },
+        {
+          "name": "Classic 400",
+          "notes": null
+        },
+        {
+          "name": "Classic 420",
+          "notes": null
+        },
+        {
+          "name": "Classic 460",
+          "notes": null
+        },
+        {
+          "name": "Patrol 420",
+          "notes": null
+        },
+        {
+          "name": "Patrol 460",
+          "notes": null
+        },
+        {
+          "name": "Patrol 500",
+          "notes": null
+        },
+        {
+          "name": "Patrol 540",
+          "notes": null
+        },
+        {
+          "name": "Patrol 600",
+          "notes": null
+        },
+        {
+          "name": "Patrol 660",
+          "notes": null
+        },
+        {
+          "name": "Patrol 700",
+          "notes": null
+        },
+        {
+          "name": "Patrol 760",
+          "notes": null
+        },
+        {
+          "name": "Patrol 860",
+          "notes": null
+        },
+        {
+          "name": "Sport 330",
+          "notes": null
+        },
+        {
+          "name": "Sport 360",
+          "notes": null
+        },
+        {
+          "name": "Sport 390",
+          "notes": null
+        },
+        {
+          "name": "Sport 420",
+          "notes": null
+        },
+        {
+          "name": "Sport 460",
+          "notes": null
+        },
+        {
+          "name": "Sport 520",
+          "notes": null
+        },
+        {
+          "name": "Sport 560",
+          "notes": null
+        },
+        {
+          "name": "Sport 660",
+          "notes": null
+        },
+        {
+          "name": "Sport 700",
+          "notes": null
+        },
+        {
+          "name": "Sport 760",
+          "notes": null
+        },
+        {
+          "name": "Sport 800",
+          "notes": null
+        },
+        {
+          "name": "Sport 900",
+          "notes": null
+        },
+        {
+          "name": "Ultralite 240",
+          "notes": null
+        },
+        {
+          "name": "Ultralite 260",
+          "notes": null
+        },
+        {
+          "name": "Ultralite 290",
+          "notes": null
+        },
+        {
+          "name": "Ultralite 310",
+          "notes": null
+        },
+        {
+          "name": "Ultralite 340",
+          "notes": null
+        },
+        {
+          "name": "Velox 420",
+          "notes": null
+        },
+        {
+          "name": "Velox 560",
+          "notes": null
+        },
+        {
+          "name": "Velox 660",
+          "notes": null
         }
       ]
     },
@@ -383,6 +4823,230 @@
         {
           "name": "Barracuda 750",
           "notes": null
+        },
+        {
+          "name": "Barracuda 580",
+          "notes": null
+        },
+        {
+          "name": "Barracuda 650",
+          "notes": null
+        },
+        {
+          "name": "Clubman 21",
+          "notes": null
+        },
+        {
+          "name": "Clubman 24",
+          "notes": null
+        },
+        {
+          "name": "Clubman 26",
+          "notes": null
+        },
+        {
+          "name": "Clubman 28",
+          "notes": null
+        },
+        {
+          "name": "Clubman 32",
+          "notes": null
+        },
+        {
+          "name": "Clubman 35",
+          "notes": null
+        },
+        {
+          "name": "Coaster 580",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "Lomac",
+      "models": [
+        {
+          "name": "Adrenalina 7.0",
+          "notes": null
+        },
+        {
+          "name": "Adrenalina 7.5",
+          "notes": null
+        },
+        {
+          "name": "Adrenalina 8.5",
+          "notes": null
+        },
+        {
+          "name": "Adrenalina 9.0",
+          "notes": null
+        },
+        {
+          "name": "Adrenalina 10.5",
+          "notes": null
+        },
+        {
+          "name": "Big Game 540",
+          "notes": null
+        },
+        {
+          "name": "Big Game 600",
+          "notes": null
+        },
+        {
+          "name": "Big Game 660",
+          "notes": null
+        },
+        {
+          "name": "Big Game 760",
+          "notes": null
+        },
+        {
+          "name": "Club 400",
+          "notes": null
+        },
+        {
+          "name": "Club 430",
+          "notes": null
+        },
+        {
+          "name": "Club 460",
+          "notes": null
+        },
+        {
+          "name": "Club 500",
+          "notes": null
+        },
+        {
+          "name": "Club 540",
+          "notes": null
+        },
+        {
+          "name": "Club 600",
+          "notes": null
+        },
+        {
+          "name": "Club 660",
+          "notes": null
+        },
+        {
+          "name": "Club 760",
+          "notes": null
+        },
+        {
+          "name": "Club 1000",
+          "notes": null
+        },
+        {
+          "name": "Euforia 400",
+          "notes": null
+        },
+        {
+          "name": "Euforia 460",
+          "notes": null
+        },
+        {
+          "name": "Euforia 540",
+          "notes": null
+        },
+        {
+          "name": "Euforia 580",
+          "notes": null
+        },
+        {
+          "name": "Euforia 600",
+          "notes": null
+        },
+        {
+          "name": "Euforia 660",
+          "notes": null
+        },
+        {
+          "name": "Euforia 710",
+          "notes": null
+        },
+        {
+          "name": "Euforia 790",
+          "notes": null
+        },
+        {
+          "name": "Euforia 850",
+          "notes": null
+        },
+        {
+          "name": "GranTurismo 8.5",
+          "notes": null
+        },
+        {
+          "name": "GranTurismo 10.5",
+          "notes": null
+        },
+        {
+          "name": "GranTurismo 11.0",
+          "notes": null
+        },
+        {
+          "name": "GranTurismo 12.0",
+          "notes": null
+        },
+        {
+          "name": "GranTurismo 12.5",
+          "notes": null
+        },
+        {
+          "name": "GranTurismo 14.0",
+          "notes": null
+        },
+        {
+          "name": "Turismo 7.5",
+          "notes": null
+        },
+        {
+          "name": "Turismo 8.5",
+          "notes": null
+        },
+        {
+          "name": "Turismo 9.5",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "Nuova Jolly",
+      "models": [
+        {
+          "name": "King 820",
+          "notes": null
+        },
+        {
+          "name": "King Extreme 990",
+          "notes": null
+        },
+        {
+          "name": "Prince 28",
+          "notes": null
+        },
+        {
+          "name": "Prince 30",
+          "notes": null
+        },
+        {
+          "name": "Prince 33",
+          "notes": null
+        },
+        {
+          "name": "Prince 38 CC",
+          "notes": null
+        },
+        {
+          "name": "Prince 43",
+          "notes": null
+        },
+        {
+          "name": "Prince 50",
+          "notes": null
         }
       ]
     },
@@ -400,6 +5064,214 @@
         },
         {
           "name": "Activ 555",
+          "notes": null
+        },
+        {
+          "name": "425",
+          "notes": null
+        },
+        {
+          "name": "505",
+          "notes": null
+        },
+        {
+          "name": "555",
+          "notes": null
+        },
+        {
+          "name": "595",
+          "notes": null
+        },
+        {
+          "name": "605",
+          "notes": null
+        },
+        {
+          "name": "630",
+          "notes": null
+        },
+        {
+          "name": "670",
+          "notes": null
+        },
+        {
+          "name": "705",
+          "notes": null
+        },
+        {
+          "name": "805",
+          "notes": null
+        },
+        {
+          "name": "Activ 595",
+          "notes": null
+        },
+        {
+          "name": "Activ 605",
+          "notes": null
+        },
+        {
+          "name": "Activ 675",
+          "notes": null
+        },
+        {
+          "name": "Activ 755",
+          "notes": null
+        },
+        {
+          "name": "Activ 805",
+          "notes": null
+        },
+        {
+          "name": "Activ 875",
+          "notes": null
+        },
+        {
+          "name": "Activ 905",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "Ribco",
+      "models": [
+        {
+          "name": "Seafarer 33",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "Sacs Marine",
+      "models": [
+        {
+          "name": "600",
+          "notes": null
+        },
+        {
+          "name": "Rebel 40",
+          "notes": null
+        },
+        {
+          "name": "Rebel 47",
+          "notes": null
+        },
+        {
+          "name": "Rebel 50",
+          "notes": null
+        },
+        {
+          "name": "Rebel 55",
+          "notes": null
+        },
+        {
+          "name": "Strider 900",
+          "notes": null
+        },
+        {
+          "name": "Strider 10",
+          "notes": null
+        },
+        {
+          "name": "Strider 11",
+          "notes": null
+        },
+        {
+          "name": "Strider 13",
+          "notes": null
+        },
+        {
+          "name": "Strider 15",
+          "notes": null
+        },
+        {
+          "name": "Strider 19",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "Scanner",
+      "models": [
+        {
+          "name": "710",
+          "notes": null
+        },
+        {
+          "name": "Envy 1100",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "Selva",
+      "models": [
+        {
+          "name": "450",
+          "notes": null
+        },
+        {
+          "name": "540",
+          "notes": null
+        },
+        {
+          "name": "680",
+          "notes": null
+        },
+        {
+          "name": "700",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "Technohull",
+      "models": [
+        {
+          "name": "Alpha 40",
+          "notes": null
+        },
+        {
+          "name": "Alpha 45",
+          "notes": null
+        },
+        {
+          "name": "Alpha 50",
+          "notes": null
+        },
+        {
+          "name": "GT7",
+          "notes": null
+        },
+        {
+          "name": "GT9",
+          "notes": null
+        },
+        {
+          "name": "Omega 47",
+          "notes": null
+        },
+        {
+          "name": "SeaDNA 999",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
+      "name": "Valiant",
+      "models": [
+        {
+          "name": "630",
+          "notes": null
+        },
+        {
+          "name": "750",
           "notes": null
         }
       ]
@@ -424,6 +5296,16 @@
     },
     {
       "category": "RIB",
+      "name": "Zar Formenti",
+      "models": [
+        {
+          "name": "Imagine 130",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "RIB",
       "name": "Zodiac",
       "models": [
         {
@@ -436,6 +5318,298 @@
         },
         {
           "name": "Pro 6.5",
+          "notes": null
+        },
+        {
+          "name": "Medline 500",
+          "notes": null
+        },
+        {
+          "name": "Medline 5.8",
+          "notes": null
+        },
+        {
+          "name": "Medline 6.8",
+          "notes": null
+        },
+        {
+          "name": "Medline 650",
+          "notes": null
+        },
+        {
+          "name": "Medline 750",
+          "notes": null
+        },
+        {
+          "name": "Medline 9",
+          "notes": null
+        },
+        {
+          "name": "Open 4.2",
+          "notes": null
+        },
+        {
+          "name": "Open 4.8",
+          "notes": null
+        },
+        {
+          "name": "Open 5.5",
+          "notes": null
+        },
+        {
+          "name": "X10CC",
+          "notes": null
+        },
+        {
+          "name": "X9CC",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Admiral (Katamaran)",
+      "models": [
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Alubat",
+      "models": [
+        {
+          "name": "Ovni 345",
+          "notes": null
+        },
+        {
+          "name": "Ovni 395",
+          "notes": null
+        },
+        {
+          "name": "Ovni 435",
+          "notes": null
+        },
+        {
+          "name": "Ovni 445",
+          "notes": null
+        },
+        {
+          "name": "Ovni 455",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Amel",
+      "models": [
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "54",
+          "notes": null
+        },
+        {
+          "name": "55",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "64",
+          "notes": null
+        },
+        {
+          "name": "Super Maramu 53",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Aquila (Katamaran)",
+      "models": [
+        {
+          "name": "32",
+          "notes": null
+        },
+        {
+          "name": "36",
+          "notes": null
+        },
+        {
+          "name": "42",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "46",
+          "notes": null
+        },
+        {
+          "name": "48",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "54",
+          "notes": null
+        },
+        {
+          "name": "70",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Archambault",
+      "models": [
+        {
+          "name": "Archambault 31",
+          "notes": null
+        },
+        {
+          "name": "Archambault 40",
+          "notes": null
+        },
+        {
+          "name": "Grand Surprise",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Aventura (Katamaran)",
+      "models": [
+        {
+          "name": "33",
+          "notes": null
+        },
+        {
+          "name": "34",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "38 SC",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "50 MY",
+          "notes": null
+        },
+        {
+          "name": "56",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Azuree",
+      "models": [
+        {
+          "name": "40",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Bali (Katamaran)",
+      "models": [
+        {
+          "name": "4.1",
+          "notes": null
+        },
+        {
+          "name": "4.2",
+          "notes": null
+        },
+        {
+          "name": "4.3",
+          "notes": null
+        },
+        {
+          "name": "4.3 MY",
+          "notes": null
+        },
+        {
+          "name": "4.4",
+          "notes": null
+        },
+        {
+          "name": "4.5",
+          "notes": null
+        },
+        {
+          "name": "4.6",
+          "notes": null
+        },
+        {
+          "name": "4.7",
+          "notes": null
+        },
+        {
+          "name": "4.8",
+          "notes": null
+        },
+        {
+          "name": "5.2",
+          "notes": null
+        },
+        {
+          "name": "5.4",
+          "notes": null
+        },
+        {
+          "name": "5.8",
+          "notes": null
+        },
+        {
+          "name": "7.0",
+          "notes": null
+        },
+        {
+          "name": "Catspace",
+          "notes": null
+        },
+        {
+          "name": "Catspace MY",
+          "notes": null
+        },
+        {
+          "name": "Catsmart",
           "notes": null
         }
       ]
@@ -459,6 +5633,170 @@
         {
           "name": "Cruiser 46",
           "notes": null
+        },
+        {
+          "name": "30 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "32 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "33 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "34",
+          "notes": null
+        },
+        {
+          "name": "35 Match",
+          "notes": null
+        },
+        {
+          "name": "36 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "38 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "38 Match",
+          "notes": null
+        },
+        {
+          "name": "40 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "40 Vision",
+          "notes": null
+        },
+        {
+          "name": "41 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "42",
+          "notes": null
+        },
+        {
+          "name": "42 Match",
+          "notes": null
+        },
+        {
+          "name": "42 Vision",
+          "notes": null
+        },
+        {
+          "name": "43 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "45 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "46",
+          "notes": null
+        },
+        {
+          "name": "46 Vision",
+          "notes": null
+        },
+        {
+          "name": "47 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "50 Vision",
+          "notes": null
+        },
+        {
+          "name": "51 Cruiser",
+          "notes": null
+        },
+        {
+          "name": "55",
+          "notes": null
+        },
+        {
+          "name": "C38",
+          "notes": null
+        },
+        {
+          "name": "C42",
+          "notes": null
+        },
+        {
+          "name": "C45",
+          "notes": null
+        },
+        {
+          "name": "C46",
+          "notes": null
+        },
+        {
+          "name": "C50",
+          "notes": null
+        },
+        {
+          "name": "C57",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 33",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 36",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 40",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 40S",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 41",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 41S",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 45",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 50",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 51",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 55",
+          "notes": null
+        },
+        {
+          "name": "Cruiser 56",
+          "notes": null
         }
       ]
     },
@@ -481,6 +5819,516 @@
         {
           "name": "Oceanis 51.1",
           "notes": null
+        },
+        {
+          "name": "331",
+          "notes": null
+        },
+        {
+          "name": "343",
+          "notes": null
+        },
+        {
+          "name": "361",
+          "notes": null
+        },
+        {
+          "name": "373",
+          "notes": null
+        },
+        {
+          "name": "393",
+          "notes": null
+        },
+        {
+          "name": "423",
+          "notes": null
+        },
+        {
+          "name": "473",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "523",
+          "notes": null
+        },
+        {
+          "name": "Cyclades 39.3",
+          "notes": null
+        },
+        {
+          "name": "Cyclades 43.3",
+          "notes": null
+        },
+        {
+          "name": "Cyclades 43.4",
+          "notes": null
+        },
+        {
+          "name": "Cyclades 50.4",
+          "notes": null
+        },
+        {
+          "name": "Cyclades 50.5",
+          "notes": null
+        },
+        {
+          "name": "Figaro 3",
+          "notes": null
+        },
+        {
+          "name": "First 14",
+          "notes": null
+        },
+        {
+          "name": "First 18",
+          "notes": null
+        },
+        {
+          "name": "First 210",
+          "notes": null
+        },
+        {
+          "name": "First 211",
+          "notes": null
+        },
+        {
+          "name": "First 24",
+          "notes": null
+        },
+        {
+          "name": "First 25",
+          "notes": null
+        },
+        {
+          "name": "First 25.7",
+          "notes": null
+        },
+        {
+          "name": "First 25S",
+          "notes": null
+        },
+        {
+          "name": "First 265",
+          "notes": null
+        },
+        {
+          "name": "First 27",
+          "notes": null
+        },
+        {
+          "name": "First 27.7",
+          "notes": null
+        },
+        {
+          "name": "First 28",
+          "notes": null
+        },
+        {
+          "name": "First 285",
+          "notes": null
+        },
+        {
+          "name": "First 30",
+          "notes": null
+        },
+        {
+          "name": "First 300",
+          "notes": null
+        },
+        {
+          "name": "First 31.7",
+          "notes": null
+        },
+        {
+          "name": "First 32",
+          "notes": null
+        },
+        {
+          "name": "First 32s5",
+          "notes": null
+        },
+        {
+          "name": "First 34.7",
+          "notes": null
+        },
+        {
+          "name": "First 345",
+          "notes": null
+        },
+        {
+          "name": "First 35",
+          "notes": null
+        },
+        {
+          "name": "First 35s5",
+          "notes": null
+        },
+        {
+          "name": "First 36",
+          "notes": null
+        },
+        {
+          "name": "First 36.7",
+          "notes": null
+        },
+        {
+          "name": "First 375",
+          "notes": null
+        },
+        {
+          "name": "First 38",
+          "notes": null
+        },
+        {
+          "name": "First 40",
+          "notes": null
+        },
+        {
+          "name": "First 40.7",
+          "notes": null
+        },
+        {
+          "name": "First 42s7",
+          "notes": null
+        },
+        {
+          "name": "First 44",
+          "notes": null
+        },
+        {
+          "name": "First 44.7",
+          "notes": null
+        },
+        {
+          "name": "First 45",
+          "notes": null
+        },
+        {
+          "name": "First 47.7",
+          "notes": null
+        },
+        {
+          "name": "First 50",
+          "notes": null
+        },
+        {
+          "name": "First 51",
+          "notes": null
+        },
+        {
+          "name": "First 53",
+          "notes": null
+        },
+        {
+          "name": "First 60",
+          "notes": null
+        },
+        {
+          "name": "Idylle 1550",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 30.1",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 311",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 321",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 323",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 34",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 34.1",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 343",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 35",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 35.1",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 350",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 351",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 37",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 37.1",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 370",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 373",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 38.1",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 381",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 390",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 393",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 40",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 40.1",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 400",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 41",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 41.1",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 411",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 42",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 423",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 43",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 430",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 440",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 445",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 45",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 46",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 461",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 47",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 473",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 48",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 50",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 500",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 51",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 510",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 52",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 523",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 54",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 55",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 55.1",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 58",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 60",
+          "notes": null
+        },
+        {
+          "name": "Oceanis 62",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 311",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 331",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 343",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 361",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 373",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 381",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 393",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 411",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 423",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 473",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Clipper 523",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Yacht 54",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Yacht 60",
+          "notes": null
+        },
+        {
+          "name": "Oceanis Yacht 62",
+          "notes": null
+        },
+        {
+          "name": "Sense 43",
+          "notes": null
+        },
+        {
+          "name": "Sense 46",
+          "notes": null
+        },
+        {
+          "name": "Sense 50",
+          "notes": null
+        },
+        {
+          "name": "Sense 51",
+          "notes": null
+        },
+        {
+          "name": "Sense 55",
+          "notes": null
+        },
+        {
+          "name": "Sense 57",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Catalina",
+      "models": [
+        {
+          "name": "30",
+          "notes": null
+        },
+        {
+          "name": "350",
+          "notes": null
+        },
+        {
+          "name": "375",
+          "notes": null
+        },
+        {
+          "name": "42",
+          "notes": null
         }
       ]
     },
@@ -498,6 +6346,142 @@
         },
         {
           "name": "65",
+          "notes": null
+        },
+        {
+          "name": "431",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "47",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "582",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "CNB",
+      "models": [
+        {
+          "name": "64",
+          "notes": null
+        },
+        {
+          "name": "76",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Comar",
+      "models": [
+        {
+          "name": "Comet 50",
+          "notes": null
+        },
+        {
+          "name": "Comet 52",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Dehler",
+      "models": [
+        {
+          "name": "25",
+          "notes": null
+        },
+        {
+          "name": "29",
+          "notes": null
+        },
+        {
+          "name": "30",
+          "notes": null
+        },
+        {
+          "name": "32",
+          "notes": null
+        },
+        {
+          "name": "34",
+          "notes": null
+        },
+        {
+          "name": "36",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "38",
+          "notes": null
+        },
+        {
+          "name": "38 SQ",
+          "notes": null
+        },
+        {
+          "name": "46",
+          "notes": null
+        },
+        {
+          "name": "Varianta 37",
+          "notes": null
+        },
+        {
+          "name": "Varianta 44",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Delphia",
+      "models": [
+        {
+          "name": "29",
+          "notes": null
+        },
+        {
+          "name": "31",
+          "notes": null
+        },
+        {
+          "name": "33",
+          "notes": null
+        },
+        {
+          "name": "34",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "47",
           "notes": null
         }
       ]
@@ -517,6 +6501,178 @@
         {
           "name": "530 Grand Large",
           "notes": null
+        },
+        {
+          "name": "30 Classic",
+          "notes": null
+        },
+        {
+          "name": "310",
+          "notes": null
+        },
+        {
+          "name": "325",
+          "notes": null
+        },
+        {
+          "name": "335",
+          "notes": null
+        },
+        {
+          "name": "34",
+          "notes": null
+        },
+        {
+          "name": "35",
+          "notes": null
+        },
+        {
+          "name": "350",
+          "notes": null
+        },
+        {
+          "name": "350 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "36",
+          "notes": null
+        },
+        {
+          "name": "365",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "375",
+          "notes": null
+        },
+        {
+          "name": "375 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "380 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "382 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "385 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "39",
+          "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "405 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "41",
+          "notes": null
+        },
+        {
+          "name": "410 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "412",
+          "notes": null
+        },
+        {
+          "name": "425 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "445 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "450 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "455 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "460 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "470",
+          "notes": null
+        },
+        {
+          "name": "48",
+          "notes": null
+        },
+        {
+          "name": "485 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "500 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "512 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "520 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "525 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "54",
+          "notes": null
+        },
+        {
+          "name": "56 Exclusive",
+          "notes": null
+        },
+        {
+          "name": "560 Grand Large",
+          "notes": null
+        },
+        {
+          "name": "61",
+          "notes": null
+        },
+        {
+          "name": "63 Exclusive",
+          "notes": null
+        },
+        {
+          "name": "Gib Sea 37",
+          "notes": null
         }
       ]
     },
@@ -535,6 +6691,158 @@
         {
           "name": "GT5",
           "notes": null
+        },
+        {
+          "name": "31",
+          "notes": null
+        },
+        {
+          "name": "310",
+          "notes": null
+        },
+        {
+          "name": "33",
+          "notes": null
+        },
+        {
+          "name": "333",
+          "notes": null
+        },
+        {
+          "name": "340",
+          "notes": null
+        },
+        {
+          "name": "35",
+          "notes": null
+        },
+        {
+          "name": "350",
+          "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "410",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "431",
+          "notes": null
+        },
+        {
+          "name": "434 Impression",
+          "notes": null
+        },
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "450",
+          "notes": null
+        },
+        {
+          "name": "50 Impression",
+          "notes": null
+        },
+        {
+          "name": "514 Impression",
+          "notes": null
+        },
+        {
+          "name": "E3",
+          "notes": null
+        },
+        {
+          "name": "E4",
+          "notes": null
+        },
+        {
+          "name": "E5",
+          "notes": null
+        },
+        {
+          "name": "E6",
+          "notes": null
+        },
+        {
+          "name": "GT6",
+          "notes": null
+        },
+        {
+          "name": "Impression 35",
+          "notes": null
+        },
+        {
+          "name": "Impression 43",
+          "notes": null
+        },
+        {
+          "name": "Impression 50",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Etap",
+      "models": [
+        {
+          "name": "26i",
+          "notes": null
+        },
+        {
+          "name": "28i",
+          "notes": null
+        },
+        {
+          "name": "30i",
+          "notes": null
+        },
+        {
+          "name": "35i",
+          "notes": null
+        },
+        {
+          "name": "37s",
+          "notes": null
+        },
+        {
+          "name": "46DS",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Excess (Katamaran)",
+      "models": [
+        {
+          "name": "11",
+          "notes": null
+        },
+        {
+          "name": "12",
+          "notes": null
+        },
+        {
+          "name": "13",
+          "notes": null
+        },
+        {
+          "name": "14",
+          "notes": null
+        },
+        {
+          "name": "15",
+          "notes": null
         }
       ]
     },
@@ -551,7 +6859,385 @@
           "notes": null
         },
         {
-          "name": "Bali 4.4",
+          "name": "Athena 38",
+          "notes": null
+        },
+        {
+          "name": "Aura 51",
+          "notes": null
+        },
+        {
+          "name": "Bahia 46",
+          "notes": null
+        },
+        {
+          "name": "Belize 43",
+          "notes": null
+        },
+        {
+          "name": "Cumberland 44",
+          "notes": null
+        },
+        {
+          "name": "Cumberland 46",
+          "notes": null
+        },
+        {
+          "name": "Elba 45",
+          "notes": null
+        },
+        {
+          "name": "Eleuthera 60",
+          "notes": null
+        },
+        {
+          "name": "FP41",
+          "notes": null
+        },
+        {
+          "name": "FP44",
+          "notes": null
+        },
+        {
+          "name": "FP48",
+          "notes": null
+        },
+        {
+          "name": "FP51",
+          "notes": null
+        },
+        {
+          "name": "FP55",
+          "notes": null
+        },
+        {
+          "name": "Galathea 65",
+          "notes": null
+        },
+        {
+          "name": "Helia 44",
+          "notes": null
+        },
+        {
+          "name": "Highland 35",
+          "notes": null
+        },
+        {
+          "name": "Ipanema 58",
+          "notes": null
+        },
+        {
+          "name": "Isla 40",
+          "notes": null
+        },
+        {
+          "name": "Lavezzi 40",
+          "notes": null
+        },
+        {
+          "name": "Lipari 41",
+          "notes": null
+        },
+        {
+          "name": "Louisiane 37",
+          "notes": null
+        },
+        {
+          "name": "Lucia 40",
+          "notes": null
+        },
+        {
+          "name": "Mahe 36",
+          "notes": null
+        },
+        {
+          "name": "Marquises 56",
+          "notes": null
+        },
+        {
+          "name": "Maryland 37",
+          "notes": null
+        },
+        {
+          "name": "MY 37",
+          "notes": null
+        },
+        {
+          "name": "MY 4.S",
+          "notes": null
+        },
+        {
+          "name": "MY 44",
+          "notes": null
+        },
+        {
+          "name": "MY 5",
+          "notes": null
+        },
+        {
+          "name": "MY 6",
+          "notes": null
+        },
+        {
+          "name": "Orana 44",
+          "notes": null
+        },
+        {
+          "name": "Power 67",
+          "notes": null
+        },
+        {
+          "name": "Power 80",
+          "notes": null
+        },
+        {
+          "name": "Queensland 55",
+          "notes": null
+        },
+        {
+          "name": "Saba 50",
+          "notes": null
+        },
+        {
+          "name": "Salina 48",
+          "notes": null
+        },
+        {
+          "name": "Samana 59",
+          "notes": null
+        },
+        {
+          "name": "Sanya 57",
+          "notes": null
+        },
+        {
+          "name": "Summerland 40",
+          "notes": null
+        },
+        {
+          "name": "Taiti 80",
+          "notes": null
+        },
+        {
+          "name": "Tanna 47",
+          "notes": null
+        },
+        {
+          "name": "Thira 80",
+          "notes": null
+        },
+        {
+          "name": "Tobago 35",
+          "notes": null
+        },
+        {
+          "name": "Venezia 42",
+          "notes": null
+        },
+        {
+          "name": "Victoria 67",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Gib'Sea",
+      "models": [
+        {
+          "name": "334",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "372",
+          "notes": null
+        },
+        {
+          "name": "41",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "442",
+          "notes": null
+        },
+        {
+          "name": "472",
+          "notes": null
+        },
+        {
+          "name": "51",
+          "notes": null
+        },
+        {
+          "name": "52",
+          "notes": null
+        },
+        {
+          "name": "92",
+          "notes": null
+        },
+        {
+          "name": "116",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Grand Soleil",
+      "models": [
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "46 LC",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "52",
+          "notes": null
+        },
+        {
+          "name": "52 LC",
+          "notes": null
+        },
+        {
+          "name": "58",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "65 LC",
+          "notes": null
+        },
+        {
+          "name": "72 LC",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Hallberg-Rassy",
+      "models": [
+        {
+          "name": "31",
+          "notes": null
+        },
+        {
+          "name": "310",
+          "notes": null
+        },
+        {
+          "name": "33",
+          "notes": null
+        },
+        {
+          "name": "34",
+          "notes": null
+        },
+        {
+          "name": "340",
+          "notes": null
+        },
+        {
+          "name": "342",
+          "notes": null
+        },
+        {
+          "name": "352",
+          "notes": null
+        },
+        {
+          "name": "36",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "372",
+          "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "400",
+          "notes": null
+        },
+        {
+          "name": "412",
+          "notes": null
+        },
+        {
+          "name": "42",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "48",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "53",
+          "notes": null
+        },
+        {
+          "name": "54",
+          "notes": null
+        },
+        {
+          "name": "55",
+          "notes": null
+        },
+        {
+          "name": "57",
+          "notes": null
+        },
+        {
+          "name": "62",
+          "notes": null
+        },
+        {
+          "name": "64",
           "notes": null
         }
       ]
@@ -575,6 +7261,266 @@
         {
           "name": "508",
           "notes": null
+        },
+        {
+          "name": "291",
+          "notes": null
+        },
+        {
+          "name": "292",
+          "notes": null
+        },
+        {
+          "name": "300",
+          "notes": null
+        },
+        {
+          "name": "301",
+          "notes": null
+        },
+        {
+          "name": "311",
+          "notes": null
+        },
+        {
+          "name": "312",
+          "notes": null
+        },
+        {
+          "name": "315",
+          "notes": null
+        },
+        {
+          "name": "320",
+          "notes": null
+        },
+        {
+          "name": "325",
+          "notes": null
+        },
+        {
+          "name": "331",
+          "notes": null
+        },
+        {
+          "name": "341",
+          "notes": null
+        },
+        {
+          "name": "342",
+          "notes": null
+        },
+        {
+          "name": "345",
+          "notes": null
+        },
+        {
+          "name": "350",
+          "notes": null
+        },
+        {
+          "name": "355",
+          "notes": null
+        },
+        {
+          "name": "360",
+          "notes": null
+        },
+        {
+          "name": "370",
+          "notes": null
+        },
+        {
+          "name": "371",
+          "notes": null
+        },
+        {
+          "name": "375",
+          "notes": null
+        },
+        {
+          "name": "385",
+          "notes": null
+        },
+        {
+          "name": "400",
+          "notes": null
+        },
+        {
+          "name": "401",
+          "notes": null
+        },
+        {
+          "name": "410",
+          "notes": null
+        },
+        {
+          "name": "411",
+          "notes": null
+        },
+        {
+          "name": "415",
+          "notes": null
+        },
+        {
+          "name": "418",
+          "notes": null
+        },
+        {
+          "name": "430",
+          "notes": null
+        },
+        {
+          "name": "445",
+          "notes": null
+        },
+        {
+          "name": "455",
+          "notes": null
+        },
+        {
+          "name": "460",
+          "notes": null
+        },
+        {
+          "name": "461",
+          "notes": null
+        },
+        {
+          "name": "470",
+          "notes": null
+        },
+        {
+          "name": "495",
+          "notes": null
+        },
+        {
+          "name": "505",
+          "notes": null
+        },
+        {
+          "name": "510",
+          "notes": null
+        },
+        {
+          "name": "531",
+          "notes": null
+        },
+        {
+          "name": "540",
+          "notes": null
+        },
+        {
+          "name": "545",
+          "notes": null
+        },
+        {
+          "name": "548",
+          "notes": null
+        },
+        {
+          "name": "575",
+          "notes": null
+        },
+        {
+          "name": "588",
+          "notes": null
+        },
+        {
+          "name": "590",
+          "notes": null
+        },
+        {
+          "name": "630",
+          "notes": null
+        },
+        {
+          "name": "675",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Harmony",
+      "models": [
+        {
+          "name": "38",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Hunter",
+      "models": [
+        {
+          "name": "33",
+          "notes": null
+        },
+        {
+          "name": "36",
+          "notes": null
+        },
+        {
+          "name": "38",
+          "notes": null
+        },
+        {
+          "name": "41",
+          "notes": null
+        },
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "49",
+          "notes": null
+        },
+        {
+          "name": "356",
+          "notes": null
+        },
+        {
+          "name": "Legend 35.5",
+          "notes": null
+        },
+        {
+          "name": "Passage 42",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Island Spirit (Katamaran)",
+      "models": [
+        {
+          "name": "Spirit 380",
+          "notes": null
+        },
+        {
+          "name": "Spirit 410",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "J Boats",
+      "models": [
+        {
+          "name": "J/105",
+          "notes": null
+        },
+        {
+          "name": "J/109",
+          "notes": null
+        },
+        {
+          "name": "J/122",
+          "notes": null
         }
       ]
     },
@@ -592,6 +7538,308 @@
         },
         {
           "name": "Sun Odyssey 490",
+          "notes": null
+        },
+        {
+          "name": "51",
+          "notes": null
+        },
+        {
+          "name": "53",
+          "notes": null
+        },
+        {
+          "name": "54",
+          "notes": null
+        },
+        {
+          "name": "57",
+          "notes": null
+        },
+        {
+          "name": "58",
+          "notes": null
+        },
+        {
+          "name": "64",
+          "notes": null
+        },
+        {
+          "name": "Attalia 32",
+          "notes": null
+        },
+        {
+          "name": "Fantasia 27",
+          "notes": null
+        },
+        {
+          "name": "Sun 2500",
+          "notes": null
+        },
+        {
+          "name": "Sun Charm 39",
+          "notes": null
+        },
+        {
+          "name": "Sun Fast 26",
+          "notes": null
+        },
+        {
+          "name": "Sun Fast 30",
+          "notes": null
+        },
+        {
+          "name": "Sun Fast 32",
+          "notes": null
+        },
+        {
+          "name": "Sun Fast 3200",
+          "notes": null
+        },
+        {
+          "name": "Sun Fast 3300",
+          "notes": null
+        },
+        {
+          "name": "Sun Fast 35",
+          "notes": null
+        },
+        {
+          "name": "Sun Fast 3600",
+          "notes": null
+        },
+        {
+          "name": "Sun Fast 39",
+          "notes": null
+        },
+        {
+          "name": "Sun Kiss 45",
+          "notes": null
+        },
+        {
+          "name": "Sun Kiss 47",
+          "notes": null
+        },
+        {
+          "name": "Sun Liberty 34",
+          "notes": null
+        },
+        {
+          "name": "Sun Magic 44",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 30i",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 32",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 32i",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 33",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 33i",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 34",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 350",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 36",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 37",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 379",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 380",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 389",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 39",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 39i",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 39DS",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 40",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 409",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 41DS",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 415",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 419",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 42",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 42i",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 42.2",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 42DS",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 43",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 439",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 44",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 44DS",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 440",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 449",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 45",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 45DS",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 455",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 469",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 479",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 49",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 49DS",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 50",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 50DS",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 509",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 51",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 519",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 52.2",
+          "notes": null
+        },
+        {
+          "name": "Sun Odyssey 54DS",
+          "notes": null
+        },
+        {
+          "name": "Sun Shine 38",
+          "notes": null
+        },
+        {
+          "name": "Yachts 51",
+          "notes": null
+        },
+        {
+          "name": "Yachts 54",
+          "notes": null
+        },
+        {
+          "name": "Yachts 55",
+          "notes": null
+        },
+        {
+          "name": "Yachts 60",
+          "notes": null
+        },
+        {
+          "name": "Yachts 65",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Knysna (Katamaran)",
+      "models": [
+        {
+          "name": "480",
+          "notes": null
+        },
+        {
+          "name": "500",
           "notes": null
         }
       ]
@@ -619,6 +7867,324 @@
         {
           "name": "55",
           "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "380",
+          "notes": null
+        },
+        {
+          "name": "380 S2",
+          "notes": null
+        },
+        {
+          "name": "39",
+          "notes": null
+        },
+        {
+          "name": "400",
+          "notes": null
+        },
+        {
+          "name": "400 S2",
+          "notes": null
+        },
+        {
+          "name": "410",
+          "notes": null
+        },
+        {
+          "name": "410 S2",
+          "notes": null
+        },
+        {
+          "name": "42 Millenium",
+          "notes": null
+        },
+        {
+          "name": "420",
+          "notes": null
+        },
+        {
+          "name": "421",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "440",
+          "notes": null
+        },
+        {
+          "name": "450 F",
+          "notes": null
+        },
+        {
+          "name": "450 S",
+          "notes": null
+        },
+        {
+          "name": "46 Iconic",
+          "notes": null
+        },
+        {
+          "name": "47",
+          "notes": null
+        },
+        {
+          "name": "470",
+          "notes": null
+        },
+        {
+          "name": "500",
+          "notes": null
+        },
+        {
+          "name": "51",
+          "notes": null
+        },
+        {
+          "name": "51 Iconic",
+          "notes": null
+        },
+        {
+          "name": "52 F",
+          "notes": null
+        },
+        {
+          "name": "52 S",
+          "notes": null
+        },
+        {
+          "name": "560",
+          "notes": null
+        },
+        {
+          "name": "560 S2",
+          "notes": null
+        },
+        {
+          "name": "57",
+          "notes": null
+        },
+        {
+          "name": "570",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "620",
+          "notes": null
+        },
+        {
+          "name": "630 MY",
+          "notes": null
+        },
+        {
+          "name": "67",
+          "notes": null
+        },
+        {
+          "name": "77",
+          "notes": null
+        },
+        {
+          "name": "Eighty 2",
+          "notes": null
+        },
+        {
+          "name": "Eighty 3",
+          "notes": null
+        },
+        {
+          "name": "Power 43",
+          "notes": null
+        },
+        {
+          "name": "Power 44",
+          "notes": null
+        },
+        {
+          "name": "Seventy 7",
+          "notes": null
+        },
+        {
+          "name": "Seventy 8",
+          "notes": null
+        },
+        {
+          "name": "Sixty 5",
+          "notes": null
+        },
+        {
+          "name": "Sixty 7",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Leopard (Katamaran)",
+      "models": [
+        {
+          "name": "384",
+          "notes": null
+        },
+        {
+          "name": "39",
+          "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "40 PC",
+          "notes": null
+        },
+        {
+          "name": "42",
+          "notes": null
+        },
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "43 PC",
+          "notes": null
+        },
+        {
+          "name": "434",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "444",
+          "notes": null
+        },
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "46",
+          "notes": null
+        },
+        {
+          "name": "46 PC",
+          "notes": null
+        },
+        {
+          "name": "47",
+          "notes": null
+        },
+        {
+          "name": "47 PC",
+          "notes": null
+        },
+        {
+          "name": "48",
+          "notes": null
+        },
+        {
+          "name": "51 PC",
+          "notes": null
+        },
+        {
+          "name": "52",
+          "notes": null
+        },
+        {
+          "name": "53 PC",
+          "notes": null
+        },
+        {
+          "name": "58",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Maxus",
+      "models": [
+        {
+          "name": "22",
+          "notes": null
+        },
+        {
+          "name": "24",
+          "notes": null
+        },
+        {
+          "name": "28",
+          "notes": null
+        },
+        {
+          "name": "33",
+          "notes": null
+        },
+        {
+          "name": "34",
+          "notes": null
+        },
+        {
+          "name": "35",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Moody",
+      "models": [
+        {
+          "name": "DS54",
+          "notes": null
+        },
+        {
+          "name": "41",
+          "notes": null
+        },
+        {
+          "name": "54",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Najad",
+      "models": [
+        {
+          "name": "520",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Nauticat",
+      "models": [
+        {
+          "name": "32",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
         }
       ]
     },
@@ -637,15 +8203,451 @@
         {
           "name": "46 Open",
           "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "41 Type S",
+          "notes": null
+        },
+        {
+          "name": "441",
+          "notes": null
+        },
+        {
+          "name": "442",
+          "notes": null
+        },
+        {
+          "name": "46 Fly",
+          "notes": null
+        },
+        {
+          "name": "47 Power",
+          "notes": null
+        },
+        {
+          "name": "475",
+          "notes": null
+        },
+        {
+          "name": "48 Open",
+          "notes": null
+        },
+        {
+          "name": "542",
+          "notes": null
+        },
+        {
+          "name": "47",
+          "notes": null
+        },
+        {
+          "name": "541",
+          "notes": null
         }
       ]
     },
     {
       "category": "SAILBOAT_CATAMARAN",
-      "name": "Oceanis Yacht 54",
+      "name": "Nautor Swan",
       "models": [
         {
-          "name": "54",
+          "name": "36 ClubSwan",
+          "notes": null
+        },
+        {
+          "name": "55",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Neel (Trimaran)",
+      "models": [
+        {
+          "name": "43",
+          "notes": null
+        },
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "47",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Outremer (Katamaran)",
+      "models": [
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "48",
+          "notes": null
+        },
+        {
+          "name": "4X",
+          "notes": null
+        },
+        {
+          "name": "51",
+          "notes": null
+        },
+        {
+          "name": "52",
+          "notes": null
+        },
+        {
+          "name": "55",
+          "notes": null
+        },
+        {
+          "name": "57",
+          "notes": null
+        },
+        {
+          "name": "5X",
+          "notes": null
+        },
+        {
+          "name": "64",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Pogo",
+      "models": [
+        {
+          "name": "850",
+          "notes": null
+        },
+        {
+          "name": "10.50",
+          "notes": null
+        },
+        {
+          "name": "12.50",
+          "notes": null
+        },
+        {
+          "name": "30",
+          "notes": null
+        },
+        {
+          "name": "36",
+          "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Privilege (Katamaran)",
+      "models": [
+        {
+          "name": "495",
+          "notes": null
+        },
+        {
+          "name": "585",
+          "notes": null
+        },
+        {
+          "name": "615",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Salona",
+      "models": [
+        {
+          "name": "35",
+          "notes": null
+        },
+        {
+          "name": "38",
+          "notes": null
+        },
+        {
+          "name": "380",
+          "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "45",
+          "notes": null
+        },
+        {
+          "name": "46",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Seawind (Katamaran)",
+      "models": [
+        {
+          "name": "1000",
+          "notes": null
+        },
+        {
+          "name": "1000XL",
+          "notes": null
+        },
+        {
+          "name": "1050",
+          "notes": null
+        },
+        {
+          "name": "1160",
+          "notes": null
+        },
+        {
+          "name": "1160XL",
+          "notes": null
+        },
+        {
+          "name": "1170",
+          "notes": null
+        },
+        {
+          "name": "1270",
+          "notes": null
+        },
+        {
+          "name": "1370",
+          "notes": null
+        },
+        {
+          "name": "1600",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Solaris",
+      "models": [
+        {
+          "name": "36",
+          "notes": null
+        },
+        {
+          "name": "40",
+          "notes": null
+        },
+        {
+          "name": "44",
+          "notes": null
+        },
+        {
+          "name": "47",
+          "notes": null
+        },
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "55",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "64",
+          "notes": null
+        },
+        {
+          "name": "74",
+          "notes": null
+        },
+        {
+          "name": "80",
+          "notes": null
+        },
+        {
+          "name": "111",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Sunreef (Katamaran)",
+      "models": [
+        {
+          "name": "50",
+          "notes": null
+        },
+        {
+          "name": "60",
+          "notes": null
+        },
+        {
+          "name": "68",
+          "notes": null
+        },
+        {
+          "name": "80",
+          "notes": null
+        },
+        {
+          "name": "100",
+          "notes": null
+        },
+        {
+          "name": "100 Power",
+          "notes": null
+        },
+        {
+          "name": "102",
+          "notes": null
+        },
+        {
+          "name": "44 Ultima",
+          "notes": null
+        },
+        {
+          "name": "55 Ultima",
+          "notes": null
+        },
+        {
+          "name": "66 Ultima",
+          "notes": null
+        },
+        {
+          "name": "77 Ultima",
+          "notes": null
+        },
+        {
+          "name": "88 Ultima",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Tes Yacht",
+      "models": [
+        {
+          "name": "28 Magnam",
+          "notes": null
+        },
+        {
+          "name": "32 Dreamer",
+          "notes": null
+        },
+        {
+          "name": "678",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Voyage (Katamaran)",
+      "models": [
+        {
+          "name": "400",
+          "notes": null
+        },
+        {
+          "name": "440",
+          "notes": null
+        },
+        {
+          "name": "480",
+          "notes": null
+        },
+        {
+          "name": "500",
+          "notes": null
+        },
+        {
+          "name": "520",
+          "notes": null
+        },
+        {
+          "name": "580",
+          "notes": null
+        },
+        {
+          "name": "590",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Wauquiez",
+      "models": [
+        {
+          "name": "Centurion 57",
+          "notes": null
+        },
+        {
+          "name": "Pilot Saloon 40",
+          "notes": null
+        },
+        {
+          "name": "Pilot Saloon 42",
+          "notes": null
+        },
+        {
+          "name": "Pilot Saloon 48",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "category": "SAILBOAT_CATAMARAN",
+      "name": "Wharram",
+      "models": [
+        {
+          "name": "Pahi 42",
+          "notes": null
+        },
+        {
+          "name": "Tiki 38",
           "notes": null
         }
       ]
@@ -664,6 +8666,102 @@
         },
         {
           "name": "Xc 45",
+          "notes": null
+        },
+        {
+          "name": "332",
+          "notes": null
+        },
+        {
+          "name": "35",
+          "notes": null
+        },
+        {
+          "name": "362",
+          "notes": null
+        },
+        {
+          "name": "37",
+          "notes": null
+        },
+        {
+          "name": "412",
+          "notes": null
+        },
+        {
+          "name": "442",
+          "notes": null
+        },
+        {
+          "name": "482",
+          "notes": null
+        },
+        {
+          "name": "562",
+          "notes": null
+        },
+        {
+          "name": "IMX 38",
+          "notes": null
+        },
+        {
+          "name": "X-55",
+          "notes": null
+        },
+        {
+          "name": "X4.0",
+          "notes": null
+        },
+        {
+          "name": "X4.9",
+          "notes": null
+        },
+        {
+          "name": "X5.6",
+          "notes": null
+        },
+        {
+          "name": "Xc 35",
+          "notes": null
+        },
+        {
+          "name": "Xc 38",
+          "notes": null
+        },
+        {
+          "name": "Xc 42",
+          "notes": null
+        },
+        {
+          "name": "Xc 47",
+          "notes": null
+        },
+        {
+          "name": "Xc 50",
+          "notes": null
+        },
+        {
+          "name": "Xp 33",
+          "notes": null
+        },
+        {
+          "name": "Xp 38",
+          "notes": null
+        },
+        {
+          "name": "Xp 44",
+          "notes": null
+        },
+        {
+          "name": "Xp 50",
+          "notes": null
+        },
+        {
+          "name": "Xp 55",
+          "notes": null
+        },
+        {
+          "name": "Xr 41",
           "notes": null
         }
       ]

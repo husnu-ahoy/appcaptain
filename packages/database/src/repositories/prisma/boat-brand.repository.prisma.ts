@@ -7,6 +7,9 @@ import {
   toBrandModelRequestDTO,
 } from "../boat-brand.repository.js";
 
+/** People look for "80" before "100", and for "brand" next to "Brand": the database sorts neither way. */
+const BY_NAME = new Intl.Collator("tr", { numeric: true, sensitivity: "base" });
+
 export class PrismaBoatBrandRepository implements BoatBrandRepository {
   async listBrands(category?: BoatBrandCategory, activeOnly = true) {
     const rows = await prisma.boatBrand.findMany({
@@ -15,9 +18,8 @@ export class PrismaBoatBrandRepository implements BoatBrandRepository {
         ...(activeOnly ? { isActive: true } : {}),
       },
       include: { _count: { select: { models: true } } },
-      orderBy: { name: "asc" },
     });
-    return rows.map(toBoatBrandDTO);
+    return rows.map(toBoatBrandDTO).sort((a, b) => BY_NAME.compare(a.name, b.name));
   }
 
   async listModels(brandId: string, activeOnly = true) {
@@ -26,9 +28,8 @@ export class PrismaBoatBrandRepository implements BoatBrandRepository {
         brandId,
         ...(activeOnly ? { isActive: true } : {}),
       },
-      orderBy: { name: "asc" },
     });
-    return rows.map(toBoatModelDTO);
+    return rows.map(toBoatModelDTO).sort((a, b) => BY_NAME.compare(a.name, b.name));
   }
 
   async findBrandByName(name: string) {
