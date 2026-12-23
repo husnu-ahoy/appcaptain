@@ -5,8 +5,9 @@ import { createPortal } from 'react-dom'
 import { ArrowRight, Minus, Plus, X } from 'lucide-react'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import type { BlockedRange } from '@/lib/api'
-import { endTimesFor, hoursAreValid, startTimesFor, withStartTime, type HourRules } from '@/lib/bookingPrice'
+import { hoursAreValid, type HourRules } from '@/lib/bookingPrice'
 import { formatDayMonth } from '@/lib/boatFormat'
+import TimeRangeField from './TimeRangeField'
 
 export interface TripValue {
   range: DateRangeValue
@@ -110,31 +111,8 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seç',
 
           {hours && (
             <>
-            <div className="sh-trip-times">
-              <label>
-                <span>Başlangıç</span>
-                <select value={v.startTime ?? ''} onChange={e => setV(s => withStartTime(hours, s, e.target.value || null))}>
-                  <option value="">Saat seçin</option>
-                  {startTimesFor(hours).map(t => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span>Bitiş</span>
-                <select value={v.endTime ?? ''} onChange={e => setV(s => ({ ...s, endTime: e.target.value || null }))}>
-                  <option value="">Saat seçin</option>
-                  {endTimesFor(hours, v.startTime).map(t => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            {hours.minHours && <p className="sh-trip-min">Bu teknede en kısa tur {hours.minHours} saat.</p>}
+              <TimeRangeField inline hours={hours} startTime={v.startTime} endTime={v.endTime} onChange={times => setV(s => ({ ...s, ...times }))} />
+              {hours.minHours && <p className="sh-trip-min">Bu teknede en kısa tur {hours.minHours} saat.</p>}
             </>
           )}
 

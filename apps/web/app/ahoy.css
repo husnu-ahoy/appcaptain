@@ -1508,18 +1508,13 @@ a.sh-arrow { text-decoration: none; }
   .sh-nav-inner { height: 64px; }
   .sh-nav-logo .sh-logo { font-size: 30px; }
   .sh-nav-round { position: relative; z-index: 195; } /* karartmanın üstünde: açık menüden ötekine tek dokunuşla geçilir */
-  /* telefonda "Tekneni kaydet": logo ile iki düğmenin arasında sade yazı; logo ve düğmeler ona yer açar */
   .sh-nav .sh-nav-inner { width: calc(100% - 32px); }
   .sh-nav .sh-nav-logo .sh-logo { font-size: 26px; }
   .sh-nav .sh-nav-right { gap: 10px; }
   .sh-nav .nav-user-wrap { gap: 8px; }
   .sh-nav .sh-nav-round { width: 40px; height: 40px; }
-  .sh-nav .sh-captain-btn { height: 44px; padding: 0; background: none; font-size: 13.5px; font-weight: 600; line-height: 16px; letter-spacing: -0.02em; color: var(--sh-ink); }
-  /* dar telefonda yazı iki satır */
-  @media (max-width: 374px) {
-    .sh-nav .sh-nav-logo .sh-logo { font-size: 25px; }
-    .sh-nav .sh-captain-btn { width: 52px; white-space: normal; text-align: right; font-size: 13px; }
-  }
+  /* telefonda "Tekneni kaydet" başlıkta yok (12-24) */
+  .sh-nav .sh-captain-btn { display: none; }
   .nav-menu-overlay { display: block; position: fixed; inset: 0; z-index: 190; background: rgba(14, 22, 38, 0.38); }
   .sh-nav .nav-user-dropdown {
     position: fixed; left: 12px; right: 12px; top: 72px; z-index: 210;

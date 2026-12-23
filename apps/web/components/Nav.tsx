@@ -296,7 +296,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
             )}
           </div>
 
-          {/* Sağ: Tekneni kaydet (kaptan paneline gider; telefonda da görünür, 12-23) + profil + menü */}
+          {/* Sağ: Tekneni kaydet (kaptan paneline gider; telefonda gizli, 12-24) + profil + menü */}
           <div className="sh-nav-right">
             <a href={CAPTAIN_APP_URL} className="sh-btn sh-captain-btn">
               Tekneni kaydet

@@ -8,9 +8,10 @@ import { CircleCheck, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, typ
 import { istanbulHourPriceList, istanbulServiceFee, type SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
-import { checkoutHref, endTimesFor, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid, startTimesFor, withStartTime } from '@/lib/bookingPrice'
+import { checkoutHref, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid } from '@/lib/bookingPrice'
 import { formatDayMonth, formatMoney, listingModelLabel, priceUnit } from '@/lib/boatFormat'
 import { listingPathOfDetail } from '@/lib/listingUrl'
+import TimeRangeField from './TimeRangeField'
 import TripPickerModal, { tripIsComplete, type TripValue } from './TripPickerModal'
 
 /**
@@ -276,20 +277,13 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
             </div>
           )}
           {hours && (
-            <div className="sh-bk-times">
-              <select value={trip.startTime ?? ''} onChange={e => setTrip(t => withStartTime(hours, t, e.target.value || null))} aria-label="Başlangıç saati">
-                <option value="">Başlangıç</option>
-                {startTimesFor(hours).map(t => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-              <select value={trip.endTime ?? ''} onChange={e => setTrip(t => ({ ...t, endTime: e.target.value || null }))} aria-label="Bitiş saati">
-                <option value="">Bitiş</option>
-                {endTimesFor(hours, trip.startTime).map(t => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-            </div>
+            <TimeRangeField
+              hours={hours}
+              startTime={trip.startTime}
+              endTime={trip.endTime}
+              onChange={times => setTrip(t => ({ ...t, ...times }))}
+              onOpen={() => setCalOpen(false)}
+            />
           )}
           <div className="sh-bk-guests" role="group" aria-label="Misafir sayısı">
             <span>
