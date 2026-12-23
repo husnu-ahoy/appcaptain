@@ -4,6 +4,9 @@ import { isSupabasePublicObjectUrl, type ProfileSetupInput } from "@ahoy/shared"
 import { env } from "../../../config/env.js";
 import { badRequest } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
+import { uploadedFile } from "../../../lib/upload-check.js";
+import { saveAsWebp } from "../../../lib/webp.js";
+import { isOwnedStoragePath } from "../../boat-onboarding/storage-paths.js";
 import { PHOTOS_BUCKET, getSupabaseAdmin, publicUrl, storageUnavailable } from "../../../lib/supabase.js";
 
 /**
@@ -25,11 +28,33 @@ export function getProfile(userId: string) {
   return profileRepository.getOwnerProfile(userId);
 }
 
-export function updateProfile(userId: string, input: ProfileSetupInput) {
+/** Storage path of a photo in this captain's own folder, or null for any other address. */
+export function ownAvatarPath(avatarUrl: string, userId: string): string | null {
+  const marker = `/storage/v1/object/public/${PHOTOS_BUCKET}/`;
+  try {
+    const { pathname } = new URL(avatarUrl);
+    if (!pathname.startsWith(marker)) return null;
+    const path = decodeURIComponent(pathname.slice(marker.length));
+    return isOwnedStoragePath(path, `profiles/${userId}/`) ? path : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The avatar has no register step of its own, so a new photo becomes WebP when the profile is saved. */
+export async function updateProfile(userId: string, input: ProfileSetupInput) {
   if (!isAvatarUrlInProject(input.avatarUrl)) {
     throw badRequest("Kaptan fotoğrafı bu projenin Supabase depolamasında olmalı");
   }
-  return profileRepository.updateOwnerProfile(userId, input);
+  const save = (avatarUrl: string) => profileRepository.updateOwnerProfile(userId, { ...input, avatarUrl });
+  const current = (await profileRepository.getOwnerProfile(userId))?.avatarUrl;
+  const path = ownAvatarPath(input.avatarUrl, userId);
+  if (!path || input.avatarUrl === current) return save(input.avatarUrl);
+  // The form was sent twice: the first save already replaced this file with its WebP.
+  if (current && (await uploadedFile.readHead(PHOTOS_BUCKET, path).catch(() => undefined)) === null) return save(current);
+  return saveAsWebp(PHOTOS_BUCKET, path, (finalPath) =>
+    save(finalPath === path ? input.avatarUrl : publicUrl(PHOTOS_BUCKET, finalPath))
+  );
 }
 
 export async function createAvatarUploadUrl(userId: string, fileName: string) {

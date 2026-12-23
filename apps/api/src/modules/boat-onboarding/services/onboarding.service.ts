@@ -64,6 +64,7 @@ import {
 import { badRequest, conflict, notFound } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
 import { assertUploadedFile } from "../../../lib/upload-check.js";
+import { saveAsWebp } from "../../../lib/webp.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import {
   DOCUMENTS_BUCKET,
@@ -403,15 +404,18 @@ export async function registerPhoto(
 ) {
   assertOwnedStoragePath(storagePath, boatFolder(boatId));
   await assertUploadedFile(PHOTOS_BUCKET, storagePath, "photo");
-  const count = await boatRepository.countPhotos(boatId);
-  const makeCover = isCover ?? count === 0;
-  if (makeCover) await boatRepository.clearCoverFlags(boatId);
-  const photo = await boatRepository.addPhoto(boatId, {
-    storagePath,
-    publicUrl: publicUrl(PHOTOS_BUCKET, storagePath),
-    altText: altText ?? null,
-    isCover: makeCover,
-    sortOrder: count,
+  const photo = await saveAsWebp(PHOTOS_BUCKET, storagePath, async (finalPath) => {
+    // Counted after the conversion, which takes a moment: another photo may have been added meanwhile.
+    const count = await boatRepository.countPhotos(boatId);
+    const makeCover = isCover ?? count === 0;
+    if (makeCover) await boatRepository.clearCoverFlags(boatId);
+    return boatRepository.addPhoto(boatId, {
+      storagePath: finalPath,
+      publicUrl: publicUrl(PHOTOS_BUCKET, finalPath),
+      altText: altText ?? null,
+      isCover: makeCover,
+      sortOrder: count,
+    });
   });
   await applyStepProgress(boatId, OnboardingStep.PHOTOS);
   return photo;

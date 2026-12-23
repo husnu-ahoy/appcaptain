@@ -55,6 +55,9 @@ await esbuild.build({
   external: [
     "@prisma/client",
     "bcryptjs",
+    // Photo conversion: packages of their own, traced into the function by Vercel and loaded on first use.
+    "sharp",
+    "heic-decode",
     "pino-pretty",
     "bufferutil",
     "utf-8-validate",

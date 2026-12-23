@@ -10,6 +10,7 @@ import {
 import { badRequest, forbidden, notFound } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
 import { assertUploadedFile } from "../../../lib/upload-check.js";
+import { saveAsWebp } from "../../../lib/webp.js";
 import {
   EXPERIENCE_PHOTOS_BUCKET,
   getSupabaseAdmin,
@@ -163,20 +164,24 @@ export async function registerPhoto(
   storagePath: string,
   asCover?: boolean
 ) {
-  const exp = await getOwnedOrThrow(id, captainId);
-  assertEditableStatus(exp.status);
+  assertEditableStatus((await getOwnedOrThrow(id, captainId)).status);
   // The browser sends the path back; only the experience's own folder is
   // accepted so a captain cannot attach another captain's object (audit A-20).
   assertOwnedStoragePath(storagePath, experienceFolder(captainId, id));
   await assertUploadedFile(EXPERIENCE_PHOTOS_BUCKET, storagePath, "photo");
-  const url = publicUrl(EXPERIENCE_PHOTOS_BUCKET, storagePath);
-  const photoUrls = exp.photoUrls.includes(url) ? exp.photoUrls : [...exp.photoUrls, url];
-  const data: { photoUrls: string[]; coverPhotoUrl?: string } = { photoUrls };
-  if (asCover || !exp.coverPhotoUrl) {
-    data.coverPhotoUrl = url;
-  }
-  const updated = await experienceRepository.updateFields(id, data);
-  await maybeResetReview(id, exp.status);
+  const { updated, status } = await saveAsWebp(EXPERIENCE_PHOTOS_BUCKET, storagePath, async (finalPath) => {
+    // Read again after the conversion, which takes a moment: the photo list may have changed meanwhile.
+    const exp = await getOwnedOrThrow(id, captainId);
+    assertEditableStatus(exp.status);
+    const url = publicUrl(EXPERIENCE_PHOTOS_BUCKET, finalPath);
+    const photoUrls = exp.photoUrls.includes(url) ? exp.photoUrls : [...exp.photoUrls, url];
+    const data: { photoUrls: string[]; coverPhotoUrl?: string } = { photoUrls };
+    if (asCover || !exp.coverPhotoUrl) {
+      data.coverPhotoUrl = url;
+    }
+    return { updated: await experienceRepository.updateFields(id, data), status: exp.status };
+  });
+  await maybeResetReview(id, status);
   return updated;
 }
 
