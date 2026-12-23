@@ -1,5 +1,5 @@
 /**
- * İstanbul akışında "Tekne Özellikleri" sayıları açılır listeden seçilir. Bu dosya o
+ * "Tekne Özellikleri" sayıları açılır listeden seçilir. Bu dosya o
  * listelerin seçeneklerini üretir. Kayıtlı değer listede yoksa (eski kayıt, ondalıklı
  * boy) en üste kendi seçeneği olarak eklenir, böylece hiçbir değer kaybolmaz.
  */
@@ -17,6 +17,7 @@ export const SELECT_NUMBER_FIELD_KEYS = [
   "length_ft_m",
   "beam_width",
   "draft",
+  "number_of_engines",
 ] as const;
 
 export function isSelectNumberFieldKey(key: string): boolean {
@@ -59,6 +60,8 @@ export function numberOptionsFor(key: string, values: Record<string, string>, no
       return range(1.5, 15, 0.5).map((n) => ({ value: String(n), label: metre(n) }));
     case "draft":
       return range(0.3, 5, 0.1).map((n) => ({ value: String(n), label: metre(n) }));
+    case "number_of_engines":
+      return range(1, 6, 1).map((n) => ({ value: String(n), label: String(n) }));
     default:
       return [];
   }

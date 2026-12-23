@@ -61,14 +61,13 @@ export function buildFieldLabelMap(fieldErrors: FieldErrorsMap): Record<string, 
   );
 }
 
-/** Scroll to and focus the first invalid field marked with `data-field`. */
+/** Scroll to and focus the invalid field that is highest on the page (marked with `data-field`). */
 export function focusFirstFieldError(fieldErrors: FieldErrorsMap) {
-  const firstKey = Object.keys(fieldErrors)[0];
-  if (!firstKey || typeof document === "undefined") return;
-
-  const root =
-    document.querySelector(`[data-field="${firstKey}"]`) ??
-    document.getElementById(`field-${firstKey}`);
+  if (typeof document === "undefined") return;
+  const root = Object.keys(fieldErrors)
+    .map((key) => document.querySelector(`[data-field="${key}"]`) ?? document.getElementById(`field-${key}`))
+    .filter((el): el is HTMLElement => el !== null)
+    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
   if (!root) return;
 
   root.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -89,6 +88,7 @@ export function useStepSaver(onSaved: (boat: SerializedBoat) => void) {
   const [errorSummary, setErrorSummary] = useState<string | null>(null);
 
   const clearFieldError = useCallback((key: string) => {
+    setErrorSummary(null);
     setFieldErrors((prev) => {
       if (!prev[key]) return prev;
       const next = { ...prev };

@@ -5,14 +5,14 @@ import type { BoatStatus, OnboardingStep } from "./types";
 export { STEP_ORDER, stepIndex };
 
 export const STEP_LABELS: Record<OnboardingStep, string> = {
-  LISTING_MODEL: "Kiralama Modeli",
-  BOAT_TYPE_FEATURES: "Özellikler",
+  LISTING_MODEL: "Kiralama şekli",
+  BOAT_TYPE_FEATURES: "Tekne",
   AMENITIES: "Donanımlar",
   LOCATION: "Konum",
-  DESCRIPTION_RULES: "Açıklama ve Politikalar",
+  DESCRIPTION_RULES: "Başlık ve açıklama",
   PHOTOS: "Fotoğraflar",
-  PRICING: "Fiyatlar ve Ek Hizmetler",
-  DOCUMENTS: "Dokümanlar",
+  PRICING: "Fiyat ve ödeme",
+  DOCUMENTS: "Belgeler",
 };
 
 export const STATUS_LABELS: Record<BoatStatus, string> = {

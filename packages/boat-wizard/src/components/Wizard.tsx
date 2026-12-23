@@ -71,7 +71,7 @@ export interface WizardProps {
   renderFinish?: (ctx: WizardFinishContext) => ReactNode;
   /** Replaces the status banners, which are written to the captain. */
   statusMessages?: Partial<Record<"REJECTED" | "PENDING_REVIEW" | "ACTIVE", ReactNode>>;
-  /** Shows the preview of Istanbul boats as the real page of the web site (ListingPreviewFrame). */
+  /** Shows the preview as the real page of the web site (ListingPreviewFrame). */
   listingPreview?: ListingPreviewOptions;
   /** The host draws its own header above the wizard (see FocusTopBar `embedded`). */
   embedded?: boolean;
@@ -109,6 +109,11 @@ export function Wizard({
       setSynced(true);
     }
   }, [boat, boatId, synced]);
+
+  // Ekran değişince sayfanın başına dön (uzun ekranlardan sonra yeni soru görünsün).
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [active]);
 
   function syncBoat(updated: SerializedBoat) {
     void setBoat(updated);
@@ -253,7 +258,7 @@ export function Wizard({
         <main
           className={
             isPreview
-              ? "mx-auto w-full max-w-[1100px] px-5 pb-36 pt-10 sm:px-8"
+              ? "mx-auto w-full max-w-[1280px] px-5 pb-36 pt-10 sm:px-8"
               : "mx-auto w-full max-w-[720px] px-5 pb-36 pt-10 sm:px-8 sm:pt-14"
           }
         >
@@ -301,6 +306,7 @@ export function Wizard({
                 onSaved={handleSaved}
                 reload={reload}
                 goBack={() => setActive("DOCUMENTS")}
+                listingPreview={listingPreview}
               />
             ) : canEditSteps && StepComponent ? (
               <StepComponent

@@ -10,7 +10,8 @@ import {
   unitSuffix,
   writeUnitFieldValues,
 } from "@ahoy/shared";
-import { Field, Input, Select } from "@ahoy/ui";
+import { Field, Input } from "@ahoy/ui";
+import { ListPicker } from "./ListPicker";
 
 /** Short suffix shown inside the input (fixed metre / litre / knot). */
 const UNIT_INPUT_SUFFIX: Record<string, string> = {
@@ -91,14 +92,13 @@ export function HourFieldSelect({
 }) {
   return (
     <Field label={label} error={error}>
-      <Select value={value} error={!!error} onChange={(e) => onChange(fieldKey, e.target.value)}>
-        <option value="">Seçiniz…</option>
-        {HOUR_OPTIONS.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </Select>
+      <ListPicker
+        value={value}
+        options={[...HOUR_OPTIONS]}
+        error={!!error}
+        aria-label={label}
+        onChange={(v) => onChange(fieldKey, v)}
+      />
     </Field>
   );
 }

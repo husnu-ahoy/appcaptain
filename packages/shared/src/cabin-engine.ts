@@ -1,18 +1,18 @@
 import { CabinType, EngineType, WcType } from "./enums";
 
 export const CABIN_TYPE_LABELS: Record<CabinType, string> = {
-  [CabinType.SINGLE_CABIN]: "Single Cabin",
-  [CabinType.DOUBLE_CABIN]: "Double Cabin",
-  [CabinType.TWIN_CABIN]: "Twin Cabin",
-  [CabinType.BUNK_BED]: "Bunk Bed",
-  [CabinType.THREE_PLUS_BERTHS]: "3+ Berths",
-  [CabinType.SALOON]: "Saloon",
-  [CabinType.SHARED_BATHROOM]: "Shared Bathroom",
+  [CabinType.SINGLE_CABIN]: "Tek kişilik kabin",
+  [CabinType.DOUBLE_CABIN]: "Çift kişilik kabin",
+  [CabinType.TWIN_CABIN]: "İki yataklı kabin",
+  [CabinType.BUNK_BED]: "Ranzalı kabin",
+  [CabinType.THREE_PLUS_BERTHS]: "Üç ve daha fazla yataklı",
+  [CabinType.SALOON]: "Salon",
+  [CabinType.SHARED_BATHROOM]: "Ortak banyo",
 };
 
 export const WC_TYPE_LABELS: Record<WcType, string> = {
-  [WcType.EXTERNAL]: "External WC / Shower",
-  [WcType.EN_SUITE]: "En Suite (in cabin)",
+  [WcType.EXTERNAL]: "Kabinin dışında",
+  [WcType.EN_SUITE]: "Kabinin içinde",
 };
 
 export const ENGINE_TYPE_LABELS: Record<EngineType, string> = {

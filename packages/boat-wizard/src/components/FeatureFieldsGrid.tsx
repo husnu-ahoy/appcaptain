@@ -1,14 +1,11 @@
 "use client";
 
 import {
-  CABINS_OPTIONAL_HINT,
-  CABINS_REQUIRED_HINT,
   CREW_FIELD_KEY,
   FUEL_TYPE_FIELD_KEY,
   FUEL_TYPE_OPTIONS,
   NUMERIC_CABIN_FIELD_KEYS,
   NUMERIC_SPEC_FIELD_KEYS,
-  SPECS_NUMERIC_HINT,
   EngineType,
   FUEL_FIELDS_HIDDEN_FOR_ENGINE,
   getFieldLabel,
@@ -20,7 +17,7 @@ import {
   HULL_MATERIAL_OPTIONS,
   writeUnitFieldValues,
 } from "@ahoy/shared";
-import { Checkbox, Field, Input, Select } from "@ahoy/ui";
+import { Checkbox, Field, Input, cn } from "@ahoy/ui";
 import { isBrandModelFieldKey } from "./BrandModelFields";
 import { NumberStepper } from "./NumberStepper";
 import { CounterRow, SectionTitle } from "./focus";
@@ -151,10 +148,13 @@ export function FeatureFieldsGrid({
   excludeKeys = [],
   fieldErrors,
   requiredKeys,
-  selectNumbers,
+  twoColumns,
+  hideTitles,
 }: {
-  /** İstanbul akışı: kapasite, yıllar ve ölçüler açılır listeden seçilir. */
-  selectNumbers?: boolean;
+  /** Ege ve Akdeniz ilanlarında alan çoktur: geniş ekranda iki sütun. */
+  twoColumns?: boolean;
+  /** Sekmede tek grup varsa grup başlığı yazılmaz (sekme adı yeter). */
+  hideTitles?: boolean;
   groups: { key: string; label: string; features: { key: string; label: string }[] }[];
   values: Record<string, string>;
   onChange: (key: string, value: string) => void;
@@ -188,7 +188,7 @@ export function FeatureFieldsGrid({
           const fieldError = fieldErrors?.[f.key];
           const isRequired = requiredKeys?.has(f.key) ?? false;
 
-          if (selectNumbers && isSelectNumberFieldKey(f.key)) {
+          if (isSelectNumberFieldKey(f.key)) {
             const unitField = isUnitFieldKey(f.key);
             const { options, selected } = withStoredValue(
               f.key,
@@ -234,18 +234,13 @@ export function FeatureFieldsGrid({
               node: (
                 <FieldShell key={f.key} fieldKey={f.key}>
                   <Field label={getFieldLabel(f)} required={isRequired} error={fieldError}>
-                    <Select
+                    <ListPicker
                       value={values[f.key] ?? ""}
+                      options={[...HULL_MATERIAL_OPTIONS]}
                       error={!!fieldError}
-                      onChange={(e) => onChange(f.key, e.target.value)}
-                    >
-                      <option value="">Seçiniz…</option>
-                      {HULL_MATERIAL_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </Select>
+                      aria-label={getFieldLabel(f)}
+                      onChange={(v) => onChange(f.key, v)}
+                    />
                   </Field>
                 </FieldShell>
               ),
@@ -261,18 +256,13 @@ export function FeatureFieldsGrid({
               node: (
                 <FieldShell key={f.key} fieldKey={f.key}>
                   <Field label={getFieldLabel(f)} required={isRequired} error={fieldError}>
-                    <Select
+                    <ListPicker
                       value={fuelValue}
+                      options={[...FUEL_TYPE_OPTIONS]}
                       error={!!fieldError}
-                      onChange={(e) => onChange(f.key, e.target.value)}
-                    >
-                      <option value="">Seçiniz…</option>
-                      {FUEL_TYPE_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </Select>
+                      aria-label={getFieldLabel(f)}
+                      onChange={(v) => onChange(f.key, v)}
+                    />
                   </Field>
                 </FieldShell>
               ),
@@ -374,7 +364,7 @@ export function FeatureFieldsGrid({
         const flushCounters = (key: string) => {
           if (counterRun.length === 0) return;
           rendered.push(
-            <div key={`counters-${key}`} className="divide-y divide-gray-200">
+            <div key={`counters-${key}`} className="divide-y divide-gray-200 sm:col-span-full">
               {counterRun}
             </div>
           );
@@ -392,14 +382,12 @@ export function FeatureFieldsGrid({
         if (rendered.length === 0) return null;
 
         return (
-          <section key={group.key} className="border-t border-gray-200 pt-8">
-            <SectionTitle>{getFeatureGroupLabel(group.key, group.label)}</SectionTitle>
-            <div className="space-y-5">{rendered}</div>
+          <section key={group.key} className={cn(!hideTitles && "border-t border-gray-200 pt-8")}>
+            {hideTitles ? null : <SectionTitle>{getFeatureGroupLabel(group.key, group.label)}</SectionTitle>}
+            <div className={cn(twoColumns ? "grid gap-x-4 gap-y-5 sm:grid-cols-2" : "space-y-5")}>{rendered}</div>
           </section>
         );
       })}
     </>
   );
 }
-
-export { SPECS_NUMERIC_HINT, CABINS_OPTIONAL_HINT, CABINS_REQUIRED_HINT };

@@ -171,29 +171,6 @@ export const CHECK_TIME_GROUPS: CheckTimeGroup[] = [
   },
 ];
 
-/** Sensible per-field default check-in/out time, used when the value is empty. */
-export const CHECK_TIME_DEFAULTS: Record<string, string> = CHECK_TIME_GROUPS.reduce(
-  (acc, g) => {
-    acc[g.inKey] = g.inDefault;
-    acc[g.outKey] = g.outDefault;
-    return acc;
-  },
-  {} as Record<string, string>
-);
-
-/** Second (check-out) key of each pair — skipped in the field loop; rendered inside the group. */
-export const CHECK_TIME_SKIP_KEYS = new Set(CHECK_TIME_GROUPS.map((g) => g.outKey));
-
-const checkTimeGroupByKey = new Map<string, CheckTimeGroup>();
-for (const group of CHECK_TIME_GROUPS) {
-  checkTimeGroupByKey.set(group.inKey, group);
-  checkTimeGroupByKey.set(group.outKey, group);
-}
-
-export function getCheckTimeGroup(key: string): CheckTimeGroup | undefined {
-  return checkTimeGroupByKey.get(key);
-}
-
 /**
  * Returns titles of daily groups where check-out is not after check-in.
  * Only groups with `enforceOrder` are validated, and only when both values exist.
@@ -223,17 +200,20 @@ export const WEEKDAY_OPTIONS = [
   "Pazar",
 ] as const;
 
-export type DurationUnit = "gece" | "gün";
+export type DurationUnit = "gece" | "gün" | "saat";
 
 export function parseMinRentalDuration(value: string): { amount: string; unit: DurationUnit } {
   const trimmed = value.trim();
   if (!trimmed) return { amount: "", unit: "gece" };
 
-  const match = trimmed.match(/^(\d+)\s*(gece|gün|gun|night|day|days|nights)?/i);
+  const match = trimmed.match(/^(\d+)\s*(gece|gün|gun|saat|night|day|days|nights)?/i);
   if (match?.[1]) {
     const rawUnit = match[2]?.toLowerCase() ?? "";
-    const unit: DurationUnit =
-      rawUnit.startsWith("g") || rawUnit.startsWith("d") ? "gün" : "gece";
+    const unit: DurationUnit = rawUnit.startsWith("saat")
+      ? "saat"
+      : rawUnit.startsWith("gü") || rawUnit.startsWith("gu") || rawUnit.startsWith("d")
+        ? "gün"
+        : "gece";
     return { amount: match[1], unit };
   }
 
@@ -301,9 +281,6 @@ export const BOOLEAN_BOOKING_FIELD_KEYS = new Set([
   "alcohol_allowed",
   "outside_food_drink_allowed",
 ]);
-
-export const PRICING_REQUIRED_HINT =
-  "Yıldızlı alanları doldur. Kiralama fiyatları 0’dan büyük olmalı; dahil/değil seçeneklerinden birini işaretle.";
 
 export function extractFileNameFromStoragePath(storagePath: string): string {
   const segment = storagePath.split("/").pop() ?? storagePath;

@@ -23,29 +23,16 @@ export const ONBOARDING_PACKAGE_LABELS: Record<OnboardingPackageKey, string> = {
   seahub_stay_included: "Konaklamalı paket (Overnight / Weekly)",
 };
 
-/** Kaptana her kiralama modeli kartının altında gösterilen kısa açıklama. */
-export const LISTING_MODEL_BRIEFS: Record<ListingModelKey, string> = {
-  hourly:
-    "Teknenizi saatlik olarak kiralayın. Günübirlik turlar, transfer ve kısa süreli kiralamalar için idealdir.",
-  daily:
-    "Teknenizi tam günlük olarak kiralayın. Sabah başlayıp akşam biten kiralamalar için.",
-  overnight:
-    "Geceleme dahil kiralama. Misafirler teknenizde konaklar; fiyata yatak ve hizmetler dahildir.",
-  weekly_charter:
-    "7 gece ve üzeri uzun süreli kiralamalar. Yelken tatilleri ve mavi yolculuklar için.",
+/** Kiralama şekillerinin kaptana gösterilen adları (veritabanında İngilizce durur). */
+export const LISTING_MODEL_LABELS: Record<ListingModelKey, string> = {
+  hourly: "Saatlik",
+  daily: "Günlük",
+  overnight: "Konaklamalı",
+  weekly_charter: "Haftalık",
 };
 
-/** Kiralama modeli seçimine göre kaptana gösterilecek kısa açıklama. */
-export function describeListingModelPackages(listingModelKeys: string[]): string | null {
-  const packages = resolvePackagesFromListingModels(listingModelKeys);
-  if (packages.length === 0) return null;
-  if (packages.length === 2) {
-    return "Her iki paket birleştirilir: saatlik ve konaklamalı zorunlu alanların tamamı geçerli olur.";
-  }
-  if (packages[0] === "seahub_hourly") {
-    return "Saatlik paket: daha az zorunlu alan (ör. kabin detayları ve check-in/out opsiyonel).";
-  }
-  return "Konaklamalı paket: kabin, banyo, check-in/out, ek donanımlar ve belgeler daha kapsamlı zorunlu.";
+export function getListingModelLabel(key: string, fallback: string): string {
+  return isListingModelKey(key) ? LISTING_MODEL_LABELS[key] : fallback;
 }
 
 export function resolvePackagesFromListingModels(

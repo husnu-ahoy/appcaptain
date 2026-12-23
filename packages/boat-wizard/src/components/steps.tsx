@@ -39,9 +39,7 @@ import {
   filterFeatureGroupsBySubTab,
   getBoatTypeLabel,
   getFieldLabel,
-  getListingModelPriceLabel,
-  describeListingModelPackages,
-  LISTING_MODEL_BRIEFS,
+  getListingModelLabel,
   amenityCategoryAllowsExtra,
   getRequiredAmenityKeys,
   getRequiredDescriptionFieldKeys,
@@ -50,7 +48,6 @@ import {
   getInvalidCheckTimeGroupTitles,
   isGuletBoatType,
   OnboardingStep,
-  PRICING_REQUIRED_HINT,
   readFieldValues,
   toBoatDetailViewModel,
   LOCATION_FIELD_KEYS,
@@ -86,8 +83,6 @@ import {
   FuelField,
   FeatureFieldsGrid,
   CrewFieldsSection,
-  SPECS_NUMERIC_HINT,
-  CABINS_REQUIRED_HINT,
   getConfigFieldsForStep,
   isExtraServicePricingField,
   isResolvedConfig,
@@ -100,11 +95,15 @@ import {
   CabinConfigurationSection,
   toCabinInputs,
 } from "./CabinConfigurationSection";
+import { CoastalPricing, withDefaultTimes } from "./coastal-pricing";
+import { BigPriceInput, LiraInput } from "./money-inputs";
+import { SegmentedChoice } from "./segmented-choice";
 import { StepValidationAlert } from "./step-validation-alert";
 import { AiSparkle } from "./AiSparkle";
 import { ListingPreviewFrame, type ListingPreviewOptions } from "./ListingPreviewFrame";
 import {
   ChoiceTiles,
+  OptionRows,
   SectionTitle,
   SubStepTabs,
   TileCheck,
@@ -116,15 +115,13 @@ import {
 } from "./focus";
 import type { CabinConfigurationInput } from "@ahoy/shared";
 
-/** Picks a context icon for a listing model from its label/key. */
-function listingModelIcon(labelOrKey: string): IconDefinition {
-  const s = labelOrKey.toLowerCase();
-  if (s.includes("hour") || s.includes("saat")) return faClock;
-  if (s.includes("week") || s.includes("haft")) return faCalendarDays;
-  if (s.includes("night") || s.includes("gece") || s.includes("over")) return faMoon;
-  if (s.includes("day") || s.includes("gün")) return faSun;
-  return faAnchor;
-}
+const LISTING_MODEL_ICONS: Record<string, IconDefinition> = {
+  hourly: faClock,
+  daily: faSun,
+  overnight: faMoon,
+  weekly_charter: faCalendarDays,
+};
+const listingModelIcon = (key: string): IconDefinition => LISTING_MODEL_ICONS[key] ?? faAnchor;
 
 export interface StepProps {
   boat: SerializedBoat;
@@ -209,15 +206,10 @@ export function ListingModelStep({
     scheduleSave(true);
   }
 
-  const packageHint = useMemo(
-    () => describeListingModelPackages(selected),
-    [selected]
-  );
-
   return (
     <StepShell
-      title="Kiralama Modeli"
-      description="Saatlik (Hourly/Daily) ve konaklamalı (Overnight/Weekly) modeller farklı zorunlu alan setleri kullanır. Birden fazla seçersen kurallar birleşir."
+      title="Tekneni nasıl kiralıyorsun?"
+      description="Birden fazla seçebilirsin."
       footer={
         <>
           <BackButton onClick={goBack} show={false} />
@@ -233,77 +225,35 @@ export function ListingModelStep({
       }
     >
       <StepValidationAlert fieldErrors={fieldErrors} errorSummary={errorSummary} />
-      {packageHint ? (
-        <Alert variant="info" className="mb-4">
-          {packageHint}
-        </Alert>
-      ) : null}
-      <div className="grid gap-3 sm:grid-cols-2" data-field="listingModelKeys">
-        {config.listingModels.map((m) => {
-          const isSelected = selected.includes(m.key);
-          return (
-            <label
-              key={m.key}
-              className={cn(
-                tileClass(isSelected),
-                "flex cursor-pointer items-start gap-4 p-5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 has-[:focus-visible]:ring-offset-2"
-              )}
-            >
-              <input
-                type="checkbox"
-                checked={isSelected}
-                onChange={() => toggle(m.key)}
-                className="sr-only"
-              />
-              <span
-                className={cn(
-                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition",
-                  isSelected ? "bg-white text-brand-500 shadow-sm" : "bg-gray-100 text-gray-500"
-                )}
-              >
-                <FontAwesomeIcon
-                  icon={listingModelIcon(m.label || m.key)}
-                  className="text-[18px]"
-                  aria-hidden
-                />
-              </span>
-              <span className="min-w-0 pr-6">
-                <span className="block text-[16px] font-bold leading-snug text-ink">{m.label}</span>
-                {LISTING_MODEL_BRIEFS[m.key as keyof typeof LISTING_MODEL_BRIEFS] ? (
-                  <span className="mt-1 block text-[13px] leading-relaxed text-gray-500">
-                    {LISTING_MODEL_BRIEFS[m.key as keyof typeof LISTING_MODEL_BRIEFS]}
-                  </span>
-                ) : null}
-              </span>
-              <TileCheck on={isSelected} />
-            </label>
-          );
-        })}
-      </div>
-      <div data-field="approvalType" className="border-t border-gray-200 pt-8">
-        <SectionTitle hint="Rezervasyon taleplerinin nasıl onaylanacağını seç.">Onay tipi</SectionTitle>
-        <ChoiceTiles<"INSTANT" | "MANUAL">
+      <div data-field="listingModelKeys">
+        <OptionRows
+          multiple
           columns={2}
-          ariaLabel="Onay tipi"
+          ariaLabel="Kiralama şekli"
+          error={!!fieldErrors.listingModelKeys}
+          selected={selected}
+          onSelect={toggle}
+          options={config.listingModels.map((m) => ({
+            value: m.key,
+            label: getListingModelLabel(m.key, m.label),
+            icon: listingModelIcon(m.key),
+          }))}
+        />
+      </div>
+      <div data-field="approvalType" className="border-t border-gray-200 pt-10">
+        <SectionTitle>Rezervasyonlar nasıl onaylansın?</SectionTitle>
+        <OptionRows<"INSTANT" | "MANUAL">
+          ariaLabel="Rezervasyon onayı"
+          columns={2}
           error={!!fieldErrors.approvalType}
-          value={approvalType}
-          onChange={(v) => {
+          selected={[approvalType]}
+          onSelect={(v) => {
             setApprovalType(v);
             scheduleSave(true);
           }}
           options={[
-            {
-              value: "INSTANT",
-              label: "Anında onay",
-              description: "Misafirin rezervasyonu beklemeden kesinleşir.",
-              icon: faBolt,
-            },
-            {
-              value: "MANUAL",
-              label: "Manuel onay",
-              description: "Her rezervasyon talebini sen onaylarsın.",
-              icon: faUserCheck,
-            },
+            { value: "INSTANT", label: "Anında rezervasyon", icon: faBolt },
+            { value: "MANUAL", label: "Önce ben onaylarım", icon: faUserCheck },
           ]}
         />
         {fieldErrors.approvalType ? (
@@ -605,7 +555,7 @@ export function BoatTypeFeaturesStep({
   return (
     <StepShell
       title="Özellikler"
-      description="Tekne, motor ve kabin bilgilerini doldur. Alanlar kiralama modeline göre filtrelenir."
+      description="Tekne, motor ve kabin bilgilerini doldur."
       footer={
         <>
           <BackButton onClick={goBack} show />
@@ -730,10 +680,6 @@ export function BoatTypeFeaturesStep({
         </section>
       ) : null}
 
-      {activeTab === "specs" && !istanbul ? (
-        <p className="text-[14px] leading-relaxed text-gray-500">{SPECS_NUMERIC_HINT}</p>
-      ) : null}
-
       {activeTab === "engine" ? (
         <div data-field="engineType">
           <SectionTitle>Motor tipi</SectionTitle>
@@ -758,7 +704,6 @@ export function BoatTypeFeaturesStep({
 
       {activeTab === "cabins" ? (
         <>
-          <p className="text-[14px] leading-relaxed text-gray-500">{CABINS_REQUIRED_HINT}</p>
           <CrewFieldsSection
             values={values}
             noCrewMembers={noCrewMembers}
@@ -810,7 +755,8 @@ export function BoatTypeFeaturesStep({
         fieldErrors={fieldErrors}
         requiredKeys={requiredFeatureKeys}
         onChange={updateValue}
-        selectNumbers={istanbul}
+        twoColumns={!istanbul && activeTab !== "cabins"}
+        hideTitles={!istanbul && activeTab !== "cabins"}
       />
     </StepShell>
   );
@@ -1353,8 +1299,8 @@ export function LocationStep({
 
   return (
     <StepShell
-      title="Konum"
-      description="Marina veya limanı ara, ardından teknenin kalktığı yeri haritada iğneyle işaretle."
+      title="Teknen nereden kalkıyor?"
+      description="Marinayı ara ya da yeri haritada işaretle."
       footer={
         <>
           <BackButton onClick={goBack} show />
@@ -1394,8 +1340,7 @@ export function LocationStep({
       />
 
       {formFields.length > 0 ? (
-        <div className="space-y-5 border-t border-gray-200 pt-8">
-          <SectionTitle>Adres bilgileri</SectionTitle>
+        <div className="grid gap-x-4 gap-y-5 border-t border-gray-200 pt-8 sm:grid-cols-2">
           {formFields.map((f) => (
             <div key={f.key} data-field={f.key}>
               <Field label={getFieldLabel(f)} error={fieldErrors[f.key]}>
@@ -1418,62 +1363,32 @@ export function LocationStep({
 /**
  * Fixed boat-rule toggles shown in the Description step. Answers are stored as
  * booleans inside the boat's `structuredRules` JSON (no schema change needed);
- * `readFieldValues` reads them back automatically. `alcohol_allowed` and
+ * `readFieldValues` reads them back automatically. Keys that store a ban
+ * ("pets_not_allowed") are asked the other way round (`inverted`). `alcohol_allowed` and
  * `outside_food_drink_allowed` reuse the existing seed keys for backwards
  * compatibility; the rest are description-only rule keys.
  */
-const BOAT_RULE_TOGGLES: { key: string; label: string }[] = [
-  { key: "outside_food_drink_allowed", label: "Dışarıdan yiyecek/içecek getirilebilir" },
-  { key: "alcohol_allowed", label: "Alkol tüketimi serbesttir" },
-  { key: "smoking_outdoor_only", label: "Sigara içilebilir (sadece açık alanda)" },
-  { key: "pets_not_allowed", label: "Evcil hayvan kabul edilmez" },
-  { key: "crew_instructions_mandatory", label: "Mürettebat talimatlarına uymak zorunludur" },
-  { key: "diving_swimming_allowed", label: "Dalış/yüzme izinlidir" },
-  { key: "music_system_allowed", label: "Müzik/ses sistemi kullanılabilir" },
-  { key: "no_shoes_onboard", label: "Tekne içinde ayakkabı giyilemez" },
+const BOAT_RULES: { key: string; question: string; inverted?: boolean }[] = [
+  { key: "outside_food_drink_allowed", question: "Dışarıdan yiyecek ve içecek getirilebilir mi?" },
+  { key: "alcohol_allowed", question: "Alkol içilebilir mi?" },
+  { key: "smoking_outdoor_only", question: "Açık alanda sigara içilebilir mi?" },
+  { key: "pets_not_allowed", question: "Evcil hayvan gelebilir mi?", inverted: true },
+  { key: "diving_swimming_allowed", question: "Tekneden yüzülebilir ve dalınabilir mi?" },
+  { key: "music_system_allowed", question: "Müzik sistemi kullanılabilir mi?" },
+  { key: "no_shoes_onboard", question: "Teknede ayakkabı giyilebilir mi?", inverted: true },
+  { key: "crew_instructions_mandatory", question: "Mürettebatın talimatlarına uymak zorunlu mu?" },
 ];
 
-function RuleYesNoToggle({
-  value,
-  onChange,
-}: {
-  value: string | boolean | undefined;
-  // `null` clears the selection (rule left unanswered).
-  onChange: (val: boolean | null) => void;
-}) {
-  const yes = value === true || value === "true";
-  const no = value === false || value === "false";
-  const pill = (active: boolean, tone: "yes" | "no") =>
-    cn(
-      "inline-flex h-10 min-w-[76px] items-center justify-center gap-1.5 rounded-full border px-4 text-[14px] font-semibold transition-all",
-      active
-        ? tone === "yes"
-          ? "border-brand-500 bg-brand-500 text-white"
-          : "border-ink bg-ink text-white"
-        : "border-gray-300 bg-white text-gray-600 hover:border-ink hover:text-ink"
-    );
-  return (
-    <div className="flex shrink-0 gap-2">
-      <button
-        type="button"
-        className={pill(yes, "yes")}
-        aria-pressed={yes}
-        onClick={() => onChange(yes ? null : true)}
-      >
-        {yes ? <FontAwesomeIcon icon={faCheck} className="text-[11px]" aria-hidden /> : null}
-        Evet
-      </button>
-      <button
-        type="button"
-        className={pill(no, "no")}
-        aria-pressed={no}
-        onClick={() => onChange(no ? null : false)}
-      >
-        {no ? <FontAwesomeIcon icon={faCheck} className="text-[11px]" aria-hidden /> : null}
-        Hayır
-      </button>
-    </div>
-  );
+const YES_NO = [
+  { value: "yes", label: "Evet" },
+  { value: "no", label: "Hayır" },
+] as const;
+
+/** Kayıtlı true/false → soruya verilen cevap ("" = cevaplanmadı). */
+function ruleAnswer(value: unknown, inverted?: boolean): "yes" | "no" | "" {
+  const stored = value === true || value === "true" ? true : value === false || value === "false" ? false : null;
+  if (stored === null) return "";
+  return stored !== !!inverted ? "yes" : "no";
 }
 
 /** Başlık ve açıklama sınırları; sunucudaki şemayla aynı (buildDescriptionRulesSchema). */
@@ -1545,7 +1460,6 @@ export function DescriptionRulesStep({
   }
 
   /* Ahoy AI: başlık ve açıklamayı önceki adımların bilgileriyle yazar. */
-  const aiEnabled = istanbul;
   const [ai, setAi] = useState<{ state: "idle" | "busy" | "done" | "error"; message?: string }>({ state: "idle" });
   const [beforeAi, setBeforeAi] = useState<{ title: string; description: string } | null>(null);
   const aiStarted = useRef(false);
@@ -1579,7 +1493,7 @@ export function DescriptionRulesStep({
 
   // İlk gelişte başlık da açıklama da boşsa kendiliğinden yazar (bir kez).
   useEffect(() => {
-    if (!aiEnabled || aiStarted.current) return;
+    if (aiStarted.current) return;
     aiStarted.current = true;
     let off = false;
     try {
@@ -1590,7 +1504,7 @@ export function DescriptionRulesStep({
     const empty = !String(values.listing_title ?? "").trim() && !String(values.description ?? "").trim();
     if (empty && !off) void writeWithAi();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aiEnabled]);
+  }, []);
 
   function undoAi() {
     if (!beforeAi) return;
@@ -1654,16 +1568,12 @@ export function DescriptionRulesStep({
     return false;
   }
 
-  const ruleErrors = BOAT_RULE_TOGGLES.map((r) => fieldErrors[r.key]).find(Boolean);
+  const ruleErrors = BOAT_RULES.map((r) => fieldErrors[r.key]).find(Boolean);
 
   return (
     <StepShell
-      title={istanbul ? "İlanına bir başlık ve açıklama yaz" : "Açıklama ve Politikalar"}
-      description={
-        istanbul
-          ? "Başlık aramalarda ilk görünen şeydir. Ahoy AI, önceki adımlarda girdiğin bilgilerle ikisini de yazar; sen dilediğin gibi düzeltebilirsin."
-          : "İlan başlığı, açıklama ve tekne kurallarını gir. Kurallar opsiyoneldir."
-      }
+      title="İlanına bir başlık ve açıklama yaz"
+      description="Başlık aramalarda ilk görünen şeydir. Ahoy AI, önceki adımlarda girdiğin bilgilerle ikisini de yazar; sen dilediğin gibi düzeltebilirsin."
       footer={
         <>
           <BackButton onClick={goBack} show />
@@ -1693,59 +1603,57 @@ export function DescriptionRulesStep({
       {hasTitle || hasDescription ? (
         <section className="space-y-5">
           <SectionTitle>İlan Başlığı ve Açıklaması</SectionTitle>
-          {aiEnabled ? (
-            <div className="rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 to-teal-50 p-4 sm:p-5">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
-                <AiSparkle size={40} busy={ai.state === "busy"} className="h-9 w-9 sm:h-10 sm:w-10" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15.5px] font-semibold text-ink">
-                    {ai.state === "busy" ? "Ahoy AI yazıyor…" : "Ahoy AI ile yaz"}
-                  </p>
-                  <p className="mt-0.5 text-[13.5px] leading-relaxed text-gray-600">
-                    Önceki adımlarda girdiğin bilgilerden, bütün ilanlarla aynı düzende bir başlık ve açıklama
-                    yazar. Sonra dilediğin gibi değiştirebilirsin.
-                  </p>
-                </div>
-                </div>
-                <Button
-                  variant="outline"
-                  size="md"
-                  className="shrink-0 bg-white"
-                  disabled={ai.state === "busy"}
-                  onClick={() => void writeWithAi()}
-                >
-                  {ai.state === "busy" ? (
-                    <>
-                      <Spinner className="h-4 w-4" /> Yazıyor…
-                    </>
-                  ) : titleText.trim() || descriptionText.trim() ? (
-                    "Yeniden yaz"
-                  ) : (
-                    "Yaz"
-                  )}
-                </Button>
+          <div className="rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 to-teal-50 p-4 sm:p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+              <AiSparkle size={40} busy={ai.state === "busy"} className="h-9 w-9 sm:h-10 sm:w-10" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[15.5px] font-semibold text-ink">
+                  {ai.state === "busy" ? "Ahoy AI yazıyor…" : "Ahoy AI ile yaz"}
+                </p>
+                <p className="mt-0.5 text-[13.5px] leading-relaxed text-gray-600">
+                  Önceki adımlarda girdiğin bilgilerden, bütün ilanlarla aynı düzende bir başlık ve açıklama
+                  yazar. Sonra dilediğin gibi değiştirebilirsin.
+                </p>
               </div>
-              {ai.state === "done" ? (
-                <p role="status" className="mt-3 flex items-start gap-2 text-[13.5px] leading-relaxed text-gray-600">
-                  <AiSparkle size={16} className="mt-[3px]" />
-                  <span>
-                    Yazdı. Göndermeden önce bir göz at; yanlış ya da eksik bir şey varsa düzelt.
-                    {beforeAi && (beforeAi.title || beforeAi.description) ? (
-                      <button type="button" onClick={undoAi} className="ml-2 font-semibold text-brand-600 hover:underline">
-                        Eski metne dön
-                      </button>
-                    ) : null}
-                  </span>
-                </p>
-              ) : null}
-              {ai.state === "error" ? (
-                <p role="alert" className="mt-3 text-[13.5px] font-medium text-danger-600">
-                  {ai.message}
-                </p>
-              ) : null}
+              </div>
+              <Button
+                variant="outline"
+                size="md"
+                className="shrink-0 bg-white"
+                disabled={ai.state === "busy"}
+                onClick={() => void writeWithAi()}
+              >
+                {ai.state === "busy" ? (
+                  <>
+                    <Spinner className="h-4 w-4" /> Yazıyor…
+                  </>
+                ) : titleText.trim() || descriptionText.trim() ? (
+                  "Yeniden yaz"
+                ) : (
+                  "Yaz"
+                )}
+              </Button>
             </div>
-          ) : null}
+            {ai.state === "done" ? (
+              <p role="status" className="mt-3 flex items-start gap-2 text-[13.5px] leading-relaxed text-gray-600">
+                <AiSparkle size={16} className="mt-[3px]" />
+                <span>
+                  Yazdı. Göndermeden önce bir göz at; yanlış ya da eksik bir şey varsa düzelt.
+                  {beforeAi && (beforeAi.title || beforeAi.description) ? (
+                    <button type="button" onClick={undoAi} className="ml-2 font-semibold text-brand-600 hover:underline">
+                      Eski metne dön
+                    </button>
+                  ) : null}
+                </span>
+              </p>
+            ) : null}
+            {ai.state === "error" ? (
+              <p role="alert" className="mt-3 text-[13.5px] font-medium text-danger-600">
+                {ai.message}
+              </p>
+            ) : null}
+          </div>
           {hasTitle ? (
             <div data-field="listing_title">
               <Field
@@ -1763,7 +1671,7 @@ export function DescriptionRulesStep({
                   disabled={ai.state === "busy"}
                   onChange={(e) => setValue("listing_title", e.target.value)}
                   placeholder={
-                    istanbul ? "Örn. Boğaz'da 12 kişilik motoryat" : "Örn. Bodrum'da 4 kabinli lüks gulet"
+                    istanbul ? "Örn. Boğaz'da 12 kişilik motoryat" : "Örn. Bodrum'da 10 kişilik gulet"
                   }
                 />
               </Field>
@@ -1784,7 +1692,7 @@ export function DescriptionRulesStep({
                 error={fieldErrors.description}
               >
                 <Textarea
-                  rows={aiEnabled ? 11 : 6}
+                  rows={11}
                   value={descriptionText}
                   error={!!fieldErrors.description}
                   maxLength={DESCRIPTION_MAX}
@@ -1805,23 +1713,21 @@ export function DescriptionRulesStep({
           (hasTitle || hasDescription) && "border-t border-gray-200 pt-8"
         )}
       >
-        <SectionTitle
-          optional
-          hint="Misafirler için geçerli kuralları belirt. Her kural için Evet ya da Hayır seçebilirsin; hiçbirini seçmeden de devam edebilirsin."
-        >
-          Tekne Kuralları
-        </SectionTitle>
+        <SectionTitle optional>Teknende neler serbest?</SectionTitle>
         <div className="divide-y divide-gray-200 border-y border-gray-200">
-          {BOAT_RULE_TOGGLES.map((r) => (
+          {BOAT_RULES.map((r) => (
             <div
               key={r.key}
               data-field={r.key}
-              className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+              className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
             >
-              <span className="text-[15px] font-medium text-ink">{r.label}</span>
-              <RuleYesNoToggle
-                value={values[r.key]}
-                onChange={(val) => setRule(r.key, val)}
+              <p className="text-[16px] font-medium leading-snug text-ink">{r.question}</p>
+              <SegmentedChoice
+                ariaLabel={r.question}
+                options={YES_NO}
+                value={ruleAnswer(values[r.key], r.inverted)}
+                onChange={(v) => setRule(r.key, (v === "yes") !== !!r.inverted)}
+                onClear={() => setRule(r.key, null)}
               />
             </div>
           ))}
@@ -2107,36 +2013,6 @@ export function PhotosStep({ boat, config, reload, goBack, onSaved }: StepProps)
 
 /* ----------------------- Step 6: Pricing -------------------------- */
 
-/** Binlik ayraçlı tam lira kutusu. */
-function LiraInput({
-  value,
-  onChange,
-  placeholder,
-  ariaLabel,
-}: {
-  value: string;
-  onChange: (digits: string) => void;
-  placeholder?: string;
-  ariaLabel: string;
-}) {
-  return (
-    <div className="relative">
-      <Input
-        inputMode="numeric"
-        autoComplete="off"
-        aria-label={ariaLabel}
-        value={value ? Number(value).toLocaleString("tr-TR") : ""}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7))}
-        className="pr-10 font-semibold"
-      />
-      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-gray-400">
-        ₺
-      </span>
-    </div>
-  );
-}
-
 export function PricingStep({
   boat,
   config,
@@ -2162,6 +2038,8 @@ export function PricingStep({
   }, [config, modelKeys, variant]);
   const requiredKeySet = useMemo(() => new Set(requiredBookingKeys), [requiredBookingKeys]);
 
+  const bookingFieldKeys = useMemo(() => new Set(bookingFields.map((f) => f.key)), [bookingFields]);
+
   const initialBookingValues = useMemo(() => {
     const rules = (boat.structuredRules ?? {}) as FieldValueMap;
     const map: FieldValueMap = {};
@@ -2174,8 +2052,8 @@ export function PricingStep({
     }
     // Custom deposit note (Deposit type = "Diğer") lives in structuredRules only.
     map.customDepositNote = String(rules.customDepositNote ?? "");
-    return map;
-  }, [boat.structuredRules, bookingFields]);
+    return variant === "istanbul" ? map : withDefaultTimes(map, bookingFieldKeys);
+  }, [boat.structuredRules, bookingFields, bookingFieldKeys, variant]);
 
   // Split booking fields into base pricing vs. extra services (port fee,
   // cleaning, transit log, fuel, daily A/C) for the two-section layout.
@@ -2204,7 +2082,7 @@ export function PricingStep({
     const map: Record<string, string> = {};
     for (const m of boat.listingModels) {
       const existing = boat.pricing.find((p) => p.listingModelKey === m.key);
-      map[m.key] = existing ? String(existing.price) : "";
+      map[m.key] = existing && existing.price > 0 ? String(existing.price) : "";
     }
     return map;
   });
@@ -2333,35 +2211,17 @@ export function PricingStep({
         <StepValidationAlert fieldErrors={fieldErrors} errorSummary={errorSummary} />
 
         <section data-field={priceKey} className="pt-2 text-center sm:pt-6">
-          <label htmlFor="hourly-price" className="sr-only">
-            Saatlik fiyat (₺)
-          </label>
-          <div
-            className={cn(
-              "mx-auto inline-flex max-w-full items-baseline justify-center border-b-2 pb-1 transition-colors focus-within:border-ink",
-              fieldErrors[priceKey] ? "border-danger-500" : "border-transparent"
-            )}
-          >
-            <span className="text-[44px] font-extrabold tracking-[-0.03em] text-ink sm:text-[64px]">₺</span>
-            <input
-              id="hourly-price"
-              inputMode="numeric"
-              autoComplete="off"
-              value={priceText ? Number(priceText).toLocaleString("tr-TR") : ""}
-              placeholder="0"
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 8);
-                setPrices((p) => ({ ...p, [priceKey]: digits }));
-                clearFieldError(priceKey);
-              }}
-              style={{ width: `${Math.max((priceText ? Number(priceText).toLocaleString("tr-TR") : "0").length, 1) + 0.4}ch` }}
-              className="min-w-[1.4ch] max-w-full border-0 bg-transparent p-0 text-[64px] font-extrabold leading-none tracking-[-0.04em] text-ink placeholder:text-gray-300 focus:outline-none focus:ring-0 sm:text-[96px]"
-            />
-          </div>
-          <p className="mt-3 text-[17px] font-medium text-gray-500">saat başı</p>
-          {fieldErrors[priceKey] ? (
-            <p className="mt-3 text-[14px] font-medium text-danger-600">Saatlik fiyatı gir; 0’dan büyük olmalı.</p>
-          ) : null}
+          <BigPriceInput
+            id="hourly-price"
+            label="Saatlik fiyat"
+            unit="saat başı"
+            value={priceText}
+            onChange={(digits) => {
+              setPrices((p) => ({ ...p, [priceKey]: digits }));
+              clearFieldError(priceKey);
+            }}
+            error={fieldErrors[priceKey] ? "Saatlik fiyatı gir; 0’dan büyük olmalı." : undefined}
+          />
           {priceNumber > 0 && minHours ? (
             <p className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full border border-gray-200 px-5 py-2.5 text-[14.5px] text-gray-600">
               En kısa tur ({minHours} saat)
@@ -2446,10 +2306,7 @@ export function PricingStep({
               Yakıt fiyata dahil mi?
             </SectionTitle>
             <FuelField
-              hideLabel
-              binary
               fieldKey={fuelField.key}
-              label="Yakıt"
               value={String(bookingValues[fuelField.key] ?? "")}
               contactForFuelCost={contactForFuelCost}
               onChange={onBookingChange}
@@ -2474,10 +2331,14 @@ export function PricingStep({
     );
   }
 
+  const otherErrors = Object.fromEntries(
+    Object.entries(fieldErrors).filter(([key]) => !bookingFieldKeys.has(key) && !modelKeys.includes(key))
+  );
+
   return (
     <StepShell
-      title="Fiyatlar ve Ek Hizmetler"
-      description="Model başına fiyatları, rezervasyon kurallarını ve ek hizmet ücretlerini gir."
+      title={models.length === 1 ? "Fiyatını belirle" : "Fiyatlarını belirle"}
+      description="İstediğin zaman değiştirebilirsin."
       footer={
         <>
           <BackButton onClick={goBack} show />
@@ -2487,77 +2348,36 @@ export function PricingStep({
         </>
       }
     >
-      <StepValidationAlert fieldErrors={fieldErrors} errorSummary={errorSummary} />
-      {hasTimeOrderError ? (
-        <Alert variant="danger">
-          Çıkış saati giriş saatinden sonra olmalıdır ({timeOrderErrors.join(", ")}).
-        </Alert>
-      ) : null}
-
-      <section className="space-y-6 [&_input]:text-[16px] [&_label]:text-[15px] [&_label]:text-gray-900 [&_select]:text-[16px] [&_textarea]:text-[16px]">
-        <SectionTitle hint={PRICING_REQUIRED_HINT}>Temel Fiyatlandırma</SectionTitle>
-        <div className="space-y-4 rounded-card border border-gray-200 p-5">
-          <h3 className="text-[15px] font-bold text-ink">Kiralama fiyatları</h3>
-          {models.map((m) => (
-            <div key={m.key} data-field={m.key}>
-              <Field
-                label={getListingModelPriceLabel(m.key, m.label)}
-                required
-                error={fieldErrors[m.key]}
-              >
-                <div className="relative max-w-[260px]">
-                  <Input
-                    type="number"
-                    min={0}
-                    value={prices[m.key] ?? ""}
-                    error={!!fieldErrors[m.key]}
-                    onChange={(e) => {
-                      setPrices((p) => ({ ...p, [m.key]: e.target.value }));
-                      clearFieldError(m.key);
-                    }}
-                    placeholder="0"
-                    className="pr-10 font-semibold"
-                  />
-                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-gray-400">
-                    ₺
-                  </span>
-                </div>
-              </Field>
-            </div>
-          ))}
-        </div>
-        {basePricingFields.length > 0 ? (
-          <DynamicOnboardingFields
-            fields={basePricingFields}
-            values={bookingValues}
-            onChange={onBookingChange}
-            fieldErrors={fieldErrors}
-            requiredKeys={requiredKeySet}
-          />
-        ) : null}
-      </section>
-
-      {extraServiceFields.length > 0 ? (
-        <section className="space-y-6 border-t border-gray-200 pt-8 [&_input]:text-[16px] [&_label]:text-[15px] [&_label]:text-gray-900 [&_select]:text-[16px] [&_textarea]:text-[16px]">
-          <SectionTitle hint="Her hizmet için fiyata dahil olup olmadığını, dahil değilse tahmini ücreti belirt.">
-            Ek Hizmetler ve Ücretler
-          </SectionTitle>
-          <DynamicOnboardingFields
-            fields={extraServiceFields}
-            values={bookingValues}
-            onChange={onBookingChange}
-            contactForFuelCost={contactForFuelCost}
-            onContactForFuelCostChange={setContactForFuelCost}
-            fieldErrors={fieldErrors}
-            requiredKeys={requiredKeySet}
-          />
-        </section>
-      ) : null}
+      {/* Bu ekranın alan hataları alanın altında yazar; üstte yalnız diğerleri özetlenir. */}
+      <StepValidationAlert
+        fieldErrors={otherErrors}
+        errorSummary={Object.keys(fieldErrors).length > 0 ? null : errorSummary}
+      />
+      <CoastalPricing
+        modelKeys={modelKeys}
+        fieldKeys={bookingFieldKeys}
+        prices={prices}
+        onPriceChange={(key, digits) => {
+          setPrices((p) => ({ ...p, [key]: digits }));
+          clearFieldError(key);
+        }}
+        values={bookingValues}
+        onChange={onBookingChange}
+        contactForFuelCost={contactForFuelCost}
+        onContactForFuelCostChange={setContactForFuelCost}
+        fieldErrors={fieldErrors}
+      />
     </StepShell>
   );
 }
 
 /* --------------------------- Step 7: Documents -------------------- */
+
+/** Belge adları veritabanında İngilizce durur; sitedeki tekne sayfasıyla aynı karşılıklar. */
+const DOCUMENT_LABELS: Record<string, string> = {
+  certificate_of_insurance: "Sigorta poliçesi",
+  certificate_of_ownership: "Tekne ruhsatı",
+};
 
 const DOCUMENT_STATUS_LABELS: Record<string, string> = {
   PENDING: "İnceleniyor",
@@ -2647,7 +2467,7 @@ export function DocumentsStep({ boat, config, reload, goBack }: StepProps) {
                     <FontAwesomeIcon icon={docs.length > 0 ? faCheck : faFileLines} className="text-[15px]" aria-hidden />
                   </span>
                   <h3 className="min-w-0 text-[15.5px] font-bold text-ink">
-                    {istanbulDocumentLabel(boat.structuredRules, dt.key) ?? dt.label}
+                    {istanbulDocumentLabel(boat.structuredRules, dt.key) ?? DOCUMENT_LABELS[dt.key] ?? dt.label}
                     {dt.required ? <span className="text-danger-500"> *</span> : null}
                   </h3>
                 </div>

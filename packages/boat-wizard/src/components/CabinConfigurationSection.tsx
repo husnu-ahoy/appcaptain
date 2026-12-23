@@ -10,10 +10,12 @@ import {
 } from "@ahoy/shared";
 import { Button, Modal, cn } from "@ahoy/ui";
 import { useState } from "react";
-import { Field, Select } from "@ahoy/ui";
 import { SectionTitle, TileCheck, tileClass } from "./focus";
+import { NumberStepper } from "./NumberStepper";
+import { SegmentedChoice } from "./segmented-choice";
 
 const CABIN_TYPES = Object.values(CabinType);
+const WC_OPTIONS = [WcType.EN_SUITE, WcType.EXTERNAL].map((value) => ({ value, label: WC_TYPE_LABELS[value] }));
 
 export function CabinConfigurationSection({
   configurations,
@@ -26,7 +28,6 @@ export function CabinConfigurationSection({
   const [draftType, setDraftType] = useState<CabinType | "">("");
   const [draftWc, setDraftWc] = useState<WcType | "">("");
   const [draftQty, setDraftQty] = useState(1);
-  const hasCabins = configurations.length > 0;
 
   function resetDraft() {
     setDraftType("");
@@ -55,17 +56,13 @@ export function CabinConfigurationSection({
   return (
     <section className="space-y-4 border-t border-gray-200 pt-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <SectionTitle hint="Kabin tipi, WC detayı ve adet ekleyin.">Kabin bilgisi</SectionTitle>
+        <SectionTitle optional>Kabin tipleri</SectionTitle>
         <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
-          Kabin & WC ekle
+          Kabin ekle
         </Button>
       </div>
 
-      {configurations.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-gray-300 px-4 py-5 text-center text-[14px] text-gray-500">
-          Henüz kabin konfigürasyonu eklenmedi.
-        </p>
-      ) : (
+      {configurations.length === 0 ? null : (
         <ul className="space-y-2">
           {configurations.map((c, index) => (
             <li
@@ -77,7 +74,7 @@ export function CabinConfigurationSection({
                   {CABIN_TYPE_LABELS[c.cabinType]} × {c.quantity}
                 </p>
                 {c.wcType ? (
-                  <p className="text-caption text-gray-500">{WC_TYPE_LABELS[c.wcType]}</p>
+                  <p className="text-caption text-gray-500">Tuvalet: {WC_TYPE_LABELS[c.wcType].toLocaleLowerCase("tr")}</p>
                 ) : null}
               </div>
               <button
@@ -92,7 +89,7 @@ export function CabinConfigurationSection({
         </ul>
       )}
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Kabin & WC ekle">
+      <Modal open={open} onClose={() => setOpen(false)} title="Kabin ekle">
         <div className="space-y-5">
           <div>
             <p className="mb-3 text-body-sm font-medium text-ink">Kabin tipi</p>
@@ -113,54 +110,28 @@ export function CabinConfigurationSection({
             </div>
           </div>
 
-          <Field label="WC & Shower">
-            <Select
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-body-sm font-medium text-ink">Tuvalet</p>
+            <SegmentedChoice
+              ariaLabel="Tuvalet"
+              options={WC_OPTIONS}
               value={draftWc}
-              onChange={(e) => setDraftWc(e.target.value as WcType | "")}
-            >
-              <option value="">Seçiniz…</option>
-              <option value={WcType.EXTERNAL}>{WC_TYPE_LABELS[WcType.EXTERNAL]}</option>
-              <option
-                value={WcType.EN_SUITE}
-                disabled={!hasCabins && !draftType}
-              >
-                {WC_TYPE_LABELS[WcType.EN_SUITE]}
-                {!hasCabins && !draftType ? " (önce kabin seçin)" : ""}
-              </option>
-            </Select>
-          </Field>
+              onChange={setDraftWc}
+              onClear={() => setDraftWc("")}
+            />
+          </div>
 
-          <Field label="Bu konfigürasyondan kaç adet?">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Azalt"
-                disabled={draftQty <= 1}
-                onClick={() => setDraftQty((q) => Math.max(1, q - 1))}
-                className="grid h-10 w-10 place-items-center rounded-full border border-gray-300 text-[18px] text-ink transition hover:border-ink disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-300"
-              >
-                −
-              </button>
-              <span className="min-w-[2.5rem] text-center text-[17px] font-semibold tabular-nums">
-                {draftQty}
-              </span>
-              <button
-                type="button"
-                aria-label="Arttır"
-                onClick={() => setDraftQty((q) => q + 1)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-gray-300 text-[18px] text-ink transition hover:border-ink"
-              >
-                +
-              </button>
-            </div>
-          </Field>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-body-sm font-medium text-ink">Bu kabinden kaç tane var?</p>
+            <NumberStepper value={String(draftQty)} min={1} max={99} ariaLabel="Kabin adedi" onChange={(v) => setDraftQty(Number(v) || 1)} />
+          </div>
 
           <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               İptal
             </Button>
             <Button type="button" disabled={!draftType} onClick={saveDraft}>
-              Kaydet
+              Ekle
             </Button>
           </div>
         </div>

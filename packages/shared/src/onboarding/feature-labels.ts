@@ -107,12 +107,3 @@ export function getFeatureFieldLabel(field: { key: string; label: string }): str
 export function getFeatureGroupLabel(groupKey: string, fallback: string): string {
   return FEATURE_GROUP_LABELS[groupKey] ?? fallback;
 }
-
-export const SPECS_NUMERIC_HINT =
-  "Bu alanlara sayısal değer girin (örn. 12, 2018, 9.5).";
-
-export const CABINS_OPTIONAL_HINT =
-  "Konaklamalı pakette kabin ve banyo alanları zorunludur. Saatlik pakette opsiyoneldir.";
-
-export const CABINS_REQUIRED_HINT =
-  "Kabin ve banyo alanlarını doldur. Kiralama paketine göre bazı alanlar zorunludur.";
