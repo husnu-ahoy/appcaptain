@@ -1,22 +1,24 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Gift, Loader2, MailCheck, ShieldCheck, X } from 'lucide-react'
 import { IconBrandAppleFilled } from '@tabler/icons-react'
+import { PASSWORD_RULES, passwordSchema } from '@ahoy/shared'
 import { useTurnstile } from '@/components/sh/Turnstile'
-import { supabase } from '@/lib/supabase'
+import { createDetachedClient, supabase } from '@/lib/supabase'
 import { pendingInvite } from '@/lib/invite'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 
 /**
  * Giriş / kayıt penceresi. Üstteki iki sekme hangisinde olduğunu gösterir (Hüsnü, 12-23): "Giriş yap" ve "Kayıt ol".
- * İkisinde de 1) e-posta → 2) şifre (giriş) veya yeni şifre (kayıt) → doğrulama e-postası.
+ * İkisinde de 1) e-posta → 2) şifre (giriş) veya yeni şifre (kayıt). Kayıtta 3) e-postaya gelen kod: Supabase
+ * hesabı ancak kod doğruysa açar (şablon: supabase/email-templates/confirm-signup.html).
  * Sosyal giriş butonları yalnızca Supabase'de açık olan sağlayıcılar için görünür.
  */
 
-type Step = 'email' | 'signin' | 'signup' | 'reset'
+type Step = 'email' | 'signin' | 'signup' | 'code' | 'reset'
 type Mode = 'signin' | 'signup'
 type Provider = 'google' | 'facebook' | 'apple'
 
@@ -28,6 +30,9 @@ interface Props {
   /** Giriş başarılı olunca (pencere kapanmadan hemen önce) çağrılır. */
   onSuccess?: () => void
 }
+
+/** Yeni kod bu kadar saniyede bir istenebilir (Supabase'in kendi sınırı da 60 saniyedir). */
+const RESEND_WAIT = 60
 
 const PROVIDER_LABEL: Record<Provider, string> = { google: 'Google', facebook: 'Facebook', apple: 'Apple' }
 
@@ -50,9 +55,10 @@ async function loadProviders(): Promise<Provider[]> {
 function trError(message: string): string {
   const m = message.toLowerCase()
   if (m.includes('invalid login credentials')) return 'E-posta veya şifre hatalı. Bu e-postayla hesabın yoksa “Kayıt ol” sekmesine geç.'
-  if (m.includes('email not confirmed')) return 'E-posta adresin henüz doğrulanmadı. Gelen kutundaki bağlantıya tıkla.'
+  if (m.includes('token has expired') || m.includes('otp')) return 'Kod hatalı ya da süresi dolmuş. Kodu kontrol et ya da yeni kod iste.'
+  if (m.includes('for security purposes')) return 'Yeni kod istemek için bir dakika bekle.'
   if (m.includes('already registered')) return 'Bu e-postayla zaten bir hesap var. “Giriş yap” sekmesine geç.'
-  if (m.includes('at least 6')) return 'Şifre en az 6 karakter olmalı.'
+  if (m.includes('password should')) return 'Şifre yeterince güçlü değil. Daha uzun ya da farklı bir şifre dene.'
   if (m.includes('rate limit') || m.includes('too many')) return 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.'
   if (m.includes('provider is not enabled')) return 'Bu giriş yöntemi şu an kullanılamıyor.'
   if (m.includes('captcha')) return 'Güvenlik doğrulaması geçmedi. Doğrulamayı tamamlayıp tekrar dene.'
@@ -68,6 +74,12 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
+  const [wait, setWait] = useState(0)
+  /** Kod kabul edildi ama şifre henüz kaydedilmedi: yeniden denemede kod bir daha sorulmaz. */
+  const [verified, setVerified] = useState(false)
+  const detached = useRef<ReturnType<typeof createDetachedClient> | null>(null)
   const [providers, setProviders] = useState<Provider[]>([])
   const [mounted, setMounted] = useState(false)
   // Şifreli giriş, kayıt ve sıfırlama: Supabase'de CAPTCHA koruması açıksa anahtarı Supabase doğrular.
@@ -84,6 +96,21 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
       window.removeEventListener('keydown', onKey)
     }
   }, [onClose])
+
+  useEffect(() => {
+    if (wait <= 0) return
+    const timer = setTimeout(() => setWait(s => s - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [wait])
+
+  /** Kod adımı: şifre elde tutulur, kod doğrulanınca hesaba yazılır. */
+  const goCode = (justSent: boolean) => {
+    setStep('code')
+    setCode('')
+    setCodeSent(justSent)
+    setWait(justSent ? RESEND_WAIT : 0)
+    setError(justSent ? null : 'E-posta adresin henüz doğrulanmadı. Yeni bir kod iste.')
+  }
 
   const go = (next: Step) => {
     setStep(next)
@@ -106,6 +133,40 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     if (step === 'email') {
       go(mode)
       return
+    }
+
+    if (step === 'code') {
+      setLoading(true)
+      const client = (detached.current ??= createDetachedClient())
+      if (!verified) {
+        const { error: err } = await client.auth.verifyOtp({ email, token: code, type: 'email' })
+        if (err) {
+          setLoading(false)
+          setCode('')
+          return setError(trError(err.message))
+        }
+        setVerified(true)
+      }
+      // Bu adresle daha önce doğrulanmamış bir kayıt başlatılmışsa hesapta o kaydın şifresi durur:
+      // geçerli olan, kodu giren kişinin az önce yazdığı şifredir.
+      const { error: pwErr } = await client.auth.updateUser({ password })
+      if (pwErr && pwErr.code !== 'same_password') {
+        setLoading(false)
+        return setError('E-postan doğrulandı ama şifren kaydedilemedi. Tekrar dene ya da sonra “Şifremi unuttum” ile yeni şifre belirle.')
+      }
+      // Her şey tamam: oturum ancak şimdi siteye verilir.
+      const { data } = await client.auth.getSession()
+      const { error: sessionErr } = data.session ? await supabase.auth.setSession(data.session) : { error: new Error('no session') }
+      setLoading(false)
+      if (sessionErr) return setError('Hesabın açıldı ama giriş yapılamadı. Pencereyi kapatıp e-posta ve şifrenle giriş yap.')
+      onSuccess?.()
+      onClose()
+      return
+    }
+
+    if (step === 'signup') {
+      const strong = passwordSchema.safeParse(password)
+      if (!strong.success) return setError(strong.error.issues[0]!.message)
     }
 
     if (!captcha.check()) return
@@ -138,16 +199,33 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
       setLoading(false)
       captcha.reset()
       if (err) return setError(trError(err.message))
-      setSent(`${email} adresine bir doğrulama bağlantısı gönderdik. Hesabını onaylamak için bağlantıya tıkla.`)
+      goCode(true)
       return
     }
 
     const { error: err } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
     setLoading(false)
     captcha.reset()
+    // Şifre doğru, e-posta doğrulanmamış: kayıt yarım kalmış, kod adımından sürer.
+    if (err?.code === 'email_not_confirmed') return goCode(false)
     if (err) return setError(trError(err.message))
     onSuccess?.()
     onClose()
+  }
+
+  async function resendCode() {
+    if (!captcha.check()) return
+    setError(null)
+    setLoading(true)
+    const { error: err } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { captchaToken: captcha.token ?? undefined, emailRedirectTo: window.location.href },
+    })
+    setLoading(false)
+    captcha.reset()
+    if (err) return setError(trError(err.message))
+    goCode(true)
   }
 
   async function oauth(provider: Provider) {
@@ -158,10 +236,14 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
 
   if (!mounted) return null
 
-  const title = step === 'reset' ? 'Şifreni sıfırla' : mode === 'signin' ? 'Hesabına giriş yap' : 'Yeni hesap oluştur'
+  const title = step === 'reset' ? 'Şifreni sıfırla' : step === 'code' ? 'E-postanı doğrula' : mode === 'signin' ? 'Hesabına giriş yap' : 'Yeni hesap oluştur'
   const lede =
     step === 'reset'
       ? 'E-posta adresine bir sıfırlama bağlantısı gönderelim.'
+      : step === 'code'
+        ? codeSent
+          ? 'Adresine bir doğrulama kodu gönderdik. Hesabını açmak için kodu yaz.'
+          : 'Hesabını açmak için e-postana gelen kodu yaz.'
       : step === 'signin'
         ? 'Hesabının şifresini yaz.'
         : step === 'signup'
@@ -173,7 +255,11 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
               : 'İlk kez mi geliyorsun? Üyelik ücretsiz, birkaç adımda tamam.'
 
   return createPortal(
-    <div className="sh-auth-overlay" onClick={onClose}>
+    <div
+      className="sh-auth-overlay"
+      // Kod beklenirken yanlışlıkla dışarı tıklamak kaydı yarıda bırakmasın.
+      onClick={step === 'code' ? undefined : onClose}
+    >
       <div className="sh-auth" role="dialog" aria-modal="true" aria-labelledby="auth-title" onClick={e => e.stopPropagation()}>
         <div className="sh-auth-main">
           <button type="button" className="sh-auth-x" onClick={onClose} aria-label="Kapat">
@@ -193,7 +279,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
             </div>
           ) : (
             <>
-              {step !== 'reset' && (
+              {step !== 'reset' && step !== 'code' && (
                 <div className="sh-auth-tabs" role="tablist" aria-label="Giriş yap ya da kayıt ol">
                   {(
                     [
@@ -215,7 +301,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                 </div>
               )}
               {step !== 'email' && (
-                <button type="button" className="sh-auth-back" onClick={() => go(step === 'reset' ? 'signin' : 'email')}>
+                <button type="button" className="sh-auth-back" onClick={() => go(step === 'reset' ? 'signin' : 'email')} disabled={loading || verified}>
                   <ArrowLeft size={18} aria-hidden="true" /> Geri
                 </button>
               )}
@@ -254,7 +340,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                 ) : (
                   <p className="sh-auth-email">
                     <span>{email}</span>
-                    <button type="button" onClick={() => go('email')}>
+                    <button type="button" onClick={() => go('email')} disabled={loading || verified}>
                       Değiştir
                     </button>
                   </p>
@@ -267,9 +353,8 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                       type={showPw ? 'text' : 'password'}
                       required
                       autoFocus
-                      minLength={6}
                       autoComplete={step === 'signin' ? 'current-password' : 'new-password'}
-                      placeholder={step === 'signin' ? 'Şifren' : 'Yeni şifre (en az 6 karakter)'}
+                      placeholder={step === 'signin' ? 'Şifren' : 'Yeni şifre'}
                       aria-label="Şifre"
                       value={password}
                       onChange={e => setPassword(e.target.value)}
@@ -280,13 +365,47 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                   </div>
                 )}
 
+                {step === 'signup' && (
+                  <p className="sh-auth-hint">
+                    {PASSWORD_RULES.map(rule => (
+                      <span key={rule.id} className={rule.test(password) ? 'is-ok' : undefined}>
+                        {rule.label}
+                      </span>
+                    ))}
+                  </p>
+                )}
+
+                {step === 'code' && !verified && (
+                  <>
+                    <input
+                      className="sh-auth-input sh-auth-code"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      required
+                      autoFocus
+                      pattern="[0-9]{6,10}"
+                      title="E-postandaki kod"
+                      placeholder="000000"
+                      aria-label="Doğrulama kodu"
+                      value={code}
+                      onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                    />
+                    <button type="button" className="sh-auth-link sh-auth-forgot" onClick={() => void resendCode()} disabled={wait > 0 || loading}>
+                      {wait > 0 ? `Yeni kod gönder (${wait} sn)` : 'Yeni kod gönder'}
+                    </button>
+                    <p className="sh-auth-hint">
+                      Kod gelmediyse istenmeyen e-posta klasörüne bak. Bu adresle zaten hesabın varsa kod gelmez, giriş yapabilirsin.
+                    </p>
+                  </>
+                )}
+
                 {step === 'signin' && (
                   <button type="button" className="sh-auth-link sh-auth-forgot" onClick={() => go('reset')}>
                     Şifremi unuttum
                   </button>
                 )}
 
-                {step !== 'email' && captcha.widget}
+                {step !== 'email' && (step !== 'code' || wait === 0) && !verified && captcha.widget}
 
                 {error && <p className="sh-auth-error">{error}</p>}
 
@@ -301,6 +420,8 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                     'Giriş yap'
                   ) : step === 'signup' ? (
                     'Kayıt ol'
+                  ) : step === 'code' ? (
+                    verified ? 'Şifremi kaydet' : 'Doğrula ve hesabını aç'
                   ) : (
                     'Sıfırlama bağlantısı gönder'
                   )}

@@ -30,10 +30,14 @@ const templates: Array<{ file: string; supabase: string; body: EmailBody }> = [
       preheader: "Doğrulama kodun içeride.",
       art: "wave",
       heading: "E-posta adresini doğrula",
-      paragraphs: ["AhoyBoat'a hoş geldin! Devam etmek için bu kodu gir ya da aşağıdaki düğmeye tıkla."],
+      // Code only: a link can be opened by mail scanners before the guest sees it.
+      paragraphs: ["AhoyBoat'a hoş geldin! Hesabını açmak için bu kodu kayıt ekranına yaz."],
       code: TOKEN,
-      button: { label: "E-postamı doğrula", url: URL_STAND_IN },
-      notes: ["Kod ve bağlantı kısa bir süre geçerlidir.", IGNORE],
+      notes: [
+        "Kod kısa bir süre geçerlidir ve yalnızca bir kez kullanılabilir.",
+        "Bu kodu kimseyle paylaşma. AhoyBoat ekibi senden kodunu istemez.",
+        IGNORE,
+      ],
       footer: FOOTER,
     },
   },

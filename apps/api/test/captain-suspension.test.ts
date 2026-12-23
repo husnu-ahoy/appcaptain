@@ -220,25 +220,20 @@ test("one address may try twenty sign-ins in 15 minutes, whatever the e-mails", 
   assert.ok(Number(res.headers["retry-after"]) >= 1);
 });
 
-test("sign-up: five accounts an hour per address, then 429 before anything is created", async () => {
+test("sign-up: ten code e-mails an hour per address, then 429", async () => {
   const ip = "198.51.100.88";
-  for (let i = 0; i < 5; i++) {
-    const res = await post("/api/v1/auth/signup", { email: `yeni${i}@example.com`, password: RIGHT_ONE, fullName: "Yeni Kaptan" }, ip);
-    assert.equal(res.statusCode, 201, `sign-up ${i + 1}`);
-  }
-  assert.equal(created.length, 5);
-  const res = await post("/api/v1/auth/signup", { email: "yeni5@example.com", password: RIGHT_ONE, fullName: "Yeni Kaptan" }, ip);
+  const signup = (i: number) =>
+    post("/api/v1/auth/signup/start", { email: `yeni${i}@example.com`, password: RIGHT_ONE, fullName: "Yeni Kaptan" }, ip);
+  // 503: the tests have no mail provider here. The attempt counts all the same.
+  for (let i = 0; i < 10; i++) assert.equal((await signup(i)).statusCode, 503, `sign-up ${i + 1}`);
+  const res = await signup(10);
   assert.equal(res.statusCode, 429);
   assert.ok(Number(res.headers["retry-after"]) >= 1);
-  assert.equal(created.length, 5, "nothing created once over the limit");
+  assert.equal(created.length, 0, "no account without a code");
 });
 
-test("sign-up: one e-mail may be tried three times a day", async () => {
-  // An address that already has an account answers 409 — but only three times.
-  for (let i = 0; i < 3; i++) {
-    const res = await post("/api/v1/auth/signup", { email: "askida@example.com", password: RIGHT_ONE, fullName: "Tekrar" });
-    assert.equal(res.statusCode, 409);
-  }
-  const res = await post("/api/v1/auth/signup", { email: "Askida@Example.com", password: RIGHT_ONE, fullName: "Tekrar" });
-  assert.equal(res.statusCode, 429);
+test("sign-up: one e-mail gets three codes in 15 minutes", async () => {
+  const signup = (email: string) => post("/api/v1/auth/signup/start", { email, password: RIGHT_ONE, fullName: "Tekrar" });
+  for (let i = 0; i < 3; i++) assert.equal((await signup("askida@example.com")).statusCode, 503);
+  assert.equal((await signup("Askida@Example.com")).statusCode, 429);
 });

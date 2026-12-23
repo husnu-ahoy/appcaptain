@@ -1,4 +1,4 @@
-import type { AuthResponseDTO, AuthUserDTO } from "@ahoy/shared";
+import type { AuthResponseDTO, AuthUserDTO, SignupCodeDTO, SignupInput, SignupVerifyInput } from "@ahoy/shared";
 import { getAccessToken, setAccessToken } from "./token-store";
 import { isIdle, setSessionInfo } from "./activity";
 import { notifySessionIdle } from "./session-events";
@@ -49,9 +49,11 @@ function scheduleProactiveRefresh(token: string): void {
 
 export class AuthError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  code?: string;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -76,7 +78,8 @@ async function authFetch<T>(
   if (!res.ok) {
     throw new AuthError(
       res.status,
-      (data && (data.message as string)) || "İstek başarısız"
+      (data && (data.message as string)) || "İstek başarısız",
+      data?.code
     );
   }
   return data as T;
@@ -85,40 +88,33 @@ async function authFetch<T>(
 /** Yanıtı gelmeyen istek: sunucu işi yapmış da olabilir, yapmamış da. */
 const isUncertain = (err: unknown) => err instanceof AuthError && (err.status === 0 || err.status >= 500);
 
-/** Kayıt isteği yanıtsız kalan adres: hesap açılmış olabilir. */
-let unansweredSignup: string | null = null;
+/** Kayıt, 1. adım: e-postaya 6 haneli kod gönderir. Hesap henüz açılmaz. */
+export function startSignup(body: SignupInput): Promise<SignupCodeDTO> {
+  return authFetch<SignupCodeDTO>("/api/auth/signup/start", { method: "POST", body });
+}
+
+/** Doğrulama isteği yanıtsız kalan kod: hesap açılmış olabilir. */
+let unansweredTicket: string | null = null;
 
 /**
- * Bağlantı kayıt sırasında koparsa bir kez kendiliğinden yeniden dener. İlk istek aslında
- * hesabı açtıysa ikinci yanıt "zaten kayıtlı" olur; o zaman aynı şifreyle giriş yapılır,
- * kaptan kendi açtığı hesabın kapısında kalmaz.
+ * Kayıt, 2. adım: doğru kod hesabı açar ve giriş yapar. Bağlantı bu sırada koparsa
+ * kaptan yeniden dener; ilk istek hesabı aslında açtıysa yanıt "zaten kayıtlı" olur ve
+ * aynı şifreyle giriş yapılır, kendi açtığı hesabın kapısında kalmaz.
  */
-export async function signup(body: {
-  email: string;
-  password: string;
-  fullName: string;
-}): Promise<AuthResponseDTO> {
-  const send = () => authFetch<AuthResponseDTO>("/api/auth/signup", { method: "POST", body });
+export async function verifySignup(email: string, body: SignupVerifyInput): Promise<AuthResponseDTO> {
   let data: AuthResponseDTO;
   try {
-    data = await send().catch(async (err) => {
-      if (!isUncertain(err)) throw err;
-      unansweredSignup = body.email;
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      return send();
-    });
+    data = await authFetch<AuthResponseDTO>("/api/auth/signup/verify", { method: "POST", body });
   } catch (err) {
-    if (err instanceof AuthError && err.status === 409 && unansweredSignup === body.email) {
-      const session = await login({ email: body.email, password: body.password }).catch((loginErr) => {
-        // Şifre tutmadıysa hesap daha önceden vardır: asıl mesaj "zaten kayıtlı".
-        throw isUncertain(loginErr) ? loginErr : err;
-      });
-      unansweredSignup = null;
+    if (isUncertain(err)) unansweredTicket = body.ticket;
+    if (err instanceof AuthError && err.status === 409 && unansweredTicket === body.ticket) {
+      const session = await login({ email, password: body.password });
+      unansweredTicket = null;
       return session;
     }
     throw err;
   }
-  unansweredSignup = null;
+  unansweredTicket = null;
   setAccessToken(data.accessToken);
   setSessionInfo(data.session);
   scheduleProactiveRefresh(data.accessToken);

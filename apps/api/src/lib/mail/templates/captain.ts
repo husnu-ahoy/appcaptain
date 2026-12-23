@@ -34,6 +34,41 @@ export function captainPasswordChanged(opts: { name: string | null }): RenderedE
   });
 }
 
+/** Step 1 of the sign-up form. The code is not in the subject: lock screens show subjects. */
+export function captainSignupCode(opts: { name: string | null; code: string; validMinutes: number }): RenderedEmail {
+  return renderEmail({
+    subject: "Doğrulama kodun – AhoyBoat Kaptan",
+    preheader: "Kaptan hesabını açmak için kodun içeride.",
+    side: "Kaptan",
+    heading: "E-posta adresini doğrula",
+    greeting: hello(opts.name, "kaptan"),
+    paragraphs: ["Kaptan hesabını açmak için bu kodu kayıt ekranına yaz."],
+    code: opts.code,
+    notes: [
+      `Kod ${opts.validMinutes} dakika geçerli ve yalnızca bir kez kullanılabilir.`,
+      "Bu kodu kimseyle paylaşma. AhoyBoat ekibi senden kodunu istemez.",
+      "Bu isteği sen yapmadıysan e-postayı yok say; kod girilmeden hesap açılmaz.",
+    ],
+    footer: "Bu e-postayı bu adresle AhoyBoat kaptan hesabı açılmak istendiği için aldın.",
+  });
+}
+
+/** Somebody used the sign-up form with an address that already has an account. */
+export function captainAlreadyRegistered(opts: { name: string | null }): RenderedEmail {
+  return renderEmail({
+    subject: "Kaptan hesabın zaten var – AhoyBoat",
+    preheader: "Yeni hesap açmana gerek yok, giriş yapabilirsin.",
+    side: "Kaptan",
+    heading: "Bu adresle bir hesabın var",
+    greeting: hello(opts.name, "kaptan"),
+    paragraphs: ["Bu e-posta adresiyle yeniden kayıt olunmak istendi. Kaptan hesabın zaten açık; giriş yaparak devam edebilirsin."],
+    button: { label: "Giriş yap", url: captainUrl("/giris") },
+    secondary: { label: "Şifremi unuttum", url: captainUrl("/sifremi-unuttum") },
+    notes: ["Bu isteği sen yapmadıysan bu e-postayı yok say; hesabında bir değişiklik olmaz."],
+    footer: "Bu e-postayı bu adresle AhoyBoat kaptan kaydı denendiği için aldın.",
+  });
+}
+
 export function captainWelcome(opts: { name: string | null }): RenderedEmail {
   return renderEmail({
     subject: "AhoyBoat'a hoş geldin, kaptan",

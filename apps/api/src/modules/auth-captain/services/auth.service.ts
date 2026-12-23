@@ -2,14 +2,15 @@ import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { FastifyInstance } from "fastify";
 import { authRepository, prisma, toAuthUser } from "@ahoy/database";
-import type { AuthSessionDTO, CaptainLoginInput, SignupInput } from "@ahoy/shared";
+import type { AuthSessionDTO, CaptainLoginInput, SignupCodeDTO, SignupInput, SignupVerifyInput } from "@ahoy/shared";
 import { conflict, HttpError } from "../../../lib/errors.js";
 import { env } from "../../../config/env.js";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { sendMail, sendMails } from "../../../lib/mail/send.js";
-import { captainPasswordChanged, captainWelcome } from "../../../lib/mail/templates/captain.js";
+import { captainAlreadyRegistered, captainPasswordChanged, captainSignupCode, captainWelcome } from "../../../lib/mail/templates/captain.js";
 import { captainSignupForTeam } from "../../../lib/mail/templates/signups.js";
 import { googleIdentity } from "./google-identity.js";
+import { issueSignupCode, SIGNUP_CODE_TTL_MS, verifySignupCode } from "./signup-code.service.js";
 
 function unauthorized(message: string) {
   return new HttpError(401, message, "UNAUTHORIZED");
@@ -66,12 +67,20 @@ const loginIpLimiter = new RateLimiter("captain-login:ip", [{ limit: 20, ms: 15 
 const loginEmailLimiter = new RateLimiter("captain-login:email", [{ limit: 5, ms: 15 * MINUTE }]);
 const LOGIN_LOCKED = "Çok fazla deneme. 15 dakika sonra tekrar dene.";
 
-/** Sign-ups create rows and send a welcome e-mail: a few per address, three a day per e-mail. */
+/**
+ * Every sign-up attempt sends one e-mail (a "yeni kod gönder" counts too): enough
+ * for a captain who mistypes, too few to flood an inbox or to keep guessing codes.
+ */
 const signupIpLimiter = new RateLimiter("captain-signup:ip", [
-  { limit: 5, ms: HOUR },
-  { limit: 20, ms: DAY },
+  { limit: 10, ms: HOUR },
+  { limit: 30, ms: DAY },
 ]);
-const signupEmailLimiter = new RateLimiter("captain-signup:email", [{ limit: 3, ms: DAY }]);
+const signupEmailLimiter = new RateLimiter("captain-signup:email", [
+  { limit: 3, ms: 15 * MINUTE },
+  { limit: 6, ms: DAY },
+]);
+/** Guesses per address, on top of the five per code. */
+const signupVerifyIpLimiter = new RateLimiter("captain-signup-verify:ip", [{ limit: 30, ms: 15 * MINUTE }]);
 
 /** Refresh tokens are guessed only by brute force; a real client refreshes every 30 minutes. */
 const refreshIpLimiter = new RateLimiter("captain-refresh:ip", [{ limit: 60, ms: 15 * MINUTE }]);
@@ -143,21 +152,40 @@ async function sendSignupMails(profile: { id: string; email: string; fullName: s
   ]);
 }
 
-/** `ip` is the caller's address (req.ip); the limits run before anything is read or written. */
-export async function signup(app: FastifyInstance, input: SignupInput, ip: string) {
+/**
+ * Step 1 of the sign-up form: e-mails a 6-digit code and opens nothing yet.
+ * `ip` is the caller's address (req.ip); the limits run before anything is read.
+ *
+ * An address that already has an account gets the same answer and a different
+ * e-mail ("hesabın zaten var"), so the form never tells who is registered.
+ */
+export async function startSignup(input: SignupInput, ip: string): Promise<SignupCodeDTO> {
+  const email = input.email.toLowerCase();
   await signupIpLimiter.assert(ip);
-  await signupEmailLimiter.assert(input.email.toLowerCase());
+  await signupEmailLimiter.assert(email, "Bu adrese kısa sürede çok fazla kod istendi. Biraz sonra tekrar dene.");
 
-  const existing = await authRepository.findByEmail(input.email);
-  if (existing) {
-    throw conflict("Bu e-posta zaten kayıtlı");
-  }
+  const existing = await authRepository.findByEmail(email);
+  const { code, ticket } = issueSignupCode(email);
+  const validMinutes = SIGNUP_CODE_TTL_MS / MINUTE;
+  const sent = await sendMail(
+    existing
+      ? { to: email, tag: "captain-signup-existing", ...captainAlreadyRegistered({ name: existing.fullName }) }
+      : { to: email, tag: "captain-signup-code", ...captainSignupCode({ name: input.fullName, code, validMinutes }) }
+  );
+  // Without the e-mail nobody can go on: say so instead of showing the code screen.
+  if (!sent) throw new HttpError(503, "Doğrulama kodu şu an gönderilemedi. Biraz sonra tekrar dene.", "MAIL_FAILED");
+  return { ticket, validMinutes };
+}
+
+/** Step 2: the right code opens the account and signs the captain in. */
+export async function verifySignup(app: FastifyInstance, input: SignupVerifyInput, ip: string) {
+  await signupVerifyIpLimiter.assert(ip);
+  const email = await verifySignupCode(input.ticket, input.code);
+
+  // Only the owner of the address gets this far, so this reveals nothing to others.
+  if (await authRepository.findByEmail(email)) throw conflict("Bu e-posta zaten kayıtlı");
   const passwordHash = await bcrypt.hash(input.password, 10);
-  const profile = await authRepository.createCaptain({
-    email: input.email,
-    passwordHash,
-    fullName: input.fullName,
-  });
+  const profile = await authRepository.createCaptain({ email, passwordHash, fullName: input.fullName });
   // No-op without a mail provider; never fails the signup.
   await sendSignupMails(profile, false);
   return issueSession(app, profile);

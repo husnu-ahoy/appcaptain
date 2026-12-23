@@ -588,6 +588,13 @@ textarea.cp-input { height: auto; min-height: 120px; padding: 14px 16px; line-he
 .cp-pw-rules [data-ok] .cp-icon { opacity: 1; }
 .cp-pw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .cp-auth-tabs { margin-bottom: 28px; }
+/* kaydın ikinci adımı: e-postadaki kod */
+.cp-code-lede { color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: 1.55; }
+.cp-code-lede b { color: var(--cp-ink); overflow-wrap: anywhere; }
+.cp-code-input { font-size: 24px; font-weight: 700; letter-spacing: 0.35em; font-variant-numeric: tabular-nums; }
+.cp-code-help { color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: 1.55; }
+.cp-code-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; }
+.cp-code-actions .cp-link:disabled { opacity: 0.55; cursor: default; }
 .cp-auth-switch { margin-top: 28px; color: var(--cp-muted); font-size: var(--cp-fs-body); }
 .cp-auth-note { margin-bottom: 16px; }
 .cp-hint .cp-link { font-size: inherit; }

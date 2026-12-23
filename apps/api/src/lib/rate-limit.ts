@@ -97,14 +97,19 @@ export class RateLimiter {
     private readonly log: (err: unknown) => void = (err) => console.error("rate-limit: store failed, allowing request", err)
   ) {}
 
-  /** Counts one hit for `subject` in every window; the strictest verdict wins. */
-  async hit(subject: string): Promise<RateLimitVerdict> {
+  /**
+   * Counts one hit for `subject` in every window; the strictest verdict wins.
+   * `strict`: a store error is thrown instead of letting the hit through, for
+   * short codes that are only safe while guesses are counted.
+   */
+  async hit(subject: string, { strict = false }: { strict?: boolean } = {}): Promise<RateLimitVerdict> {
     let worst: RateLimitVerdict = { ok: true, retryAfterMs: 0, count: 0 };
     for (const rule of this.rules) {
       let row: { count: number; windowStart: Date };
       try {
         row = await this.store(`${this.name}:${rule.ms}:${subject}`, rule.ms);
       } catch (err) {
+        if (strict) throw err;
         this.log(err);
         continue;
       }

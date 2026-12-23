@@ -34,6 +34,15 @@ export const supabase = createClient(
   }
 );
 
+/**
+ * Kayıt doğrulaması için ayrı istemci: oturumu saklamaz ve sayfaya duyurmaz. Kod kabul
+ * edilip şifre kaydedilene kadar site ziyaretçiyi giriş yapmış saymaz.
+ */
+export const createDetachedClient = () =>
+  createClient(url || "https://placeholder.supabase.co", anonKey || "placeholder-anon-key", {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "ahoy-signup" },
+  });
+
 /*
  * Şifre sıfırlama bağlantısıyla gelen kullanıcı (PASSWORD_RECOVERY) için işaret.
  * Dinleyici modül yüklenirken kurulur: Supabase adres çubuğundaki anahtarı

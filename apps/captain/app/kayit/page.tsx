@@ -1,15 +1,16 @@
 "use client";
 
 import { AuthLayout, Button } from "../../components/ds";
-import { captainSignupSchema, signupFormSchema, suggestEmailCorrection } from "@ahoy/shared";
+import { captainSignupSchema, signupFormSchema, suggestEmailCorrection, type SignupCodeDTO, type SignupInput } from "@ahoy/shared";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AuthTabs, GoogleEntry } from "../../components/auth/AuthEntry";
 import { useAuth } from "../../components/auth-provider";
 import { Alert, Field, Input } from "../../components/ui";
 import { PasswordInput, PasswordRules } from "../../components/forms/PasswordField";
+import { SignupCodeStep } from "../../components/auth/SignupCodeStep";
 import { api } from "../../lib/api";
-import { AuthError } from "../../lib/auth/client";
+import { AuthError, startSignup } from "../../lib/auth/client";
 
 type MailStatus = "ok" | "no-mail" | "unknown";
 
@@ -21,14 +22,15 @@ const FIELD_ORDER = ["fullName", "email", "password", "confirmPassword"];
 const domainOf = (email: string) => email.trim().toLowerCase().split("@").pop() ?? "";
 
 export default function SignupPage() {
-  const { signUp, isAuthenticated, loading, redirectAfterAuth } = useAuth();
+  const { isAuthenticated, loading, redirectAfterAuth } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
-  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
+  /** Kod gönderildiyse ikinci adım: kodun ait olduğu kayıt. */
+  const [pending, setPending] = useState<{ input: SignupInput; code: SignupCodeDTO } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
@@ -94,7 +96,6 @@ export default function SignupPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setAlreadyRegistered(false);
     setFieldErrors({});
 
     const parsed = signupFormSchema.safeParse({
@@ -119,10 +120,9 @@ export default function SignupPage() {
         showErrors({ email: NO_MAIL });
         return;
       }
-      await signUp(parsed.data.email, parsed.data.password, parsed.data.fullName);
-      await redirectAfterAuth();
+      const input = { email: parsed.data.email, password: parsed.data.password, fullName: parsed.data.fullName };
+      setPending({ input, code: await startSignup(input) });
     } catch (err) {
-      setAlreadyRegistered(err instanceof AuthError && err.status === 409);
       setError(err instanceof AuthError ? err.message : "Kayıt tamamlanamadı. Lütfen tekrar dene.");
     } finally {
       setBusy(false);
@@ -140,23 +140,18 @@ export default function SignupPage() {
       mascotMessage="Ahoy kaptan! İlk ilanını birlikte hazırlayalım."
       footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
+    {pending ? (
+      <SignupCodeStep
+        input={pending.input}
+        first={pending.code}
+        onBack={() => setPending(null)}
+      />
+    ) : (
+    <>
     <AuthTabs active="signup" />
     <GoogleEntry disabled={busy} onError={setError} />
     <form ref={formRef} onSubmit={handleSubmit} className="cp-form" noValidate>
-      {error && !alreadyRegistered ? <Alert variant="danger">{error}</Alert> : null}
-      {alreadyRegistered ? (
-        <Alert variant="warning">
-          Bu e-postayla zaten bir hesap var.{" "}
-          <Link href="/giris" className="cp-link">
-            Giriş yap
-          </Link>{" "}
-          ya da{" "}
-          <Link href="/sifremi-unuttum" className="cp-link">
-            yeni şifre iste
-          </Link>
-          .
-        </Alert>
-      ) : null}
+      {error ? <Alert variant="danger">{error}</Alert> : null}
       <Field label="Ad Soyad" error={fieldErrors.fullName}>
         <Input
           name="fullName"
@@ -242,6 +237,8 @@ export default function SignupPage() {
           Giriş yap
         </Link>
       </p>
+    </>
+    )}
     </AuthLayout>
   );
 }

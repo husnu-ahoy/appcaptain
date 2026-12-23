@@ -24,7 +24,8 @@ const stub = (target: unknown) => target as Stubbed;
 const PUBLIC = new Set([
   "GET /",
   "GET /health",
-  "POST /api/v1/auth/signup",
+  "POST /api/v1/auth/signup/start",
+  "POST /api/v1/auth/signup/verify",
   "POST /api/v1/auth/email-check",
   "POST /api/v1/auth/login",
   "POST /api/v1/auth/google",

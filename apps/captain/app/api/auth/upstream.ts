@@ -34,7 +34,8 @@ export async function callAuthApi(
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const data = await res.json().catch(() => null);
-    if (res.status >= 500 || !data) {
+    // "Kod gönderilemedi" kaptana olduğu gibi söylenir; öteki sunucu hataları genel mesajla.
+    if ((res.status >= 500 && data?.code !== "MAIL_FAILED") || !data) {
       console.error(`captain auth: ${path} answered ${res.status}`);
       return { ok: false, status: 503, data: UNAVAILABLE };
     }

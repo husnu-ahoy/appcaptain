@@ -1,6 +1,6 @@
 "use client";
 
-import type { AuthUserDTO } from "@ahoy/shared";
+import type { AuthUserDTO, SignupVerifyInput } from "@ahoy/shared";
 import { useRouter } from "next/navigation";
 import {
   createContext,
@@ -17,7 +17,7 @@ import {
   login as authLogin,
   logoutSession,
   refreshSession,
-  signup as authSignup,
+  verifySignup as authVerifySignup,
 } from "../lib/auth/client";
 import { clearSignedOutReason, onSessionExpired, onSessionIdle, rememberSignedOutReason } from "../lib/auth/session-events";
 import {
@@ -36,7 +36,8 @@ interface AuthContextValue {
   loading: boolean;
   isAuthenticated: boolean;
   signIn: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
-  signUp: (email: string, password: string, fullName: string) => Promise<void>;
+  /** Kaydın son adımı: e-postadaki kod hesabı açar ve giriş yapar. */
+  verifySignUp: (email: string, input: SignupVerifyInput) => Promise<void>;
   /** Google dönüşünde: Supabase erişim anahtarını panel oturumuna çevirir. */
   signInWithGoogle: (accessToken: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -162,8 +163,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session.user);
         setIsAuthenticated(true);
       },
-      async signUp(email, password, fullName) {
-        const session = await authSignup({ email, password, fullName });
+      async verifySignUp(email, input) {
+        const session = await authVerifySignup(email, input);
         recordActivity(true);
         clearSignedOutReason();
         setUser(session.user);

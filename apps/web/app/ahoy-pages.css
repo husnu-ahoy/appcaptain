@@ -1180,6 +1180,10 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
 .sh-auth-pw button { position: absolute; top: 50%; right: 8px; display: grid; place-items: center; width: 40px; height: 40px; border: none; border-radius: 10px; background: none; color: #6A6A6A; transform: translateY(-50%); cursor: pointer; }
 .sh-auth-pw button:hover { background: #F5F5F5; color: var(--sh-ink); }
 .sh-auth-forgot { align-self: flex-start; margin-top: -2px; font-size: 14px; }
+.sh-auth-link:disabled, .sh-auth-email button:disabled, .sh-auth-back:disabled { opacity: 0.5; cursor: default; }
+.sh-auth-code { font-size: 24px; font-weight: 700; letter-spacing: 0.35em; font-variant-numeric: tabular-nums; }
+.sh-auth-hint { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: -4px 0 0; font-size: 13.5px; line-height: 20px; color: #6A6A6A; }
+.sh-auth-hint .is-ok { color: #1E7A4C; font-weight: 600; }
 .sh-auth-error { padding: 12px 14px; border-radius: 12px; background: #FDEEEC; color: #B4321F; font-size: 14px; font-weight: 600; line-height: 20px; }
 
 /* Cloudflare Turnstile (components/sh/Turnstile.tsx) — kutu, widget yüklenene kadar yerini tutar */

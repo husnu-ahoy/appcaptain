@@ -39,10 +39,10 @@ dosyanın içeriğinin tamamını "Message body" alanına yapıştırın.
 | Reset password | `AhoyBoat şifreni sıfırla` | `reset-password.html` |
 | Reauthentication | `AhoyBoat doğrulama kodun` | `reauthentication.html` |
 
-`Confirm sign up` ve `Magic link or OTP` şablonlarında hem kod (`{{ .Token }}`) hem bağlantı
-(`{{ .ConfirmationURL }}`) vardır: yeni bir kullanıcı kodla doğrulama yaparken
-Supabase "Confirm sign up" şablonunu, kayıtlı bir kullanıcı için "Magic link or OTP"
-şablonunu kullanır.
+`Confirm sign up` yalnız kod (`{{ .Token }}`) içerir: kayıt penceresi bu kodu ister.
+Bağlantı bilerek yok; e-posta güvenlik tarayıcıları bağlantıyı misafirden önce açabilir.
+**Bu şablon yapıştırılmadan web kaydı tamamlanamaz** (eski şablonda kod yoksa).
+`Magic link or OTP` şablonunda hem kod hem bağlantı (`{{ .ConfirmationURL }}`) vardır.
 
 "Change email address" ve "Invite user" şablonları kullanılmıyor: web'de e-posta
 değiştirme bilerek yok, müşteriler davetle eklenmiyor.
@@ -51,5 +51,7 @@ değiştirme bilerek yok, müşteriler davetle eklenmiyor.
 
 - **Authentication → Sign In / Providers → Email**: "Confirm email" açık kalmalı. API,
   oturumdaki e-postayı doğrulanmış kabul eder.
+- Aynı ekranda: "Email OTP Length" `6`, "Email OTP Expiration" `900` (15 dakika; şifre
+  sıfırlama bağlantısı da aynı süreyi kullanır), "Minimum password length" `8`.
 - Kendi adresinizle web'de kayıt olun ve şifre sıfırlamayı deneyin. E-postalar
   AhoyBoat tasarımıyla ve `noreply@ahoyboat.com` adresinden gelmeli.

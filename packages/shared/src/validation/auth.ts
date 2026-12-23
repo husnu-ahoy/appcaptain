@@ -25,6 +25,21 @@ export const captainSignupSchema = z.object({
   fullName: z.string().trim().min(2, "Ad soyad en az 2 karakter").max(120),
 });
 
+/** Step 2 of the captain sign-up: the code from the e-mail. The address comes from the ticket. */
+export const captainSignupVerifySchema = captainSignupSchema.omit({ email: true }).extend({
+  ticket: z.string().min(20).max(1200),
+  code: z.string().trim().regex(/^\d{6}$/, "E-postandaki 6 haneli kodu gir"),
+});
+
+export type SignupVerifyInput = z.infer<typeof captainSignupVerifySchema>;
+
+/** Answer to step 1. The same whether or not the address already has an account. */
+export interface SignupCodeDTO {
+  ticket: string;
+  /** Minutes the code stays valid. */
+  validMinutes: number;
+}
+
 export const signupFormSchema = captainSignupSchema
   .extend({
     confirmPassword: z.string(),

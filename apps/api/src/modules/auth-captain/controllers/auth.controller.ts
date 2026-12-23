@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { captainGoogleSchema, captainLoginSchema, logoutSchema, captainSignupSchema, passwordSchema } from "@ahoy/shared";
+import { captainGoogleSchema, captainLoginSchema, logoutSchema, captainSignupSchema, captainSignupVerifySchema, passwordSchema } from "@ahoy/shared";
 import { z } from "zod";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import * as captainInvite from "../services/captain-invite.service.js";
@@ -79,7 +79,7 @@ function clearRefreshCookie(reply: FastifyReply) {
   reply.clearCookie(service.REFRESH_COOKIE, { path: "/" });
 }
 
-function sessionResponse(reply: FastifyReply, session: Awaited<ReturnType<typeof service.signup>>) {
+function sessionResponse(reply: FastifyReply, session: Awaited<ReturnType<typeof service.login>>) {
   setRefreshCookie(reply, session.refreshToken, session.session);
   return {
     accessToken: session.accessToken,
@@ -90,9 +90,15 @@ function sessionResponse(reply: FastifyReply, session: Awaited<ReturnType<typeof
 }
 
 export async function captainAuthRoutes(app: FastifyInstance) {
-  app.post("/auth/signup", async (req, reply) => {
+  // Sign-up in two steps: the form e-mails a code, the code opens the account.
+  app.post("/auth/signup/start", async (req, reply) => {
     const body = parseDetailed(captainSignupSchema, req.body);
-    const session = await withRetryAfter(reply, service.signup(app, body, req.ip));
+    return reply.code(202).send(await withRetryAfter(reply, service.startSignup(body, req.ip)));
+  });
+
+  app.post("/auth/signup/verify", async (req, reply) => {
+    const body = parseDetailed(captainSignupVerifySchema, req.body);
+    const session = await withRetryAfter(reply, service.verifySignup(app, body, req.ip));
     return reply.code(201).send(sessionResponse(reply, session));
   });
 
