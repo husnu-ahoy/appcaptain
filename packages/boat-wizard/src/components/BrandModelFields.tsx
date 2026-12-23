@@ -39,7 +39,6 @@ export function BrandModelFields({
   onChange,
   onPendingRequestChange,
   isGulet,
-  allowCustomBuilt = false,
   fieldErrors,
 }: {
   boatTypeKey: string;
@@ -47,8 +46,6 @@ export function BrandModelFields({
   onChange: (key: string, value: string) => void;
   onPendingRequestChange?: (request: BrandModelPendingRequest | null) => void;
   isGulet: boolean;
-  /** Marka listesinde "Özel yapım" seçeneği (İstanbul ilanları). */
-  allowCustomBuilt?: boolean;
   fieldErrors?: FieldErrorsMap;
 }) {
   const [brands, setBrands] = useState<BoatBrandDTO[]>([]);
@@ -62,7 +59,7 @@ export function BrandModelFields({
   const [selectedBrandId, setSelectedBrandId] = useState("");
 
   const customBuilt =
-    allowCustomBuilt && !isGulet && (values.manufacturer_brand ?? "").trim() === CUSTOM_BUILT_BRAND_NAME;
+    !isGulet && (values.manufacturer_brand ?? "").trim() === CUSTOM_BUILT_BRAND_NAME;
 
   // Özel yapımda model de bellidir; "listede yok" modu kapanır.
   useEffect(() => {
@@ -287,7 +284,7 @@ export function BrandModelFields({
             <option value="">
               {!catalogReady ? "Yükleniyor…" : "Marka seçin…"}
             </option>
-            {allowCustomBuilt ? <option value={CUSTOM_BUILT_OPTION}>{CUSTOM_BUILT_BRAND_NAME}</option> : null}
+            <option value={CUSTOM_BUILT_OPTION}>{CUSTOM_BUILT_BRAND_NAME}</option>
             {brandGroups.length > 1
               ? brandGroups.map(([category, items]) => (
                   <optgroup key={category} label={BOAT_BRAND_CATEGORY_LABELS[category]}>

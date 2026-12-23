@@ -720,7 +720,6 @@ export function BoatTypeFeaturesStep({
               boatTypeKey={boatTypeKey}
               values={values}
               isGulet={isGuletBoatType(boatTypeKey)}
-              allowCustomBuilt={istanbul}
               fieldErrors={fieldErrors}
               onChange={updateValue}
               onPendingRequestChange={(req) => {
