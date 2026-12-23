@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { Prisma, prisma } from "@ahoy/database";
+import { createBoatSchema } from "@ahoy/shared";
 import { createAuditLog } from "../audit.js";
 import { badRequest, conflict, HttpError, notFound } from "../../../lib/errors.js";
 import { parseDetailed } from "../../../lib/validate.js";
@@ -234,14 +235,16 @@ export async function adminCaptainsRoutes(app: FastifyInstance) {
 
   app.post("/captains/:id/boats", async (req, reply) => {
     const id = idParam(req);
+    // Region first, as in the captain panel: it decides which listing flow opens.
+    const { market } = parseDetailed(createBoatSchema, req.body ?? {});
     await loadCaptain(id);
-    const boat = await onboarding.createDraft(id);
+    const boat = await onboarding.createDraft(id, market);
     await createAuditLog({
       adminId: req.adminUser!.id,
       action: "BOAT_CREATED_FOR_CAPTAIN",
       targetType: "Boat",
       targetId: boat.id,
-      metadata: { ownerId: id },
+      metadata: { ownerId: id, market: market ?? null },
       ip: req.ip,
     });
     return reply.code(201).send(boat);

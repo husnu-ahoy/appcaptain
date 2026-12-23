@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { authRepository, prisma } from "@ahoy/database";
+import { authRepository, prisma, type Prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { sendPasswordResetEmail, sendOwnerWarningEmail } from "../../../lib/email.js";
@@ -15,6 +15,42 @@ const guestSuspendSchema = z.object({
   suspend: z.boolean(),
   permanent: z.boolean().optional(),
 });
+
+/** Name, phone and totals of the guests with these addresses, in the given order. */
+async function summarizeGuests(emails: string[]) {
+  const rows = await prisma.booking.findMany({
+    where: { guestEmail: { in: emails } },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      guestEmail: true,
+      guestName: true,
+      guestPhone: true,
+      createdAt: true,
+      bookingPayment: { select: { status: true, amount: true } },
+    },
+  });
+  return emails.flatMap((email) => {
+    const mine = rows.filter((r) => r.guestEmail === email);
+    const latest = mine[0];
+    if (!latest) return [];
+    const paid = mine.reduce(
+      (sum, { bookingPayment: p }) => sum + (p && (p.status === "PAID" || p.status === "PAYOUT_SENT") ? p.amount : 0),
+      0
+    );
+    return [
+      {
+        id: latest.id,
+        email,
+        name: latest.guestName,
+        phone: mine.find((r) => r.guestPhone)?.guestPhone ?? null,
+        bookingCount: mine.length,
+        paid,
+        lastBookingAt: latest.createdAt,
+      },
+    ];
+  });
+}
 
 export async function adminUsersRoutes(app: FastifyInstance) {
   // List boat owners with search + status filter
@@ -106,12 +142,13 @@ export async function adminUsersRoutes(app: FastifyInstance) {
         },
       },
     });
-    if (!profile) throw new HttpError(404, "User not found", "NOT_FOUND");
+    if (!profile) throw new HttpError(404, "Kullanıcı bulunamadı.", "NOT_FOUND");
 
     // Aggregate earnings from BookingPayment (captainId is a UUID string)
     const [earningsAgg, recentPayments] = await Promise.all([
       prisma.bookingPayment.aggregate({
-        where: { captainId: id },
+        // Money that was really collected: unpaid, failed and refunded payments are not earnings.
+        where: { captainId: id, status: { in: ["PAID", "PAYOUT_SENT"] } },
         _sum: { amount: true, commission: true, netAmount: true },
         _count: { id: true },
       }),
@@ -174,10 +211,10 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   app.patch("/users/:id/badge", { onRequest: [app.requireAdminPermission("users.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ badge: z.string().max(64).nullable() }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const profile = await prisma.profile.findUnique({ where: { id } });
-    if (!profile) throw new HttpError(404, "User not found", "NOT_FOUND");
+    if (!profile) throw new HttpError(404, "Kullanıcı bulunamadı.", "NOT_FOUND");
 
     const updated = await prisma.profile.update({
       where: { id },
@@ -201,11 +238,11 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   app.post("/users/:id/warn", { onRequest: [app.requireAdminPermission("users.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ message: z.string().min(1).max(2000) }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const profile = await prisma.profile.findUnique({ where: { id } });
-    if (!profile) throw new HttpError(404, "User not found", "NOT_FOUND");
-    if (!profile.email) throw new HttpError(400, "Owner has no email address", "BAD_REQUEST");
+    if (!profile) throw new HttpError(404, "Kullanıcı bulunamadı.", "NOT_FOUND");
+    if (!profile.email) throw new HttpError(400, "Kaptanın e-posta adresi yok.", "BAD_REQUEST");
 
     const emailSent = await sendOwnerWarningEmail({
       to: profile.email,
@@ -227,154 +264,65 @@ export async function adminUsersRoutes(app: FastifyInstance) {
 
   // ── Guest user (User model) endpoints ────────────────────────────────
 
-  // List guest users with filters: search, status, dateFrom, dateTo, country
+  // Guests are the people behind booking requests: customer accounts live in Supabase Auth, and
+  // the old User table is never written to. One row per e-mail address, newest request first.
   app.get("/users/guests", { onRequest: [app.requireAdminPermission("users.read")] }, async (req) => {
-    const query = req.query as {
-      search?: string;
-      status?: string;
-      dateFrom?: string;
-      dateTo?: string;
-      country?: string;
-      page?: string;
-      limit?: string;
-    };
-
+    const query = req.query as { search?: string; page?: string; limit?: string };
     const { page, limit, skip } = pageParams(query);
+    const contains = { contains: query.search?.trim(), mode: "insensitive" as const };
+    const where: Prisma.BookingWhereInput = contains.contains
+      ? { OR: [{ guestEmail: contains }, { guestName: contains }, { guestPhone: contains }] }
+      : {};
 
-    type WhereClause = {
-      OR?: { email?: { contains: string; mode: "insensitive" }; name?: { contains: string; mode: "insensitive" }; phone?: { contains: string; mode: "insensitive" } }[];
-      isSuspended?: boolean;
-      bannedAt?: { not: null } | null;
-      createdAt?: { gte?: Date; lte?: Date };
-      country?: { contains: string; mode: "insensitive" };
-    };
-
-    const where: WhereClause = {};
-
-    if (query.search) {
-      where.OR = [
-        { email: { contains: query.search, mode: "insensitive" } },
-        { name: { contains: query.search, mode: "insensitive" } },
-        { phone: { contains: query.search, mode: "insensitive" } },
-      ];
-    }
-
-    if (query.status === "active") {
-      where.isSuspended = false;
-    } else if (query.status === "suspended") {
-      where.isSuspended = true;
-      where.bannedAt = null;
-    } else if (query.status === "banned") {
-      where.bannedAt = { not: null };
-    }
-
-    if (query.dateFrom || query.dateTo) {
-      where.createdAt = {};
-      if (query.dateFrom) where.createdAt.gte = new Date(query.dateFrom);
-      if (query.dateTo) where.createdAt.lte = new Date(query.dateTo);
-    }
-
-    if (query.country) {
-      where.country = { contains: query.country, mode: "insensitive" };
-    }
-
-    const [items, total] = await Promise.all([
-      prisma.user.findMany({
+    const [groups, all] = await Promise.all([
+      prisma.booking.groupBy({
+        by: ["guestEmail"],
         where,
+        _max: { createdAt: true },
+        orderBy: { _max: { createdAt: "desc" } },
         skip,
         take: limit,
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          phone: true,
-          country: true,
-          role: true,
-          isSuspended: true,
-          bannedAt: true,
-          createdAt: true,
-          _count: { select: { reservations: true, reviews: true } },
-        },
       }),
-      prisma.user.count({ where }),
+      prisma.booking.groupBy({ by: ["guestEmail"], where }),
     ]);
-
-    return { items, total, page, limit };
+    const items = await summarizeGuests(groups.map((g) => g.guestEmail));
+    return { items, total: all.length, page, limit };
   });
 
-  // Get single guest user detail with reservations, spending stats, and reviews
+  // One guest and their bookings, addressed by any of those bookings.
   app.get("/users/guests/:id", { onRequest: [app.requireAdminPermission("users.read")] }, async (req) => {
     const { id } = req.params as { id: string };
-
-    const user = await prisma.user.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        phone: true,
-        country: true,
-        role: true,
-        isSuspended: true,
-        bannedAt: true,
-        createdAt: true,
-        reservations: {
-          orderBy: { createdAt: "desc" },
-          take: 50,
-          select: {
-            id: true,
-            startDate: true,
-            endDate: true,
-            guests: true,
-            totalPrice: true,
-            status: true,
-            createdAt: true,
-            boat: { select: { id: true, title: true } },
-          },
+    const booking = await prisma.booking.findUnique({ where: { id }, select: { guestEmail: true } });
+    if (!booking) throw new HttpError(404, "Misafir bulunamadı", "NOT_FOUND");
+    const [[guest], bookings] = await Promise.all([
+      summarizeGuests([booking.guestEmail]),
+      prisma.booking.findMany({
+        where: { guestEmail: booking.guestEmail },
+        orderBy: { createdAt: "desc" },
+        take: 100,
+        select: {
+          id: true,
+          startDate: true,
+          endDate: true,
+          guestCount: true,
+          totalPrice: true,
+          currency: true,
+          status: true,
+          boat: { select: { id: true, title: true } },
         },
-        reviews: {
-          orderBy: { createdAt: "desc" },
-          take: 50,
-          select: {
-            id: true,
-            rating: true,
-            comment: true,
-            createdAt: true,
-            boat: { select: { id: true, title: true } },
-          },
-        },
-        _count: { select: { reservations: true, reviews: true } },
-      },
-    });
-
-    if (!user) throw new HttpError(404, "User not found", "NOT_FOUND");
-
-    const spending = await prisma.reservation.aggregate({
-      where: { customerId: id, status: { in: ["COMPLETED", "CONFIRMED"] } },
-      _sum: { totalPrice: true },
-    });
-
-    return {
-      user: {
-        ...user,
-        stats: {
-          reservationCount: user._count.reservations,
-          reviewCount: user._count.reviews,
-          totalSpending: Number(spending._sum?.totalPrice ?? 0),
-        },
-      },
-    };
+      }),
+    ]);
+    return { guest, bookings };
   });
 
   // Suspend / permanently ban / unsuspend a guest user
   app.patch("/users/guests/:id/suspend", { onRequest: [app.requireAdminPermission("users.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = guestSuspendSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const user = await prisma.user.findUnique({ where: { id } });
-    if (!user) throw new HttpError(404, "User not found", "NOT_FOUND");
+    if (!user) throw new HttpError(404, "Kullanıcı bulunamadı.", "NOT_FOUND");
 
     const updated = await prisma.user.update({
       where: { id },
@@ -403,7 +351,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
     const { id } = req.params as { id: string };
 
     const user = await prisma.user.findUnique({ where: { id } });
-    if (!user) throw new HttpError(404, "User not found", "NOT_FOUND");
+    if (!user) throw new HttpError(404, "Kullanıcı bulunamadı.", "NOT_FOUND");
 
     const token = randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h
@@ -435,10 +383,10 @@ export async function adminUsersRoutes(app: FastifyInstance) {
   app.patch("/users/:id/suspend", { onRequest: [app.requireAdminPermission("users.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = suspendSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const profile = await prisma.profile.findUnique({ where: { id } });
-    if (!profile) throw new HttpError(404, "User not found", "NOT_FOUND");
+    if (!profile) throw new HttpError(404, "Kullanıcı bulunamadı.", "NOT_FOUND");
 
     const updated = await prisma.profile.update({
       where: { id },

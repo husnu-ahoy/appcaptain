@@ -1,9 +1,17 @@
 "use client";
 
-import { Alert, AuthLayout, Button, Field, Input } from "@ahoy/ui";
+import { Alert, AuthLayout, Button, Field, Input } from "@ahoy/ui/panel";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiError } from "../../lib/api";
+
+/** Back to the page the session ended on; only addresses of this panel are followed. */
+function nextPath(): string {
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (!next) return "/boats";
+  const url = new URL(next, window.location.origin);
+  return url.origin === window.location.origin && url.pathname !== "/login" ? url.pathname + url.search : "/boats";
+}
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -18,7 +26,7 @@ export default function AdminLoginPage() {
     setError(null);
     try {
       await api.login(email, password);
-      router.push("/boats");
+      router.push(nextPath());
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Giriş başarısız");
     } finally {
@@ -29,6 +37,7 @@ export default function AdminLoginPage() {
   return (
     <AuthLayout
       tag="Admin"
+      imageSrc="/auth-hero.webp"
       title="Yönetim paneline giriş"
       subtitle="İlan onayları, rezervasyonlar, kullanıcılar ve finans tek yerde."
       imageTitle="Ahoy Boat operasyon merkezi"

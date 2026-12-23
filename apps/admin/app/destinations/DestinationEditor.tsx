@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AreaEditor, Button, Field, Input, Select, Textarea, type AreaEditorValue } from "@ahoy/ui";
+import { AreaEditor, type AreaEditorValue } from "@ahoy/ui";
+import { Alert, Button, Field, Icon, Input, Select, SkeletonRows, Textarea } from "@ahoy/ui/panel";
+import { confirmDialog } from "../../components/dialogs";
+import { useLeaveGuard } from "../../lib/use-leave-guard";
 import {
   DESTINATION_KINDS,
   DESTINATION_KIND_LABELS,
@@ -161,6 +164,12 @@ export default function DestinationEditor({ id }: { id?: string }) {
   const [preview, setPreview] = useState<AreaPreview | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const leavingRef = useRef(false);
+
+  /** After a cover or status change: fresh server state, but the text being typed stays. */
+  async function refresh(destinationId: string) {
+    setLoaded((await destinationsApi.get(destinationId)).destination);
+  }
 
   async function reload(destinationId: string) {
     const [{ destination }, list] = await Promise.all([destinationsApi.get(destinationId), destinationsApi.list()]);
@@ -224,6 +233,8 @@ export default function DestinationEditor({ id }: { id?: string }) {
   const input = useMemo(() => toInput(form), [form]);
   const dirty = savedJson === null || JSON.stringify(input) !== savedJson;
   const texts = destinationTexts(input.content, "tr");
+  const unsaved = id ? savedJson !== null && dirty : form.tr.name.trim() !== "" || form.tr.body.trim() !== "";
+  useLeaveGuard(unsaved, leavingRef);
 
   // A destination cannot sit under itself or under one of its own children.
   const parentOptions = useMemo(() => {
@@ -280,6 +291,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
       const body = destinationInputSchema.parse(input);
       if (!id) {
         const created = await destinationsApi.create(body);
+        leavingRef.current = true;
         router.replace(`/destinations/${created.id}?yeni=1`);
         return created.id;
       }
@@ -308,7 +320,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
     try {
       if (next === "publish") await destinationsApi.publish(targetId);
       else await destinationsApi.unpublish(targetId);
-      await reload(targetId);
+      await refresh(targetId);
       setNotice(next === "publish" ? "Yayınlandı. Sayfa birkaç dakika içinde sitede." : "Yayından kaldırıldı; sayfa artık görünmüyor.");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "İşlem başarısız.");
@@ -332,10 +344,17 @@ export default function DestinationEditor({ id }: { id?: string }) {
 
   async function remove() {
     if (!id || !loaded) return;
-    if (!window.confirm(`"${texts.name}" silinsin mi? Sayfası kaldırılır; alt destinasyonları yerinde kalır.`)) return;
+    const ok = await confirmDialog({
+      title: `${texts.name} silinsin mi?`,
+      text: "Sayfası kaldırılır, alt destinasyonları yerinde kalır.",
+      confirmLabel: "Sil",
+      danger: true,
+    });
+    if (!ok) return;
     setBusy("delete");
     try {
       await destinationsApi.remove(id);
+      leavingRef.current = true;
       router.push("/destinations");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Silinemedi.");
@@ -351,7 +370,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
     setError(null);
     try {
       await destinationsApi.uploadCover(id, file);
-      await reload(id);
+      await refresh(id);
       setNotice("Kapak görseli yüklendi.");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Görsel yüklenemedi.");
@@ -366,7 +385,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
     setBusy("cover");
     try {
       await destinationsApi.removeCover(id);
-      await reload(id);
+      await refresh(id);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Görsel kaldırılamadı.");
     } finally {
@@ -382,7 +401,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
     );
   }
   if (id && !loaded) {
-    return error ? <Alert>{error}</Alert> : <div className="py-12 text-center text-gray-400">Yükleniyor…</div>;
+    return error ? <Alert>{error}</Alert> : <SkeletonRows count={6} />;
   }
 
   const status = loaded?.status ?? "DRAFT";
@@ -393,31 +412,32 @@ export default function DestinationEditor({ id }: { id?: string }) {
   return (
     <div className="max-w-[1100px] space-y-5">
       <div>
-        <Link href="/destinations" className="mb-2 inline-block text-sm text-gray-400 hover:text-gray-600">
-          ← Destinasyonlar
+        <Link href="/destinations" className="cp-link mb-3">
+          <Icon name="arrow-left" className="cp-icon--sm" />
+          Destinasyonlar
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">
+            <h1 className="cp-title">
               {id ? texts.name : "Yeni destinasyon"}
             </h1>
-            <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${status === "PUBLISHED" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}>
+            <span className={`cp-tag ${status === "PUBLISHED" ? "cp-tag--success" : "cp-tag--neutral"}`}>
               {status === "PUBLISHED" ? "Yayında" : "Taslak"}
             </span>
             {dirty && id ? <span className="text-xs font-medium text-amber-700">Kaydedilmemiş değişiklik var</span> : null}
           </div>
           <div className="flex flex-wrap gap-2">
             {id ? (
-              <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void openPreview()}>
+              <Button type="button" variant="secondary" disabled={busy !== null} onClick={() => void openPreview()}>
                 Önizle
               </Button>
             ) : null}
             {id && status === "PUBLISHED" ? (
-              <Button type="button" variant="outline" loading={busy === "unpublish"} disabled={busy !== null} onClick={() => void publish("unpublish")}>
+              <Button type="button" variant="secondary" loading={busy === "unpublish"} disabled={busy !== null} onClick={() => void publish("unpublish")}>
                 Yayından kaldır
               </Button>
             ) : (
-              <Button type="button" variant="outline" loading={busy === "publish"} disabled={busy !== null} onClick={() => void publish("publish")}>
+              <Button type="button" variant="secondary" loading={busy === "publish"} disabled={busy !== null} onClick={() => void publish("publish")}>
                 {dirty ? "Kaydet ve yayınla" : "Yayınla"}
               </Button>
             )}
@@ -431,9 +451,9 @@ export default function DestinationEditor({ id }: { id?: string }) {
       {error ? <Alert>{error}</Alert> : null}
       {notice ? <Alert variant="success">{notice}</Alert> : null}
 
-      <section className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 shadow-card sm:p-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700">Genel</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <section className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 sm:p-6">
+        <h2 className="cp-admin-h">Genel</h2>
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
           <Field label="Ad" required error={err("content.tr.name")}>
             <Input value={form.tr.name} onChange={(e) => setLocaleField("tr", "name", e.target.value)} placeholder="Göcek" error={!!err("content.tr.name")} />
           </Field>
@@ -480,9 +500,9 @@ export default function DestinationEditor({ id }: { id?: string }) {
         </div>
       </section>
 
-      <section className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 shadow-card sm:p-6">
+      <section className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700">Bölge</h2>
+          <h2 className="cp-admin-h">Bölge</h2>
           <p className="text-sm text-gray-600" aria-live="polite">
             {preview
               ? `Bu alanda ${preview.boatCount} yayındaki tekne var${preview.boats.some((b) => b.status !== "ACTIVE") ? ` (+${preview.boats.filter((b) => b.status !== "ACTIVE").length} yayında olmayan)` : ""}.`
@@ -521,8 +541,8 @@ export default function DestinationEditor({ id }: { id?: string }) {
         ) : null}
       </section>
 
-      <section className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 shadow-card sm:p-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700">Kapak görseli</h2>
+      <section className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 sm:p-6">
+        <h2 className="cp-admin-h">Kapak görseli</h2>
         {!id ? (
           <p className="text-sm text-gray-500">Önce taslak olarak kaydet; sonra kapak görseli yükleyebilirsin.</p>
         ) : (
@@ -536,7 +556,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
             <div className="space-y-2">
               <input ref={fileRef} type="file" accept={ACCEPTED_COVER.join(",")} className="hidden" onChange={(e) => e.target.files?.[0] && void uploadCover(e.target.files[0])} />
               <div className="flex gap-2">
-                <Button type="button" variant="outline" loading={busy === "cover"} disabled={busy !== null} onClick={() => fileRef.current?.click()}>
+                <Button type="button" variant="secondary" loading={busy === "cover"} disabled={busy !== null} onClick={() => fileRef.current?.click()}>
                   {loaded?.coverImageUrl ? "Görseli değiştir" : "Görsel yükle"}
                 </Button>
                 {loaded?.coverImageUrl ? (
@@ -551,9 +571,9 @@ export default function DestinationEditor({ id }: { id?: string }) {
         )}
       </section>
 
-      <section className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 shadow-card sm:p-6">
+      <section className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700">Sayfa metni</h2>
+          <h2 className="cp-admin-h">Sayfa metni</h2>
           <div className="inline-flex rounded-full border border-gray-200 bg-white p-1" role="tablist" aria-label="Dil">
             {(["tr", "en"] as const).map((x) => (
               <button
@@ -572,7 +592,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
         {locale === "en" ? (
           <p className="text-sm text-gray-500">İngilizce metin, sitenin İngilizce sürümü için saklanır. Boş bırakılırsa o sürümde Türkçe gösterilir.</p>
         ) : null}
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {locale === "en" ? (
             <Field label="Name" error={err("content.en.name")}>
               <Input value={l.name} onChange={(e) => setLocaleField("en", "name", e.target.value)} placeholder="Göcek" />
@@ -582,7 +602,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
             <Input value={l.title} onChange={(e) => setLocaleField(locale, "title", e.target.value)} placeholder={`${texts.name} tekne kiralama`} />
           </Field>
           {locale === "tr" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
               <Field
                 label="Adın -de hâli"
                 hint={`Sayfa başlıklarında: “${texts.nameIn} kiralık tekneler”. Boşsa kurala göre yazılır; “Eminönü'nde” gibi istisnaları buraya yaz.`}
@@ -605,7 +625,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
           >
             <Textarea value={l.body} onChange={(e) => setLocaleField(locale, "body", e.target.value)} rows={12} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <Field label={counted("SEO başlığı", l.seoTitle, DESTINATION_LIMITS.seoTitle)} error={err(`content.${locale}.seoTitle`)}>
               <Input value={l.seoTitle} onChange={(e) => setLocaleField(locale, "seoTitle", e.target.value)} placeholder={texts.seoTitle} />
             </Field>
@@ -645,7 +665,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
             ))}
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={form.faq[locale].length >= DESTINATION_LIMITS.faqItems}
               onClick={() => setFaq(locale, [...form.faq[locale], { q: "", a: "" }])}
             >
@@ -665,7 +685,7 @@ export default function DestinationEditor({ id }: { id?: string }) {
 
       {id ? (
         <div className="flex justify-end">
-          <Button type="button" variant="ghost" className="text-danger-600" disabled={busy !== null} onClick={() => void remove()}>
+          <Button type="button" variant="danger" disabled={busy !== null} onClick={() => void remove()}>
             Destinasyonu sil
           </Button>
         </div>

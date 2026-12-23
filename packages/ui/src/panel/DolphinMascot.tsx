@@ -2,7 +2,7 @@
  * AhoyBoat maskotu, kaptan şapkalı yunus: el sallar, megafonla seslenir.
  * Sitedeki çizimin (apps/web/components/sh/DolphinMascot.tsx, "wave" hali) panel kopyası;
  * çizgiler ve renkler oradakiyle aynı kalmalı. Renkler logodaki gibi çizime ait (token değil).
- * Süs görseldir (aria-hidden); boyut `className` ile verilir (kare kutu). Hareket: app/ds.css (.cp-dm-*).
+ * Süs görseldir (aria-hidden); boyut `className` ile verilir (kare kutu). Hareket: packages/ui/src/panel/ds.css (.cp-dm-*).
  */
 const NAVY = "#0C2C45";
 const TQ = "#00B4D8";

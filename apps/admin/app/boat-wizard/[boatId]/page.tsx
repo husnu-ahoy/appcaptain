@@ -9,7 +9,7 @@ import {
   type SerializedBoat,
   type WizardFinishContext,
 } from "@ahoy/boat-wizard";
-import { Alert, Button, Spinner } from "@ahoy/ui";
+import { Alert, Button, Spinner } from "@ahoy/ui/panel";
 import { api, CAPTAIN_MANAGER_ROLES } from "../../../lib/api";
 import { adminBoatWizardApi, finishBoat } from "../../../lib/boat-wizard-api";
 
@@ -94,7 +94,7 @@ export default function AdminBoatWizardPage({ params }: { params: Promise<{ boat
         <Alert variant="info">
           <strong>{ctx.captainName}</strong> adına ilan düzenliyorsun
           {ctx.captainEmail ? <> ({ctx.captainEmail})</> : null}. Kaptan panelindeki adımların aynısı; her adım
-          kaptanın ilanına kaydedilir ve denetim kaydına yazılır.
+          kaptanın ilanına kaydedilir.
         </Alert>
       }
       statusMessages={{
@@ -135,7 +135,7 @@ function AdminFinishPanel({ boat, setBoat, ctx }: WizardFinishContext & { ctx: W
 
   if (boat.status === "ACTIVE") {
     return (
-      <section className="rounded-card border border-emerald-200 bg-emerald-50/60 p-5 sm:p-6">
+      <section className="rounded-card border border-gray-200 bg-white p-5 sm:p-6">
         <p className="text-[16px] font-bold text-ink">{done === "publish" ? "İlan yayına alındı" : "İlan yayında"}</p>
         {nextStep}
         <Link href={captainHref} className="mt-4 inline-block text-[14px] font-semibold text-brand-600 hover:underline">
@@ -147,7 +147,7 @@ function AdminFinishPanel({ boat, setBoat, ctx }: WizardFinishContext & { ctx: W
 
   if (boat.status === "SUSPENDED") {
     return (
-      <section className="rounded-card border border-gray-200 bg-cream/60 p-5 sm:p-6">
+      <section className="rounded-card border border-gray-200 bg-white p-5 sm:p-6">
         <p className="text-[14px] text-gray-600">Bu ilan askıda. Durumunu İlanlar sayfasından değiştirebilirsin.</p>
       </section>
     );
@@ -156,7 +156,7 @@ function AdminFinishPanel({ boat, setBoat, ctx }: WizardFinishContext & { ctx: W
   const pending = boat.status === "PENDING_REVIEW";
   const ready = pending || boat.progress.isReadyForReview;
   return (
-    <section className="rounded-card border border-gray-200 bg-cream/60 p-5 sm:p-6">
+    <section className="rounded-card border border-gray-200 bg-white p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-md">
           <p className="text-[16px] font-bold text-ink">{pending ? "Moderasyonda bekliyor" : "İlanı tamamla"}</p>

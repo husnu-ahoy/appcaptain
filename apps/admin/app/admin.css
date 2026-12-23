@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Admin paneline özel düzen; renk ve ölçüler ortak panel değişkenlerinden (@ahoy/ui/panel/tokens.css).
+   Admin sayfaları tablo ağırlıklı olduğu için başlık ve form alanları kaptan panelinden bir boy küçük.
+   ========================================================================== */
+.cp-admin {
+  --cp-header-h: 72px;
+  --cp-fs-title: 30px;
+  --cp-fs-number: 28px;
+  --cp-fs-section: 19px;
+  --cp-field-h: 44px;
+  --cp-space-page: 32px;
+  --cp-space-head: 28px;
+  --cp-space-section: 48px;
+  --cp-space-row: 14px;
+  background: var(--cp-bg);
+  color: var(--cp-ink);
+  font-weight: var(--cp-w-regular);
+}
+
+/* ---------- çerçeve ---------- */
+.cp-admin-shell { flex-direction: row; }
+.cp-admin-side { position: sticky; top: 0; display: none; width: 248px; height: 100vh; flex-shrink: 0; flex-direction: column; border-right: 1px solid var(--cp-line); background: var(--cp-surface); }
+.cp-admin-side-head { display: flex; height: var(--cp-header-h); flex-shrink: 0; align-items: center; padding: 0 22px; }
+.cp-admin-page { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.cp-admin-container { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--cp-gutter); }
+.cp-admin-burger { margin-left: -8px; }
+.cp-admin-nav-group + .cp-admin-nav-group { margin-top: 12px; }
+.cp-admin-nav-title { padding: 8px 14px 6px; color: var(--cp-subtle); font-size: var(--cp-fs-small); }
+.cp-admin .cp-drawer-link { gap: 12px; padding: 9px 14px; font-size: var(--cp-fs-body); }
+@media (min-width: 1100px) {
+  .cp-admin-side { display: flex; }
+  .cp-admin-burger, .cp-admin-header-logo { display: none; }
+  .cp-admin-container { padding-inline: 40px; }
+}
+
+/* ---------- metin ---------- */
+.cp-admin-text { color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+.cp-admin-h { color: var(--cp-ink); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); letter-spacing: var(--cp-ls-tight); }
+.cp-admin-tabs { margin-bottom: 32px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+
+/* ---------- form alanları (filtre satırlarında yan yana) ---------- */
+.cp-admin .cp-input { padding-inline: 14px; border-width: 1px; font-size: var(--cp-fs-body); }
+.cp-admin textarea.cp-input { min-height: 96px; padding-block: 12px; }
+.cp-admin select.cp-input {
+  padding-right: 38px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235E5E5E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.cp-admin .cp-select-wrap > .cp-icon { display: none; }
+.cp-admin .cp-dp-trigger { padding-right: 40px; }
+.cp-admin .cp-label { font-size: var(--cp-fs-small); }
+.cp-admin-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
+:where(.cp-admin-filters) > .cp-input, :where(.cp-admin-filters) > .cp-select-wrap { width: auto; }
+.cp-admin-search { position: relative; min-width: 170px; flex: 1; }
+.cp-admin-search > .cp-icon { position: absolute; top: 50%; left: 14px; width: var(--cp-icon-sm); height: var(--cp-icon-sm); color: var(--cp-muted); transform: translateY(-50%); }
+.cp-admin-search > .cp-input { padding-left: 40px; }
+.cp-dp--range { min-width: 230px; }
+
+/* ---------- tablo: dar ekranda yana kayar, düğmeler asla kesilmez ---------- */
+.cp-admin-table { position: relative; overflow-x: auto; border: 1px solid var(--cp-line); border-radius: var(--cp-radius-card); background: var(--cp-surface); }
+.cp-admin-table table { width: 100%; font-size: var(--cp-fs-body); }
+.cp-admin-table th { color: var(--cp-muted); font-size: var(--cp-fs-small); font-weight: var(--cp-w-regular); white-space: nowrap; }
+.cp-admin-table tbody tr + tr > td { border-top: 1px solid var(--cp-line); }
+.cp-admin-table thead { border-bottom: 1px solid var(--cp-line); }
+.cp-admin-pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; color: var(--cp-muted); font-size: var(--cp-fs-body); }
+
+/* ---------- özet sayılar ---------- */
+.cp-admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.cp-admin-stat { padding: 18px 20px; border: 1px solid var(--cp-line); border-radius: var(--cp-radius-card); color: inherit; text-decoration: none; }
+a.cp-admin-stat:hover { border-color: var(--cp-ink); }
+.cp-admin-stat-label { color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-admin-stat-value { margin-top: 6px; font-size: var(--cp-fs-number); font-weight: var(--cp-w-strong); line-height: 1.15; letter-spacing: var(--cp-ls-title); }
+.cp-admin-stat-hint { margin-top: 4px; color: var(--cp-subtle); font-size: var(--cp-fs-small); }
+
+/* ---------- seçim kartı (bölge) ---------- */
+.cp-admin-choice { position: relative; display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px; border: 1px solid var(--cp-line); border-radius: var(--cp-radius-card); background: var(--cp-surface); color: var(--cp-ink); text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.cp-admin-choice:hover { border-color: var(--cp-ink); }
+.cp-admin-choice[aria-checked="true"] { border-color: var(--cp-brand); box-shadow: inset 0 0 0 1px var(--cp-brand); }
+.cp-admin-choice-title { margin-top: 12px; font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
+.cp-admin-choice-mark { position: absolute; top: 20px; right: 20px; color: var(--cp-brand); }
+
+/* ---------- eski sayfalardaki pencere gövdesi ---------- */
+.cp-admin-modal { display: block; padding: var(--cp-card-pad); overflow-y: auto; }
+
+/* ---------- toplu işlem çubuğu, bildirimler ---------- */
+.cp-admin-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; padding: 12px 16px; border: 1px solid var(--cp-ink); border-radius: var(--cp-radius-card); }
+.cp-admin-toasts { position: fixed; right: var(--cp-gutter); bottom: var(--cp-gutter); z-index: 70; display: grid; width: min(420px, calc(100vw - 2 * var(--cp-gutter))); gap: 8px; }
+.cp-admin-toasts:empty { display: none; }
+.cp-admin-toasts .cp-notice { box-shadow: var(--cp-shadow-menu); }
+.cp-admin-toasts .cp-notice > p { flex: 1; }
+.cp-admin-toasts .cp-notice > button { display: grid; width: 22px; height: 22px; place-items: center; cursor: pointer; }
+
+/* Çubuk grafik */
+.cp-admin-bars { display: flex; height: 160px; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--cp-line); }
+.cp-admin-bar { position: relative; display: flex; height: 100%; min-width: 0; max-width: 48px; flex: 1; flex-direction: column; justify-content: flex-end; }
+.cp-admin-bar > i { display: block; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--cp-brand); }
+.cp-admin-bar:hover > i { opacity: 0.75; }
+.cp-admin-bar-tip { position: absolute; bottom: 100%; left: 50%; z-index: 5; display: none; padding: 6px 10px; border-radius: 8px; background: var(--cp-ink); color: #fff; font-size: var(--cp-fs-small); white-space: nowrap; transform: translateX(-50%); }
+.cp-admin-bar:hover > .cp-admin-bar-tip { display: block; }
+.cp-admin-bar:first-child > .cp-admin-bar-tip { left: 0; transform: none; }
+.cp-admin-bar:last-child > .cp-admin-bar-tip { right: 0; left: auto; transform: none; }
+
+/* Telefonda her satır bir kart: düğmeler yana kaydırmadan görünür */
+@media (max-width: 767px) {
+  .cp-admin-table { overflow: visible; border: 0; border-radius: 0; background: none; }
+  .cp-admin-table table, .cp-admin-table tbody, .cp-admin-table tr { display: block; }
+  .cp-admin-table thead { display: none; }
+  .cp-admin-table tbody tr { position: relative; margin-bottom: 12px; padding: 16px; border: 1px solid var(--cp-line); border-radius: var(--cp-radius-card); background: var(--cp-surface); }
+  .cp-admin .cp-admin-table td { display: block; max-width: none; padding: 0; border: 0; text-align: left; white-space: normal; }
+  .cp-admin .cp-admin-table td + td { margin-top: 10px; }
+  .cp-admin .cp-admin-table td[data-label] { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 12px; justify-items: start; }
+  .cp-admin-table td[data-label]::before { content: attr(data-label); color: var(--cp-muted); font-size: var(--cp-fs-small); line-height: inherit; }
+  .cp-admin-table td[data-label] > * { grid-column: 2; min-width: 0; }
+  .cp-admin .cp-admin-table td:last-child:not([data-label]) { margin-top: 14px; }
+  .cp-admin .cp-admin-table td:last-child:not([data-label]) > div { flex-wrap: wrap; justify-content: flex-start; }
+  .cp-admin .cp-admin-table td:has(> .cp-check) { position: absolute; top: 16px; right: 16px; }
+  .cp-admin .cp-admin-table td:has(> .cp-check) + td { margin-top: 0; padding-right: 36px; }
+  .cp-admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cp-admin-stat { padding: 14px 16px; }
+}
+.cp-admin .cp-overview { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+@media (max-width: 860px) { .cp-admin .cp-overview { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sol menü yer kapladığı için takvimde tekne listesi geniş ekrana kadar üstte, yan yana durur */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .cp-admin .cp-cal { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .cp-admin .cp-cal-rail { position: static; }
+  .cp-admin .cp-cal-rail-list { display: flex; flex-direction: row; max-height: none; overflow-x: auto; overflow-y: hidden; }
+  .cp-admin .cp-cal-rail-list > li { width: 240px; }
+}

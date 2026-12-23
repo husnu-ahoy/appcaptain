@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { prisma } from "@ahoy/database";
-import { adminCan } from "@ahoy/shared";
+import { adminCan, PLATFORM_COMMISSION_RATE } from "@ahoy/shared";
+import { turkishDay } from "../../../lib/query.js";
 
 export async function adminDashboardRoutes(app: FastifyInstance) {
   app.get("/dashboard", { onRequest: [app.requireAdminPermission("dashboard.view")] }, async (req) => {
@@ -8,28 +9,26 @@ export async function adminDashboardRoutes(app: FastifyInstance) {
     const role = req.adminUser!.role;
     const seesFinance = adminCan(role, "finance.read");
     const seesAudit = adminCan(role, "audit.read");
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    const today = new Date(`${turkishDay(new Date())}T00:00:00+03:00`);
+    const tomorrow = new Date(today.getTime() + 86_400_000);
 
     const commissionSetting = await prisma.systemSetting.findUnique({
       where: { key: "commission_rate" },
     });
-    const commissionRate = parseFloat(commissionSetting?.value ?? "10") / 100;
+    const savedRate = parseFloat(commissionSetting?.value ?? "");
+    const commissionRate = Number.isFinite(savedRate) ? savedRate / 100 : PLATFORM_COMMISSION_RATE;
 
     const [
       totalProfiles,
       totalOwners,
-      totalCaptains,
       activeListings,
       pendingListings,
+      pendingExperiences,
       suspendedListings,
       totalBookings,
       pendingBookings,
       approvedBookings,
       cancelledBookings,
-      completedBookings,
       todayBookings,
       revenueResult,
       pendingVerifications,
@@ -39,19 +38,19 @@ export async function adminDashboardRoutes(app: FastifyInstance) {
     ] = await Promise.all([
       prisma.profile.count(),
       prisma.profile.count({ where: { role: "OWNER" } }),
-      prisma.user.count({ where: { role: "CAPTAIN" } }),
       prisma.boat.count({ where: { status: "ACTIVE" } }),
       prisma.boat.count({ where: { status: "PENDING_REVIEW" } }),
+      prisma.experience.count({ where: { status: "PENDING_REVIEW" } }),
       prisma.boat.count({ where: { status: "SUSPENDED" } }),
       prisma.booking.count(),
       prisma.booking.count({ where: { status: "PENDING" } }),
       prisma.booking.count({ where: { status: "APPROVED" } }),
       prisma.booking.count({ where: { status: "CANCELLED" } }),
-      prisma.booking.count({ where: { status: "COMPLETED" } }),
       prisma.booking.count({ where: { createdAt: { gte: today, lt: tomorrow } } }),
-      prisma.booking.aggregate({
-        where: { status: { in: ["APPROVED", "COMPLETED"] } },
-        _sum: { totalPrice: true },
+      // The same money Finans shows: collected payments.
+      prisma.bookingPayment.aggregate({
+        where: { status: { in: ["PAID", "PAYOUT_SENT"] } },
+        _sum: { amount: true, commission: true },
       }),
       prisma.boatDocument.count({ where: { status: "PENDING" } }),
       prisma.supportTicket.count({ where: { status: { in: ["OPEN", "IN_PROGRESS"] } } }),
@@ -65,39 +64,34 @@ export async function adminDashboardRoutes(app: FastifyInstance) {
         : Promise.resolve([]),
     ]);
 
-    const totalRevenue = revenueResult._sum.totalPrice ?? 0;
-    const platformCommission = totalRevenue * commissionRate;
+    const totalRevenue = revenueResult._sum.amount ?? 0;
+    const platformCommission = revenueResult._sum.commission ?? 0;
     const cancellationRate =
       totalBookings > 0 ? Math.round((cancelledBookings / totalBookings) * 100) : 0;
 
-    // Booking trend — last 30 days (frontend slices to 7 or 30 for weekly/monthly toggle)
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
-    thirtyDaysAgo.setHours(0, 0, 0, 0);
-
-    const recentBookings = await prisma.booking.findMany({
-      where: { createdAt: { gte: thirtyDaysAgo } },
-      select: { createdAt: true, totalPrice: true, status: true },
-    });
+    // Last 30 Turkish days: booking requests by the day they came, money by the day it was collected.
+    const since = new Date(today.getTime() - 29 * 86_400_000);
+    const [recentBookings, recentPayments] = await Promise.all([
+      prisma.booking.findMany({ where: { createdAt: { gte: since } }, select: { createdAt: true } }),
+      prisma.bookingPayment.findMany({
+        where: { status: { in: ["PAID", "PAYOUT_SENT"] }, paidAt: { gte: since } },
+        select: { paidAt: true, amount: true, commission: true },
+      }),
+    ]);
 
     const trendMap = new Map<string, { count: number; revenue: number; commission: number }>();
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
-      trendMap.set(key, { count: 0, revenue: 0, commission: 0 });
+    for (let i = 0; i < 30; i++) {
+      trendMap.set(turkishDay(new Date(since.getTime() + i * 86_400_000)), { count: 0, revenue: 0, commission: 0 });
     }
     for (const b of recentBookings) {
-      const key = b.createdAt.toISOString().slice(0, 10);
-      const slot = trendMap.get(key);
-      if (slot) {
-        slot.count += 1;
-        if (b.status === "APPROVED" || b.status === "COMPLETED") {
-          const rev = b.totalPrice ?? 0;
-          slot.revenue += rev;
-          slot.commission += rev * commissionRate;
-        }
-      }
+      const slot = trendMap.get(turkishDay(b.createdAt));
+      if (slot) slot.count += 1;
+    }
+    for (const p of recentPayments) {
+      const slot = p.paidAt ? trendMap.get(turkishDay(p.paidAt)) : undefined;
+      if (!slot) continue;
+      slot.revenue += p.amount;
+      slot.commission += p.commission;
     }
     const weeklyTrend = Array.from(trendMap.entries()).map(([date, v]) => ({
       date,
@@ -110,15 +104,14 @@ export async function adminDashboardRoutes(app: FastifyInstance) {
       stats: {
         totalProfiles,
         totalOwners,
-        totalCaptains,
         activeListings,
         pendingListings,
+        pendingExperiences,
         suspendedListings,
         totalBookings,
         pendingBookings,
         approvedBookings,
         cancelledBookings,
-        completedBookings,
         todayBookings,
         ...(seesFinance
           ? {

@@ -5,11 +5,11 @@ import { AuthProvider } from "../components/auth-provider";
 import { QueryProvider } from "../lib/providers/QueryProvider";
 import "./globals.css";
 // Tasarım değişkenleri (tek kaynak) ve ortak bileşen stilleri; globals.css'ten sonra yüklenir.
-import "./tokens.css";
-import "./ds.css";
+import "@ahoy/ui/panel/tokens.css";
+import "@ahoy/ui/panel/ds.css";
+import "@ahoy/ui/panel/calendar.css";
 import "./styles/boats.css";
 import "./styles/bookings.css";
-import "./styles/calendar.css";
 import "./styles/discounts.css";
 import "./styles/experiences.css";
 import "./styles/legal.css";

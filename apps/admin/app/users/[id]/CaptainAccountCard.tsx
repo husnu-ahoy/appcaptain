@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Alert, Button, Field, Input, Textarea } from "@ahoy/ui";
+import { Alert, Button, Field, Input, Textarea } from "@ahoy/ui/panel";
 import { api, ApiError, type CaptainAccount } from "../../../lib/api";
 
 const dateTime = (value: string) =>
@@ -40,35 +40,35 @@ export function CaptainAccountCard({
   if (account.suspended) {
     status = {
       label: "Askıda",
-      className: "bg-red-100 text-red-700",
+      className: "cp-tag--danger",
       text: "Hesap askıda. Davet göndermeden önce askıyı kaldır.",
     };
   } else if (account.activated) {
     status = {
       label: "Hesap etkin",
-      className: "bg-green-100 text-green-700",
+      className: "cp-tag--success",
       text: "Kaptan şifresini belirledi; kaptan panelinden e-postası ve şifresiyle giriş yapabiliyor.",
     };
   } else {
     status = {
       label: "Şifre bekleniyor",
-      className: "bg-amber-100 text-amber-800",
+      className: "cp-tag--warning",
       text: "Kaptan henüz şifresini belirlemedi. Giriş e-postasındaki bağlantıyla şifresini belirleyip paneline girer.",
     };
   }
 
   return (
-    <div className="rounded-card border border-gray-200/70 bg-white p-5 shadow-card">
+    <div className="rounded-card border border-gray-200/70 bg-white p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Kaptan hesabı ve giriş</h2>
-            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${status.className}`}>
+            <h2 className="cp-admin-h">Kaptan hesabı ve giriş</h2>
+            <span className={`cp-tag ${status.className}`}>
               {status.label}
             </span>
           </div>
           <p className="mt-2 max-w-[560px] text-sm text-gray-600">{status.text}</p>
-          <dl className="mt-3 grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-[auto_1fr]">
+          <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-[13px] sm:grid-cols-[auto_1fr]">
             <dt className="text-gray-400">Son giriş e-postası</dt>
             <dd className="text-gray-700">
               {account.lastInvite ? (
@@ -100,7 +100,7 @@ export function CaptainAccountCard({
             <button
               type="button"
               onClick={() => setPanel(panel === "invite" ? null : "invite")}
-              className="rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
+              className="cp-btn cp-btn--primary"
             >
               {account.lastInvite ? "Giriş e-postasını tekrar gönder" : "Giriş e-postası gönder"}
             </button>
@@ -108,7 +108,7 @@ export function CaptainAccountCard({
           <button
             type="button"
             onClick={() => setPanel(panel === "edit" ? null : "edit")}
-            className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-50"
+            className="cp-btn cp-btn--secondary"
           >
             Bilgileri düzenle
           </button>
@@ -183,7 +183,7 @@ function InvitePanel({
   }
 
   return (
-    <div className="mt-5 grid gap-5 border-t border-gray-100 pt-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="mt-5 grid grid-cols-1 gap-5 border-t border-gray-100 pt-5 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-3">
         <Field
           label="Kaptana not (isteğe bağlı)"
@@ -201,7 +201,7 @@ function InvitePanel({
           <Button onClick={() => void send()} loading={busy}>
             Gönder
           </Button>
-          <Button variant="outline" onClick={onClose} disabled={busy}>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
             Kapat
           </Button>
         </div>
@@ -279,7 +279,7 @@ function EditPanel({
   return (
     <div className="mt-5 space-y-4 border-t border-gray-100 pt-5">
       {error ? <Alert>{error}</Alert> : null}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="Ad soyad" required error={fieldErrors.fullName || undefined}>
           <Input value={form.fullName} onChange={(e) => set("fullName", e.target.value)} error={!!fieldErrors.fullName} />
         </Field>
@@ -315,7 +315,7 @@ function EditPanel({
         <Button onClick={() => void save()} loading={busy}>
           Kaydet
         </Button>
-        <Button variant="outline" onClick={onClose} disabled={busy}>
+        <Button variant="secondary" onClick={onClose} disabled={busy}>
           Vazgeç
         </Button>
       </div>

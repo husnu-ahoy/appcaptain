@@ -118,7 +118,7 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
         guestConversation: { select: { id: true } },
       },
     });
-    if (!booking) throw new HttpError(404, "Reservation not found", "NOT_FOUND");
+    if (!booking) throw new HttpError(404, "Rezervasyon bulunamadı.", "NOT_FOUND");
     return { booking };
   });
 

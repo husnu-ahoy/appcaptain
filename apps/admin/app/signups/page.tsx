@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { cn } from "@ahoy/ui";
+import { Alert, cx, EmptyState, PageHeader, SkeletonRows, StatusTag, type Tone } from "@ahoy/ui/panel";
+import { ticketStatus } from "../../lib/labels";
+import { Pager } from "../../components/Pager";
 import { api, ApiError, type SignupType } from "../../lib/api";
 
 type Result = Awaited<ReturnType<typeof api.listSignups>>;
@@ -11,18 +13,10 @@ const TABS: { type: SignupType; label: string }[] = [
   { type: "owner", label: "Tekne sahipleri" },
   { type: "affiliate", label: "Tanıtım ortakları" },
 ];
-const STATUS: Record<string, { label: string; tone: string }> = {
-  OPEN: { label: "Yanıt bekliyor", tone: "bg-amber-100 text-amber-800" },
-  IN_PROGRESS: { label: "İşlemde", tone: "bg-blue-50 text-blue-700" },
-  RESOLVED: { label: "Çözüldü", tone: "bg-green-100 text-green-700" },
-  CLOSED: { label: "Kapatıldı", tone: "bg-gray-100 text-gray-600" },
-};
 const WHEN = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const TH = "px-4 py-3 text-left";
-const PAGE_BUTTON = "rounded-full border bg-white px-3 py-1 hover:bg-gray-100 disabled:opacity-40";
-
-function Chip({ tone, children }: { tone: string; children: React.ReactNode }) {
-  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", tone)}>{children}</span>;
+function Chip({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  return <StatusTag tone={tone}>{children}</StatusTag>;
 }
 
 export default function SignupsPage() {
@@ -44,16 +38,11 @@ export default function SignupsPage() {
     };
   }, [type, page]);
 
-  const pages = data ? Math.ceil(data.total / data.limit) : 0;
-
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Yeni Kayıtlar</h1>
-        <p className="mt-1 text-sm text-gray-500">Siteden kendisi kaydolan tekne sahipleri ve tanıtım ortakları, en yenisi üstte.</p>
-      </div>
+      <PageHeader title="Yeni kayıtlar" lead="Siteden kendisi kaydolan tekne sahipleri ve tanıtım ortakları." />
 
-      <div className="flex gap-6 border-b border-gray-200" role="tablist" aria-label="Kayıt türü">
+      <div className="cp-tabs cp-admin-tabs" role="tablist" aria-label="Kayıt türü">
         {TABS.map((tab) => (
           <button
             key={tab.type}
@@ -64,10 +53,7 @@ export default function SignupsPage() {
               setType(tab.type);
               setPage(1);
             }}
-            className={cn(
-              "-mb-px whitespace-nowrap border-b-2 pb-3 text-sm font-medium transition-colors",
-              type === tab.type ? "border-brand-600 text-brand-700" : "border-transparent text-gray-500 hover:text-gray-700"
-            )}
+            className={cx("cp-tab", type === tab.type && "is-active")}
           >
             {tab.label}
           </button>
@@ -75,17 +61,15 @@ export default function SignupsPage() {
       </div>
 
       {error ? (
-        <p className="rounded-lg bg-red-50 p-4 text-sm text-red-600">{error}</p>
+        <Alert>{error}</Alert>
       ) : !data ? (
-        <p className="py-12 text-center text-gray-500">Yükleniyor…</p>
+        <SkeletonRows count={5} />
       ) : data.items.length === 0 ? (
-        <p className="py-12 text-center text-gray-500">
-          {type === "owner" ? "Henüz kaydolan tekne sahibi yok." : "Henüz tanıtım ortağı kaydı yok."}
-        </p>
+        <EmptyState title={type === "owner" ? "Henüz kaydolan tekne sahibi yok." : "Henüz tanıtım ortağı kaydı yok."} />
       ) : (
-        <div className="overflow-x-auto rounded-card border border-gray-200/70 bg-white shadow-card">
+        <div className="cp-admin-table">
           <table className="w-full text-sm">
-            <thead className="border-b border-gray-200/70 bg-cream-100/60 text-[12.5px] font-semibold text-gray-500">
+            <thead className="text-left">
               <tr>
                 <th className={TH}>Kişi</th>
                 <th className={TH}>{type === "owner" ? "Telefon" : "Kanal"}</th>
@@ -104,7 +88,7 @@ export default function SignupsPage() {
                     <div className="font-medium text-gray-900">{row.name || "İsimsiz"}</div>
                     <div className="text-xs text-gray-500 [overflow-wrap:anywhere]">{row.email}</div>
                   </td>
-                  <td className="px-4 py-3 text-gray-700">
+                  <td data-label={type === "owner" ? "Telefon" : "Kanal"} className="px-4 py-3 text-gray-700">
                     {row.type === "owner" ? (
                       <span className="whitespace-nowrap">{row.phone ?? "Yok"}</span>
                     ) : (
@@ -115,25 +99,25 @@ export default function SignupsPage() {
                       </>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-gray-700">
+                  <td data-label={type === "owner" ? "İlan" : "Not"} className="px-4 py-3 text-gray-700">
                     {row.type === "owner" ? row.boats : <span className="line-clamp-3 max-w-[18rem] [overflow-wrap:anywhere]">{row.note ?? "Yok"}</span>}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-gray-500">{WHEN.format(new Date(row.createdAt))}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Kayıt tarihi" className="whitespace-nowrap px-4 py-3 text-gray-500">{WHEN.format(new Date(row.createdAt))}</td>
+                  <td data-label="Durum" className="px-4 py-3">
                     {row.type === "affiliate" ? (
-                      <Chip tone={STATUS[row.status]?.tone ?? "bg-gray-100 text-gray-600"}>{STATUS[row.status]?.label ?? row.status}</Chip>
+                      <Chip tone={ticketStatus(row.status).tone}>{ticketStatus(row.status).label}</Chip>
                     ) : row.suspended ? (
-                      <Chip tone="bg-red-100 text-red-700">Askıda</Chip>
+                      <Chip tone="danger">Askıda</Chip>
                     ) : row.boats === 0 ? (
-                      <Chip tone="bg-amber-100 text-amber-800">İlan eklemedi</Chip>
+                      <Chip tone="warning">İlan eklemedi</Chip>
                     ) : (
-                      <Chip tone="bg-green-100 text-green-700">İlan ekledi</Chip>
+                      <Chip tone="success">İlan ekledi</Chip>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={row.type === "owner" ? `/users/${row.id}` : `/support/${row.id}`}
-                      className="whitespace-nowrap rounded-md bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
+                      className="cp-btn cp-btn--secondary cp-btn--sm whitespace-nowrap"
                     >
                       {row.type === "owner" ? "Detay" : "Aç ve yanıtla"}
                     </Link>
@@ -145,21 +129,7 @@ export default function SignupsPage() {
         </div>
       )}
 
-      {data && pages > 1 ? (
-        <div className="flex items-center justify-between text-sm text-gray-500">
-          <span>
-            {(page - 1) * data.limit + 1}–{Math.min(page * data.limit, data.total)} / {data.total}
-          </span>
-          <div className="flex gap-2">
-            <button type="button" aria-label="Önceki sayfa" disabled={page <= 1} onClick={() => setPage(page - 1)} className={PAGE_BUTTON}>
-              ←
-            </button>
-            <button type="button" aria-label="Sonraki sayfa" disabled={page >= pages} onClick={() => setPage(page + 1)} className={PAGE_BUTTON}>
-              →
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {data ? <Pager page={page} limit={data.limit} total={data.total} onPage={setPage} /> : null}
     </div>
   );
 }

@@ -32,7 +32,7 @@ async function resolveRecipients(targetGroup: string, userIds?: string[]): Promi
   switch (targetGroup) {
     case "ALL": {
       const [profiles, users] = await Promise.all([
-        prisma.profile.findMany({ where: { email: { not: null } }, select: { id: true, email: true, fullName: true } }),
+        prisma.profile.findMany({ where: { email: { not: null }, suspendedAt: null }, select: { id: true, email: true, fullName: true } }),
         prisma.user.findMany({ where: { isSuspended: false }, select: { id: true, email: true, name: true } }),
       ]);
       const profileRecipients = profiles.filter((p) => p.email).map((p) => ({ email: p.email!, name: p.fullName, id: p.id }));
@@ -43,14 +43,14 @@ async function resolveRecipients(targetGroup: string, userIds?: string[]): Promi
     }
     case "OWNER": {
       const profiles = await prisma.profile.findMany({
-        where: { role: "OWNER", email: { not: null } },
+        where: { role: "OWNER", email: { not: null }, suspendedAt: null },
         select: { id: true, email: true, fullName: true },
       });
       return profiles.filter((p) => p.email).map((p) => ({ email: p.email!, name: p.fullName, id: p.id }));
     }
     case "CAPTAIN": {
       const profiles = await prisma.profile.findMany({
-        where: { email: { not: null } },
+        where: { email: { not: null }, suspendedAt: null },
         select: { id: true, email: true, fullName: true },
       });
       return profiles.filter((p) => p.email).map((p) => ({ email: p.email!, name: p.fullName, id: p.id }));
@@ -68,19 +68,25 @@ async function resolveRecipients(targetGroup: string, userIds?: string[]): Promi
 }
 
 async function deliverCampaign(campaignId: string, recipients: Recipient[], subject: string, body: string): Promise<void> {
-  for (const r of recipients) {
+  const send = async (r: Recipient) => {
     try {
       const delivery = await prisma.broadcastDelivery.create({
         data: { campaignId, recipientEmail: r.email, recipientName: r.name, recipientId: r.id },
         select: { id: true },
       });
-      const trackingUrl = `${env.API_URL}/api/v1/notifications/track/${delivery.id}`;
+      const trackingUrl = `${env.API_URL}/api/v1/admin/notifications/track/${delivery.id}`;
       await sendBroadcastEmail({ to: r.email, name: r.name, subject, body, trackingUrl });
     } catch {
       // skip failed recipient, continue delivery
     }
+  };
+  for (let i = 0; i < recipients.length; i += SEND_BATCH) {
+    await Promise.all(recipients.slice(i, i + SEND_BATCH).map(send));
   }
 }
+
+/** Recipients handled at the same time. */
+const SEND_BATCH = 5;
 
 export async function adminNotificationsRoutes(app: FastifyInstance) {
   // ── Notification templates ───────────────────────────────────────────
@@ -92,7 +98,7 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
 
   app.post("/notifications/templates", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const parsed = templateSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
     const template = await prisma.notificationTemplate.create({ data: parsed.data });
     return { template };
   });
@@ -100,9 +106,9 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
   app.patch("/notifications/templates/:id", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = templateSchema.partial().safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
     const existing = await prisma.notificationTemplate.findUnique({ where: { id } });
-    if (!existing) throw new HttpError(404, "Template not found", "NOT_FOUND");
+    if (!existing) throw new HttpError(404, "Şablon bulunamadı.", "NOT_FOUND");
     const template = await prisma.notificationTemplate.update({ where: { id }, data: parsed.data });
     return { template };
   });
@@ -110,7 +116,7 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
   app.delete("/notifications/templates/:id", { onRequest: [app.requireAdminPermission("notifications.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const existing = await prisma.notificationTemplate.findUnique({ where: { id } });
-    if (!existing) throw new HttpError(404, "Template not found", "NOT_FOUND");
+    if (!existing) throw new HttpError(404, "Şablon bulunamadı.", "NOT_FOUND");
     await prisma.notificationTemplate.delete({ where: { id } });
     return { deleted: true };
   });
@@ -125,7 +131,7 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
       channel: z.enum(["EMAIL", "PUSH", "SMS"]).default("EMAIL"),
       userIds: z.array(z.string()).optional(),
     }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const { subject, message, targetGroup, channel, userIds } = parsed.data;
 
@@ -143,9 +149,9 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
       select: { id: true, subject: true, recipientCount: true },
     });
 
-    // Fire delivery asynchronously — return immediately
+    // Awaited: on Vercel the function may be frozen as soon as the answer is sent, which cut the list short.
     if (channel === "EMAIL") {
-      void deliverCampaign(campaign.id, recipients, subject, message);
+      await deliverCampaign(campaign.id, recipients, subject, message);
     }
 
     await createAuditLog({
@@ -224,7 +230,7 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
         },
       },
     });
-    if (!campaign) throw new HttpError(404, "Campaign not found", "NOT_FOUND");
+    if (!campaign) throw new HttpError(404, "Kampanya bulunamadı.", "NOT_FOUND");
 
     const openCount = campaign.deliveries.filter((d) => d.openedAt).length;
     const deliveryCount = campaign.deliveries.length;
@@ -262,11 +268,11 @@ export async function adminNotificationsRoutes(app: FastifyInstance) {
 
   app.get("/notifications/track/:deliveryId", async (req, reply) => {
     const { deliveryId } = req.params as { deliveryId: string };
-    // Fire-and-forget the DB update so we return the pixel instantly
-    void prisma.broadcastDelivery.updateMany({
+    // Awaited: a Prisma query only runs once something waits for it.
+    await prisma.broadcastDelivery.updateMany({
       where: { id: deliveryId, openedAt: null },
       data: { openedAt: new Date() },
-    });
+    }).catch((err: unknown) => req.log.warn({ err }, "broadcast open not recorded"));
 
     const gif = Buffer.from(
       "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",

@@ -25,7 +25,7 @@ const idParam = (req: FastifyRequest) => (req.params as { id: string }).id;
 
 async function loadBoat(boatId: string) {
   const boat = await boatRepository.getOwnership(boatId);
-  if (!boat) throw notFound("Boat not found");
+  if (!boat) throw notFound("İlan bulunamadı.");
   return boat;
 }
 

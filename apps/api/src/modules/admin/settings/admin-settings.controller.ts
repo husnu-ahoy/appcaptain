@@ -5,6 +5,7 @@ import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 
 /**
+ * The commission rate is not here either: /finance/commission-rates checks it (0–100).
  * Keys that can be read/written through the settings endpoint. Credentials are
  * not among them (audit A-22): the table is plain text, and nothing ever read the
  * Stripe/iyzico/Google keys it used to accept. They belong in the API's
@@ -14,7 +15,6 @@ const ALLOWED_SETTING_KEYS = new Set([
   // Platform
   "platform_name",
   "platform_support_email",
-  "commission_rate",
   "max_booking_days",
   "min_booking_hours",
   "maintenance_mode",
@@ -66,10 +66,10 @@ export async function adminSettingsRoutes(app: FastifyInstance) {
   // ── Write a single setting ──────────────────────────────────────────────
   app.put("/settings/:key", { onRequest: [app.requireAdminPermission("settings.manage")] }, async (req) => {
     const { key } = req.params as { key: string };
-    if (!ALLOWED_SETTING_KEYS.has(key)) throw new HttpError(400, "Unknown setting key", "BAD_REQUEST");
+    if (!ALLOWED_SETTING_KEYS.has(key)) throw new HttpError(400, "Bilinmeyen ayar.", "BAD_REQUEST");
 
     const parsed = settingSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid value", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Değer geçersiz.", "BAD_REQUEST");
 
     const previous = await prisma.systemSetting.findUnique({ where: { key } });
     const setting = await prisma.systemSetting.upsert({
@@ -93,10 +93,10 @@ export async function adminSettingsRoutes(app: FastifyInstance) {
   // ── Bulk update settings ────────────────────────────────────────────────
   app.patch("/settings", { onRequest: [app.requireAdminPermission("settings.manage")] }, async (req) => {
     const parsed = bulkSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const entries = Object.entries(parsed.data.settings).filter(([k]) => ALLOWED_SETTING_KEYS.has(k));
-    if (entries.length === 0) throw new HttpError(400, "No valid setting keys provided", "BAD_REQUEST");
+    if (entries.length === 0) throw new HttpError(400, "Geçerli bir ayar gönderilmedi.", "BAD_REQUEST");
 
     await Promise.all(
       entries.map(([key, value]) =>
@@ -141,10 +141,10 @@ export async function adminSettingsRoutes(app: FastifyInstance) {
   app.patch("/feature-flags/:name", { onRequest: [app.requireAdminPermission("settings.manage")] }, async (req) => {
     const { name } = req.params as { name: string };
     if (!KNOWN_FEATURE_FLAGS.find((f) => f.name === name)) {
-      throw new HttpError(400, "Unknown feature flag", "BAD_REQUEST");
+      throw new HttpError(400, "Bilinmeyen özellik.", "BAD_REQUEST");
     }
     const parsed = z.object({ enabled: z.boolean() }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const key = `${FEATURE_FLAG_PREFIX}${name}`;
     await prisma.systemSetting.upsert({

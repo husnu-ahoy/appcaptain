@@ -76,7 +76,7 @@ export async function adminAdminsRoutes(app: FastifyInstance) {
   app.get("/admins/:id", { onRequest: [app.requireAdminPermission("admins.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const admin = await prisma.adminUser.findUnique({ where: { id }, select: ADMIN_SELECT });
-    if (!admin) throw new HttpError(404, "Admin not found", "NOT_FOUND");
+    if (!admin) throw new HttpError(404, "Yönetici bulunamadı.", "NOT_FOUND");
     return { admin };
   });
 
@@ -118,7 +118,7 @@ export async function adminAdminsRoutes(app: FastifyInstance) {
     const parsed = { data: parseTyped(updateSchema, req.body) };
 
     const existing = await prisma.adminUser.findUnique({ where: { id } });
-    if (!existing) throw new HttpError(404, "Admin not found", "NOT_FOUND");
+    if (!existing) throw new HttpError(404, "Yönetici bulunamadı.", "NOT_FOUND");
 
     // Prevent super-admin from demoting themselves
     if (id === req.adminUser!.id && parsed.data.role && parsed.data.role !== "SUPER_ADMIN") {
@@ -171,7 +171,7 @@ export async function adminAdminsRoutes(app: FastifyInstance) {
       throw new HttpError(400, "Kendi hesabınızı devre dışı bırakamazsınız", "BAD_REQUEST");
     }
     const existing = await prisma.adminUser.findUnique({ where: { id } });
-    if (!existing) throw new HttpError(404, "Admin not found", "NOT_FOUND");
+    if (!existing) throw new HttpError(404, "Yönetici bulunamadı.", "NOT_FOUND");
 
     await prisma.$transaction(async (tx) => {
       if (existing.role === "SUPER_ADMIN" && existing.isActive) await assertAnotherSuperAdmin(tx, id);

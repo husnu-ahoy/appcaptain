@@ -12,7 +12,7 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
   return (
     <div className="max-w-[760px] space-y-5">
       <div>
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Blog</h1>
+        <h1 className="cp-title">Blog</h1>
         <p className="mt-1 text-sm text-gray-500">Deniz Rehberi yazıları, kategoriler ve fotoğraflar Sanity Studio’da yönetilir.</p>
       </div>
       <div className="rounded-2xl border border-gray-200 bg-white p-6">
@@ -25,7 +25,7 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
             href={STUDIO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="whitespace-nowrap rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
+            className="cp-btn cp-btn--primary whitespace-nowrap"
           >
             Sanity Studio’yu aç
           </a>

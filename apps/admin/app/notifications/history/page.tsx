@@ -1,222 +1,100 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { Alert, Button, EmptyState, Modal, PageHeader, SkeletonRows } from "@ahoy/ui/panel";
 import { api, ApiError } from "../../../lib/api";
+import { dateTr } from "../../../lib/labels";
+import { useLoad, useUrlFilters } from "../../../lib/use-list";
+import { notify } from "../../../components/dialogs";
+import { Stats } from "../../../components/Facts";
+import { Pager } from "../../../components/Pager";
 
-type Campaign = Awaited<ReturnType<typeof api.listCampaigns>>["items"][number];
-type CampaignDetail = Awaited<ReturnType<typeof api.getCampaign>>["campaign"];
-
-const CHANNEL_LABELS: Record<string, string> = { EMAIL: "E-posta", PUSH: "Push", SMS: "SMS" };
-const TARGET_LABELS: Record<string, string> = {
-  ALL: "Tümü",
-  CAPTAIN: "Kaptanlar",
-  OWNER: "Tekne Sahipleri",
-  GUEST: "Misafirler",
-};
-
-function OpenRateBar({ rate, count, total }: { rate: number | null; count: number; total: number }) {
-  if (total === 0) return <span className="text-xs text-gray-300">—</span>;
-  const pct = rate ?? 0;
-  return (
-    <div className="flex items-center gap-2">
-      <div className="w-24 rounded-full bg-gray-100 h-1.5">
-        <div className="h-1.5 rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
-      </div>
-      <span className="text-xs text-gray-600 whitespace-nowrap">
-        %{pct} ({count}/{total})
-      </span>
-    </div>
-  );
-}
+const LIMIT = 20;
+const TARGETS: Record<string, string> = { ALL: "Herkes", CAPTAIN: "Kaptanlar", OWNER: "Tekne sahipleri", GUEST: "Misafirler" };
+type Campaign = Awaited<ReturnType<typeof api.getCampaign>>["campaign"];
 
 export default function NotificationHistoryPage() {
-  const [items, setItems] = useState<Campaign[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<CampaignDetail | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const limit = 20;
+  const { page, setPage } = useUrlFilters([]);
+  const { data, error, loading } = useLoad(String(page), () => api.listCampaigns({ page, limit: LIMIT }));
+  const [open, setOpen] = useState<Campaign | null>(null);
 
-  const load = useCallback(() => {
-    setLoading(true);
-    api.listCampaigns({ page, limit })
-      .then((r) => { setItems(r.items); setTotal(r.total); setError(null); })
-      .catch((e) => setError(e instanceof ApiError ? e.message : "Yüklenemedi"))
-      .finally(() => setLoading(false));
-  }, [page]);
-
-  useEffect(() => { load(); }, [load]);
-
-  async function openDetail(id: string) {
-    setDetailLoading(true);
+  async function show(id: string) {
     try {
-      const d = await api.getCampaign(id);
-      setSelected(d.campaign);
+      setOpen((await api.getCampaign(id)).campaign);
     } catch (e) {
-      alert(e instanceof ApiError ? e.message : "Hata");
-    } finally {
-      setDetailLoading(false);
+      notify(e instanceof ApiError ? e.message : "Gönderim açılamadı.");
     }
   }
 
-  const totalPages = Math.ceil(total / limit);
-
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Gönderim Geçmişi</h1>
-        <span className="text-sm text-gray-400">{total} kampanya</span>
-      </div>
-
-      {error && <p className="text-red-600 text-sm">{error}</p>}
-
-      <div className="overflow-x-auto rounded-card border border-gray-200/70 bg-white shadow-card">
-        <table className="min-w-full divide-y divide-gray-100 text-sm">
-          <thead className="border-b border-gray-200/70 bg-cream-100/60 text-[12.5px] font-semibold text-gray-500">
-            <tr>
-              <th className="px-4 py-3 text-left">Konu</th>
-              <th className="px-4 py-3 text-left">Kanal</th>
-              <th className="px-4 py-3 text-left">Hedef</th>
-              <th className="px-4 py-3 text-right">Alıcı</th>
-              <th className="px-4 py-3 text-left">Açılma Oranı</th>
-              <th className="px-4 py-3 text-left">Gönderen</th>
-              <th className="px-4 py-3 text-left">Tarih</th>
-              <th className="px-4 py-3 text-right">Detay</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-50">
-            {loading ? (
-              <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400">Yükleniyor…</td></tr>
-            ) : items.length === 0 ? (
-              <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400">Henüz kampanya gönderilmemiş</td></tr>
-            ) : items.map((c) => (
-              <tr key={c.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 max-w-xs">
-                  <p className="font-medium text-gray-900 truncate">{c.subject}</p>
-                  <p className="text-xs text-gray-400">#{c.id.slice(-8)}</p>
-                </td>
-                <td className="px-4 py-3">
-                  <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700">
-                    {CHANNEL_LABELS[c.channel] ?? c.channel}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-xs text-gray-600">
-                  {TARGET_LABELS[c.targetGroup] ?? c.targetGroup}
-                </td>
-                <td className="px-4 py-3 text-right font-medium text-gray-800">{c.recipientCount}</td>
-                <td className="px-4 py-3">
-                  <OpenRateBar rate={c.openRate} count={c.openCount} total={c._count.deliveries} />
-                </td>
-                <td className="px-4 py-3 text-xs text-gray-500">{c.admin.fullName}</td>
-                <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">
-                  {new Date(c.sentAt).toLocaleDateString("tr-TR")}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <button
-                    type="button"
-                    disabled={detailLoading}
-                    onClick={() => openDetail(c.id)}
-                    className="rounded-md bg-gray-50 px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-50"
-                  >
-                    Aç
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm text-gray-500">
-          <span>{(page - 1) * limit + 1}–{Math.min(page * limit, total)} / {total}</span>
-          <div className="flex gap-2">
-            <button disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="rounded-full border px-3 py-1 disabled:opacity-40 hover:bg-gray-100 bg-white">←</button>
-            <button disabled={page >= totalPages} onClick={() => setPage(p => p + 1)} className="rounded-full border px-3 py-1 disabled:opacity-40 hover:bg-gray-100 bg-white">→</button>
+    <>
+      <PageHeader title="Gönderim geçmişi" />
+      {error ? <Alert>{error}</Alert> : null}
+      {!data && loading ? (
+        <SkeletonRows count={5} />
+      ) : data && data.items.length === 0 ? (
+        <EmptyState title="Henüz toplu e-posta gönderilmemiş" />
+      ) : data ? (
+        <>
+          <div className="cp-admin-table" aria-busy={loading}>
+            <table>
+              <thead>
+                <tr>
+                  <th className="px-4 py-3 text-left">Konu</th>
+                  <th className="px-4 py-3 text-left">Kime</th>
+                  <th className="px-4 py-3 text-right">Alıcı</th>
+                  <th className="px-4 py-3 text-right">Açan</th>
+                  <th className="px-4 py-3 text-left">Tarih</th>
+                  <th className="px-4 py-3 text-right">İşlem</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((c) => (
+                  <tr key={c.id}>
+                    <td className="px-4 py-3">
+                      <span className="block min-w-[12rem] font-semibold">{c.subject}</span>
+                      <span className="cp-admin-stat-label">{c.admin.fullName}</span>
+                    </td>
+                    <td data-label="Kime" className="whitespace-nowrap px-4 py-3">{TARGETS[c.targetGroup] ?? c.targetGroup}</td>
+                    <td data-label="Alıcı" className="px-4 py-3 text-right">{c.recipientCount}</td>
+                    <td data-label="Açan" className="px-4 py-3 text-right">{c.openCount}</td>
+                    <td data-label="Tarih" className="whitespace-nowrap px-4 py-3">{dateTr(c.sentAt)}</td>
+                    <td className="px-4 py-3 text-right">
+                      <Button size="sm" variant="secondary" onClick={() => void show(c.id)}>
+                        Aç
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
-      )}
-
-      {/* Campaign detail panel */}
-      {selected && (
-        <div className="fixed inset-0 z-50 flex items-end justify-end bg-black/20 sm:items-start sm:pt-0" onClick={() => setSelected(null)}>
-          <div
-            className="h-full w-full max-w-xl overflow-y-auto bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-5 py-4">
-              <div>
-                <h2 className="font-semibold text-gray-900 truncate max-w-xs">{selected.subject}</h2>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs text-gray-400">#{selected.id.slice(-8)}</span>
-                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700">{CHANNEL_LABELS[selected.channel] ?? selected.channel}</span>
-                  <span className="text-xs text-gray-400">{TARGET_LABELS[selected.targetGroup] ?? selected.targetGroup}</span>
-                </div>
-              </div>
-              <button type="button" onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600 text-lg">✕</button>
-            </div>
-
-            <div className="p-5 space-y-5">
-              {/* Stats */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-lg border border-gray-100 bg-gray-50 p-3 text-center">
-                  <p className="text-xs text-gray-400">Alıcı</p>
-                  <p className="text-xl font-bold text-gray-900">{selected.recipientCount}</p>
-                </div>
-                <div className="rounded-lg border border-gray-100 bg-gray-50 p-3 text-center">
-                  <p className="text-xs text-gray-400">Teslim</p>
-                  <p className="text-xl font-bold text-gray-900">{selected.deliveries.length}</p>
-                </div>
-                <div className="rounded-lg border border-emerald-50 bg-emerald-50 p-3 text-center">
-                  <p className="text-xs text-gray-400">Açılma</p>
-                  <p className="text-xl font-bold text-emerald-700">
-                    {selected.openRate !== null ? `%${selected.openRate}` : "—"}
-                  </p>
-                  <p className="text-xs text-emerald-600">{selected.openCount} kişi</p>
-                </div>
-              </div>
-
-              {/* Message body */}
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">Mesaj İçeriği</p>
-                <div className="rounded-lg border border-gray-100 bg-gray-50 px-4 py-3 text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
-                  {selected.body}
-                </div>
-              </div>
-
-              {/* Delivery list */}
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">
-                  Alıcı Listesi ({selected.deliveries.length})
-                </p>
-                <div className="space-y-1 max-h-64 overflow-y-auto">
-                  {selected.deliveries.map((d) => (
-                    <div key={d.id} className="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-gray-50">
-                      <div>
-                        <p className="text-sm text-gray-800">{d.recipientName ?? d.recipientEmail}</p>
-                        {d.recipientName && <p className="text-xs text-gray-400">{d.recipientEmail}</p>}
-                      </div>
-                      {d.openedAt ? (
-                        <span className="text-xs text-emerald-600 whitespace-nowrap">
-                          ✓ {new Date(d.openedAt).toLocaleDateString("tr-TR")}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-gray-300">—</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className="text-xs text-gray-400">
-                Gönderen: {selected.admin.fullName} · {new Date(selected.sentAt).toLocaleString("tr-TR")}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+          <Pager page={page} limit={LIMIT} total={data.total} onPage={setPage} />
+        </>
+      ) : null}
+      <Modal open={open !== null} onClose={() => setOpen(null)} title={open?.subject}>
+        {open ? (
+          <>
+            <Stats
+              items={[
+                { label: "Alıcı", value: open.recipientCount },
+                { label: "Denenen", value: open.deliveries.length },
+                { label: "Açan", value: open.openCount },
+              ]}
+            />
+            <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{open.body}</p>
+            <h3 className="cp-admin-h mt-8">Alıcılar</h3>
+            <ul className="cp-list">
+              {open.deliveries.map((d) => (
+                <li key={d.id} className="flex justify-between gap-4 py-2">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{d.recipientName ?? d.recipientEmail}</span>
+                  <span className="cp-admin-stat-label shrink-0">{d.openedAt ? `${dateTr(d.openedAt)} açtı` : "Açmadı"}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </Modal>
+    </>
   );
 }

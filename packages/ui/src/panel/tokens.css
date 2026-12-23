@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Kaptan paneli tasarım değişkenleri: TEK KAYNAK.
-   Sayfalar ve bileşenler renk / ölçü yazmaz; yalnız bu değişkenleri kullanır (app/ds.css).
+   Panel tasarım değişkenleri: TEK KAYNAK (kaptan ve admin paneli).
+   Sayfalar ve bileşenler renk / ölçü yazmaz; yalnız bu değişkenleri kullanır (ds.css).
 
    Değerler apps/web ana sayfasından okundu (2026-12-22, canlı sayfa + kaynak):
    - renkler ............ apps/web/app/ahoy.css :root (--sh-ink, --sh-muted, --sh-gray, --sh-line, --sh-navy)

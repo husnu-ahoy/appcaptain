@@ -1,264 +1,104 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { EXPERIENCE_CATEGORY_LABELS, EXPERIENCE_STATUS_LABELS } from "@ahoy/shared";
-import { api, ApiError } from "../../lib/api";
+import { EXPERIENCE_CATEGORY_LABELS } from "@ahoy/shared";
+import { Alert, Button, EmptyState, PageHeader, SkeletonRows, StatusTag } from "@ahoy/ui/panel";
+import { api } from "../../lib/api";
+import { dateTr, EXPERIENCE_STATUS, experienceStatus } from "../../lib/labels";
+import { useLoad, useUrlFilters } from "../../lib/use-list";
+import { ExperienceActions } from "../../components/ExperienceActions";
+import { Pager } from "../../components/Pager";
+import { SearchInput } from "../../components/SearchInput";
 
-type Experience = Awaited<ReturnType<typeof api.listExperiences>>["items"][number];
-
-const STATUS_OPTIONS = [
-  { value: "", label: "Tüm Durumlar" },
-  { value: "DRAFT", label: "Taslak" },
-  { value: "PENDING_REVIEW", label: "İncelemede" },
-  { value: "CHANGES_REQUESTED", label: "Değişiklik İstendi" },
-  { value: "APPROVED", label: "Onaylandı" },
-  { value: "ACTIVE", label: "Yayında" },
-  { value: "PAUSED", label: "Duraklatıldı" },
-  { value: "REJECTED", label: "Reddedildi" },
-];
-
-const STATUS_COLORS: Record<string, string> = {
-  DRAFT: "bg-gray-100 text-gray-600",
-  PENDING_REVIEW: "bg-yellow-100 text-yellow-700",
-  CHANGES_REQUESTED: "bg-amber-100 text-amber-700",
-  APPROVED: "bg-blue-100 text-blue-700",
-  ACTIVE: "bg-green-100 text-green-700",
-  PAUSED: "bg-gray-100 text-gray-600",
-  REJECTED: "bg-red-100 text-red-700",
-};
+const LIMIT = 20;
+const CATEGORIES: Record<string, string> = EXPERIENCE_CATEGORY_LABELS;
 
 export default function AdminExperiencesPage() {
-  const [items, setItems] = useState<Experience[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [actionBusy, setActionBusy] = useState<string | null>(null);
-
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [category, setCategory] = useState("");
-
-  const limit = 20;
-  const totalPages = Math.ceil(total / limit);
-
-  const load = useCallback(
-    async (p: number) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await api.listExperiences({
-          status: status || undefined,
-          category: category || undefined,
-          search: search || undefined,
-          page: p,
-          limit,
-        });
-        setItems(res.items);
-        setTotal(res.total);
-      } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Yüklenemedi");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [status, category, search]
-  );
-
-  useEffect(() => {
-    setPage(1);
-    load(1);
-  }, [status, category]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    load(page);
-  }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  function applySearch() {
-    setPage(1);
-    load(1);
-  }
-
-  async function changeStatus(id: string, newStatus: "APPROVED" | "CHANGES_REQUESTED" | "REJECTED", note?: string) {
-    setActionBusy(id);
-    try {
-      await api.updateExperienceStatus(id, { status: newStatus, note });
-      await load(page);
-    } catch (err) {
-      alert(err instanceof ApiError ? err.message : "İşlem başarısız");
-    } finally {
-      setActionBusy(null);
-    }
-  }
-
-  function promptAndChange(id: string, newStatus: "CHANGES_REQUESTED" | "REJECTED", label: string) {
-    const note = window.prompt(`${label} notu (kaptana gösterilecek):`);
-    if (note === null) return;
-    if (note.trim().length < 5) {
-      alert("Not en az 5 karakter olmalı.");
-      return;
-    }
-    void changeStatus(id, newStatus, note.trim());
-  }
+  const { values: f, page, set, setPage, clear, active } = useUrlFilters(["search", "status", "category"]);
+  const { data, error, loading, reload } = useLoad(JSON.stringify([f, page]), () => api.listExperiences({ ...f, page, limit: LIMIT }));
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Deneyim Yönetimi</h1>
-        <span className="text-sm text-gray-500">{total} deneyim</span>
-      </div>
-
-      <div className="mb-4 flex flex-wrap gap-3">
-        <input
-          type="text"
-          placeholder="Deneyim adı, kaptan adı/e-posta veya ID ara..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") applySearch(); }}
-          className="flex-1 min-w-48 rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-        />
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-        >
-          {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
+    <>
+      <PageHeader title="Deneyimler" />
+      <div className="cp-admin-filters">
+        <SearchInput value={f.search} onChange={(search) => set({ search })} placeholder="Deneyim, kaptan ya da e-posta ara" />
+        <select aria-label="Durum" value={f.status} onChange={(e) => set({ status: e.target.value })} className="cp-input w-auto">
+          <option value="">Tüm durumlar</option>
+          {Object.entries(EXPERIENCE_STATUS).map(([v, s]) => (
+            <option key={v} value={v}>
+              {s.label}
+            </option>
           ))}
         </select>
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-        >
-          <option value="">Tüm Kategoriler</option>
-          {Object.entries(EXPERIENCE_CATEGORY_LABELS).map(([key, label]) => (
-            <option key={key} value={key}>{label}</option>
+        <select aria-label="Kategori" value={f.category} onChange={(e) => set({ category: e.target.value })} className="cp-input w-auto">
+          <option value="">Tüm kategoriler</option>
+          {Object.entries(CATEGORIES).map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
           ))}
         </select>
-        <button
-          type="button"
-          onClick={applySearch}
-          className="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600"
-        >
-          Ara
-        </button>
+        {active ? (
+          <Button variant="link" onClick={clear}>
+            Temizle
+          </Button>
+        ) : null}
       </div>
 
-      {error ? (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-600">{error}</div>
-      ) : loading ? (
-        <div className="py-12 text-center text-gray-400">Yükleniyor…</div>
-      ) : items.length === 0 ? (
-        <div className="py-12 text-center text-gray-400">Deneyim bulunamadı.</div>
-      ) : (
-        <div className="overflow-hidden rounded-card border border-gray-200/70 bg-white shadow-card">
-          <table className="w-full text-sm">
-            <thead className="border-b border-gray-200/70 bg-cream-100/60 text-[12.5px] font-semibold text-gray-500">
-              <tr>
-                <th className="px-4 py-3 text-left">Deneyim</th>
-                <th className="px-4 py-3 text-left">Kategori</th>
-                <th className="px-4 py-3 text-left">Kaptan</th>
-                <th className="px-4 py-3 text-left">Durum</th>
-                <th className="px-4 py-3 text-left">Güncellenme</th>
-                <th className="px-4 py-3 text-right">İşlemler</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {items.map((exp) => (
-                <tr key={exp.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
-                    <div className="font-medium text-gray-900">{exp.title || "(isimsiz taslak)"}</div>
-                    <div className="text-xs text-gray-300 font-mono">{exp.id.slice(0, 8)}…</div>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
-                    {exp.category ? EXPERIENCE_CATEGORY_LABELS[exp.category as keyof typeof EXPERIENCE_CATEGORY_LABELS] ?? exp.category : "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div>{exp.captain.fullName ?? "—"}</div>
-                    <div className="text-xs text-gray-400">{exp.captain.email ?? "—"}</div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[exp.status] ?? "bg-gray-100 text-gray-600"}`}
-                    >
-                      {EXPERIENCE_STATUS_LABELS[exp.status as keyof typeof EXPERIENCE_STATUS_LABELS] ?? exp.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-gray-400">
-                    {new Date(exp.updatedAt).toLocaleDateString("tr-TR")}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Link
-                        href={`/experiences/${exp.id}`}
-                        className="rounded-full border border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50 bg-white"
-                      >
-                        Detay
-                      </Link>
-                      {exp.status === "PENDING_REVIEW" && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={actionBusy === exp.id}
-                            onClick={() => void changeStatus(exp.id, "APPROVED")}
-                            className="rounded-md bg-green-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-50"
-                          >
-                            Onayla
-                          </button>
-                          <button
-                            type="button"
-                            disabled={actionBusy === exp.id}
-                            onClick={() => promptAndChange(exp.id, "CHANGES_REQUESTED", "Değişiklik isteği")}
-                            className="rounded-md bg-amber-500 px-2.5 py-1 text-xs font-medium text-white hover:bg-amber-600 disabled:opacity-50"
-                          >
-                            Değişiklik İste
-                          </button>
-                          <button
-                            type="button"
-                            disabled={actionBusy === exp.id}
-                            onClick={() => promptAndChange(exp.id, "REJECTED", "Reddetme")}
-                            className="rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
-                          >
-                            Reddet
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </td>
+      {error ? <Alert>{error}</Alert> : null}
+      {!data && loading ? (
+        <SkeletonRows count={6} />
+      ) : data && data.items.length === 0 ? (
+        <EmptyState title={active ? "Bu filtrede deneyim yok" : "Henüz deneyim yok"} />
+      ) : data ? (
+        <>
+          <div className="cp-admin-table" aria-busy={loading}>
+            <table>
+              <thead>
+                <tr>
+                  <th className="px-4 py-3 text-left">Deneyim</th>
+                  <th className="px-4 py-3 text-left">Kaptan</th>
+                  <th className="px-4 py-3 text-left">Durum</th>
+                  <th className="px-4 py-3 text-left">Güncelleme</th>
+                  <th className="px-4 py-3 text-right">İşlem</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {totalPages > 1 && (
-        <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
-          <span>
-            {(page - 1) * limit + 1}–{Math.min(page * limit, total)} / {total}
-          </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="rounded-full border px-3 py-1 disabled:opacity-40 hover:bg-gray-100 bg-white"
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              className="rounded-full border px-3 py-1 disabled:opacity-40 hover:bg-gray-100 bg-white"
-            >
-              →
-            </button>
+              </thead>
+              <tbody>
+                {data.items.map((exp) => {
+                  const st = experienceStatus(exp.status);
+                  return (
+                    <tr key={exp.id}>
+                      <td className="px-4 py-3">
+                        <Link href={`/experiences/${exp.id}`} className="block min-w-[12rem]">
+                          <span className="block font-semibold">{exp.title || "İsimsiz taslak"}</span>
+                          <span className="cp-admin-stat-label">{exp.category ? (CATEGORIES[exp.category] ?? exp.category) : "Kategori seçilmemiş"}</span>
+                        </Link>
+                      </td>
+                      <td data-label="Kaptan" className="px-4 py-3">
+                        {exp.captain.fullName ?? "—"}
+                        <span className="cp-admin-stat-label block [overflow-wrap:anywhere]">{exp.captain.email ?? ""}</span>
+                      </td>
+                      <td data-label="Durum" className="px-4 py-3">
+                        <StatusTag tone={st.tone}>{st.label}</StatusTag>
+                      </td>
+                      <td data-label="Güncelleme" className="whitespace-nowrap px-4 py-3">{dateTr(exp.updatedAt)}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-2">
+                          <ExperienceActions experience={exp} onChanged={reload} size="sm" />
+                          <Link href={`/experiences/${exp.id}`} className="cp-btn cp-btn--secondary cp-btn--sm">
+                            Detay
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </div>
-      )}
-    </div>
+          <Pager page={page} limit={LIMIT} total={data.total} onPage={setPage} />
+        </>
+      ) : null}
+    </>
   );
 }

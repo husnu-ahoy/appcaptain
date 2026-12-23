@@ -8,7 +8,14 @@
   "exports": {
     ".": "./src/index.ts",
     "./places": "./src/hooks/use-place-autocomplete.ts",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./panel": "./src/panel/index.tsx",
+    "./panel/calendar": "./src/panel/BoatCalendar.tsx",
+    "./panel/dates": "./src/panel/dates.ts",
+    "./panel/date-picker": "./src/panel/DatePicker.tsx",
+    "./panel/tokens.css": "./src/panel/tokens.css",
+    "./panel/ds.css": "./src/panel/ds.css",
+    "./panel/calendar.css": "./src/panel/calendar.css"
   },
   "scripts": {
     "lint": "eslint src",
@@ -26,6 +33,7 @@
     "tailwind-merge": "^2.5.5"
   },
   "peerDependencies": {
+    "next": "^15.1.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -35,6 +43,7 @@
     "@types/react": "^18.3.17",
     "@types/react-dom": "^18.3.5",
     "eslint": "^8.57.1",
+    "next": "^15.5.29",
     "react": "^18.3.1",
     "typescript": "^5.6.3"
   }

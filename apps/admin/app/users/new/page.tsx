@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Alert, Button, Field, Input, Select } from "@ahoy/ui";
+import type { BoatMarket } from "@ahoy/shared";
+import { Alert, Button, Field, Input, Select } from "@ahoy/ui/panel";
+import { RegionChoice } from "../../../components/AddBoatDialog";
 import { api, ApiError, type CaptainInput } from "../../../lib/api";
 import { captainManagerNotice, useCaptainManager } from "../../../lib/admin-role";
 
@@ -34,6 +36,7 @@ export default function NewCaptainPage() {
   const [existingId, setExistingId] = useState<string | null>(null);
   // Which button is working: "boat" = create and open the listing wizard, "account" = create only.
   const [busy, setBusy] = useState<"boat" | "account" | null>(null);
+  const [market, setMarket] = useState<BoatMarket | null>(null);
   const { role, canManage } = useCaptainManager();
 
   function set<K extends keyof CaptainInput>(key: K, value: string) {
@@ -51,12 +54,16 @@ export default function NewCaptainPage() {
       setFieldErrors(local);
       return;
     }
+    if (thenAddBoat && !market) {
+      setError("Teknenin bölgesini seç ya da yalnızca hesabı aç.");
+      return;
+    }
     setBusy(thenAddBoat ? "boat" : "account");
     try {
       const { profile } = await api.createCaptain(form);
-      if (thenAddBoat) {
+      if (thenAddBoat && market) {
         try {
-          const boat = await api.createBoatForCaptain(profile.id);
+          const boat = await api.createBoatForCaptain(profile.id, market);
           router.push(`/boat-wizard/${boat.id}`);
           return;
         } catch {
@@ -84,7 +91,7 @@ export default function NewCaptainPage() {
       <Link href="/users" className="mb-2 inline-block text-sm text-gray-400 hover:text-gray-600">
         ← Kaptanlar
       </Link>
-      <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Yeni kaptan hesabı</h1>
+      <h1 className="cp-title">Yeni kaptan hesabı</h1>
       <p className="mt-1 max-w-[620px] text-sm text-gray-500">
         Kaptan için hesap aç, teknesini onun adına ekle, hazır olduğunda giriş e-postasını gönder.
       </p>
@@ -94,14 +101,14 @@ export default function NewCaptainPage() {
           <Alert variant="warning">{captainManagerNotice(role)}</Alert>
         </div>
       ) : (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void create(true);
             }}
             noValidate
-            className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 shadow-card sm:p-6"
+            className="space-y-4 rounded-card border border-gray-200/70 bg-white p-5 sm:p-6"
           >
             {error ? (
               <Alert>
@@ -116,7 +123,7 @@ export default function NewCaptainPage() {
                 ) : null}
               </Alert>
             ) : null}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Ad soyad" required error={fieldErrors.fullName || undefined}>
                 <Input
                   value={form.fullName}
@@ -173,6 +180,10 @@ export default function NewCaptainPage() {
                   <option value="en">English</option>
                 </Select>
               </Field>
+            </div>
+            <div>
+              <p className="cp-label">Teknesi hangi bölgede?</p>
+              <RegionChoice value={market} onChange={setMarket} />
             </div>
             <div className="space-y-3 border-t border-gray-100 pt-4">
               <p className="text-[12.5px] text-gray-500">

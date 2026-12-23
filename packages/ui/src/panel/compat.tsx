@@ -2,12 +2,12 @@
 
 /**
  * @ahoy/ui (admin paneliyle ortak paket) bileşenlerinin kaptan paneline özel karşılıkları.
- * Aynı props'ları alır, görünüm app/ds.css + app/tokens.css'ten gelir. Ortak paket değişmez;
+ * Aynı props'ları alır, görünüm packages/ui/src/panel/ds.css + packages/ui/src/panel/tokens.css'ten gelir. Ortak paket değişmez;
  * kaptan sayfaları bunları components/ui.tsx veya components/ds üzerinden kullanır.
  */
 
 import * as React from "react";
-import { AhoyLogo } from "@ahoy/ui";
+import { AhoyLogo } from "../components/ahoy-logo";
 import { Icon, type IconName } from "./icons";
 import { DolphinMascot } from "./DolphinMascot";
 
@@ -144,12 +144,13 @@ export function Field({
 export function Checkbox({
   label,
   className,
+  children,
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { label?: React.ReactNode }) {
   return (
     <label className={cx("cp-check", className)}>
       <input type="checkbox" {...props} />
-      {label}
+      {label ?? children}
     </label>
   );
 }

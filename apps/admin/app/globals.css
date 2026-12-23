@@ -2,10 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Ahoy Boat panel temeli — krem zemin, mürekkep metin, Manrope */
+/* Ahoy Boat panel temeli — beyaz zemin (kaptan paneliyle aynı), mürekkep metin, Manrope */
 @layer base {
   body {
-    @apply bg-cream font-sans text-ink antialiased;
+    @apply font-sans text-ink antialiased;
   }
   h1, h2, h3 {
     letter-spacing: -0.02em;

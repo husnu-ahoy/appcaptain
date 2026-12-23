@@ -27,3 +27,26 @@ export function dateParam(raw: unknown, name: string): Date | undefined {
   if (Number.isNaN(date.getTime())) throw badRequest(`Geçersiz ${name}`);
   return date;
 }
+
+/** Turkey has no daylight saving time: a day there is always UTC+3. */
+const TURKEY_OFFSET = "+03:00";
+
+/**
+ * `?dateFrom=` / `?dateTo=` (calendar days, both included) as a filter on a timestamp column.
+ * The days are Turkish days: "23 Aralık" starts at 00:00 in Istanbul and ends at midnight.
+ */
+export function dayRange(from: unknown, to: unknown): { gte?: Date; lt?: Date } | undefined {
+  const start = dayStart(from, "başlangıç tarihi");
+  const last = dayStart(to, "bitiş tarihi");
+  if (!start && !last) return undefined;
+  return { ...(start ? { gte: start } : {}), ...(last ? { lt: new Date(last.getTime() + 86_400_000) } : {}) };
+}
+
+function dayStart(raw: unknown, name: string): Date | undefined {
+  if (raw === undefined || raw === "") return undefined;
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) throw badRequest(`Geçersiz ${name}`);
+  return dateParam(`${raw}T00:00:00${TURKEY_OFFSET}`, name);
+}
+
+/** The Turkish calendar day of a moment, as "YYYY-MM-DD". */
+export const turkishDay = (at: Date) => new Date(at.getTime() + 3 * 3_600_000).toISOString().slice(0, 10);

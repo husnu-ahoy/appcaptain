@@ -79,7 +79,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
       guestPhone: z.string().trim().max(40).optional(),
       // No userId: an anonymous form must not attach a ticket to somebody's account (A-25).
     }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const { subject, body, guestEmail, guestName, guestPhone } = parsed.data;
 
@@ -158,7 +158,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
       where: { id },
       select: TICKET_DETAIL_SELECT,
     });
-    if (!ticket) throw new HttpError(404, "Ticket not found", "NOT_FOUND");
+    if (!ticket) throw new HttpError(404, "Talep bulunamadı.", "NOT_FOUND");
     return { ticket };
   });
 
@@ -171,10 +171,10 @@ export async function adminSupportRoutes(app: FastifyInstance) {
       priority: z.enum(["LOW", "NORMAL", "HIGH", "URGENT"]).optional(),
       assignedToId: z.string().uuid().nullable().optional(),
     }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const ticket = await prisma.supportTicket.findUnique({ where: { id } });
-    if (!ticket) throw new HttpError(404, "Ticket not found", "NOT_FOUND");
+    if (!ticket) throw new HttpError(404, "Talep bulunamadı.", "NOT_FOUND");
 
     const data: Prisma.SupportTicketUpdateInput = {};
     if (parsed.data.status !== undefined) {
@@ -211,7 +211,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
   app.post("/support/tickets/:id/assign-me", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const ticket = await prisma.supportTicket.findUnique({ where: { id } });
-    if (!ticket) throw new HttpError(404, "Ticket not found", "NOT_FOUND");
+    if (!ticket) throw new HttpError(404, "Talep bulunamadı.", "NOT_FOUND");
 
     const updated = await prisma.supportTicket.update({
       where: { id },
@@ -242,11 +242,11 @@ export async function adminSupportRoutes(app: FastifyInstance) {
       body: z.string().min(1).max(5000),
       sendEmail: z.boolean().default(true),
     }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const ticket = await prisma.supportTicket.findUnique({ where: { id } });
-    if (!ticket) throw new HttpError(404, "Ticket not found", "NOT_FOUND");
-    if (ticket.status === "CLOSED") throw new HttpError(400, "Cannot reply to a closed ticket", "BAD_REQUEST");
+    if (!ticket) throw new HttpError(404, "Talep bulunamadı.", "NOT_FOUND");
+    if (ticket.status === "CLOSED") throw new HttpError(400, "Kapalı talebe yanıt yazılamaz.", "BAD_REQUEST");
 
     const message = await prisma.ticketMessage.create({
       data: {
@@ -291,10 +291,10 @@ export async function adminSupportRoutes(app: FastifyInstance) {
   app.post("/support/tickets/:id/notes", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ body: z.string().min(1).max(2000) }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "body is required", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Mesaj yaz.", "BAD_REQUEST");
 
     const ticket = await prisma.supportTicket.findUnique({ where: { id } });
-    if (!ticket) throw new HttpError(404, "Ticket not found", "NOT_FOUND");
+    if (!ticket) throw new HttpError(404, "Talep bulunamadı.", "NOT_FOUND");
 
     const note = await prisma.ticketNote.create({
       data: { ticketId: id, adminId: req.adminUser!.id, body: parsed.data.body },
@@ -307,11 +307,11 @@ export async function adminSupportRoutes(app: FastifyInstance) {
   app.delete("/support/tickets/:ticketId/notes/:noteId", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { ticketId, noteId } = req.params as { ticketId: string; noteId: string };
     const note = await prisma.ticketNote.findFirst({ where: { id: noteId, ticketId } });
-    if (!note) throw new HttpError(404, "Note not found", "NOT_FOUND");
+    if (!note) throw new HttpError(404, "Not bulunamadı.", "NOT_FOUND");
 
     // Only the author can delete their note (or super admin)
     if (note.adminId !== req.adminUser!.id && req.adminUser!.role !== "SUPER_ADMIN") {
-      throw new HttpError(403, "Not authorized to delete this note", "FORBIDDEN");
+      throw new HttpError(403, "Bu notu silme yetkin yok.", "FORBIDDEN");
     }
 
     await prisma.ticketNote.delete({ where: { id: noteId } });
@@ -330,7 +330,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
       priority: z.enum(["LOW", "NORMAL", "HIGH", "URGENT"]).default("NORMAL"),
       userId: z.string().optional(),
     }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const { body, ...rest } = parsed.data;
     const ticket = await prisma.supportTicket.create({
@@ -374,7 +374,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
       body: z.string().min(1).max(5000),
       category: z.string().max(50).optional(),
     }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const template = await prisma.responseTemplate.create({ data: parsed.data });
 
@@ -397,10 +397,10 @@ export async function adminSupportRoutes(app: FastifyInstance) {
       body: z.string().min(1).max(5000).optional(),
       category: z.string().max(50).nullable().optional(),
     }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const existing = await prisma.responseTemplate.findUnique({ where: { id } });
-    if (!existing) throw new HttpError(404, "Template not found", "NOT_FOUND");
+    if (!existing) throw new HttpError(404, "Şablon bulunamadı.", "NOT_FOUND");
 
     const template = await prisma.responseTemplate.update({ where: { id }, data: parsed.data });
     return { template };
@@ -409,7 +409,7 @@ export async function adminSupportRoutes(app: FastifyInstance) {
   app.delete("/support/templates/:id", { onRequest: [app.requireAdminPermission("support.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const existing = await prisma.responseTemplate.findUnique({ where: { id } });
-    if (!existing) throw new HttpError(404, "Template not found", "NOT_FOUND");
+    if (!existing) throw new HttpError(404, "Şablon bulunamadı.", "NOT_FOUND");
 
     await prisma.responseTemplate.delete({ where: { id } });
 

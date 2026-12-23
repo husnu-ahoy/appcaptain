@@ -80,7 +80,7 @@ export function adminCookieSameSite(origin: string | undefined, apiHost: string)
 export async function adminAuthRoutes(app: FastifyInstance) {
   app.post("/auth/login", async (req, reply) => {
     const parsed = loginSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const { email, password } = parsed.data;
     const emailKey = email.toLowerCase();

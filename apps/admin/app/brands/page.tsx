@@ -1,227 +1,139 @@
 "use client";
 
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-  Select,
-} from "@ahoy/ui";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import {
-  api,
-  ApiError,
-  BoatBrandCategory,
-  BOAT_BRAND_CATEGORY_LABELS,
-  type BoatBrandDTO,
-  type BoatModelDTO,
-} from "../../lib/api";
+import { useState, type FormEvent } from "react";
+import { Alert, Button, EmptyState, Input, PageHeader, SkeletonRows } from "@ahoy/ui/panel";
+import { api, ApiError, BoatBrandCategory, BOAT_BRAND_CATEGORY_LABELS } from "../../lib/api";
+import { useLoad } from "../../lib/use-list";
+import { notify } from "../../components/dialogs";
+import { SearchInput } from "../../components/SearchInput";
+
+const fold = (s: string) => s.toLocaleLowerCase("tr-TR");
+
+function CategorySelect({ value, onChange, all }: { value: string; onChange: (v: string) => void; all?: boolean }) {
+  return (
+    <select aria-label="Kategori" value={value} onChange={(e) => onChange(e.target.value)} className="cp-input w-auto">
+      {all ? <option value="">Tüm kategoriler</option> : null}
+      {Object.values(BoatBrandCategory).map((cat) => (
+        <option key={cat} value={cat}>
+          {BOAT_BRAND_CATEGORY_LABELS[cat]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 export default function BrandsPage() {
-  const router = useRouter();
-  const [brands, setBrands] = useState<BoatBrandDTO[]>([]);
-  const [models, setModels] = useState<BoatModelDTO[]>([]);
-  const [selectedBrandId, setSelectedBrandId] = useState("");
-  const [filterCategory, setFilterCategory] = useState<string>("");
+  const [filter, setFilter] = useState("");
   const [search, setSearch] = useState("");
-  const [newBrandName, setNewBrandName] = useState("");
-  const [newBrandCategory, setNewBrandCategory] = useState<BoatBrandCategory>(
-    BoatBrandCategory.MOTORYACHT
-  );
-  const [newModelName, setNewModelName] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [brandName, setBrandName] = useState("");
+  const [brandCategory, setBrandCategory] = useState<string>(BoatBrandCategory.MOTORYACHT);
+  const [modelName, setModelName] = useState("");
   const [busy, setBusy] = useState(false);
+  const brands = useLoad(filter, () => api.listBrands((filter || undefined) as BoatBrandCategory | undefined));
+  const models = useLoad(selected ?? "", () => (selected ? api.listModels(selected) : Promise.resolve({ items: [] })));
+  const shown = (brands.data?.items ?? []).filter((b) => fold(b.name).includes(fold(search.trim())));
+  const brand = brands.data?.items.find((b) => b.id === selected);
 
-  useEffect(() => {
-    loadBrands();
-  }, [router, filterCategory]);
-
-  useEffect(() => {
-    if (!selectedBrandId) {
-      setModels([]);
-      return;
-    }
-    api
-      .listModels(selectedBrandId)
-      .then(({ items }) => setModels(items))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Modeller yüklenemedi"));
-  }, [selectedBrandId]);
-
-  async function loadBrands() {
-    try {
-      const category = filterCategory
-        ? (filterCategory as BoatBrandCategory)
-        : undefined;
-      const { items } = await api.listBrands(category);
-      setBrands(items);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Markalar yüklenemedi");
-    }
-  }
-
-  const filtered = brands.filter((b) =>
-    b.name.toLowerCase().includes(search.trim().toLowerCase())
-  );
-
-  async function addBrand() {
-    if (!newBrandName.trim()) return;
+  async function add(event: FormEvent, action: () => Promise<unknown>, done: string, after: () => void) {
+    event.preventDefault();
     setBusy(true);
-    setError(null);
     try {
-      await api.createBrand({ name: newBrandName.trim(), category: newBrandCategory });
-      setNewBrandName("");
-      await loadBrands();
+      await action();
+      notify(done, "success");
+      after();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Marka eklenemedi");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function addModel() {
-    if (!selectedBrandId || !newModelName.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await api.createModel({ brandId: selectedBrandId, name: newModelName.trim() });
-      setNewModelName("");
-      const { items } = await api.listModels(selectedBrandId);
-      setModels(items);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Model eklenemedi");
+      notify(err instanceof ApiError ? err.message : "Eklenemedi.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <main className="mx-auto max-w-6xl p-8">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Marka / Model Yönetimi</h1>
-          <p className="text-slate-600">Katalog markaları ve modelleri yönetin.</p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/">
-            <Button variant="outline" size="sm">
-              Ana sayfa
-            </Button>
-          </Link>
-          <Link href="/brand-model-requests">
-            <Button variant="outline" size="sm">
-              Bekleyen talepler
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {error ? <Alert className="mb-4">{error}</Alert> : null}
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Markalar</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex gap-2">
-              <Input
-                placeholder="Ara…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <Select
-                value={filterCategory}
-                onChange={(e) => setFilterCategory(e.target.value)}
-              >
-                <option value="">Tüm kategoriler</option>
-                {Object.values(BoatBrandCategory).map((cat) => (
-                  <option key={cat} value={cat}>
-                    {BOAT_BRAND_CATEGORY_LABELS[cat]}
-                  </option>
-                ))}
-              </Select>
+    <>
+      <PageHeader title="Markalar ve modeller" />
+      {brands.error ? <Alert>{brands.error}</Alert> : null}
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <section>
+          <div className="cp-admin-filters">
+            <SearchInput value={search} onChange={setSearch} placeholder="Marka ara" />
+            <CategorySelect all value={filter} onChange={setFilter} />
+          </div>
+          {!brands.data && !brands.error ? <SkeletonRows count={5} /> : null}
+          {brands.data && shown.length === 0 ? <EmptyState title="Marka bulunamadı" /> : null}
+          <ul className="max-h-[28rem] overflow-y-auto">
+            {shown.map((b) => (
+              <li key={b.id}>
+                <button
+                  type="button"
+                  aria-pressed={selected === b.id}
+                  onClick={() => setSelected(b.id)}
+                  className={`flex w-full justify-between gap-3 rounded-[8px] px-3 py-2.5 text-left ${selected === b.id ? "bg-gray-100 font-semibold" : "hover:bg-gray-50"}`}
+                >
+                  <span>{b.name}</span>
+                  <span className="cp-admin-stat-label">{BOAT_BRAND_CATEGORY_LABELS[b.category]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form
+            className="mt-6 flex flex-wrap gap-2"
+            onSubmit={(e) =>
+              void add(e, () => api.createBrand({ name: brandName.trim(), category: brandCategory as BoatBrandCategory }), "Marka eklendi.", () => {
+                setBrandName("");
+                brands.reload();
+              })
+            }
+          >
+            <div className="min-w-[180px] flex-1">
+              <Input aria-label="Yeni marka" placeholder="Yeni marka" value={brandName} onChange={(e) => setBrandName(e.target.value)} />
             </div>
-            <ul className="max-h-80 space-y-1 overflow-y-auto text-sm">
-              {filtered.map((b) => (
-                <li key={b.id}>
-                  <button
-                    type="button"
-                    className={`w-full rounded px-2 py-1.5 text-left hover:bg-slate-50 ${
-                      selectedBrandId === b.id ? "bg-brand-50 font-medium" : ""
-                    }`}
-                    onClick={() => setSelectedBrandId(b.id)}
-                  >
-                    {b.name}
-                    <span className="ml-2 text-xs text-slate-500">
-                      {BOAT_BRAND_CATEGORY_LABELS[b.category]}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <div className="space-y-2 border-t pt-4">
-              <Field label="Yeni marka">
-                <Input
-                  value={newBrandName}
-                  onChange={(e) => setNewBrandName(e.target.value)}
-                  placeholder="Marka adı"
-                />
-              </Field>
-              <Select
-                value={newBrandCategory}
-                onChange={(e) => setNewBrandCategory(e.target.value as BoatBrandCategory)}
-              >
-                {Object.values(BoatBrandCategory).map((cat) => (
-                  <option key={cat} value={cat}>
-                    {BOAT_BRAND_CATEGORY_LABELS[cat]}
-                  </option>
-                ))}
-              </Select>
-              <Button size="sm" disabled={busy} onClick={addBrand}>
-                Marka ekle
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Modeller</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {!selectedBrandId ? (
-              <p className="text-sm text-slate-500">Soldan bir marka seçin.</p>
-            ) : (
-              <>
-                <ul className="max-h-80 space-y-1 overflow-y-auto text-sm">
-                  {models.map((m) => (
-                    <li key={m.id} className="rounded px-2 py-1.5 hover:bg-slate-50">
+            <CategorySelect value={brandCategory} onChange={setBrandCategory} />
+            <Button type="submit" disabled={busy || !brandName.trim()}>
+              Ekle
+            </Button>
+          </form>
+        </section>
+        <section>
+          <h2 className="cp-admin-h mb-4">{brand ? `${brand.name} modelleri` : "Modeller"}</h2>
+          {!brand ? (
+            <p className="cp-admin-text">Modellerini görmek için bir marka seç.</p>
+          ) : (
+            <>
+              {models.error ? <Alert>{models.error}</Alert> : null}
+              {models.loading ? (
+                <SkeletonRows count={3} />
+              ) : models.data?.items.length === 0 ? (
+                <p className="cp-admin-text">Kayıtlı model yok.</p>
+              ) : (
+                <ul className="cp-list max-h-[28rem] overflow-y-auto">
+                  {(models.data?.items ?? []).map((m) => (
+                    <li key={m.id} className="py-2.5">
                       {m.name}
                     </li>
                   ))}
                 </ul>
-                <div className="space-y-2 border-t pt-4">
-                  <Field label="Yeni model">
-                    <Input
-                      value={newModelName}
-                      onChange={(e) => setNewModelName(e.target.value)}
-                      placeholder="Model adı"
-                    />
-                  </Field>
-                  <Button size="sm" disabled={busy} onClick={addModel}>
-                    Model ekle
-                  </Button>
+              )}
+              <form
+                className="mt-6 flex gap-2"
+                onSubmit={(e) =>
+                  void add(e, () => api.createModel({ brandId: brand.id, name: modelName.trim() }), "Model eklendi.", () => {
+                    setModelName("");
+                    models.reload();
+                  })
+                }
+              >
+                <div className="flex-1">
+                  <Input aria-label="Yeni model" placeholder="Yeni model" value={modelName} onChange={(e) => setModelName(e.target.value)} />
                 </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+                <Button type="submit" disabled={busy || !modelName.trim()}>
+                  Ekle
+                </Button>
+              </form>
+            </>
+          )}
+        </section>
       </div>
-    </main>
+    </>
   );
 }

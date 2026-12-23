@@ -1,528 +1,313 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, Button, EmptyState, Icon, PageHeader, SkeletonRows, StatusTag, Thumb } from "@ahoy/ui/panel";
+import { DateRangeField } from "@ahoy/ui/panel/date-picker";
 import { api, ApiError } from "../../lib/api";
-import { useCaptainManager } from "../../lib/admin-role";
-import { AddBoatForCaptainDialog } from "../../components/AddBoatForCaptainDialog";
+import { useAdminCan } from "../../lib/admin-role";
+import { BOAT_STATUS, boatStatus, dateTr, MARKET_LABELS } from "../../lib/labels";
+import { useLoad, useUrlFilters } from "../../lib/use-list";
+import { AddBoatDialog } from "../../components/AddBoatDialog";
+import { BoatActions } from "../../components/BoatActions";
+import { askReason, confirmDialog, notify } from "../../components/dialogs";
+import { Pager } from "../../components/Pager";
+import { SearchInput } from "../../components/SearchInput";
 
-type Boat = Awaited<ReturnType<typeof api.listBoats>>["items"][number];
-
-const STATUS_OPTIONS = [
-  { value: "", label: "Tüm Durumlar" },
-  { value: "DRAFT", label: "Taslak" },
-  { value: "PENDING_REVIEW", label: "İncelemede" },
-  { value: "ACTIVE", label: "Aktif" },
-  { value: "REJECTED", label: "Reddedildi" },
-  { value: "SUSPENDED", label: "Askıya Alındı" },
-];
-
-const STATUS_LABELS: Record<string, string> = {
-  DRAFT: "Taslak",
-  PENDING_REVIEW: "İncelemede",
-  ACTIVE: "Aktif",
-  REJECTED: "Reddedildi",
-  SUSPENDED: "Askıya Alındı",
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  DRAFT: "bg-gray-100 text-gray-600",
-  PENDING_REVIEW: "bg-yellow-100 text-yellow-700",
-  ACTIVE: "bg-green-100 text-green-700",
-  REJECTED: "bg-red-100 text-red-700",
-  SUSPENDED: "bg-orange-100 text-orange-700",
-};
+const LIMIT = 20;
+const TABS = ["PENDING_REVIEW", "ACTIVE", "DRAFT", "SUSPENDED", "REJECTED"];
 
 export default function AdminBoatsPage() {
-  const [boats, setBoats] = useState<Boat[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [actionBusy, setActionBusy] = useState<string | null>(null);
-  const [bulkBusy, setBulkBusy] = useState(false);
+  const { values: f, page, set, setPage, clear } = useUrlFilters([
+    "status",
+    "search",
+    "boatTypeKey",
+    "location",
+    "priceMin",
+    "priceMax",
+    "dateFrom",
+    "dateTo",
+  ]);
+  const can = useAdminCan();
+  const { data, error, loading, reload } = useLoad(JSON.stringify([f, page]), () =>
+    api.listBoats({
+      ...f,
+      priceMin: f.priceMin ? Number(f.priceMin) : undefined,
+      priceMax: f.priceMax ? Number(f.priceMax) : undefined,
+      page,
+      limit: LIMIT,
+    })
+  );
+  const boats = data?.items ?? [];
+  const counts = data?.counts ?? {};
+  const all = Object.values(counts).reduce((s, n) => s + n, 0);
 
-  // Filters
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [boatTypeKey, setBoatTypeKey] = useState("");
-  const [location, setLocation] = useState("");
-  const [priceMin, setPriceMin] = useState("");
-  const [priceMax, setPriceMax] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
-  const [boatTypes, setBoatTypes] = useState<{ key: string; label: string }[]>([]);
-  const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
-
-  // Bulk selection
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-
-  // "+ Tekne ekle": a boat for a captain, through the captain's listing wizard
-  const captainAccess = useCaptainManager();
-  const [addBoatOpen, setAddBoatOpen] = useState(false);
-  const closeAddBoat = useCallback(() => setAddBoatOpen(false), []);
-
-  const limit = 20;
-  const totalPages = Math.ceil(total / limit);
-
-  // Fetch filter options once on mount
+  const [types, setTypes] = useState<{ key: string; label: string }[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
   useEffect(() => {
-    api.getBoatTypes().then((res) => setBoatTypes(res.types)).catch(() => {});
-    api.getBoatCities().then((res) => setCitySuggestions(res.cities)).catch(() => {});
+    api.getBoatTypes().then((r) => setTypes(r.types)).catch(() => {});
+    api.getBoatCities().then((r) => setCities(r.cities)).catch(() => {});
   }, []);
 
-  const load = useCallback(
-    async (p: number) => {
-      setLoading(true);
-      setError(null);
-      setSelectedIds(new Set());
-      try {
-        const res = await api.listBoats({
-          status: status || undefined,
-          search: search || undefined,
-          boatTypeKey: boatTypeKey || undefined,
-          location: location || undefined,
-          priceMin: priceMin ? Number(priceMin) : undefined,
-          priceMax: priceMax ? Number(priceMax) : undefined,
-          dateFrom: dateFrom || undefined,
-          dateTo: dateTo || undefined,
-          page: p,
-          limit,
-        });
-        setBoats(res.items);
-        setTotal(res.total);
-      } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Yüklenemedi");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [status, search, boatTypeKey, location, priceMin, priceMax, dateFrom, dateTo]
-  );
+  const [adding, setAdding] = useState(false);
+  const closeAdd = useCallback(() => setAdding(false), []);
 
-  useEffect(() => {
-    setPage(1);
-    load(1);
-  }, [status, boatTypeKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  // Only rows on screen can be selected.
+  useEffect(() => setSelected(new Set()), [data]);
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const allSelected = boats.length > 0 && boats.every((b) => selected.has(b.id));
 
-  useEffect(() => {
-    load(page);
-  }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  function applySearch() {
-    setPage(1);
-    load(1);
-  }
-
-  async function changeStatus(id: string, newStatus: string, rejectionReason?: string) {
-    setActionBusy(id);
-    try {
-      await api.updateBoatStatus(id, { status: newStatus, rejectionReason });
-      await load(page);
-    } catch (err) {
-      alert(err instanceof ApiError ? err.message : "İşlem başarısız");
-    } finally {
-      setActionBusy(null);
-    }
-  }
-
-  async function bulkChangeStatus(newStatus: string) {
-    if (selectedIds.size === 0) return;
+  async function bulk(status: "ACTIVE" | "SUSPENDED" | "REJECTED", verb: string) {
     let rejectionReason: string | undefined;
-    if (newStatus === "REJECTED") {
-      const reason = window.prompt("Reddetme sebebi (toplu):");
-      if (reason === null) return;
+    if (status === "REJECTED") {
+      const reason = await askReason({
+        title: `${selected.size} ilanı reddet`,
+        text: "Yazdığın sebep her kaptana e-postayla gider.",
+        label: "Reddetme sebebi",
+        confirmLabel: "Reddet",
+      });
+      if (!reason) return;
       rejectionReason = reason;
+    } else if (!(await confirmDialog({ title: `${selected.size} ilan ${verb}`, text: "Devam edilsin mi?", confirmLabel: "Devam et" }))) {
+      return;
     }
     setBulkBusy(true);
     try {
-      const res = await api.bulkBoatStatus({
-        ids: Array.from(selectedIds),
-        status: newStatus,
-        rejectionReason,
-      });
-      await load(page);
-      alert(`${res.updated} ilan güncellendi.`);
+      const { updated, skipped } = await api.bulkBoatStatus({ ids: [...selected], status, rejectionReason });
+      const why = skipped[0] ? ` ${skipped.length} ilan atlandı: ${skipped[0].reason}` : "";
+      notify(`${updated} ilan güncellendi.${why}`, skipped.length ? "info" : "success");
+      reload();
     } catch (err) {
-      alert(err instanceof ApiError ? err.message : "Toplu işlem başarısız");
+      notify(err instanceof ApiError ? err.message : "Toplu işlem yapılamadı.");
     } finally {
       setBulkBusy(false);
     }
   }
 
   async function bulkDelete() {
-    if (selectedIds.size === 0) return;
-    if (!window.confirm(`${selectedIds.size} ilanı kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.`)) return;
+    const ok = await confirmDialog({
+      title: `${selected.size} ilanı kalıcı olarak sil`,
+      text: "Bu işlem geri alınamaz. Yalnızca siteden kaldırmak istiyorsan askıya al.",
+      confirmLabel: "Kalıcı olarak sil",
+      danger: true,
+    });
+    if (!ok) return;
     setBulkBusy(true);
     try {
-      const res = await api.bulkDeleteBoats(Array.from(selectedIds));
-      await load(page);
-      alert(`${res.deleted} ilan silindi.`);
+      const { deleted } = await api.bulkDeleteBoats([...selected]);
+      notify(`${deleted} ilan silindi.`, "success");
+      reload();
     } catch (err) {
-      alert(err instanceof ApiError ? err.message : "Silme işlemi başarısız");
+      notify(err instanceof ApiError ? err.message : "Silinemedi.");
     } finally {
       setBulkBusy(false);
     }
   }
 
-  function toggleSelect(id: string) {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  function toggleSelectAll() {
-    if (boats.every((b) => selectedIds.has(b.id))) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(boats.map((b) => b.id)));
-    }
-  }
-
-  const allSelected = boats.length > 0 && boats.every((b) => selectedIds.has(b.id));
-  const someSelected = selectedIds.size > 0;
+  const moderates = can("listings.moderate");
+  const filtered = Object.values(f).some(Boolean);
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">İlan Yönetimi</h1>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-gray-500">{total} ilan</span>
-          <button
-            type="button"
-            onClick={() => setAddBoatOpen(true)}
-            className="whitespace-nowrap rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
-          >
-            + Tekne ekle
-          </button>
-        </div>
-      </div>
-      <AddBoatForCaptainDialog open={addBoatOpen} onClose={closeAddBoat} access={captainAccess} />
+    <>
+      <PageHeader
+        title="İlan yönetimi"
+        actions={
+          <Button icon="plus" onClick={() => setAdding(true)}>
+            Tekne ekle
+          </Button>
+        }
+      />
+      <AddBoatDialog open={adding} onClose={closeAdd} />
 
-      {/* Filters */}
-      <div className="mb-4 space-y-3">
-        <div className="flex flex-wrap gap-3">
-          {/* Search */}
-          <input
-            type="text"
-            placeholder="İlan adı, kaptan adı veya ID ara..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") applySearch(); }}
-            className="flex-1 min-w-48 rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          />
-          {/* Status */}
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          >
-            {STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-          {/* Boat type */}
-          <select
-            value={boatTypeKey}
-            onChange={(e) => setBoatTypeKey(e.target.value)}
-            className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          >
-            <option value="">Tüm Tekne Tipleri</option>
-            {boatTypes.map((t) => (
-              <option key={t.key} value={t.key}>{t.label}</option>
-            ))}
-          </select>
-          {/* Location */}
-          <input
-            list="city-suggestions"
-            type="text"
-            placeholder="Şehir, bölge veya ülke..."
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") applySearch(); }}
-            className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 min-w-40 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          />
-          <datalist id="city-suggestions">
-            {citySuggestions.map((c) => <option key={c} value={c} />)}
-          </datalist>
-          {/* Search button */}
-          <button
-            type="button"
-            onClick={applySearch}
-            className="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600"
-          >
-            Ara
+      <div role="tablist" aria-label="İlan durumu" className="cp-tabs cp-admin-tabs !mb-5">
+        {["", ...TABS].map((s) => (
+          <button key={s || "all"} type="button" role="tab" aria-selected={f.status === s} className="cp-tab" onClick={() => set({ status: s })}>
+            {s ? BOAT_STATUS[s]!.label : "Tümü"}
+            <span className="cp-tab-count">{data ? (s ? (counts[s] ?? 0) : all) : ""}</span>
           </button>
-        </div>
-
-        {/* Date range + price range row */}
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs font-medium text-gray-500">Tarih:</span>
-          <input
-            type="date"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-            className="rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          />
-          <span className="text-xs text-gray-400">–</span>
-          <input
-            type="date"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-            className="rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          />
-          {(dateFrom || dateTo) && (
-            <button
-              type="button"
-              onClick={() => { setDateFrom(""); setDateTo(""); }}
-              className="text-xs text-gray-400 hover:text-gray-600"
-            >
-              ✕
-            </button>
-          )}
-          <span className="text-xs font-medium text-gray-500 ml-2">Fiyat (₺):</span>
-          <input
-            type="number"
-            min={0}
-            placeholder="Min"
-            value={priceMin}
-            onChange={(e) => setPriceMin(e.target.value)}
-            className="w-24 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          />
-          <span className="text-xs text-gray-400">–</span>
-          <input
-            type="number"
-            min={0}
-            placeholder="Max"
-            value={priceMax}
-            onChange={(e) => setPriceMax(e.target.value)}
-            className="w-24 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          />
-          {(priceMin || priceMax) && (
-            <button
-              type="button"
-              onClick={() => { setPriceMin(""); setPriceMax(""); }}
-              className="text-xs text-gray-400 hover:text-gray-600"
-            >
-              ✕
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={applySearch}
-            className="rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 bg-white"
-          >
-            Filtrele
-          </button>
-        </div>
+        ))}
       </div>
 
-      {/* Bulk action toolbar */}
-      {someSelected && (
-        <div className="mb-3 flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5">
-          <span className="text-sm font-medium text-blue-700">
-            {selectedIds.size} ilan seçildi
-          </span>
-          <div className="ml-2 flex gap-2">
-            <button
-              type="button"
-              disabled={bulkBusy}
-              onClick={() => bulkChangeStatus("ACTIVE")}
-              className="rounded-md bg-green-600 px-3 py-1 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-50"
-            >
-              Onayla
-            </button>
-            <button
-              type="button"
-              disabled={bulkBusy}
-              onClick={() => bulkChangeStatus("SUSPENDED")}
-              className="rounded-md bg-orange-600 px-3 py-1 text-xs font-medium text-white hover:bg-orange-700 disabled:opacity-50"
-            >
-              Pasife Al
-            </button>
-            <button
-              type="button"
-              disabled={bulkBusy}
-              onClick={() => bulkChangeStatus("REJECTED")}
-              className="rounded-md bg-red-500 px-3 py-1 text-xs font-medium text-white hover:bg-red-600 disabled:opacity-50"
-            >
-              Reddet
-            </button>
-            <button
-              type="button"
-              disabled={bulkBusy}
-              onClick={bulkDelete}
-              className="rounded-md bg-red-700 px-3 py-1 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-50"
-            >
+      <div className="cp-admin-filters">
+        <SearchInput value={f.search} onChange={(search) => set({ search })} placeholder="İlan, kaptan ya da ilan no ara" />
+        <select aria-label="Tekne tipi" value={f.boatTypeKey} onChange={(e) => set({ boatTypeKey: e.target.value })} className="cp-input w-auto">
+          <option value="">Tüm tekne tipleri</option>
+          {types.map((t) => (
+            <option key={t.key} value={t.key}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Konum" value={f.location} onChange={(e) => set({ location: e.target.value })} className="cp-input w-auto max-w-[200px]">
+          <option value="">Tüm konumlar</option>
+          {cities.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <DateRangeField
+          label="Eklenme tarihi"
+          placeholder="Eklenme tarihi"
+          from={f.dateFrom}
+          to={f.dateTo}
+          onChange={(dateFrom, dateTo) => set({ dateFrom, dateTo })}
+        />
+        <PriceInput label="En az fiyat" placeholder="En az ₺" value={f.priceMin} onChange={(priceMin) => set({ priceMin })} />
+        <PriceInput label="En çok fiyat" placeholder="En çok ₺" value={f.priceMax} onChange={(priceMax) => set({ priceMax })} />
+        {filtered ? (
+          <Button variant="link" onClick={clear}>
+            Temizle
+          </Button>
+        ) : null}
+      </div>
+
+      {selected.size > 0 ? (
+        <div className="cp-admin-bulk">
+          <span className="cp-admin-h mr-2">{selected.size} ilan seçildi</span>
+          <Button size="sm" disabled={bulkBusy} onClick={() => void bulk("ACTIVE", "yayına alınacak")}>
+            Onayla
+          </Button>
+          <Button size="sm" variant="secondary" disabled={bulkBusy} onClick={() => void bulk("SUSPENDED", "askıya alınacak")}>
+            Askıya al
+          </Button>
+          <Button size="sm" variant="danger" disabled={bulkBusy} onClick={() => void bulk("REJECTED", "reddedilecek")}>
+            Reddet
+          </Button>
+          {can("listings.delete") ? (
+            <Button size="sm" variant="danger" icon="trash-2" disabled={bulkBusy} onClick={() => void bulkDelete()}>
               Sil
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSelectedIds(new Set())}
-            className="ml-auto text-xs text-blue-500 hover:text-blue-700"
-          >
+            </Button>
+          ) : null}
+          <Button variant="link" className="ml-auto" onClick={() => setSelected(new Set())}>
             Seçimi temizle
-          </button>
+          </Button>
         </div>
-      )}
+      ) : null}
 
-      {error ? (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-600">{error}</div>
-      ) : loading ? (
-        <div className="py-12 text-center text-gray-400">Yükleniyor…</div>
-      ) : boats.length === 0 ? (
-        <div className="py-12 text-center text-gray-400">İlan bulunamadı.</div>
-      ) : (
-        <div className="overflow-hidden rounded-card border border-gray-200/70 bg-white shadow-card">
-          <table className="w-full text-sm">
-            <thead className="border-b border-gray-200/70 bg-cream-100/60 text-[12.5px] font-semibold text-gray-500">
-              <tr>
-                <th className="px-4 py-3 text-left w-10">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={toggleSelectAll}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                  />
-                </th>
-                <th className="px-4 py-3 text-left">İlan</th>
-                <th className="px-4 py-3 text-left">Lokasyon</th>
-                <th className="px-4 py-3 text-left">Kaptan</th>
-                <th className="px-4 py-3 text-left">Durum</th>
-                <th className="px-4 py-3 text-left">Oluşturulma</th>
-                <th className="px-4 py-3 text-right">İşlemler</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {boats.map((boat) => (
-                <tr
-                  key={boat.id}
-                  className={`hover:bg-gray-50 ${selectedIds.has(boat.id) ? "bg-blue-50" : ""}`}
-                >
-                  <td className="px-4 py-3">
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.has(boat.id)}
-                      onChange={() => toggleSelect(boat.id)}
-                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="font-medium text-gray-900">{boat.title ?? "(isimsiz)"}</div>
-                    <div className="text-xs text-gray-400">{boat.boatTypeKey ?? "—"}</div>
-                    <div className="text-xs text-gray-300 font-mono">{boat.id.slice(0, 8)}…</div>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
-                    {(() => {
-                      const city = boat.featureValues.find((f) => f.featureKey === "city")?.value;
-                      const country = boat.featureValues.find((f) => f.featureKey === "country")?.value;
-                      if (city && country) return `${city}, ${country}`;
-                      return city ?? country ?? "—";
-                    })()}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div>{boat.owner.fullName ?? "—"}</div>
-                    <div className="text-xs text-gray-400">{boat.owner.email ?? "—"}</div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[boat.status] ?? "bg-gray-100 text-gray-600"}`}
-                    >
-                      {STATUS_LABELS[boat.status] ?? boat.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-gray-400">
-                    {new Date(boat.createdAt).toLocaleDateString("tr-TR")}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Link
-                        href={`/boats/${boat.id}`}
-                        className="rounded-full border border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50 bg-white"
-                      >
-                        Detay
-                      </Link>
-                      {boat.status === "PENDING_REVIEW" && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={actionBusy === boat.id}
-                            onClick={() => changeStatus(boat.id, "ACTIVE")}
-                            className="rounded-md bg-green-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-50"
-                          >
-                            Onayla
-                          </button>
-                          <button
-                            type="button"
-                            disabled={actionBusy === boat.id}
-                            onClick={() => {
-                              const reason = window.prompt("Reddetme sebebi:");
-                              if (reason !== null) changeStatus(boat.id, "REJECTED", reason);
-                            }}
-                            className="rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
-                          >
-                            Reddet
-                          </button>
-                        </>
-                      )}
-                      {boat.status === "ACTIVE" && (
-                        <button
-                          type="button"
-                          disabled={actionBusy === boat.id}
-                          onClick={() => changeStatus(boat.id, "SUSPENDED")}
-                          className="rounded-md bg-orange-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-orange-700 disabled:opacity-50"
-                        >
-                          Askıya Al
-                        </button>
-                      )}
-                      {boat.status === "SUSPENDED" && (
-                        <button
-                          type="button"
-                          disabled={actionBusy === boat.id}
-                          onClick={() => changeStatus(boat.id, "ACTIVE")}
-                          className="rounded-full bg-brand-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
-                        >
-                          Aktifleştir
-                        </button>
-                      )}
-                    </div>
-                  </td>
+      {error ? <Alert>{error}</Alert> : null}
+      {!data && loading ? (
+        <SkeletonRows count={6} />
+      ) : data && boats.length === 0 ? (
+        <EmptyState title="İlan bulunamadı" text={filtered ? "Filtreleri değiştirip tekrar dene." : "Henüz ilan yok."} />
+      ) : data ? (
+        <>
+          <div className="cp-admin-table" aria-busy={loading}>
+            <table>
+              <thead>
+                <tr>
+                  {moderates ? (
+                    <th className="w-10 py-3 pl-4">
+                      <span className="cp-check">
+                        <input
+                          type="checkbox"
+                          aria-label="Sayfadaki tüm ilanları seç"
+                          checked={allSelected}
+                          onChange={() => setSelected(allSelected ? new Set() : new Set(boats.map((b) => b.id)))}
+                        />
+                      </span>
+                    </th>
+                  ) : null}
+                  <th className="px-4 py-3 text-left">İlan</th>
+                  <th className="px-4 py-3 text-left">Bölge</th>
+                  <th className="px-4 py-3 text-left">Kaptan</th>
+                  <th className="px-4 py-3 text-left">Durum</th>
+                  <th className="px-4 py-3 text-right">İşlem</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {totalPages > 1 && (
-        <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
-          <span>
-            {(page - 1) * limit + 1}–{Math.min(page * limit, total)} / {total}
-          </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="rounded-full border px-3 py-1 disabled:opacity-40 hover:bg-gray-100 bg-white"
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              className="rounded-full border px-3 py-1 disabled:opacity-40 hover:bg-gray-100 bg-white"
-            >
-              →
-            </button>
+              </thead>
+              <tbody>
+                {boats.map((boat) => {
+                  const st = boatStatus(boat.status);
+                  const city = boat.featureValues.find((v) => v.featureKey === "city")?.value;
+                  return (
+                    <tr key={boat.id}>
+                      {moderates ? (
+                        <td className="py-3 pl-4">
+                          <span className="cp-check">
+                            <input
+                              type="checkbox"
+                              aria-label={`${boat.title ?? "İsimsiz ilan"} seç`}
+                              checked={selected.has(boat.id)}
+                              onChange={() => toggle(boat.id)}
+                            />
+                          </span>
+                        </td>
+                      ) : null}
+                      <td className="px-4 py-3">
+                        <Link href={`/boats/${boat.id}`} className="flex min-w-[220px] items-center gap-3">
+                          <Thumb src={boat.coverUrl} icon="sailboat" />
+                          <span className="min-w-0">
+                            <span className="block font-semibold">{boat.title ?? "İsimsiz ilan"}</span>
+                            <span className="cp-admin-stat-label block">
+                              {[boat.boatTypeLabel, `No ${boat.id.slice(-8)}`].filter(Boolean).join(" · ")}
+                            </span>
+                          </span>
+                        </Link>
+                      </td>
+                      <td data-label="Bölge" className="px-4 py-3">
+                        <span className="block whitespace-nowrap">{MARKET_LABELS[boat.market]}</span>
+                        {city ? <span className="cp-admin-stat-label block">{city}</span> : null}
+                      </td>
+                      <td data-label="Kaptan" className="px-4 py-3">
+                        <span className="block">{boat.owner.fullName ?? "—"}</span>
+                        <span className="cp-admin-stat-label block [overflow-wrap:anywhere]">{boat.owner.email}</span>
+                      </td>
+                      <td data-label="Durum" className="px-4 py-3">
+                        <StatusTag tone={st.tone}>{st.label}</StatusTag>
+                        <span className="cp-admin-stat-label mt-1 block whitespace-nowrap">{dateTr(boat.createdAt)}</span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-2">
+                          <BoatActions boat={boat} size="sm" onChanged={reload} />
+                          <Link href={`/boats/${boat.id}`} aria-label={`${boat.title ?? "İlan"} sayfasını aç`} className="cp-icon-btn">
+                            <Icon name="chevron-right" />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </div>
-      )}
-    </div>
+          <Pager page={page} limit={LIMIT} total={data.total} onPage={setPage} />
+        </>
+      ) : null}
+    </>
+  );
+}
+
+function PriceInput({
+  label,
+  placeholder,
+  value,
+  onChange,
+}: {
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  const save = () => text !== value && onChange(text);
+  return (
+    <input
+      inputMode="numeric"
+      aria-label={label}
+      placeholder={placeholder}
+      value={text}
+      onChange={(e) => setText(e.target.value.replace(/\D/g, "").slice(0, 8))}
+      onBlur={save}
+      onKeyDown={(e) => e.key === "Enter" && save()}
+      className="cp-input w-[100px]"
+    />
   );
 }

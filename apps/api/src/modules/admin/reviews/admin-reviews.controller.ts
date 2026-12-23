@@ -84,7 +84,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
         },
       },
     });
-    if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
+    if (!review) throw new HttpError(404, "Yorum bulunamadı.", "NOT_FOUND");
     return { review };
   });
 
@@ -93,10 +93,10 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
   app.patch("/reviews/:id/visibility", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ hidden: z.boolean() }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const review = await prisma.review.findUnique({ where: { id } });
-    if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
+    if (!review) throw new HttpError(404, "Yorum bulunamadı.", "NOT_FOUND");
 
     const updated = await prisma.review.update({
       where: { id },
@@ -121,7 +121,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
   app.delete("/reviews/:id", { onRequest: [app.requireAdminPermission("reviews.delete")] }, async (req) => {
     const { id } = req.params as { id: string };
     const review = await prisma.review.findUnique({ where: { id } });
-    if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
+    if (!review) throw new HttpError(404, "Yorum bulunamadı.", "NOT_FOUND");
 
     await prisma.review.delete({ where: { id } });
 
@@ -145,7 +145,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
     const increment = parsed.success ? parsed.data.count : 1;
 
     const review = await prisma.review.findUnique({ where: { id } });
-    if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
+    if (!review) throw new HttpError(404, "Yorum bulunamadı.", "NOT_FOUND");
 
     const updated = await prisma.review.update({
       where: { id },
@@ -169,7 +169,7 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
   app.delete("/reviews/:id/report", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const review = await prisma.review.findUnique({ where: { id } });
-    if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
+    if (!review) throw new HttpError(404, "Yorum bulunamadı.", "NOT_FOUND");
 
     const updated = await prisma.review.update({
       where: { id },
@@ -194,18 +194,19 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
   app.post("/reviews/:id/warn", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ message: z.string().min(1).max(1000) }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "message is required", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Mesaj yaz.", "BAD_REQUEST");
 
     const review = await prisma.review.findUnique({
       where: { id },
       include: { customer: { select: { name: true, email: true } } },
     });
-    if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
+    if (!review) throw new HttpError(404, "Yorum bulunamadı.", "NOT_FOUND");
 
     const emailSent = await sendOwnerWarningEmail({
       to: review.customer.email,
       name: review.customer.name,
       message: parsed.data.message,
+      audience: "guest",
     });
 
     await createAuditLog({
@@ -226,9 +227,9 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
   app.patch("/reviews/:id/owner-response/approve", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const review = await prisma.review.findUnique({ where: { id } });
-    if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
-    if (!review.ownerResponse) throw new HttpError(400, "No owner response to approve", "BAD_REQUEST");
-    if (review.ownerResponseApproved) throw new HttpError(400, "Already approved", "BAD_REQUEST");
+    if (!review) throw new HttpError(404, "Yorum bulunamadı.", "NOT_FOUND");
+    if (!review.ownerResponse) throw new HttpError(400, "Onaylanacak kaptan yanıtı yok.", "BAD_REQUEST");
+    if (review.ownerResponseApproved) throw new HttpError(400, "Zaten onaylanmış.", "BAD_REQUEST");
 
     const updated = await prisma.review.update({
       where: { id },
@@ -252,8 +253,8 @@ export async function adminReviewsRoutes(app: FastifyInstance) {
   app.delete("/reviews/:id/owner-response", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const review = await prisma.review.findUnique({ where: { id } });
-    if (!review) throw new HttpError(404, "Review not found", "NOT_FOUND");
-    if (!review.ownerResponse) throw new HttpError(400, "No owner response", "BAD_REQUEST");
+    if (!review) throw new HttpError(404, "Yorum bulunamadı.", "NOT_FOUND");
+    if (!review.ownerResponse) throw new HttpError(400, "Kaptan yanıtı yok.", "BAD_REQUEST");
 
     const updated = await prisma.review.update({
       where: { id },

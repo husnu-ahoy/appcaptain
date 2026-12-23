@@ -1,153 +1,77 @@
 "use client";
 
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Select,
-} from "@ahoy/ui";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import {
-  api,
-  ApiError,
-  BoatBrandCategory,
-  BOAT_BRAND_CATEGORY_LABELS,
-  type BrandModelRequestDTO,
-} from "../../lib/api";
+import { useState } from "react";
+import { Alert, Button, EmptyState, PageHeader, SkeletonRows } from "@ahoy/ui/panel";
+import { api, ApiError, BoatBrandCategory, BOAT_BRAND_CATEGORY_LABELS } from "../../lib/api";
+import { dateTr } from "../../lib/labels";
+import { useLoad } from "../../lib/use-list";
+import { confirmDialog, notify } from "../../components/dialogs";
+
 export default function BrandModelRequestsPage() {
-  const router = useRouter();
-  const [items, setItems] = useState<BrandModelRequestDTO[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const { data, error, reload } = useLoad("requests", () => api.listRequests("PENDING"));
+  const [busy, setBusy] = useState<string | null>(null);
   const [categories, setCategories] = useState<Record<string, BoatBrandCategory>>({});
 
-  useEffect(() => {
-    load();
-  }, [router]);
-
-  async function load() {
+  async function run(id: string, action: () => Promise<unknown>, done: string) {
+    setBusy(id);
     try {
-      const { items: pending } = await api.listRequests("PENDING");
-      setItems(pending);
+      await action();
+      notify(done, "success");
+      reload();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Talepler yüklenemedi");
+      notify(err instanceof ApiError ? err.message : "İşlem yapılamadı.");
+    } finally {
+      setBusy(null);
     }
   }
-
-  async function approve(id: string) {
-    setBusyId(id);
-    setError(null);
-    try {
-      await api.approveRequest(id, categories[id]);
-      await load();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Onay başarısız");
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  async function reject(id: string) {
-    setBusyId(id);
-    setError(null);
-    try {
-      await api.rejectRequest(id);
-      await load();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Reddetme başarısız");
-    } finally {
-      setBusyId(null);
-    }
+  async function reject(id: string, name: string) {
+    const ok = await confirmDialog({ title: "Talebi reddet", text: name, confirmLabel: "Reddet", danger: true });
+    if (ok) await run(id, () => api.rejectRequest(id), "Talep reddedildi.");
   }
 
   return (
-    <main className="mx-auto max-w-4xl p-8">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Bekleyen Marka/Model Talepleri</h1>
-          <p className="text-slate-600">Kaptanların &quot;listede yok&quot; talepleri.</p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/">
-            <Button variant="outline" size="sm">
-              Ana sayfa
-            </Button>
-          </Link>
-          <Link href="/brands">
-            <Button variant="outline" size="sm">
-              Marka yönetimi
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {error ? <Alert className="mb-4">{error}</Alert> : null}
-
-      {items.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-center text-slate-500">
-            Bekleyen talep yok.
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {items.map((item) => (
-            <Card key={item.id}>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {item.requestedBrand}
-                  {item.requestedModel ? ` — ${item.requestedModel}` : ""}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-sm text-slate-600">
-                  {item.captainName ?? "Kaptan"} ({item.captainEmail ?? item.captainId})
+    <>
+      <PageHeader title="Marka talepleri" lead="Kaptanların listede bulamadığı marka ve modeller." />
+      {error ? <Alert>{error}</Alert> : null}
+      {!data && !error ? <SkeletonRows count={4} /> : null}
+      {data?.items.length === 0 ? <EmptyState title="Bekleyen talep yok" /> : null}
+      <ul className="cp-list">
+        {(data?.items ?? []).map((item) => {
+          const name = [item.requestedBrand, item.requestedModel].filter(Boolean).join(" ");
+          // "Motoryat" was also what the API got when nobody touched the list; now it is always sent.
+          const category = categories[item.id] ?? BoatBrandCategory.MOTORYACHT;
+          return (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
+              <div className="min-w-0 flex-1 basis-60">
+                <p className="font-semibold">{name}</p>
+                <p className="cp-admin-stat-label [overflow-wrap:anywhere]">
+                  {item.captainName ?? item.captainEmail ?? "Kaptan"}, {dateTr(String(item.createdAt))}
                 </p>
-                <p className="text-xs text-slate-400">
-                  {new Date(item.createdAt).toLocaleString("tr-TR")}
-                </p>
-                <Select
-                  value={categories[item.id] ?? BoatBrandCategory.MOTORYACHT}
-                  onChange={(e) =>
-                    setCategories((c) => ({
-                      ...c,
-                      [item.id]: e.target.value as BoatBrandCategory,
-                    }))
-                  }
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label={`${name} kategorisi`}
+                  value={category}
+                  onChange={(e) => setCategories((c) => ({ ...c, [item.id]: e.target.value as BoatBrandCategory }))}
+                  className="cp-input w-auto"
                 >
                   {Object.values(BoatBrandCategory).map((cat) => (
                     <option key={cat} value={cat}>
                       {BOAT_BRAND_CATEGORY_LABELS[cat]}
                     </option>
                   ))}
-                </Select>
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    disabled={busyId === item.id}
-                    onClick={() => approve(item.id)}
-                  >
-                    Onayla
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busyId === item.id}
-                    onClick={() => reject(item.id)}
-                  >
-                    Reddet
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-    </main>
+                </select>
+                <Button disabled={busy !== null} onClick={() => void run(item.id, () => api.approveRequest(item.id, category), "Marka listeye eklendi.")}>
+                  Onayla
+                </Button>
+                <Button variant="danger" disabled={busy !== null} onClick={() => void reject(item.id, name)}>
+                  Reddet
+                </Button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

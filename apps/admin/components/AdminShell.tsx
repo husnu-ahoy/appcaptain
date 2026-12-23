@@ -1,374 +1,242 @@
 "use client";
 
+/**
+ * Admin panelinin çerçevesi, kaptan paneliyle aynı dilde: beyaz zemin, ince çizgiler, ince ikonlar.
+ * Solda menü (dar ekranda çekmece), üstte bildirimler ve hesap menüsü.
+ */
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  AhoyLogo,
-  FontAwesomeIcon,
-  cn,
-  faBars,
-  faBell,
-  faBuilding,
-  faCalendarCheck,
-  faCircleQuestion,
-  faClipboardList,
-  faCommentDots,
-  faFileLines,
-  faGaugeHigh,
-  faGear,
-  faGlobe,
-  faHeadset,
-  faIdCard,
-  faInbox,
-  faLocationDot,
-  faMapLocationDot,
-  faPercent,
-  faRightFromBracket,
-  faShip,
-  faStar,
-  faTags,
-  faUsers,
-  faWallet,
-  faXmark,
-  type IconDefinition,
-} from "@ahoy/ui";
+import { useEffect, useRef, useState } from "react";
+import { AhoyLogo } from "@ahoy/ui";
+import { Icon, type IconName } from "@ahoy/ui/panel";
 import { adminCan, type AdminPermission } from "@ahoy/shared";
 import { api } from "../lib/api";
-import { useCaptainManager } from "../lib/admin-role";
+import { ADMIN_ROLE_LABELS, useAdmin } from "../lib/admin-role";
 import { useSignupFeed } from "../lib/signup-feed";
 import { SignupBell } from "./SignupBell";
-
-const LOCALES = [
-  { value: "tr", label: "Türkçe", short: "TR" },
-  { value: "en", label: "English", short: "EN" },
-] as const;
-
-type Locale = (typeof LOCALES)[number]["value"];
-const STORAGE_KEY = "gyb-admin-locale";
-
-function readLocale(): Locale {
-  if (typeof window === "undefined") return "tr";
-  const stored = localStorage.getItem(STORAGE_KEY);
-  return stored === "en" ? "en" : "tr";
-}
-
-function useClickOutside(ref: React.RefObject<HTMLElement | null>, onClose: () => void) {
-  useEffect(() => {
-    function onMouseDown(e: MouseEvent) {
-      if (!ref.current?.contains(e.target as Node)) onClose();
-    }
-    document.addEventListener("mousedown", onMouseDown);
-    return () => document.removeEventListener("mousedown", onMouseDown);
-  }, [ref, onClose]);
-}
-
-export function AdminTopBar({ onOpenMenu, bell }: { onOpenMenu?: () => void; bell?: React.ReactNode }) {
-  const router = useRouter();
-  const [locale, setLocale] = useState<Locale>("tr");
-  const [langOpen, setLangOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
-  const langRef = useRef<HTMLDivElement>(null);
-  const helpRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const initial = readLocale();
-    setLocale(initial);
-    document.documentElement.lang = initial;
-  }, []);
-
-  const closeAll = useCallback(() => {
-    setLangOpen(false);
-    setHelpOpen(false);
-  }, []);
-
-  useClickOutside(langRef, () => setLangOpen(false));
-  useClickOutside(helpRef, () => setHelpOpen(false));
-
-  function selectLocale(next: Locale) {
-    setLocale(next);
-    localStorage.setItem(STORAGE_KEY, next);
-    document.documentElement.lang = next;
-    closeAll();
-  }
-
-  function logout() {
-    api.logout().finally(() => router.push("/login"));
-  }
-
-  return (
-    <header className="sticky top-0 z-30 border-b border-gray-200 bg-cream/85 backdrop-blur-md">
-      <div className="flex h-[68px] items-center justify-between gap-4 px-4 sm:px-8">
-        <div className="flex items-center gap-2 lg:hidden">
-          <button
-            type="button"
-            aria-label="Menüyü aç"
-            onClick={onOpenMenu}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-gray-100"
-          >
-            <FontAwesomeIcon icon={faBars} className="text-[18px]" />
-          </button>
-          <Link href="/" aria-label="Ana sayfa">
-            <AhoyLogo size={24} />
-          </Link>
-        </div>
-        <div className="hidden lg:block" />
-
-        <div className="flex items-center sm:gap-2">
-          {bell}
-          <div className="relative" ref={langRef}>
-            <button
-              type="button"
-              aria-expanded={langOpen}
-              onClick={() => {
-                setHelpOpen(false);
-                setLangOpen((v) => !v);
-              }}
-              className="flex h-10 items-center gap-1.5 rounded-full px-2 sm:px-3 text-body-sm font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-ink"
-            >
-              <FontAwesomeIcon icon={faGlobe} className="text-[16px]" />
-              {locale.toUpperCase()}
-            </button>
-            {langOpen ? (
-              <div className="absolute right-0 top-full z-20 mt-2 min-w-[160px] overflow-hidden rounded-2xl border border-gray-200 bg-white py-1.5 shadow-modal">
-                {LOCALES.map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    onClick={() => selectLocale(item.value)}
-                    className={cn(
-                      "flex w-full items-center justify-between px-3 py-2 text-left text-body-sm hover:bg-gray-50",
-                      locale === item.value ? "font-semibold text-brand-600" : "text-gray-700"
-                    )}
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-caption text-gray-400">{item.short}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="relative" ref={helpRef}>
-            <button
-              type="button"
-              aria-expanded={helpOpen}
-              onClick={() => {
-                setLangOpen(false);
-                setHelpOpen((v) => !v);
-              }}
-              className="flex h-10 items-center gap-1.5 rounded-full px-2 sm:px-3 text-body-sm font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-ink"
-            >
-              <FontAwesomeIcon icon={faCircleQuestion} className="text-[16px]" />
-              <span className="hidden sm:inline">Yardım</span>
-            </button>
-            {helpOpen ? (
-              <div className="absolute right-0 top-full z-20 mt-2 min-w-[220px] overflow-hidden rounded-2xl border border-gray-200 bg-white py-1.5 shadow-modal">
-                <Link
-                  href="/brands"
-                  onClick={closeAll}
-                  className="block px-3 py-2 text-body-sm text-gray-700 hover:bg-gray-50"
-                >
-                  Marka / model yönetimi
-                </Link>
-                <Link
-                  href="/brand-model-requests"
-                  onClick={closeAll}
-                  className="block px-3 py-2 text-body-sm text-gray-700 hover:bg-gray-50"
-                >
-                  Bekleyen talepler
-                </Link>
-                <Link
-                  href="/discounts"
-                  onClick={closeAll}
-                  className="block px-3 py-2 text-body-sm text-gray-700 hover:bg-gray-50"
-                >
-                  İndirim yönetimi
-                </Link>
-                <a
-                  href="mailto:destek@ahoyboat.com?subject=Ahoy%20Admin%20Destek"
-                  onClick={closeAll}
-                  className="block border-t border-gray-100 px-3 py-2 text-body-sm text-brand-600 hover:bg-gray-50"
-                >
-                  Destek ekibine yaz
-                </a>
-              </div>
-            ) : null}
-          </div>
-
-          <button
-            type="button"
-            onClick={logout}
-            className="ml-1 flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-3 sm:px-4 text-body-sm font-semibold text-ink shadow-card transition hover:border-gray-300"
-          >
-            <FontAwesomeIcon icon={faRightFromBracket} className="text-[14px] text-gray-500" />
-            <span className="hidden sm:inline">Çıkış</span>
-          </button>
-        </div>
-      </div>
-    </header>
-  );
-}
 
 interface NavLinkItem {
   href: string;
   label: string;
-  icon: IconDefinition;
+  icon: IconName;
   exact?: boolean;
   /** Hidden from roles without it; the API refuses the page's data either way. */
   permission?: AdminPermission;
 }
 
-const NAV_GROUPS: { title: string; items: NavLinkItem[] }[] = [
+const NAV_GROUPS: { title: string | null; items: NavLinkItem[] }[] = [
   {
-    title: "Genel",
+    title: null,
     items: [
-      { href: "/", label: "Dashboard", icon: faGaugeHigh, exact: true },
-      { href: "/map", label: "Harita", icon: faMapLocationDot },
+      { href: "/", label: "Genel bakış", icon: "home", exact: true },
+      { href: "/boats", label: "İlanlar", icon: "sailboat" },
+      { href: "/calendar", label: "Takvim", icon: "calendar-days", permission: "bookings.read" },
+      { href: "/reservations", label: "Rezervasyonlar", icon: "calendar-check", permission: "bookings.read" },
+      { href: "/experiences", label: "Deneyimler", icon: "star" },
+      { href: "/map", label: "Konumlar", icon: "map" },
     ],
   },
   {
-    title: "Operasyon",
+    title: "Kişiler",
     items: [
-      { href: "/boats", label: "İlanlar", icon: faShip },
-      { href: "/experiences", label: "Deneyimler", icon: faStar },
-      { href: "/reservations", label: "Rezervasyonlar", icon: faCalendarCheck, permission: "bookings.read" },
-      { href: "/signups", label: "Yeni Kayıtlar", icon: faBell, permission: "users.read" },
-      { href: "/users", label: "Kullanıcılar", icon: faUsers, permission: "users.read" },
-      { href: "/kyc", label: "KYC", icon: faIdCard, permission: "kyc.read" },
+      { href: "/signups", label: "Yeni kayıtlar", icon: "user-plus", permission: "users.read" },
+      { href: "/users", label: "Kullanıcılar", icon: "users", permission: "users.read" },
+      { href: "/kyc", label: "Kimlik doğrulama", icon: "badge-check", permission: "kyc.read" },
+      { href: "/support", label: "Destek", icon: "headphones", permission: "support.manage" },
+      { href: "/reviews", label: "Yorumlar", icon: "messages-square", permission: "reviews.moderate" },
+      { href: "/notifications", label: "E-posta gönder", icon: "mail", permission: "notifications.manage" },
     ],
   },
   {
     title: "Finans",
     items: [
-      { href: "/finance", label: "Finans", icon: faWallet, permission: "finance.read" },
-      { href: "/discounts", label: "İndirimler", icon: faPercent, permission: "discounts.manage" },
+      { href: "/finance", label: "Finans", icon: "wallet", permission: "finance.read" },
+      { href: "/discounts", label: "İndirimler", icon: "percent", permission: "discounts.manage" },
     ],
   },
   {
-    title: "İçerik ve destek",
+    title: "İçerik",
     items: [
-      { href: "/reviews", label: "Yorumlar", icon: faCommentDots, permission: "reviews.moderate" },
-      { href: "/support", label: "Destek", icon: faHeadset, permission: "support.manage" },
-      { href: "/notifications", label: "Bildirimler", icon: faInbox, permission: "notifications.manage" },
-    ],
-  },
-  {
-    title: "Katalog",
-    items: [
-      { href: "/destinations", label: "Destinasyonlar", icon: faLocationDot, permission: "content.manage" },
-      { href: "/blog", label: "Blog", icon: faFileLines, permission: "content.manage" },
-      { href: "/brands", label: "Markalar", icon: faTags, permission: "catalogue.manage" },
-      { href: "/brand-model-requests", label: "Marka Talepleri", icon: faBuilding, permission: "catalogue.manage" },
+      { href: "/destinations", label: "Destinasyonlar", icon: "map-pin", permission: "content.manage" },
+      { href: "/blog", label: "Blog", icon: "file-text", permission: "content.manage" },
+      { href: "/brands", label: "Markalar", icon: "tags", permission: "catalogue.manage" },
+      { href: "/brand-model-requests", label: "Marka talepleri", icon: "inbox", permission: "catalogue.manage" },
     ],
   },
   {
     title: "Sistem",
     items: [
-      { href: "/settings", label: "Ayarlar", icon: faGear, permission: "settings.read" },
-      { href: "/audit-log", label: "Denetim Kaydı", icon: faClipboardList, permission: "audit.read" },
+      { href: "/settings/admins", label: "Yöneticiler", icon: "lock", permission: "admins.manage" },
+      { href: "/audit-log", label: "İşlem kaydı", icon: "clipboard-list", permission: "audit.read" },
     ],
   },
 ];
 
-function AdminSidebar({ className, newSignups }: { className?: string; newSignups: number }) {
+function Logo() {
+  return (
+    <Link href="/" className="cp-logo" aria-label="Admin paneli ana sayfası">
+      <AhoyLogo size={26} />
+      <span className="cp-logo-tag">Admin</span>
+    </Link>
+  );
+}
+
+function Menu({ newSignups }: { newSignups: number }) {
   const pathname = usePathname();
-  const { role } = useCaptainManager();
+  const role = useAdmin()?.role;
   // Until the role is known everything shows: the menu must not flicker for the usual case.
   const groups = NAV_GROUPS.map((group) => ({
     ...group,
     items: group.items.filter((item) => !role || !item.permission || adminCan(role, item.permission)),
   })).filter((group) => group.items.length > 0);
+
   return (
-    <nav className={cn("flex w-64 shrink-0 flex-col border-r border-gray-200 bg-white px-4 py-5", className)} aria-label="Admin menüsü">
-      <Link href="/" className="mb-6 inline-flex px-2 pt-1 transition-opacity hover:opacity-80" title="Dashboard">
-        <AhoyLogo size={30} tag="Admin" />
-      </Link>
-      <div className="flex flex-col gap-5">
-        {groups.map((group) => (
-          <div key={group.title}>
-            <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-gray-400">{group.title}</p>
-            <ul className="space-y-0.5">
-              {group.items.map((item) => {
-                const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "group flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] font-medium tracking-[-0.01em] transition-colors",
-                        active ? "bg-brand-50 font-semibold text-brand-600" : "text-gray-600 hover:bg-gray-100 hover:text-ink"
-                      )}
-                    >
-                      <FontAwesomeIcon
-                        icon={item.icon}
-                        className={cn("w-5 shrink-0 text-[16px]", active ? "text-brand-500" : "text-gray-400 group-hover:text-gray-600")}
-                        aria-hidden
-                      />
-                      {item.label}
-                      {item.href === "/signups" && newSignups > 0 ? (
-                        <span className="ml-auto min-w-[22px] rounded-full bg-red-600 px-1.5 text-center text-[12px] font-bold leading-[22px] text-white">
-                          {newSignups > 99 ? "99+" : newSignups}
-                          <span className="sr-only"> yeni</span>
-                        </span>
-                      ) : null}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
+    <nav aria-label="Admin menüsü" className="cp-drawer-nav">
+      {groups.map((group, i) => (
+        <div key={group.title ?? "main"} className="cp-admin-nav-group">
+          {i > 0 ? <p className="cp-admin-nav-title">{group.title}</p> : null}
+          {group.items.map((item) => {
+            const active = item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={active ? "cp-drawer-link is-active" : "cp-drawer-link"}
+              >
+                <Icon name={item.icon} />
+                <span>{item.label}</span>
+                {item.href === "/signups" && newSignups > 0 ? (
+                  <span className="cp-count">
+                    {newSignups > 99 ? "99+" : newSignups}
+                    <span className="sr-only"> yeni</span>
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
+  );
+}
+
+function AccountMenu() {
+  const admin = useAdmin();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const name = admin?.fullName || admin?.email || "Yönetici";
+  return (
+    <div className="cp-pop" ref={ref}>
+      <button type="button" aria-label="Hesap menüsü" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="cp-menu-pill">
+        <Icon name="menu" className="cp-icon--sm" />
+        <span className="cp-avatar">{name.charAt(0).toLocaleUpperCase("tr-TR")}</span>
+      </button>
+      {open ? (
+        <div className="cp-menu">
+          <div className="cp-menu-head">
+            <p className="cp-menu-name cp-truncate">{name}</p>
+            <p className="cp-menu-mail cp-truncate">
+              {[admin?.email, admin ? (ADMIN_ROLE_LABELS[admin.role] ?? admin.role) : null].filter(Boolean).join(" · ")}
+            </p>
+          </div>
+          {adminCan(admin?.role, "admins.manage") ? (
+            <Link href="/settings/admins" className="cp-menu-item">
+              <Icon name="lock" />
+              Yöneticiler
+            </Link>
+          ) : null}
+          <a href="https://www.ahoyboat.com" target="_blank" rel="noopener noreferrer" className="cp-menu-item">
+            <Icon name="external-link" />
+            Siteyi aç
+          </a>
+          <div className="cp-menu-sep" />
+          <button type="button" onClick={() => void api.logout().finally(() => router.push("/login"))} className="cp-menu-item">
+            <Icon name="log-out" />
+            Çıkış yap
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [drawer, setDrawer] = useState(false);
   const signups = useSignupFeed();
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => setDrawer(false), [pathname]);
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
+    document.body.style.overflow = drawer ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [menuOpen]);
+  }, [drawer]);
 
   return (
-    <div className="flex min-h-screen bg-cream">
-      <div className="sticky top-0 hidden h-screen overflow-y-auto lg:block">
-        <AdminSidebar className="min-h-full" newSignups={signups.newCount} />
-      </div>
+    <div className="cp-shell cp-admin-shell">
+      <aside className="cp-admin-side">
+        <div className="cp-admin-side-head">
+          <Logo />
+        </div>
+        <Menu newSignups={signups.newCount} />
+      </aside>
 
-      {menuOpen ? (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menü">
-          <button
-            type="button"
-            aria-label="Menüyü kapat"
-            className="absolute inset-0 bg-ink-900/40 backdrop-blur-[2px]"
-            onClick={() => setMenuOpen(false)}
-          />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] shadow-modal">
-            <AdminSidebar className="h-full w-full overflow-y-auto" newSignups={signups.newCount} />
-            <button
-              type="button"
-              aria-label="Menüyü kapat"
-              onClick={() => setMenuOpen(false)}
-              className="absolute right-3 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600"
-            >
-              <FontAwesomeIcon icon={faXmark} className="text-[16px]" />
-            </button>
-          </div>
+      {drawer ? (
+        <div className="cp-drawer" role="dialog" aria-modal="true" aria-label="Menü">
+          <button type="button" aria-label="Menüyü kapat" className="cp-drawer-backdrop" onClick={() => setDrawer(false)} />
+          <aside className="cp-drawer-panel">
+            <div className="cp-drawer-head">
+              <Logo />
+              <button type="button" aria-label="Menüyü kapat" onClick={() => setDrawer(false)} className="cp-icon-btn">
+                <Icon name="x" />
+              </button>
+            </div>
+            <Menu newSignups={signups.newCount} />
+          </aside>
         </div>
       ) : null}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AdminTopBar onOpenMenu={() => setMenuOpen(true)} bell={<SignupBell {...signups} />} />
-        <main className="mx-auto w-full max-w-content flex-1 px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+      <div className="cp-admin-page">
+        <header className="cp-header">
+          <div className="cp-header-inner cp-admin-container">
+            <button type="button" aria-label="Menüyü aç" onClick={() => setDrawer(true)} className="cp-icon-btn cp-admin-burger">
+              <Icon name="menu" />
+            </button>
+            <span className="cp-admin-header-logo">
+              <Logo />
+            </span>
+            <div className="cp-header-actions">
+              <SignupBell {...signups} />
+              <AccountMenu />
+            </div>
+          </div>
+        </header>
+        <main className="cp-main cp-admin-container">{children}</main>
       </div>
     </div>
   );

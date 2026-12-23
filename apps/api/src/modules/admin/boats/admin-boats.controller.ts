@@ -1,12 +1,14 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { prisma } from "@ahoy/database";
+import { istanbulDocumentLabel, readBoatMarket } from "@ahoy/shared";
 import { createAuditLog } from "../audit.js";
-import { HttpError } from "../../../lib/errors.js";
+import { badRequest, HttpError, notFound } from "../../../lib/errors.js";
 import { DOCUMENTS_BUCKET, getSupabaseAdmin, PHOTOS_BUCKET } from "../../../lib/supabase.js";
+import * as onboarding from "../../boat-onboarding/services/onboarding.service.js";
 import { boatFolder, isOwnedStoragePath } from "../../boat-onboarding/storage-paths.js";
 import { sendBoatRejectionEmail, sendBoatApprovalEmail } from "../../../lib/email.js";
-import { pageParams } from "../../../lib/query.js";
+import { dayRange, pageParams } from "../../../lib/query.js";
 
 const statusSchema = z.object({
   status: z.enum(["DRAFT", "PENDING_REVIEW", "ACTIVE", "REJECTED", "SUSPENDED"]),
@@ -36,6 +38,71 @@ const editPricingSchema = z.object({
   price: z.number().positive().max(99_999_999),
   currency: z.enum(["TRY", "EUR", "USD", "GBP"]).default("TRY"),
 });
+
+const documentReviewSchema = z.object({
+  status: z.enum(["APPROVED", "REJECTED"]),
+  rejectionReason: z.string().trim().max(1000).optional(),
+});
+
+type BoatStatusValue = z.infer<typeof statusSchema>["status"];
+
+/**
+ * One way to change a listing's status, for one boat or many: an unfinished draft is never
+ * published, a rejection always says why, and the captain is told by e-mail in both cases.
+ */
+async function changeBoatStatus(
+  boatId: string,
+  status: BoatStatusValue,
+  rejectionReason: string | undefined,
+  actor: { adminId: string; ip: string }
+) {
+  const boat = await prisma.boat.findUnique({
+    where: { id: boatId },
+    include: { owner: { select: { email: true, fullName: true } } },
+  });
+  if (!boat) throw notFound("İlan bulunamadı");
+  if (status === "REJECTED" && !rejectionReason) throw badRequest("Reddetme sebebini yaz; kaptana e-postayla gönderilir.");
+
+  const unfinished = boat.status === "DRAFT" || boat.status === "REJECTED";
+  if (status === "ACTIVE" && unfinished) {
+    try {
+      await onboarding.assertReadyToSubmit(boatId);
+    } catch (err) {
+      const detail = err instanceof HttpError && err.message.startsWith("Eksik") ? ` ${err.message}.` : "";
+      throw new HttpError(409, `Bu ilan henüz tamamlanmamış, yayınlanamaz.${detail}`, "BOAT_INCOMPLETE");
+    }
+  }
+
+  const now = new Date();
+  const updated = await prisma.boat.update({
+    where: { id: boatId },
+    data: {
+      status,
+      rejectionReason: status === "REJECTED" ? rejectionReason : null,
+      reviewedAt: now,
+      ...(status === "ACTIVE" && !boat.submittedAt ? { submittedAt: now } : {}),
+    },
+    select: { id: true, status: true, rejectionReason: true, reviewedAt: true },
+  });
+
+  // Both return false when mail is not configured or the provider refuses.
+  let emailSent = false;
+  const boatTitle = boat.title ?? "İlanınız";
+  if (boat.owner.email && status === "REJECTED") {
+    emailSent = await sendBoatRejectionEmail({ to: boat.owner.email, boatTitle, rejectionReason: rejectionReason! });
+  } else if (boat.owner.email && status === "ACTIVE" && boat.status !== "ACTIVE") {
+    emailSent = await sendBoatApprovalEmail({ to: boat.owner.email, boatTitle });
+  }
+
+  await createAuditLog({
+    ...actor,
+    action: `BOAT_STATUS_CHANGED_TO_${status}`,
+    targetType: "Boat",
+    targetId: boatId,
+    metadata: { previousStatus: boat.status, newStatus: status, rejectionReason, emailSent },
+  });
+  return { boat: updated, emailSent };
+}
 
 /** Signed document links live just long enough to open the file. */
 const DOCUMENT_URL_TTL_SECONDS = 60;
@@ -103,16 +170,8 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
       where.pricing = { some: { price: priceFilter } };
     }
 
-    if (query.dateFrom || query.dateTo) {
-      const dateFilter: Record<string, Date> = {};
-      if (query.dateFrom) dateFilter.gte = new Date(query.dateFrom);
-      if (query.dateTo) {
-        const to = new Date(query.dateTo);
-        to.setHours(23, 59, 59, 999);
-        dateFilter.lte = to;
-      }
-      where.createdAt = dateFilter;
-    }
+    const created = dayRange(query.dateFrom, query.dateTo);
+    if (created) where.createdAt = created;
 
     if (query.search) {
       where.OR = [
@@ -123,7 +182,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
       ];
     }
 
-    const [items, total] = await Promise.all([
+    const [items, total, byStatus] = await Promise.all([
       prisma.boat.findMany({
         where,
         skip,
@@ -143,19 +202,36 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
             where: { featureKey: { in: ["city", "region", "country"] } },
             select: { featureKey: true, value: true },
           },
+          isReadyForReview: true,
+          structuredRules: true,
+          boatType: { select: { label: true } },
+          photos: { select: { publicUrl: true }, orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }], take: 1 },
         },
       }),
       prisma.boat.count({ where }),
+      // How many listings wait in each status, with every other filter applied.
+      prisma.boat.groupBy({ by: ["status"], where: { ...where, status: undefined }, _count: { _all: true } }),
     ]);
 
-    return { items, total, page, limit };
+    return {
+      items: items.map(({ structuredRules, boatType, photos, ...b }) => ({
+        ...b,
+        market: readBoatMarket(structuredRules as Record<string, unknown> | null),
+        boatTypeLabel: boatType?.label ?? null,
+        coverUrl: photos[0]?.publicUrl ?? null,
+      })),
+      total,
+      page,
+      limit,
+      counts: Object.fromEntries(byStatus.map((g) => [g.status, g._count._all])),
+    };
   });
 
   // Get single boat detail with stats
   app.get("/boats/:id", { onRequest: [app.requireAdminPermission("listings.read")] }, async (req) => {
     const { id } = req.params as { id: string };
 
-    const [boat, reservationStats, reviewStats] = await Promise.all([
+    const [boat, bookingCount, paid, reviewStats] = await Promise.all([
       prisma.boat.findUnique({
         where: { id },
         include: {
@@ -164,15 +240,27 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
             select: { id: true, publicUrl: true, storagePath: true, isCover: true, sortOrder: true, altText: true },
             orderBy: { sortOrder: "asc" },
           },
-          documents: { select: { id: true, documentTypeKey: true, status: true, publicUrl: true } },
-          listingModels: { select: { listingModelKey: true } },
+          documents: {
+            select: {
+              id: true,
+              documentTypeKey: true,
+              status: true,
+              rejectionReason: true,
+              uploadedAt: true,
+              documentType: { select: { label: true } },
+            },
+            orderBy: { uploadedAt: "asc" },
+          },
+          boatType: { select: { label: true } },
+          listingModels: { select: { listingModelKey: true, listingModel: { select: { label: true } } } },
           pricing: { select: { listingModelKey: true, price: true, currency: true } },
           featureValues: { select: { featureKey: true, value: true } },
         },
       }),
-      prisma.reservation.aggregate({
-        where: { boatId: id, status: { in: ["CONFIRMED", "COMPLETED"] } },
-        _count: { id: true },
+      // `bookings` is where the site writes; the old `reservations` table is empty.
+      prisma.booking.count({ where: { boatId: id, status: { in: ["APPROVED", "COMPLETED"] } } }),
+      prisma.booking.aggregate({
+        where: { boatId: id, status: { in: ["APPROVED", "COMPLETED"] } },
         _sum: { totalPrice: true },
       }),
       prisma.review.aggregate({
@@ -182,11 +270,11 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
       }),
     ]);
 
-    if (!boat) throw new HttpError(404, "Boat not found", "NOT_FOUND");
+    if (!boat) throw new HttpError(404, "İlan bulunamadı.", "NOT_FOUND");
 
     const stats = {
-      reservationCount: reservationStats._count.id,
-      totalRevenue: Number(reservationStats._sum.totalPrice ?? 0),
+      reservationCount: bookingCount,
+      totalRevenue: Number(paid._sum.totalPrice ?? 0),
       reviewCount: reviewStats._count.id,
       averageRating: reviewStats._avg.rating ? Number(reviewStats._avg.rating.toFixed(1)) : null,
     };
@@ -206,17 +294,32 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
       { key: "documentsApproved", label: "Tüm belgeler onaylı",          pass: allDocsApproved,                                  warn: anyDocPending && !allDocsApproved },
     ];
 
-    return { boat: { ...boat, stats, checklist } };
+    const { structuredRules, boatType, listingModels, documents, ...rest } = boat;
+    const rules = structuredRules as Record<string, unknown> | null;
+    return {
+      boat: {
+        ...rest,
+        market: readBoatMarket(rules),
+        boatTypeLabel: boatType?.label ?? null,
+        listingModels: listingModels.map((m) => ({ listingModelKey: m.listingModelKey, label: m.listingModel.label })),
+        documents: documents.map(({ documentType, ...d }) => ({
+          ...d,
+          label: istanbulDocumentLabel(rules, d.documentTypeKey) ?? documentType.label,
+        })),
+        stats,
+        checklist,
+      },
+    };
   });
 
   // Edit core boat fields
   app.patch("/boats/:id", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = editBoatSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const boat = await prisma.boat.findUnique({ where: { id } });
-    if (!boat) throw new HttpError(404, "Boat not found", "NOT_FOUND");
+    if (!boat) throw new HttpError(404, "İlan bulunamadı.", "NOT_FOUND");
 
     const updated = await prisma.boat.update({
       where: { id },
@@ -240,60 +343,15 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   app.patch("/boats/:id/status", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = statusSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
-
-    const { status, rejectionReason } = parsed.data;
-
-    const boat = await prisma.boat.findUnique({
-      where: { id },
-      include: { owner: { select: { email: true, fullName: true } } },
-    });
-    if (!boat) throw new HttpError(404, "Boat not found", "NOT_FOUND");
-
-    const updated = await prisma.boat.update({
-      where: { id },
-      data: {
-        status,
-        rejectionReason: status === "REJECTED" ? (rejectionReason ?? null) : null,
-        reviewedAt: new Date(),
-      },
-      select: { id: true, status: true, rejectionReason: true, reviewedAt: true },
-    });
-
-    // Owner notification emails — sent via lib/email.ts (nodemailer, opt-in via SMTP env vars).
-    // Both return false and skip silently if SMTP_HOST is not configured.
-    // See CLAUDE.md pre-launch checklist for wiring instructions.
-    let emailSent = false;
-    if (status === "REJECTED" && boat.owner.email && rejectionReason) {
-      emailSent = await sendBoatRejectionEmail({
-        to: boat.owner.email,
-        boatTitle: boat.title ?? "İlanınız",
-        rejectionReason,
-      });
-    } else if (status === "ACTIVE" && boat.owner.email) {
-      emailSent = await sendBoatApprovalEmail({
-        to: boat.owner.email,
-        boatTitle: boat.title ?? "İlanınız",
-      });
-    }
-
-    await createAuditLog({
-      adminId: req.adminUser!.id,
-      action: `BOAT_STATUS_CHANGED_TO_${status}`,
-      targetType: "Boat",
-      targetId: id,
-      metadata: { previousStatus: boat.status, newStatus: status, rejectionReason, emailSent },
-      ip: req.ip,
-    });
-
-    return { boat: updated, emailSent };
+    if (!parsed.success) throw badRequest("Girilen bilgi geçersiz.");
+    return changeBoatStatus(id, parsed.data.status, parsed.data.rejectionReason, { adminId: req.adminUser!.id, ip: req.ip });
   });
 
   // Edit pricing for a specific listing model
   app.patch("/boats/:id/pricing/:listingModelKey", { onRequest: [app.requireAdminPermission("listings.pricing")] }, async (req) => {
     const { id, listingModelKey } = req.params as { id: string; listingModelKey: string };
     const parsed = editPricingSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     await prisma.boatPricing.upsert({
       where: { boatId_listingModelKey: { boatId: id, listingModelKey } },
@@ -323,7 +381,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
       where: { id: documentId, boatId: id },
       select: { id: true, documentTypeKey: true, storagePath: true },
     });
-    if (!doc) throw new HttpError(404, "Document not found", "NOT_FOUND");
+    if (!doc) throw new HttpError(404, "Belge bulunamadı.", "NOT_FOUND");
 
     const { data, error } = await getSupabaseAdmin()
       .storage.from(DOCUMENTS_BUCKET)
@@ -344,12 +402,42 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
     return { url: data.signedUrl, expiresIn: DOCUMENT_URL_TTL_SECONDS };
   });
 
+  // Approve or reject one document of the boat (insurance, licence…)
+  app.patch("/boats/:id/documents/:documentId", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
+    const { id, documentId } = req.params as { id: string; documentId: string };
+    const parsed = documentReviewSchema.safeParse(req.body);
+    if (!parsed.success) throw badRequest("Girilen bilgi geçersiz.");
+    const { status, rejectionReason } = parsed.data;
+    if (status === "REJECTED" && !rejectionReason) throw badRequest("Belgeyi neden reddettiğini yaz.");
+
+    const doc = await prisma.boatDocument.findFirst({
+      where: { id: documentId, boatId: id },
+      select: { id: true, documentTypeKey: true, status: true },
+    });
+    if (!doc) throw notFound("Belge bulunamadı");
+
+    const document = await prisma.boatDocument.update({
+      where: { id: documentId },
+      data: { status, rejectionReason: status === "REJECTED" ? rejectionReason : null, reviewedAt: new Date() },
+      select: { id: true, status: true, rejectionReason: true, reviewedAt: true },
+    });
+    await createAuditLog({
+      adminId: req.adminUser!.id,
+      action: `BOAT_DOCUMENT_${status}`,
+      targetType: "BoatDocument",
+      targetId: documentId,
+      metadata: { boatId: id, documentTypeKey: doc.documentTypeKey, previousStatus: doc.status, rejectionReason },
+      ip: req.ip,
+    });
+    return { document };
+  });
+
   // Delete a photo
   app.delete("/boats/:id/photos/:photoId", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const { id, photoId } = req.params as { id: string; photoId: string };
 
     const photo = await prisma.boatPhoto.findFirst({ where: { id: photoId, boatId: id } });
-    if (!photo) throw new HttpError(404, "Photo not found", "NOT_FOUND");
+    if (!photo) throw new HttpError(404, "Fotoğraf bulunamadı.", "NOT_FOUND");
 
     try {
       if (isOwnedStoragePath(photo.storagePath, boatFolder(id))) {
@@ -382,7 +470,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   app.patch("/boats/:id/photos/reorder", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = reorderPhotosSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     await prisma.$transaction(
       parsed.data.photos.map((p) =>
@@ -401,7 +489,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
     const { id, photoId } = req.params as { id: string; photoId: string };
 
     const photo = await prisma.boatPhoto.findFirst({ where: { id: photoId, boatId: id } });
-    if (!photo) throw new HttpError(404, "Photo not found", "NOT_FOUND");
+    if (!photo) throw new HttpError(404, "Fotoğraf bulunamadı.", "NOT_FOUND");
 
     await prisma.$transaction([
       prisma.boatPhoto.updateMany({ where: { boatId: id }, data: { isCover: false } }),
@@ -414,35 +502,32 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
   // Bulk status change (approve / suspend / reject multiple boats)
   app.post("/boats/bulk-status", { onRequest: [app.requireAdminPermission("listings.moderate")] }, async (req) => {
     const parsed = bulkStatusSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const { ids, status, rejectionReason } = parsed.data;
+    if (status === "REJECTED" && !rejectionReason) throw badRequest("Reddetme sebebini yaz; kaptana e-postayla gönderilir.");
+    const actor = { adminId: req.adminUser!.id, ip: req.ip };
 
-    const { count } = await prisma.boat.updateMany({
-      where: { id: { in: ids } },
-      data: {
-        status,
-        rejectionReason: status === "REJECTED" ? (rejectionReason ?? null) : null,
-        reviewedAt: new Date(),
-      },
-    });
-
-    await createAuditLog({
-      adminId: req.adminUser!.id,
-      action: `BULK_BOAT_STATUS_CHANGED_TO_${status}`,
-      targetType: "Boat",
-      targetId: ids.join(","),
-      metadata: { ids, newStatus: status, count },
-      ip: req.ip,
-    });
-
-    return { updated: count };
+    // A few at a time: each change checks the listing and may send an e-mail.
+    const skipped: { id: string; reason: string }[] = [];
+    let updated = 0;
+    const unique = [...new Set(ids)];
+    for (let i = 0; i < unique.length; i += 5) {
+      const batch = unique.slice(i, i + 5);
+      const results = await Promise.allSettled(batch.map((id) => changeBoatStatus(id, status, rejectionReason, actor)));
+      results.forEach((r, n) => {
+        if (r.status === "fulfilled") updated++;
+        else if (r.reason instanceof HttpError) skipped.push({ id: batch[n]!, reason: r.reason.message });
+        else throw r.reason;
+      });
+    }
+    return { updated, skipped };
   });
 
   // Bulk delete boats
   app.delete("/boats/bulk", { onRequest: [app.requireAdminPermission("listings.delete")] }, async (req) => {
     const parsed = bulkDeleteSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const { ids } = parsed.data;
 

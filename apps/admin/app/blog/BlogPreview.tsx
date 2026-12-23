@@ -144,7 +144,7 @@ export function BlogPreview(props: BlogPreviewProps) {
   const category = blogCategory(props.category);
   return (
     <article className="mx-auto max-w-[680px]">
-      <p className="text-[12.5px] font-bold uppercase tracking-wider text-accent-600">{category?.name ?? "Kategori seçilmedi"}</p>
+      <p className="cp-label">{category?.name ?? "Kategori seçilmedi"}</p>
       <h1 className={`mt-2 text-[30px] font-extrabold leading-[1.15] tracking-tight ${props.title.trim() ? "text-ink" : "text-gray-300"}`}>
         {props.title.trim() || "Yazının başlığı"}
       </h1>

@@ -79,15 +79,15 @@ export function guestPasswordReset(opts: { name: string | null }): RenderedEmail
   });
 }
 
-export function ownerWarning(opts: { name: string | null; message: string }): RenderedEmail {
+export function ownerWarning(opts: { name: string | null; message: string; audience?: "captain" | "guest" }): RenderedEmail {
   return renderEmail({
     subject: "Hesabınla ilgili önemli bir bildirim – Ahoy",
     heading: "Hesabınla ilgili bir uyarı",
-    greeting: hello(opts.name, "kaptan"),
+    greeting: opts.audience === "guest" ? hello(opts.name) : hello(opts.name, "kaptan"),
     paragraphs: ["Ahoy ekibi hesabınla ilgili aşağıdaki uyarıyı iletiyor:"],
     quote: { text: opts.message },
     notes: ["Sorun için bu e-postayı yanıtlayarak destek ekibimize yazabilirsin."],
-    footer: CAPTAIN_FOOTER,
+    footer: opts.audience === "guest" ? "Bu e-postayı Ahoy hesabınla ilgili olduğu için aldın." : CAPTAIN_FOOTER,
   });
 }
 

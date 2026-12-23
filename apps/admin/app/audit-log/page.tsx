@@ -1,114 +1,87 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { api, ApiError } from "../../lib/api";
+import { useState } from "react";
+import { Alert, Button, EmptyState, PageHeader, SkeletonRows } from "@ahoy/ui/panel";
+import { DateRangeField } from "@ahoy/ui/panel/date-picker";
+import { api } from "../../lib/api";
+import { ACTION_OPTIONS, actionLabel } from "../../lib/labels";
+import { useLoad, useUrlFilters } from "../../lib/use-list";
+import { Pager } from "../../components/Pager";
 
-type LogEntry = Awaited<ReturnType<typeof api.listAuditLog>>["items"][number];
+const LIMIT = 50;
 
 export default function AuditLogPage() {
-  const [items, setItems] = useState<LogEntry[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [actionFilter, setActionFilter] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const limit = 50;
-
-  const load = useCallback(() => {
-    setLoading(true);
-    api
-      .listAuditLog({ action: actionFilter || undefined, page, limit })
-      .then((r) => { setItems(r.items); setTotal(r.total); setError(null); })
-      .catch((e) => setError(e instanceof ApiError ? e.message : "Yüklenemedi"))
-      .finally(() => setLoading(false));
-  }, [actionFilter, page]);
-
-  useEffect(() => { load(); }, [load]);
-
-  const totalPages = Math.ceil(total / limit);
+  const { values: f, page, set, setPage, clear, active } = useUrlFilters(["action", "dateFrom", "dateTo"]);
+  const { data, error, loading } = useLoad(JSON.stringify([f, page]), () => api.listAuditLog({ ...f, page, limit: LIMIT }));
+  const [open, setOpen] = useState<string | null>(null);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Denetim Kaydı</h1>
-
-      <div className="flex gap-2">
-        <input
-          type="text"
-          placeholder="İşlem adı filtrele (ör: BOAT_STATUS_CHANGED)"
-          className="rounded-xl border border-gray-200 px-3 py-2 text-sm w-72 focus:outline-none focus:ring-2 focus:ring-brand-500/15 focus:border-brand-400 bg-white"
-          value={actionFilter}
-          onChange={(e) => { setActionFilter(e.target.value); setPage(1); }}
-        />
-        <span className="self-center text-sm text-gray-500">{total} kayıt</span>
+    <>
+      <PageHeader title="Denetim kaydı" lead="Ekibin panelde yaptığı işlemler." />
+      <div className="cp-admin-filters">
+        <select aria-label="İşlem" value={f.action} onChange={(e) => set({ action: e.target.value })} className="cp-input w-auto">
+          <option value="">Tüm işlemler</option>
+          {ACTION_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <DateRangeField from={f.dateFrom} to={f.dateTo} onChange={(dateFrom, dateTo) => set({ dateFrom, dateTo })} />
+        {active ? (
+          <Button variant="link" onClick={clear}>
+            Temizle
+          </Button>
+        ) : null}
       </div>
-
-      {error && <p className="text-red-600 text-sm">{error}</p>}
-
-      <div className="overflow-x-auto rounded-card border border-gray-200/70 bg-white shadow-card">
-        <table className="min-w-full divide-y divide-gray-100 text-sm">
-          <thead className="border-b border-gray-200/70 bg-cream-100/60 text-[12.5px] font-semibold text-gray-500">
-            <tr>
-              <th className="px-4 py-3 text-left">İşlem</th>
-              <th className="px-4 py-3 text-left">Admin</th>
-              <th className="px-4 py-3 text-left">Hedef</th>
-              <th className="px-4 py-3 text-left">IP</th>
-              <th className="px-4 py-3 text-left">Tarih</th>
-              <th className="px-4 py-3 text-left">Detay</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-50">
-            {loading ? (
-              <tr><td colSpan={6} className="px-4 py-6 text-center text-gray-400">Yükleniyor...</td></tr>
-            ) : items.length === 0 ? (
-              <tr><td colSpan={6} className="px-4 py-6 text-center text-gray-400">Kayıt bulunamadı</td></tr>
-            ) : items.map((log) => (
-              <tr key={log.id} className="hover:bg-gray-50 [&+tr[data-meta]]:bg-gray-50">
-                <td className="px-4 py-2.5">
-                  <span className="font-mono text-xs bg-gray-100 rounded px-1.5 py-0.5 text-gray-700">
-                    {log.action}
-                  </span>
-                </td>
-                <td className="px-4 py-2.5">
-                  <div className="text-gray-800 text-xs">{log.admin.fullName}</div>
-                  <div className="text-gray-400 text-xs">{log.admin.role}</div>
-                </td>
-                <td className="px-4 py-2.5 text-xs text-gray-600">
-                  {log.targetType && <span>{log.targetType}</span>}
-                  {log.targetId && <span className="ml-1 text-gray-400">#{log.targetId.slice(0, 8)}</span>}
-                </td>
-                <td className="px-4 py-2.5 text-xs text-gray-500">{log.ip ?? "—"}</td>
-                <td className="px-4 py-2.5 text-xs text-gray-500">
-                  {new Date(log.createdAt).toLocaleString("tr-TR")}
-                </td>
-                <td className="px-4 py-2.5">
-                  {log.metadata && (
-                    <button
-                      onClick={() => setExpanded(expanded === log.id ? null : log.id)}
-                      className="text-xs text-blue-600 hover:underline"
-                    >
-                      {expanded === log.id ? "Gizle" : "Göster"}
-                    </button>
-                  )}
-                  {expanded === log.id && (
-                    <pre className="mt-1 text-xs text-gray-700 overflow-auto max-h-40 bg-gray-100 rounded p-2">
-                      {JSON.stringify(log.metadata, null, 2)}
-                    </pre>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center gap-2 text-sm">
-          <button disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="rounded border px-3 py-1 disabled:opacity-40">Önceki</button>
-          <span className="text-gray-600">{page} / {totalPages}</span>
-          <button disabled={page >= totalPages} onClick={() => setPage(p => p + 1)} className="rounded border px-3 py-1 disabled:opacity-40">Sonraki</button>
-        </div>
-      )}
-    </div>
+      {error ? <Alert>{error}</Alert> : null}
+      {!data && loading ? (
+        <SkeletonRows count={6} />
+      ) : data && data.items.length === 0 ? (
+        <EmptyState title={active ? "Bu filtrede kayıt yok" : "Henüz kayıt yok"} />
+      ) : data ? (
+        <>
+          <div className="cp-admin-table" aria-busy={loading}>
+            <table>
+              <thead>
+                <tr>
+                  <th className="px-4 py-3 text-left">İşlem</th>
+                  <th className="px-4 py-3 text-left">Yönetici</th>
+                  <th className="px-4 py-3 text-left">Tarih</th>
+                  <th className="px-4 py-3 text-left">IP</th>
+                  <th className="px-4 py-3 text-right">Ayrıntı</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((log) => (
+                  <tr key={log.id}>
+                    <td className="px-4 py-3 align-top">
+                      {actionLabel(log.action)}
+                      {log.targetId ? <span className="cp-admin-stat-label block">No {log.targetId.slice(-8)}</span> : null}
+                      {open === log.id && log.metadata ? (
+                        <pre className="mt-2 max-h-48 max-w-xl overflow-auto rounded-[8px] bg-gray-100 p-3 text-xs">{JSON.stringify(log.metadata, null, 2)}</pre>
+                      ) : null}
+                    </td>
+                    <td data-label="Yönetici" className="px-4 py-3 align-top">{log.admin.fullName}</td>
+                    <td data-label="Tarih" className="whitespace-nowrap px-4 py-3 align-top">
+                      {new Date(log.createdAt).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" })}
+                    </td>
+                    <td data-label="IP" className="px-4 py-3 align-top">{log.ip ?? "—"}</td>
+                    <td data-label="Ayrıntı" className="px-4 py-3 text-right align-top">
+                      {log.metadata ? (
+                        <Button variant="link" aria-expanded={open === log.id} onClick={() => setOpen(open === log.id ? null : log.id)}>
+                          {open === log.id ? "Gizle" : "Göster"}
+                        </Button>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={page} limit={LIMIT} total={data.total} onPage={setPage} />
+        </>
+      ) : null}
+    </>
   );
 }

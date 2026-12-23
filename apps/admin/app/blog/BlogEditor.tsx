@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Alert, Button, Field, FontAwesomeIcon, Input, Label, Select, Textarea, cn, faCircleCheck, faCircleXmark } from "@ahoy/ui";
+import { Alert, Button, Field, Icon, Input, Label, Select, SkeletonRows, Textarea, cx as cn } from "@ahoy/ui/panel";
+import { DateField } from "@ahoy/ui/panel/date-picker";
+import { confirmDialog } from "../../components/dialogs";
+import { useLeaveGuard } from "../../lib/use-leave-guard";
 import {
   BLOG_CATEGORIES,
   BLOG_DEFAULT_AUTHOR,
@@ -120,8 +123,6 @@ function errorText(err: unknown, fallback: string): string {
   return err.message || fallback;
 }
 
-const LEAVE_TEXT = "Kaydedilmemiş değişiklikler var. Sayfadan çıkarsan kaybolur. Çıkılsın mı?";
-
 const ACCEPTED_COVER = ["image/jpeg", "image/png", "image/webp"];
 const MAX_COVER_BYTES = 8 * 1024 * 1024;
 
@@ -150,7 +151,7 @@ function publishChecklist(values: { title: string; excerpt: string; body: string
   return rows;
 }
 
-const CARD = "rounded-card border border-gray-200/70 bg-white p-5 shadow-card sm:p-6";
+const CARD = "rounded-card border border-gray-200/70 bg-white p-5 sm:p-6";
 const CARD_TITLE = "text-sm font-semibold uppercase tracking-wide text-gray-700";
 
 function Counter({ value, max, min }: { value: string; max: number; min?: number }) {
@@ -182,7 +183,7 @@ function CountedField({ label, htmlFor, counter, hint, error, required, children
 
 function StatusBadge({ published }: { published: boolean }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${published ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}>
+    <span className={`cp-tag ${published ? "cp-tag--success" : "cp-tag--neutral"}`}>
       {published ? "Yayında" : "Taslak"}
     </span>
   );
@@ -336,9 +337,12 @@ export default function BlogEditor({ id }: { id?: string }) {
     const body = validate();
     if (!body) return null;
     if (published && loaded && body.slug !== loaded.slug) {
-      const ok = window.confirm(
-        `Bu yazı yayında. Adresi değişirse ahoyboat.com/blog/${loaded.slug} bağlantıları çalışmaz (paylaşımlar, arama sonuçları, başka sitelerden verilen bağlantılar). Yine de kaydedilsin mi?`
-      );
+      const ok = await confirmDialog({
+        title: "Yayındaki yazının adresi değişiyor",
+        text: `ahoyboat.com/blog/${loaded.slug} adresine verilen bağlantılar çalışmaz olur.`,
+        confirmLabel: "Yine de kaydet",
+        danger: true,
+      });
       if (!ok) return null;
     }
     const sent = JSON.stringify(body);
@@ -441,7 +445,12 @@ export default function BlogEditor({ id }: { id?: string }) {
   async function remove() {
     if (!id || !loaded || busyRef.current) return;
     const name = form.title.trim() || loaded.title;
-    const ok = window.confirm(`“${name}” silinsin mi? ${published ? "Yazı sitedeki yerinden de kalkar. " : ""}Bu işlem geri alınamaz.`);
+    const ok = await confirmDialog({
+      title: `“${name}” silinsin mi?`,
+      text: published ? "Yazı sitedeki yerinden de kalkar. Bu işlem geri alınamaz." : "Bu işlem geri alınamaz.",
+      confirmLabel: "Sil",
+      danger: true,
+    });
     if (!ok) return;
     setBusy("delete");
     try {
@@ -502,36 +511,7 @@ export default function BlogEditor({ id }: { id?: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Unsaved changes: the browser asks on reload/close; links inside the panel ask here.
-  const dirtyRef = useRef(dirty);
-  dirtyRef.current = dirty;
-  useEffect(() => {
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!dirtyRef.current || leavingRef.current) return;
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    const onClick = (e: MouseEvent) => {
-      if (!dirtyRef.current || leavingRef.current || e.defaultPrevented || e.button !== 0) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
-      const url = new URL(link.href, window.location.href);
-      if (url.origin !== window.location.origin) return;
-      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
-      if (window.confirm(LEAVE_TEXT)) leavingRef.current = true;
-      else {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      document.removeEventListener("click", onClick, true);
-    };
-  }, []);
+  useLeaveGuard(dirty, leavingRef);
 
   if (allowed === false) {
     return (
@@ -549,7 +529,7 @@ export default function BlogEditor({ id }: { id?: string }) {
         </Link>
       </div>
     ) : (
-      <div className="py-12 text-center text-gray-400">Yükleniyor…</div>
+      <SkeletonRows count={6} />
     );
   }
 
@@ -569,7 +549,7 @@ export default function BlogEditor({ id }: { id?: string }) {
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h1 className="min-w-0 break-words text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">
+            <h1 className="cp-title min-w-0">
               {id ? form.title.trim() || loaded?.title : "Yeni yazı"}
             </h1>
             <StatusBadge published={published} />
@@ -577,16 +557,16 @@ export default function BlogEditor({ id }: { id?: string }) {
           </div>
           <div className="flex flex-wrap gap-2">
             {id ? (
-              <Button type="button" variant="outline" loading={busy === "preview"} disabled={busy !== null} onClick={() => void openPreview()}>
+              <Button type="button" variant="secondary" loading={busy === "preview"} disabled={busy !== null} onClick={() => void openPreview()}>
                 Sitede önizle
               </Button>
             ) : null}
             {id && published ? (
-              <Button type="button" variant="outline" loading={busy === "unpublish"} disabled={busy !== null} onClick={() => void unpublish()}>
+              <Button type="button" variant="secondary" loading={busy === "unpublish"} disabled={busy !== null} onClick={() => void unpublish()}>
                 Yayından kaldır
               </Button>
             ) : id ? (
-              <Button type="button" variant="outline" loading={busy === "publish"} disabled={busy !== null} onClick={() => void publish()}>
+              <Button type="button" variant="secondary" loading={busy === "publish"} disabled={busy !== null} onClick={() => void publish()}>
                 {dirty ? "Kaydet ve yayınla" : "Yayınla"}
               </Button>
             ) : null}
@@ -722,21 +702,15 @@ export default function BlogEditor({ id }: { id?: string }) {
             <div>
               <div className="flex items-baseline justify-between gap-3">
                 <Label htmlFor="blog-date">Yayın tarihi</Label>
-                {!published && form.publishedOn ? (
-                  <button type="button" className="text-xs font-semibold text-brand-600 hover:underline" onClick={() => setField("publishedOn", "")}>
-                    Temizle
-                  </button>
-                ) : null}
-              </div>
-              <Input
+                </div>
+              <DateField
                 id="blog-date"
-                type="date"
+                label="Yayın tarihi"
                 min="2000-01-01"
                 max={blogDay(new Date())}
-                required={published}
+                clearable={!published}
                 value={form.publishedOn}
-                onChange={(e) => setField("publishedOn", e.target.value)}
-                error={!!err("publishedOn")}
+                onChange={(day) => setField("publishedOn", day)}
               />
               {err("publishedOn") ? (
                 <p className="mt-1 text-caption text-danger-600">{err("publishedOn")}</p>
@@ -755,11 +729,7 @@ export default function BlogEditor({ id }: { id?: string }) {
                 <ul className={cn("space-y-1.5 rounded-xl p-3 text-sm", publishTried && !ready ? "bg-danger-50 ring-1 ring-danger-100" : "bg-gray-50")}>
                   {checklist.map((c) => (
                     <li key={c.key} className="flex items-start gap-2">
-                      <FontAwesomeIcon
-                        icon={c.ok ? faCircleCheck : faCircleXmark}
-                        className={cn("mt-[3px] shrink-0 text-[13px]", c.ok ? "text-success-500" : publishTried ? "text-danger-500" : "text-gray-300")}
-                        aria-hidden
-                      />
+                      <Icon name={c.ok ? "check" : "x"} className={cn("cp-icon--sm shrink-0", c.ok ? "text-green-600" : publishTried ? "text-red-600" : "text-gray-300")} />
                       <span className={c.ok ? "text-gray-700" : "text-gray-900"}>
                         {c.label}
                         {c.key === "body" && !c.ok ? <span className="block text-xs text-gray-500">Şu an {nf.format(bodyChars)} karakter</span> : null}
@@ -831,7 +801,7 @@ export default function BlogEditor({ id }: { id?: string }) {
             )}
             <input ref={coverRef} type="file" accept={ACCEPTED_COVER.join(",")} aria-label="Kapak fotoğrafı dosyası" className="hidden" onChange={(e) => e.target.files?.[0] && void uploadCover(e.target.files[0])} />
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" size="sm" loading={busy === "cover"} disabled={!canUpload || busy !== null} onClick={() => coverRef.current?.click()}>
+              <Button type="button" variant="secondary" size="sm" loading={busy === "cover"} disabled={!canUpload || busy !== null} onClick={() => coverRef.current?.click()}>
                 {coverImageUrl ? "Değiştir" : "Fotoğraf yükle"}
               </Button>
               {coverImageUrl ? (

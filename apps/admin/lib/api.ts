@@ -11,6 +11,8 @@ import {
   type DiscountListResponse,
   type UpdateDiscountInput,
 } from "@ahoy/shared";
+import type { BlockResponseDTO, BoatMarket, DayPriceDTO, MockReservationDTO } from "@ahoy/shared";
+import type { CalendarBoat, CalendarBooking } from "@ahoy/ui/panel/calendar";
 import { ApiError } from "@ahoy/boat-wizard/api";
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const V1 = `${BASE}/api/v1`;
@@ -36,9 +38,20 @@ export async function request<T>(
   });
 
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // A gateway answered instead of the API (time-out, deployment): no JSON to read.
+    data = null;
+  }
   if (!res.ok) {
-    throw new ApiError(res.status, (data && data.message) || `Request failed (${res.status})`, {
+    // The session ended (it lasts an hour): sign in again and come back to this page.
+    if (res.status === 401 && !path.startsWith("/admin/auth/") && typeof window !== "undefined") {
+      const here = window.location.pathname + window.location.search;
+      if (!here.startsWith("/login")) window.location.assign(`/login?next=${encodeURIComponent(here)}`);
+    }
+    throw new ApiError(res.status, (data && data.message) || `Sunucu yanıt vermedi (${res.status}). Biraz sonra tekrar dene.`, {
       code: data?.code,
       fields: Array.isArray(data?.fields) ? data.fields : undefined,
       // Blog publish answers 400 NOT_READY with a top-level `problems` list.
@@ -59,6 +72,14 @@ export interface OwnerSignup {
   suspended: boolean;
   createdAt: string;
 }
+export interface BoatCalendarData {
+  boat: CalendarBoat & { title: string | null };
+  bookings: CalendarBooking[];
+  blocks: BlockResponseDTO[];
+  dayPrices: DayPriceDTO[];
+  mockReservations: MockReservationDTO[];
+}
+
 export interface AffiliateSignup {
   type: "affiliate";
   id: string;
@@ -74,6 +95,18 @@ export interface SignupFeed {
   items: { type: SignupType; id: string; name: string; createdAt: string }[];
   newOwners: number;
   newAffiliates: number;
+}
+
+export interface GuestSummary {
+  /** The guest's latest booking. */
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  bookingCount: number;
+  /** Collected money that was not refunded. */
+  paid: number;
+  lastBookingAt: string;
 }
 
 export const api = {
@@ -129,10 +162,16 @@ export const api = {
         updatedAt: string;
         owner: { id: string; email: string | null; fullName: string | null };
         featureValues: { featureKey: string; value: string | null }[];
+        market: BoatMarket;
+        boatTypeLabel: string | null;
+        coverUrl: string | null;
+        isReadyForReview: boolean;
       }[];
       total: number;
       page: number;
       limit: number;
+      /** Listings per status, with the other filters applied. */
+      counts: Record<string, number>;
     }>(`/admin/boats${qs ? `?${qs}` : ""}`);
   },
   getBoatTypes: () =>
@@ -157,8 +196,17 @@ export const api = {
         reviewedAt: string | null;
         owner: { id: string; email: string | null; fullName: string | null; phone: string | null };
         photos: { id: string; publicUrl: string | null; storagePath: string; isCover: boolean; sortOrder: number; altText: string | null }[];
-        documents: { id: string; documentTypeKey: string; status: string; publicUrl: string | null }[];
-        listingModels: { listingModelKey: string }[];
+        documents: {
+          id: string;
+          documentTypeKey: string;
+          label: string;
+          status: string;
+          rejectionReason: string | null;
+          uploadedAt: string;
+        }[];
+        market: BoatMarket;
+        boatTypeLabel: string | null;
+        listingModels: { listingModelKey: string; label: string }[];
         pricing: { listingModelKey: string; price: number; currency: string }[];
         featureValues: { featureKey: string; value: string | null }[];
         stats: { reservationCount: number; totalRevenue: number; reviewCount: number; averageRating: number | null };
@@ -176,6 +224,8 @@ export const api = {
     request<{ ok: boolean }>(`/admin/boats/${id}/pricing/${listingModelKey}`, { method: "PATCH", body }),
   getBoatDocumentUrl: (boatId: string, documentId: string) =>
     request<{ url: string; expiresIn: number }>(`/admin/boats/${boatId}/documents/${documentId}/url`),
+  reviewBoatDocument: (boatId: string, documentId: string, body: { status: "APPROVED" | "REJECTED"; rejectionReason?: string }) =>
+    request<{ document: { id: string; status: string } }>(`/admin/boats/${boatId}/documents/${documentId}`, { method: "PATCH", body }),
   deleteBoatPhoto: (boatId: string, photoId: string) =>
     request<{ deleted: string }>(`/admin/boats/${boatId}/photos/${photoId}`, { method: "DELETE" }),
   reorderBoatPhotos: (boatId: string, photos: { id: string; sortOrder: number }[]) =>
@@ -183,9 +233,15 @@ export const api = {
   setBoatPhotoCover: (boatId: string, photoId: string) =>
     request<{ ok: boolean }>(`/admin/boats/${boatId}/photos/${photoId}/cover`, { method: "PATCH", body: {} }),
   bulkBoatStatus: (body: { ids: string[]; status: string; rejectionReason?: string }) =>
-    request<{ updated: number }>("/admin/boats/bulk-status", { method: "POST", body }),
+    request<{ updated: number; skipped: { id: string; reason: string }[] }>("/admin/boats/bulk-status", { method: "POST", body }),
   bulkDeleteBoats: (ids: string[]) =>
     request<{ deleted: number }>("/admin/boats/bulk", { method: "DELETE", body: { ids } }),
+
+  // --- Calendars ---
+  /** All boats' requests and bookings touching the given days ("YYYY-MM-DD"). */
+  getCalendar: (from: string, to: string) =>
+    request<{ bookings: (CalendarBooking & { boatTitle: string | null })[] }>(`/admin/calendar?from=${from}&to=${to}`),
+  getBoatCalendar: (boatId: string) => request<BoatCalendarData>(`/admin/boats/${boatId}/calendar`),
 
   // --- Experiences ---
   listExperiences: (
@@ -373,77 +429,32 @@ export const api = {
       body: { note: note?.trim() || undefined },
     }),
   /** Starts an empty listing owned by the captain; the wizard fills it in. */
-  createBoatForCaptain: (captainId: string) =>
-    request<{ id: string; ownerId: string }>(`/admin/captains/${captainId}/boats`, { method: "POST" }),
+  createBoatForCaptain: (captainId: string, market: BoatMarket) =>
+    request<{ id: string; ownerId: string }>(`/admin/captains/${captainId}/boats`, { method: "POST", body: { market } }),
 
   // --- Guest Users ---
-  listGuests: (query: { search?: string; status?: string; dateFrom?: string; dateTo?: string; country?: string; page?: number; limit?: number } = {}) => {
+  listGuests: (query: { search?: string; page?: number; limit?: number } = {}) => {
     const params = new URLSearchParams();
     if (query.search) params.set("search", query.search);
-    if (query.status) params.set("status", query.status);
-    if (query.dateFrom) params.set("dateFrom", query.dateFrom);
-    if (query.dateTo) params.set("dateTo", query.dateTo);
-    if (query.country) params.set("country", query.country);
     if (query.page) params.set("page", String(query.page));
     if (query.limit) params.set("limit", String(query.limit));
-    const qs = params.toString();
-    return request<{
-      items: {
-        id: string;
-        email: string;
-        name: string;
-        phone: string | null;
-        country: string | null;
-        role: string;
-        isSuspended: boolean;
-        bannedAt: string | null;
-        createdAt: string;
-        _count: { reservations: number; reviews: number };
-      }[];
-      total: number;
-      page: number;
-      limit: number;
-    }>(`/admin/users/guests${qs ? `?${qs}` : ""}`);
+    return request<{ items: GuestSummary[]; total: number; page: number; limit: number }>(`/admin/users/guests?${params}`);
   },
+  /** `id` is any booking of the guest, so no e-mail address ends up in the page address. */
   getGuest: (id: string) =>
     request<{
-      user: {
+      guest: GuestSummary;
+      bookings: {
         id: string;
-        email: string;
-        name: string;
-        phone: string | null;
-        country: string | null;
-        role: string;
-        isSuspended: boolean;
-        bannedAt: string | null;
-        createdAt: string;
-        reservations: {
-          id: string;
-          startDate: string;
-          endDate: string;
-          guests: number;
-          totalPrice: string | null;
-          status: string;
-          createdAt: string;
-          boat: { id: string; title: string | null };
-        }[];
-        reviews: {
-          id: string;
-          rating: number;
-          comment: string | null;
-          createdAt: string;
-          boat: { id: string; title: string | null };
-        }[];
-        stats: { reservationCount: number; reviewCount: number; totalSpending: number };
-      };
+        startDate: string;
+        endDate: string;
+        guestCount: number;
+        totalPrice: number | null;
+        currency: string;
+        status: string;
+        boat: { id: string; title: string | null };
+      }[];
     }>(`/admin/users/guests/${id}`),
-  suspendGuest: (id: string, body: { suspend: boolean; permanent?: boolean }) =>
-    request<{ user: { id: string; email: string; isSuspended: boolean; bannedAt: string | null } }>(
-      `/admin/users/guests/${id}/suspend`,
-      { method: "PATCH", body }
-    ),
-  resetGuestPassword: (id: string) =>
-    request<{ emailSent: boolean }>(`/admin/users/guests/${id}/reset-password`, { method: "POST", body: {} }),
 
   listBrands: (category?: BoatBrandCategory) => {
     const qs = category ? `?category=${encodeURIComponent(category)}` : "";
@@ -477,21 +488,20 @@ export const api = {
       stats: {
         totalProfiles: number;
         totalOwners: number;
-        totalCaptains: number;
         activeListings: number;
         pendingListings: number;
+        pendingExperiences: number;
         suspendedListings: number;
         totalBookings: number;
         pendingBookings: number;
         approvedBookings: number;
         cancelledBookings: number;
-        completedBookings: number;
         todayBookings: number;
         /** Money figures only for roles that may read finance (see `access`). */
         totalRevenue?: number;
         platformCommission?: number;
         cancellationRate: number;
-        commissionRate: number;
+        commissionRate?: number;
         pendingVerifications: number;
         pendingSupportTickets: number;
         pendingKycDocs: number;
@@ -621,6 +631,7 @@ export const api = {
           startDate: string;
           endDate: string | null;
           rentalType: string;
+          status: string;
           boat: { id: string; title: string | null; ownerId: string; owner: { id: string; fullName: string | null; email: string | null } };
         };
       }[];
@@ -641,6 +652,8 @@ export const api = {
       `/admin/finance/payments/${id}/payout`,
       { method: "PATCH", body }
     ),
+  markPaymentPaid: (id: string) =>
+    request<{ payment: { id: string; status: string } }>(`/admin/finance/payments/${id}/mark-paid`, { method: "PATCH", body: {} }),
   refundPayment: (id: string, note?: string) =>
     request<{ payment: { id: string; status: string; amount: number; currency: string }; booking: { id: string; status: string } }>(
       `/admin/finance/payments/${id}/refund`,
@@ -649,6 +662,8 @@ export const api = {
   getCommissionRates: () =>
     request<{
       globalRate: number;
+      /** What bookings are really charged today; the saved rates are not applied yet. */
+      appliedRate: number;
       overrides: { ownerId: string; rate: number; owner: { id: string; fullName: string | null; email: string | null } | undefined }[];
     }>("/admin/finance/commission-rates"),
   setGlobalCommission: (rate: number) =>
@@ -1058,9 +1073,11 @@ export const api = {
   },
 
   // --- Audit Log ---
-  listAuditLog: (query: { action?: string; adminId?: string; page?: number; limit?: number } = {}) => {
+  listAuditLog: (query: { action?: string; adminId?: string; dateFrom?: string; dateTo?: string; page?: number; limit?: number } = {}) => {
     const params = new URLSearchParams();
     if (query.action) params.set("action", query.action);
+    if (query.dateFrom) params.set("dateFrom", query.dateFrom);
+    if (query.dateTo) params.set("dateTo", query.dateTo);
     if (query.adminId) params.set("adminId", query.adminId);
     if (query.page) params.set("page", String(query.page));
     if (query.limit) params.set("limit", String(query.limit));

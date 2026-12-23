@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FontAwesomeIcon, cn, faBell } from "@ahoy/ui";
+import { cn } from "@ahoy/ui";
+import { Icon } from "@ahoy/ui/panel";
 import type { SignupFeedState } from "../lib/signup-feed";
 
 const KIND = { owner: "Tekne sahibi", affiliate: "Tanıtım ortağı" } as const;
@@ -48,11 +49,11 @@ export function SignupBell({ feed, newCount, seenAt, markSeen }: SignupFeedState
         aria-expanded={open}
         aria-label={newCount > 0 ? `Yeni kayıtlar: ${newCount} yeni` : "Yeni kayıtlar"}
         onClick={toggle}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-600 transition hover:bg-gray-100 hover:text-ink"
+        className="cp-icon-btn"
       >
-        <FontAwesomeIcon icon={faBell} className="text-[17px]" />
+        <Icon name="bell" />
         {newCount > 0 ? (
-          <span className="absolute right-0 top-0 min-w-[18px] rounded-full bg-red-600 px-1 text-center text-[11px] font-bold leading-[18px] text-white">
+          <span className="cp-count">
             {newCount > 99 ? "99+" : newCount}
           </span>
         ) : null}

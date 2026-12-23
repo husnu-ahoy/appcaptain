@@ -4,17 +4,18 @@ import { prisma, type Prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
 import { notifyBookingCancelled } from "../../../lib/mail/notify.js";
-import { BookingPaymentStatus, markPaymentPaidSchema } from "@ahoy/shared";
+import { BOOKING_PAYMENT_STATUS_LABELS, BookingPaymentStatus, markPaymentPaidSchema, PLATFORM_COMMISSION_RATE } from "@ahoy/shared";
 import { csvCell as esc } from "../../../lib/csv.js";
 import { parseTyped } from "../../../lib/validate.js";
 import { approvePayout, delayPayout, markPaymentPaid, refundPayment } from "./payment-transitions.js";
-import { dateParam, enumParam, pageParams } from "../../../lib/query.js";
+import { dayRange, enumParam, pageParams, turkishDay } from "../../../lib/query.js";
 
-const DEFAULT_COMMISSION = "10";
 
 async function getGlobalCommissionRate(): Promise<number> {
   const setting = await prisma.systemSetting.findUnique({ where: { key: "commission_rate" } });
-  return parseFloat(setting?.value ?? DEFAULT_COMMISSION);
+  const rate = parseFloat(setting?.value ?? "");
+  // Without a saved rate the panel shows what bookings are really charged.
+  return Number.isFinite(rate) ? rate : PLATFORM_COMMISSION_RATE * 100;
 }
 
 const BOOKING_PAYMENT_LIST_SELECT = {
@@ -37,6 +38,7 @@ const BOOKING_PAYMENT_LIST_SELECT = {
   booking: {
     select: {
       id: true,
+      status: true,
       startDate: true,
       endDate: true,
       rentalType: true,
@@ -51,6 +53,12 @@ const BOOKING_PAYMENT_LIST_SELECT = {
     },
   },
 } as const;
+
+/** Turkish words for the exported file. */
+const RENTAL_TYPE_LABELS: Record<string, string> = { HOURLY: "Saatlik", DAILY: "Günlük", WEEKLY: "Haftalık", STAY: "Konaklamalı" };
+// The shared label for PAYOUT_SENT speaks to the captain ("Hesabınızda").
+const PAYMENT_STATUS_LABELS: Record<string, string> = { ...BOOKING_PAYMENT_STATUS_LABELS, PAYOUT_SENT: "Kaptana aktarıldı" };
+const PAYMENT_METHOD_LABELS: Record<string, string> = { card: "Kart", bank_transfer: "Havale / EFT", cash: "Nakit" };
 
 const payoutSchema = z.object({ action: z.enum(["approve", "delay"]), note: z.string().trim().max(500).optional() });
 const noteSchema = z.object({ note: z.string().trim().max(500).optional() });
@@ -79,11 +87,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
         { boatName: { contains: q.search, mode: "insensitive" } },
       ];
     }
-    if (q.dateFrom || q.dateTo) {
-      where.createdAt = {};
-      if (q.dateFrom) where.createdAt.gte = dateParam(q.dateFrom, "başlangıç tarihi");
-      if (q.dateTo) where.createdAt.lte = dateParam(q.dateTo, "bitiş tarihi");
-    }
+    where.createdAt = dayRange(q.dateFrom, q.dateTo);
 
     const [items, total, revenueAgg, commissionAgg] = await Promise.all([
       prisma.bookingPayment.findMany({
@@ -95,7 +99,8 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
       }),
       prisma.bookingPayment.count({ where }),
       prisma.bookingPayment.aggregate({
-        where: { status: { in: ["PAID", "PAYOUT_SENT"] } },
+        // The cards follow the search and dates of the list; money counts once it is collected.
+        where: { AND: [{ ...where, status: undefined }, { status: { in: ["PAID", "PAYOUT_SENT"] } }] },
         _sum: { amount: true, commission: true, netAmount: true },
       }),
       prisma.bookingPayment.count({ where: { status: "PAYOUT_SENT" } }),
@@ -126,7 +131,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
       where: { id },
       select: { ...BOOKING_PAYMENT_LIST_SELECT, invoiceUrl: true, updatedAt: true },
     });
-    if (!payment) throw new HttpError(404, "Payment not found", "NOT_FOUND");
+    if (!payment) throw new HttpError(404, "Ödeme bulunamadı.", "NOT_FOUND");
     return { payment };
   });
 
@@ -163,7 +168,6 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
     const settings = await prisma.systemSetting.findMany({
       where: { key: { startsWith: "commission_rate" } },
     });
-    const global = settings.find((s) => s.key === "commission_rate");
     const overrides = settings.filter((s) => s.key.startsWith("commission_rate_owner_")).map((s) => ({
       ownerId: s.key.replace("commission_rate_owner_", ""),
       rate: parseFloat(s.value),
@@ -179,7 +183,9 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
     const ownerMap = new Map(owners.map((o) => [o.id, o]));
 
     return {
-      globalRate: parseFloat(global?.value ?? DEFAULT_COMMISSION),
+      globalRate: await getGlobalCommissionRate(),
+      /** What a booking is really charged; the saved rates are not applied to payments yet. */
+      appliedRate: PLATFORM_COMMISSION_RATE * 100,
       overrides: overrides.map((o) => ({ ...o, owner: ownerMap.get(o.ownerId) })),
     };
   });
@@ -187,7 +193,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   // Set global commission rate
   app.patch("/finance/commission-rates/global", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
     const parsed = z.object({ rate: z.number().min(0).max(100) }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid rate", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Oran geçersiz.", "BAD_REQUEST");
 
     await prisma.systemSetting.upsert({
       where: { key: "commission_rate" },
@@ -211,10 +217,10 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   app.patch("/users/:id/commission", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = z.object({ rate: z.number().min(0).max(100) }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid rate", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Oran geçersiz.", "BAD_REQUEST");
 
     const profile = await prisma.profile.findUnique({ where: { id } });
-    if (!profile) throw new HttpError(404, "User not found", "NOT_FOUND");
+    if (!profile) throw new HttpError(404, "Kullanıcı bulunamadı.", "NOT_FOUND");
 
     await prisma.systemSetting.upsert({
       where: { key: `commission_rate_owner_${id}` },
@@ -255,13 +261,14 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
     const q = req.query as { period?: string; dateFrom?: string; dateTo?: string };
     const period = (q.period ?? "daily") as "daily" | "weekly" | "monthly";
 
-    const dateFrom = dateParam(q.dateFrom, "başlangıç tarihi") ?? new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-    const dateTo = dateParam(q.dateTo, "bitiş tarihi") ?? new Date();
+    // The last 90 days unless asked otherwise; the page shows the dates it got back.
+    const dateFrom = q.dateFrom || turkishDay(new Date(Date.now() - 90 * 86_400_000));
+    const dateTo = q.dateTo || turkishDay(new Date());
 
     const payments = await prisma.bookingPayment.findMany({
       where: {
         status: { in: ["PAID", "PAYOUT_SENT", "REFUNDED"] },
-        createdAt: { gte: dateFrom, lte: dateTo },
+        createdAt: dayRange(dateFrom, dateTo),
       },
       select: {
         amount: true,
@@ -276,14 +283,13 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
     });
 
     // Group by period in JS
-    function periodKey(d: Date): string {
-      if (period === "monthly") return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      if (period === "weekly") {
-        const monday = new Date(d);
-        monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-        return monday.toISOString().slice(0, 10);
-      }
-      return d.toISOString().slice(0, 10);
+    function periodKey(at: Date): string {
+      const day = turkishDay(at);
+      if (period === "monthly") return day.slice(0, 7);
+      if (period !== "weekly") return day;
+      const monday = new Date(`${day}T00:00:00.000Z`);
+      monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+      return monday.toISOString().slice(0, 10);
     }
 
     const buckets = new Map<string, { revenue: number; commission: number; net: number; count: number; refunds: number }>();
@@ -332,11 +338,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
     const q = req.query as { dateFrom?: string; dateTo?: string };
 
     const where: Prisma.BookingPaymentWhereInput = {};
-    if (q.dateFrom || q.dateTo) {
-      where.createdAt = {};
-      if (q.dateFrom) where.createdAt.gte = dateParam(q.dateFrom, "başlangıç tarihi");
-      if (q.dateTo) where.createdAt.lte = dateParam(q.dateTo, "bitiş tarihi");
-    }
+    where.createdAt = dayRange(q.dateFrom, q.dateTo);
 
     // The file carries guests' and captains' e-mail addresses: who took it out is on record.
     await createAuditLog({
@@ -371,21 +373,21 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
     const headers = ["Tarih", "Misafir", "Misafir E-posta", "Tekne", "Sahip", "Sahip E-posta", "Kiralama Türü", "Başlangıç", "Bitiş", "Tutar", "Komisyon", "Net Tutar", "Para Birimi", "Ödeme Durumu", "Ödeme Yöntemi", "Ödeme Tarihi", "Transfer Tarihi"];
 
     const rows = payments.map((p) => [
-      esc(p.createdAt.toISOString().slice(0, 10)),
+      esc(turkishDay(p.createdAt)),
       esc(p.guestName),
       esc(p.guestEmail),
       esc(p.boatName),
       esc(p.booking.boat.owner.fullName),
       esc(p.booking.boat.owner.email),
-      esc(p.booking.rentalType),
+      esc(RENTAL_TYPE_LABELS[p.booking.rentalType] ?? p.booking.rentalType),
       esc(p.booking.startDate.toISOString().slice(0, 10)),
       esc(p.booking.endDate?.toISOString().slice(0, 10) ?? ""),
       esc(p.amount.toFixed(2)),
       esc(p.commission.toFixed(2)),
       esc(p.netAmount.toFixed(2)),
       esc(p.currency),
-      esc(p.status),
-      esc(p.method ?? ""),
+      esc(PAYMENT_STATUS_LABELS[p.status] ?? p.status),
+      esc(p.method ? (PAYMENT_METHOD_LABELS[p.method] ?? p.method) : ""),
       esc(p.paidAt?.toISOString().slice(0, 10) ?? ""),
       esc(p.payoutAt?.toISOString().slice(0, 10) ?? ""),
     ].join(","));

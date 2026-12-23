@@ -15,6 +15,18 @@ const reviewStatusSchema = z
     path: ["note"],
   });
 
+/**
+ * What the team may do from each status. A live experience can be taken down, and a rejected
+ * one handed back for changes: the captain cannot edit it otherwise.
+ */
+const NEXT_STATUSES: Record<string, string[]> = {
+  PENDING_REVIEW: ["APPROVED", "CHANGES_REQUESTED", "REJECTED"],
+  APPROVED: ["CHANGES_REQUESTED", "REJECTED"],
+  ACTIVE: ["CHANGES_REQUESTED", "REJECTED"],
+  PAUSED: ["CHANGES_REQUESTED", "REJECTED"],
+  REJECTED: ["CHANGES_REQUESTED"],
+};
+
 export async function adminExperiencesRoutes(app: FastifyInstance) {
   // List experiences with filters (review queue + general management)
   app.get("/experiences", { onRequest: [app.requireAdminPermission("experiences.read")] }, async (req) => {
@@ -73,7 +85,7 @@ export async function adminExperiencesRoutes(app: FastifyInstance) {
         captain: { select: { id: true, email: true, fullName: true, phone: true } },
       },
     });
-    if (!experience) throw new HttpError(404, "Experience not found", "NOT_FOUND");
+    if (!experience) throw new HttpError(404, "Deneyim bulunamadı.", "NOT_FOUND");
 
     return { experience };
   });
@@ -82,14 +94,15 @@ export async function adminExperiencesRoutes(app: FastifyInstance) {
   app.patch("/experiences/:id/status", { onRequest: [app.requireAdminPermission("experiences.moderate")] }, async (req) => {
     const { id } = req.params as { id: string };
     const parsed = reviewStatusSchema.safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const { status, note } = parsed.data;
 
     const experience = await prisma.experience.findUnique({ where: { id } });
-    if (!experience) throw new HttpError(404, "Experience not found", "NOT_FOUND");
-    if (experience.status !== "PENDING_REVIEW") {
-      throw new HttpError(400, "Sadece incelemedeki deneyimler onaylanabilir/reddedilebilir", "BAD_REQUEST");
+    if (!experience) throw new HttpError(404, "Deneyim bulunamadı.", "NOT_FOUND");
+    const allowed = NEXT_STATUSES[experience.status] ?? [];
+    if (!allowed.includes(status)) {
+      throw new HttpError(409, "Bu deneyimin şu anki durumunda bu işlem yapılamaz.", "BAD_STATUS");
     }
 
     const updated = await prisma.experience.update({

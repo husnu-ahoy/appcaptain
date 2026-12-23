@@ -189,7 +189,7 @@ export function BlogBodyEditor({ value, onChange, error, uploadImage, preview, m
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700">Yazı</h2>
+        <h2 className="cp-admin-h">Yazı</h2>
         <div className="inline-flex rounded-full border border-gray-200 bg-white p-1" role="tablist" aria-label="Görünüm">
           {(
             [
@@ -223,7 +223,7 @@ export function BlogBodyEditor({ value, onChange, error, uploadImage, preview, m
         <div className="sticky top-[68px] z-20 -mx-5 mt-3 border-y border-gray-200/70 bg-white/95 px-5 py-2 backdrop-blur sm:-mx-6 sm:px-6">
           <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Biçimlendirme araçları">
             {groups.map((group, g) => (
-              <div key={g} className="flex items-center gap-0.5 border-r border-gray-200 pr-1.5 last-of-type:border-r-0">
+              <div key={g} className="flex flex-wrap items-center gap-0.5 border-r border-gray-200 pr-1.5 last-of-type:border-r-0">
                 {group.map((tool, i) => (
                   <button
                     key={i}
@@ -232,7 +232,7 @@ export function BlogBodyEditor({ value, onChange, error, uploadImage, preview, m
                     disabled={tool.disabled}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={tool.onClick}
-                    className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-gray-700 transition hover:bg-gray-100 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                    className="cp-btn cp-btn--secondary cp-btn--sm whitespace-nowrap"
                   >
                     {tool.label}
                   </button>
@@ -243,7 +243,7 @@ export function BlogBodyEditor({ value, onChange, error, uploadImage, preview, m
               type="button"
               aria-expanded={helpOpen}
               onClick={() => setHelpOpen((v) => !v)}
-              className="ml-auto rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-brand-600 hover:bg-brand-50"
+              className="cp-btn cp-btn--secondary cp-btn--sm ml-auto"
             >
               Biçimlendirme {helpOpen ? "▴" : "▾"}
             </button>
@@ -255,7 +255,7 @@ export function BlogBodyEditor({ value, onChange, error, uploadImage, preview, m
       {writing && helpOpen ? (
         <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm">
           <p className="mb-2 text-gray-600">Paragrafları boş bir satırla ayır. Araç çubuğu bu işaretleri senin yerine koyar; elle de yazabilirsin.</p>
-          <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,270px)_1fr]">
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,270px)_1fr]">
             {HELP.map((h) => (
               <div key={h.code} className="contents">
                 <dt>

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Alert, Tabs } from "@ahoy/ui";
+import { Alert, PageHeader, SkeletonRows, StatusTag } from "@ahoy/ui/panel";
+import { notify } from "../../components/dialogs";
 import { BLOG_CATEGORIES, blogCategory, type BlogPostAdminListItem, type BlogPostStatus } from "@ahoy/shared";
 import { api, ApiError, CAPTAIN_MANAGER_ROLES } from "../../lib/api";
 import { blogApi } from "../../lib/blog-api";
@@ -14,9 +15,6 @@ const STATUS_TABS: { id: "all" | BlogPostStatus; label: string }[] = [
 ];
 
 const NO_ACCESS = "Blog yazılarını yönetmek için Admin veya Süper Admin yetkisi gerekiyor.";
-
-const FILTER_CLASS =
-  "rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/15";
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
 
@@ -74,7 +72,7 @@ export default function BlogPage() {
       else window.open(url, "_blank", "noopener");
     } catch (err) {
       tab?.close();
-      alert(err instanceof ApiError ? err.message : "Önizleme bağlantısı alınamadı");
+      notify(err instanceof ApiError ? err.message : "Önizleme bağlantısı alınamadı");
     } finally {
       setBusy(null);
     }
@@ -83,29 +81,32 @@ export default function BlogPage() {
   const filtered = status !== "all" || category !== "" || query !== "";
 
   return (
-    <div className="max-w-[1100px] space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px]">Blog</h1>
-          <p className="mt-1 max-w-[680px] text-sm text-gray-500">
-            Deniz Rehberi yazıları. Yeni yazılar taslak olarak başlar; yayınlananlar sitede ahoyboat.com/blog altında görünür.
-          </p>
-        </div>
-        {allowed ? (
-          <Link href="/blog/new" className="whitespace-nowrap rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600">
-            + Yeni yazı
-          </Link>
-        ) : null}
-      </div>
+    <div>
+      <PageHeader
+        title="Blog"
+        lead="Deniz Rehberi yazıları."
+        actions={
+          allowed ? (
+            <Link href="/blog/new" className="cp-btn cp-btn--primary">
+              Yeni yazı
+            </Link>
+          ) : null
+        }
+      />
 
       {allowed === false ? (
         <Alert variant="warning">{NO_ACCESS}</Alert>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Tabs items={STATUS_TABS} activeId={status} onChange={(next) => setStatus(next as "all" | BlogPostStatus)} />
-            <div className="flex min-w-0 flex-1 flex-wrap justify-end gap-2">
-              <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Kategori" className={FILTER_CLASS}>
+          <div className="cp-admin-filters">
+            <select value={status} onChange={(e) => setStatus(e.target.value as "all" | BlogPostStatus)} aria-label="Durum" className="cp-input w-auto">
+              {STATUS_TABS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.id === "all" ? "Tüm durumlar" : t.label}
+                </option>
+              ))}
+            </select>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Kategori" className="cp-input w-auto">
                 <option value="">Tüm kategoriler</option>
                 {BLOG_CATEGORIES.map((c) => (
                   <option key={c.slug} value={c.slug}>
@@ -119,17 +120,16 @@ export default function BlogPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Başlıkta ara"
                 aria-label="Yazı ara"
-                className={`${FILTER_CLASS} w-full min-w-0 sm:w-64`}
+                className="cp-input min-w-0 flex-1"
               />
-            </div>
           </div>
 
           {error ? (
             <Alert>{error}</Alert>
           ) : !items || allowed === null ? (
-            <div className="py-12 text-center text-gray-400">Yükleniyor…</div>
+            <SkeletonRows count={5} />
           ) : items.length === 0 ? (
-            <div className="rounded-card border border-gray-200/70 bg-white p-8 text-center text-sm text-gray-500 shadow-card">
+            <div className="cp-admin-text py-10">
               {filtered ? (
                 <>
                   Bu seçime uyan yazı yok.{" "}
@@ -151,9 +151,9 @@ export default function BlogPage() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-card border border-gray-200/70 bg-white shadow-card">
+            <div className="cp-admin-table">
               <table className="w-full text-sm">
-                <thead className="border-b border-gray-200/70 bg-cream-100/60 text-[12.5px] font-semibold text-gray-500">
+                <thead className="text-left">
                   <tr>
                     <th className="px-4 py-3 text-left">Yazı</th>
                     <th className="hidden px-4 py-3 text-left lg:table-cell">Kategori</th>
@@ -189,27 +189,25 @@ export default function BlogPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="hidden px-4 py-3 text-gray-600 lg:table-cell">{categoryName}</td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${isPublished ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}>
-                            {isPublished ? "Yayında" : "Taslak"}
-                          </span>
+                        <td data-label="Kategori" className="hidden px-4 py-3 text-gray-600 lg:table-cell">{categoryName}</td>
+                        <td data-label="Durum" className="px-4 py-3">
+                          <StatusTag tone={isPublished ? "success" : "neutral"}>{isPublished ? "Yayında" : "Taslak"}</StatusTag>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3">
+                        <td data-label="Tarih" className="whitespace-nowrap px-4 py-3">
                           <div className="text-gray-700">{shortDate(isPublished && p.publishedAt ? p.publishedAt : p.updatedAt)}</div>
                           <div className="text-[11.5px] text-gray-400">{isPublished && p.publishedAt ? "yayınlandı" : "son düzenleme"}</div>
                         </td>
-                        <td className="hidden whitespace-nowrap px-4 py-3 text-gray-500 lg:table-cell">{p.readingMinutes} dk</td>
+                        <td data-label="Okuma" className="hidden whitespace-nowrap px-4 py-3 text-gray-500 lg:table-cell">{p.readingMinutes} dk</td>
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                            <Link href={`/blog/${p.id}`} className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100">
+                            <Link href={`/blog/${p.id}`} className="cp-btn cp-btn--secondary cp-btn--sm">
                               Düzenle
                             </Link>
                             <button
                               type="button"
                               disabled={busy !== null}
                               onClick={() => void preview(p.id)}
-                              className="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+                              className="cp-btn cp-btn--secondary cp-btn--sm"
                             >
                               Önizle
                             </button>

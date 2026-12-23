@@ -66,7 +66,7 @@ export async function adminKycRoutes(app: FastifyInstance) {
       where: { id: profileId },
       select: { id: true, fullName: true, email: true, kycStatus: true },
     });
-    if (!profile) throw new HttpError(404, "Profile not found", "NOT_FOUND");
+    if (!profile) throw new HttpError(404, "Kaptan bulunamadı.", "NOT_FOUND");
 
     const docs = await prisma.kycDocument.findMany({
       where: { profileId },
@@ -85,13 +85,13 @@ export async function adminKycRoutes(app: FastifyInstance) {
       publicUrl: z.string().url().optional(),
       notes: z.string().max(1000).optional(),
     }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
     if (parsed.data.publicUrl !== undefined && !isProjectStorageUrl(parsed.data.publicUrl)) {
       throw new HttpError(400, STORAGE_URL_MESSAGE, "BAD_REQUEST");
     }
 
     const profile = await prisma.profile.findUnique({ where: { id: profileId } });
-    if (!profile) throw new HttpError(404, "Profile not found", "NOT_FOUND");
+    if (!profile) throw new HttpError(404, "Kaptan bulunamadı.", "NOT_FOUND");
 
     const doc = await prisma.kycDocument.create({
       data: {
@@ -122,10 +122,10 @@ export async function adminKycRoutes(app: FastifyInstance) {
       status: z.enum(["VERIFIED", "REJECTED", "PENDING"]),
       notes: z.string().max(1000).optional(),
     }).safeParse(req.body);
-    if (!parsed.success) throw new HttpError(400, "Invalid input", "BAD_REQUEST");
+    if (!parsed.success) throw new HttpError(400, "Girilen bilgi geçersiz.", "BAD_REQUEST");
 
     const existing = await prisma.kycDocument.findUnique({ where: { id } });
-    if (!existing) throw new HttpError(404, "KYC document not found", "NOT_FOUND");
+    if (!existing) throw new HttpError(404, "Belge bulunamadı.", "NOT_FOUND");
 
     const doc = await prisma.kycDocument.update({
       where: { id },
@@ -174,7 +174,7 @@ export async function adminKycRoutes(app: FastifyInstance) {
   app.delete("/kyc/:id", { onRequest: [app.requireAdminPermission("kyc.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const existing = await prisma.kycDocument.findUnique({ where: { id } });
-    if (!existing) throw new HttpError(404, "KYC document not found", "NOT_FOUND");
+    if (!existing) throw new HttpError(404, "Belge bulunamadı.", "NOT_FOUND");
 
     await prisma.kycDocument.delete({ where: { id } });
 

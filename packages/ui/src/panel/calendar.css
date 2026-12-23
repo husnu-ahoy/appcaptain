@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Takvim (app/calendar/page.tsx + components/calendar/CaptainCalendar.tsx). Yalnız app/tokens.css değişkenleri.
+   Takvim (app/calendar/page.tsx + components/calendar/CaptainCalendar.tsx). Yalnız packages/ui/src/panel/tokens.css değişkenleri.
    Izgara çizgileri ince (--cp-line); seçili gün = marka rengi; rezervasyon işaretleri durum etiketlerinin
    pastel tonlarında (--cp-tag-*); kapalı günler nötr. Lejant aynı tonları kullanır.
    ========================================================================== */

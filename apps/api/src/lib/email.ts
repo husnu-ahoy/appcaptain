@@ -31,8 +31,8 @@ export async function sendPasswordResetEmail(opts: { to: string; name: string; t
 }
 
 // Triggered by POST /admin/users/:id/warn and the review moderation.
-export async function sendOwnerWarningEmail(opts: { to: string; name: string; message: string }): Promise<boolean> {
-  return sendMail({ to: opts.to, tag: "owner-warning", ...admin.ownerWarning({ name: opts.name, message: opts.message }) });
+export async function sendOwnerWarningEmail(opts: { to: string; name: string; message: string; audience?: "captain" | "guest" }): Promise<boolean> {
+  return sendMail({ to: opts.to, tag: "owner-warning", ...admin.ownerWarning({ name: opts.name, message: opts.message, audience: opts.audience }) });
 }
 
 // Sent to every active admin when a boat is submitted for review.

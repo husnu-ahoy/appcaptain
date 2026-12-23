@@ -3,6 +3,11 @@ import { Manrope } from "next/font/google";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import { AdminAppLayout } from "../components/AdminAppLayout";
 import "./globals.css";
+// Kaptan paneliyle ortak tasarım değişkenleri ve bileşen stilleri; globals.css'ten sonra yüklenir.
+import "@ahoy/ui/panel/tokens.css";
+import "@ahoy/ui/panel/ds.css";
+import "@ahoy/ui/panel/calendar.css";
+import "./admin.css";
 
 // Ahoy Boat — web sitesiyle aynı yazı tipi (logo için 800 ağırlığı dahil).
 const manrope = Manrope({
@@ -24,7 +29,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="tr" className={manrope.variable}>
-      <body>
+      <body className="cp-admin">
         <AdminAppLayout>{children}</AdminAppLayout>
       </body>
     </html>
