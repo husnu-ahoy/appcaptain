@@ -5,7 +5,8 @@ import { passwordSchema } from "@ahoy/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Alert, Field, Input } from "../../components/ui";
+import { Alert, Field } from "../../components/ui";
+import { PasswordInput, PasswordRules } from "../../components/forms/PasswordField";
 import { ApiError, api } from "../../lib/api";
 
 export default function ResetPasswordPage() {
@@ -78,9 +79,8 @@ export default function ResetPasswordPage() {
     body = (
       <form onSubmit={handleSubmit} className="cp-form" noValidate>
         {error ? <Alert variant="danger">{error}</Alert> : null}
-        <Field label="Yeni şifre" hint="En az 8 karakter, bir büyük harf ve bir rakam.">
-          <Input
-            type="password"
+        <Field label="Yeni şifre">
+          <PasswordInput
             aria-label="Yeni şifre"
             required
             autoComplete="new-password"
@@ -89,10 +89,10 @@ export default function ResetPasswordPage() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
           />
+          <PasswordRules value={password} />
         </Field>
         <Field label="Yeni şifre (tekrar)">
-          <Input
-            type="password"
+          <PasswordInput
             aria-label="Yeni şifre (tekrar)"
             required
             autoComplete="new-password"

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AuthTabs, GoogleEntry } from "../../components/auth/AuthEntry";
 import { useAuth } from "../../components/auth-provider";
 import { Alert, Checkbox, Field, Input } from "../../components/ui";
+import { PasswordInput } from "../../components/forms/PasswordField";
 import { dropGoogleSession, finishGoogleSignIn, isGoogleReturn, takeGoogleRedirect } from "../../lib/auth/google";
 import { peekSignedOutReason } from "../../lib/auth/session-events";
 
@@ -138,8 +139,8 @@ export default function LoginPage() {
         />
       </Field>
       <Field label="Şifre">
-        <Input
-          type="password"
+        <PasswordInput
+          aria-label="Şifre"
           required
           autoComplete="current-password"
           value={password}

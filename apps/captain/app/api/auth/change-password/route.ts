@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { noStore, rejectCrossSite, refreshCookieAge } from "../guard";
+import { noStore, rejectCrossSite } from "../guard";
+import { callAuthApi, sessionResponse } from "../upstream";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-const REFRESH_COOKIE = "gyb_refresh";
+export const maxDuration = 30;
 
 /**
  * Password change. The API revokes every refresh token of the captain and
@@ -17,25 +17,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: "Oturumunun süresi doldu. Lütfen tekrar giriş yap." }, { status: 401 });
   }
 
-  const res = await fetch(`${API}/api/v1/auth/change-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: authorization },
-    body: await req.text(),
-  });
-  const data = await res.json().catch(() => ({ message: "Sunucu hatası" }));
-  if (!res.ok) {
-    return noStore(NextResponse.json(data, { status: res.status }));
-  }
-
-  const response = NextResponse.json({ accessToken: data.accessToken, user: data.user, session: data.session });
-  if (data.refreshToken) {
-    response.cookies.set(REFRESH_COOKIE, data.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      ...refreshCookieAge(data.session),
-    });
-  }
-  return noStore(response);
+  const { ok, status, data } = await callAuthApi("change-password", { body: await req.text(), authorization });
+  return ok ? sessionResponse(data) : noStore(NextResponse.json(data, { status }));
 }

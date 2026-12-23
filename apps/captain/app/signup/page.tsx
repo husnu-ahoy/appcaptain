@@ -7,11 +7,16 @@ import { useEffect, useRef, useState } from "react";
 import { AuthTabs, GoogleEntry } from "../../components/auth/AuthEntry";
 import { useAuth } from "../../components/auth-provider";
 import { Alert, Field, Input } from "../../components/ui";
+import { PasswordInput, PasswordRules } from "../../components/forms/PasswordField";
 import { api } from "../../lib/api";
+import { AuthError } from "../../lib/auth/client";
 
 type MailStatus = "ok" | "no-mail" | "unknown";
 
 const NO_MAIL = "Bu adrese e-posta gidemiyor gibi görünüyor. @ işaretinden sonraki kısmı kontrol et.";
+
+/** Kutuların sırası; ilk hatalı alana bu sırayla gidilir. */
+const FIELD_ORDER = ["fullName", "email", "password", "confirmPassword"];
 
 const domainOf = (email: string) => email.trim().toLowerCase().split("@").pop() ?? "";
 
@@ -23,6 +28,8 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
   // Alan adı başına bir DNS sorusu yeter; "unknown" saklanmaz, bir sonraki denemede yeniden sorulur.
@@ -55,15 +62,27 @@ export default function SignupPage() {
     }
   }
 
+  /** Yazmaya başlayınca o alanın eski hatası kalkar. */
+  function clearError(field: string) {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
+  /** Hatayı alanın altında gösterir ve o kutuya götürür (telefonda ekran dışında kalabiliyor). */
+  function showErrors(errors: Record<string, string>) {
+    setFieldErrors(errors);
+    const first = FIELD_ORDER.find((field) => errors[field]);
+    if (first) formRef.current?.querySelector<HTMLInputElement>(`input[name="${first}"]`)?.focus();
+  }
+
   function changeEmail(value: string) {
     setEmail(value);
     setEmailSuggestion(null);
-    setFieldErrors((prev) => {
-      if (!prev.email) return prev;
-      const next = { ...prev };
-      delete next.email;
-      return next;
-    });
+    clearError("email");
   }
 
   useEffect(() => {
@@ -75,6 +94,7 @@ export default function SignupPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setAlreadyRegistered(false);
     setFieldErrors({});
 
     const parsed = signupFormSchema.safeParse({
@@ -89,20 +109,21 @@ export default function SignupPage() {
         const key = issue.path[0]?.toString() ?? "form";
         if (!map[key]) map[key] = issue.message;
       }
-      setFieldErrors(map);
+      showErrors(map);
       return;
     }
 
     setBusy(true);
     try {
       if ((await mailStatus(parsed.data.email)) === "no-mail") {
-        setFieldErrors({ email: NO_MAIL });
+        showErrors({ email: NO_MAIL });
         return;
       }
       await signUp(parsed.data.email, parsed.data.password, parsed.data.fullName);
       await redirectAfterAuth();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Kayıt başarısız");
+      setAlreadyRegistered(err instanceof AuthError && err.status === 409);
+      setError(err instanceof AuthError ? err.message : "Kayıt tamamlanamadı. Lütfen tekrar dene.");
     } finally {
       setBusy(false);
     }
@@ -121,13 +142,31 @@ export default function SignupPage() {
     >
     <AuthTabs active="signup" />
     <GoogleEntry disabled={busy} onError={setError} />
-    <form onSubmit={handleSubmit} className="cp-form" noValidate>
-      {error ? <Alert variant="danger">{error}</Alert> : null}
+    <form ref={formRef} onSubmit={handleSubmit} className="cp-form" noValidate>
+      {error && !alreadyRegistered ? <Alert variant="danger">{error}</Alert> : null}
+      {alreadyRegistered ? (
+        <Alert variant="warning">
+          Bu e-postayla zaten bir hesap var.{" "}
+          <Link href="/login" className="cp-link">
+            Giriş yap
+          </Link>{" "}
+          ya da{" "}
+          <Link href="/forgot-password" className="cp-link">
+            yeni şifre iste
+          </Link>
+          .
+        </Alert>
+      ) : null}
       <Field label="Ad Soyad" error={fieldErrors.fullName}>
         <Input
+          name="fullName"
+          autoComplete="name"
           error={!!fieldErrors.fullName}
           value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
+          onChange={(e) => {
+            setFullName(e.target.value);
+            clearError("fullName");
+          }}
           placeholder="Kaptan Ahmet"
         />
       </Field>
@@ -155,6 +194,7 @@ export default function SignupPage() {
       >
         <Input
           error={!!fieldErrors.email}
+          name="email"
           type="email"
           autoComplete="email"
           value={email}
@@ -164,22 +204,31 @@ export default function SignupPage() {
         />
       </Field>
       <Field label="Şifre" error={fieldErrors.password}>
-        <Input
+        <PasswordInput
+          name="password"
+          aria-label="Şifre"
           error={!!fieldErrors.password}
-          type="password"
           autoComplete="new-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="En az 8 karakter"
+          onChange={(e) => {
+            setPassword(e.target.value);
+            clearError("password");
+          }}
+          placeholder="Bir şifre belirle"
         />
+        <PasswordRules value={password} />
       </Field>
       <Field label="Şifre Tekrar" error={fieldErrors.confirmPassword}>
-        <Input
+        <PasswordInput
+          name="confirmPassword"
+          aria-label="Şifre tekrar"
           error={!!fieldErrors.confirmPassword}
-          type="password"
           autoComplete="new-password"
           value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
+          onChange={(e) => {
+            setConfirmPassword(e.target.value);
+            clearError("confirmPassword");
+          }}
           placeholder="Şifreni tekrar gir"
         />
       </Field>

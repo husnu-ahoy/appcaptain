@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "../../../components/auth-provider";
 import { AppShell } from "../../../components/layout/AppShell";
-import { Alert, Field, Input } from "../../../components/ui";
+import { Alert, Field } from "../../../components/ui";
+import { PasswordInput, PasswordRules } from "../../../components/forms/PasswordField";
 import { AuthError, changePassword } from "../../../lib/auth/client";
 
 function ChangePasswordForm() {
@@ -69,26 +70,24 @@ function ChangePasswordForm() {
         ) : null}
         {error ? <Alert variant="danger">{error}</Alert> : null}
         <Field label="Mevcut şifre">
-          <Input
-            type="password"
+          <PasswordInput
             aria-label="Mevcut şifre"
             autoComplete="current-password"
             value={current}
             onChange={(e) => setCurrent(e.target.value)}
           />
         </Field>
-        <Field label="Yeni şifre" hint="En az 8 karakter, bir büyük harf ve bir rakam.">
-          <Input
-            type="password"
+        <Field label="Yeni şifre">
+          <PasswordInput
             aria-label="Yeni şifre"
             autoComplete="new-password"
             value={next}
             onChange={(e) => setNext(e.target.value)}
           />
+          <PasswordRules value={next} />
         </Field>
         <Field label="Yeni şifre (tekrar)">
-          <Input
-            type="password"
+          <PasswordInput
             aria-label="Yeni şifre (tekrar)"
             autoComplete="new-password"
             value={confirm}

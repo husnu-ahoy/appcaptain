@@ -60,12 +60,18 @@ async function authFetch<T>(
   options: { method?: string; body?: unknown } = {}
 ): Promise<T> {
   const { method = "GET", body } = options;
-  const res = await fetch(path, {
-    method,
-    credentials: "include",
-    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method,
+      credentials: "include",
+      headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    // Tarayıcının kendi metni ("Failed to fetch", "Load failed") kaptana bir şey anlatmaz.
+    throw new AuthError(0, "Bağlantı kurulamadı. Yazdıkların duruyor; internetini kontrol edip tekrar dene.");
+  }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     throw new AuthError(
@@ -76,15 +82,43 @@ async function authFetch<T>(
   return data as T;
 }
 
+/** Yanıtı gelmeyen istek: sunucu işi yapmış da olabilir, yapmamış da. */
+const isUncertain = (err: unknown) => err instanceof AuthError && (err.status === 0 || err.status >= 500);
+
+/** Kayıt isteği yanıtsız kalan adres: hesap açılmış olabilir. */
+let unansweredSignup: string | null = null;
+
+/**
+ * Bağlantı kayıt sırasında koparsa bir kez kendiliğinden yeniden dener. İlk istek aslında
+ * hesabı açtıysa ikinci yanıt "zaten kayıtlı" olur; o zaman aynı şifreyle giriş yapılır,
+ * kaptan kendi açtığı hesabın kapısında kalmaz.
+ */
 export async function signup(body: {
   email: string;
   password: string;
   fullName: string;
 }): Promise<AuthResponseDTO> {
-  const data = await authFetch<AuthResponseDTO>("/api/auth/signup", {
-    method: "POST",
-    body,
-  });
+  const send = () => authFetch<AuthResponseDTO>("/api/auth/signup", { method: "POST", body });
+  let data: AuthResponseDTO;
+  try {
+    data = await send().catch(async (err) => {
+      if (!isUncertain(err)) throw err;
+      unansweredSignup = body.email;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      return send();
+    });
+  } catch (err) {
+    if (err instanceof AuthError && err.status === 409 && unansweredSignup === body.email) {
+      const session = await login({ email: body.email, password: body.password }).catch((loginErr) => {
+        // Şifre tutmadıysa hesap daha önceden vardır: asıl mesaj "zaten kayıtlı".
+        throw isUncertain(loginErr) ? loginErr : err;
+      });
+      unansweredSignup = null;
+      return session;
+    }
+    throw err;
+  }
+  unansweredSignup = null;
   setAccessToken(data.accessToken);
   setSessionInfo(data.session);
   scheduleProactiveRefresh(data.accessToken);

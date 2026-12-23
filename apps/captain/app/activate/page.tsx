@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Alert, Checkbox, Field, Input, Spinner } from "../../components/ui";
+import { PasswordInput, PasswordRules } from "../../components/forms/PasswordField";
 import { ApiError, api } from "../../lib/api";
 
 /**
@@ -120,9 +121,8 @@ export default function ActivateAccountPage() {
             <Input value={invite.email} disabled aria-label="Giriş e-postan" />
           </Field>
         ) : null}
-        <Field label="Şifre" hint="En az 8 karakter, bir büyük harf ve bir rakam.">
-          <Input
-            type="password"
+        <Field label="Şifre">
+          <PasswordInput
             aria-label="Şifre"
             required
             autoComplete="new-password"
@@ -131,10 +131,10 @@ export default function ActivateAccountPage() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
           />
+          <PasswordRules value={password} />
         </Field>
         <Field label="Şifre (tekrar)">
-          <Input
-            type="password"
+          <PasswordInput
             aria-label="Şifre (tekrar)"
             required
             autoComplete="new-password"
