@@ -10,6 +10,7 @@ import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalenda
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
 import { checkoutHref, endTimesFor, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid, startTimesFor, withStartTime } from '@/lib/bookingPrice'
 import { formatDayMonth, formatMoney, listingModelLabel, priceUnit } from '@/lib/boatFormat'
+import { listingPathOfDetail } from '@/lib/listingUrl'
 import TripPickerModal, { tripIsComplete, type TripValue } from './TripPickerModal'
 
 /**
@@ -153,7 +154,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
   const goCheckout = (v: TripValue) => {
     if (onPreview) return onPreview()
     router.push(
-      checkoutHref(boat.id, {
+      checkoutHref(listingPathOfDetail(boat), {
         start: v.range.start,
         end: v.range.end,
         guests: v.guests,

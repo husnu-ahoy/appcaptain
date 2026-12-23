@@ -121,7 +121,8 @@ export function parseCheckoutParams(sp: Record<string, string | undefined>): Che
   }
 }
 
-export function checkoutHref(boatId: string, p: CheckoutParams): string {
+/** `listingPath`: the listing's own address (lib/listingUrl). */
+export function checkoutHref(listingPath: string, p: CheckoutParams): string {
   const qs = new URLSearchParams()
   if (p.start) qs.set('start', toISODate(p.start))
   if (p.end) qs.set('end', toISODate(p.end))
@@ -129,7 +130,7 @@ export function checkoutHref(boatId: string, p: CheckoutParams): string {
   if (p.model) qs.set('model', p.model)
   if (p.startTime) qs.set('from', p.startTime)
   if (p.endTime) qs.set('to', p.endTime)
-  return `/listing/${boatId}/rezervasyon?${qs}`
+  return `${listingPath}/rezervasyon?${qs}`
 }
 
 /** 08:00 – 22:00 arası yarım saatlik seçenekler */

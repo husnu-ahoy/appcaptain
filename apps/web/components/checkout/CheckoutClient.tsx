@@ -139,13 +139,15 @@ export default function CheckoutClient({ boat, search }: Props) {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  const listingUrl = listingPathOfDetail(boat)
+
   // Adres çubuğu seçimle senkron kalsın (geri dönüş / paylaşım için).
   useEffect(() => {
     if (!ready) return
     window.history.replaceState(
       null,
       '',
-      checkoutHref(boat.id, {
+      checkoutHref(listingUrl, {
         start: trip.range.start,
         end: trip.range.end,
         guests: trip.guests,
@@ -154,7 +156,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         endTime: hourly ? trip.endTime : null,
       }),
     )
-  }, [trip, ready, boat.id, price?.listingModelKey, hourly])
+  }, [trip, ready, listingUrl, price?.listingModelKey, hourly])
 
   const estimate = estimatePrice(price, trip.range.start, trip.range.end, trip.startTime, trip.endTime, boat.dayPrices, hourPricesOf(rulesMap))
   const depositKey = rulesMap?.deposit_type_payment_before
@@ -181,7 +183,6 @@ export default function CheckoutClient({ boat, search }: Props) {
   const type = boatTypeLabel(boat.boatType) ?? model.boatTypeLabel
   const owner = boat.owner ?? null
   const hostName = owner?.name ?? 'Kaptan'
-  const listingUrl = listingPathOfDetail(boat)
   const money = (n: number) => (price ? formatMoney(n, price.currency) : '—')
 
   const dateText = trip.range.start
