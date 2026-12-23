@@ -12,7 +12,9 @@ import {
   BadgePercent,
   CalendarDays,
   ChevronRight,
+  CircleUserRound,
   Compass,
+  Handshake,
   Heart,
   Info,
   LifeBuoy,
@@ -27,7 +29,6 @@ import {
   Settings,
   Gift,
   UserPlus,
-  UserRound,
   type LucideIcon,
 } from 'lucide-react'
 import { Logo } from '@/components/home/Logo'
@@ -73,19 +74,21 @@ const PHONE_NAV_LINKS: { href: string; label: string; icon: LucideIcon; match: (
 ]
 
 /**
- * Menünün orta bölümü (ikonlu, sağda ok). Neden Ahoy Boat, Forum, Deniz Rehberi, Rota Haritası, Kaptanlar ve
+ * Hamburger menü (ikonlu, sağda ok); hesapla ilgili her şey profil menüsünde. Neden Ahoy Boat, Forum, Deniz Rehberi, Rota Haritası, Kaptanlar ve
  * Kaptan Paneli menüde yok (sahibin isteği, 12-20); Tekneler ve Deneyimler yalnız telefonda var (12-21).
  */
 const USER_MENU_LINKS = [
+  { href: '/davet', label: 'Arkadaşını davet et', icon: Handshake },
   { href: '/cashback', label: 'Cashback Programı', icon: BadgePercent },
   { href: '/hediye-karti', label: 'Hediye kartı', icon: Gift },
   { href: '/hakkimizda', label: 'Hakkımızda', icon: Info },
 ]
-/** Giriş yapmış müşterinin hesap bağlantıları (menünün üstünde, ikonlu). */
-const USER_MENU_ACCOUNT = [
-  { href: '/favorilerim', label: 'İstek listesi', icon: Heart },
+/** Profil menüsü (yalnız giriş yapmışken): hamburgerin yanındaki yuvarlak düğme (sahibin isteği, 12-23). */
+const PROFILE_LINKS = [
   { href: '/mesajlarim', label: 'Mesajlar', icon: MessageSquare },
   { href: '/rezervasyonlarim', label: 'Rezervasyonlarım', icon: Luggage },
+  { href: '/favorilerim', label: 'İstek listesi', icon: Heart },
+  { href: '/hesabim', label: 'Profil ayarları', icon: Settings },
 ]
 
 /** Menü satırının içi: solda ikon, yazı, istenirse sağda ok. */
@@ -117,7 +120,8 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
   const pathname = usePathname() ?? '/'
   // Kapsül başlık (.sh-nav--home) artık her sayfada: sahibin isteği (2026-12-21, "ana sayfadaki header'ı
   // diğer tüm sayfalarda da kullanalım"). Sınıf adı eski kaldı; yalnız ana sayfaya özel bir şey yok.
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState<'profile' | 'more' | null>(null)
+  const closeMenu = () => setOpenMenu(null)
   const [user, setUser] = useState<User | null>(null)
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | null>(null)
   const closeAuth = useCallback(() => setAuthModalMode(null), [])
@@ -172,29 +176,29 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
   // Sayfa değişince açık panelleri kapat
   useEffect(() => {
     closeSearch()
-    setUserMenuOpen(false)
+    setOpenMenu(null)
   }, [pathname, closeSearch])
 
   // Telefonda menü açıkken sayfa kaymasın (panel ekranı kaplar)
   useEffect(() => {
-    if (!userMenuOpen || !window.matchMedia(MOBILE).matches) return
+    if (!openMenu || !window.matchMedia(MOBILE).matches) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.body.style.overflow = prev
     }
-  }, [userMenuOpen])
+  }, [openMenu])
 
   // Dışarı tıklama ve Escape
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
-      if (!userMenuRef.current?.contains(e.target as Node)) setUserMenuOpen(false)
+      if (!userMenuRef.current?.contains(e.target as Node)) setOpenMenu(null)
       if (!navRef.current?.contains(e.target as Node)) closeSearch()
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       closeSearch()
-      setUserMenuOpen(false)
+      setOpenMenu(null)
     }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
@@ -292,43 +296,39 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
             )}
           </div>
 
-          {/* Sağ: Kaptan Paneli + menü */}
+          {/* Sağ: Tekneni kaydet (kaptan paneline gider; telefonda da görünür, 12-23) + profil + menü */}
           <div className="sh-nav-right">
             <a href={CAPTAIN_APP_URL} className="sh-btn sh-captain-btn">
-              Kaptan Paneli
+              Tekneni kaydet
             </a>
 
             <div className="nav-user-wrap" ref={userMenuRef}>
-              {userMenuOpen && <div className="nav-menu-overlay" onClick={() => setUserMenuOpen(false)} aria-hidden="true" />}
+              {openMenu && <div className="nav-menu-overlay" onClick={closeMenu} aria-hidden="true" />}
               <button
-                className={`sh-menu-pill${userMenuOpen ? ' open' : ''}`}
-                onClick={() => setUserMenuOpen(o => !o)}
+                type="button"
+                className={`sh-nav-round${user ? ' sh-nav-round--user' : ''}${openMenu === 'profile' ? ' open' : ''}`}
+                onClick={() => setOpenMenu(m => (m === 'profile' ? null : 'profile'))}
                 aria-haspopup="true"
-                aria-expanded={userMenuOpen}
-                aria-label="Kullanıcı menüsü"
+                aria-expanded={openMenu === 'profile'}
+                aria-label={user ? 'Profil menüsü' : 'Giriş yap ya da kayıt ol'}
               >
-                <Menu size={18} strokeWidth={2} aria-hidden="true" />
-                {user ? (
-                  <span className="sh-menu-avatar" aria-hidden="true">
-                    {initials(user)}
-                  </span>
-                ) : (
-                  <span className="sh-menu-avatar sh-menu-avatar--guest" aria-hidden="true">
-                    <UserRound size={18} strokeWidth={2} />
-                  </span>
-                )}
+                {user ? initials(user) : <CircleUserRound size={22} strokeWidth={1.8} aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                className={`sh-nav-round${openMenu === 'more' ? ' open' : ''}`}
+                onClick={() => setOpenMenu(m => (m === 'more' ? null : 'more'))}
+                aria-haspopup="true"
+                aria-expanded={openMenu === 'more'}
+                aria-label="Menü"
+              >
+                <Menu size={20} strokeWidth={2} aria-hidden="true" />
               </button>
 
-              {userMenuOpen && (
-                <div className="nav-user-dropdown" role="menu" aria-label="Kullanıcı menüsü">
-                  {/* nav-ud-phone yalnız telefonda, nav-ud-desk yalnız masaüstünde görünür (ahoy.css). Telefonda
-                      İstek listesi, Mesajlar ve Rezervasyonlarım "Profil" başlığının altında (sahibin isteği, 12-21);
-                      oturum yoksa bu sayfalar giriş ister (AccountGate). */}
+              {openMenu === 'profile' && (
+                <div className="nav-user-dropdown" role="menu" aria-label="Profil">
                   {user ? (
                     <>
-                      <p className="nav-ud-title nav-ud-phone" role="none">
-                        Profil
-                      </p>
                       <div className="nav-ud-me" role="none">
                         <span className="nav-ud-me-ava" aria-hidden="true">
                           {initials(user)}
@@ -338,126 +338,78 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                           {user.email && <small>{user.email}</small>}
                         </span>
                       </div>
-                      <div className="nav-ud-divider nav-ud-desk" aria-hidden="true" />
+                      <div className="nav-ud-divider" aria-hidden="true" />
                       <div className="nav-ud-section">
-                        {USER_MENU_ACCOUNT.map(({ href, label, icon }) => (
-                          <Link
-                            key={href}
-                            href={href}
-                            className={`nav-ud-item${pathname === href ? ' is-current' : ''}`}
-                            role="menuitem"
-                            onClick={() => setUserMenuOpen(false)}
-                          >
+                        {PROFILE_LINKS.map(({ href, label, icon }) => (
+                          <Link key={href} href={href} className={`nav-ud-item${pathname === href ? ' is-current' : ''}`} role="menuitem" onClick={closeMenu}>
                             <MenuRow icon={icon} label={label} chevron />
                           </Link>
                         ))}
                       </div>
-                    </>
-                  ) : (
-                    <>
-                      <p className="nav-ud-title" role="none">
-                        Profil
-                      </p>
+                      <div className="nav-ud-divider" aria-hidden="true" />
                       <div className="nav-ud-section">
                         <button
                           type="button"
                           className="nav-ud-item nav-ud-item--button"
                           role="menuitem"
                           onClick={() => {
-                            setUserMenuOpen(false)
-                            setAuthModalMode('signin')
+                            closeMenu()
+                            void supabase.auth.signOut()
                           }}
                         >
-                          <MenuRow icon={LogIn} label="Giriş yap veya kayıt ol" />
+                          <MenuRow icon={LogOut} label="Çıkış yap" />
                         </button>
-                        {USER_MENU_ACCOUNT.map(({ href, label, icon }) => (
-                          <Link
-                            key={href}
-                            href={href}
-                            className={`nav-ud-item nav-ud-phone${pathname === href ? ' is-current' : ''}`}
-                            role="menuitem"
-                            onClick={() => setUserMenuOpen(false)}
-                          >
-                            <MenuRow icon={icon} label={label} chevron />
-                          </Link>
-                        ))}
                       </div>
                     </>
+                  ) : (
+                    <div className="nav-ud-section">
+                      {(
+                        [
+                          ['signin', 'Giriş yap', LogIn],
+                          ['signup', 'Kayıt ol', UserPlus],
+                        ] as const
+                      ).map(([mode, label, icon]) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          className="nav-ud-item nav-ud-item--button"
+                          role="menuitem"
+                          onClick={() => {
+                            closeMenu()
+                            setAuthModalMode(mode)
+                          }}
+                        >
+                          <MenuRow icon={icon} label={label} />
+                        </button>
+                      ))}
+                    </div>
                   )}
-                  <div className="nav-ud-divider nav-ud-phone" aria-hidden="true" />
+                </div>
+              )}
+
+              {openMenu === 'more' && (
+                <div className="nav-user-dropdown" role="menu" aria-label="Menü">
+                  {/* nav-ud-phone yalnız telefonda görünür (ahoy.css): orada başlıktaki bağlantılar gizli. */}
                   <div className="nav-ud-section nav-ud-phone">
                     {PHONE_NAV_LINKS.map(({ href, label, icon, match }) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        className={`nav-ud-item${match(pathname) ? ' is-current' : ''}`}
-                        role="menuitem"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
+                      <Link key={href} href={href} className={`nav-ud-item${match(pathname) ? ' is-current' : ''}`} role="menuitem" onClick={closeMenu}>
                         <MenuRow icon={icon} label={label} chevron />
                       </Link>
                     ))}
                   </div>
-                  <div className="nav-ud-divider" aria-hidden="true" />
+                  <div className="nav-ud-divider nav-ud-phone" aria-hidden="true" />
                   <div className="nav-ud-section">
-                    {user && (
-                      <Link
-                        href="/hesabim"
-                        className={`nav-ud-item${pathname === '/hesabim' ? ' is-current' : ''}`}
-                        role="menuitem"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
-                        <MenuRow icon={Settings} label="Hesap ayarları" chevron />
-                      </Link>
-                    )}
-                    {!user && (
-                      <Link
-                        href="/favorilerim"
-                        className={`nav-ud-item nav-ud-desk${pathname === '/favorilerim' ? ' is-current' : ''}`}
-                        role="menuitem"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
-                        <MenuRow icon={Heart} label="İstek listesi" chevron />
-                      </Link>
-                    )}
-                    <Link
-                      href="/davet"
-                      className={`nav-ud-item${pathname === '/davet' ? ' is-current' : ''}`}
-                      role="menuitem"
-                      onClick={() => setUserMenuOpen(false)}
-                    >
-                      <MenuRow icon={UserPlus} label="Arkadaşını davet et" chevron />
-                    </Link>
                     {USER_MENU_LINKS.map(({ href, label, icon }) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        className={`nav-ud-item${pathname === href ? ' is-current' : ''}`}
-                        role="menuitem"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
+                      <Link key={href} href={href} className={`nav-ud-item${pathname === href ? ' is-current' : ''}`} role="menuitem" onClick={closeMenu}>
                         <MenuRow icon={icon} label={label} chevron />
                       </Link>
                     ))}
                   </div>
                   <div className="nav-ud-divider" aria-hidden="true" />
                   <div className="nav-ud-section">
-                    <Link href="/iletisim" className="nav-ud-item" role="menuitem" onClick={() => setUserMenuOpen(false)}>
+                    <Link href="/iletisim" className="nav-ud-item" role="menuitem" onClick={closeMenu}>
                       <MenuRow icon={LifeBuoy} label="Yardım ve iletişim" />
                     </Link>
-                    {user && (
-                      <button
-                        type="button"
-                        className="nav-ud-item nav-ud-item--button"
-                        role="menuitem"
-                        onClick={() => {
-                          setUserMenuOpen(false)
-                          void supabase.auth.signOut()
-                        }}
-                      >
-                        <MenuRow icon={LogOut} label="Çıkış yap" />
-                      </button>
-                    )}
                   </div>
                 </div>
               )}

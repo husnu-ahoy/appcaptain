@@ -11,12 +11,13 @@ import { pendingInvite } from '@/lib/invite'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 
 /**
- * Giriş / kayıt penceresi — e-posta ile devam akışı:
- *   1) e-posta → 2) şifre (giriş) veya yeni şifre (kayıt) → doğrulama e-postası.
+ * Giriş / kayıt penceresi. Üstteki iki sekme hangisinde olduğunu gösterir (Hüsnü, 12-23): "Giriş yap" ve "Kayıt ol".
+ * İkisinde de 1) e-posta → 2) şifre (giriş) veya yeni şifre (kayıt) → doğrulama e-postası.
  * Sosyal giriş butonları yalnızca Supabase'de açık olan sağlayıcılar için görünür.
  */
 
 type Step = 'email' | 'signin' | 'signup' | 'reset'
+type Mode = 'signin' | 'signup'
 type Provider = 'google' | 'facebook' | 'apple'
 
 interface Props {
@@ -48,9 +49,9 @@ async function loadProviders(): Promise<Provider[]> {
 
 function trError(message: string): string {
   const m = message.toLowerCase()
-  if (m.includes('invalid login credentials')) return 'E-posta veya şifre hatalı. Bu e-postayla hesabın yoksa yeni hesap oluşturabilirsin.'
+  if (m.includes('invalid login credentials')) return 'E-posta veya şifre hatalı. Bu e-postayla hesabın yoksa “Kayıt ol” sekmesine geç.'
   if (m.includes('email not confirmed')) return 'E-posta adresin henüz doğrulanmadı. Gelen kutundaki bağlantıya tıkla.'
-  if (m.includes('already registered')) return 'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.'
+  if (m.includes('already registered')) return 'Bu e-postayla zaten bir hesap var. “Giriş yap” sekmesine geç.'
   if (m.includes('at least 6')) return 'Şifre en az 6 karakter olmalı.'
   if (m.includes('rate limit') || m.includes('too many')) return 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.'
   if (m.includes('provider is not enabled')) return 'Bu giriş yöntemi şu an kullanılamıyor.'
@@ -59,6 +60,7 @@ function trError(message: string): string {
 }
 
 export default function AuthModal({ initialMode = 'signin', reason, onClose, onSuccess }: Props) {
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [step, setStep] = useState<Step>('email')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -90,12 +92,19 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     setShowPw(false)
   }
 
+  /** Sekme değişince e-posta korunur; şifre adımındaysa öteki sekmenin şifre adımına geçilir. */
+  const switchMode = (next: Mode) => {
+    if (next === mode) return
+    setMode(next)
+    go(step === 'email' ? 'email' : next)
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError(null)
 
     if (step === 'email') {
-      go(initialMode === 'signup' ? 'signup' : 'signin')
+      go(mode)
       return
     }
 
@@ -149,16 +158,19 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
 
   if (!mounted) return null
 
-  const title =
-    step === 'email' ? 'Giriş yap veya kayıt ol' : step === 'signin' ? 'Giriş yap' : step === 'signup' ? 'Hesap oluştur' : 'Şifreni sıfırla'
+  const title = step === 'reset' ? 'Şifreni sıfırla' : mode === 'signin' ? 'Hesabına giriş yap' : 'Yeni hesap oluştur'
   const lede =
-    step === 'email'
-      ? (reason ?? 'Rezervasyonlarını, favorilerini ve cashback avantajını tek yerden takip et.')
+    step === 'reset'
+      ? 'E-posta adresine bir sıfırlama bağlantısı gönderelim.'
       : step === 'signin'
-        ? 'Hesabının şifresini girerek devam et.'
+        ? 'Hesabının şifresini yaz.'
         : step === 'signup'
-          ? 'Ücretsiz hesabın için bir şifre belirle.'
-          : 'E-posta adresine bir sıfırlama bağlantısı gönderelim.'
+          ? 'Yeni hesabın için bir şifre belirle.'
+          : reason && mode === initialMode
+            ? reason
+            : mode === 'signin'
+              ? 'Zaten üyeysen rezervasyonların, mesajların ve istek listen seni bekliyor.'
+              : 'İlk kez mi geliyorsun? Üyelik ücretsiz, birkaç adımda tamam.'
 
   return createPortal(
     <div className="sh-auth-overlay" onClick={onClose}>
@@ -181,6 +193,27 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
             </div>
           ) : (
             <>
+              {step !== 'reset' && (
+                <div className="sh-auth-tabs" role="tablist" aria-label="Giriş yap ya da kayıt ol">
+                  {(
+                    [
+                      ['signin', 'Giriş yap'],
+                      ['signup', 'Kayıt ol'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={mode === key}
+                      className={mode === key ? 'is-active' : undefined}
+                      onClick={() => switchMode(key)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
               {step !== 'email' && (
                 <button type="button" className="sh-auth-back" onClick={() => go(step === 'reset' ? 'signin' : 'email')}>
                   <ArrowLeft size={18} aria-hidden="true" /> Geri
@@ -195,7 +228,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                     {providers.map(p => (
                       <button key={p} type="button" className="sh-auth-soc" onClick={() => oauth(p)}>
                         <ProviderIcon provider={p} />
-                        {PROVIDER_LABEL[p]} ile devam et
+                        {PROVIDER_LABEL[p]} ile {mode === 'signin' ? 'giriş yap' : 'kayıt ol'}
                       </button>
                     ))}
                   </div>
@@ -267,29 +300,12 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                   ) : step === 'signin' ? (
                     'Giriş yap'
                   ) : step === 'signup' ? (
-                    'Hesap oluştur'
+                    'Kayıt ol'
                   ) : (
                     'Sıfırlama bağlantısı gönder'
                   )}
                 </button>
               </form>
-
-              {step === 'signin' && (
-                <p className="sh-auth-switch">
-                  AhoyBoat’ta yeni misin?{' '}
-                  <button type="button" className="sh-auth-link" onClick={() => go('signup')}>
-                    Hesap oluştur
-                  </button>
-                </p>
-              )}
-              {step === 'signup' && (
-                <p className="sh-auth-switch">
-                  Zaten hesabın var mı?{' '}
-                  <button type="button" className="sh-auth-link" onClick={() => go('signin')}>
-                    Giriş yap
-                  </button>
-                </p>
-              )}
 
               <p className="sh-auth-terms">Devam ederek AhoyBoat Kullanım Koşulları’nı ve Gizlilik Politikası’nı kabul etmiş olursun.</p>
             </>

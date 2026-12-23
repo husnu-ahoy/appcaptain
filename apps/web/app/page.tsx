@@ -15,7 +15,7 @@ import {
   RailSection,
   Testimonials,
 } from '@/components/home/HomeInteractive'
-import { fetchBoats, fetchChatEnabled, fetchExperiences, MAP_RESULT_LIMIT } from '@/lib/api'
+import { fetchChatEnabled, fetchExperiences } from '@/lib/api'
 import { fetchBlogList } from '@/lib/blog'
 import { fetchHomeImages } from '@/lib/cms/homeImages'
 import { fetchHomepageDestinations, fetchPublishedDestinations } from '@/lib/destinations'
@@ -31,13 +31,11 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
 export default async function HomePage() {
   const preview = (await draftMode()).isEnabled
   // Hero kartındaki bilet fiyatı /deneyimler ile aynı kaynaktan: yayındakiler, yoksa örnekler.
-  const [{ items }, homeDestinations, published, boatList, chatEnabled, blog, images] = await Promise.all([
+  const [{ items }, homeDestinations, published, chatEnabled, blog, images] = await Promise.all([
     fetchExperiences({ limit: 100 }),
     // Destinations an admin published for the homepage; null keeps the designed lists.
     fetchHomepageDestinations(),
     fetchPublishedDestinations(),
-    // "Seyahatini planla" haritası: yayındaki tüm teknelerin konumları (API en çok 300 verir).
-    fetchBoats({ limit: MAP_RESULT_LIMIT }),
     // Ahoy Asistan deneyimlerin altında; API'de kapalıysa bölüm hiç çizilmez.
     fetchChatEnabled(),
     // Deniz Rehberi'nin en yeni yazıları; hiç yazı yoksa bölüm çizilmez.
@@ -90,7 +88,7 @@ export default async function HomePage() {
       <PopularLocations destinations={published} experienceCounts={experienceCounts} />
 
       <section className="sh-sect sh-sect--white" aria-label="Seyahatini planla">
-        <PlanTrip boats={boatList.items} publishedSlugs={published.map(d => d.slug)} />
+        <PlanTrip publishedSlugs={published.map(d => d.slug)} />
         <DiscoverBanner />
       </section>
 

@@ -1134,6 +1134,12 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
 /* kapat: masaüstünde fotoğrafın sağ üstünde beyaz daire */
 .sh-auth-x { position: absolute; top: 40px; right: 40px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border: none; border-radius: 50%; background: #fff; color: var(--sh-ink); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); cursor: pointer; transition: transform 0.15s; }
 .sh-auth-x:hover { transform: scale(1.06); }
+/* giriş / kayıt sekmeleri: seçili olan beyaz ve lacivert yazılı, öteki gri zeminde */
+.sh-auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 26px; padding: 4px; border-radius: 14px; background: #EFECE7; }
+.sh-auth-tabs button { height: 46px; border: none; border-radius: 11px; background: none; font-family: var(--sh-sans); font-size: 16px; font-weight: 600; color: #5C5853; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.sh-auth-tabs button:hover { color: var(--sh-ink); }
+.sh-auth-tabs button.is-active { background: #fff; color: var(--sh-navy); font-weight: 700; box-shadow: 0 2px 8px -2px rgba(16, 24, 40, 0.2); }
+.sh-auth-tabs button:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: 1px; }
 .sh-auth-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 0 0 18px -6px; padding: 6px; border: none; border-radius: 8px; background: none; font-family: var(--sh-sans); font-size: 15px; font-weight: 600; color: var(--sh-ink); cursor: pointer; }
 .sh-auth-back:hover { background: #F5F5F5; }
 .sh-auth h2 { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
@@ -1172,7 +1178,6 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
 .sh-auth-submit:disabled { opacity: 0.7; cursor: default; }
 .sh-auth-spin { animation: authSpin 0.8s linear infinite; }
 @keyframes authSpin { to { transform: rotate(360deg); } }
-.sh-auth-switch { margin-top: 20px; font-size: 15px; color: #3F3F3F; }
 .sh-auth-terms { margin-top: 24px; font-size: 13px; line-height: 19px; color: #8A8A8A; }
 .sh-auth-sent { display: flex; flex-direction: column; align-items: flex-start; }
 .sh-auth-sent-ico { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 20px; border-radius: 50%; background: #EAF6FB; color: #1D6E8F; }

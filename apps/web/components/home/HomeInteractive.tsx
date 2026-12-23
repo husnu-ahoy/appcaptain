@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { ArrowLeft, ArrowRight, Navigation, Send } from 'lucide-react'
 import type { HomeImageKey } from '@ahoy/shared'
 import type { DestinationCard } from '@/lib/destinations'
-import { subscribeEmail, type PublicBoatSummary } from '@/lib/api'
+import { subscribeEmail } from '@/lib/api'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import HomeMap from './HomeMap'
 import { formatBlogDate, postHref } from '@/lib/blogFormat'
@@ -239,7 +239,7 @@ export function PopularLocations({
 
 /* ---------- seyahatini planla ---------- */
 
-export function PlanTrip({ boats = [], publishedSlugs = [] }: { boats?: PublicBoatSummary[]; publishedSlugs?: string[] }) {
+export function PlanTrip({ publishedSlugs = [] }: { publishedSlugs?: string[] }) {
   const [active, setActive] = useState(0)
   useEffect(() => {
     const t = setInterval(() => setActive(a => (a + 1) % PLAN_STEPS.length), 6000)
@@ -260,8 +260,8 @@ export function PlanTrip({ boats = [], publishedSlugs = [] }: { boats?: PublicBo
         </div>
 
         <div className="sh-plan-grid">
-          {/* İstanbul haritası, üstünde yayındaki teknelerin konumları; Google Maps anahtarı yoksa eski görsel. */}
-          <HomeMap boats={boats} publishedSlugs={publishedSlugs}>
+          {/* İstanbul haritası, üstünde yayındaki lokasyonlar; işarete basınca lokasyon sayfası açılır. */}
+          <HomeMap publishedSlugs={publishedSlugs}>
             <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">
               Tekneleri gör
               <Navigation size={20} fill="currentColor" style={{ transform: 'rotate(0deg)' }} aria-hidden="true" />

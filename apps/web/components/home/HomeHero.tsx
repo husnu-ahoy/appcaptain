@@ -49,7 +49,7 @@ const PICKER_TITLE: Record<Sheet, string> = {
  * günü ve saatler orada seçilir. Gün iki sekme arasında korunur.
  *
  * variant "c" (deneme): aynı arama, tam genişlik koy fotoğrafının üstünde; altında
- * tek dokunuşla arayan popüler rotalar, köşede bilet fiyatı.
+ * arama kutusunu dolduran popüler rotalar, köşede bilet fiyatı.
  */
 export default function HomeHero({
   ticket,
@@ -165,10 +165,9 @@ export default function HomeHero({
     }
   }
 
-  /** `placeOverride`: popüler rota düğmesi, yazılı yeri beklemeden o yerle arar. */
-  const submit = (placeOverride?: string) => {
+  const submit = () => {
     const qs = new URLSearchParams()
-    const place = (placeOverride ?? location).trim()
+    const place = location.trim()
     // A boat search for a published destination goes to its page; experiences keep the place filter.
     const destination = tab !== 'experience' ? destinationByName(destinations, place) : undefined
     if (place && !destination) qs.set('city', place)
@@ -437,7 +436,17 @@ export default function HomeHero({
         >
           <span className="sh-hc-places-label">Popüler rotalar</span>
           {HERO_C.places.map(place => (
-            <button key={place} type="button" onClick={() => submit(place)}>
+            <button
+              key={place}
+              type="button"
+              className={location === place ? 'is-on' : undefined}
+              aria-pressed={location === place}
+              onClick={() => {
+                // Yer arama kutusuna yazılır; aramayı misafir "Ara" ile başlatır (Hüsnü, 12-23).
+                setLocation(place)
+                setField(null)
+              }}
+            >
               <MapPin size={15} strokeWidth={2} aria-hidden="true" />
               {place}
             </button>

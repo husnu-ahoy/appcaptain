@@ -31,7 +31,7 @@ export const HERO_C = {
     // Hüsnü'nün gönderdiği fotoğraf (12-22): tekneden Ortaköy Camii ve Boğaz Köprüsü. Telefon: aynı fotoğrafın dikey kırpımı.
     { desktop: 'hero3Desktop', pos: '50% 60%', phone: 'hero3Mobile', mob: '50% 0%' },
   ],
-  /** Yalnız İstanbul (Hüsnü, 12-23); hepsi panelde yayında olan lokasyonlar, kendi sayfalarına gider. */
+  /** Yalnız İstanbul (Hüsnü, 12-23); hepsi panelde yayında olan lokasyonlar; basınca arama kutusuna yazılır. */
   places: ['Ortaköy', 'Bebek', 'Üsküdar', 'Kadıköy', 'Sarıyer', 'Beykoz'],
   trust: ['Doğrulanmış kaptanlar', 'Kaptan onaylamadan ödeme yok', '7/24 destek'],
 } as const
