@@ -228,7 +228,7 @@ export function PopularLocations({
         </div>
 
         <div className="sh-center">
-          <Link href={base} className="sh-btn sh-btn--white">
+          <Link href="/lokasyonlar" className="sh-btn sh-btn--white">
             Tüm lokasyonlara göz at <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </div>

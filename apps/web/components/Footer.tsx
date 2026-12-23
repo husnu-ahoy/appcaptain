@@ -5,7 +5,7 @@ import { Logo } from '@/components/home/Logo'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 
 const TOP_LINKS = [
-  { label: 'Popüler Lokasyonlar', href: '/#lokasyonlar' },
+  { label: 'Popüler Lokasyonlar', href: '/lokasyonlar' },
   { label: 'Tekne Kirala', href: '/tekne-kiralama' },
   { label: 'Deneyimler', href: '/deneyimler' },
   { label: 'Kaptan Paneli', href: CAPTAIN_APP_URL },

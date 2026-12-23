@@ -55,7 +55,7 @@ export default async function SiteHaritasiPage() {
         { href: '/tekne-kiralama', label: 'Tekne kiralama' },
         { href: '/tekne-kiralama?model=weekly_charter', label: 'Mavi yolculuk' },
         { href: '/deneyimler', label: 'Deneyimler' },
-        { href: '/#lokasyonlar', label: 'Popüler lokasyonlar' },
+        { href: '/lokasyonlar', label: 'Popüler lokasyonlar' },
         { href: '/rotalar', label: 'Rota haritaları' },
       ],
     },

@@ -22,6 +22,7 @@ const STATIC_PAGES: Array<{ path: string; priority: number }> = [
   { path: '', priority: 1 },
   { path: '/tekne-kiralama', priority: 0.9 },
   { path: '/deneyimler', priority: 0.8 },
+  { path: '/lokasyonlar', priority: 0.7 },
   { path: '/cashback', priority: 0.5 },
   { path: '/hediye-karti', priority: 0.4 },
   { path: '/iletisim', priority: 0.4 },
