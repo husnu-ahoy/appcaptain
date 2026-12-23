@@ -18,6 +18,7 @@ import { adminCaptainsRoutes } from "./captains/admin-captains.controller.js";
 import { adminCaptainBoatRoutes } from "./captains/admin-captain-boats.controller.js";
 import { adminDestinationsRoutes } from "./destinations/admin-destinations.controller.js";
 import { adminBlogRoutes } from "./blog/admin-blog.controller.js";
+import { adminSignupsRoutes } from "./signups/admin-signups.controller.js";
 
 export async function adminModule(app: FastifyInstance) {
   await app.register(adminAuthRoutes, { prefix: "/admin" });
@@ -42,4 +43,6 @@ export async function adminModule(app: FastifyInstance) {
   await app.register(adminDestinationsRoutes, { prefix: "/admin" });
   // Blog posts ("Deniz Rehberi"): texts, covers, images and draft previews.
   await app.register(adminBlogRoutes, { prefix: "/admin" });
+  // New boat owners and affiliates: the "Yeni kayıtlar" page and the bell.
+  await app.register(adminSignupsRoutes, { prefix: "/admin" });
 }

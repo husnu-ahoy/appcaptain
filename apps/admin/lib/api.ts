@@ -48,6 +48,34 @@ export async function request<T>(
   return data as T;
 }
 
+export type SignupType = "owner" | "affiliate";
+export interface OwnerSignup {
+  type: "owner";
+  id: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  boats: number;
+  suspended: boolean;
+  createdAt: string;
+}
+export interface AffiliateSignup {
+  type: "affiliate";
+  id: string;
+  name: string;
+  email: string;
+  channel: string | null;
+  link: string | null;
+  note: string | null;
+  status: string;
+  createdAt: string;
+}
+export interface SignupFeed {
+  items: { type: SignupType; id: string; name: string; createdAt: string }[];
+  newOwners: number;
+  newAffiliates: number;
+}
+
 export const api = {
   login: (email: string, password: string) =>
     request<{
@@ -654,6 +682,14 @@ export const api = {
     const qs = params.toString();
     return `${V1}/admin/finance/reports/export${qs ? `?${qs}` : ""}`;
   },
+
+  // --- Sign-ups: boat owners and affiliates ---
+  listSignups: (type: SignupType, page = 1) =>
+    request<{ items: (OwnerSignup | AffiliateSignup)[]; total: number; page: number; limit: number }>(
+      `/admin/signups?type=${type}&page=${page}`
+    ),
+  getSignupFeed: (since: string) =>
+    request<SignupFeed>(`/admin/signups/feed?since=${encodeURIComponent(since)}`),
 
   // --- Support Tickets ---
   listTickets: (query: { status?: string; priority?: string; search?: string; assignedTo?: string; page?: number; limit?: number } = {}) => {

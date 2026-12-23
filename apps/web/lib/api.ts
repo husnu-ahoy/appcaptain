@@ -357,6 +357,35 @@ export async function requestGiftCard(input: GiftCardRequest, turnstileToken?: s
   throw new Error(fallback);
 }
 
+/** Tanıtım ortağı kaydı (API: POST /public/affiliate-requests, Turnstile "affiliate"). */
+export interface AffiliateRequest {
+  name: string;
+  email: string;
+  channel: string;
+  link: string;
+  note: string;
+}
+
+/** Kaydı gönderir; kayıt numarasını ("#AB12CD34") döndürür, aksi halde Türkçe mesajla hata fırlatır. */
+export async function requestAffiliate(input: AffiliateRequest, turnstileToken?: string | null): Promise<string> {
+  const res = await fetch(`${BASE}/public/affiliate-requests`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...input, ...(turnstileToken ? { turnstileToken } : {}) }),
+  });
+  let data: { reference?: string; message?: string; fields?: { message?: string }[] } = {};
+  try {
+    data = await res.json();
+  } catch {
+    // body yoksa genel mesaj kalır
+  }
+  if (res.ok) return data.reference ?? "";
+  const fallback = "Kaydın gönderilemedi. Lütfen biraz sonra tekrar dene.";
+  if (res.status === 400) throw new Error(data.fields?.[0]?.message ?? data.message ?? fallback);
+  if (res.status === 429) throw new Error(data.message ?? fallback);
+  throw new Error(fallback);
+}
+
 /** İletişim formu (API: POST /admin/support/tickets — herkese açık, Turnstile "support"). */
 export interface SupportMessage {
   name: string;

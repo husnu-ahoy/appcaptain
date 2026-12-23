@@ -8,6 +8,7 @@ import {
   FontAwesomeIcon,
   cn,
   faBars,
+  faBell,
   faBuilding,
   faCalendarCheck,
   faCircleQuestion,
@@ -35,6 +36,8 @@ import {
 import { adminCan, type AdminPermission } from "@ahoy/shared";
 import { api } from "../lib/api";
 import { useCaptainManager } from "../lib/admin-role";
+import { useSignupFeed } from "../lib/signup-feed";
+import { SignupBell } from "./SignupBell";
 
 const LOCALES = [
   { value: "tr", label: "Türkçe", short: "TR" },
@@ -60,7 +63,7 @@ function useClickOutside(ref: React.RefObject<HTMLElement | null>, onClose: () =
   }, [ref, onClose]);
 }
 
-export function AdminTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
+export function AdminTopBar({ onOpenMenu, bell }: { onOpenMenu?: () => void; bell?: React.ReactNode }) {
   const router = useRouter();
   const [locale, setLocale] = useState<Locale>("tr");
   const [langOpen, setLangOpen] = useState(false);
@@ -111,7 +114,8 @@ export function AdminTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
         </div>
         <div className="hidden lg:block" />
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center sm:gap-2">
+          {bell}
           <div className="relative" ref={langRef}>
             <button
               type="button"
@@ -120,7 +124,7 @@ export function AdminTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
                 setHelpOpen(false);
                 setLangOpen((v) => !v);
               }}
-              className="flex h-10 items-center gap-1.5 rounded-full px-3 text-body-sm font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-ink"
+              className="flex h-10 items-center gap-1.5 rounded-full px-2 sm:px-3 text-body-sm font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-ink"
             >
               <FontAwesomeIcon icon={faGlobe} className="text-[16px]" />
               {locale.toUpperCase()}
@@ -153,7 +157,7 @@ export function AdminTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
                 setLangOpen(false);
                 setHelpOpen((v) => !v);
               }}
-              className="flex h-10 items-center gap-1.5 rounded-full px-3 text-body-sm font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-ink"
+              className="flex h-10 items-center gap-1.5 rounded-full px-2 sm:px-3 text-body-sm font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-ink"
             >
               <FontAwesomeIcon icon={faCircleQuestion} className="text-[16px]" />
               <span className="hidden sm:inline">Yardım</span>
@@ -195,7 +199,7 @@ export function AdminTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
           <button
             type="button"
             onClick={logout}
-            className="ml-1 flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-body-sm font-semibold text-ink shadow-card transition hover:border-gray-300"
+            className="ml-1 flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-3 sm:px-4 text-body-sm font-semibold text-ink shadow-card transition hover:border-gray-300"
           >
             <FontAwesomeIcon icon={faRightFromBracket} className="text-[14px] text-gray-500" />
             <span className="hidden sm:inline">Çıkış</span>
@@ -229,6 +233,7 @@ const NAV_GROUPS: { title: string; items: NavLinkItem[] }[] = [
       { href: "/boats", label: "İlanlar", icon: faShip },
       { href: "/experiences", label: "Deneyimler", icon: faStar },
       { href: "/reservations", label: "Rezervasyonlar", icon: faCalendarCheck, permission: "bookings.read" },
+      { href: "/signups", label: "Yeni Kayıtlar", icon: faBell, permission: "users.read" },
       { href: "/users", label: "Kullanıcılar", icon: faUsers, permission: "users.read" },
       { href: "/kyc", label: "KYC", icon: faIdCard, permission: "kyc.read" },
     ],
@@ -266,7 +271,7 @@ const NAV_GROUPS: { title: string; items: NavLinkItem[] }[] = [
   },
 ];
 
-function AdminSidebar({ className }: { className?: string }) {
+function AdminSidebar({ className, newSignups }: { className?: string; newSignups: number }) {
   const pathname = usePathname();
   const { role } = useCaptainManager();
   // Until the role is known everything shows: the menu must not flicker for the usual case.
@@ -302,6 +307,12 @@ function AdminSidebar({ className }: { className?: string }) {
                         aria-hidden
                       />
                       {item.label}
+                      {item.href === "/signups" && newSignups > 0 ? (
+                        <span className="ml-auto min-w-[22px] rounded-full bg-red-600 px-1.5 text-center text-[12px] font-bold leading-[22px] text-white">
+                          {newSignups > 99 ? "99+" : newSignups}
+                          <span className="sr-only"> yeni</span>
+                        </span>
+                      ) : null}
                     </Link>
                   </li>
                 );
@@ -317,6 +328,7 @@ function AdminSidebar({ className }: { className?: string }) {
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const signups = useSignupFeed();
 
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
@@ -329,7 +341,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-cream">
       <div className="sticky top-0 hidden h-screen overflow-y-auto lg:block">
-        <AdminSidebar className="min-h-full" />
+        <AdminSidebar className="min-h-full" newSignups={signups.newCount} />
       </div>
 
       {menuOpen ? (
@@ -341,7 +353,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             onClick={() => setMenuOpen(false)}
           />
           <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] shadow-modal">
-            <AdminSidebar className="h-full w-full overflow-y-auto" />
+            <AdminSidebar className="h-full w-full overflow-y-auto" newSignups={signups.newCount} />
             <button
               type="button"
               aria-label="Menüyü kapat"
@@ -355,7 +367,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <AdminTopBar onOpenMenu={() => setMenuOpen(true)} />
+        <AdminTopBar onOpenMenu={() => setMenuOpen(true)} bell={<SignupBell {...signups} />} />
         <main className="mx-auto w-full max-w-content flex-1 px-4 py-6 sm:px-8 sm:py-8">{children}</main>
       </div>
     </div>

@@ -5,15 +5,15 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Loader2 } from 'lucide-react'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { useTurnstile } from '@/components/sh/Turnstile'
-import { sendSupportMessage } from '@/lib/api'
+import { requestAffiliate } from '@/lib/api'
 
 const CHANNELS = ['Instagram', 'YouTube', 'TikTok', 'Blog ya da site', 'Şirket', 'Diğer'] as const
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const NOTE_MAX = 1000
 
 /**
- * Tanıtım ortaklığı kaydı. Ayrı bir ortak hesabı ya da bağlantı takibi henüz yok: kayıt, yönetim panelindeki
- * destek taleplerine "Tanıtım ortağı kaydı" konusuyla düşer, kaydolana onay e-postası gider (iletişim formuyla aynı uç).
+ * Tanıtım ortaklığı kaydı. Ayrı bir ortak hesabı ya da bağlantı takibi henüz yok: kayıt, yönetim panelinde
+ * "Yeni kayıtlar" sayfasına düşer, ekibe ve kaydolana e-posta gider.
  */
 export default function AffiliateForm() {
   const [name, setName] = useState('')
@@ -24,7 +24,7 @@ export default function AffiliateForm() {
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [reference, setReference] = useState('')
-  const captcha = useTurnstile('support')
+  const captcha = useTurnstile('affiliate')
 
   useEffect(() => {
     setError(null)
@@ -47,13 +47,8 @@ export default function AffiliateForm() {
     setState('sending')
     setError(null)
     try {
-      const ref = await sendSupportMessage(
-        {
-          name: name.trim(),
-          email: email.trim(),
-          subject: `Tanıtım ortağı kaydı · ${channel}`,
-          message: [`Kanal: ${channel}`, `Adres: ${link.trim()}`, `Not: ${note.trim() || 'yok'}`].join('\n'),
-        },
+      const ref = await requestAffiliate(
+        { name: name.trim(), email: email.trim(), channel, link: link.trim(), note: note.trim() },
         captcha.token,
       )
       setReference(ref)

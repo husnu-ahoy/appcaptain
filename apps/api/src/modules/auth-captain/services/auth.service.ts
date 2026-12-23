@@ -6,8 +6,9 @@ import type { AuthSessionDTO, CaptainLoginInput, SignupInput } from "@ahoy/share
 import { conflict, HttpError } from "../../../lib/errors.js";
 import { env } from "../../../config/env.js";
 import { RateLimiter } from "../../../lib/rate-limit.js";
-import { sendMail } from "../../../lib/mail/send.js";
+import { sendMail, sendMails } from "../../../lib/mail/send.js";
 import { captainPasswordChanged, captainWelcome } from "../../../lib/mail/templates/captain.js";
+import { captainSignupForTeam } from "../../../lib/mail/templates/signups.js";
 import { googleIdentity } from "./google-identity.js";
 
 function unauthorized(message: string) {
@@ -123,6 +124,25 @@ async function issueSession(
   };
 }
 
+/** A new account: the welcome e-mail to the captain and a note to the team. Never throws. */
+async function sendSignupMails(profile: { id: string; email: string; fullName: string | null }, viaGoogle: boolean): Promise<void> {
+  await sendMails([
+    {
+      to: profile.email,
+      tag: "captain-welcome",
+      idempotencyKey: `captain-welcome:${profile.id}`,
+      ...captainWelcome({ name: profile.fullName }),
+    },
+    {
+      to: env.MAIL_REPLY_TO,
+      replyTo: profile.email,
+      tag: "captain-signup-team",
+      idempotencyKey: `captain-signup-team:${profile.id}`,
+      ...captainSignupForTeam({ id: profile.id, name: profile.fullName, email: profile.email, viaGoogle }),
+    },
+  ]);
+}
+
 /** `ip` is the caller's address (req.ip); the limits run before anything is read or written. */
 export async function signup(app: FastifyInstance, input: SignupInput, ip: string) {
   await signupIpLimiter.assert(ip);
@@ -139,12 +159,7 @@ export async function signup(app: FastifyInstance, input: SignupInput, ip: strin
     fullName: input.fullName,
   });
   // No-op without a mail provider; never fails the signup.
-  await sendMail({
-    to: profile.email,
-    tag: "captain-welcome",
-    idempotencyKey: `captain-welcome:${profile.id}`,
-    ...captainWelcome({ name: profile.fullName }),
-  });
+  await sendSignupMails(profile, false);
   return issueSession(app, profile);
 }
 
@@ -205,12 +220,7 @@ export async function googleSignIn(app: FastifyInstance, accessToken: string, ip
     passwordHash: null,
     fullName: identity.fullName,
   });
-  await sendMail({
-    to: profile.email,
-    tag: "captain-welcome",
-    idempotencyKey: `captain-welcome:${profile.id}`,
-    ...captainWelcome({ name: profile.fullName }),
-  });
+  await sendSignupMails(profile, true);
   return issueSession(app, profile, { remember: true });
 }
 
