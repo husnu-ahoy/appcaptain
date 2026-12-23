@@ -3,8 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import ListingFaq from '@/components/listing/ListingFaq'
 import AffiliateForm from '@/components/partner/AffiliateForm'
-import { AudienceArt, Sea, StepFlag } from '@/components/partner/PartnerArt'
-import DolphinMascot from '@/components/sh/DolphinMascot'
+import { AudienceArt, StepFlag } from '@/components/partner/PartnerArt'
 
 export const metadata: Metadata = {
   title: 'Tanıtım Ortaklığı — AhoyBoat',
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 }
 
 /**
- * /tanitim-ortagi (12-23): solda telefonlu yunus, sağda kayıt formu; alt bilgideki bağlantı doğrudan forma açılır.
+ * /tanitim-ortagi (12-23): solda tam boy fotoğraf, sağda kayıt formu; alt bilgideki bağlantı doğrudan forma açılır.
  * Oran, ödeme günü ve takip yöntemi belirlenmediği için sayı verilmez; "koşulları e-postayla iletiriz" denir.
  */
 const AUDIENCE = [
@@ -45,14 +44,16 @@ const FAQ = [
 export default function AffiliatePage() {
   return (
     <div className="sh-home sh-to sh-af">
-      <section className="sh-container sh-af-hero" aria-labelledby="af-title">
+      <section className="sh-af-hero" aria-labelledby="af-title">
         <div className="sh-af-panel">
-          <h1 className="sh-to-title" id="af-title">
-            Denizi anlat, <b>birlikte kazanalım.</b>
-          </h1>
-          <p className="sh-to-lede">AhoyBoat’ı takipçilerinle, okurlarınla ya da misafirlerinle buluştur. Kaydol, koşulları birlikte belirleyelim.</p>
-          <DolphinMascot mood="share" arch={false} className="sh-af-dolphin" />
-          <Sea />
+          {/* Fotoğraf: Göcek koyları, Unsplash (uB1FrFKCZdY; gövdedeki firma adı rötuşla çıkarıldı) — Unsplash Lisansı */}
+          <Image src="/pages/ortaklar/gocek-yelkenli.webp" alt="" fill priority sizes="(max-width: 860px) 100vw, 75vw" />
+          <div>
+            <h1 className="sh-to-title" id="af-title">
+              Denizi anlat, <b>birlikte kazanalım.</b>
+            </h1>
+            <p className="sh-to-lede">AhoyBoat’ı takipçilerinle, okurlarınla ya da misafirlerinle buluştur. Kaydol, koşulları birlikte belirleyelim.</p>
+          </div>
         </div>
         <div className="sh-af-side" id="kayit">
           <AffiliateForm />

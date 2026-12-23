@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { CalendarDays, ChatBubble, CircleCheck, Compass, MeetingPin, Tag } from '@/components/icons/ahoyIcons'
 import ListingFaq from '@/components/listing/ListingFaq'
 import OwnerDemo from '@/components/partner/OwnerDemo'
-import { BoatArt, HelmScene, Sea, StepFlag } from '@/components/partner/PartnerArt'
+import { BoatArt, StepFlag, WaveEdge } from '@/components/partner/PartnerArt'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { CAPTAIN_LOGIN_URL, CAPTAIN_SIGNUP_URL } from '@/lib/siteLinks'
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 }
 
 /**
- * /tekne-sahipleri (12-23): tekne sahipleri için tanıtım sayfası, yunus maskotun çizgi diliyle. Yalnız Kaptan
+ * /tekne-sahipleri (12-23): tekne sahipleri için tanıtım sayfası; fotoğraflı hero, altta kendi çizimlerimiz. Yalnız Kaptan
  * Paneli'nde gerçekten olan özellikler anlatılır; sayı, puan ve tekne sahibi yorumu yok (gerçekleri olunca eklenir).
  * Örnek profillerin listesi /tekne-sahipleri/profiller'e taşındı. Kurallar ahoy-partners.css'te (sh-to-).
  */
@@ -58,27 +59,28 @@ export default function BoatOwnersPage() {
   return (
     <div className="sh-home sh-to">
       <section className="sh-to-hero" aria-labelledby="to-title">
-        <div className="sh-container sh-to-hero-in">
-          <div className="sh-to-copy">
-            <h1 className="sh-to-title" id="to-title">
-              Teknen hazırsa, <b>sıra misafirinde.</b>
-            </h1>
-            <p className="sh-to-lede">Tekneni AhoyBoat’ta listele; takvimini, taleplerini ve mesajlarını tek panelden yönet. Fiyat da son söz de sende.</p>
-            <div className="sh-to-ctas">
-              <a href={CAPTAIN_SIGNUP_URL} className="sh-btn sh-btn--navy">
-                Tekneni ekle <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-              </a>
-              <a href="#nasil" className="sh-btn sh-btn--white">
-                Nasıl işliyor?
-              </a>
-            </div>
-            <p className="sh-to-login">
-              Zaten hesabın var mı? <a href={CAPTAIN_LOGIN_URL}>Giriş yap</a>
-            </p>
-          </div>
-          <HelmScene />
+        <div className="sh-to-photo">
+          {/* Fotoğraf: Daniel Xavier, Pexels (1121797) — Pexels Lisansı */}
+          <Image src="/pages/ortaklar/kaptan-dumen.webp" alt="" fill priority sizes="(max-width: 860px) 170vw, 122vw" />
         </div>
-        <Sea />
+        <div className="sh-container">
+          <h1 className="sh-to-title" id="to-title">
+            Teknen hazırsa, <b>sıra misafirinde.</b>
+          </h1>
+          <p className="sh-to-lede">Tekneni AhoyBoat’ta listele; takvimini, taleplerini ve mesajlarını tek panelden yönet. Fiyat da son söz de sende.</p>
+          <div className="sh-to-ctas">
+            <a href={CAPTAIN_SIGNUP_URL} className="sh-btn sh-btn--white">
+              Tekneni ekle <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+            </a>
+            <a href="#nasil" className="sh-to-more">
+              Nasıl işliyor?
+            </a>
+          </div>
+          <p className="sh-to-login">
+            Zaten hesabın var mı? <a href={CAPTAIN_LOGIN_URL}>Giriş yap</a>
+          </p>
+        </div>
+        <WaveEdge />
       </section>
 
       <section className="sh-sect sh-sect--white" aria-label="Tekne sahipleri için AhoyBoat">

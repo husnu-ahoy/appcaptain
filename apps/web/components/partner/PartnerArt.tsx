@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import DolphinMascot from '@/components/sh/DolphinMascot'
 
 /**
  * Tekne sahipleri (/tekne-sahipleri) ve tanıtım ortaklığı (/tanitim-ortagi) sayfalarının çizimleri.
@@ -30,61 +29,14 @@ function Line({ viewBox, className, width = 3, children }: { viewBox: string; cl
   )
 }
 
-/** Hero'nun altındaki deniz: üç sıra dalga, farklı hızlarda kayar. */
-export function Sea() {
-  // 0–2880 arası kesintisiz yinelenen dalga (dönem 240)
-  const crest = (y: number, h: number) => `M0 ${y}${Array.from({ length: 12 }, () => `q60 ${-h} 120 0t120 0`).join('')}`
+/** Hero fotoğrafının dalgalı alt kenarı: iki yarı saydam dalga, önde sayfanın beyazı. */
+export function WaveEdge() {
   return (
-    <div className="sh-to-sea" aria-hidden="true">
-      {[
-        { y: 40, h: 26, fill: '#8FDDEE' },
-        { y: 62, h: 22, fill: TQ },
-        { y: 92, h: 18, fill: '#0A9CC4' },
-      ].map(({ y, h, fill }, i) => (
-        <svg key={fill} className={`sh-to-wave sh-to-wave--${i + 1}`} viewBox="0 0 2880 170" preserveAspectRatio="none">
-          <path d={`${crest(y, h)}V170H0Z`} fill={fill} />
-          <path d={crest(y, h)} fill="none" stroke={NAVY} strokeWidth="3" vectorEffect="non-scaling-stroke" />
-        </svg>
-      ))}
-    </div>
-  )
-}
-
-/** Dümendeki kaptan yunus, bayraklarla süslü teknesinde. */
-export function HelmScene() {
-  return (
-    <div className="sh-to-helm" aria-hidden="true">
-      <Line viewBox="0 0 640 540" className="sh-to-helm-l">
-        <path d="M210 410V196a150 150 0 0 1 300 0v214z" fill={TQ} stroke="none" />
-        {/* direk, flama ve bayraklar */}
-        <path d="M150 384V44" strokeWidth="7" />
-        <path className="sh-to-pennant" d="M153 48c22-8 34 8 58 0v28c-24 8-36-8-58 0z" fill={CORAL} />
-        <path d="M150 90C300 150 460 236 590 318M150 90C116 180 88 268 66 352" strokeWidth="2.4" />
-        {[
-          [222, 121, 21, '#fff'],
-          [526, 279, 31, GOLD],
-        ].map(([x, y, a, fill]) => (
-          <path key={x} transform={`translate(${x} ${y}) rotate(${a})`} d="M0 0h30l-15 26z" fill={fill as string} strokeWidth="2.6" />
-        ))}
-        {/* martı */}
-        <path className="sh-to-gull" d="M520 78c10-14 24-14 30 0 8-14 22-14 32-2" strokeWidth="3.4" />
-        <path className="sh-to-gull sh-to-gull--2" d="M584 130c6-9 15-9 19 0 5-9 14-9 21-1" />
-      </Line>
-      <DolphinMascot mood="loading" arch={false} className="sh-to-helm-dolphin" />
-      <Line viewBox="0 0 640 540" className="sh-to-helm-l">
-        <path d="M54 350c96 42 344 54 546-40-8 82-46 146-100 190H140C92 470 62 416 54 350Z" fill="#fff" />
-        <path d="M58 374c100 42 338 52 536-34-3 14-7 27-12 40-186 72-416 62-514 26-5-10-8-21-10-32Z" fill={GOLD} />
-        <path d="M54 350c96 42 344 54 546-40" strokeWidth="6" />
-        {[214, 268, 322].map(x => (
-          <circle key={x} cx={x} cy="452" r="13" fill={PALE} />
-        ))}
-        {/* can simidi */}
-        <circle cx="430" cy="430" r="27" fill="#fff" />
-        <circle cx="430" cy="430" r="19" stroke={CORAL} strokeWidth="13" strokeDasharray="17 12.84" strokeLinecap="butt" />
-        <circle cx="430" cy="430" r="12" fill="#fff" />
-        <circle cx="430" cy="430" r="26" />
-      </Line>
-    </div>
+    <svg className="sh-to-edge" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 58C250 20 420 128 760 118S1230 14 1440 40V170H0Z" fill="#fff" opacity="0.22" />
+      <path d="M0 96C230 40 470 150 780 116S1220 48 1440 88V170H0Z" fill="#fff" opacity="0.38" />
+      <path d="M0 72C260 176 560 176 860 122S1260 74 1440 128V171H0Z" fill="#fff" />
+    </svg>
   )
 }
 
