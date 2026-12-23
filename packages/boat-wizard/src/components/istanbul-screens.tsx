@@ -25,7 +25,6 @@ import {
   faUserCheck,
   Input,
   Select,
-  Textarea,
 } from "@ahoy/ui";
 import {
   ISTANBUL_CANCELLATION_POLICIES,
@@ -36,14 +35,17 @@ import {
   ISTANBUL_DEPOSIT_RULE_KEY,
   ISTANBUL_HARBOURS,
   ISTANBUL_LIMITS,
+  ISTANBUL_MENU_CONTENTS,
   ISTANBUL_OFFER_UNIT_LABELS,
   ISTANBUL_OFFER_UNIT_SHORT,
   ISTANBUL_OFFER_UNITS,
   ISTANBUL_PAYMENT_METHOD_LABELS,
+  ISTANBUL_PACKAGE_CONTENTS,
   ISTANBUL_PAYMENT_METHODS,
   ISTANBUL_SHORE_LABELS,
   getIstanbulHarbour,
   istanbulCancellationText,
+  istanbulOfferContent,
   istanbulWorkingHours,
   readIstanbulProfile,
   type IstanbulCancellationPolicy,
@@ -590,56 +592,28 @@ const OFFER_KINDS: Record<
   IstanbulOfferKind,
   {
     tab: string;
-    singular: string;
     intro: string;
     empty: string;
-    units: readonly IstanbulOfferUnit[];
     /** İstanbul teknelerinde sık sunulan hizmetler; kaptan fiyatını yazıp listesine ekler. */
     catalog: CatalogItem[];
-    descriptionHint: string;
   }
 > = {
   menus: {
     tab: "Menüler",
-    singular: "menü",
-    intro: "Teknede sunduğun yemek menüleri. Fiyat kişi başınadır; misafir rezervasyonda bunlardan birini seçebilir.",
+    intro: "Menülerin içeriği hazır; sen yalnız sunduklarının kişi başı fiyatını yaz. Misafir aynı içeriği görür.",
     empty: "Henüz menü eklemedin.",
-    units: ["person"],
-    catalog: [
-      "Klasik Yemek Menü",
-      "Lüks Balık Menü",
-      "Lüks İftar Menü",
-      "Serpme Kahvaltı",
-      "Klasik Kokteyl Menü",
-      "Karışık Izgara Menü",
-      "Mevsim Balığı Izgara Menü",
-      "Tavuk Izgara Menü",
-      "Kokteyl Menü",
-      "Ekonomik Kokteyl Menü",
-      "Lüks Kokteyl Menü",
-    ].map(perPerson),
-    descriptionHint: "Menüde neler var? Örn. meze tabağı, ana yemek, tatlı, alkolsüz içecekler.",
+    catalog: Object.keys(ISTANBUL_MENU_CONTENTS).map(perPerson),
   },
   packages: {
     tab: "Paketler",
-    singular: "paket",
-    intro: "Kutlama ve organizasyon paketleri. Fiyat rezervasyon başınadır.",
+    intro: "Paketlerin içeriği hazır; sen yalnız sunduklarının rezervasyon başı fiyatını yaz. Misafir aynı içeriği görür.",
     empty: "Henüz paket eklemedin.",
-    units: ["booking"],
-    catalog: [
-      "Lüks Evlilik Teklifi Paketi",
-      "Klasik Evlilik Teklifi Paketi",
-      "Ekonomik Evlilik Teklifi Paketi",
-      "Bekarlığa Veda Süsleme Paketi",
-    ].map(perBooking),
-    descriptionHint: "Pakete neler dahil? Örn. süsleme, pasta, volkan gösterisi, fotoğraf çekimi.",
+    catalog: Object.keys(ISTANBUL_PACKAGE_CONTENTS).map(perBooking),
   },
   extras: {
     tab: "Ekstralar",
-    singular: "ekstra",
-    intro: "Tura eklenebilen tek tek hizmetler.",
+    intro: "Tura eklenebilen tek tek hizmetler. Sunduklarının fiyatını yazman yeterli.",
     empty: "Henüz ekstra eklemedin.",
-    units: ISTANBUL_OFFER_UNITS,
     catalog: [
       perHour("Özel DJ"),
       perBooking("Barbekü"),
@@ -661,11 +635,10 @@ const OFFER_KINDS: Record<
       perBooking("Volkanlı Karşılama Seremonisi"),
       perHour("Fotoğraf ve Video Çekimi"),
     ],
-    descriptionHint: "Kısaca anlat. Örn. 2 saat, kendi ekipmanıyla.",
   },
 };
 
-type OfferDraft = { id: string | null; name: string; description: string; price: string; unit: IstanbulOfferUnit };
+type OfferDraft = { id: string | null; name: string; price: string; unit: IstanbulOfferUnit };
 
 function newOfferId() {
   return `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -674,63 +647,56 @@ function newOfferId() {
 const lower = (text: string) => text.toLocaleLowerCase("tr");
 
 function OfferForm({
-  kind,
   draft,
+  priceOnly,
   setDraft,
   onSubmit,
   onCancel,
 }: {
-  kind: IstanbulOfferKind;
   draft: OfferDraft;
+  /** Ad ve birim hazırdır; kaptan yalnız fiyatı değiştirir. */
+  priceOnly: boolean;
   setDraft: (draft: OfferDraft) => void;
   onSubmit: () => void;
   onCancel: () => void;
 }) {
-  const def = OFFER_KINDS[kind];
   const price = toNumber(draft.price);
   const nameOk = draft.name.trim().length >= 2;
   const priceOk = price != null && price >= 0;
   const [touched, setTouched] = useState(false);
   return (
     <div className="space-y-4 rounded-2xl border border-ink bg-white p-5 shadow-[inset_0_0_0_1px_#0B1F4B]">
-      <Field
-        label="Ad"
-        required
-        hint={`En az 2, en fazla ${ISTANBUL_LIMITS.offerName} karakter.`}
-        error={touched && !nameOk ? "Ad en az 2 karakter olmalı." : undefined}
-      >
-        <Input
-          autoFocus
-          value={draft.name}
-          error={touched && !nameOk}
-          maxLength={ISTANBUL_LIMITS.offerName}
-          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-          placeholder={def.catalog[0]?.name}
-        />
-      </Field>
-      <Field
-        label="Açıklama"
-        hint={`${def.descriptionHint} ${draft.description.length}/${ISTANBUL_LIMITS.offerDescription}`}
-      >
-        <Textarea
-          rows={3}
-          value={draft.description}
-          maxLength={ISTANBUL_LIMITS.offerDescription}
-          onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-        />
-      </Field>
+      {priceOnly ? (
+        <p className="text-[16px] font-bold leading-snug text-ink">{draft.name}</p>
+      ) : (
+        <Field
+          label="Ad"
+          required
+          hint={`En az 2, en fazla ${ISTANBUL_LIMITS.offerName} karakter.`}
+          error={touched && !nameOk ? "Ad en az 2 karakter olmalı." : undefined}
+        >
+          <Input
+            autoFocus
+            value={draft.name}
+            error={touched && !nameOk}
+            maxLength={ISTANBUL_LIMITS.offerName}
+            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            placeholder="Örn. Su kayağı"
+          />
+        </Field>
+      )}
       <div className="flex flex-wrap items-start gap-4">
         <Field label="Fiyat" required error={touched && !priceOk ? "Fiyatı gir." : undefined}>
           <PriceInput value={draft.price} error={touched && !priceOk} onChange={(value) => setDraft({ ...draft, price: value })} />
         </Field>
-        {def.units.length > 1 ? (
+        {!priceOnly ? (
           <Field label="Fiyat birimi">
             <Select
               value={draft.unit}
               onChange={(e) => setDraft({ ...draft, unit: e.target.value as IstanbulOfferUnit })}
               className="w-[200px]"
             >
-              {def.units.map((u) => (
+              {ISTANBUL_OFFER_UNITS.map((u) => (
                 <option key={u} value={u}>
                   {ISTANBUL_OFFER_UNIT_LABELS[u]}
                 </option>
@@ -738,7 +704,7 @@ function OfferForm({
             </Select>
           </Field>
         ) : (
-          <p className="pt-[42px] text-[14px] text-gray-500">{ISTANBUL_OFFER_UNIT_LABELS[def.units[0] as IstanbulOfferUnit]}</p>
+          <p className="pt-[42px] text-[14px] text-gray-500">{ISTANBUL_OFFER_UNIT_LABELS[draft.unit]}</p>
         )}
       </div>
       <div className="flex justify-end gap-2 pt-1">
@@ -759,8 +725,52 @@ function OfferForm({
   );
 }
 
+/** Hazır menü ya da paketin içeriği: kapalı gelir, kaptan açıp okur; düzenlenmez. */
+function OfferContent({ kind, name }: { kind: IstanbulOfferKind; name: string }) {
+  const content = istanbulOfferContent(kind, name);
+  if (!content) return null;
+  return (
+    <details className="group mt-1.5 w-full">
+      <summary
+        aria-label={`${name}: içeriği gör`}
+        className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13.5px] font-semibold text-brand-600 hover:underline [&::-webkit-details-marker]:hidden"
+      >
+        İçeriği gör
+        <FontAwesomeIcon icon={faChevronDown} className="text-[10px] transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="mt-3 space-y-3 pb-1 text-[14px] leading-relaxed">
+        {content.sections.length > 0 ? (
+          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {content.sections.map((s) => (
+              <div key={s.title}>
+                <dt className="font-bold text-ink">{s.title}</dt>
+                <dd className="text-gray-600">{s.items.join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        {content.note ? (
+          <p className="text-gray-500">
+            <span className="font-semibold">Misafirin gördüğü not:</span> {content.note}
+          </p>
+        ) : null}
+      </div>
+    </details>
+  );
+}
+
 /** Hazır listedeki bir hizmet: fiyat yazılır, "Ekle" ile kaptanın listesine geçer. */
-function CatalogRow({ item, disabled, onAdd }: { item: CatalogItem; disabled: boolean; onAdd: (price: number) => void }) {
+function CatalogRow({
+  kind,
+  item,
+  disabled,
+  onAdd,
+}: {
+  kind: IstanbulOfferKind;
+  item: CatalogItem;
+  disabled: boolean;
+  onAdd: (price: number) => void;
+}) {
   const [price, setPrice] = useState("");
   const value = toNumber(price);
   const ok = value != null && value >= 0;
@@ -795,6 +805,7 @@ function CatalogRow({ item, disabled, onAdd }: { item: CatalogItem; disabled: bo
           Ekle
         </Button>
       </div>
+      <OfferContent kind={kind} name={item.name} />
     </li>
   );
 }
@@ -815,10 +826,11 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
   const total = lists.menus.length + lists.packages.length + lists.extras.length;
   const full = items.length >= ISTANBUL_LIMITS.offersPerKind;
   const usedNames = new Set(items.map((i) => lower(i.name)));
+  const catalogNames = new Set(def.catalog.map((c) => c.name));
   const suggestions = def.catalog.filter((c) => !usedNames.has(lower(c.name)));
 
   function startNew() {
-    setDraft({ id: null, name: "", description: "", price: "", unit: def.units[0] as IstanbulOfferUnit });
+    setDraft({ id: null, name: "", price: "", unit: "booking" });
   }
 
   function submitDraft() {
@@ -826,7 +838,8 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
     const offer: IstanbulOffer = {
       id: draft.id ?? newOfferId(),
       name: draft.name.trim(),
-      description: draft.description.trim(),
+      // Eski kayıtlarda kaptanın yazdığı açıklama korunur; yeni kayıtta açıklama yoktur.
+      description: items.find((o) => o.id === draft.id)?.description ?? "",
       price: toNumber(draft.price) ?? 0,
       unit: draft.unit,
     };
@@ -847,7 +860,7 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
   return (
     <Screen
       title="Menü, paket ve ekstra hizmetlerin"
-      description="Misafir rezervasyon yaparken bunları tura ekleyebilir. Hazır listeden fiyatını yazıp ekleyebilir ya da kendininkini oluşturabilirsin. Şimdi boş bırakıp sonra da ekleyebilirsin."
+      description="Misafir rezervasyon yaparken bunları tura ekleyebilir. Listeden sunduklarını seç, fiyatını yaz. Şimdi boş bırakıp sonra da ekleyebilirsin."
       goBack={goBack}
       busy={busy}
       disabled={draft !== null}
@@ -889,7 +902,13 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
           {items.map((offer) =>
             draft?.id === offer.id ? (
               <li key={offer.id}>
-                <OfferForm kind={kind} draft={draft} setDraft={setDraft} onSubmit={submitDraft} onCancel={() => setDraft(null)} />
+                <OfferForm
+                  draft={draft}
+                  priceOnly={kind !== "extras" || catalogNames.has(offer.name)}
+                  setDraft={setDraft}
+                  onSubmit={submitDraft}
+                  onCancel={() => setDraft(null)}
+                />
               </li>
             ) : (
               <li key={offer.id} className="rounded-2xl border border-gray-200 p-4 sm:p-5">
@@ -905,7 +924,7 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
                       aria-label={`${offer.name}: düzenle`}
                       disabled={draft !== null}
                       onClick={() =>
-                        setDraft({ id: offer.id, name: offer.name, description: offer.description ?? "", price: String(offer.price), unit: offer.unit })
+                        setDraft({ id: offer.id, name: offer.name, price: String(offer.price), unit: offer.unit })
                       }
                       className="grid h-9 w-9 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-ink disabled:opacity-40"
                     >
@@ -922,35 +941,25 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
                     </button>
                   </div>
                 </div>
-                {offer.description ? (
-                  <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-gray-500">{offer.description}</p>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={draft !== null}
-                    onClick={() =>
-                      setDraft({ id: offer.id, name: offer.name, description: "", price: String(offer.price), unit: offer.unit })
-                    }
-                    className="mt-1 text-[13.5px] font-semibold text-brand-600 hover:underline disabled:opacity-40"
-                  >
-                    Açıklama ekle
-                  </button>
-                )}
+                <OfferContent kind={kind} name={offer.name} />
+                {kind !== "extras" && offer.description && !catalogNames.has(offer.name) ? (
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-gray-500">{offer.description}</p>
+                ) : null}
               </li>
             )
           )}
           {draft && draft.id === null ? (
             <li>
-              <OfferForm kind={kind} draft={draft} setDraft={setDraft} onSubmit={submitDraft} onCancel={() => setDraft(null)} />
+              <OfferForm draft={draft} priceOnly={false} setDraft={setDraft} onSubmit={submitDraft} onCancel={() => setDraft(null)} />
             </li>
           ) : null}
         </ul>
 
-        {!draft && !full ? (
+        {kind === "extras" && !draft && !full ? (
           <div className="mt-4">
             <Button variant="secondary" onClick={startNew}>
               <FontAwesomeIcon icon={faPlus} className="text-[13px]" aria-hidden />
-              Kendi {def.singular === "ekstra" ? "ekstranı" : def.singular === "paket" ? "paketini" : "menünü"} yaz
+              Listede olmayan bir ekstra ekle
             </Button>
           </div>
         ) : null}
@@ -963,11 +972,11 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
         <section className="rounded-2xl bg-cream/70 p-5 sm:p-6">
           <h3 className="text-[16px] font-bold text-ink">Hazır listeden ekle</h3>
           <p className="mt-1 text-[14px] leading-relaxed text-gray-500">
-            Sunduğun hizmetin fiyatını yaz, “Ekle”ye bas. Adını ve açıklamasını sonra listenden düzenleyebilirsin.
+            Sunduğun hizmetin fiyatını yaz, “Ekle”ye bas. Fiyatı sonra listenden değiştirebilirsin.
           </p>
           <ul className="mt-3 divide-y divide-gray-200/80">
             {suggestions.map((item) => (
-              <CatalogRow key={`${kind}-${item.name}`} item={item} disabled={draft !== null} onAdd={(price) => addFromCatalog(item, price)} />
+              <CatalogRow key={`${kind}-${item.name}`} kind={kind} item={item} disabled={draft !== null} onAdd={(price) => addFromCatalog(item, price)} />
             ))}
           </ul>
         </section>
@@ -982,7 +991,7 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
 
 /** Kaptan yalnız ödeme şeklini görür; açıklama ya da örnek hesap yazılmaz. */
 const DEPOSIT_LABELS: Record<IstanbulDepositChoice, string> = {
-  percent_20: "20'ye 80",
+  percent_20: "%20 ön ödeme, %80 kapıda ödeme",
   full: "Tam ödeme",
 };
 

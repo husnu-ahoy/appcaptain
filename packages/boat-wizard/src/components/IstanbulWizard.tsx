@@ -91,7 +91,7 @@ export function IstanbulWizard({
   config,
   setBoat,
   reload,
-  exitHref = "/boats",
+  exitHref = "/teknelerim",
   homeHref,
   homeLabel,
   notice,

@@ -21,7 +21,7 @@ export function boatRejected(opts: { boatTitle: string; reason: string }): Rende
       "Aşağıdaki gerekçeye göre ilanını düzenleyip yeniden incelemeye gönderebilirsin.",
     ],
     quote: { label: "Gerekçe", text: opts.reason },
-    button: { label: "İlanlarım", url: captainUrl("/boats") },
+    button: { label: "İlanlarım", url: captainUrl("/teknelerim") },
     footer: CAPTAIN_FOOTER,
   });
 }
@@ -32,7 +32,7 @@ export function boatApproved(opts: { boatTitle: string }): RenderedEmail {
     heading: "İlanın yayında",
     greeting: "Merhaba kaptan,",
     paragraphs: [`${opts.boatTitle} ilanını inceledik ve onayladık. İlanın artık yayında; misafirler rezervasyon talebi gönderebilir.`],
-    button: { label: "İlanlarım", url: captainUrl("/boats") },
+    button: { label: "İlanlarım", url: captainUrl("/teknelerim") },
     footer: CAPTAIN_FOOTER,
   });
 }

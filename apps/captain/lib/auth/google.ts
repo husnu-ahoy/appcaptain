@@ -37,6 +37,7 @@ export async function startGoogleSignIn(redirect: string | null): Promise<void> 
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
+      // Supabase'de izinli dönüş adresi bu; /login, sorgusuyla birlikte /giris'e yönlenir (lib/old-paths.mjs).
       redirectTo: `${window.location.origin}/login?${RETURN_FLAG}=1`,
       queryParams: { prompt: "select_account" },
     },

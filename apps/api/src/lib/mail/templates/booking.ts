@@ -67,7 +67,7 @@ export function captainNewRequest(b: BookingMailData): RenderedEmail {
     ],
     details: details(b, { withGuest: true, priceLabel: "Tahmini tutar" }),
     quote: b.message ? { label: "Misafirin notu", text: b.message } : undefined,
-    button: { label: "Talebi incele", url: captainUrl("/bookings") },
+    button: { label: "Talebi incele", url: captainUrl("/rezervasyonlar") },
     footer: CAPTAIN_FOOTER,
   });
 }
@@ -129,7 +129,7 @@ export function captainCancelled(b: BookingMailData): RenderedEmail {
     greeting: hello(b.captainName, "kaptan"),
     paragraphs: [`${b.guestName} adına ${bookingWhen(b)} tarihli ${b.boatTitle} rezervasyonu Ahoy tarafından iptal edildi.`],
     details: [{ label: "Talep no", value: reference(b.id) }],
-    button: { label: "Rezervasyonlar", url: captainUrl("/bookings") },
+    button: { label: "Rezervasyonlar", url: captainUrl("/rezervasyonlar") },
     footer: CAPTAIN_FOOTER,
   });
 }

@@ -62,17 +62,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { profile } = await api.getProfile();
       if (!profile?.isComplete) {
-        router.replace("/profile/setup");
+        router.replace("/profil/bilgiler");
         return;
       }
       const { items } = await api.myBoats();
       if (items.length === 0) {
-        router.replace("/boats");
+        router.replace("/teknelerim");
         return;
       }
       router.replace("/");
     } catch {
-      router.replace("/boats");
+      router.replace("/teknelerim");
     }
   }, [router]);
 
@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return onSessionExpired(() => {
       rememberSignedOutReason("expired");
       clearSession();
-      router.replace("/login?expired=1");
+      router.replace("/giris?expired=1");
     });
   }, [clearSession, router]);
 
@@ -118,7 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .catch(() => {})
         .finally(() => {
           clearSession();
-          router.replace(`/login?expired=${reason}`);
+          router.replace(`/giris?expired=${reason}`);
         });
     };
     const check = () => {
@@ -179,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async signOut() {
         await logoutSession().catch(() => {});
         clearSession();
-        router.push("/login");
+        router.push("/giris");
       },
       redirectAfterAuth,
     }),

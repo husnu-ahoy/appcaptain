@@ -7,8 +7,8 @@ import { googleSignInAvailable, startGoogleSignIn } from "../../lib/auth/google"
 /** Giriş ve kayıt sayfalarının üstündeki iki sekme: aynı kutuda iki yol. */
 export function AuthTabs({ active }: { active: "login" | "signup" }) {
   const tabs = [
-    { id: "login", href: "/login", label: "Giriş yap" },
-    { id: "signup", href: "/signup", label: "Kayıt ol" },
+    { id: "login", href: "/giris", label: "Giriş yap" },
+    { id: "signup", href: "/kayit", label: "Kayıt ol" },
   ] as const;
   return (
     <nav aria-label="Giriş ya da kayıt" className="cp-tabs cp-auth-tabs">

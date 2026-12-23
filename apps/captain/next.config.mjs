@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
 import { contentSecurityPolicy } from "../../packages/config/csp.mjs";
 import { previewSiteOrigin } from "../../packages/config/preview.mjs";
+import { oldPathRedirects } from "./lib/old-paths.mjs";
 
 // Load env from the monorepo root so we keep a single .env file.
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -37,6 +38,9 @@ const nextConfig = {
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  async redirects() {
+    return oldPathRedirects;
   },
   outputFileTracingRoot: resolve(__dirname, "../.."),
   transpilePackages: ["@ahoy/ui", "@ahoy/shared", "@ahoy/boat-wizard"],

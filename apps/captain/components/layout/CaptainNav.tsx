@@ -44,19 +44,19 @@ interface NavLink {
 
 const PRIMARY: NavLink[] = [
   { key: "dashboard", label: "Ana Sayfa", href: "/", icon: "home" },
-  { key: "bookings", label: "Rezervasyonlar", href: "/bookings", icon: "calendar-check" },
-  { key: "calendar", label: "Takvim", href: "/calendar", icon: "calendar-days" },
-  { key: "messages", label: "Mesajlar", href: "/messages", icon: "messages-square" },
-  { key: "boats", label: "Teknelerim", href: "/boats", icon: "sailboat" },
-  { key: "experiences", label: "Deneyimlerim", href: "/experiences", icon: "star" },
+  { key: "bookings", label: "Rezervasyonlar", href: "/rezervasyonlar", icon: "calendar-check" },
+  { key: "calendar", label: "Takvim", href: "/takvim", icon: "calendar-days" },
+  { key: "messages", label: "Mesajlar", href: "/mesajlar", icon: "messages-square" },
+  { key: "boats", label: "Teknelerim", href: "/teknelerim", icon: "sailboat" },
+  { key: "experiences", label: "Deneyimlerim", href: "/deneyimlerim", icon: "star" },
 ];
 
 const SECONDARY: NavLink[] = [
-  { key: "payments", label: "Ödemeler", href: "/payments", icon: "wallet" },
-  { key: "discounts", label: "İndirimler", href: "/discounts", icon: "percent" },
-  { key: "profile", label: "Profil ayarları", href: "/profile", icon: "settings" },
-  { key: "password", label: "Şifre değiştir", href: "/profile/password", icon: "lock" },
-  { key: "legal", label: "Yasal", href: "/legal", icon: "scale" },
+  { key: "payments", label: "Ödemeler", href: "/odemeler", icon: "wallet" },
+  { key: "discounts", label: "İndirimler", href: "/indirimler", icon: "percent" },
+  { key: "profile", label: "Profil ayarları", href: "/profil", icon: "settings" },
+  { key: "password", label: "Şifre değiştir", href: "/profil/sifre", icon: "lock" },
+  { key: "legal", label: "Yasal", href: "/yasal", icon: "scale" },
 ];
 
 const SUPPORT_MAIL = "mailto:destek@ahoyboat.com?subject=Ahoy%20Kaptan%20Destek";
@@ -218,7 +218,7 @@ export function CaptainTopNav({ active }: { active: SidebarKey }) {
           </nav>
 
           <div className="cp-header-actions">
-            <Link href="/boats/new" className="cp-btn cp-btn--secondary cp-header-add">
+            <Link href="/teknelerim/yeni" className="cp-btn cp-btn--secondary cp-header-add">
               <Icon name="plus" />
               Tekne ekle
             </Link>
@@ -243,19 +243,19 @@ export function CaptainTopNav({ active }: { active: SidebarKey }) {
                   <p className="cp-menu-title">Bildirimler</p>
                   {notificationTotal === 0 ? <p className="cp-menu-text">Yeni bildirim yok.</p> : null}
                   {pendingBookings > 0 ? (
-                    <Link href="/bookings" className="cp-menu-item">
+                    <Link href="/rezervasyonlar" className="cp-menu-item">
                       <Icon name="calendar-check" />
                       <span>{pendingBookings} bekleyen rezervasyon talebi</span>
                     </Link>
                   ) : null}
                   {unreadMessages > 0 ? (
-                    <Link href="/messages" className="cp-menu-item">
+                    <Link href="/mesajlar" className="cp-menu-item">
                       <Icon name="messages-square" />
                       <span>{unreadMessages} okunmamış mesaj</span>
                     </Link>
                   ) : null}
                   <div className="cp-menu-sep" />
-                  <Link href="/messages" className="cp-menu-item">
+                  <Link href="/mesajlar" className="cp-menu-item">
                     <span className="cp-link">Mesajlara git</span>
                   </Link>
                 </div>
@@ -317,7 +317,7 @@ export function CaptainTopNav({ active }: { active: SidebarKey }) {
                 ) : null}
               </div>
             ) : (
-              <Link href="/login" className="cp-btn cp-btn--primary">
+              <Link href="/giris" className="cp-btn cp-btn--primary">
                 Giriş yap
               </Link>
             )}
@@ -362,7 +362,7 @@ export function CaptainTopNav({ active }: { active: SidebarKey }) {
               </a>
             </nav>
             <div className="cp-drawer-foot">
-              <Link href="/boats/new" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block">
+              <Link href="/teknelerim/yeni" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block">
                 <Icon name="plus" />
                 Tekne ekle
               </Link>

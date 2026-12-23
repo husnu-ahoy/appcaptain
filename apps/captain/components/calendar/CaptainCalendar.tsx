@@ -316,7 +316,7 @@ function EntryCard({ entry, busy, onRemove }: { entry: Entry; busy: boolean; onR
           </span>
           {b.totalPrice != null ? <span className="cp-cal-strong">{money(b.totalPrice, b.currency)}</span> : null}
         </div>
-        <Link href="/bookings" className="cp-link mt-3">
+        <Link href="/rezervasyonlar" className="cp-link mt-3">
           {pending ? "Talebi yanıtla" : "Rezervasyona git"}
           <Icon name="arrow-right" className="cp-icon--sm" />
         </Link>
@@ -1032,9 +1032,10 @@ export function BoatCalendar({
 
 // ─── Sayfa içeriği: tekne seçimi + veriler ──────────────────────────────────────────────────
 
-/** Varsayılan tekne: adresteki ?boat=, yoksa yayındaki ilk tekne, yoksa ilk tekne. */
+/** Varsayılan tekne: adresteki ?tekne= (eski bağlantılarda ?boat=), yoksa yayındaki ilk tekne, yoksa ilk tekne. */
 function defaultBoatId(boats: BoatListItem[]): string {
-  const wanted = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("boat") : null;
+  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const wanted = params?.get("tekne") ?? params?.get("boat") ?? null;
   if (wanted && boats.some((b) => b.id === wanted)) return wanted;
   const order = ["ACTIVE", "PENDING_REVIEW", "DRAFT", "REJECTED", "SUSPENDED"];
   return [...boats].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))[0]?.id ?? "";
@@ -1064,7 +1065,8 @@ export function CaptainCalendar({ boats }: { boats: BoatListItem[] }) {
       .then((b) => active && setBoat(b))
       .catch((err) => active && setBoatError(err instanceof ApiError ? err.message : "Tekne yüklenemedi."));
     const url = new URL(window.location.href);
-    url.searchParams.set("boat", boatId);
+    url.searchParams.delete("boat");
+    url.searchParams.set("tekne", boatId);
     window.history.replaceState(null, "", url.toString());
     return () => {
       active = false;

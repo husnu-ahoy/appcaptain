@@ -20,7 +20,7 @@ export function newMessageForCaptain(m: MessageMailData): RenderedEmail {
     greeting: hello(m.recipientName, "kaptan"),
     paragraphs: [`${m.senderName}, ${m.boatTitle ?? "ilanın"} hakkında sana mesaj gönderdi.`],
     quote: { label: m.senderName, text: excerpt(m.content, 600) },
-    button: { label: "Mesajı yanıtla", url: captainUrl("/messages") },
+    button: { label: "Mesajı yanıtla", url: captainUrl("/mesajlar") },
     footer: FOOTER,
   });
 }

@@ -216,7 +216,7 @@ const call = (method: "GET" | "POST" | "PATCH" | "PUT", url: string, opts: { tok
     headers: opts.token ? { authorization: `Bearer ${opts.token}` } : {},
     remoteAddress: `10.9.0.${++ip % 250}`,
   });
-const inviteTokenFrom = (text: string) => /activate#token=([A-Za-z0-9_.-]+)/.exec(text)?.[1];
+const inviteTokenFrom = (text: string) => /aktivasyon#token=([A-Za-z0-9_.-]+)/.exec(text)?.[1];
 
 function seedCaptain(over: Partial<FakeProfile> = {}) {
   const p = newProfile({ email: "kaptan@example.com", fullName: "Kemal Reis", ...over });
@@ -289,7 +289,7 @@ test("the invitation e-mail carries a one-week activation link, the boats and th
   assert.match(mail.text, /Yayında/);
   assert.match(mail.text, /7 gün geçerli/);
   assert.match(mail.html, /&lt;b&gt;kalın&lt;\/b&gt;/, "the note is escaped");
-  assert.ok(mail.html.includes("https://captain.example/activate#token="), "the token rides in the fragment");
+  assert.ok(mail.html.includes("https://captain.example/aktivasyon#token="), "the token rides in the fragment");
   assert.equal(mail.tags?.[0]?.value, "captain-invite");
 
   const token = inviteTokenFrom(mail.text)!;

@@ -2594,7 +2594,7 @@ export function DocumentsStep({ boat, config, reload, goBack }: StepProps) {
     (dt) => dt.key !== "amount_of_security_deposit"
   );
   const openPreview = () =>
-    window.open(`/boats/${boat.id}/preview`, "_blank", "noopener,noreferrer");
+    window.open(`/teknelerim/${boat.id}/onizleme`, "_blank", "noopener,noreferrer");
 
   return (
     <StepShell
@@ -2723,7 +2723,7 @@ export function PreviewStep({ boat, goBack, listingPreview }: StepProps) {
           <BackButton onClick={goBack} show />
           <Button size="lg"
             variant="outline"
-            onClick={() => window.open(`/boats/${boat.id}/preview`, "_blank", "noopener,noreferrer")}
+            onClick={() => window.open(`/teknelerim/${boat.id}/onizleme`, "_blank", "noopener,noreferrer")}
           >
             <FontAwesomeIcon icon={faEye} className="text-[14px]" aria-hidden />
             Yeni sekmede aç

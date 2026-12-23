@@ -521,6 +521,19 @@ body:has(.sh-co:not(.is-done)) .sh-nav.sh-nav--home:not(.sh-nav--compact):not(.s
 .sh-co-extra-price { flex-shrink: 0; text-align: right; }
 .sh-co-extra-price b { display: block; font-size: 15px; font-weight: 700; color: var(--sh-ink); }
 .sh-co-extra-price small { display: block; font-size: 12.5px; color: var(--co-muted); }
+/* İçeriği olan menü ve paketler: çerçeve satırın tamamında, içerik altında açılır. */
+.sh-co-extras li.has-more { border: 1px solid var(--co-line); border-radius: 14px; background: #fff; }
+.sh-co-extras li.has-more:hover { border-color: #B0B0B0; }
+.sh-co-extras li.has-more.is-on { border-color: var(--sh-navy); background: #EDF8FC; box-shadow: inset 0 0 0 1px var(--sh-navy); }
+.sh-co-extras li.has-more .sh-co-extra { border: 0 !important; background: none !important; box-shadow: none !important; padding-bottom: 4px; }
+.sh-co-more { padding: 0 16px 14px 50px; font-size: 14px; line-height: 20px; color: var(--co-muted); }
+.sh-co-more summary { width: fit-content; cursor: pointer; font-weight: 600; color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.sh-co-more summary::-webkit-details-marker { display: none; }
+.sh-co-more summary:focus-visible { outline: 2px solid var(--sh-ink); outline-offset: 2px; }
+.sh-co-more dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 24px; margin: 12px 0 0; }
+.sh-co-more dt { font-weight: 600; color: var(--sh-ink); }
+.sh-co-more dd { margin: 0; }
+.sh-co-more p { margin: 12px 0 0; font-size: 13.5px; }
 
 .sh-co-reassure { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--co-muted); }
 .sh-co-reassure svg { flex-shrink: 0; margin-top: 2px; color: var(--sh-navy); }

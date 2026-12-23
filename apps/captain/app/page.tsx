@@ -77,7 +77,7 @@ function BookingRow({ booking, today }: { booking: BookingDTO; today: string }) 
   const pending = booking.status === BookingStatus.PENDING;
   return (
     <li>
-      <Link href="/bookings" className="cp-row">
+      <Link href="/rezervasyonlar" className="cp-row">
         <DateMark day={d} month={MONTHS_SHORT[m! - 1]} />
         <span className="cp-row-main">
           <span className="cp-row-title">
@@ -130,7 +130,7 @@ function BookingsCard({ bookings, today, loading, failed }: { bookings: BookingD
   const list = (tab === "pending" ? pending : upcoming).slice(0, 5);
 
   return (
-    <Section title="Rezervasyonlar" action={<TextLink href="/bookings">Tümünü gör</TextLink>}>
+    <Section title="Rezervasyonlar" action={<TextLink href="/rezervasyonlar">Tümünü gör</TextLink>}>
       <Tabs
         label="Rezervasyonlar"
         value={tab}
@@ -184,7 +184,7 @@ function BoatsCard({ boats }: { boats: BoatListItem[] | null }) {
   return (
     <Section
       title="Teknelerin"
-      action={boats && boats.length > 0 ? <TextLink href="/boats">Tümü ({boats.length})</TextLink> : null}
+      action={boats && boats.length > 0 ? <TextLink href="/teknelerim">Tümü ({boats.length})</TextLink> : null}
     >
       {boats === null ? (
         <SkeletonRows count={2} />
@@ -193,7 +193,7 @@ function BoatsCard({ boats }: { boats: BoatListItem[] | null }) {
           title="İlk tekneni ekle"
           text="Birkaç adımda ilanını hazırla; ekibimiz inceledikten sonra yayına alınır."
           action={
-            <ButtonLink href="/boats/new" variant="primary" icon="plus">
+            <ButtonLink href="/teknelerim/yeni" variant="primary" icon="plus">
               Tekne ekle
             </ButtonLink>
           }
@@ -214,7 +214,7 @@ function BoatsCard({ boats }: { boats: BoatListItem[] | null }) {
                   : STATUS_LABELS[b.status];
             return (
               <li key={b.id}>
-                <Link href={`/boats/${b.id}`} className="cp-row">
+                <Link href={`/teknelerim/${b.id}`} className="cp-row">
                   <BoatThumb boat={b} />
                   <span className="cp-row-main">
                     <span className="cp-row-title">
@@ -283,10 +283,10 @@ function DashboardContent() {
         title={<>Merhaba, {firstName(user?.fullName, user?.email)}</>}
         actions={
           <>
-            <ButtonLink href="/calendar" icon="calendar-days">
+            <ButtonLink href="/takvim" icon="calendar-days">
               Takvim
             </ButtonLink>
-            <ButtonLink href="/boats" icon="sailboat">
+            <ButtonLink href="/teknelerim" icon="sailboat">
               Teknelerim
             </ButtonLink>
           </>
@@ -295,9 +295,9 @@ function DashboardContent() {
 
       <Overview
         items={[
-          { label: "Onay bekleyen talep", value: bookingsFailed ? null : pendingCount, href: "/bookings", hint: "Yanıtla", attention: true },
-          { label: "Yaklaşan rezervasyon", value: bookingsFailed ? null : upcomingCount, href: "/calendar", hint: "Takvimde gör" },
-          { label: "Yayındaki tekne", value: liveCount, href: "/boats", hint: "Teknelerim" },
+          { label: "Onay bekleyen talep", value: bookingsFailed ? null : pendingCount, href: "/rezervasyonlar", hint: "Yanıtla", attention: true },
+          { label: "Yaklaşan rezervasyon", value: bookingsFailed ? null : upcomingCount, href: "/takvim", hint: "Takvimde gör" },
+          { label: "Yayındaki tekne", value: liveCount, href: "/teknelerim", hint: "Teknelerim" },
         ]}
       />
 
@@ -307,7 +307,7 @@ function DashboardContent() {
           <BoatsCard boats={boats} />
           <div className="cp-section">
             <Callout
-              href="/calendar"
+              href="/takvim"
               icon="calendar-days"
               title="Müsait olmadığın günler mi var?"
               text="Takvimden kapat; misafirler o günlere istek gönderemez."

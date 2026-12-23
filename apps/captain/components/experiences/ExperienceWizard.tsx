@@ -182,7 +182,7 @@ export function ExperienceWizard({ experienceId }: { experienceId: string }) {
     try {
       const next = await api.submitExperience(experience.id);
       setExperience(next);
-      router.push("/experiences");
+      router.push("/deneyimlerim");
     } catch (err) {
       setSubmitError(err instanceof ApiError ? err.message : "Gönderilemedi");
     } finally {
@@ -205,7 +205,7 @@ export function ExperienceWizard({ experienceId }: { experienceId: string }) {
         <CaptainTopNav active="experiences" />
         <main className="cp-exp-main">
           <Alert variant="danger">{error ?? "Deneyim bulunamadı"}</Alert>
-          <Button variant="link" className="mt-6" onClick={() => router.push("/experiences")}>
+          <Button variant="link" className="mt-6" onClick={() => router.push("/deneyimlerim")}>
             Deneyimlerime dön
           </Button>
         </main>
@@ -234,7 +234,7 @@ export function ExperienceWizard({ experienceId }: { experienceId: string }) {
           currentId={active}
           onSelect={(id) => setActive(id as ExperienceStep)}
           actions={
-            <Button variant="secondary" onClick={() => router.push("/experiences")}>
+            <Button variant="secondary" onClick={() => router.push("/deneyimlerim")}>
               <span className="sm:hidden">Çık</span>
               <span className="hidden sm:inline">Listeye dön</span>
             </Button>

@@ -66,7 +66,7 @@ beforeEach(() => {
 
 let ip = 0;
 const post = (url: string, payload: unknown) => app.inject({ method: "POST", url, payload: payload as object, remoteAddress: `10.7.0.${++ip}` });
-const tokenFrom = (text: string) => /reset-password#token=([A-Za-z0-9_.-]+)/.exec(text)?.[1];
+const tokenFrom = (text: string) => /sifre-yenile#token=([A-Za-z0-9_.-]+)/.exec(text)?.[1];
 
 test("tokens are signed and expire", () => {
   const token = reset.issueResetToken({ id: captain.id, passwordHash: captain.passwordHash }, 1_000);
@@ -90,7 +90,7 @@ test("forgot-password answers the same for any address and mails only real capta
   assert.equal(resend.sent.length, 1);
   const mail = resend.sent[0]!.body;
   assert.deepEqual(mail.to, ["kaptan@example.com"]);
-  assert.ok(mail.html.includes('href="https://captain.example/reset-password#token='), "the token rides in the fragment");
+  assert.ok(mail.html.includes('href="https://captain.example/sifre-yenile#token='), "the token rides in the fragment");
   assert.ok(tokenFrom(mail.text));
 });
 

@@ -6,10 +6,10 @@ import { Protected } from "../protected";
 import { CaptainTopNav, type SidebarKey } from "./CaptainNav";
 
 const LEGAL_LINKS = [
-  { href: "/legal/terms", label: "Kullanım Koşulları" },
-  { href: "/legal/privacy", label: "Gizlilik" },
-  { href: "/legal/kvkk", label: "KVKK" },
-  { href: "/legal/cookies", label: "Çerezler" },
+  { href: "/yasal/kullanim-kosullari", label: "Kullanım Koşulları" },
+  { href: "/yasal/gizlilik", label: "Gizlilik" },
+  { href: "/yasal/kvkk", label: "KVKK" },
+  { href: "/yasal/cerezler", label: "Çerezler" },
 ];
 
 /**

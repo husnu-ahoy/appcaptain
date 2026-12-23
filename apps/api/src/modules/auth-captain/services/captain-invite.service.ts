@@ -73,7 +73,7 @@ export async function sendCaptainInvite(
       ...captainAccountInvite({
         name: profile.fullName,
         email: profile.email,
-        url: captainUrl(`/activate#token=${token}`),
+        url: captainUrl(`/aktivasyon#token=${token}`),
         validDays: INVITE_DAYS,
         boats: profile.boats,
         note: opts.note,

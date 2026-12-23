@@ -164,7 +164,7 @@ describe("booking e-mails", () => {
     }
     assert.ok(guest.body.html.includes('href="https://web.example/rezervasyonlarim"'));
     assert.ok(guest.body.text.includes("Bu aşamada hiçbir ödeme alınmadı"));
-    assert.ok(captain.body.html.includes('href="https://captain.example/bookings"'));
+    assert.ok(captain.body.html.includes('href="https://captain.example/rezervasyonlar"'));
     assert.ok(captain.body.html.includes("Merhaba Kemal,"));
     assert.ok(!captain.body.html.includes("ayse@example.com"), "the guest's address is not handed to the captain");
   });
@@ -233,7 +233,7 @@ describe("message e-mails", () => {
     assert.equal(resend.sent[0]!.body.subject, "Ayşe sana yazdı: Mavi Rüya");
     assert.equal(resend.sent[0]!.headers["idempotency-key"], "message:m1");
     assert.ok(resend.sent[0]!.body.html.includes("Saat kaçta &lt;buluşuyoruz&gt;?"));
-    assert.ok(resend.sent[0]!.body.html.includes('href="https://captain.example/messages"'));
+    assert.ok(resend.sent[0]!.body.html.includes('href="https://captain.example/mesajlar"'));
 
     resend.sent.length = 0;
     history([msg("m1", "GUEST", 0), msg("m2", "CAPTAIN", 3)]);
@@ -250,7 +250,7 @@ describe("admin e-mails and the public support form", () => {
     assert.equal(await legacy.sendBoatRejectionEmail({ to: "kaptan@example.com", boatTitle: HOSTILE_TITLE, rejectionReason: "<a href=//evil>tıkla</a>" }), true);
     const { html: body } = resend.sent[0]!.body;
     assert.ok(!body.includes("<img src=x") && !body.includes("<a href=//evil>"));
-    assert.ok(body.includes('href="https://captain.example/boats"'));
+    assert.ok(body.includes('href="https://captain.example/teknelerim"'));
   });
 
   test("the guest password-reset e-mail points to the web, not a dead token link", async () => {

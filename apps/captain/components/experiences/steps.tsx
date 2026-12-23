@@ -1071,7 +1071,7 @@ export function MediaStep({ experience, onSaved }: ExperienceStepProps) {
         try {
           const submitted = await api.submitExperience(experience.id);
           onSaved(submitted);
-          router.push("/experiences");
+          router.push("/deneyimlerim");
         } catch (err) {
           setError(err instanceof ApiError ? err.message : "İncelemeye gönderilemedi");
         } finally {

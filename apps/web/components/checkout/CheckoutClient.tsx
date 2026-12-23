@@ -22,6 +22,7 @@ import {
 import {
   ISTANBUL_OFFER_UNIT_LABELS,
   istanbulBookableOffers,
+  istanbulOfferContent,
   istanbulServiceFee,
   isIstanbulBoat,
   readIstanbulProfile,
@@ -528,8 +529,9 @@ export default function CheckoutClient({ boat, search }: Props) {
               <ul>
                 {list.map(o => {
                   const on = picked.includes(o.id)
+                  const content = istanbulOfferContent(kind, o.name)
                   return (
-                    <li key={o.id}>
+                    <li key={o.id} className={content ? `has-more${on ? ' is-on' : ''}` : undefined}>
                       <label className={`sh-co-extra${on ? ' is-on' : ''}`}>
                         <input
                           type="checkbox"
@@ -538,13 +540,29 @@ export default function CheckoutClient({ boat, search }: Props) {
                         />
                         <span className="sh-co-extra-text">
                           <b>{o.name}</b>
-                          {o.description ? <small>{o.description}</small> : null}
+                          {kind !== 'extras' && !content && o.description ? <small>{o.description}</small> : null}
                         </span>
                         <span className="sh-co-extra-price">
                           <b>{price ? formatMoney(o.price, price.currency) : o.price}</b>
                           <small>{ISTANBUL_OFFER_UNIT_LABELS[o.unit]}</small>
                         </span>
                       </label>
+                      {content && (
+                        <details className="sh-co-more">
+                          <summary aria-label={`${o.name}: içeriği gör`}>İçeriği gör</summary>
+                          {content.sections.length > 0 && (
+                            <dl>
+                              {content.sections.map(s => (
+                                <div key={s.title}>
+                                  <dt>{s.title}</dt>
+                                  <dd>{s.items.join(', ')}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          )}
+                          {content.note && <p>{content.note}</p>}
+                        </details>
+                      )}
                     </li>
                   )
                 })}

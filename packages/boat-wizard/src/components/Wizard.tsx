@@ -79,7 +79,7 @@ export interface WizardProps {
 
 export function Wizard({
   boatId,
-  exitHref = "/boats",
+  exitHref = "/teknelerim",
   exitLabel = "Teknelerime dön",
   homeHref,
   homeLabel,

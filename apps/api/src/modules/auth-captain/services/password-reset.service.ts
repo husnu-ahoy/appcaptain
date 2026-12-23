@@ -121,7 +121,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
     tag: "captain-password-reset",
     ...captainPasswordReset({
       name: profile.fullName,
-      url: captainUrl(`/reset-password#token=${token}`),
+      url: captainUrl(`/sifre-yenile#token=${token}`),
       validMinutes: RESET_TTL_MS / 60_000,
     }),
   });

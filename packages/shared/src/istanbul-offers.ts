@@ -1,0 +1,135 @@
+/**
+ * İstanbul teknelerinin hazır menü ve paketleri. İçerik sabittir: kaptan yalnız fiyat verir,
+ * hem kaptan hem misafir aynı içeriği görür. Kayıtta yalnız ad durur, içerik addan bulunur;
+ * bu yüzden bir adı değiştirmek eski kayıtların içeriğini koparır.
+ */
+import type { IstanbulOfferKind } from "./istanbul";
+
+export interface IstanbulOfferContent {
+  sections: ReadonlyArray<{ title: string; items: readonly string[] }>;
+  /** Misafire yazılmış kısa not. */
+  note?: string;
+}
+
+const section = (title: string, ...items: string[]) => ({ title, items });
+
+const EXTRA_GUESTS =
+  "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.";
+const MAIN_CHOICE = "Ana yemek seçimini rezervasyondan sonra kaptana bildirirsin.";
+const LASER =
+  "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.";
+
+const WELCOME = section("Hoş geldin kokteyli", "Cips", "Karışık çerez", "Krudite");
+const SOFT_DRINKS = section("İçecek", "Alkolsüz içecekler");
+const UNLIMITED_SOFT_DRINKS = section("İçecek", "Sınırsız alkolsüz içecek");
+const SHARED_FRUIT = section("Tatlı", "Meyve tabağı (masalara serpme)");
+
+/** Izgara ve balık menüleri yalnız ana yemekte ayrılır. */
+const grillMenu = (main: string): IstanbulOfferContent => ({
+  sections: [
+    section("Mezeler", "Haydari", "Şakşuka", "Acılı ezme", "Süzme yoğurt", "Humus"),
+    section("Ara sıcaklar", "Sigara böreği", "Patates kızartması"),
+    section("Salata", "Mevsim salatası"),
+    section("Ana yemek", main),
+    section("Tatlı", "Meyve tabağı"),
+    SOFT_DRINKS,
+  ],
+  note: `Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. ${EXTRA_GUESTS}`,
+});
+
+const LASER_SHOW = "Boğaz'da lazer gösterisi (volkanlar eşliğinde)";
+const DECORATION = "Masa ve balon süsleme";
+const SHOOTING = "Fotoğraf ve video çekimi (en fazla 2 saat)";
+const CEREMONY = "Volkanlı karşılama seremonisi";
+const proposal = (...items: string[]): IstanbulOfferContent => ({ sections: [section("Paket içeriği", ...items)], note: LASER });
+
+/** Kaptanın listesinde görünen sırayla. */
+export const ISTANBUL_MENU_CONTENTS: Readonly<Record<string, IstanbulOfferContent>> = {
+  "Klasik Yemek Menü": {
+    sections: [
+      WELCOME,
+      section(
+        "Ordövr tabağı",
+        "Kısır",
+        "Patates salatası",
+        "Acılı ezme",
+        "Şakşuka",
+        "Havuç tarator",
+        "Haydari",
+        "Domates söğüş",
+        "Salatalık söğüş"
+      ),
+      section("Ana yemek", "Tereyağlı pilav eşliğinde tavuk ızgara, köfte ızgara ya da mevsim balığı ızgara"),
+      UNLIMITED_SOFT_DRINKS,
+    ],
+    note: `${MAIN_CHOICE} ${EXTRA_GUESTS}`,
+  },
+  "Lüks Balık Menü": grillMenu("Levrek ızgara"),
+  "Lüks İftar Menü": {
+    sections: [
+      section(
+        "İftariyelikler",
+        "Ekmek ve pide çeşitleri",
+        "Beyaz peynir",
+        "Burgu peynir",
+        "Pastırma",
+        "Hurma",
+        "Domates söğüş",
+        "Salatalık söğüş"
+      ),
+      section("Çorba", "Süzme mercimek çorbası ya da düğün çorbası"),
+      section("Ara sıcak", "Pastırmalı paçanga böreği"),
+      section("Mezeler", "Şakşuka", "Zeytinyağlı yaprak sarma", "Patates salatası"),
+      section("Salata", "Mevsim salatası (kişi başı)"),
+      section("Ana yemek", "Hünkar beğendi ya da çoban kavurma"),
+      section("Tatlı", "Mevsim meyveleri ya da Türk tatlıları"),
+      section("İçecek", "Sınırsız çay ve meşrubat"),
+    ],
+    note: `${MAIN_CHOICE} ${EXTRA_GUESTS}`,
+  },
+  "Serpme Kahvaltı": {
+    sections: [],
+    note: `Kahvaltının içeriği tedarik durumuna göre değişebilir. ${EXTRA_GUESTS}`,
+  },
+  "Klasik Kokteyl Menü": {
+    sections: [
+      WELCOME,
+      section("Kokteyl", "Kuruyemiş", "Sigara böreği", "Mitite köfte", "Nugget"),
+      SHARED_FRUIT,
+      UNLIMITED_SOFT_DRINKS,
+    ],
+    note: EXTRA_GUESTS,
+  },
+  "Karışık Izgara Menü": grillMenu("Karışık ızgara (tavuk ve köfte)"),
+  "Mevsim Balığı Izgara Menü": grillMenu("Mevsim balığı ızgara"),
+  "Tavuk Izgara Menü": grillMenu("Tavuk ızgara"),
+  "Dana Antrikot Menü": grillMenu("Dana antrikot"),
+  "Kokteyl Menü": {
+    sections: [section("Kokteyl", "Cips", "Çerez", "Kuruyemiş", "Meyve tabağı"), SOFT_DRINKS],
+    note: EXTRA_GUESTS,
+  },
+  "Ekonomik Kokteyl Menü": {
+    sections: [section("Kokteyl", "Cips", "Çerez", "Krudite", "Kuruyemiş"), SHARED_FRUIT, UNLIMITED_SOFT_DRINKS],
+    note: EXTRA_GUESTS,
+  },
+  "Lüks Kokteyl Menü": {
+    sections: [section("Kokteyl", "Cips", "Çerez", "Kuruyemiş", "Meyve tabağı", "Sigara böreği"), SOFT_DRINKS],
+    note: EXTRA_GUESTS,
+  },
+};
+
+export const ISTANBUL_PACKAGE_CONTENTS: Readonly<Record<string, IstanbulOfferContent>> = {
+  "Lüks Evlilik Teklifi Paketi": proposal(LASER_SHOW, DECORATION, SHOOTING, CEREMONY, "Gül buketi"),
+  "Klasik Evlilik Teklifi Paketi": proposal(LASER_SHOW, DECORATION, SHOOTING, CEREMONY),
+  "Ekonomik Evlilik Teklifi Paketi": proposal(LASER_SHOW, DECORATION),
+  "Bekarlığa Veda Süsleme Paketi": {
+    sections: [section("Paket içeriği", "Bride To Be balonları", "Masa ve balon süsleme")],
+    note: "Süslemenin ayrıntılarını rezervasyondan sonra kaptanla konuşursun. Farklı bir süsleme istersen ücreti ayrıca belirlenir.",
+  },
+};
+
+/** Hazır menünün ya da paketin içeriği; kaptanın eskiden kendi yazdığı kayıtlarda ve ekstralarda null. */
+export function istanbulOfferContent(kind: IstanbulOfferKind, name: string): IstanbulOfferContent | null {
+  const list = kind === "menus" ? ISTANBUL_MENU_CONTENTS : kind === "packages" ? ISTANBUL_PACKAGE_CONTENTS : {};
+  return Object.hasOwn(list, name) ? (list[name] ?? null) : null;
+}

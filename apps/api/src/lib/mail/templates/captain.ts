@@ -27,7 +27,7 @@ export function captainPasswordChanged(opts: { name: string | null }): RenderedE
       "Ahoy kaptan hesabının şifresi az önce değiştirildi ve açık oturumların kapatıldı.",
       "Bu değişikliği sen yapmadıysan hemen destek ekibimize yaz.",
     ],
-    button: { label: "Giriş yap", url: captainUrl("/login") },
+    button: { label: "Giriş yap", url: captainUrl("/giris") },
     footer: "Bu e-postayı kaptan hesabının güvenliğiyle ilgili olduğu için aldın.",
   });
 }
@@ -42,7 +42,7 @@ export function captainWelcome(opts: { name: string | null }): RenderedEmail {
       "Kaptan hesabın hazır. İlk ilanını oluşturup incelemeye gönderdiğinde ekibimiz kontrol eder; onaylanınca ilanın yayına girer ve misafirler rezervasyon talebi gönderebilir.",
       "Rezervasyon talepleri ve misafir mesajları geldiğinde sana e-postayla haber vereceğiz.",
     ],
-    button: { label: "İlanını oluştur", url: captainUrl("/boats/new") },
+    button: { label: "İlanını oluştur", url: captainUrl("/teknelerim/yeni") },
     footer: "Bu e-postayı Ahoy'da kaptan hesabı açtığın için aldın.",
   });
 }
@@ -97,7 +97,7 @@ export function captainAccountInvite(opts: {
     button: { label: "Şifreni belirle ve giriş yap", url: opts.url },
     notes: [
       `Bağlantı ${opts.validDays} gün geçerli ve yalnızca bir kez kullanılabilir.`,
-      `Süresi dolarsa giriş sayfasındaki "Şifremi unuttum" ile yeni bağlantı isteyebilirsin: ${captainUrl("/forgot-password")}`,
+      `Süresi dolarsa giriş sayfasındaki "Şifremi unuttum" ile yeni bağlantı isteyebilirsin: ${captainUrl("/sifremi-unuttum")}`,
     ],
     footer:
       opts.reason === "team"
@@ -115,7 +115,7 @@ export function captainAccountActivated(opts: { name: string | null }): Rendered
       "Şifreni belirledin; kaptan hesabın artık kullanıma hazır. Giriş yaparak ilanlarını, rezervasyonlarını ve mesajlarını yönetebilirsin.",
       "Bu işlemi sen yapmadıysan hemen destek ekibimize yaz.",
     ],
-    button: { label: "Giriş yap", url: captainUrl("/login") },
+    button: { label: "Giriş yap", url: captainUrl("/giris") },
     footer: "Bu e-postayı kaptan hesabının güvenliğiyle ilgili olduğu için aldın.",
   });
 }
