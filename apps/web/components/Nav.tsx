@@ -245,7 +245,17 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
         <div className="sh-container sh-nav-inner">
           {/* Logo */}
           <div className="sh-nav-left">
-            <Link href="/" className="sh-nav-logo" aria-label={common('homeLabel')}>
+            <Link
+              href="/"
+              className="sh-nav-logo"
+              aria-label={common('homeLabel')}
+              onClick={e => {
+                // Ana sayfadayken logo sayfanın başına götürür (aynı adrese gitmek hiçbir şey yapmıyordu).
+                if (pathname !== '/') return
+                e.preventDefault()
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
               {logoUrl ? (
                 <Image src={logoUrl} alt="AhoyBoat" width={220} height={44} className="nav-logo-mark" unoptimized priority />
               ) : (

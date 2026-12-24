@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import Image from 'next/image'
 import Link from '@/i18n/Link'
 import { useRouter } from '@/i18n/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -40,7 +41,7 @@ import { placeName } from '@/i18n/text'
 import { boatTypeLabel, formatDayMonth, formatMoney, listingModelLabel, lowestPrice, toISODate } from '@/lib/boatFormat'
 import { IconPaw, IconSnowflake } from '@tabler/icons-react'
 import { AMENITY_ICONS, DEFAULT_AMENITY_ICON } from '@/components/listing/featureIcons'
-import { BOAT_TYPE_ART, CORE_BOAT_TYPES, DEFAULT_BOAT_ART } from './BoatTypeArt'
+import { BOAT_TYPE_PHOTO, CORE_BOAT_TYPES, DEFAULT_BOAT_PHOTO } from './BoatTypeArt'
 import { parseDate } from '@/lib/bookingPrice'
 import { placeMatches } from '@/lib/places'
 import { listingPathOf } from '@/lib/listingUrl'
@@ -472,6 +473,8 @@ export default function RentalClient({
   }
   const searchMapArea = (bbox: BBox) => pickArea({ label: t('mapArea'), bbox })
 
+  const priceList = source.map(b => lowestPrice(b.pricing)?.price).filter((n): n is number => typeof n === 'number')
+
   const panel = (
     <FilterPanel
       f={f}
@@ -482,6 +485,7 @@ export default function RentalClient({
       types={types}
       amenityOptions={amenityOptions}
       onRefSearch={searchByRef}
+      prices={priceList}
       totalBoats={source.length}
       hasPower={hasPower}
       hasLength={hasLength}
@@ -883,13 +887,15 @@ interface PanelProps {
   amenityOptions: [string, { label: string; count: number }][]
   /** İlan no ile ara: hata metni döner, bulursa ilana gider (null). */
   onRefSearch: (raw: string) => string | null
+  /** Başlangıç fiyatları: fiyat aralığının üstündeki dağılım çubukları. */
+  prices: number[]
   totalBoats: number
   hasPower: boolean
   hasLength: boolean
   money: (n: number) => string
 }
 
-function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, onRefSearch, totalBoats, hasPower, hasLength, money }: PanelProps) {
+function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, onRefSearch, prices, totalBoats, hasPower, hasLength, money }: PanelProps) {
   const t = useTranslations('rental.panel')
   const rental = useTranslations('rental')
   const locale = useLocale()
@@ -904,6 +910,22 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, 
   const hiddenCount = amenityOptions.length - shownAmenities.length
   return (
     <div className="sh-flt">
+      {bounds.price[1] > bounds.price[0] && (
+        <section className="sh-flt-sec sh-flt-price">
+          <h3>{t('price')}</h3>
+          <PriceBars values={prices} bounds={bounds.price} value={f.price} />
+          <RangeFilter
+            bounds={bounds.price}
+            step={priceStep(bounds.price)}
+            value={f.price}
+            onChange={v => set('price', v)}
+            format={money}
+            unit={bounds.currency === 'EUR' ? '€' : bounds.currency === 'TRY' ? '₺' : bounds.currency}
+            plusAtMax
+          />
+        </section>
+      )}
+
       <section className="sh-flt-sec">
         <Counter
           label={t('guests')}
@@ -931,7 +953,7 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, 
           <h3>{rental('boatType')}</h3>
           <div className="sh-bt-grid">
             {types.map(([k, type]) => {
-              const Art = BOAT_TYPE_ART[k] ?? DEFAULT_BOAT_ART
+              const art = BOAT_TYPE_PHOTO[k] ?? DEFAULT_BOAT_PHOTO
               const on = f.types.includes(k)
               return (
                 <button
@@ -943,27 +965,12 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, 
                   title={t('typeTitle', { type: type.label, count: type.count })}
                   onClick={() => toggleIn('types', k)}
                 >
-                  <Art />
+                  <Image src={`/pages/ortaklar/tekneler/kucuk/${art}.webp`} alt="" width={120} height={96} sizes="96px" />
                   <span>{type.label}</span>
                 </button>
               )
             })}
           </div>
-        </section>
-      )}
-
-      {bounds.price[1] > bounds.price[0] && (
-        <section className="sh-flt-sec">
-          <h3>{t('price')}</h3>
-          <RangeFilter
-            bounds={bounds.price}
-            step={priceStep(bounds.price)}
-            value={f.price}
-            onChange={v => set('price', v)}
-            format={money}
-            unit={bounds.currency === 'EUR' ? '€' : bounds.currency === 'TRY' ? '₺' : bounds.currency}
-            plusAtMax
-          />
         </section>
       )}
 
@@ -1199,6 +1206,28 @@ export function Counter({ label, value, max, onChange, icon }: { label: string; 
           <Plus size={16} strokeWidth={2.2} />
         </button>
       </div>
+    </div>
+  )
+}
+
+/** Fiyat dağılımı: seçili aralıktaki çubuklar lacivert, dışındakiler gri (gerçek başlangıç fiyatlarından). */
+function PriceBars({ values, bounds, value }: { values: number[]; bounds: Range; value: Range }) {
+  const BINS = 18
+  if (values.length < 4) return null
+  const span = bounds[1] - bounds[0] || 1
+  const bins = Array.from({ length: BINS }, () => 0)
+  for (const v of values) {
+    const i = Math.min(BINS - 1, Math.max(0, Math.floor(((v - bounds[0]) / span) * BINS)))
+    bins[i] = (bins[i] ?? 0) + 1
+  }
+  const top = Math.max(1, ...bins)
+  return (
+    <div className="sh-flt-bars" aria-hidden="true">
+      {bins.map((n, i) => {
+        const from = bounds[0] + (i / BINS) * span
+        const to = bounds[0] + ((i + 1) / BINS) * span
+        return <span key={i} className={to > value[0] && from < value[1] ? 'is-on' : undefined} style={{ height: n ? `${Math.max(14, (n / top) * 100)}%` : 0 }} />
+      })}
     </div>
   )
 }

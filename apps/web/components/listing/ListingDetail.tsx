@@ -474,7 +474,11 @@ export default function ListingDetail({
               <ul className="sh-ld-hl">
                 {highlights.map(({ icon: Icon, title, text }) => (
                   <li key={title}>
-                    {Icon && <Icon size={30} strokeWidth={1.3} aria-hidden="true" />}
+                    {Icon && (
+                      <span className="sh-ld-hl-ico">
+                        <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
+                      </span>
+                    )}
                     <div>
                       <b>{title}</b>
                       <p>{text}</p>

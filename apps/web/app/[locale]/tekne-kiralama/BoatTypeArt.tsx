@@ -138,5 +138,27 @@ export const BOAT_TYPE_ART: Record<string, () => ReactNode> = {
 }
 export const DEFAULT_BOAT_ART = Motoryacht
 
+/**
+ * Tekne tipi filtresindeki renkli görseller: tekne sahipleri sayfasındaki 3B çizimlerin küçük,
+ * boşluğu kırpılmış kopyaları (public/pages/ortaklar/tekneler/kucuk, 240×192, tekne alta yaslı).
+ */
+export const BOAT_TYPE_PHOTO: Record<string, string> = {
+  gulet: 'gulet',
+  sailboat: 'yelkenli',
+  sailing_yacht: 'yelkenli',
+  catamaran: 'katamaran',
+  motoryacht: 'motoryat',
+  motor_yacht: 'motoryat',
+  luxury_yacht: 'motoryat',
+  trawler: 'motoryat',
+  tour_boat: 'gezi',
+  fishing_boat: 'gezi',
+  speedboat: 'bot',
+  speed_boat: 'bot',
+  motorboat: 'bot',
+  rib: 'bot',
+}
+export const DEFAULT_BOAT_PHOTO = 'motoryat'
+
 /** Filtrede her zaman görünen tipler (katalog), örnek tasarımdaki sırayla. */
 export const CORE_BOAT_TYPES = ['gulet', 'sailboat', 'catamaran', 'motoryacht', 'rib'] as const

@@ -4414,3 +4414,38 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 /* Kaptan panelindeki ilan önizlemesi (/onizleme): yalnız tekne sayfası, sitenin üst menüsü ve alt bilgisi yok */
 body:has(.sh-preview) > :not(main):not(.sh-bk-top):not(.sh-modal-overlay):not(script) { display: none; }
 .sh-preview-wait { padding: 120px 24px; text-align: center; color: #5D6470; }
+
+/* ==========================================================================
+   2026-12-24: denenen yeni görünümden kalan üç parça.
+   1) Filtrelerde "Başlangıç fiyatı" en üstte; kaydırıcının üstünde gerçek fiyatların dağılımı.
+   2) Tekne sayfası, rezervasyon kartındaki bilgi kutusu bej zeminli.
+   3) Tekne sayfası, öne çıkanlar: bej daire içinde çizgi ikon.
+   ========================================================================== */
+.sh-flt-bars { display: flex; align-items: flex-end; gap: 2px; height: 46px; margin: 2px 12px -18px; }
+.sh-flt-bars span { flex: 1; min-width: 0; border-radius: 2px 2px 0 0; background: #D7DAE0; }
+.sh-flt-bars span.is-on { background: #6F8BC4; }
+.sh-flt-price .sh-range-inputs label { border-color: #9BA0AD; border-radius: 10px; }
+
+.sh-ld .sh-bk-facts { border-radius: 10px; background: #F4F1EC; }
+
+.sh-ld-hl-ico { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; background: #F4F1EC; color: var(--sh-ink); }
+.sh-ld .sh-ld-hl { gap: 22px; }
+.sh-ld .sh-ld-hl li { align-items: center; gap: 16px; }
+.sh-ld .sh-ld-hl .sh-ld-hl-ico svg { margin-top: 0; }
+@media (max-width: 860px) {
+  .sh-ld-hl-ico { width: 42px; height: 42px; }
+}
+
+/* Filtredeki tekne tipi kartları: çizgi çizim yerine renkli 3B tekne görseli (2026-12-24). */
+.sh-bt img { display: block; width: 100%; max-width: 76px; height: auto; aspect-ratio: 5 / 4; object-fit: contain; }
+.sh-rl-page .sh-bt img { max-width: 74px; }
+.sh-rl-drawer .sh-bt img { max-width: 92px; }
+
+/* Ana sayfa, telefon ve tablet: başlık, açıklama ve altındaki görseller arasına nefes payı (2026-12-24).
+   Kayan satırların -12px üst payı açıklamaya 8px'e kadar yaklaştırıyordu. */
+@media (max-width: 860px) {
+  .sh-home--index .sh-sub { margin-top: 8px; }
+  .sh-home--index .sh-section-head { gap: 16px; }
+  .sh-home--index .sh-section-head + .sh-rail { margin-top: 0; }
+}
+
