@@ -24,12 +24,8 @@ interface Props {
 
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 
-/** Bu hafta sonu: cumartesi–pazar; bugün pazarsa yalnız bugün. */
-function weekend(today: Date): DateRangeValue {
-  if (today.getDay() === 0) return { start: today, end: today }
-  const saturday = addDays(today, 6 - today.getDay())
-  return { start: saturday, end: addDays(saturday, 1) }
-}
+/** Haftanın bu gününün en yakını, bugün dahil (0 = pazar, 6 = cumartesi). */
+const nextWeekday = (today: Date, weekday: number) => addDays(today, (weekday - today.getDay() + 7) % 7)
 
 /**
  * Telefonda header'daki "Nereye? | Ne zaman?" çubuğundan açılan tam ekran arama: üstte arama kartı,
@@ -64,12 +60,16 @@ export default function PhoneSearch({ mode, onMode, location, onLocation, range,
     }
   }, [onClose])
 
-  const quickPick = (v: DateRangeValue) => {
-    onRange(single ? { start: v.start, end: v.start } : v)
+  const quickPick = (day: Date) => {
+    onRange({ start: day, end: day })
     setCalendarKey(k => k + 1)
   }
   const today = addDays(new Date(), 0) // saati sıfırlanmış bugün
-  const tomorrow = addDays(today, 1)
+  const quickDays = [
+    ['tomorrow', addDays(today, 1)],
+    ['saturday', nextWeekday(today, 6)],
+    ['sunday', nextWeekday(today, 0)],
+  ] as const
 
   return createPortal(
     <div className="sh-ps" role="dialog" aria-modal="true" aria-label={mode === 'rental' ? t('searchBoats') : t('searchExperiences')}>
@@ -143,12 +143,11 @@ export default function PhoneSearch({ mode, onMode, location, onLocation, range,
           <div className="sh-ps-date-body">
             <h2>{t('whenShort')}</h2>
             <div className="sh-ps-quick">
-              <button type="button" onClick={() => quickPick({ start: tomorrow, end: tomorrow })}>
-                {t('tomorrow')}
-              </button>
-              <button type="button" onClick={() => quickPick(weekend(today))}>
-                {t('thisWeekend')}
-              </button>
+              {quickDays.map(([key, day]) => (
+                <button key={key} type="button" onClick={() => quickPick(day)}>
+                  {t(key)}
+                </button>
+              ))}
             </div>
             <RangeCalendar key={calendarKey} single={single} value={range} onChange={onRange} />
           </div>

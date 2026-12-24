@@ -18,6 +18,8 @@ export const HOME_IMAGE_FILES = {
   typeGulet: "/home/tip-gulet.webp",
   typeCatamaran: "/home/tip-katamaran.webp",
   typeSailboat: "/home/tip-yelkenli.webp",
+  typeSpeedboat: "/home/tip-surat.webp",
+  typeTourBoat: "/home/tip-gezi.webp",
   experienceSunset: "/deneyimler/ornek/bogaz-gun-batimi.webp",
   experienceYoga: "/deneyimler/ornek/bogazda-yoga.webp",
   experienceProposal: "/deneyimler/ornek/evlilik-teklifi.webp",

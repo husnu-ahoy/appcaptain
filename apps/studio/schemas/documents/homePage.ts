@@ -68,6 +68,8 @@ const PLACES: Record<HomeImageKey, Place> = {
   typeGulet: boatType("Gulet"),
   typeCatamaran: boatType("Katamaran"),
   typeSailboat: boatType("Yelkenli"),
+  typeSpeedboat: boatType("Sürat teknesi"),
+  typeTourBoat: boatType("Gezi teknesi"),
   experienceSunset: experience("Gün batımı turu"),
   experienceYoga: experience("Yoga workshopu"),
   experienceProposal: experience("Evlilik teklifi"),

@@ -43,7 +43,8 @@
     "openSearch": "Open the search form",
     "closeSearch": "Close search",
     "tomorrow": "Tomorrow",
-    "thisWeekend": "This weekend",
+    "saturday": "Saturday",
+    "sunday": "Sunday",
     "skip": "Skip",
     "whereShort": "Where to?",
     "whenShort": "When?",
@@ -410,6 +411,22 @@
         "fact1": "Quiet sailing with the wind",
         "fact2": "Sporty and economical",
         "fact3": "With captain or bareboat"
+      },
+      "speedboat": {
+        "title": "Speedboat",
+        "meta": "Short, fast trips",
+        "back": "Agile and fast: reach nearby bays in a short time and enjoy day trips and water sports.",
+        "fact1": "Quick access to bays",
+        "fact2": "Day trips",
+        "fact3": "Suitable for small groups"
+      },
+      "tour_boat": {
+        "title": "Tour boat",
+        "meta": "For large groups",
+        "back": "Wide and airy: a boat with plenty of seating for Bosphorus tours, celebrations and group trips.",
+        "fact1": "Suitable for large groups",
+        "fact2": "Plenty of seating",
+        "fact3": "Bosphorus tours and celebrations"
       }
     },
     "experiences": {

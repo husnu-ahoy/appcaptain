@@ -43,7 +43,8 @@
     "openSearch": "Arama formunu aç",
     "closeSearch": "Aramayı kapat",
     "tomorrow": "Yarın",
-    "thisWeekend": "Bu hafta sonu",
+    "saturday": "Cumartesi",
+    "sunday": "Pazar",
     "skip": "Atla",
     "whereShort": "Nereye?",
     "whenShort": "Ne zaman?",
@@ -410,6 +411,22 @@
         "fact1": "Rüzgârla sessiz seyir",
         "fact2": "Sportif ve ekonomik",
         "fact3": "Kaptanlı ya da kaptansız"
+      },
+      "speedboat": {
+        "title": "Sürat Teknesi",
+        "meta": "Kısa ve hızlı turlar",
+        "back": "Çevik ve hızlı: yakın koylara kısa sürede ulaş, günübirlik turun ve su sporlarının tadını çıkar.",
+        "fact1": "Koylara hızlı ulaşım",
+        "fact2": "Günübirlik turlar",
+        "fact3": "Küçük gruplara uygun"
+      },
+      "tour_boat": {
+        "title": "Gezi Teknesi",
+        "meta": "Kalabalık gruplar için",
+        "back": "Geniş ve ferah: Boğaz turu, kutlama ve toplu geziler için oturma alanı bol bir tekne.",
+        "fact1": "Kalabalık gruplara uygun",
+        "fact2": "Bol oturma alanı",
+        "fact3": "Boğaz turu ve kutlamalar"
       }
     },
     "experiences": {
