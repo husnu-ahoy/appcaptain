@@ -36,7 +36,7 @@
     "h3": "Sharing"
   },
   {
-    "p": "We never sell personal data. We share booking details with the captain you book with, and use processors bound by contract: Supabase (authentication, database, storage), Vercel (hosting), Resend (e-mail), iyzico and similar licensed payment institutions, Google (Sign in with Google, Maps), Cloudflare (Turnstile) and Anthropic (assistant replies). Some providers are located in the EU and the US; transfers rely on data-processing agreements and standard contractual clauses. We disclose data to authorities only when legally required."
+    "p": "We never sell personal data. We share booking details with the captain you book with, and use processors bound by contract: Supabase (authentication, database, storage), Vercel (hosting), Resend (e-mail), iyzico and similar licensed payment institutions, Google (Sign in with Google, Maps, Calendar invitations for approved bookings), Cloudflare (Turnstile) and Anthropic (assistant replies). Some providers are located in the EU and the US; transfers rely on data-processing agreements and standard contractual clauses. We disclose data to authorities only when legally required."
   },
   {
     "h3": "Cookies"
@@ -66,6 +66,6 @@
     "h3": "Children, security, changes"
   },
   {
-    "p": "The platform is not directed at anyone under 18. Data is encrypted in transit; passwords are hashed; document storage is access-restricted. We will announce material changes on this page and, where appropriate, by e-mail. Last updated: 18 December 2026."
+    "p": "The platform is not directed at anyone under 18. Data is encrypted in transit; passwords are hashed; document storage is access-restricted. We will announce material changes on this page and, where appropriate, by e-mail. Last updated: 24 December 2026."
   }
 ]

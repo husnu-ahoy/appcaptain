@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-24",
   "title": "Gizlilik Politikası",
   "blocks": [
     {
@@ -101,7 +101,8 @@
     {
       "ul": [
         "<strong>Kaptanlar ve tekne işletmeleri:</strong> rezervasyon talebi gönderdiğinde adın, iletişim bilgilerin, misafir sayısı, tarihler ve mesajın ilgili kaptanla paylaşılır; aksi halde rezervasyon yapılamaz. Kaptanlar bu bilgileri yalnızca rezervasyonu yürütmek için kullanabilir.",
-        "<strong>Hizmet sağlayıcılarımız</strong> (veri işleyen sıfatıyla, bizim talimatımızla ve sözleşmeyle bağlı olarak):<ul><li>Supabase — kimlik doğrulama, veritabanı ve dosya depolama</li><li>Vercel — web sitesinin ve uygulama sunucularının barındırılması</li><li>Resend — rezervasyon, mesaj ve hesap e-postalarının gönderilmesi ve e-posta yanıtlarının alınması</li><li>iyzico ve benzeri lisanslı ödeme kuruluşları — ödemelerin alınması ve kaptanlara aktarılması</li><li>Google — Google ile giriş ve Google Haritalar</li><li>Cloudflare — Turnstile bot koruması</li><li>Anthropic — AhoyBoat Asistan yanıtlarının üretilmesi</li></ul>",
+        "<strong>Hizmet sağlayıcılarımız</strong> (veri işleyen sıfatıyla, bizim talimatımızla ve sözleşmeyle bağlı olarak):<ul><li>Supabase — kimlik doğrulama, veritabanı ve dosya depolama</li><li>Vercel — web sitesinin ve uygulama sunucularının barındırılması</li><li>Resend — rezervasyon, mesaj ve hesap e-postalarının gönderilmesi ve e-posta yanıtlarının alınması</li><li>iyzico ve benzeri lisanslı ödeme kuruluşları — ödemelerin alınması ve kaptanlara aktarılması</li><li>Google — Google ile giriş, Google Haritalar ve Google Takvim davetleri</li><li>Cloudflare — Turnstile bot koruması</li><li>Anthropic — AhoyBoat Asistan yanıtlarının üretilmesi</li></ul>",
+        "<strong>Takvim daveti:</strong> rezervasyonun onaylandığında, sana ve kaptana takvim daveti gönderebilmek için e-posta adresini ve rezervasyon bilgilerini (tekne, yer, tarih, saat, kişi sayısı) Google Takvim hizmetiyle paylaşırız. Kaptana giden davette yalnızca adın yer alır; soyadın, telefonun ve e-posta adresin yer almaz. Google hesabına ya da takvimine erişmeyiz.",
         "<strong>Resmi makamlar:</strong> yasal bir zorunluluk, mahkeme kararı ya da yetkili kurum talebi olduğunda.",
         "<strong>Şirket devri:</strong> AhoyBoat’un devri ya da birleşmesi halinde, bu politikaya bağlı kalınması koşuluyla."
       ]
