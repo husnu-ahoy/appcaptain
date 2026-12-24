@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import AuthModal from '@/components/auth/AuthModal'
+import { BoatIcon, ExperienceIcon, type LineIconProps } from '@/components/MenuIcons'
 import PhoneSearch, { type SearchMode } from '@/components/PhoneSearch'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import {
@@ -15,7 +16,6 @@ import {
   CalendarDays,
   ChevronRight,
   CircleUserRound,
-  Compass,
   Handshake,
   Heart,
   Info,
@@ -26,7 +26,6 @@ import {
   MapPin,
   Menu,
   MessageSquare,
-  Sailboat,
   Search,
   Settings,
   Gift,
@@ -73,10 +72,12 @@ const NAV_LINKS: { href: string; label: 'boats' | 'experiences' | 'why'; match: 
   { href: '/neden-ahoy', label: 'why', match: p => p.startsWith('/neden-ahoy') },
 ]
 
+type MenuIcon = LucideIcon | ((props: LineIconProps) => JSX.Element)
+
 /** Telefonda header'daki bağlantılar gizli: Tekneler ve Deneyimler menüde (sahibin isteği, 12-21). */
-const PHONE_NAV_LINKS: { href: string; label: 'boats' | 'experiences'; icon: LucideIcon; match: (path: string) => boolean }[] = [
-  { href: '/tekne-kiralama', label: 'boats', icon: Sailboat, match: isBoatPath },
-  { href: '/deneyimler', label: 'experiences', icon: Compass, match: isExperiencePath },
+const PHONE_NAV_LINKS: { href: string; label: 'boats' | 'experiences'; icon: MenuIcon; match: (path: string) => boolean }[] = [
+  { href: '/tekne-kiralama', label: 'boats', icon: BoatIcon, match: isBoatPath },
+  { href: '/deneyimler', label: 'experiences', icon: ExperienceIcon, match: isExperiencePath },
 ]
 
 /**
@@ -98,7 +99,7 @@ const PROFILE_LINKS = [
 ] as const
 
 /** Menü satırının içi: solda ikon, yazı, istenirse sağda ok. */
-function MenuRow({ icon: Icon, label, chevron = false }: { icon: LucideIcon; label: string; chevron?: boolean }) {
+function MenuRow({ icon: Icon, label, chevron = false }: { icon: MenuIcon; label: string; chevron?: boolean }) {
   return (
     <>
       <Icon size={22} strokeWidth={1.7} aria-hidden="true" />
