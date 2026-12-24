@@ -2,9 +2,13 @@ import type { useTranslations } from 'next-intl'
 import { INTL_LOCALE, type Locale } from '@/i18n/config'
 import { foldText, placeName } from '@/i18n/text'
 import {
+  ageGroupPriceOn,
+  ageRangeText,
+  remainingAges,
   slugifyDestination,
   type CancellationPolicyType,
   type ExperienceCategory,
+  type ExperienceAgeGroup,
   type ExperienceDTO,
   type ExperienceDifficultyLevel,
   type ExperiencePricingType,
@@ -167,6 +171,29 @@ export function fromPrice(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricin
 export interface Party {
   adults: number
   children: number
+  /** Yaş gruplarındaki kişi sayıları, ageGroupsOf sırasıyla. */
+  groups?: number[]
+}
+
+type AgePriced = Pick<ExperienceDTO, 'pricingType' | 'ageGroups' | 'minAge'>
+
+/** Misafire gösterilecek yaş grupları: yalnız kişi başı fiyatta ve en küçük yaşa uyanlar. */
+export function ageGroupsOf(exp: AgePriced): ExperienceAgeGroup[] {
+  if (exp.pricingType === 'PER_GROUP') return []
+  const from = exp.minAge ?? 0
+  return exp.ageGroups.filter(g => g.maxAge === null || g.maxAge >= from).map(g => ({ ...g, minAge: Math.max(g.minAge, from) }))
+}
+
+/** Temel fiyatı ödeyen yaşlar: "13+" ya da "13–64". */
+export const otherAgesText = (exp: AgePriced) => remainingAges(ageGroupsOf(exp), exp.minAge ?? 0).map(ageRangeText).join(', ')
+
+export const partySize = (p: Party) => p.adults + p.children + (p.groups ?? []).reduce((s, n) => s + n, 0)
+
+/** Otelden alış yerleri: "Buluşma noktasının 10 km çevresi · Gümbet, Bitez"; bilgi yoksa null. */
+export function pickupText(exp: Pick<ExperienceDTO, 'pickupZone' | 'pickupAreas'>, t: ExperienceText): string | null {
+  const z = exp.pickupZone
+  const zone = !z ? null : z.label === null ? t('pickup.nearMeeting', { km: z.radiusKm }) : z.label ? t('pickup.nearPlace', { place: z.label, km: z.radiusKm }) : t('pickup.nearPoint', { km: z.radiusKm })
+  return [zone, exp.pickupAreas].filter(Boolean).join(' · ') || null
 }
 
 export interface Estimate {
@@ -177,12 +204,19 @@ export interface Estimate {
 }
 
 /** Tahmini tutar: kişi başı fiyatta çocuk indirimi uygulanır, grup fiyatı sabittir. */
-export function estimate(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricingRules' | 'pricingType' | 'childDiscountPercent' | 'currency'>, party: Party, date: Date | null, t: ExperienceText, locale: Locale): Estimate {
+export function estimate(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricingRules' | 'pricingType' | 'childDiscountPercent' | 'ageGroups' | 'minAge' | 'currency'>, party: Party, date: Date | null, t: ExperienceText, locale: Locale): Estimate {
   const { price, season } = priceOn(exp, date)
   if (exp.pricingType === 'PER_GROUP') return { price, season, total: price, lines: [{ label: t('estimate.group'), amount: price }] }
   const childPrice = exp.childDiscountPercent ? price * (1 - exp.childDiscountPercent / 100) : price
+  const groups = ageGroupsOf(exp)
   const lines = [
-    { label: t('estimate.adults', { count: party.adults, price: money(price, exp.currency, locale) }), amount: price * party.adults },
+    // Yaş grubu olan deneyimde yetişkin sayısı 0 olabilir (örn. yalnız 65+).
+    ...(party.adults > 0 || groups.length === 0 ? [{ label: t('estimate.adults', { count: party.adults, price: money(price, exp.currency, locale) }), amount: price * party.adults }] : []),
+    ...groups.flatMap((g, i) => {
+      const count = party.groups?.[i] ?? 0
+      const each = ageGroupPriceOn(g.price, exp.basePrice, price)
+      return count > 0 ? [{ label: t('estimate.ages', { count, ages: ageRangeText(g), price: each ? money(each, exp.currency, locale) : t('pickup.free') }), amount: each * count }] : []
+    }),
     ...(party.children > 0 ? [{ label: t('estimate.children', { count: party.children, price: money(childPrice, exp.currency, locale) }), amount: childPrice * party.children }] : []),
   ]
   return { price, season, total: lines.reduce((s, l) => s + l.amount, 0), lines }
@@ -293,6 +327,8 @@ export function normalizeExperience(e: ExperienceDTO): ExperienceDTO {
     photoUrls: list(e.photoUrls),
     customerInfoFields: list(e.customerInfoFields),
     seasonalPricingRules: list(e.seasonalPricingRules),
+    ageGroups: list(e.ageGroups),
+    pickupZone: e.pickupZone ?? null,
     meetingPoint: e.meetingPoint ?? '',
     meetingTime: e.meetingTime ?? '',
     endPoint: e.endPoint ?? '',

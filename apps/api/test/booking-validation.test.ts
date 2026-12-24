@@ -46,7 +46,8 @@ test("a phone number the captain can call is required", () => {
   for (const guestPhone of [undefined, null, "", "12345", "arama beni"]) {
     assert.match(issues({ ...dates, guestPhone }).join("\n"), /guestPhone: Tur günü/, String(guestPhone));
   }
-  assert.deepEqual(issues({ ...dates, guestPhone: "+49 151 2345 6789" }), []);
+  for (const guestPhone of ["+49 151 2345 6789", "+376 312 345", "+298 211234"]) assert.deepEqual(issues({ ...dates, guestPhone }), [], guestPhone);
+  assert.notDeepEqual(issues({ ...dates, guestPhone: "+90 532" }), []);
 });
 
 test("rejects dates in the past", () => {

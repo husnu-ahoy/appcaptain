@@ -9,6 +9,7 @@ import {
   ExperienceDifficultyLevel,
   CustomerInfoFieldType,
 } from "../enums";
+import { ageGroupsOverlap } from "../experience";
 
 const stringItem = z.string().trim().min(1);
 const stringList = z.array(stringItem);
@@ -39,6 +40,32 @@ export const experienceStep3Schema = z.object({
   difficultyLevel: z.nativeEnum(ExperienceDifficultyLevel).optional().nullable(),
 });
 
+/** Otelden alış alanının mesafe sınırları (km). */
+export const PICKUP_RADIUS_MIN_KM = 1;
+export const PICKUP_RADIUS_MAX_KM = 100;
+export const MAX_AGE_GROUPS = 6;
+
+const pickupZoneSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  radiusKm: z.number().min(PICKUP_RADIUS_MIN_KM).max(PICKUP_RADIUS_MAX_KM),
+  label: z.string().trim().max(120).nullable(),
+});
+
+const ageGroupsSchema = z
+  .array(
+    z
+      .object({
+        minAge: z.number().int().min(0).max(99),
+        maxAge: z.number().int().min(0).max(99).nullable(),
+        price: z.number().min(0).max(10_000_000),
+      })
+      .refine((g) => g.maxAge === null || g.maxAge >= g.minAge, "Yaş aralığının sonu başından küçük olamaz")
+  )
+  .max(MAX_AGE_GROUPS, `En fazla ${MAX_AGE_GROUPS} yaş grubu eklenebilir`)
+  .refine((groups) => !ageGroupsOverlap(groups), "Yaş grupları birbiriyle çakışmamalı")
+  .transform((groups) => [...groups].sort((a, b) => a.minAge - b.minAge));
+
 export const experienceStep4Schema = z
   .object({
     durationMinutes: z.coerce.number().int().min(15).max(24 * 60),
@@ -59,22 +86,37 @@ export const experienceStep4Schema = z
     accessibilityInfo: z.string().trim().max(1000).optional().nullable(),
     accessibilityOptions: optionalStringList,
     pickupOffered: z.coerce.boolean().optional().default(false),
-    pickupAreas: z.string().trim().max(1000).optional().nullable(),
+    pickupAreas: z.string().trim().max(3000).optional().nullable(),
     pickupFee: z.coerce.number().min(0).optional().nullable(),
+    pickupZone: pickupZoneSchema.optional().nullable(),
   })
   .refine((v) => v.maxParticipants >= v.minParticipants, {
     message: "Maksimum katılımcı minimumdan küçük olamaz",
     path: ["maxParticipants"],
   });
 
-export const experienceStep5Schema = z.object({
+const experienceStep5Fields = z.object({
   basePrice: z.coerce.number().positive("Fiyat 0'dan büyük olmalı"),
   currency: z.string().trim().length(3).default("TRY"),
   pricingType: z.nativeEnum(ExperiencePricingType),
   childDiscountPercent: z.coerce.number().int().min(0).max(100).optional().nullable(),
+  ageGroups: ageGroupsSchema.optional(),
+  // Grup fiyatında grubun üst sınırı burada da sorulur; 4. adımdaki alanın aynısıdır.
+  minParticipants: z.coerce.number().int().min(1).max(500).optional(),
+  maxParticipants: z.coerce.number().int().min(1).max(500).optional(),
   currencyLocked: z.coerce.boolean().optional().default(false),
   displayCurrency: z.string().trim().length(3).optional().nullable(),
 });
+
+export const experienceStep5Schema = experienceStep5Fields
+  .refine((v) => (v.maxParticipants === undefined) === (v.minParticipants === undefined), {
+    message: "Katılımcı sayısının alt ve üst sınırı birlikte gönderilmeli",
+    path: ["maxParticipants"],
+  })
+  .refine((v) => (v.maxParticipants ?? 0) >= (v.minParticipants ?? 0), {
+    message: "Maksimum katılımcı minimumdan küçük olamaz",
+    path: ["maxParticipants"],
+  });
 
 const cancellationTierSchema = z.object({
   daysBefore: z.coerce.number().int().min(0).max(365),
@@ -135,10 +177,10 @@ export const experienceSchema = z
     requiredEquipment: experienceStep4Schema.innerType().shape.requiredEquipment,
     accessibilityInfo: experienceStep4Schema.innerType().shape.accessibilityInfo,
     accessibilityOptions: experienceStep4Schema.innerType().shape.accessibilityOptions,
-    basePrice: experienceStep5Schema.shape.basePrice,
-    currency: experienceStep5Schema.shape.currency,
-    pricingType: experienceStep5Schema.shape.pricingType,
-    childDiscountPercent: experienceStep5Schema.shape.childDiscountPercent,
+    basePrice: experienceStep5Fields.shape.basePrice,
+    currency: experienceStep5Fields.shape.currency,
+    pricingType: experienceStep5Fields.shape.pricingType,
+    childDiscountPercent: experienceStep5Fields.shape.childDiscountPercent,
     cancellationPolicy: experienceStep6Schema.innerType().shape.cancellationPolicy,
     cancellationPolicyText: experienceStep6Schema.innerType().shape.cancellationPolicyText,
     coverPhotoUrl: experienceStep7Schema.shape.coverPhotoUrl,

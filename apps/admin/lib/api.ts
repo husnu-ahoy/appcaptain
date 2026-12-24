@@ -14,7 +14,14 @@ import {
   type TranslationLocale,
   type UpdateDiscountInput,
 } from "@ahoy/shared";
-import type { BlockResponseDTO, BoatMarket, DayPriceDTO, MockReservationDTO } from "@ahoy/shared";
+import type {
+  BlockResponseDTO,
+  BoatMarket,
+  DayPriceDTO,
+  ExperienceAgeGroup,
+  ExperiencePickupZone,
+  MockReservationDTO,
+} from "@ahoy/shared";
 import type { CalendarBoat, CalendarBooking } from "@ahoy/ui/panel/calendar";
 import { ApiError } from "@ahoy/boat-wizard/api";
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -329,6 +336,11 @@ export const api = {
         currency: string;
         pricingType: string;
         childDiscountPercent: number | null;
+        ageGroups?: ExperienceAgeGroup[] | null;
+        pickupOffered?: boolean;
+        pickupAreas?: string | null;
+        pickupFee?: number | string | null;
+        pickupZone?: ExperiencePickupZone | null;
         cancellationPolicy: string;
         cancellationPolicyText: string | null;
         coverPhotoUrl: string;

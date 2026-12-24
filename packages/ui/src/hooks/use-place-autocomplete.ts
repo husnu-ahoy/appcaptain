@@ -79,11 +79,22 @@ export function isSpecificSpot(types: string[]): boolean {
   return types.some((t) => t === "marina" || t === "establishment" || t === "point_of_interest" || t === "premise");
 }
 
+/** How far around `near` counts as close; Google's limit for a bias circle. */
+const NEAR_METRES = 50_000;
+
 const NO_SUGGESTIONS: PlaceSuggestion[] = [];
 
 export function usePlaceAutocomplete(
   query: string,
-  options: { regionCodes?: string[]; minLength?: number; debounceMs?: number } = {}
+  options: {
+    regionCodes?: string[];
+    minLength?: number;
+    debounceMs?: number;
+    /** Only places whose primary type is one of these (Google allows five). Pass a constant. */
+    primaryTypes?: string[];
+    /** Places around this point come first; others are still found. */
+    near?: { lat: number; lng: number } | null;
+  } = {}
 ) {
   const places = useMapsLibrary("places");
   // Results remember the text they were fetched for: while a newer text is still
@@ -95,6 +106,9 @@ export function usePlaceAutocomplete(
   const regions = (options.regionCodes ?? ["tr"]).join(",");
   const minLength = options.minLength ?? 2;
   const debounceMs = options.debounceMs ?? 250;
+  const { primaryTypes } = options;
+  const nearLat = options.near?.lat;
+  const nearLng = options.near?.lng;
 
   useEffect(() => {
     const input = query.trim();
@@ -114,6 +128,10 @@ export function usePlaceAutocomplete(
           includedRegionCodes: regions.split(","),
           language: "tr",
           region: "tr",
+          ...(primaryTypes ? { includedPrimaryTypes: primaryTypes } : {}),
+          ...(nearLat !== undefined && nearLng !== undefined
+            ? { locationBias: { center: { lat: nearLat, lng: nearLng }, radius: NEAR_METRES } }
+            : {}),
         });
         if (!alive) return;
         setResult({
@@ -146,7 +164,7 @@ export function usePlaceAutocomplete(
       alive = false;
       clearTimeout(timer);
     };
-  }, [places, query, regions, minLength, debounceMs]);
+  }, [places, query, regions, minLength, debounceMs, primaryTypes, nearLat, nearLng]);
 
   /** Details of the picked suggestion. Ends the billing session. */
   const resolve = useCallback(async (suggestion: PlaceSuggestion): Promise<ResolvedPlace | null> => {
@@ -173,11 +191,16 @@ export function usePlaceAutocomplete(
     }
   }, []);
 
+  /** The person picked a suggestion by name only: the next search is a new session. */
+  const endSession = useCallback(() => {
+    sessionRef.current = null;
+  }, []);
+
   const current = query.trim();
   const suggestions = result.input === current ? result.items : NO_SUGGESTIONS;
   // Typed text whose results have not arrived yet counts as loading (debounce included).
   const pending = !!places && current.length >= minLength && result.input !== current;
-  return { ready: !!places, suggestions, loading: loading || pending, error, resolve };
+  return { ready: !!places, suggestions, loading: loading || pending, error, resolve, endSession };
 }
 
 /**

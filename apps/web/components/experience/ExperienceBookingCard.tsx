@@ -3,9 +3,9 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CalendarDays, Check, ChevronDown, CircleCheck, Languages, Minus, Plus, User } from 'lucide-react'
-import type { ExperienceDTO } from '@ahoy/shared'
+import { ageGroupPriceOn, ageRangeText, type ExperienceDTO } from '@ahoy/shared'
 import RangeCalendar from '@/components/sh/RangeCalendar'
-import { estimate, formatDayTime, fromPrice, isFreeCancellation, money, panelValue, priceUnitLabel, type ExperienceText, type Party } from '@/lib/experienceFormat'
+import { ageGroupsOf, estimate, formatDayTime, fromPrice, isFreeCancellation, money, otherAgesText, panelValue, partySize, priceUnitLabel, type ExperienceText, type Party } from '@/lib/experienceFormat'
 
 type Pop = 'party' | 'date' | 'lang' | null
 
@@ -19,15 +19,23 @@ export interface BookingState {
   setLanguage: (l: string) => void
 }
 
+/** Yaş gruplu deneyimde seçilen kişiler; boş gruplar yazılmaz. */
+function groupList(exp: ExperienceDTO, p: Party, adults: (n: number) => string, ages: (range: string, n: number) => string): string {
+  const parts = ageGroupsOf(exp).flatMap((g, i) => (p.groups?.[i] ? [ages(ageRangeText(g), p.groups[i])] : []))
+  return [...(p.adults > 0 ? [adults(p.adults)] : []), ...parts].join(', ')
+}
+
 /** "Yetişkin x 2, Çocuk x 1" — grup fiyatında yalnızca toplam kişi. */
 export function partyLabel(exp: ExperienceDTO, p: Party, t: ExperienceText): string {
   if (exp.pricingType === 'PER_GROUP') return t('booking.people', { count: p.adults + p.children })
+  if (p.groups) return groupList(exp, p, count => t('booking.adultsX', { adults: count }), (ages, count) => t('booking.agesX', { ages, count }))
   return p.children > 0 ? t('booking.partyX', { adults: p.adults, children: p.children }) : t('booking.adultsX', { adults: p.adults })
 }
 
 /** "2 yetişkin, 1 çocuk" */
 export function partyText(exp: ExperienceDTO, p: Party, t: ExperienceText): string {
   if (exp.pricingType === 'PER_GROUP') return t('booking.people', { count: p.adults + p.children })
+  if (p.groups) return groupList(exp, p, count => t('booking.adults', { adults: count }), (ages, count) => t('booking.ages', { ages, count }))
   return p.children > 0 ? t('booking.party', { adults: p.adults, children: p.children }) : t('booking.adults', { adults: p.adults })
 }
 
@@ -105,9 +113,11 @@ export default function ExperienceBookingCard({
   }, [pop])
 
   const perPerson = exp.pricingType !== 'PER_GROUP'
-  const childAllowed = perPerson && !!exp.childDiscountPercent
+  const ageGroups = ageGroupsOf(exp)
+  const childAllowed = perPerson && !!exp.childDiscountPercent && ageGroups.length === 0
   const max = exp.maxParticipants || 20
-  const total = party.adults + party.children
+  const total = partySize(party)
+  const grownUps = party.adults + ageGroups.reduce((n, g, i) => n + (g.minAge >= 18 ? (party.groups?.[i] ?? 0) : 0), 0)
   const est = estimate(exp, party, date, t, locale)
   const price = date ? est.price : fromPrice(exp)
   const toggle = (p: Exclude<Pop, null>) => setPop(cur => (cur === p ? null : p))
@@ -143,19 +153,36 @@ export default function ExperienceBookingCard({
             onClick={() => toggle('party')}
           >
             <User size={20} strokeWidth={1.8} aria-hidden="true" />
-            <span>{partyLabel(exp, party, t)}</span>
+            {/* Üç ve daha çok yaş grubu düğmeye sığmaz: yalnız toplam yazılır, dökümü açılan kutudadır. */}
+            <span>{(party.groups ?? []).filter(Boolean).length > 1 ? t('booking.people', { count: total }) : partyLabel(exp, party, t)}</span>
             <ChevronDown size={18} strokeWidth={2.4} className="sh-xb-caret" aria-hidden="true" />
           </button>
           {pop === 'party' && (
             <div className="sh-xb-pop" id={`${uid}-party`} role="group" aria-label={t('booking.participants')}>
               <Stepper
                 label={t(perPerson ? 'booking.adult' : 'booking.peopleCount')}
-                hint={!childAllowed && exp.minAge ? t('booking.age', { age: exp.minAge }) : undefined}
+                hint={ageGroups.length > 0 ? t('booking.ageRange', { ages: otherAgesText(exp) }) : !childAllowed && exp.minAge ? t('booking.age', { age: exp.minAge }) : undefined}
                 value={party.adults}
-                min={1}
+                // En az bir yetişkin kalır; o kişi 65+ gibi bir yaş grubunda da olabilir.
+                min={grownUps > party.adults ? 0 : 1}
                 canAdd={total < max}
                 onChange={adults => setParty({ ...party, adults })}
               />
+              {ageGroups.map((g, i) => {
+                const count = party.groups?.[i] ?? 0
+                const each = ageGroupPriceOn(g.price, exp.basePrice, est.price)
+                return (
+                  <Stepper
+                    key={g.minAge}
+                    label={t('booking.ageRange', { ages: ageRangeText(g) })}
+                    hint={each ? money(each, exp.currency, locale) : t('pickup.free')}
+                    value={count}
+                    min={g.minAge >= 18 && grownUps === count ? 1 : 0}
+                    canAdd={total < max}
+                    onChange={n => setParty({ ...party, groups: ageGroups.map((_, k) => (k === i ? n : (party.groups?.[k] ?? 0))) })}
+                  />
+                )
+              })}
               {childAllowed && (
                 <Stepper
                   label={t('booking.child')}

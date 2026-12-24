@@ -1,5 +1,7 @@
 import type {
+  ExperienceAgeGroup,
   ExperienceDTO,
+  ExperiencePickupZone,
   ExperienceListItemDTO,
   ExperienceProgressState,
   ExperienceCustomerInfoFieldDTO,
@@ -54,10 +56,12 @@ export interface ExperienceWriteBase {
   pickupOffered?: boolean;
   pickupAreas?: string | null;
   pickupFee?: number | null;
+  pickupZone?: ExperiencePickupZone | null;
   basePrice?: number;
   currency?: string;
   pricingType?: ExperiencePricingType;
   childDiscountPercent?: number | null;
+  ageGroups?: ExperienceAgeGroup[];
   currencyLocked?: boolean;
   displayCurrency?: string | null;
   cancellationPolicy?: CancellationPolicyType;
@@ -148,10 +152,12 @@ export function toExperienceDTO(row: ExperienceRow): ExperienceDTO {
     pickupOffered: row.pickupOffered ?? false,
     pickupAreas: row.pickupAreas ?? null,
     pickupFee: row.pickupFee != null ? Number(row.pickupFee) : null,
+    pickupZone: (row.pickupZone as ExperiencePickupZone | null | undefined) ?? null,
     basePrice: Number(row.basePrice),
     currency: row.currency,
     pricingType: row.pricingType as ExperiencePricingType,
     childDiscountPercent: row.childDiscountPercent,
+    ageGroups: Array.isArray(row.ageGroups) ? (row.ageGroups as ExperienceAgeGroup[]) : [],
     currencyLocked: row.currencyLocked ?? false,
     displayCurrency: row.displayCurrency ?? null,
     cancellationPolicy: row.cancellationPolicy as CancellationPolicyType,
@@ -246,10 +252,12 @@ export type ExperienceRow = {
   pickupOffered?: boolean;
   pickupAreas?: string | null;
   pickupFee?: { toNumber(): number } | number | string | null;
+  pickupZone?: unknown;
   basePrice: { toNumber(): number } | number | string;
   currency: string;
   pricingType: string;
   childDiscountPercent: number | null;
+  ageGroups?: unknown;
   currencyLocked?: boolean;
   displayCurrency?: string | null;
   cancellationPolicy: string;

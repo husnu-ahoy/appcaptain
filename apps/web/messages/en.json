@@ -1588,7 +1588,8 @@
       "trip": "Choose a date to continue.",
       "name": "Your full name must be at least 2 characters.",
       "email": "Enter a valid e-mail address.",
-      "phone": "Enter a phone number with its country or area code.",
+      "phone": "Enter your phone number.",
+      "phoneInvalid": "This number does not look valid for {country}. Check the country code and the number.",
       "agree": "You need to accept the terms to continue.",
       "network": "There was a connection error. Please try again.",
       "failed": "Your booking request could not be sent. Please try again.",
@@ -1641,7 +1642,10 @@
       "email": "E-mail",
       "emailPlaceholder": "name@example.com",
       "phone": "Phone",
-      "phonePlaceholder": "+44 7xxx xxxxxx",
+      "phoneCountry": "Country code: {country} {dial}",
+      "phoneSearch": "Search country or code",
+      "phoneCountries": "Countries",
+      "phoneNone": "No results",
       "messageTitle": "Your message to the captain (optional)",
       "messageHint": "Share what the captain should know about your trip and route.",
       "message": "Your message to the captain",
@@ -2252,12 +2256,16 @@
     "pickup": {
       "card": "Hotel pickup",
       "fee": "extra fee {amount}",
-      "free": "free of charge"
+      "free": "free of charge",
+      "nearMeeting": "Within {km} km of the meeting point",
+      "nearPlace": "Within {km} km of {place}",
+      "nearPoint": "Within {km} km of a point set by the captain"
     },
     "estimate": {
       "group": "Group price",
       "adults": "{count, plural, one {# adult} other {# adults}} × {price}",
-      "children": "{count, plural, one {# child} other {# children}} × {price}"
+      "children": "{count, plural, one {# child} other {# children}} × {price}",
+      "ages": "{count, plural, one {# person} other {# people}} (age {ages}) × {price}"
     },
     "card": {
       "from": "From",
@@ -2334,6 +2342,9 @@
       "adult": "Adults",
       "child": "Children",
       "peopleCount": "Number of people",
+      "agesX": "Age {ages} x {count}",
+      "ages": "{count, plural, one {# person} other {# people}} (age {ages})",
+      "ageRange": "Age {ages}",
       "decrease": "Decrease: {label}",
       "increase": "Increase: {label}",
       "age": "Age {age} and over",
@@ -2372,6 +2383,7 @@
       "know": "Good to know",
       "upToGroup": "{price} (up to {count, plural, one {# person} other {# people}})",
       "childDiscount": "{percent}% off for children",
+      "agePrice": "Age {ages}: {price}",
       "pickupFee": "Hotel pickup: extra fee {amount}",
       "pickupFree": "Hotel pickup: free of charge",
       "meetingPoint": "Meeting point",

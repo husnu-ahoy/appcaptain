@@ -75,12 +75,14 @@ const build = (text: SampleText, common: SampleCommon): ExperienceDTO => ({
   pickupOffered: true,
   pickupAreas: text.pickupAreas ?? '',
   pickupFee: 250,
+  pickupZone: null,
 
   /* 5. Fiyatlandırma */
   basePrice: 1450,
   currency: 'TRY',
   pricingType: ExperiencePricingType.PER_PERSON,
   childDiscountPercent: 30,
+  ageGroups: [],
   currencyLocked: false,
   displayCurrency: null,
 

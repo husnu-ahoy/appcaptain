@@ -80,6 +80,12 @@ export {
   type LocationPickerValue,
 } from "./components/location-picker";
 export {
+  HotelSearch,
+  PickupMap,
+  type HotelSearchProps,
+  type PickupMapProps,
+} from "./components/pickup-map";
+export {
   AREA_RADIUS_MAX_KM,
   AREA_RADIUS_MIN_KM,
   AreaEditor,

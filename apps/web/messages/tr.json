@@ -1588,7 +1588,8 @@
       "trip": "Devam etmek için tarih seç.",
       "name": "Ad soyad en az 2 karakter olmalı.",
       "email": "Geçerli bir e-posta adresi gir.",
-      "phone": "Ülke ya da alan koduyla birlikte bir telefon numarası yaz.",
+      "phone": "Telefon numaranı yaz.",
+      "phoneInvalid": "Bu numara {country} için geçerli görünmüyor. Ülke kodunu ve numarayı kontrol et.",
       "agree": "Devam etmek için koşulları kabul etmelisin.",
       "network": "Bağlantı hatası oluştu. Lütfen tekrar dene.",
       "failed": "Rezervasyon oluşturulamadı",
@@ -1641,7 +1642,10 @@
       "email": "E-posta",
       "emailPlaceholder": "ornek@eposta.com",
       "phone": "Telefon",
-      "phonePlaceholder": "+90 5xx xxx xx xx",
+      "phoneCountry": "Ülke kodu: {country} {dial}",
+      "phoneSearch": "Ülke ya da kod ara",
+      "phoneCountries": "Ülkeler",
+      "phoneNone": "Sonuç yok",
       "messageTitle": "Kaptana mesajın (isteğe bağlı)",
       "messageHint": "Kaptanın teknesi ve rotan hakkında bilmesi gerekenleri paylaş.",
       "message": "Kaptana mesajın",
@@ -2252,12 +2256,16 @@
     "pickup": {
       "card": "Otelden alınma",
       "fee": "ek ücret {amount}",
-      "free": "ücretsiz"
+      "free": "ücretsiz",
+      "nearMeeting": "Buluşma noktasının {km} km çevresi",
+      "nearPlace": "{place} çevresinde {km} km",
+      "nearPoint": "Haritada belirlenen noktanın {km} km çevresi"
     },
     "estimate": {
       "group": "Grup fiyatı",
       "adults": "{count} yetişkin × {price}",
-      "children": "{count} çocuk × {price}"
+      "children": "{count} çocuk × {price}",
+      "ages": "{count} kişi ({ages} yaş) × {price}"
     },
     "card": {
       "from": "Başlangıç fiyatı",
@@ -2334,6 +2342,9 @@
       "adult": "Yetişkin",
       "child": "Çocuk",
       "peopleCount": "Kişi sayısı",
+      "agesX": "{ages} yaş x {count}",
+      "ages": "{count} kişi ({ages} yaş)",
+      "ageRange": "{ages} yaş",
       "decrease": "{label} azalt",
       "increase": "{label} arttır",
       "age": "{age} yaş ve üzeri",
@@ -2372,6 +2383,7 @@
       "know": "Bilmen gerekenler",
       "upToGroup": "{price} (en fazla {count} kişi)",
       "childDiscount": "Çocuklara %{percent} indirim",
+      "agePrice": "{ages} yaş: {price}",
       "pickupFee": "Otelden alınma: {amount} ek ücret",
       "pickupFree": "Otelden alınma: ücretsiz",
       "meetingPoint": "Buluşma noktası",

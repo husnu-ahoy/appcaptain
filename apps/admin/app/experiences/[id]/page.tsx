@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+  ageRangeText,
   CANCELLATION_POLICY_LABELS,
   EXPERIENCE_CATEGORY_LABELS,
   EXPERIENCE_PRICING_TYPE_LABELS,
@@ -97,6 +98,13 @@ export default function ExperienceDetailPage() {
               {moneyTr(Number(e.basePrice), e.currency)}, {label(EXPERIENCE_PRICING_TYPE_LABELS, e.pricingType).toLocaleLowerCase("tr-TR")}
             </Fact>
             {e.childDiscountPercent ? <Fact label="Çocuk indirimi">%{e.childDiscountPercent}</Fact> : null}
+            {e.pricingType === "PER_PERSON"
+              ? (e.ageGroups ?? []).map((g) => (
+                  <Fact key={g.minAge} label={`${ageRangeText(g)} yaş`}>
+                    {g.price ? moneyTr(g.price, e.currency) : "Ücretsiz"}
+                  </Fact>
+                ))
+              : null}
             <Fact label="Süre">{formatDuration(e.durationMinutes)}</Fact>
             <Fact label="Katılımcı">
               {e.minParticipants}–{e.maxParticipants} kişi
@@ -105,6 +113,19 @@ export default function ExperienceDetailPage() {
             <Fact label="Buluşma yeri">{e.meetingPoint || "—"}</Fact>
             <Fact label="Buluşma saati">{e.meetingTime || "—"}</Fact>
             <Fact label="Bitiş yeri">{e.isSameEndPoint ? "Buluşma yeriyle aynı" : e.endPoint || "—"}</Fact>
+            {e.pickupOffered ? (
+              <Fact label="Otelden alış">
+                {[
+                  e.pickupZone
+                    ? `${e.pickupZone.label === null ? "Buluşma noktasının" : e.pickupZone.label || "Seçilen merkezin"} ${e.pickupZone.radiusKm} km çevresi`
+                    : null,
+                  e.pickupAreas,
+                  e.pickupFee ? `${moneyTr(Number(e.pickupFee), e.currency)} ek ücret` : "fiyata dahil",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Fact>
+            ) : null}
             <Fact label="Diller">{e.languages.join(", ") || "—"}</Fact>
             <Fact label="İptal koşulu">{label(CANCELLATION_POLICY_LABELS, e.cancellationPolicy)}</Fact>
           </FactBox>

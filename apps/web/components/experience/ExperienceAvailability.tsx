@@ -15,6 +15,8 @@ import {
   meetingTimes,
   money,
   panelValue,
+  partySize,
+  pickupText,
   startAt,
   type Party,
 } from '@/lib/experienceFormat'
@@ -48,7 +50,7 @@ export default function ExperienceAvailability({ exp, sample, party, date, langu
   const clock = isClock(selected)
   const est = estimate(exp, party, date, t, locale)
   const until = freeCancelUntil(exp, startAt(date, clock ? selected : null))
-  const total = party.adults + party.children
+  const total = partySize(party)
   const underMin = exp.minParticipants > 1 && total < exp.minParticipants
   const fields = [...exp.customerInfoFields].sort((a, b) => a.sortOrder - b.sortOrder)
   const guide = language ? panelValue(language, t, locale) : null
@@ -135,7 +137,7 @@ export default function ExperienceAvailability({ exp, sample, party, date, langu
               <span>
                 <b>{t('availability.pickup')}</b>
                 <small>
-                  {exp.pickupAreas ?? t('availability.pickupAsk')}
+                  {pickupText(exp, t) ?? t('availability.pickupAsk')}
                   {` · ${pickupFee ? t('pickup.fee', { amount: pickupFee }) : t('pickup.free')}`}
                 </small>
               </span>

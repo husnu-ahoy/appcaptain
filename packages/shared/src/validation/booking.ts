@@ -29,7 +29,8 @@ export const createBookingSchema = z
       .string({ required_error: PHONE_NEEDED, invalid_type_error: PHONE_NEEDED })
       .trim()
       .max(40)
-      .refine((v) => v.replace(/\D/g, "").length >= 10, PHONE_NEEDED),
+      // With a country code some countries have 8 or 9 digits in all; without one it is a Turkish number.
+      .refine((v) => v.replace(/\D/g, "").length >= (v.startsWith("+") ? 8 : 10), PHONE_NEEDED),
     guestCount: z
       .number({ invalid_type_error: "Misafir sayısı gerekli" })
       .int()

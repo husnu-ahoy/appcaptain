@@ -1,4 +1,4 @@
-import { IMAGE_WIDTHS, PHOTO_PATH, photoHost } from '@/lib/imageLoader'
+import { IMAGE_WIDTHS, PHOTO_FILE, PHOTO_PATH, photoHost } from '@/lib/imageLoader'
 
 /**
  * Kaptan fotoğrafını istenen ene küçültür: /api/foto?p=<kova>/<dosya>&w=640.
@@ -8,13 +8,12 @@ import { IMAGE_WIDTHS, PHOTO_PATH, photoHost } from '@/lib/imageLoader'
 export const runtime = 'nodejs'
 
 const MAX_BYTES = 20 * 1024 * 1024
-const PATH = /^[a-z0-9-]+(?:\/[A-Za-z0-9_-][A-Za-z0-9._-]*)+\.(?:webp|jpe?g|png)$/i
 
 export async function GET(req: Request) {
   const query = new URL(req.url).searchParams
   const path = query.get('p') ?? ''
   const width = Number(query.get('w'))
-  if (path.length > 300 || !PATH.test(path) || !IMAGE_WIDTHS.includes(width)) return new Response(null, { status: 400 })
+  if (path.length > 600 || !PHOTO_FILE.test(path) || !IMAGE_WIDTHS.includes(width)) return new Response(null, { status: 400 })
 
   const host = photoHost()
   const local = process.env.NODE_ENV !== 'production' || /^(127\.0\.0\.1|localhost)(:|$)/.test(host)

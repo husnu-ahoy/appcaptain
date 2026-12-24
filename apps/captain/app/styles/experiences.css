@@ -234,6 +234,17 @@
 /* ---------- seçime bağlı açılan alanlar, telefon yardımı ---------- */
 .cp-exp-sub { display: grid; gap: 24px; padding: var(--cp-card-pad); border-radius: var(--cp-radius-card); background: var(--cp-bg); border: 1px solid var(--cp-line); }
 .cp-exp-sub > * { min-width: 0; }
+.cp-exp-picked { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* Yaş grubu satırı: iki yaş kutusu, fiyat, sil */
+.cp-exp-age { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr) minmax(0, 1.3fr) auto auto; align-items: center; gap: 8px; }
+.cp-exp-age .cp-exp-money { max-width: none; }
+@media (max-width: 640px) {
+  .cp-exp-age { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr) auto; padding-bottom: 12px; border-bottom: 1px solid var(--cp-line); }
+  .cp-exp-age .cp-exp-money { grid-column: 1 / 4; grid-row: 2; }
+  .cp-exp-age .cp-exp-age-free { grid-column: 1 / 4; grid-row: 3; justify-self: start; }
+  .cp-exp-age .cp-exp-age-del { grid-column: 4; grid-row: 1; }
+}
 .cp-exp-phonehelp { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .cp-exp-phonehelp .cp-hint { margin: 0; }
 .cp-exp-main .cp-dp-trigger { padding-right: 40px; }

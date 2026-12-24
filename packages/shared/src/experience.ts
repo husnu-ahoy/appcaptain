@@ -24,7 +24,7 @@ export const EXPERIENCE_STEP_LABELS: Record<ExperienceStep, string> = {
   [ExperienceStep.CATEGORY]: "Kategori",
   [ExperienceStep.TITLE_DESCRIPTION]: "Başlık & Açıklama",
   [ExperienceStep.INCLUDED_INFO]: "Dahil / Hariç",
-  [ExperienceStep.LOGISTICS]: "Lojistik",
+  [ExperienceStep.LOGISTICS]: "Buluşma ve Katılım",
   [ExperienceStep.PRICING]: "Fiyatlandırma",
   [ExperienceStep.CANCELLATION]: "İptal Politikası",
   [ExperienceStep.MEDIA]: "Medya",
@@ -83,6 +83,40 @@ export const CUSTOMER_INFO_FIELD_TYPE_LABELS: Record<CustomerInfoFieldType, stri
   [CustomerInfoFieldType.FILE]: "Dosya Yükleme",
   [CustomerInfoFieldType.DROPDOWN]: "Açılır Liste",
 };
+
+type AgeRange = { minAge: number; maxAge: number | null };
+
+const LAST_AGE = 99;
+
+/** Aynı yaşı iki grup birden kapsıyor mu? */
+export function ageGroupsOverlap(groups: readonly AgeRange[]): boolean {
+  const sorted = [...groups].sort((a, b) => a.minAge - b.minAge);
+  return sorted.some((g, i) => i > 0 && (sorted[i - 1]!.maxAge ?? LAST_AGE) >= g.minAge);
+}
+
+/** Hiçbir gruba girmeyen, yani temel fiyatı ödeyen yaşlar. */
+export function remainingAges(groups: readonly AgeRange[], fromAge = 0): AgeRange[] {
+  const free: AgeRange[] = [];
+  let next = fromAge;
+  for (const g of [...groups].sort((a, b) => a.minAge - b.minAge)) {
+    if (g.minAge > next) free.push({ minAge: next, maxAge: g.minAge - 1 });
+    next = Math.max(next, (g.maxAge ?? LAST_AGE) + 1);
+  }
+  if (next <= LAST_AGE) free.push({ minAge: next, maxAge: null });
+  return free;
+}
+
+/** "0–2", "5", "65+" */
+export function ageRangeText(range: AgeRange): string {
+  if (range.maxAge === null) return `${range.minAge}+`;
+  return range.minAge === range.maxAge ? String(range.minAge) : `${range.minAge}–${range.maxAge}`;
+}
+
+/** Sezonda kişi başı fiyat değişince yaş grubu fiyatı da aynı oranda değişir (tam liraya yuvarlanır). */
+export function ageGroupPriceOn(groupPrice: number, basePrice: number, dayPrice: number): number {
+  if (groupPrice === 0 || basePrice <= 0 || dayPrice === basePrice) return groupPrice;
+  return Math.round((groupPrice * dayPrice) / basePrice);
+}
 
 export function experienceStepIndex(step: ExperienceStep): number {
   return EXPERIENCE_STEP_ORDER.indexOf(step);

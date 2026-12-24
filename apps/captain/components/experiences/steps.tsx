@@ -15,9 +15,11 @@ import {
   ExperiencePricingType,
   ExperienceProductType,
   ExperienceStep,
+  PICKUP_RADIUS_MAX_KM,
+  PICKUP_RADIUS_MIN_KM,
   ValidationFieldError,
 } from "@ahoy/shared";
-import { LocationPicker, toOurPlace, type OurPlace } from "@ahoy/ui";
+import { HotelSearch, LocationPicker, PickupMap, toOurPlace, type OurPlace } from "@ahoy/ui";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError, uploadToStorage } from "../../lib/api";
@@ -25,6 +27,7 @@ import { DateField } from "@ahoy/ui/panel/date-picker";
 import { todayYmd } from "@ahoy/ui/panel/dates";
 import { Button, Field, FieldError, Icon, Input, Label, Select, Textarea } from "../ds";
 import { checkPhone, PhoneField, phoneExample, phoneFromStored, useCountryNames } from "../forms/PhoneField";
+import { AgeGroupsEditor, ageRowsProblem, type AgeRow } from "./AgeGroupsEditor";
 import { ChipInput } from "./ChipInput";
 import {
   BoxList,
@@ -64,7 +67,17 @@ import {
 } from "./suggestions";
 
 const MIN_AGES = [6, 8, 10, 12, 16, 18];
-const CHILD_DISCOUNTS = [0, 10, 20, 25, 50, 100];
+const PICKUP_RADII = [5, 10, 15, 20, 30, 50];
+const CHILD_DISCOUNTS = [10, 20, 25, 50, 100];
+
+type ZoneCenter = { lat: number; lng: number; name: string };
+type AgePricing = "none" | "child" | "ages";
+
+const AGE_PRICING_OPTIONS: { value: AgePricing; label: string; description: string }[] = [
+  { value: "none", label: "Herkese aynı fiyat", description: "Yaş fark etmez" },
+  { value: "child", label: "Çocuk indirimi", description: "Çocuklara tek bir indirim oranı" },
+  { value: "ages", label: "Yaş gruplarına göre", description: "Her yaş aralığına ayrı fiyat" },
+];
 
 const TICKET_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: "", label: "Belirtilmedi" },
@@ -204,7 +217,6 @@ export function CategoryStep({ experience, onSaved, onNext }: ExperienceStepProp
 
 export function TitleDescriptionStep({ experience, onSaved, onNext }: ExperienceStepProps) {
   const [title, setTitle] = useState(experience.title);
-  const [referenceCode, setReferenceCode] = useState(experience.referenceCode ?? "");
   const [shortDescription, setShortDescription] = useState(experience.shortDescription);
   const [fullDescription, setFullDescription] = useState(experience.fullDescription);
   const [highlights, setHighlights] = useState(experience.highlights);
@@ -249,7 +261,6 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
       experience.id,
       {
         title,
-        referenceCode: referenceCode.trim() || null,
         shortDescription,
         fullDescription,
         highlights,
@@ -334,17 +345,6 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
         onChange={setKeywords}
         suggestions={keywordIdeas(experience.category)}
       />
-      <Reveal label="Referans kodu ekle (kendi takibin için)" open={!!experience.referenceCode}>
-        <Field>
-          <Label>Referans kodu</Label>
-          <Input
-            value={referenceCode}
-            onChange={(e) => setReferenceCode(e.target.value)}
-            maxLength={40}
-            placeholder="Örn. EXP-1234"
-          />
-        </Field>
-      </Reveal>
     </StepShell>
   );
 }
@@ -521,6 +521,17 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
   const [pickupAreas, setPickupAreas] = useState(() =>
     (experience.pickupAreas ?? "").split(/[,\n]/).map((a) => a.trim()).filter(Boolean)
   );
+  const [byRadius, setByRadius] = useState(!!experience.pickupZone);
+  const [byHotel, setByHotel] = useState(pickupAreas.length > 0);
+  const [radiusKm, setRadiusKm] = useState(experience.pickupZone?.radiusKm ?? 10);
+  // null: merkez buluşma noktasıdır ve onunla birlikte taşınır.
+  const [zoneCenter, setZoneCenter] = useState<ZoneCenter | null>(() => {
+    const zone = experience.pickupZone;
+    return zone && zone.label !== null ? { lat: zone.latitude, lng: zone.longitude, name: zone.label } : null;
+  });
+  const [pickupError, setPickupError] = useState<string | null>(null);
+  // Eksik tamamlanınca uyarı ekranda kalmasın.
+  useEffect(() => setPickupError(null), [pickupOffered, byRadius, byHotel, pickupAreas, meetingPointLat]);
   const [pickupPaid, setPickupPaid] = useState(!!experience.pickupFee);
   const [pickupFee, setPickupFee] = useState(
     experience.pickupFee != null ? String(experience.pickupFee) : ""
@@ -528,6 +539,59 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
   const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   const googleMapId = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID;
   const { saving, error, fieldErrors, save } = useStepSave(ExperienceStep.LOGISTICS);
+
+  const meetingAt =
+    meetingPointLat && meetingPointLng ? { lat: Number(meetingPointLat), lng: Number(meetingPointLng) } : null;
+  const pickupCenter = zoneCenter ?? meetingAt;
+
+  function handleSubmit() {
+    const zoneOn = pickupOffered && byRadius;
+    if (zoneOn && !pickupCenter) {
+      setPickupError("Otelden alış mesafesi için önce buluşma noktasını haritada işaretle.");
+      return;
+    }
+    if (pickupOffered && !byRadius && !(byHotel && pickupAreas.length)) {
+      setPickupError("Misafiri nereden aldığını seç: haritada bir mesafe belirle ya da otel ve bölge ekle.");
+      return;
+    }
+    setPickupError(null);
+    void save(
+      experience.id,
+      {
+        durationMinutes,
+        meetingPoint,
+        meetingPointLat: meetingPointLat ? Number(meetingPointLat) : null,
+        meetingPointLng: meetingPointLng ? Number(meetingPointLng) : null,
+        meetingTime,
+        isSameEndPoint,
+        endPoint: isSameEndPoint ? "" : endPoint,
+        languages,
+        minParticipants,
+        maxParticipants,
+        minAge: minAge || null,
+        ticketType: ticketType || null,
+        requiredEquipment,
+        accessibilityInfo: accessibilityInfo || null,
+        accessibilityOptions,
+        pickupOffered,
+        pickupAreas: (byHotel && pickupAreas.join(", ")) || null,
+        pickupFee: pickupPaid && pickupFee ? Number(pickupFee) : null,
+        pickupZone:
+          zoneOn && pickupCenter
+            ? {
+                latitude: pickupCenter.lat,
+                longitude: pickupCenter.lng,
+                radiusKm,
+                label: zoneCenter ? zoneCenter.name.trim() : null,
+              }
+            : null,
+      },
+      (next) => {
+        onSaved(next);
+        onNext();
+      }
+    );
+  }
 
   const [knownLocations, setKnownLocations] = useState<string[]>([]);
   const [popularPlaces, setPopularPlaces] = useState<OurPlace[]>([]);
@@ -540,37 +604,9 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
   }, []);
 
   return (
-    <StepShell title="Lojistik" description="Ne zaman, nerede, kaç kişiyle?" error={error} fieldErrors={fieldErrors}
+    <StepShell title="Buluşma ve Katılım" description="Ne zaman, nerede buluşuyorsunuz, kaç kişi katılabilir?" error={pickupError ?? error} fieldErrors={fieldErrors}
       footer={
-        <Button size="lg"
-          onClick={() =>
-            void save(
-              experience.id,
-              {
-                durationMinutes,
-                meetingPoint,
-                meetingPointLat: meetingPointLat ? Number(meetingPointLat) : null,
-                meetingPointLng: meetingPointLng ? Number(meetingPointLng) : null,
-                meetingTime,
-                isSameEndPoint,
-                endPoint: isSameEndPoint ? "" : endPoint,
-                languages,
-                minParticipants,
-                maxParticipants,
-                minAge: minAge || null,
-                ticketType: ticketType || null,
-                requiredEquipment,
-                accessibilityInfo: accessibilityInfo || null,
-                accessibilityOptions,
-                pickupOffered,
-                pickupAreas: pickupAreas.join(", ") || null,
-                pickupFee: pickupPaid && pickupFee ? Number(pickupFee) : null,
-              },
-              (next) => { onSaved(next); onNext(); }
-            )
-          }
-          disabled={saving}
-        >
+        <Button size="lg" onClick={handleSubmit} disabled={saving}>
           {saving ? "Kaydediliyor…" : "Kaydet ve ilerle"}
         </Button>
       }
@@ -631,12 +667,103 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
       />
       {pickupOffered ? (
         <div className="cp-exp-sub">
-          <ChipInput
-            label="Aldığın bölgeler ya da oteller"
-            placeholder="Örn. Gümbet, Bodrum merkez…"
-            value={pickupAreas}
-            onChange={setPickupAreas}
-          />
+          <section>
+            <SectionTitle hint="İkisini birden de seçebilirsin.">Nereden alıyorsun?</SectionTitle>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <ToggleTile on={byRadius} onToggle={() => setByRadius(!byRadius)} label="Haritada bir alanın içinden" />
+              <ToggleTile on={byHotel} onToggle={() => setByHotel(!byHotel)} label="Seçtiğim otel ve bölgelerden" />
+            </div>
+          </section>
+          {byRadius ? (
+            <section>
+              <SectionTitle
+                hint={
+                  pickupCenter
+                    ? "Haritadaki dairenin içinde kalan otellerden alırsın. Merkezi değiştirmek için haritaya dokun ya da noktayı sürükle."
+                    : "Önce yukarıda buluşma noktasını haritada işaretle; alan onun çevresinde açılır."
+                }
+              >
+                Ne kadar uzağa gidiyorsun?
+              </SectionTitle>
+              <PickChips<number>
+                ariaLabel="Alış mesafesi"
+                value={radiusKm}
+                onChange={setRadiusKm}
+                options={uniqueNumbers([...PICKUP_RADII, radiusKm]).map((km) => ({ value: km, label: `${km} km` }))}
+              />
+              <div className="mt-4">
+                <Stepper
+                  label="Merkezden uzaklık"
+                  unit="km"
+                  min={PICKUP_RADIUS_MIN_KM}
+                  max={PICKUP_RADIUS_MAX_KM}
+                  value={radiusKm}
+                  onChange={setRadiusKm}
+                />
+              </div>
+              {pickupCenter ? (
+                <div className="mt-4">
+                  <PickupMap
+                    apiKey={googleMapsApiKey}
+                    mapId={googleMapId}
+                    center={pickupCenter}
+                    radiusKm={radiusKm}
+                    onMove={(at, name) => setZoneCenter({ ...at, name: name ?? "" })}
+                  />
+                </div>
+              ) : null}
+              {zoneCenter ? (
+                <div className="mt-4">
+                  <Field>
+                    <Label>Merkezin adı</Label>
+                    <Input
+                      value={zoneCenter.name}
+                      maxLength={120}
+                      placeholder="Örn. Bodrum merkez"
+                      onChange={(e) => setZoneCenter({ ...zoneCenter, name: e.target.value })}
+                    />
+                  </Field>
+                  <button type="button" className="cp-link mt-4" onClick={() => setZoneCenter(null)}>
+                    Merkezi buluşma noktasına al
+                  </button>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+          {byHotel ? (
+            <section>
+              <SectionTitle hint="Otelin adını yaz, Google Haritalar listesinden seç. Bölge eklemek için adını yazıp Enter'a bas.">
+                Oteller ve bölgeler
+              </SectionTitle>
+              <HotelSearch
+                apiKey={googleMapsApiKey}
+                label="Otel ya da bölge ekle"
+                placeholder="Otel ya da bölge adı yaz…"
+                near={pickupCenter}
+                onAdd={(raw) => {
+                  // Liste tek metin olarak virgülle saklanır.
+                  const name = raw.replace(/\s*,\s*/g, " ").trim();
+                  if (name) setPickupAreas((prev) => (prev.includes(name) ? prev : [...prev, name]));
+                }}
+              />
+              {pickupAreas.length > 0 ? (
+                <ul className="cp-exp-picked" aria-label="Eklenen oteller ve bölgeler">
+                  {pickupAreas.map((name) => (
+                    <li key={name} className="cp-exp-tagchip">
+                      {name}
+                      <button
+                        type="button"
+                        aria-label={`${name}: kaldır`}
+                        onClick={() => setPickupAreas(pickupAreas.filter((a) => a !== name))}
+                      >
+                        <Icon name="x" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+          ) : null}
           <TwoWay
             title="Otelden alış ücretli mi?"
             value={pickupPaid}
@@ -923,30 +1050,47 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
   const [basePrice, setBasePrice] = useState(String(experience.basePrice || ""));
   const [pricingType, setPricingType] = useState(experience.pricingType);
   const [childDiscountPercent, setChildDiscountPercent] = useState(experience.childDiscountPercent ?? 0);
+  const [agePricing, setAgePricing] = useState<AgePricing>(
+    experience.ageGroups.length ? "ages" : experience.childDiscountPercent ? "child" : "none"
+  );
+  const [ages, setAges] = useState<AgeRow[]>(() => experience.ageGroups.map((g) => ({ ...g, price: String(g.price) })));
+  const [maxParticipants, setMaxParticipants] = useState(experience.maxParticipants);
+  const [ageError, setAgeError] = useState<string | null>(null);
+  useEffect(() => setAgeError(null), [ages, agePricing, pricingType]);
   const perGroup = pricingType === ExperiencePricingType.PER_GROUP;
   const { saving, error, fieldErrors, save } = useStepSave(ExperienceStep.PRICING);
 
+  function handleSubmit() {
+    const byAge = !perGroup && agePricing === "ages";
+    const problem = byAge ? ageRowsProblem(ages) : null;
+    setAgeError(problem);
+    if (problem) return;
+    void save(
+      experience.id,
+      {
+        basePrice: Number(basePrice),
+        // Every price on Ahoy is in Turkish lira.
+        currency: "TRY",
+        pricingType,
+        childDiscountPercent: !perGroup && agePricing === "child" ? childDiscountPercent || null : null,
+        ageGroups: byAge ? ages.map((g) => ({ ...g, price: Number(g.price) })) : [],
+        ...(perGroup
+          ? { maxParticipants, minParticipants: Math.min(experience.minParticipants, maxParticipants) }
+          : {}),
+        currencyLocked: false,
+        displayCurrency: null,
+      },
+      (next) => {
+        onSaved(next);
+        onNext();
+      }
+    );
+  }
+
   return (
-    <StepShell title="Fiyatlandırma" description="Tüm fiyatlar Türk lirası (₺) olarak gösterilir." error={error} fieldErrors={fieldErrors}
+    <StepShell title="Fiyatlandırma" description="Tüm fiyatlar Türk lirası (₺) olarak gösterilir." error={ageError ?? error} fieldErrors={fieldErrors}
       footer={
-        <Button size="lg"
-          onClick={() =>
-            void save(
-              experience.id,
-              {
-                basePrice: Number(basePrice),
-                // Every price on Ahoy is in Turkish lira.
-                currency: "TRY",
-                pricingType,
-                childDiscountPercent: childDiscountPercent || null,
-                currencyLocked: false,
-                displayCurrency: null,
-              },
-              (next) => { onSaved(next); onNext(); }
-            )
-          }
-          disabled={saving}
-        >
+        <Button size="lg" onClick={handleSubmit} disabled={saving}>
           {saving ? "Kaydediliyor…" : "Kaydet ve ilerle"}
         </Button>
       }
@@ -965,7 +1109,7 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
             label,
             description:
               key === ExperiencePricingType.PER_GROUP
-                ? "Kaç kişi gelirse gelsin tek fiyat"
+                ? "Belirlediğin kişi sayısına kadar tek fiyat"
                 : "Fiyat katılan kişi sayısıyla çarpılır",
           }))}
         />
@@ -982,21 +1126,47 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
           onChange={setBasePrice}
         />
       </section>
-      {/* Grup fiyatında site çocuk indirimini uygulamaz (web: experienceFormat). */}
-      {!perGroup ? (
+      {perGroup ? (
         <section>
-          <SectionTitle>Çocuk indirimi</SectionTitle>
-          <PickChips<number>
-            ariaLabel="Çocuk indirimi"
-            value={childDiscountPercent}
-            onChange={setChildDiscountPercent}
-            options={uniqueNumbers([...CHILD_DISCOUNTS, experience.childDiscountPercent ?? 0]).map((p) => ({
-              value: p,
-              label: p === 0 ? "İndirim yok" : p === 100 ? "Çocuklar ücretsiz" : `%${p}`,
-            }))}
-          />
+          <SectionTitle hint="Grup fiyatı bu sayıya kadar geçerlidir. Buluşma ve Katılım adımındaki en çok kişi sayısı da bununla değişir.">
+            Bu fiyat en çok kaç kişi için? <span className="cp-label-req">*</span>
+          </SectionTitle>
+          <Stepper label="En çok" unit="kişi" min={1} max={500} value={maxParticipants} onChange={setMaxParticipants} />
         </section>
-      ) : null}
+      ) : (
+        // Grup fiyatında site yaşa göre fiyat uygulamaz (web: experienceFormat).
+        <section>
+          <SectionTitle optional>Yaşa göre fiyat</SectionTitle>
+          <ChoiceTiles<AgePricing>
+            ariaLabel="Yaşa göre fiyat"
+            value={agePricing}
+            onChange={setAgePricing}
+            options={AGE_PRICING_OPTIONS}
+          />
+          {agePricing === "child" ? (
+            <div className="mt-4">
+              <PickChips<number>
+                ariaLabel="Çocuk indirimi"
+                value={childDiscountPercent}
+                onChange={setChildDiscountPercent}
+                options={uniqueNumbers([...CHILD_DISCOUNTS, experience.childDiscountPercent ?? CHILD_DISCOUNTS[0]!]).map((p) => ({
+                  value: p,
+                  label: p === 100 ? "Çocuklar ücretsiz" : `%${p}`,
+                }))}
+              />
+            </div>
+          ) : null}
+          {agePricing === "ages" ? (
+            <AgeGroupsEditor
+              rows={ages}
+              onChange={setAges}
+              basePrice={basePrice}
+              minAge={experience.minAge ?? 0}
+              seasonal={experience.seasonalPricingRules.length > 0}
+            />
+          ) : null}
+        </section>
+      )}
       <SeasonalPricingBuilder experience={experience} onSaved={onSaved} />
     </StepShell>
   );

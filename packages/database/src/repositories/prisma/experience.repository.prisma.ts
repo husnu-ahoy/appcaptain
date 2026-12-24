@@ -1,4 +1,4 @@
-import { prisma } from "../../client.js";
+import { Prisma, prisma } from "../../client.js";
 import type { ExperienceProgressState } from "@ahoy/shared";
 import type { ExperienceStatus } from "@ahoy/shared";
 import type {
@@ -48,11 +48,15 @@ export class PrismaExperienceRepository implements ExperienceRepository {
   }
 
   async updateFields(id: string, data: ExperienceWriteBase) {
+    const { pickupZone, ageGroups, ...fields } = data;
     const row = await prisma.experience.update({
       where: { id },
       data: {
-        ...data,
-        basePrice: data.basePrice,
+        ...fields,
+        ...(pickupZone !== undefined
+          ? { pickupZone: pickupZone ? (pickupZone as unknown as Prisma.InputJsonValue) : Prisma.DbNull }
+          : {}),
+        ...(ageGroups !== undefined ? { ageGroups: ageGroups as unknown as Prisma.InputJsonValue } : {}),
       },
       include: INCLUDE_RELATIONS,
     });

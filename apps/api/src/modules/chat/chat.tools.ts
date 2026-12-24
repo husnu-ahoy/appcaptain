@@ -17,6 +17,7 @@ import {
   istanbulDocumentLabel,
   istanbulServiceFee,
   brandModelText,
+  ageRangeText,
 } from "@ahoy/shared";
 import * as publicService from "../public/services/public.service.js";
 import { getAvailability } from "../bookings/services/booking.service.js";
@@ -780,10 +781,21 @@ async function getExperienceDetails(args: z.infer<typeof INPUTS.get_experience_d
     group_size: { min: exp.minParticipants ?? null, max: exp.maxParticipants ?? null },
     min_age: exp.minAge ?? null,
     pickup: exp.pickupOffered
-      ? { areas: exp.pickupAreas ?? null, fee: exp.pickupFee ? money(exp.pickupFee, exp.currency ?? "") : "ücretsiz" }
+      ? {
+          areas: exp.pickupAreas ?? null,
+          radius: exp.pickupZone
+            ? `${exp.pickupZone.label === null ? "Buluşma noktasının" : exp.pickupZone.label || "Seçilen merkezin"} ${exp.pickupZone.radiusKm} km çevresi`
+            : null,
+          fee: exp.pickupFee ? money(exp.pickupFee, exp.currency ?? "") : "ücretsiz",
+        }
       : null,
     price: exp.basePrice !== undefined ? `${money(exp.basePrice, exp.currency ?? "")} ${priceUnit(exp.pricingType)}` : null,
     child_discount_percent: exp.childDiscountPercent ?? null,
+    // Ages outside these ranges pay the per-person price above.
+    prices_by_age:
+      exp.pricingType === "PER_GROUP"
+        ? []
+        : (exp.ageGroups ?? []).map((g) => `${ageRangeText(g)} yaş: ${g.price ? money(g.price, exp.currency ?? "") : "ücretsiz"}`),
     seasonal_prices: (exp.seasonalPricingRules ?? []).length > 0,
     cancellation: policyLabel(exp.cancellationPolicy),
     cancellation_text: clip(exp.cancellationPolicyText, 400),

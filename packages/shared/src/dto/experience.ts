@@ -67,6 +67,23 @@ export interface ExperienceSeasonalPricingRuleDTO {
   price: number;
 }
 
+/** Otelden alış alanı: haritada bir merkez ve çevresindeki mesafe. */
+export interface ExperiencePickupZone {
+  latitude: number;
+  longitude: number;
+  radiusKm: number;
+  /** Merkezin adı; null ise merkez buluşma noktasıdır, boşsa adı yoktur. */
+  label: string | null;
+}
+
+/** Bir yaş aralığının kişi başı fiyatı (iki uç da dahil); maxAge null ise "ve üzeri". */
+export interface ExperienceAgeGroup {
+  minAge: number;
+  maxAge: number | null;
+  /** 0 = ücretsiz. */
+  price: number;
+}
+
 export interface ExperienceDTO {
   id: string;
   captainId: string;
@@ -108,10 +125,13 @@ export interface ExperienceDTO {
   pickupOffered: boolean;
   pickupAreas: string | null;
   pickupFee: number | null;
+  pickupZone: ExperiencePickupZone | null;
   basePrice: number;
   currency: string;
   pricingType: ExperiencePricingType;
   childDiscountPercent: number | null;
+  /** Yaşa göre fiyatlar; listede olmayan yaşlar basePrice öder. Boşsa kullanılmıyor. */
+  ageGroups: ExperienceAgeGroup[];
   currencyLocked: boolean;
   displayCurrency: string | null;
   cancellationPolicy: CancellationPolicyType;

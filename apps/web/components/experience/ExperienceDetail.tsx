@@ -23,13 +23,14 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import type { ExperienceDTO } from '@ahoy/shared'
+import { ageRangeText, type ExperienceDTO } from '@ahoy/shared'
 import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
 import ShareModal from '@/components/sh/ShareModal'
 import { dayOf } from '@/lib/bookingDisplay'
 import { formatLongDate } from '@/lib/boatFormat'
 import { typeHref, typeOfCategory } from '@/lib/content/experienceTypes'
 import {
+  ageGroupsOf,
   cancellationText,
   cancellationTitle,
   categoryLabel,
@@ -43,6 +44,7 @@ import {
   meetingTimes,
   money,
   panelValue,
+  pickupText,
   placeOf,
   priceUnitLabel,
   productTypeLabel,
@@ -116,7 +118,7 @@ export default function ExperienceDetail({
   const locale = useLocale()
   const values = (list: string[]) => list.map(v => panelValue(v, t, locale))
   const times = meetingTimes(exp.meetingTime)
-  const [party, setParty] = useState<Party>({ adults: Math.max(1, Math.min(2, exp.maxParticipants || 2)), children: 0 })
+  const [party, setParty] = useState<Party>({ adults: Math.max(1, Math.min(2, exp.maxParticipants || 2)), children: 0, ...(ageGroupsOf(exp).length > 0 ? { groups: ageGroupsOf(exp).map(() => 0) } : {}) })
   const [date, setDate] = useState<Date | null>(() => (initialDay ? dayFromISO(initialDay) : null))
   const [language, setLanguage] = useState<string | null>(exp.languages[0] ?? null)
   const [time, setTime] = useState<string | null>(times[0] ?? null)
@@ -180,7 +182,7 @@ export default function ExperienceDetail({
     exp.pickupOffered && {
       icon: Bus,
       title: t('detail.pickup'),
-      text: `${exp.pickupAreas ?? t('detail.pickupAreas')} · ${pickupFee ? t('pickup.fee', { amount: pickupFee }) : t('pickup.free')}`,
+      text: `${pickupText(exp, t) ?? t('detail.pickupAreas')} · ${pickupFee ? t('pickup.fee', { amount: pickupFee }) : t('pickup.free')}`,
     },
     exp.maxParticipants > 0 && {
       icon: Users,
@@ -209,7 +211,8 @@ export default function ExperienceDetail({
   const basePrice = `${money(exp.basePrice, exp.currency, locale)} ${priceUnitLabel(exp.pricingType, t)}`
   const prices = [
     exp.pricingType === 'PER_GROUP' && exp.maxParticipants ? t('detail.upToGroup', { price: basePrice, count: exp.maxParticipants }) : basePrice,
-    exp.childDiscountPercent && exp.pricingType !== 'PER_GROUP' ? t('detail.childDiscount', { percent: exp.childDiscountPercent }) : null,
+    ...ageGroupsOf(exp).map(g => t('detail.agePrice', { ages: ageRangeText(g), price: g.price ? money(g.price, exp.currency, locale) : t('pickup.free') })),
+    exp.childDiscountPercent && exp.pricingType !== 'PER_GROUP' && ageGroupsOf(exp).length === 0 ? t('detail.childDiscount', { percent: exp.childDiscountPercent }) : null,
     ...exp.seasonalPricingRules.map(
       r => `${r.label} (${formatLongDate(dayOf(toIso(r.startDate)), locale)} – ${formatLongDate(dayOf(toIso(r.endDate)), locale)}): ${money(r.price, exp.currency, locale)}`,
     ),
@@ -242,7 +245,7 @@ export default function ExperienceDetail({
       text: clockTimes.length || !times.length ? exp.meetingPoint : `${exp.meetingPoint} · ${times.join(', ')}`,
       main: true,
     },
-    exp.pickupOffered && { key: 'pickup', icon: Bus, title: t('detail.pickupStep'), time: null, text: exp.pickupAreas ?? t('detail.pickupAreas'), main: false },
+    exp.pickupOffered && { key: 'pickup', icon: Bus, title: t('detail.pickupStep'), time: null, text: pickupText(exp, t) ?? t('detail.pickupAreas'), main: false },
     { key: 'exp', icon: Sparkles, title: category ?? t('experience'), time: null, text: t('detail.takes', { duration }), main: false },
     {
       key: 'end',

@@ -38,6 +38,7 @@ import HostAvatar from '@/components/listing/HostAvatar'
 import TripPickerModal, { tripIsComplete, type TripValue } from '@/components/listing/TripPickerModal'
 import { buildRules, type HouseRule } from '@/components/listing/listingRules'
 import DolphinMascot from '@/components/sh/DolphinMascot'
+import PhoneInput from '@/components/sh/PhoneInput'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { ApiError, fetchAvailability, submitBooking, type BlockedRange, type PublicBoatDetail } from '@/lib/api'
 import { boatView } from '@/lib/boatView'
@@ -45,6 +46,7 @@ import { checkoutHref, depositRatio, durationLabel, estimatePrice, fitTimes, hou
 import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, offerName, toISODate } from '@/lib/boatFormat'
 import { paymentNote } from '@/lib/captainNote'
 import { listingPathOfDetail } from '@/lib/listingUrl'
+import { countryName, internationalPhone, phoneFromStored } from '@/lib/phone'
 import { toRentalType } from '@/lib/pricing'
 import { supabase } from '@/lib/supabase'
 
@@ -115,7 +117,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   const [breakdownOpen, setBreakdownOpen] = useState(false)
   const closeBreakdown = useCallback(() => setBreakdownOpen(false), [])
   const [blocked, setBlocked] = useState<BlockedRange[]>([])
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: phoneFromStored(''), message: '' })
   const [payWhen, setPayWhen] = useState<PayWhen>('full')
   const [pay, setPay] = useState<PayMethod>('card')
   const [agree, setAgree] = useState(false)
@@ -154,7 +156,7 @@ export default function CheckoutClient({ boat, search }: Props) {
       if (!u) return
       const name = typeof u.user_metadata?.full_name === 'string' ? u.user_metadata.full_name : ''
       const phone = typeof u.user_metadata?.phone === 'string' ? u.user_metadata.phone : ''
-      setForm(f => ({ ...f, name: f.name || name, email: f.email || (u.email ?? ''), phone: f.phone || phone }))
+      setForm(f => ({ ...f, name: f.name || name, email: f.email || (u.email ?? ''), phone: f.phone.national ? f.phone : phoneFromStored(phone) }))
     }
     supabase.auth.getUser().then(({ data }) => fill(data.user))
     const { data } = supabase.auth.onAuthStateChange((_e, session) => fill(session?.user ?? null))
@@ -222,7 +224,8 @@ export default function CheckoutClient({ boat, search }: Props) {
     if (steps[n - 1] === 'info') {
       if (form.name.trim().length < 2) e.name = t('errors.name')
       if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = t('errors.email')
-      if (form.phone.replace(/\D/g, '').length < 10) e.phone = t('errors.phone')
+      if (!form.phone.national.trim()) e.phone = t('errors.phone')
+      else if (!internationalPhone(form.phone)) e.phone = t('errors.phoneInvalid', { country: countryName(form.phone.country, locale) })
     }
     if (n === last && !agree) e.agree = t('errors.agree')
     setErrors(e)
@@ -265,7 +268,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         boatId: boat.id,
         guestName: form.name.trim(),
         guestEmail: form.email.trim(),
-        guestPhone: form.phone.trim(),
+        guestPhone: internationalPhone(form.phone) ?? form.phone.national.trim(),
         guestCount: trip.guests,
         rentalType: toRentalType(price?.listingModelKey ?? boat.pricing[0]?.listingModelKey),
         startDate: toISODate(trip.range.start),
@@ -288,7 +291,7 @@ export default function CheckoutClient({ boat, search }: Props) {
     }
   }
 
-  const field = (key: 'name' | 'email' | 'phone') => ({
+  const field = (key: 'name' | 'email') => ({
     value: form[key],
     onChange: (e: ChangeEvent<HTMLInputElement>) => {
       setForm(f => ({ ...f, [key]: e.target.value }))
@@ -611,10 +614,20 @@ export default function CheckoutClient({ boat, search }: Props) {
             <small>{t('info.email')}</small>
             <input {...field('email')} type="email" autoComplete="email" placeholder={t('info.emailPlaceholder')} />
           </label>
-          <label className={`sh-co-input${errors.phone ? ' is-invalid' : ''}`}>
-            <small>{t('info.phone')}</small>
-            <input {...field('phone')} type="tel" autoComplete="tel" required placeholder={t('info.phonePlaceholder')} />
-          </label>
+          <div className={`sh-co-input${errors.phone ? ' is-invalid' : ''}`}>
+            <small>
+              <label htmlFor="co-phone">{t('info.phone')}</label>
+            </small>
+            <PhoneInput
+              id="co-phone"
+              value={form.phone}
+              invalid={!!errors.phone}
+              onChange={phone => {
+                setForm(f => ({ ...f, phone }))
+                if (errors.phone) clearError('phone')
+              }}
+            />
+          </div>
         </div>
         <p className="sh-co-fine">{t('info.phoneHint')}</p>
         {(errors.name || errors.email || errors.phone) && <p className="sh-co-err">{errors.name ?? errors.email ?? errors.phone}</p>}

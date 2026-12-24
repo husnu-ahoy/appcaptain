@@ -569,7 +569,7 @@ body:has(.sh-co:not(.is-done)) .sh-nav.sh-nav--home:not(.sh-nav--compact):not(.s
 .sh-co-sub { margin: 28px 0 10px; font-size: 18px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
 .sh-co-login { margin-bottom: 14px; font-size: 14px; line-height: 21px; color: var(--co-muted); }
 .sh-co-login button { padding: 0; border: none; background: none; font: inherit; font-weight: 700; color: var(--sh-navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.sh-co-inputs { border: 1px solid #B0B0B0; border-radius: 12px; overflow: hidden; }
+.sh-co-inputs { border: 1px solid #B0B0B0; border-radius: 12px; }
 .sh-co-input { display: block; padding: 10px 16px 9px; cursor: text; }
 .sh-co-input:first-child { border-radius: 11px 11px 0 0; }
 .sh-co-input:last-child { border-radius: 0 0 11px 11px; }
@@ -580,6 +580,23 @@ body:has(.sh-co:not(.is-done)) .sh-nav.sh-nav--home:not(.sh-nav--compact):not(.s
 .sh-co-input:focus-within { box-shadow: inset 0 0 0 2px var(--sh-navy); }
 .sh-co-input.is-invalid { background: #FFF8F6; box-shadow: inset 0 0 0 2px var(--co-red); }
 .sh-co-input.is-invalid small { color: var(--co-red); }
+/* telefon: bayrak + ülke kodu, numara ve açılan ülke listesi */
+.sh-ph { position: relative; display: flex; align-items: center; gap: 12px; margin-top: 2px; }
+.sh-ph-country { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 32px; margin: -4px 0 -4px -6px; padding: 0 12px 0 6px; border: none; border-right: 1px solid #DDDDDD; border-radius: 6px 0 0 6px; background: none; font-family: var(--sh-sans); font-size: 16px; line-height: 24px; color: var(--sh-ink); cursor: pointer; }
+.sh-ph-country:hover { background: #F5F6F7; }
+.sh-ph-country svg { color: var(--co-muted); }
+.sh-ph .sh-ph-number { flex: 1; min-width: 0; margin: 0; }
+.sh-ph-flag { display: inline-block; width: 24px; height: 16px; flex-shrink: 0; border-radius: 3px; background: #EEF0F2; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); object-fit: cover; }
+.sh-ph-pop { position: absolute; top: calc(100% + 16px); left: -16px; z-index: 30; width: min(360px, calc(100% + 32px)); border: 1px solid #DDDDDD; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16); overflow: hidden; }
+.sh-ph-search { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #EBEBEB; }
+.sh-ph-search input { margin: 0; }
+.sh-ph-list { max-height: 264px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.sh-ph-list li { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; font-size: 15px; line-height: 22px; cursor: pointer; }
+.sh-ph-list li.is-active { background: #F2F4F6; }
+.sh-ph-list li[aria-selected='true'] b { font-weight: 700; }
+.sh-ph-list li b { flex: 1; min-width: 0; font-weight: 400; }
+.sh-ph-list li span { color: var(--co-muted); }
+.sh-ph-list li.is-empty { color: var(--co-muted); cursor: default; }
 
 .sh-co-rules { display: flex; flex-direction: column; gap: 14px; }
 .sh-co-rules li { display: flex; align-items: flex-start; gap: 14px; font-size: 15px; line-height: 22px; color: var(--sh-text); }
@@ -2668,7 +2685,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-xb-price p { margin-top: 2px; font-size: 16px; color: #4A4A4A; }
 .sh-xb-price b { font-size: 28px; font-weight: 800; letter-spacing: -0.025em; color: var(--sh-ink); }
 .sh-xb-fields { display: grid; gap: 10px; margin-top: 18px; }
-.sh-xb-field { position: relative; }
+.sh-xb-field { position: relative; min-width: 0; }
 .sh-xb-select { display: flex; align-items: center; gap: 12px; width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid transparent; border-radius: 999px; background: #F1F2F4; font-family: var(--sh-sans); font-size: 16px; font-weight: 600; color: var(--sh-ink); text-align: left; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
 .sh-xb-select:hover { background: #E8EAED; }
 .sh-xb-select > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

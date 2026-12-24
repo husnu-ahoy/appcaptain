@@ -670,11 +670,15 @@ model Experience {
   pickupOffered        Boolean  @default(false)
   pickupAreas          String?
   pickupFee            Decimal? @db.Decimal(10, 2)
+  /// { latitude, longitude, radiusKm, label }; label null = around the meeting point.
+  pickupZone           Json?
 
   basePrice            Decimal               @default(0) @db.Decimal(10, 2)
   currency             String                @default("TRY")
   pricingType          ExperiencePricingType @default(PER_PERSON)
   childDiscountPercent Int?
+  /// [{ minAge, maxAge, price }]; other ages pay basePrice. Replaces childDiscountPercent.
+  ageGroups            Json?
   currencyLocked       Boolean               @default(false)
   displayCurrency      String?
 
