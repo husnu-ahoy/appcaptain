@@ -243,8 +243,6 @@ function BoatsCard({ boats }: { boats: BoatListItem[] | null }) {
   );
 }
 
-/** Google Takvim davetleri canlıda çalışınca açılır (NEXT_PUBLIC_CALENDAR_PROMO=on). */
-const CALENDAR_PROMO = process.env.NEXT_PUBLIC_CALENDAR_PROMO === "on";
 const CALENDAR_PROMO_KEY = "ahoy_calendar_promo_closed";
 
 /** Yeni özellik kartı; kapatılınca bu tarayıcıda bir daha görünmez. */
@@ -334,7 +332,7 @@ function DashboardContent() {
         }
       />
 
-      {CALENDAR_PROMO ? <CalendarPromo /> : null}
+      <CalendarPromo />
 
       <Overview
         items={[

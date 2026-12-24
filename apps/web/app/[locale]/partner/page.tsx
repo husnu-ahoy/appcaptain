@@ -109,9 +109,6 @@ const faq = (t: Translate<'partner'>) => [
   },
 ]
 
-/** Google Takvim davetleri canlıda çalışınca açılır (NEXT_PUBLIC_CALENDAR_PROMO=on). */
-const CALENDAR_PROMO = process.env.NEXT_PUBLIC_CALENDAR_PROMO === 'on'
-
 const caret = <ChevronUp size={24} strokeWidth={3} aria-hidden="true" />
 
 export default async function PartnerPage({ params }: LocaleProps) {
@@ -273,12 +270,10 @@ export default async function PartnerPage({ params }: LocaleProps) {
                 {caret}
                 <span>{t('setDiscountsDatesChoose')}</span>
               </li>
-              {CALENDAR_PROMO && (
-                <li>
-                  {caret}
-                  <span>{t('worksWithGoogleCalendar')}</span>
-                </li>
-              )}
+              <li>
+                {caret}
+                <span>{t('worksWithGoogleCalendar')}</span>
+              </li>
             </ul>
             <a href={CAPTAIN_APP_URL} className="sh-btn sh-btn--navy sh-pt-btn">
               {t('goCaptainPanel')}
