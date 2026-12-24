@@ -3,7 +3,8 @@
 .sh-lang a { color: inherit; font-weight: 500; text-decoration: none; opacity: .6; }
 .sh-lang a:hover, .sh-lang a[aria-current] { opacity: 1; }
 .sh-lang a[aria-current] { font-weight: 700; }
-.sh-lang--menu { display: flex; gap: 18px; padding: 12px 22px; font-size: 15px; }
+.sh-nav .nav-ud-value { color: #6B6B6B; font-size: 14px; }
+.sh-nav .nav-ud-langs .nav-ud-item { padding-left: 46px; }
 
 .sh-lang-tip {
   position: fixed; left: 24px; bottom: 24px; z-index: 40;

@@ -14,7 +14,7 @@ export const isLocale = (value: unknown): value is Locale => LOCALES.includes(va
 export const INTL_LOCALE = { tr: 'tr-TR', en: 'en-GB' } as const satisfies Record<Locale, string>
 export const OG_LOCALE = { tr: 'tr_TR', en: 'en_GB' } as const satisfies Record<Locale, string>
 
-/** TR / EN seçicisi ve "View in English?" önerisi: NEXT_PUBLIC_LANGUAGE_SWITCHER=on olmadıkça görünmez. */
+/** Alt bilgideki TR / EN seçicisi ve "View in English?" önerisi (menüdeki dil düğmesi hep görünür): NEXT_PUBLIC_LANGUAGE_SWITCHER=on olmadıkça görünmez. */
 export const SHOW_LANGUAGE_SWITCHER = process.env.NEXT_PUBLIC_LANGUAGE_SWITCHER === 'on'
 
 /**

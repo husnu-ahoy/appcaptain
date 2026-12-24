@@ -32,8 +32,8 @@ import {
   UserPlus,
   type LucideIcon,
 } from 'lucide-react'
-import LanguageSwitcher from '@/components/language/LanguageSwitcher'
-import { INTL_LOCALE, SHOW_LANGUAGE_SWITCHER, type Locale } from '@/i18n/config'
+import { MenuLanguage } from '@/components/language/LanguageSwitcher'
+import { INTL_LOCALE, type Locale } from '@/i18n/config'
 import { foldText } from '@/i18n/text'
 import { Logo } from '@/components/home/Logo'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
@@ -418,12 +418,8 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                       <MenuRow icon={LifeBuoy} label={t('help')} />
                     </Link>
                   </div>
-                  {SHOW_LANGUAGE_SWITCHER && (
-                    <>
-                      <div className="nav-ud-divider" aria-hidden="true" />
-                      <LanguageSwitcher className="sh-lang--menu" />
-                    </>
-                  )}
+                  <div className="nav-ud-divider" aria-hidden="true" />
+                  <MenuLanguage />
                 </div>
               )}
             </div>
