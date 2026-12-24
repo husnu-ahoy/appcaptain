@@ -28,10 +28,11 @@ export function SignupCodeStep({ input, first, onBack }: { input: SignupInput; f
 
   const messageOf = (err: unknown) => (err instanceof AuthError ? err.message : "Bir sorun oluştu. Lütfen tekrar dene.");
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  /** 6. rakam yazılınca kendiliğinden, düğmeyle de çağrılır. */
+  async function verify(value: string) {
+    if (busy !== null) return;
     setNotice(null);
-    const parsed = captainSignupVerifySchema.safeParse({ ticket, code, password: input.password, fullName: input.fullName });
+    const parsed = captainSignupVerifySchema.safeParse({ ticket, code: value, password: input.password, fullName: input.fullName });
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Kodu kontrol et");
     setError(null);
     setBusy("verify");
@@ -64,7 +65,14 @@ export function SignupCodeStep({ input, first, onBack }: { input: SignupInput; f
   }
 
   return (
-    <form onSubmit={submit} className="cp-form" noValidate>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void verify(code);
+      }}
+      className="cp-form"
+      noValidate
+    >
       <p className="cp-code-lede">
         <b>{input.email}</b> adresine 6 haneli bir kod gönderdik. Kod {first.validMinutes} dakika geçerli.
       </p>
@@ -78,7 +86,13 @@ export function SignupCodeStep({ input, first, onBack }: { input: SignupInput; f
           autoComplete="one-time-code"
           autoFocus
           value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          readOnly={busy !== null}
+          onChange={(e) => {
+            const next = e.target.value.replace(/\D/g, "").slice(0, 6);
+            if (next === code) return;
+            setCode(next);
+            if (next.length === 6) void verify(next);
+          }}
           placeholder="000000"
         />
       </Field>

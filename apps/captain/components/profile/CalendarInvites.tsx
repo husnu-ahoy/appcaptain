@@ -81,11 +81,11 @@ export function CalendarInvites({ accountEmail }: { accountEmail: string }) {
     });
   }
 
-  function verify(e: React.FormEvent) {
-    e.preventDefault();
-    if (!pending) return;
+  /** 6. rakam yazılınca kendiliğinden, düğmeyle de çağrılır. */
+  function verify(value: string) {
+    if (!pending || busy !== null) return;
     void run("code", async () => {
-      const next = await api.verifyCalendarEmail(pending.ticket, code);
+      const next = await api.verifyCalendarEmail(pending.ticket, value);
       setSettings(next);
       setEmail(next.email ?? "");
       setPending(null);
@@ -143,7 +143,14 @@ export function CalendarInvites({ accountEmail }: { accountEmail: string }) {
         ) : null}
 
         {settings.enabled && pending ? (
-          <form onSubmit={verify} className="cp-form" noValidate>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              verify(code);
+            }}
+            className="cp-form"
+            noValidate
+          >
             <p className="cp-code-lede">
               <b>{pending.email}</b> adresine 6 haneli bir kod gönderdik. Kod {pending.validMinutes} dakika geçerli.
             </p>
@@ -155,7 +162,13 @@ export function CalendarInvites({ accountEmail }: { accountEmail: string }) {
                 autoComplete="one-time-code"
                 autoFocus
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                readOnly={busy !== null}
+                onChange={(e) => {
+                  const next = e.target.value.replace(/\D/g, "").slice(0, 6);
+                  if (next === code) return;
+                  setCode(next);
+                  if (next.length === 6) verify(next);
+                }}
                 placeholder="000000"
               />
             </Field>

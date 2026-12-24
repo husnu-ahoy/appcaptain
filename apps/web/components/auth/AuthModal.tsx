@@ -54,6 +54,9 @@ async function loadProviders(): Promise<Provider[]> {
   return providersCache
 }
 
+/** Supabase'deki "Email OTP length" ayarıyla aynı olmalı. */
+const CODE_LENGTH = 6
+
 type AuthErrorKey = 'credentials' | 'code' | 'waitMinute' | 'registered' | 'weakPassword' | 'rateLimit' | 'provider' | 'captcha'
 
 /** Supabase'in İngilizce hata metni → dil dosyasındaki `auth.errors` anahtarı; tanınmıyorsa null. */
@@ -98,6 +101,8 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
   const [wait, setWait] = useState(0)
   /** Kod kabul edildi ama şifre henüz kaydedilmedi: yeniden denemede kod bir daha sorulmaz. */
   const [verified, setVerified] = useState(false)
+  /** Aynı kod iki kez gönderilmesin (otomatik doğrulama + düğme). */
+  const verifying = useRef(false)
   const detached = useRef<ReturnType<typeof createDetachedClient> | null>(null)
   const [providers, setProviders] = useState<Provider[]>([])
   const [mounted, setMounted] = useState(false)
@@ -145,6 +150,46 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     go(step === 'email' ? 'email' : next)
   }
 
+  /** Kodu doğrular ve oturumu açar. 6. rakam yazılınca kendiliğinden, düğmeyle de çağrılır. */
+  async function verifyCode(value: string) {
+    if (verifying.current) return
+    verifying.current = true
+    setError(null)
+    try {
+      await openWithCode(value)
+    } finally {
+      verifying.current = false
+    }
+  }
+
+  async function openWithCode(value: string) {
+    setLoading(true)
+    const client = (detached.current ??= createDetachedClient())
+    if (!verified) {
+      const { error: err } = await client.auth.verifyOtp({ email, token: value, type: 'email' })
+      if (err) {
+        setLoading(false)
+        setCode('')
+        return setError(errorText(err.message))
+      }
+      setVerified(true)
+    }
+    // Bu adresle daha önce doğrulanmamış bir kayıt başlatılmışsa hesapta o kaydın şifresi durur:
+    // geçerli olan, kodu giren kişinin az önce yazdığı şifredir.
+    const { error: pwErr } = await client.auth.updateUser({ password })
+    if (pwErr && pwErr.code !== 'same_password') {
+      setLoading(false)
+      return setError(t('errors.passwordNotSaved'))
+    }
+    // Her şey tamam: oturum ancak şimdi siteye verilir.
+    const { data } = await client.auth.getSession()
+    const { error: sessionErr } = data.session ? await supabase.auth.setSession(data.session) : { error: new Error('no session') }
+    setLoading(false)
+    if (sessionErr) return setError(t('errors.noSession'))
+    onSuccess?.()
+    onClose()
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError(null)
@@ -154,34 +199,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
       return
     }
 
-    if (step === 'code') {
-      setLoading(true)
-      const client = (detached.current ??= createDetachedClient())
-      if (!verified) {
-        const { error: err } = await client.auth.verifyOtp({ email, token: code, type: 'email' })
-        if (err) {
-          setLoading(false)
-          setCode('')
-          return setError(errorText(err.message))
-        }
-        setVerified(true)
-      }
-      // Bu adresle daha önce doğrulanmamış bir kayıt başlatılmışsa hesapta o kaydın şifresi durur:
-      // geçerli olan, kodu giren kişinin az önce yazdığı şifredir.
-      const { error: pwErr } = await client.auth.updateUser({ password })
-      if (pwErr && pwErr.code !== 'same_password') {
-        setLoading(false)
-        return setError(t('errors.passwordNotSaved'))
-      }
-      // Her şey tamam: oturum ancak şimdi siteye verilir.
-      const { data } = await client.auth.getSession()
-      const { error: sessionErr } = data.session ? await supabase.auth.setSession(data.session) : { error: new Error('no session') }
-      setLoading(false)
-      if (sessionErr) return setError(t('errors.noSession'))
-      onSuccess?.()
-      onClose()
-      return
-    }
+    if (step === 'code') return verifyCode(code)
 
     if (step === 'signup') {
       const problem = passwordProblem(password)
@@ -402,12 +420,18 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                       autoComplete="one-time-code"
                       required
                       autoFocus
-                      pattern="[0-9]{6,10}"
+                      pattern="[0-9]{6}"
+                      readOnly={loading}
                       title={t('codeTitle')}
                       placeholder="000000"
                       aria-label={t('codeLabel')}
                       value={code}
-                      onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      onChange={e => {
+                        const next = e.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH)
+                        if (next === code) return // 6 rakam doluyken fazladan yazılan
+                        setCode(next)
+                        if (next.length === CODE_LENGTH) void verifyCode(next)
+                      }}
                     />
                     <button type="button" className="sh-auth-link sh-auth-forgot" onClick={() => void resendCode()} disabled={wait > 0 || loading}>
                       {wait > 0 ? t('resendWait', { seconds: wait }) : t('resend')}
