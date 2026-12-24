@@ -910,22 +910,6 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, 
   const hiddenCount = amenityOptions.length - shownAmenities.length
   return (
     <div className="sh-flt">
-      {bounds.price[1] > bounds.price[0] && (
-        <section className="sh-flt-sec sh-flt-price">
-          <h3>{t('price')}</h3>
-          <PriceBars values={prices} bounds={bounds.price} value={f.price} />
-          <RangeFilter
-            bounds={bounds.price}
-            step={priceStep(bounds.price)}
-            value={f.price}
-            onChange={v => set('price', v)}
-            format={money}
-            unit={bounds.currency === 'EUR' ? '€' : bounds.currency === 'TRY' ? '₺' : bounds.currency}
-            plusAtMax
-          />
-        </section>
-      )}
-
       <section className="sh-flt-sec">
         <Counter
           label={t('guests')}
@@ -945,6 +929,22 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, 
               <CheckRow key={c} on={f.city === c} radio label={placeName(c, locale)} count={n} onClick={() => set('city', f.city === c ? '' : c)} />
             ))}
           </div>
+        </section>
+      )}
+
+      {bounds.price[1] > bounds.price[0] && (
+        <section className="sh-flt-sec sh-flt-price">
+          <h3>{t('price')}</h3>
+          <PriceBars values={prices} bounds={bounds.price} value={f.price} />
+          <RangeFilter
+            bounds={bounds.price}
+            step={priceStep(bounds.price)}
+            value={f.price}
+            onChange={v => set('price', v)}
+            format={money}
+            unit={bounds.currency === 'EUR' ? '€' : bounds.currency === 'TRY' ? '₺' : bounds.currency}
+            plusAtMax
+          />
         </section>
       )}
 
