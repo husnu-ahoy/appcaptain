@@ -38,6 +38,8 @@ export default async function DeneyimlerPage({ params, searchParams }: Props) {
   return (
     <PageMessages locale={locale} names={['experience', 'filters']}>
       <ExperiencesClient
+        // A header search made on this page is a new search: start fresh.
+        key={[city, tarih].join('|')}
         experiences={experiences}
         initialGroup={group?.slug ?? null}
         initialType={type?.slug ?? null}

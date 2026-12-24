@@ -1242,7 +1242,7 @@ a.sh-arrow { text-decoration: none; }
 }
 
 @media (max-width: 860px) {
-  /* mobil header: logo + menü; arama hero'daki sekmeli kutudan yapılır */
+  /* mobil header: logo + menü; kaydırınca logonun yerine arama çubuğu gelir (dosyanın sonunda) */
   .sh-nav-inner { height: 64px; grid-template-columns: 1fr auto; }
   .sh-nav-center, .sh-nsb-wrap { display: none; }
   .sh-nav-right { grid-column: 2; }
@@ -1733,3 +1733,49 @@ a.sh-arrow { text-decoration: none; }
 
 /* Ana sayfa önizlemesi (Sanity'deki "Önizle"): yalnız editör görür */
 .sh-preview-bar { margin: 0; padding: 10px 16px; border-bottom: 1px solid #F1DFA6; background: #FFF4D6; color: #6B4E00; text-align: center; font: 600 14px/1.4 var(--sh-sans); }
+
+/* ==========================================================================
+   TELEFONDA HEADER ARAMASI: kaydırınca "Nereye? | Ne zaman?" çubuğu, dokununca tam ekran arama (PhoneSearch.tsx)
+   ========================================================================== */
+@media (max-width: 860px) {
+  .sh-nav--compact .sh-nav-left, .sh-nav--compact .sh-nav-links { display: none; }
+  .sh-nav.sh-nav--compact .sh-nav-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .sh-nav--compact .sh-nav-center { display: grid; grid-column: 1; grid-row: 1; justify-items: stretch; animation: shNsbIn 0.22s ease; }
+  .sh-nav .sh-search-pill { width: 100%; max-width: none; height: 46px; padding: 0 5px 0 16px; font-size: 14.5px; }
+  .sh-nav .sh-sp-field { flex: 0 1 auto; min-width: 0; }
+  .sh-nav .sh-sp-field svg { display: none; }
+  .sh-nav .sh-sp-field span { overflow: hidden; text-overflow: ellipsis; }
+  .sh-nav .sh-sp-div { flex-shrink: 0; margin: 0 10px; }
+  .sh-nav .sh-sp-btn { width: 34px; height: 34px; box-shadow: none; }
+  .sh-nav .sh-sp-btn svg { width: 17px; height: 17px; }
+}
+@media (max-width: 350px) {
+  .sh-nav .sh-sp-btn { display: none; }
+}
+
+.sh-ps { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; gap: 14px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, #fff 0%, var(--sh-cream) 40%); font-family: var(--sh-sans); color: var(--sh-ink); animation: overlayIn 0.18s ease; }
+.sh-ps-card { flex-shrink: 0; display: grid; gap: 8px; padding: 8px; border: 1px solid #ECE7E1; border-radius: 26px; background: #fff; box-shadow: 0 8px 24px -10px rgba(16, 24, 40, 0.28); }
+.sh-ps-modes { display: flex; justify-content: center; gap: 4px; }
+.sh-ps-modes button { position: relative; height: 40px; padding: 0 16px; border: none; background: none; font: 600 15px var(--sh-sans); color: #5C5853; cursor: pointer; }
+.sh-ps-modes button[aria-pressed='true'] { color: var(--sh-ink); }
+.sh-ps-modes button[aria-pressed='true']::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 3px; height: 2.5px; border-radius: 2px; background: var(--sh-ink); }
+.sh-ps-where, .sh-ps-when { display: flex; align-items: center; width: 100%; border: 2px solid transparent; border-radius: 999px; background: #F3F0EC; }
+.sh-ps-where.is-active, .sh-ps-when.is-active { border-color: var(--sh-navy); background: #fff; }
+.sh-ps-where { height: 52px; padding: 0 16px 0 4px; gap: 8px; }
+.sh-ps-where input { flex: 1; min-width: 0; height: 100%; padding: 0; border: none; outline: none; background: none; font: 500 16px var(--sh-sans); color: var(--sh-ink); }
+.sh-ps-where input::placeholder { color: #6F6A64; opacity: 1; }
+.sh-ps-back { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 50%; background: none; color: var(--sh-ink); cursor: pointer; }
+.sh-ps-when { height: 46px; padding: 0 18px; gap: 12px; font: 500 16px var(--sh-sans); color: var(--sh-ink); cursor: pointer; }
+.sh-ps-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.sh-ps-list > p { padding: 4px 8px 6px; font-size: 14px; color: #6A6A6A; }
+.sh-ps-list .sh-nsb-sug { padding: 9px 8px; }
+.sh-ps-list .sh-nsb-sug-ico { border: 1px solid #E6E1DA; background: #fff; }
+.sh-ps-date { display: flex; flex-direction: column; min-height: 0; border: 1px solid #E2DCD5; border-radius: 26px; background: #fff; overflow: hidden; }
+.sh-ps-date-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px 16px; }
+.sh-ps-date h2 { font-family: var(--sh-sans); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.sh-ps-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+.sh-ps-quick button { height: 40px; padding: 0 16px; border: none; border-radius: 999px; background: #EEF2FA; font: 600 14.5px var(--sh-sans); color: var(--sh-ink); cursor: pointer; }
+.sh-ps-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px 12px 20px; border-top: 1px solid #F0ECE7; }
+.sh-ps-foot .sh-btn { height: 48px; padding: 0 30px; }
+.sh-ps-skip { height: 44px; padding: 0; border: none; background: none; font: 600 16px var(--sh-sans); color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sh-ps button:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: 2px; }

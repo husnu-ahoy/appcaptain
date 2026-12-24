@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import AuthModal from '@/components/auth/AuthModal'
+import PhoneSearch, { type SearchMode } from '@/components/PhoneSearch'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import {
   BadgePercent,
@@ -40,6 +41,7 @@ import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 import { applyPendingInvite } from '@/lib/invite'
 import { displayName, initials } from '@/lib/account'
 import { kindBySlug } from '@/lib/listingUrl'
+import { toISODate } from '@/lib/boatFormat'
 
 
 function fmtShort(d: Date, locale: Locale) {
@@ -111,7 +113,6 @@ const NAV_HEIGHT = 96
 /** Telefon düzeni (ahoy.css ile aynı kırılım): menü tam genişlikte bir panel olur. */
 const MOBILE = '(max-width: 860px)'
 
-type Mode = 'rental' | 'experience'
 type Field = 'location' | 'date' | null
 
 interface NavProps {
@@ -137,7 +138,10 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
   const [compact, setCompact] = useState(false)
   // genişletilmiş arama
   const [searchOpen, setSearchOpen] = useState(false)
-  const [mode, setMode] = useState<Mode>('rental')
+  /** Telefonda aynı arama tam ekran açılır (PhoneSearch). */
+  const [phoneSearch, setPhoneSearch] = useState(false)
+  const closePhoneSearch = useCallback(() => setPhoneSearch(false), [])
+  const [mode, setMode] = useState<SearchMode>('rental')
   const [field, setField] = useState<Field>(null)
   const [location, setLocation] = useState('')
   const [range, setRange] = useState<DateRangeValue>({ start: null, end: null })
@@ -183,6 +187,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
   // Sayfa değişince açık panelleri kapat
   useEffect(() => {
     closeSearch()
+    setPhoneSearch(false)
     setOpenMenu(null)
   }, [pathname, closeSearch])
 
@@ -215,23 +220,46 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
     }
   }, [closeSearch])
 
+  /** Deneyimde tek gün seçilir: tekne için seçilmiş aralığın ilk günü kalır. */
+  const changeMode = (m: SearchMode) => {
+    setMode(m)
+    if (m === 'experience') setRange(r => ({ start: r.start, end: r.start }))
+  }
+
   const openSearch = (f: Field = 'location') => {
+    if (window.matchMedia(MOBILE).matches) {
+      changeMode(isExperiencePath(pathname) ? 'experience' : 'rental')
+      setOpenMenu(null)
+      setPhoneSearch(true)
+      return
+    }
     setSearchOpen(true)
     setField(f)
     if (f === 'location') requestAnimationFrame(() => locationInputRef.current?.focus())
   }
 
-  const submit = () => {
+  const submit = (dates: DateRangeValue = range) => {
     const q = location.trim()
-    const path = mode === 'rental' ? '/tekne-kiralama' : '/deneyimler'
+    const qs = new URLSearchParams()
+    if (q) qs.set('city', q)
+    if (mode === 'rental') {
+      if (dates.start) qs.set('start', toISODate(dates.start))
+      if (dates.end) qs.set('end', toISODate(dates.end))
+    } else if (dates.start) qs.set('tarih', toISODate(dates.start))
+    setRange(dates)
     closeSearch()
-    router.push(q ? `${path}?city=${encodeURIComponent(q)}` : path)
+    setPhoneSearch(false)
+    const path = mode === 'rental' ? '/tekne-kiralama' : '/deneyimler'
+    router.push(qs.size ? `${path}?${qs}` : path)
   }
 
   const suggestions = locationSuggestions.filter(
     s => !location || foldText(s.label, locale).includes(foldText(location, locale)),
   )
-  const dateText = range.start ? `${fmtShort(range.start, locale)} — ${range.end ? fmtShort(range.end, locale) : '?'}` : null
+  const oneDay = !!range.start && range.end?.getTime() === range.start.getTime()
+  /** Kısa tarih: "25 Ara" ya da "25 Ara – 27 Ara". */
+  const shortDates = range.start ? `${fmtShort(range.start, locale)}${range.end && !oneDay ? ` – ${fmtShort(range.end, locale)}` : ''}` : null
+  const dateText = oneDay ? shortDates : range.start ? `${fmtShort(range.start, locale)} — ${range.end ? fmtShort(range.end, locale) : '?'}` : null
 
   return (
     <>
@@ -274,7 +302,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                     ['experience', t('experiences')],
                   ] as const
                 ).map(([key, label]) => (
-                  <button key={key} type="button" role="tab" aria-selected={mode === key} className={mode === key ? 'is-active' : undefined} onClick={() => setMode(key)}>
+                  <button key={key} type="button" role="tab" aria-selected={mode === key} className={mode === key ? 'is-active' : undefined} onClick={() => changeMode(key)}>
                     {label}
                   </button>
                 ))}
@@ -298,12 +326,12 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                 >
                   <span className="sh-sp-field">
                     <MapPin size={18} fill="currentColor" stroke="#fff" strokeWidth={1.5} aria-hidden="true" />
-                    {location || t('whereShort')}
+                    <span>{location || t('whereShort')}</span>
                   </span>
                   <span className="sh-sp-div" aria-hidden="true" />
                   <span className="sh-sp-field">
                     <CalendarDays size={18} aria-hidden="true" />
-                    {range.start && range.end ? `${fmtShort(range.start, locale)} – ${fmtShort(range.end, locale)}` : t('whenShort')}
+                    <span>{shortDates ?? t('whenShort')}</span>
                   </span>
                   <span className="sh-sp-btn" aria-hidden="true">
                     <Search size={20} strokeWidth={2} />
@@ -493,6 +521,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                 {field === 'date' && (
                   <div className="sh-pop sh-nsb-pop sh-nsb-pop--cal">
                     <RangeCalendar
+                      single={mode === 'experience'}
                       value={range}
                       onChange={v => {
                         setRange(v)
@@ -506,6 +535,21 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
           )}
         </div>
       </nav>
+
+      {phoneSearch && (
+        <PhoneSearch
+          mode={mode}
+          onMode={changeMode}
+          location={location}
+          onLocation={setLocation}
+          range={range}
+          onRange={setRange}
+          dateText={shortDates}
+          suggestions={suggestions}
+          onClose={closePhoneSearch}
+          onSubmit={submit}
+        />
+      )}
 
       {authModalMode ? <AuthModal initialMode={authModalMode} onClose={closeAuth} /> : null}
     </>

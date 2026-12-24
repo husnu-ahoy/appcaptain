@@ -67,8 +67,8 @@ export default async function TekneKiralamaPage({ params, searchParams }: Props)
   return (
     <PageMessages locale={locale} names={RENTAL_NAMESPACES}>
     <RentalClient
-      // A new area in the URL is a new search: start fresh.
-      key={sp.bbox ?? 'all'}
+      // A new area, place or date in the URL (header search on this page) is a new search: start fresh.
+      key={[sp.bbox ?? 'all', sp.city, sp.start, sp.end].join('|')}
       boats={all.items}
       initialArea={area}
       initialAreaBoats={inArea?.items ?? null}
