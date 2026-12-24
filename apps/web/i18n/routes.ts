@@ -62,6 +62,7 @@ export const ROUTES: Record<string, string | null> = {
   '/hediye-karti': '/gift-card',
   '/davet': '/invite',
   '/uygulama': '/app',
+  '/bulten/ayril/[code]': '/newsletter/unsubscribe/[code]',
   '/gizlilik': '/privacy',
   '/site-haritasi': '/sitemap',
   '/hesabim': '/account',

@@ -1564,6 +1564,24 @@
     "none": "Sonuç yok",
     "invalid": "Bu numara {country} için geçerli görünmüyor. Ülke kodunu ve numarayı kontrol et."
   },
+  "newsletterLeave": {
+    "metaTitle": "Deniz Bülteni’nden ayrıl",
+    "ask": {
+      "title": "Deniz Bülteni’nden ayrılmak istiyor musun?",
+      "text": "Onaylarsan adresini listeden sileriz ve sana bir daha bülten göndermeyiz.",
+      "button": "Bültenden ayrıl"
+    },
+    "done": {
+      "title": "Bültenden ayrıldın",
+      "text": "Adresini listeden sildik. Fikrini değiştirirsen ana sayfadan yeniden kaydolabilirsin."
+    },
+    "invalid": {
+      "title": "Bu bağlantı çalışmıyor",
+      "text": "Bağlantı eksik kopyalanmış olabilir. E-postadaki “Bültenden ayrıl” bağlantısına yeniden dokun."
+    },
+    "error": "İşlem tamamlanamadı. Biraz sonra tekrar dene.",
+    "home": "Ana sayfaya dön"
+  },
   "checkout": {
     "meta": {
       "title": "Rezervasyonu tamamla — AhoyBoat"

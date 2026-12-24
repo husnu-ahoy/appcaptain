@@ -163,6 +163,18 @@ export async function subscribeEmail(email: string, source: SubscribeSource, tur
   throw new Error(message);
 }
 
+/** Bülten e-postasındaki ayrılma kodu. false: kod bizim değil (bozuk bağlantı). */
+export async function leaveNewsletter(code: string): Promise<boolean> {
+  const res = await fetch(`${BASE}/public/unsubscribe`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ code }),
+  });
+  if (res.ok) return true;
+  if (res.status === 404 || res.status === 400) return false;
+  throw new Error("unsubscribe failed");
+}
+
 /** A published destination page a listing belongs to (its departure point is in the area), most specific first. */
 export interface BoatDestinationRef {
   slug: string;

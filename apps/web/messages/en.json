@@ -1564,6 +1564,24 @@
     "none": "No results",
     "invalid": "This number does not look valid for {country}. Check the country code and the number."
   },
+  "newsletterLeave": {
+    "metaTitle": "Leave the sea newsletter",
+    "ask": {
+      "title": "Do you want to leave the newsletter?",
+      "text": "If you confirm, we delete your address from the list and send you no more newsletters.",
+      "button": "Unsubscribe"
+    },
+    "done": {
+      "title": "You have left the newsletter",
+      "text": "We deleted your address from the list. If you change your mind, you can sign up again on the homepage."
+    },
+    "invalid": {
+      "title": "This link does not work",
+      "text": "The link may have been copied incompletely. Tap the unsubscribe link in the e-mail again."
+    },
+    "error": "That did not work. Please try again in a moment.",
+    "home": "Back to the homepage"
+  },
   "checkout": {
     "meta": {
       "title": "Complete your booking — AhoyBoat"

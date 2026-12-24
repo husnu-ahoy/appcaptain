@@ -73,6 +73,7 @@ export async function request<T>(
 }
 
 export type TranslatedType = "boats" | "experiences";
+export type SubscriberSource = "newsletter" | "app";
 export type SignupType = "owner" | "affiliate";
 export interface OwnerSignup {
   type: "owner";
@@ -749,6 +750,16 @@ export const api = {
     ),
   getSignupFeed: (since: string) =>
     request<SignupFeed>(`/admin/signups/feed?since=${encodeURIComponent(since)}`),
+
+  // --- E-mail lists of the website ---
+  listSubscribers: (source: SubscriberSource, page = 1) =>
+    request<{
+      items: { id: string; email: string; createdAt: string }[];
+      counts: Record<SubscriberSource, number>;
+      total: number;
+      page: number;
+      limit: number;
+    }>(`/admin/subscribers?source=${source}&page=${page}`),
 
   // --- Support Tickets ---
   listTickets: (query: { status?: string; priority?: string; search?: string; assignedTo?: string; page?: number; limit?: number } = {}) => {

@@ -41,6 +41,7 @@ const NAV_GROUPS: { title: string | null; items: NavLinkItem[] }[] = [
     title: "Kişiler",
     items: [
       { href: "/signups", label: "Yeni kayıtlar", icon: "user-plus", permission: "users.read" },
+      { href: "/subscribers", label: "Aboneler", icon: "mail-check", permission: "users.read" },
       { href: "/users", label: "Kullanıcılar", icon: "users", permission: "users.read" },
       { href: "/kyc", label: "Kimlik doğrulama", icon: "badge-check", permission: "kyc.read" },
       { href: "/support", label: "Destek", icon: "headphones", permission: "support.manage" },

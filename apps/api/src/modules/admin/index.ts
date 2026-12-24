@@ -21,6 +21,7 @@ import { adminBlogRoutes } from "./blog/admin-blog.controller.js";
 import { adminCalendarRoutes } from "./calendar/admin-calendar.controller.js";
 import { adminTranslationsRoutes } from "../translations/index.js";
 import { adminSignupsRoutes } from "./signups/admin-signups.controller.js";
+import { adminSubscribersRoutes } from "./subscribers/admin-subscribers.controller.js";
 
 export async function adminModule(app: FastifyInstance) {
   await app.register(adminAuthRoutes, { prefix: "/admin" });
@@ -50,4 +51,6 @@ export async function adminModule(app: FastifyInstance) {
   await app.register(adminCalendarRoutes, { prefix: "/admin" });
   // New boat owners and affiliates: the "Yeni kayıtlar" page and the bell.
   await app.register(adminSignupsRoutes, { prefix: "/admin" });
+  // Newsletter and app-launch e-mail lists.
+  await app.register(adminSubscribersRoutes, { prefix: "/admin" });
 }

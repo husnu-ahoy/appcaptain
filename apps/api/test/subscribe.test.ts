@@ -49,3 +49,23 @@ test("the schema lower-cases and trims the address", async () => {
   const out = subscribeSchema.parse({ email: "  Ayse@Example.COM ", source: "app" });
   assert.equal(out.email, "ayse@example.com");
 });
+
+test("only a link we signed can take someone off the list", async () => {
+  const { readUnsubscribeCode, unsubscribeCode } = await import("../src/lib/newsletter-link.ts");
+  const { bookingLinkCode } = await import("../src/lib/booking-link.ts");
+  const code = unsubscribeCode("cm1234567890abcdef");
+  assert.equal(readUnsubscribeCode(code), "cm1234567890abcdef");
+  const flipped = code.slice(0, -1) + (code.endsWith("0") ? "1" : "0");
+  for (const bad of ["", "x", "cm1234567890abcdef", flipped, code.replace("cm1", "cm2"), `${code}-1`, bookingLinkCode("cm1234567890abcdef")]) {
+    assert.equal(readUnsubscribeCode(bad), null);
+    const res = await app.inject({ method: "POST", url: "/api/v1/public/unsubscribe", payload: { code: bad }, remoteAddress: "203.0.113.4" });
+    assert.equal(res.statusCode, 404);
+  }
+});
+
+test("the welcome e-mail carries the leave link and nothing the visitor typed", async () => {
+  const { newsletterWelcome } = await import("../src/lib/mail/templates/newsletter.ts");
+  const mail = newsletterWelcome({ unsubscribePath: "/bulten/ayril/abc" });
+  assert.match(mail.subject, /hoş geldin/);
+  for (const part of [mail.html, mail.text]) assert.match(part, /\/bulten\/ayril\/abc/);
+});

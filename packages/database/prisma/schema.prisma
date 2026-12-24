@@ -1539,7 +1539,8 @@ model Destination {
 }
 
 /// E-mail addresses left on the website: the app-launch list (/uygulama) and
-/// Deniz Bülteni. One row per address and list; nothing is sent automatically.
+/// Deniz Bülteni. One row per address and list. A new newsletter
+/// address gets one welcome e-mail; leaving through its link deletes the row.
 model EmailSubscriber {
   id        String   @id @default(cuid())
   email     String
