@@ -4426,8 +4426,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-photo::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.72) 78%, #fff 100%); }
 .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-body { padding: 480px 0 40px; }
 .sh-pc--compact .sh-pc-fade--hero .sh-pc-lede { margin-top: 16px; }
-/* Kız Kulesi karenin solunda (%28): dar ekranda kadraj onu ortalar */
-.sh-pc-fade--kule .sh-pc-fade-photo img { object-position: 14% 50%; }
 
 .sh-pc--compact .sh-pc-vgrid { gap: 36px 40px; margin-top: 40px; }
 .sh-pc--compact .sh-pc-vgrid li { padding: 0; border-radius: 0; background: none; box-shadow: none; } /* kart yok, tek zemin (12-21) */
@@ -4450,6 +4448,21 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc--compact .sh-pc-vgrid .sh-pc-art { width: 120px; height: 120px; margin: -8px 0 2px -10px; }
   .sh-pc--compact .sh-pc-vgrid h3 { font-size: 18px; line-height: 24px; }
   .sh-pc--compact .sh-pc-vgrid p { font-size: 15px; line-height: 23px; }
+}
+
+/* Tekne karenin alt yarısında: kadraj alta yaslanır, yazı teknenin altında başlar, beyaza yalnızca su erir */
+.sh-pc--compact .sh-pc-fade--yat .sh-pc-fade-photo { height: 600px; }
+.sh-pc--compact .sh-pc-fade--yat .sh-pc-fade-photo img { object-position: 50% 100%; }
+.sh-pc--compact .sh-pc-fade--yat .sh-pc-fade-photo::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0) 80%, #fff 100%); }
+.sh-pc--compact .sh-pc-fade--yat .sh-pc-fade-body { padding-top: 604px; }
+@media (max-width: 1024px) {
+  .sh-pc--compact .sh-pc-fade--yat .sh-pc-fade-photo { height: 420px; }
+  .sh-pc--compact .sh-pc-fade--yat .sh-pc-fade-body { padding-top: 424px; }
+}
+@media (max-width: 767px) {
+  .sh-pc--compact .sh-pc-fade--yat .sh-pc-fade-photo { height: 310px; }
+  .sh-pc--compact .sh-pc-fade--yat .sh-pc-fade-photo img { object-position: 92% 100%; }
+  .sh-pc--compact .sh-pc-fade--yat .sh-pc-fade-body { padding-top: 312px; }
 }
 
 /* Süreye özel fiyatlar (İstanbul, rezervasyon kartı) */

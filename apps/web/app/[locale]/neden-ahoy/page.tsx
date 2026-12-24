@@ -74,10 +74,10 @@ export default async function NedenAhoyPage({ params }: LocaleProps) {
   return (
     <div className="sh-pc sh-pc--compact">
       {/* ---------- açılış: fotoğraf beyaza erir ---------- */}
-      <section className="sh-pc-panel sh-pc-fade sh-pc-fade--hero sh-pc-fade--kule" aria-labelledby="hk-title">
+      <section className="sh-pc-panel sh-pc-fade sh-pc-fade--hero sh-pc-fade--yat" aria-labelledby="hk-title">
         <div className="sh-pc-fade-photo">
-          {/* İstanbul: gün batımında Kız Kulesi (12-24, sahibin isteği; öncesi Marmaris'te yelken yarışıydı) */}
-          <Image src="/pages/neden-kiz-kulesi.webp" alt={t('maidensTowerSunset')} fill priority sizes="100vw" />
+          {/* İstanbul: Boğaz'da yalıların önünden geçen motoryat (12-24, sahibin isteği; öncesi Marmaris'te yelken yarışıydı) */}
+          <Image src="/home/hero-istanbul-bogaz.webp" alt={t('yachtOnBosphorus')} fill priority sizes="100vw" />
         </div>
         <div className="sh-container sh-pc-fade-body">
           <div className="sh-pc-head sh-pc-head--center">
