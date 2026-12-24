@@ -62,6 +62,7 @@ export const DEAL_HREF = '/tekne-kiralama'
  * yarı yandan, aynı boyda ve aynı gölgeyle (2026-12-17). Tekneler Pexels fotoğraflarından kesildi — motoryat
  * 13680386, gulet 33196774, katamaran 4784477, yelkenli 4600769 — zemin Pexels 4783700 (Pexels lisansı).
  * Sürat ve gezi teknesi aynı zeminde tekne sahipleri sayfasındaki 3B çizimlerdir; fotoğrafı Sanity'den konur (2026-12-24).
+ * Davet teknesinin yedeği home/hero-parti-gunbatimi.webp fotoğrafının kırpımıdır.
  */
 export const BOAT_TYPES = [
   { key: 'motoryacht', image: 'typeMotoryacht', href: '/tekne-kiralama?type=motoryacht' },
@@ -70,6 +71,8 @@ export const BOAT_TYPES = [
   { key: 'sailboat', image: 'typeSailboat', href: '/tekne-kiralama?type=sailboat' },
   { key: 'speedboat', image: 'typeSpeedboat', href: '/tekne-kiralama?type=speedboat' },
   { key: 'tour_boat', image: 'typeTourBoat', href: '/tekne-kiralama?type=tour_boat' },
+  // "Davet teknesi" ayrı bir tekne tipi değildir: davetlere uygun iki tipi birlikte açar.
+  { key: 'event_boat', image: 'typeEventBoat', href: '/tekne-kiralama?type=tour_boat,motoryacht' },
 ] as const
 
 /** Fotoğraflar kullanıcıdan (2026-12-22). Kartlar aynı deneyimin örnek sayfasına gider (lib/content/sampleExperiences). */

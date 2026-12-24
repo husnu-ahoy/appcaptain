@@ -427,6 +427,14 @@
         "fact1": "Kalabalık gruplara uygun",
         "fact2": "Bol oturma alanı",
         "fact3": "Boğaz turu ve kutlamalar"
+      },
+      "event_boat": {
+        "title": "Davet Teknesi",
+        "meta": "Kutlama ve organizasyonlar için",
+        "back": "Doğum günü, nişan ya da şirket yemeği: davetini denizde ver, misafirlerini güvertede ağırla.",
+        "fact1": "Doğum günü ve kutlamalar",
+        "fact2": "Nişan ve evlilik teklifi",
+        "fact3": "Şirket yemekleri"
       }
     },
     "experiences": {
