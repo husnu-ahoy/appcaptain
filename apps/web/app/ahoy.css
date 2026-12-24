@@ -1172,6 +1172,11 @@ a.sh-arrow { text-decoration: none; }
 .sh-nl-form button { width: 52px; height: 44px; border-radius: 999px; border: none; background: var(--sh-navy); color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .sh-nl-form button:hover { background: #12316D; }
 .sh-nl-note { margin-top: 16px; font-family: var(--sh-sans); font-size: 12px; color: #6B6B6B; }
+/* Cloudflare kontrolü: çoğu ziyaretçide görünmez (yükseklik 0); göründüğünde formun altında, ortada durur */
+.sh-nl-check { width: min(406px, 100%); margin: 0 auto; padding-top: 8px; }
+.sh-nl-check .sh-turnstile-box > div { margin: 0 auto; }
+.sh-nl-check .sh-turnstile-note { margin: 0 0 8px; font-size: 13px; }
+.sh-nl-check + .sh-nl-note { margin-top: 8px; }
 
 /* ==========================================================================
    FOOTER

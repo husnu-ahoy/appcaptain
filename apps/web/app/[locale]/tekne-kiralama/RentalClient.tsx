@@ -1024,7 +1024,6 @@ function FilterPanel({ f, bounds, set, toggleIn, cities, types, amenityOptions, 
                   on={f.amenities.includes(k)}
                   icon={<Icon size={22} strokeWidth={1.5} />}
                   label={a.label}
-                  count={a.count}
                   onClick={() => toggleIn('amenities', k)}
                 />
               )

@@ -587,8 +587,9 @@ export function Newsletter() {
               <button type="submit" aria-label={t('submit')} disabled={sending}>
                 <Send size={22} fill="currentColor" strokeWidth={1.4} aria-hidden="true" />
               </button>
-              {captcha.widget}
             </form>
+            {/* Cloudflare kutusu hapın içinde değil, altında: göründüğünde alanın üstüne binmesin */}
+            {captcha.widget && <div className="sh-nl-check">{captcha.widget}</div>}
             <p className="sh-nl-note" role="status">
               {error ?? (done ? t('done') : t('note'))}
             </p>

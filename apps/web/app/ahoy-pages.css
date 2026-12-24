@@ -3496,6 +3496,8 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-rl-page--market .sh-rl-actions { width: 100%; justify-content: space-between; }
   .sh-rl-page--market .sh-rl-actions .sh-pill-btn,
   .sh-rl-page--market .sh-rl-actions .sh-sort { flex: none; }
+  /* sıralama düğmesi sağda: liste de sağ kenara yaslanır, ekrandan taşmaz */
+  .sh-rl-page--market .sh-sort-list { left: auto; right: 0; max-width: calc(100vw - 32px); }
 }
 
 /* ==========================================================================
