@@ -1257,8 +1257,25 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
   .sh-auth { grid-template-columns: minmax(0, 1fr); width: 100%; max-height: 94vh; padding: 0; border-radius: 24px 24px 0 0; animation: shSheetIn 0.25s ease; }
   .sh-auth-main { min-height: 0; padding: 56px 22px calc(28px + env(safe-area-inset-bottom, 0px)); }
   .sh-auth-x { top: 12px; right: 12px; background: #F5F5F5; box-shadow: none; }
-  .sh-auth h2 { font-size: 26px; }
-  .sh-auth-lede { font-size: 15.5px; line-height: 23px; }
+  /* yazılar ana sayfanın mobil ölçüsünde (başlık 22, metin 14.5); alanlar 16px kalır, küçüğünde iPhone ekranı yakınlaştırır */
+  .sh-auth h2 { font-size: 22px; line-height: 1.2; }
+  .sh-auth-lede, .sh-auth-sent p { font-size: 14.5px; line-height: 21px; }
+  .sh-auth-lede { margin-top: 6px; }
+  .sh-auth-tabs { margin-bottom: 20px; }
+  .sh-auth-tabs button { height: 44px; font-size: 14.5px; }
+  .sh-auth-back, .sh-auth-email button { font-size: 14px; }
+  .sh-auth-social { gap: 10px; margin-top: 20px; }
+  .sh-auth-soc { height: 48px; font-size: 14.5px; }
+  .sh-auth-or { margin-top: 18px; font-size: 13.5px; }
+  .sh-auth-form { gap: 12px; margin-top: 18px; }
+  .sh-auth-input, .sh-auth-email { height: 50px; }
+  .sh-auth-email { font-size: 15px; }
+  .sh-auth-code { font-size: 20px; }
+  .sh-auth-forgot { font-size: 13.5px; }
+  .sh-auth-hint { font-size: 13px; line-height: 19px; }
+  .sh-auth-error { font-size: 13.5px; }
+  .sh-auth-submit { height: 50px; font-size: 15.5px; }
+  .sh-auth-terms { margin-top: 18px; font-size: 12.5px; line-height: 18px; }
   .sh-auth-media { display: none; }
 }
 
@@ -4409,6 +4426,8 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-photo::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.72) 78%, #fff 100%); }
 .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-body { padding: 480px 0 40px; }
 .sh-pc--compact .sh-pc-fade--hero .sh-pc-lede { margin-top: 16px; }
+/* Kız Kulesi karenin solunda (%28): dar ekranda kadraj onu ortalar */
+.sh-pc-fade--kule .sh-pc-fade-photo img { object-position: 14% 50%; }
 
 .sh-pc--compact .sh-pc-vgrid { gap: 36px 40px; margin-top: 40px; }
 .sh-pc--compact .sh-pc-vgrid li { padding: 0; border-radius: 0; background: none; box-shadow: none; } /* kart yok, tek zemin (12-21) */
