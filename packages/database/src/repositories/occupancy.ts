@@ -5,8 +5,11 @@
  * read different tables, so a captain's block never stopped a booking and an
  * approved booking never showed in the captain's calendar (security audit A-09).
  *
- * Pure functions only; the repositories run the queries.
+ * Pure functions only; the repositories run the queries. How long a rental takes
+ * is decided in @ahoy/shared (booking-time.ts).
  */
+
+import { rentalsOverlap, type RentalTimes } from "@ahoy/shared";
 
 export interface CalendarBlockLike {
   model: string | null;
@@ -24,33 +27,21 @@ export interface BookingWindow {
   endTime?: string | null;
 }
 
-/** 'HH:mm' strings compare correctly as text. Touching windows do not overlap. */
-export function timeRangesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string): boolean {
-  return aStart < bEnd && bStart < aEnd;
+const isHourly = (startDate: Date, endDate: Date) => startDate.toISOString().slice(0, 10) === endDate.toISOString().slice(0, 10);
+
+/** A booking as the time it takes: only an hourly one leaves the rest of the day free. */
+export function bookingTimes(b: BookingWindow): RentalTimes {
+  const timed = b.rentalType === "HOURLY" && isHourly(b.startDate, b.endDate);
+  return { startDate: b.startDate, endDate: b.endDate, startTime: timed ? b.startTime : null, endTime: timed ? b.endTime : null };
 }
 
-const sameDay = (a: Date, b: Date) => a.toISOString().slice(0, 10) === b.toISOString().slice(0, 10);
+/** A block without hours (daily, weekly, stay, or a manual one) takes whole days. */
+export function blockTimes(b: CalendarBlockLike): RentalTimes {
+  const timed = b.model === "HOURLY" && isHourly(b.startDate, b.endDate);
+  return { startDate: b.startDate, endDate: b.endDate, startTime: timed ? b.startTime : null, endTime: timed ? b.endTime : null };
+}
 
-/**
- * Does this captain block make the requested booking impossible?
- *
- * Dates are inclusive, like every other overlap check in the repositories. A
- * block without a time window (daily, weekly, stay, or a manual block) takes
- * the whole day. The only exception is an hourly block against an hourly
- * booking on the same day: those compare their time windows, so a 09:00–12:00
- * block still leaves the 14:00 slot bookable.
- */
+/** Does this captain block make the requested booking impossible? */
 export function blockCoversBooking(block: CalendarBlockLike, booking: BookingWindow): boolean {
-  if (block.endDate < booking.startDate || block.startDate > booking.endDate) return false;
-
-  const hourlyBlock = block.model === "HOURLY" && !!block.startTime && !!block.endTime;
-  const hourlyBooking =
-    booking.rentalType === "HOURLY" &&
-    !!booking.startTime &&
-    !!booking.endTime &&
-    sameDay(booking.startDate, booking.endDate);
-  if (hourlyBlock && hourlyBooking && sameDay(block.startDate, booking.startDate)) {
-    return timeRangesOverlap(booking.startTime!, booking.endTime!, block.startTime!, block.endTime!);
-  }
-  return true;
+  return rentalsOverlap(blockTimes(block), bookingTimes(booking));
 }

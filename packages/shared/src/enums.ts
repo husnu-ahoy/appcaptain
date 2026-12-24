@@ -274,10 +274,14 @@ export type AdminRole = (typeof AdminRole)[keyof typeof AdminRole];
 
 export const BookingStatus = {
   PENDING: "PENDING",
+  /** The captain asked a price other than the estimate; the guest has not answered yet. */
+  OFFERED: "OFFERED",
   APPROVED: "APPROVED",
   REJECTED: "REJECTED",
   CANCELLED: "CANCELLED",
   COMPLETED: "COMPLETED",
+  /** Nobody answered in time (`closedBy`: the side that did not). */
+  EXPIRED: "EXPIRED",
 } as const;
 export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus];
 

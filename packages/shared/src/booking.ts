@@ -2,10 +2,12 @@ import { BookingStatus, RentalType } from "./enums";
 
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   [BookingStatus.PENDING]: "Bekliyor",
+  [BookingStatus.OFFERED]: "Misafir onayı bekleniyor",
   [BookingStatus.APPROVED]: "Onaylandı",
   [BookingStatus.REJECTED]: "Reddedildi",
   [BookingStatus.CANCELLED]: "İptal",
   [BookingStatus.COMPLETED]: "Tamamlandı",
+  [BookingStatus.EXPIRED]: "Süresi doldu",
 };
 
 export const RENTAL_TYPE_LABELS: Record<RentalType, string> = {

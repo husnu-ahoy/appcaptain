@@ -1024,7 +1024,9 @@
     "end": "Bitiş",
     "startTime": "Başlangıç saati",
     "endTime": "Bitiş saati",
-    "chooseTime": "Saat seçin"
+    "chooseTime": "Saat seçin",
+    "nextDay": "ertesi gün",
+    "noTimes": "Bu günde boş saat kalmadı. Başka bir gün seç."
   },
   "rental": {
     "meta": {
@@ -1586,11 +1588,11 @@
       "trip": "Devam etmek için tarih seç.",
       "name": "Ad soyad en az 2 karakter olmalı.",
       "email": "Geçerli bir e-posta adresi gir.",
-      "phone": "Geçerli bir telefon numarası gir.",
+      "phone": "Ülke ya da alan koduyla birlikte bir telefon numarası yaz.",
       "agree": "Devam etmek için koşulları kabul etmelisin.",
       "network": "Bağlantı hatası oluştu. Lütfen tekrar dene.",
       "failed": "Rezervasyon oluşturulamadı",
-      "taken": "Bu tarihler için zaten bir rezervasyon var. Başka bir tarih seç.",
+      "taken": "Seçtiğin gün ya da saatler dolu. Başka bir zaman seç.",
       "openRequests": "Bekleyen taleplerin var. Kaptan yanıtlayana kadar yeni talep gönderemezsin.",
       "capacity": "Misafir sayısı bu teknenin kapasitesini aşıyor.",
       "rentalType": "Bu tekne seçtiğin kiralama türünü sunmuyor.",
@@ -1616,11 +1618,10 @@
       "afterApproval": "Kaptan onayından sonra (%{percent} ön ödeme)",
       "onBoard": "Teknede kaptana",
       "rest": "Kalan tutar",
-      "note": "Kesin tutar kaptan onayında netleşir. Ekstralar ve yakıt ayrıca belirtilir."
+      "note": "Kaptan farklı bir fiyat yazarsa rezervasyon ancak sen kabul edersen kesinleşir."
     },
     "extras": {
-      "intro": "İstersen turuna menü, paket ya da ekstra hizmet ekle. Kesin tutarı kaptan onayda yazar.",
-      "none": "Bu teknede önceden seçilecek ekstra yok. Özel bir isteğin varsa sonraki adımda kaptana yazabilirsin.",
+      "intro": "İstersen turuna menü, paket ya da ekstra hizmet ekle.",
       "menus": "Yemek menüleri",
       "packages": "Paketler",
       "extras": "Ekstra hizmetler",
@@ -1639,12 +1640,13 @@
       "namePlaceholder": "Kimlikteki gibi",
       "email": "E-posta",
       "emailPlaceholder": "ornek@eposta.com",
-      "phone": "Telefon (isteğe bağlı)",
+      "phone": "Telefon",
       "phonePlaceholder": "+90 5xx xxx xx xx",
       "messageTitle": "Kaptana mesajın (isteğe bağlı)",
       "messageHint": "Kaptanın teknesi ve rotan hakkında bilmesi gerekenleri paylaş.",
       "message": "Kaptana mesajın",
-      "messagePlaceholder": "Merhaba {name}! Rota tercihim, kutlama ya da özel isteklerim…"
+      "messagePlaceholder": "Merhaba {name}! Rota tercihim, kutlama ya da özel isteklerim…",
+      "phoneHint": "Telefonunu tur günü kaptanın sana ulaşabilmesi için istiyoruz."
     },
     "pay": {
       "when": "Ne zaman ödeyeceksin?",
@@ -1691,15 +1693,15 @@
     },
     "done": {
       "title": "Talebin {name} kaptana iletildi",
-      "text": "Kaptan onayladığında <b>{email}</b> üzerinden seninle iletişime geçilecek. Bu aşamada senden ücret alınmadı.",
+      "text": "Takip bağlantını <b>{email}</b> adresine gönderdik; talebinin durumunu oradan görebilir, istersen iptal edebilirsin. Bu aşamada senden ücret alınmadı.",
       "sent": "Talep gönderildi",
       "approval": "Kaptan onayı",
-      "approvalText": "Kaptan talebini onayladığında sana e-postayla haber verilir.",
+      "approvalText": "Kaptanın en geç 24 saat içinde yanıtlaması gerekir. Yanıtlamazsa talebin kapanır ve sana haber veririz.",
       "payment": "Ödeme",
       "sail": "Denize açıl",
       "sailText": "Giriş saatinde marinada kaptanınla buluş.",
-      "toBookings": "Rezervasyonlarıma git",
-      "toBoats": "Diğer teknelere göz at"
+      "toBoats": "Diğer teknelere göz at",
+      "track": "Talebimi takip et"
     }
   },
   "offers": {
@@ -1797,7 +1799,7 @@
     "noUpcoming": "Yaklaşan bir rezervasyonun yok",
     "noUpcomingText": "Bir sonraki planın deniz olsun; teknelere göz at.",
     "past": "Geçmiş",
-    "ended": "İptal edilen ve onaylanmayan",
+    "ended": "İptal edilen ve kapanan",
     "guests": "{count} misafir",
     "total": "Toplam {amount}",
     "pricePending": "Ücret, kaptan onayladığında netleşir",
@@ -1806,7 +1808,6 @@
     "viewListing": "İlanı gör",
     "calendarMissing": "Takviminde görmüyorsan:",
     "addToCalendar": "Google Takvim’e ekle",
-    "unanswered": "Yanıtlanmadı",
     "unknown": "Durum bilinmiyor",
     "types": {
       "HOURLY": "Saatlik",
@@ -1839,6 +1840,93 @@
         "label": "Tamamlandı",
         "title": "Yolculuk tamamlandı",
         "text": "Bu rezervasyon tamamlandı."
+      },
+      "OFFERED": {
+        "label": "Onayını bekliyor",
+        "title": "Kaptan yeni bir fiyat yazdı",
+        "text": "Rezervasyonun, yeni fiyatı kabul edersen kesinleşir."
+      },
+      "EXPIRED": {
+        "label": "Süresi doldu",
+        "title": "Talebin süresi doldu",
+        "text": "Kaptan zamanında yanıt vermediği için talebin kapandı. Senden ücret alınmadı."
+      }
+    },
+    "nextDay": "ertesi gün",
+    "estimate": "Tahmini {amount}",
+    "details": "Ayrıntılar",
+    "boardingCard": "Biniş kartı",
+    "answerOffer": "Fiyatı yanıtla",
+    "track": {
+      "metaTitle": "Rezervasyonun | AhoyBoat",
+      "reference": "Rezervasyon {ref}",
+      "rental": "Tekne kirası",
+      "total": "Toplam",
+      "estimate": "Tahmini toplam",
+      "pendingUntil": "Talebin kaptana iletildi. En geç {time} tarihine kadar yanıtlaması gerekir.",
+      "offerExpired": "Yeni fiyat zamanında yanıtlanmadığı için talebin kapandı. Senden ücret alınmadı.",
+      "refund": "Rezervasyonun iptal edildi. İaden için ekibimiz seninle iletişime geçecek.",
+      "changed": "Rezervasyonun durumu değişti. Güncel hâlini aşağıda görebilirsin.",
+      "failed": "İşlem tamamlanamadı. Lütfen tekrar dene.",
+      "contact": "Bize ulaş",
+      "help": "Bir sorun mu var? <a>Bize yaz</a>, yardımcı olalım.",
+      "notFound": {
+        "title": "Bu rezervasyonu bulamadık",
+        "text": "Bağlantı eksik kopyalanmış olabilir. E-postandaki düğmeyle yeniden açmayı dene."
+      },
+      "offline": {
+        "title": "Rezervasyonun şu an açılmıyor",
+        "text": "Bağlantını kontrol edip sayfayı yenile. Sorun sürerse bize yaz."
+      },
+      "offer": {
+        "title": "Yeni fiyatı kabul ediyor musun?",
+        "before": "Talep ederken gördüğün",
+        "now": "Kaptanın fiyatı",
+        "text": "En geç {time} tarihine kadar yanıtla; yanıtlamazsan talebin kapanır. Bu adımda ödeme alınmaz.",
+        "accept": "Kabul et",
+        "decline": "Talebimden vazgeç"
+      },
+      "boarding": {
+        "title": "Biniş kartın",
+        "when": "Tarih ve saat",
+        "noHours": "Biniş saatini kaptanınla netleştir",
+        "where": "Biniş yeri",
+        "noPlace": "Kaptanın sana iletecek",
+        "map": "Haritada aç",
+        "captain": "Kaptan",
+        "noCaptain": "Kaptanın",
+        "guests": "Misafirler",
+        "bring": "Yanına al"
+      },
+      "bring": {
+        "id": "Kimlik ya da pasaport",
+        "clothes": "Rüzgâra karşı ince bir ceket",
+        "sun": "Güneş kremi, şapka ve gözlük",
+        "swim": "Denize gireceksen mayo ve havlu",
+        "shoes": "Tabanı temiz, kaymayan ayakkabı"
+      },
+      "review": {
+        "title": "Turun nasıldı?",
+        "titleDone": "Değerlendirmeler",
+        "text": "Kaptanını ve tekneyi puanla. Kaptan yazdıklarını ancak kendi değerlendirmesini yaptıktan ya da 30 günlük süre bittikten sonra görür.",
+        "choose": "Puanın",
+        "of5": "5 üzerinden {rating}",
+        "comment": "İstersen birkaç cümle yaz",
+        "send": "Değerlendirmeyi gönder",
+        "mine": "Senin değerlendirmen",
+        "theirs": "Kaptanın değerlendirmesi",
+        "waiting": "Kaptanın değerlendirmesi, o da yazdığında burada görünür."
+      },
+      "cancel": {
+        "request": "Talebimi iptal et",
+        "booking": "Rezervasyonumu iptal et",
+        "requestTitle": "Talebini iptal edelim mi?",
+        "bookingTitle": "Rezervasyonunu iptal edelim mi?",
+        "requestText": "Kaptana haber veririz. İstediğin zaman yeni bir talep gönderebilirsin.",
+        "bookingText": "Kaptana hemen haber veririz ve bu saatler başkalarına açılır. Bu işlem geri alınamaz.",
+        "paid": "Kaptana hemen haber veririz. İaden, ilandaki iptal politikasına göre hesaplanır; ekibimiz seninle iletişime geçer.",
+        "yes": "Evet, iptal et",
+        "no": "Hayır, kalsın"
       }
     }
   },
@@ -1904,7 +1992,7 @@
       "requested": "Talep tarihi",
       "price": "Ücret",
       "total": "Toplam",
-      "pricePending": "Toplam ücret, kaptan talebini onayladığında netleşir.",
+      "pricePending": "Kaptan tahmini tutarı onaylar ya da yeni bir fiyat yazar; yeni fiyat senin onayınla geçerli olur.",
       "priceAsk": "Ücret bilgisi için kaptana bu konuşmadan yazabilirsin.",
       "cancellation": "İptal politikası",
       "cancellationText": "<b>{policy}.</b> Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana bu konuşmadan sorabilirsin.",

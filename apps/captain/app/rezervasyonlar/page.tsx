@@ -5,8 +5,10 @@ import {
   BOOKING_STATUS_LABELS,
   BookingStatus,
   RENTAL_TYPE_LABELS,
+  REVIEW_WINDOW_DAYS,
   formatBookingPrice,
   type BookingDTO,
+  type BookingReviewDTO,
 } from "@ahoy/shared";
 import { AppShell } from "../../components/layout/AppShell";
 import { useAuth } from "../../components/auth-provider";
@@ -19,41 +21,88 @@ type StatusFilter = BookingStatus | "ALL";
 const STATUS_FILTERS: StatusFilter[] = [
   "ALL",
   BookingStatus.PENDING,
+  BookingStatus.OFFERED,
   BookingStatus.APPROVED,
+  BookingStatus.COMPLETED,
   BookingStatus.REJECTED,
   BookingStatus.CANCELLED,
-  BookingStatus.COMPLETED,
+  BookingStatus.EXPIRED,
 ];
 
 // Küçük, pastel durum etiketi tonları (components/ds StatusTag).
 const STATUS_TONE: Record<BookingStatus, Tone> = {
   [BookingStatus.PENDING]: "warning",
+  [BookingStatus.OFFERED]: "info",
   [BookingStatus.APPROVED]: "success",
   [BookingStatus.REJECTED]: "danger",
   [BookingStatus.CANCELLED]: "neutral",
   [BookingStatus.COMPLETED]: "neutral",
+  [BookingStatus.EXPIRED]: "neutral",
 };
 
-function formatDate(value: string | Date): string {
-  const d = typeof value === "string" ? new Date(value) : value;
-  return d.toLocaleDateString("tr-TR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+/** Rezervasyon günleri gece yarısı UTC olarak saklanır. */
+function formatDay(value: string): string {
+  return new Date(value).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** "16 Ocak 2027" ya da "16 Ocak 2027 – 18 Ocak 2027" */
+function daysOf(b: BookingDTO): string {
+  return b.startDate.slice(0, 10) === b.endDate.slice(0, 10) ? formatDay(b.startDate) : `${formatDay(b.startDate)} – ${formatDay(b.endDate)}`;
+}
+
+/** Saatlik turda "14.00–17.00"; gece yarısını geçiyorsa ertesi gün bittiği yazılır. */
+function hoursOf(b: BookingDTO): string | null {
+  if (!b.startTime || !b.endTime) return null;
+  const dot = (t: string) => t.replace(":", ".");
+  return `${dot(b.startTime)}–${dot(b.endTime)}${b.endTime <= b.startTime ? " (ertesi gün)" : ""}`;
+}
+
+const deadlineOf = (iso: string) =>
+  new Date(iso).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+
+/** Durumun ardındaki ayrıntı: kimin yanıtı bekleniyor, neden kapandı. */
+function statusNote(b: BookingDTO): string | null {
+  switch (b.status) {
+    case BookingStatus.PENDING:
+      return b.respondBy ? `En geç ${deadlineOf(b.respondBy)} tarihine kadar yanıtla; yanıtlamazsan talep kapanır ve tarih yeniden açılır.` : null;
+    case BookingStatus.OFFERED:
+      return `Yazdığın fiyat misafire soruldu.${b.respondBy ? ` En geç ${deadlineOf(b.respondBy)} tarihine kadar yanıtlayacak.` : ""}`;
+    case BookingStatus.EXPIRED:
+      return b.closedBy === "GUEST" ? "Misafir yazdığın fiyatı zamanında yanıtlamadı." : "Talep zamanında yanıtlanmadı.";
+    case BookingStatus.CANCELLED:
+      return b.closedBy === "GUEST" ? "Misafir iptal etti." : b.closedBy === "ADMIN" ? "AhoyBoat ekibi iptal etti." : null;
+    default:
+      return null;
+  }
+}
+
+function ReviewLine({ title, review }: { title: string; review: BookingReviewDTO }) {
+  return (
+    <p className="cp-bk-review">
+      <b>{title}</b> <span className="cp-bk-stars" role="img" aria-label={`5 üzerinden ${review.rating}`}>{"★".repeat(review.rating)}</span>
+      {review.comment ? <span className="cp-bk-review-text">{review.comment}</span> : null}
+    </p>
+  );
 }
 
 function BookingCard({
   booking,
   onApprove,
   onReject,
+  onReview,
   busy,
 }: {
   booking: BookingDTO;
   onApprove: (b: BookingDTO) => void;
   onReject: (b: BookingDTO) => void;
+  onReview: (b: BookingDTO) => void;
   busy: boolean;
 }) {
+  const hours = hoursOf(booking);
+  const note = statusNote(booking);
+  const pending = booking.status === BookingStatus.PENDING;
+  const price = booking.totalPrice ?? booking.estimatedPrice;
+  const { mine, theirs, canReview } = booking.reviews ?? { mine: null, theirs: null, canReview: false };
   // Kutusuz satır: solda misafir ve rezervasyon bilgileri, sağda tutar ve (bekleyen taleplerde) işlemler.
   return (
     <li className="cp-bk-item">
@@ -68,8 +117,14 @@ function BookingCard({
         <p className="cp-bk-facts">
           <span>
             <Icon name="calendar-days" />
-            {formatDate(booking.startDate)} → {formatDate(booking.endDate)}
+            {daysOf(booking)}
           </span>
+          {hours ? (
+            <span>
+              <Icon name="clock" />
+              {hours}
+            </span>
+          ) : null}
           <span>
             <Icon name="users" />
             {booking.guestCount} kişi · {RENTAL_TYPE_LABELS[booking.rentalType]}
@@ -94,20 +149,36 @@ function BookingCard({
         {booking.status === BookingStatus.REJECTED && booking.rejectionNote ? (
           <p className="cp-bk-reason">Red nedeni: {booking.rejectionNote}</p>
         ) : null}
+        {note ? <p className="cp-bk-note">{note}</p> : null}
+        {mine ? <ReviewLine title="Senin değerlendirmen" review={mine} /> : null}
+        {theirs ? <ReviewLine title="Misafirin değerlendirmesi" review={theirs} /> : null}
       </div>
 
-      {booking.totalPrice != null || booking.status === BookingStatus.PENDING ? (
+      {price != null || pending || canReview ? (
         <div className="cp-bk-side">
-          {booking.totalPrice != null ? (
-            <p className="cp-bk-price">
-              Fiyat:{" "}
-              <span className="cp-bk-price-value">
-                {formatBookingPrice(booking.totalPrice, booking.currency)}
-              </span>
-            </p>
+          {price != null ? (
+            <div>
+              <p className="cp-bk-price">
+                {booking.totalPrice != null ? "Fiyat:" : "Misafirin gördüğü fiyat:"}{" "}
+                <span className="cp-bk-price-value">{formatBookingPrice(price, booking.currency)}</span>
+              </p>
+              {pending && (booking.estimateLines?.length ?? 0) > 1
+                ? booking.estimateLines!.map((l, i) => (
+                    <p key={i} className="cp-bk-line">
+                      {l.label}: {formatBookingPrice(l.amount, booking.currency)}
+                    </p>
+                  ))
+                : null}
+            </div>
           ) : null}
 
-          {booking.status === BookingStatus.PENDING ? (
+          {canReview ? (
+            <Button variant="secondary" disabled={busy} onClick={() => onReview(booking)}>
+              Misafiri değerlendir
+            </Button>
+          ) : null}
+
+          {pending ? (
             <div className="cp-bk-actions">
               <Button variant="secondary" icon="check" disabled={busy} onClick={() => onApprove(booking)}>
                 Onayla
@@ -132,6 +203,7 @@ function BookingsContent() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [approveTarget, setApproveTarget] = useState<BookingDTO | null>(null);
   const [rejectTarget, setRejectTarget] = useState<BookingDTO | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<BookingDTO | null>(null);
 
   useEffect(() => {
     if (authLoading || !isAuthenticated) return;
@@ -139,9 +211,12 @@ function BookingsContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated]);
 
-  async function load() {
-    setLoading(true);
-    setError(null);
+  /** `quiet`: ekrandaki hata iletisi kalır, liste yerinde yenilenir. */
+  async function load(quiet = false) {
+    if (!quiet) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const res = await api.listCaptainBookings({ limit: 100 });
       setBookings(res.bookings);
@@ -161,14 +236,30 @@ function BookingsContent() {
     [bookings]
   );
 
-  async function handleApprove(id: string, totalPrice?: number | null) {
+  async function handleReview(id: string, rating: number, comment: string | null) {
     setBusyId(id);
     try {
-      const { booking } = await api.approveBooking(id, totalPrice ?? undefined);
+      await api.reviewBooking(id, { rating, comment });
+      await load(true);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Değerlendirme gönderilemedi");
+    } finally {
+      setReviewTarget(null);
+      setBusyId(null);
+    }
+  }
+
+  async function handleApprove(id: string, totalPrice: number) {
+    setBusyId(id);
+    try {
+      const { booking } = await api.approveBooking(id, totalPrice);
       setBookings((list) => list.map((b) => (b.id === id ? booking : b)));
       setApproveTarget(null);
     } catch (err) {
+      setApproveTarget(null);
       setError(err instanceof ApiError ? err.message : "Onaylanamadı");
+      // Süresi dolmuş ya da misafir vazgeçmiş olabilir.
+      if (err instanceof ApiError && err.status === 409) void load(true);
     } finally {
       setBusyId(null);
     }
@@ -181,7 +272,9 @@ function BookingsContent() {
       setBookings((list) => list.map((b) => (b.id === id ? booking : b)));
       setRejectTarget(null);
     } catch (err) {
+      setRejectTarget(null);
       setError(err instanceof ApiError ? err.message : "Reddedilemedi");
+      if (err instanceof ApiError && err.status === 409) void load(true);
     } finally {
       setBusyId(null);
     }
@@ -240,6 +333,7 @@ function BookingsContent() {
               busy={busyId === b.id}
               onApprove={setApproveTarget}
               onReject={setRejectTarget}
+              onReview={setReviewTarget}
             />
           ))}
         </List>
@@ -262,6 +356,15 @@ function BookingsContent() {
           onConfirm={(note) => handleReject(rejectTarget.id, note)}
         />
       ) : null}
+
+      {reviewTarget ? (
+        <ReviewModal
+          booking={reviewTarget}
+          busy={busyId === reviewTarget.id}
+          onClose={() => setReviewTarget(null)}
+          onConfirm={(rating, comment) => handleReview(reviewTarget.id, rating, comment)}
+        />
+      ) : null}
     </>
   );
 }
@@ -275,9 +378,13 @@ function ApproveModal({
   booking: BookingDTO;
   busy: boolean;
   onClose: () => void;
-  onConfirm: (totalPrice: number | null) => void;
+  onConfirm: (totalPrice: number) => void;
 }) {
-  const [price, setPrice] = useState("");
+  const seen = booking.estimatedPrice;
+  const [price, setPrice] = useState(seen != null ? String(seen) : "");
+  const amount = Number(price);
+  const same = seen != null && amount === seen;
+  const hours = hoursOf(booking);
   return (
     <Modal
       open
@@ -289,25 +396,34 @@ function ApproveModal({
             Vazgeç
           </Button>
           <Button
-            onClick={() => onConfirm(price ? Number(price) : null)}
-            disabled={busy}
+            onClick={() => onConfirm(amount)}
+            disabled={busy || !(amount > 0)}
             loading={busy}
             icon="check"
           >
-            Onayla
+            {same || !(amount > 0) ? "Onayla" : "Fiyatı misafire gönder"}
           </Button>
         </>
       }
     >
       <p className="cp-bk-modal-text">
         <span className="cp-bk-modal-name">{booking.guestName}</span> için{" "}
-        {formatDate(booking.startDate)} – {formatDate(booking.endDate)} tarihli talebi
-        onaylıyorsun. İstersen toplam fiyatı belirtebilirsin.
+        {daysOf(booking)}
+        {hours ? `, ${hours}` : ""} talebini onaylıyorsun.
       </p>
-      <Field label="Toplam fiyat (₺) — opsiyonel">
+      <Field
+        label="Toplam fiyat (₺)"
+        hint={
+          same
+            ? "Misafirin gördüğü fiyat. Onayladığında rezervasyon hemen kesinleşir."
+            : `${seen != null ? `Misafir ${formatBookingPrice(seen, booking.currency)} gördü. ` : ""}Yazdığın fiyat misafire sorulur; kabul ederse rezervasyon kesinleşir.`
+        }
+      >
         <Input
           type="number"
           min={0}
+          step="any"
+          required
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           placeholder="Örn. 1500"
@@ -362,6 +478,61 @@ function RejectModal({
           onChange={(e) => setNote(e.target.value)}
           placeholder="Örn. Bu tarihler dolu."
         />
+      </Field>
+    </Modal>
+  );
+}
+
+function ReviewModal({
+  booking,
+  busy,
+  onClose,
+  onConfirm,
+}: {
+  booking: BookingDTO;
+  busy: boolean;
+  onClose: () => void;
+  onConfirm: (rating: number, comment: string | null) => void;
+}) {
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Misafiri değerlendir"
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            Vazgeç
+          </Button>
+          <Button onClick={() => onConfirm(rating, comment.trim() || null)} disabled={busy || !rating} loading={busy}>
+            Gönder
+          </Button>
+        </>
+      }
+    >
+      <p className="cp-bk-modal-text">
+        <span className="cp-bk-modal-name">{booking.guestName}</span> ile {formatDay(booking.startDate)} turun nasıldı? Misafir
+        yazdıklarını ancak kendi değerlendirmesini yaptıktan ya da {REVIEW_WINDOW_DAYS} günlük süre bittikten sonra görür.
+      </p>
+      <div role="radiogroup" aria-label="Puan" className="cp-bk-rate">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={rating === n}
+            aria-label={`5 üzerinden ${n}`}
+            onClick={() => setRating(n)}
+            className={n <= rating ? "is-on" : undefined}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+      <Field label="Yorumun (isteğe bağlı)">
+        <Textarea rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />
       </Field>
     </Modal>
   );

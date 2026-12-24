@@ -53,7 +53,7 @@ let offset = 200;
 async function pending(over: Record<string, unknown> = {}): Promise<string> {
   const date = new Date(Math.floor(Date.now() / 86_400_000 + ++offset) * 86_400_000);
   const row = await prisma.booking.create({
-    data: { boatId, captainId, guestName: "Ayşe Deneme", guestEmail: guestMail, guestCount: 4, rentalType: "DAILY", startDate: date, endDate: date, message: "Numaram 0532 000 00 00", ...over } as never,
+    data: { boatId, captainId, guestName: "Ayşe Deneme", guestEmail: guestMail, guestCount: 4, rentalType: "DAILY", startDate: date, endDate: date, message: "Numaram 0532 000 00 00", estimatedPrice: 5000, ...over } as never,
   });
   return row.id;
 }

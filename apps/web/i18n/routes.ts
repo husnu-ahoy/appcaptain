@@ -69,6 +69,7 @@ export const ROUTES: Record<string, string | null> = {
   '/hesabim/giris-ve-guvenlik': '/account/security',
   '/mesajlarim': '/messages',
   '/rezervasyonlarim': '/bookings',
+  '/rezervasyon/[code]': '/booking/[code]',
   '/favorilerim': '/wishlist',
   '/blog': '/blog',
   '/blog/ara': '/blog/search',

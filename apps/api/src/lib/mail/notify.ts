@@ -1,8 +1,12 @@
 import { prisma } from "@ahoy/database";
 import { consoleMailLogger, mailProvider, sendMails, type MailLogger, type OutgoingMail } from "./send.js";
+import type { RenderedEmail } from "./layout.js";
 import * as bookingMail from "./templates/booking.js";
 import type { BookingMailData } from "./templates/booking.js";
 import { guestCalendarUrls } from "../../modules/calendar-invites/booking-event.js";
+import { env } from "../../config/env.js";
+import { bookingPath } from "../booking-link.js";
+import { webUrl } from "./links.js";
 import * as messageMail from "./templates/messages.js";
 
 /**
@@ -29,6 +33,9 @@ async function loadBooking(id: string) {
       startTime: true,
       endTime: true,
       totalPrice: true,
+      estimatedPrice: true,
+      respondBy: true,
+      closedBy: true,
       currency: true,
       message: true,
       rejectionNote: true,
@@ -53,6 +60,10 @@ async function loadBooking(id: string) {
     startTime: row.startTime,
     endTime: row.endTime,
     totalPrice: row.totalPrice,
+    estimatedPrice: row.estimatedPrice,
+    respondBy: row.respondBy,
+    closedBy: row.closedBy,
+    trackingUrl: webUrl(bookingPath(row.id)),
     currency: row.currency,
     message: row.message?.trim() || null,
     rejectionNote: row.rejectionNote?.trim() || null,
@@ -97,7 +108,16 @@ export function notifyBookingRequested(bookingId: string, log: MailLogger = cons
   });
 }
 
-export function notifyBookingApproved(bookingId: string, log: MailLogger = consoleMailLogger): Promise<void> {
+type LoadedBooking = NonNullable<Awaited<ReturnType<typeof loadBooking>>>;
+
+const toGuest = (b: LoadedBooking, tag: string, mail: RenderedEmail): OutgoingMail[] => [
+  { to: b.guestEmail, tag, idempotencyKey: `${tag}:${b.data.id}:guest`, ...mail },
+];
+const toCaptain = (b: LoadedBooking, tag: string, mail: RenderedEmail): OutgoingMail[] =>
+  b.captainEmail ? [{ to: b.captainEmail, tag: `${tag}-captain`, idempotencyKey: `${tag}:${b.data.id}:captain`, ...mail }] : [];
+
+/** The booking stands. The captain hears about it only when the guest had the last word. */
+export function notifyBookingApproved(bookingId: string, by: "CAPTAIN" | "GUEST" = "CAPTAIN", log: MailLogger = consoleMailLogger): Promise<void> {
   return run("booking-approved", log, async () => {
     const booking = await loadBooking(bookingId);
     if (!booking) return [];
@@ -105,7 +125,67 @@ export function notifyBookingApproved(bookingId: string, log: MailLogger = conso
     const calendarUrl = await guestCalendarUrls([bookingId]).then((urls) => urls.get(bookingId), () => null);
     booking.data.calendarUrl = calendarUrl;
     return [
-      { to: booking.guestEmail, tag: "booking-approved", idempotencyKey: `booking-approved:${bookingId}`, ...bookingMail.guestApproved(booking.data) },
+      ...toGuest(booking, "booking-approved", bookingMail.guestApproved(booking.data, by)),
+      ...(by === "GUEST" ? toCaptain(booking, "booking-offer-accepted", bookingMail.captainOfferAccepted(booking.data)) : []),
+    ];
+  });
+}
+
+/** The captain asked another price than the estimate: the guest decides. */
+export function notifyPriceOffered(bookingId: string, log: MailLogger = consoleMailLogger): Promise<void> {
+  return run("booking-offer", log, async () => {
+    const booking = await loadBooking(bookingId);
+    return booking ? toGuest(booking, "booking-offer", bookingMail.guestOffer(booking.data)) : [];
+  });
+}
+
+/** The guest gave it up. `paid`: money was collected, so the team has a refund to make. */
+export function notifyGuestCancelled(
+  bookingId: string,
+  { from, paid }: { from: string; paid: boolean },
+  log: MailLogger = consoleMailLogger
+): Promise<void> {
+  return run("booking-cancelled-by-guest", log, async () => {
+    const booking = await loadBooking(bookingId);
+    if (!booking) return [];
+    const mails = toCaptain(
+      booking,
+      "booking-cancelled-by-guest",
+      from === "APPROVED" ? bookingMail.captainCancelled(booking.data) : bookingMail.captainRequestWithdrawn(booking.data, from === "OFFERED")
+    );
+    if (from === "APPROVED") mails.push(...toGuest(booking, "booking-cancelled-by-guest", bookingMail.guestCancelledOwn(booking.data, paid)));
+    if (paid) {
+      mails.push({
+        to: env.MAIL_REPLY_TO,
+        tag: "booking-refund-team",
+        idempotencyKey: `booking-refund-team:${bookingId}`,
+        ...bookingMail.refundNeededForTeam(booking.data),
+      });
+    }
+    return mails;
+  });
+}
+
+/** Nobody answered before the deadline: both sides hear that the request is closed. */
+export function notifyBookingExpired(bookingId: string, log: MailLogger = consoleMailLogger): Promise<void> {
+  return run("booking-expired", log, async () => {
+    const booking = await loadBooking(bookingId);
+    if (!booking) return [];
+    return [
+      ...toGuest(booking, "booking-expired", bookingMail.guestExpired(booking.data)),
+      ...toCaptain(booking, "booking-expired", bookingMail.captainExpired(booking.data)),
+    ];
+  });
+}
+
+/** The tour is over: both sides are asked for a rating. */
+export function notifyReviewWanted(bookingId: string, log: MailLogger = consoleMailLogger): Promise<void> {
+  return run("booking-review", log, async () => {
+    const booking = await loadBooking(bookingId);
+    if (!booking) return [];
+    return [
+      ...toGuest(booking, "booking-review", bookingMail.guestReviewWanted(booking.data)),
+      ...toCaptain(booking, "booking-review", bookingMail.captainReviewWanted(booking.data)),
     ];
   });
 }

@@ -1,3 +1,4 @@
+import type { BookingWindow } from "./occupancy.js";
 import type { BlockReason, BlockResponseDTO, BookingModel } from "@ahoy/shared";
 
 export interface CreateBlockData {
@@ -21,11 +22,9 @@ export interface UpdateBlockData {
   endTime?: string | null;
 }
 
-/** Minimal shape of a PENDING/APPROVED guest booking (table `bookings`) for availability checks. */
-export interface ReservationDateRange {
+/** An open or approved booking; `bookingTimes` (occupancy.ts) says which hours it takes. */
+export interface ReservationDateRange extends BookingWindow {
   id: string;
-  startDate: Date;
-  endDate: Date;
 }
 
 export interface CreateMockReservationData {

@@ -20,12 +20,16 @@ interface Props {
   blocked?: { startDate: string; endDate: string }[]
   /** Tek gün seçimi (saatlik kiralama): başlangıç = bitiş. */
   single?: boolean
+  /** Seçilebilecek ilk gün; verilmezse bugün. */
+  from?: Date
+  /** Hiç boş saati kalmayan gün (saatlik kiralama). */
+  isFull?: (day: Date) => boolean
 }
 
 const strip = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 const same = (a: Date | null, b: Date | null) => !!a && !!b && a.getTime() === b.getTime()
 
-export default function RangeCalendar({ value, onChange, blocked = [], single = false }: Props) {
+export default function RangeCalendar({ value, onChange, blocked = [], single = false, from, isFull }: Props) {
   const t = useTranslations('calendar')
   const monthName = (month: Date) => t(`months.${MONTHS[month.getMonth()]!}`)
   const today = strip(new Date())
@@ -36,7 +40,8 @@ export default function RangeCalendar({ value, onChange, blocked = [], single = 
   const [hover, setHover] = useState<Date | null>(null)
 
   const blockedRanges = blocked.map(b => ({ s: strip(new Date(b.startDate)), e: strip(new Date(b.endDate)) }))
-  const isBlocked = (d: Date) => blockedRanges.some(r => d >= r.s && d <= r.e)
+  const first = from ?? today
+  const isBlocked = (d: Date) => (d >= first && isFull?.(d)) || blockedRanges.some(r => d >= r.s && d <= r.e)
   const spansBlocked = (a: Date, b: Date) => blockedRanges.some(r => r.s <= b && r.e >= a)
 
   const pick = (d: Date) => {
@@ -51,14 +56,15 @@ export default function RangeCalendar({ value, onChange, blocked = [], single = 
   const effEnd = value.end ?? (!single && value.start && hover && hover > value.start ? hover : null)
 
   const month = (offset: number) => {
-    const first = new Date(view.getFullYear(), view.getMonth() + offset, 1)
-    const lead = (first.getDay() + 6) % 7
-    const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+    const monthStart = new Date(view.getFullYear(), view.getMonth() + offset, 1)
+    const lead = (monthStart.getDay() + 6) % 7
+    const days = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate()
     const cells = []
     for (let i = 0; i < lead; i++) cells.push(<span key={`e${i}`} />)
     for (let i = 1; i <= days; i++) {
-      const d = new Date(first.getFullYear(), first.getMonth(), i)
-      const disabled = d < today || isBlocked(d)
+      const d = new Date(monthStart.getFullYear(), monthStart.getMonth(), i)
+      const full = isBlocked(d)
+      const disabled = d < first || full
       const isStart = same(d, value.start)
       const isEnd = same(d, effEnd)
       const inRange = !!value.start && !!effEnd && d > value.start && d < effEnd
@@ -74,14 +80,14 @@ export default function RangeCalendar({ value, onChange, blocked = [], single = 
             isStart && effEnd && !same(value.start, effEnd) ? 'sh-cal-day--from' : '',
             isEnd && value.start && !same(value.start, effEnd) ? 'sh-cal-day--to' : '',
             same(d, today) ? 'sh-cal-day--today' : '',
-            isBlocked(d) && d >= today ? 'sh-cal-day--blocked' : '',
+            full && d >= first ? 'sh-cal-day--blocked' : '',
           ]
             .filter(Boolean)
             .join(' ')}
           onClick={() => pick(d)}
           onMouseEnter={() => setHover(d)}
           onMouseLeave={() => setHover(null)}
-          aria-label={`${i} ${monthName(first)}`}
+          aria-label={`${i} ${monthName(monthStart)}`}
           aria-pressed={isStart || isEnd}
         >
           <span>{i}</span>
@@ -91,7 +97,7 @@ export default function RangeCalendar({ value, onChange, blocked = [], single = 
     return (
       <div className={`sh-cal-month${offset === 1 ? ' sh-cal-month--second' : ''}`} key={offset}>
         <p className="sh-cal-title">
-          {monthName(first)} {first.getFullYear()}
+          {monthName(monthStart)} {monthStart.getFullYear()}
         </p>
         <div className="sh-cal-grid">
           {DAYS.map(d => (

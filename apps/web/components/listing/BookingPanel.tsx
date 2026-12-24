@@ -9,7 +9,7 @@ import { CircleCheck, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, typ
 import { istanbulHourPriceList, istanbulServiceFee, type SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
-import { checkoutHref, durationLabel, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid } from '@/lib/bookingPrice'
+import { calendarLimits, checkoutHref, durationLabel, estimatePrice, fitTimes, hourPricesOf, hourRulesOf, hoursAreValid, rulesForDay } from '@/lib/bookingPrice'
 import { formatDayMonth, formatMoney as money, listingModelLabel, priceUnit, boatText } from '@/lib/boatFormat'
 import { listingPathOfDetail } from '@/lib/listingUrl'
 import TimeRangeField from './TimeRangeField'
@@ -53,6 +53,11 @@ export function useBookingState(
   useEffect(() => {
     fetchAvailability(boat.id).then(setBlocked).catch(() => setBlocked([]))
   }, [boat.id])
+
+  // Aramadan gelen saat bu arada dolduysa ya da geçtiyse yeniden seçilir.
+  useEffect(() => {
+    setTrip(t => fitTimes(t, hours, blocked))
+  }, [hours, blocked])
 
   const selectModel = (key: string) => {
     setPriceKey(key)
@@ -151,7 +156,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     [price, trip, boat.dayPrices, hourPrices],
   )
   const fee = useMemo(() => istanbulServiceFee(rules), [rules])
-  const ready = tripIsComplete(trip, hours)
+  const ready = tripIsComplete(trip, hours, blocked)
 
   const tripText = (v: TripValue) =>
     v.range.start
@@ -275,10 +280,10 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
             <div className="sh-pop sh-bk-cal">
               <RangeCalendar
                 value={trip.range}
-                blocked={blocked}
+                {...calendarLimits(hours, blocked)}
                 single={hourly}
                 onChange={range => {
-                  setTrip(t => ({ ...t, range }))
+                  setTrip(t => fitTimes({ ...t, range }, hours, blocked))
                   if (range.start && range.end) setCalOpen(false)
                 }}
               />
@@ -286,7 +291,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
           )}
           {hours && (
             <TimeRangeField
-              hours={hours}
+              hours={rulesForDay(hours, trip.range.start, blocked)}
               startTime={trip.startTime}
               endTime={trip.endTime}
               onChange={times => setTrip(t => ({ ...t, ...times }))}

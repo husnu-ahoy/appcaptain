@@ -28,7 +28,7 @@
       "title": "Rezervasyonum ne zaman kesinleşir?",
       "summary": "Kaptan talebini onayladığında. Bazı teknelerde beklemen gerekmez.",
       "body": [
-        "Gönderdiğin talep önce kaptana gider. Kaptan onayladığında rezervasyonun kesinleşir.",
+        "Gönderdiğin talep önce kaptana gider; en geç 24 saat içinde yanıtlaması gerekir. Kaptan gördüğün fiyatı onayladığında rezervasyonun kesinleşir. Farklı bir fiyat yazarsa önce senin kabul etmen gerekir.",
         "“Anında rezervasyon” etiketli teknelerde kaptan onayı beklenmez; rezervasyon hemen kesinleşir.",
         "Talebinin durumunu Rezervasyonlarım sayfasından takip edebilirsin."
       ],
@@ -41,7 +41,7 @@
       "summary": "Ödeme alınmaz; başka bir tarih ya da tekne seçebilirsin.",
       "body": [
         "Ödeme ancak onaydan sonra alındığı için onaylanmayan bir talepte senden ücret alınmaz.",
-        "Onaylanmayan talepler Rezervasyonlarım sayfasında ayrı bir başlıkta görünür. Kaptana mesaj yazıp uygun bir tarih sorabilir ya da başka bir tekneye talep gönderebilirsin."
+        "Kaptan 24 saat içinde yanıtlamazsa talebin kendiliğinden kapanır ve sana e-posta göndeririz. Kapanan talepler Rezervasyonlarım sayfasında ayrı bir başlıkta görünür. Kaptana mesaj yazıp uygun bir tarih sorabilir ya da başka bir tekneye talep gönderebilirsin."
       ],
       "links": [
         "Başka teknelere bak"
@@ -135,7 +135,7 @@
       "title": "Rezervasyonumu iptal edersem ne olur?",
       "summary": "Teknenin iptal politikası geçerlidir: esnek, orta ya da katı.",
       "body": [
-        "İptal politikasını her tekne için kaptan seçer ve seçtiği politika ilan sayfasında yazar. Talep göndermeden önce koşulları kaptana sormanı öneririz.",
+        "Rezervasyonunu tur başlayana kadar e-postandaki bağlantıdan ya da Rezervasyonlarım sayfasından iptal edebilirsin. İptal politikasını her tekne için kaptan seçer ve seçtiği politika ilan sayfasında yazar. Ödeme yaptıysan iaden bu politikaya göre hesaplanır.",
         "İptal etmek için kaptanına mesaj yaz ya da destek ekibimize ulaş. Tekne adını ve tarihini eklemeyi unutma."
       ],
       "links": [

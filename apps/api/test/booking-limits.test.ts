@@ -58,6 +58,7 @@ const input = (guestEmail = "ayse@example.com") => ({
   boatId: "boat_1",
   guestName: "Ayşe Yılmaz",
   guestEmail,
+  guestPhone: "0532 000 00 00",
   guestCount: 2,
   rentalType: "DAILY",
   startDate: "2027-06-01",

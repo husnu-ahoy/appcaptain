@@ -1,8 +1,9 @@
-import { bookingCalendarRepository } from "@ahoy/database";
+import { bookingCalendarRepository, bookingTimes } from "@ahoy/database";
 import type { CreateBlockData, CreateMockReservationData, MockReservationRow, UpdateBlockData } from "@ahoy/database";
 import {
   BookingModel,
   SlotStatus,
+  rentalsOverlap,
 } from "@ahoy/shared";
 import type {
   AvailabilityMap,
@@ -163,12 +164,6 @@ async function checkOverlap(
         }
       }
     }
-    for (const booking of existingBookings) {
-      // Reservations occupy the full day for now; treat as fully blocked.
-      if (toDateString(booking.startDate) <= day && toDateString(booking.endDate) >= day) {
-        throw conflict("A confirmed booking exists on this date");
-      }
-    }
   } else {
     if (blocksToCheck.length > 0) {
       const b = blocksToCheck[0]!;
@@ -176,12 +171,14 @@ async function checkOverlap(
         `Date range overlaps with an existing block (${b.startDate}–${b.endDate})`,
       );
     }
-    if (existingBookings.length > 0) {
-      const bk = existingBookings[0]!;
-      throw conflict(
-        `Date range overlaps with a confirmed booking (${toDateString(bk.startDate)}–${toDateString(bk.endDate)})`,
-      );
-    }
+  }
+
+  // An hourly tour takes only its own hours; everything else takes the whole day.
+  const wanted = { startDate, endDate, startTime, endTime };
+  const booking = existingBookings.map(bookingTimes).find((b) => rentalsOverlap(b, wanted));
+  if (booking) {
+    const hours = booking.startTime && booking.endTime ? `, ${booking.startTime}–${booking.endTime}` : "";
+    throw conflict(`Bu zamanda bir rezervasyon ya da bekleyen talep var (${toDateString(new Date(booking.startDate))}${hours})`);
   }
 }
 
@@ -362,9 +359,6 @@ export async function computeAvailability(
 
       // All blocks (any model) that cover this day
       const dayBlocks = blocks.filter((b) => b.startDate <= day && b.endDate >= day);
-      const dayBookings = bookings.filter(
-        (bk) => toDateString(bk.startDate) <= day && toDateString(bk.endDate) >= day,
-      );
 
       // A non-HOURLY block has no time specificity — it blocks the entire day
       const fullDayBlock = dayBlocks.find((b) => b.model !== BookingModel.HOURLY);
@@ -385,7 +379,8 @@ export async function computeAvailability(
           daySlots.push({ date: day, startTime, endTime, status: SlotStatus.BLOCKED });
           continue;
         }
-        if (dayBookings.length > 0) {
+        const slot = { startDate: day, endDate: day, startTime, endTime };
+        if (bookings.some((b) => rentalsOverlap(bookingTimes(b), slot))) {
           daySlots.push({ date: day, startTime, endTime, status: SlotStatus.BOOKED });
           continue;
         }
@@ -396,6 +391,7 @@ export async function computeAvailability(
     // Day-level summary so the month grid can show blocked/booked days on the HOURLY tab.
     const days: CalendarDay[] = eachDayInRange(start, end).map((day) => {
       const slotsForDay = daySlots.filter((s) => s.date === day);
+      if (slotsForDay.some((s) => s.status === SlotStatus.AVAILABLE)) return { date: day, status: SlotStatus.AVAILABLE };
       const blocked = slotsForDay.find((s) => s.status === SlotStatus.BLOCKED);
       if (blocked) return { date: day, status: SlotStatus.BLOCKED };
       const booked = slotsForDay.find((s) => s.status === SlotStatus.BOOKED);

@@ -4,14 +4,17 @@ import {
   type BookingListQuery,
   type CreateBookingInput,
   approveBookingSchema,
+  bookingReviewSchema,
   createBookingSchema,
   rejectBookingSchema,
 } from "@ahoy/shared";
+import { bookingPath } from "../../../lib/booking-link.js";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { assertTurnstile } from "../../../lib/turnstile.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import { assertCalendarVisible } from "../../booking-calendar/authorization.js";
 import * as service from "../services/booking.service.js";
+import { addReview, bookingOfLink, trackingView } from "../services/tracking.service.js";
 
 const idParam = (req: FastifyRequest) => (req.params as { id: string }).id;
 
@@ -27,6 +30,8 @@ const bookingIpLimiter = new RateLimiter("booking:ip", [
   { limit: 20, ms: DAY },
 ]);
 const bookingEmailLimiter = new RateLimiter("booking:email", [{ limit: 5, ms: DAY }]);
+/** The link itself cannot be guessed; this only keeps a script from hammering the database. */
+const linkIpLimiter = new RateLimiter("booking:link", [{ limit: 60, ms: MINUTE }]);
 const TOO_MANY_BOOKINGS = "Çok fazla rezervasyon talebi gönderildi. Lütfen daha sonra tekrar dene.";
 
 /** The limiter's 429 carries the wait in seconds; browsers read it from this header. */
@@ -63,7 +68,37 @@ export async function publicBookingRoutes(app: FastifyInstance) {
     await withRetryAfter(reply, bookingIpLimiter.assert(req.ip, TOO_MANY_BOOKINGS));
     await withRetryAfter(reply, bookingEmailLimiter.assert(body.guestEmail.toLowerCase(), TOO_MANY_BOOKINGS));
     const booking = await service.createBooking(body);
-    return reply.code(201).send({ booking });
+    // Whoever sent the request may follow it from this page on, without an account.
+    return reply.code(201).send({ booking: { ...booking, trackingPath: bookingPath(booking.id) } });
+  });
+
+  /**
+   * One booking on its own page, for whoever holds the link from the e-mail
+   * (lib/booking-link.ts). Reading never changes the guest's answer: mail
+   * scanners open links.
+   */
+  const linkCode = (req: FastifyRequest) => (req.params as { code: string }).code;
+  const opened = async (req: FastifyRequest, reply: FastifyReply) => {
+    reply.header("cache-control", "no-store");
+    await withRetryAfter(reply, linkIpLimiter.assert(req.ip, "Çok fazla deneme yapıldı. Biraz sonra tekrar dene."));
+    return bookingOfLink(linkCode(req));
+  };
+  app.get("/bookings/track/:code", async (req, reply) => ({ booking: await trackingView(await opened(req, reply)) }));
+
+  app.post("/bookings/track/:code/accept", async (req, reply) => {
+    const booking = await service.acceptOffer(await opened(req, reply));
+    return { booking: await trackingView(booking) };
+  });
+
+  app.post("/bookings/track/:code/cancel", async (req, reply) => {
+    const booking = await service.cancelAsGuest(await opened(req, reply));
+    return { booking: await trackingView(booking) };
+  });
+
+  app.post("/bookings/track/:code/review", async (req, reply) => {
+    const booking = await opened(req, reply);
+    await addReview(booking, "GUEST", parseDetailed(bookingReviewSchema, req.body));
+    return { booking: await trackingView(booking) };
   });
 
   app.get("/bookings/boat/:boatId/availability", async (req, reply) => {
@@ -91,6 +126,13 @@ export async function captainBookingRoutes(app: FastifyInstance) {
       totalPrice
     );
     return { booking };
+  });
+
+  /** The captain rates the guest after the tour. */
+  app.post("/bookings/:id/review", async (req) => {
+    const booking = await service.loadOwnedBooking(idParam(req), req.authUser!.id);
+    await addReview(booking, "CAPTAIN", parseDetailed(bookingReviewSchema, req.body));
+    return { ok: true };
   });
 
   app.patch("/bookings/:id/reject", async (req) => {

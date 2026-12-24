@@ -116,6 +116,11 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
               <b>{status.title}</b>
               {status.text && <p>{status.text}</p>}
               {ref?.status === 'REJECTED' && booking?.rejectionNote && <p className="sh-ibd-quote">“{booking.rejectionNote}”</p>}
+              {booking?.trackingPath && (
+                <Link href={booking.trackingPath} className="sh-ibd-link">
+                  {bookingsT(ref?.status === 'OFFERED' ? 'answerOffer' : 'details')}
+                </Link>
+              )}
               {ref?.status === 'REJECTED' && (
                 <Link href="/tekne-kiralama" className="sh-ibd-link">
                   {t('similar')}
@@ -199,7 +204,7 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
           </section>
         )}
 
-        {ref && (ref.status === 'PENDING' || ref.status === 'APPROVED' || ref.status === 'COMPLETED') && (
+        {ref && (ref.status === 'PENDING' || ref.status === 'OFFERED' || ref.status === 'APPROVED' || ref.status === 'COMPLETED') && (
           <section className="sh-ibd-sect">
             <h3>{t('price')}</h3>
             {booking?.totalPrice != null && ref.status !== 'PENDING' ? (

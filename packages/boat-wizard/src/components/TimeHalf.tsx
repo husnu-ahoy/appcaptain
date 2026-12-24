@@ -14,13 +14,16 @@ export function TimeHalf({
   value,
   onChange,
   note,
+  choices = HALF_HOURS,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   note?: string;
+  /** Seçilebilecek saatler, bu sırayla; verilmezse bütün gün. */
+  choices?: readonly string[];
 }) {
-  const options = HALF_HOURS.includes(value) ? HALF_HOURS : [...HALF_HOURS, value].sort();
+  const options = choices.includes(value) ? choices : [...choices, value].sort();
   return (
     <label className="relative block cursor-pointer px-5 py-4 transition hover:bg-gray-50 focus-within:bg-gray-50">
       <span className="block text-[11.5px] font-bold uppercase tracking-[0.08em] text-ink">{label}</span>

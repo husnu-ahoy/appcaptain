@@ -31,7 +31,7 @@ type Tx = Prisma.TransactionClient;
 
 const LIVE_BOOKING: BookingStatus[] = [BookingStatus.APPROVED, BookingStatus.COMPLETED];
 const REFUNDABLE: BookingPaymentStatus[] = [BookingPaymentStatus.PAID, BookingPaymentStatus.PAYOUT_SENT];
-const CANCELLABLE: BookingStatus[] = [BookingStatus.PENDING, BookingStatus.APPROVED];
+const CANCELLABLE: BookingStatus[] = [BookingStatus.PENDING, BookingStatus.OFFERED, BookingStatus.APPROVED];
 
 const CHANGED_MEANWHILE = "Kayıt bu sırada değişti. Sayfayı yenileyip tekrar dene.";
 
@@ -194,7 +194,7 @@ export function cancelBookingAsAdmin(id: string, note: string | undefined, actor
         status: { in: CANCELLABLE },
         NOT: { bookingPayment: { status: { in: REFUNDABLE } } },
       },
-      data: { status: BookingStatus.CANCELLED, rejectionNote: note ?? "Admin tarafından iptal edildi" },
+      data: { status: BookingStatus.CANCELLED, closedBy: "ADMIN", respondBy: null, rejectionNote: note ?? "Admin tarafından iptal edildi" },
     });
     if (count === 0) throw conflict(CHANGED_MEANWHILE);
     await audit(tx, actor, {

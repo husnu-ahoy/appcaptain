@@ -10,6 +10,8 @@ import { bookingDay, bookingStatus, dateTr, moneyTr, PAYMENT_METHOD_LABELS, paym
 import { useLoad } from "../../../lib/use-list";
 import { CancelBookingButton, PaymentActions } from "../../../components/BookingActions";
 
+const CLOSED_BY: Record<string, string> = { GUEST: "Misafir", CAPTAIN: "Kaptan", ADMIN: "AhoyBoat ekibi" };
+
 export default function ReservationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const can = useAdminCan();
@@ -51,7 +53,19 @@ export default function ReservationDetailPage() {
           <Row label="Başlangıç">{day(b.startDate, b.startTime)}</Row>
           {b.endDate ? <Row label="Bitiş">{day(b.endDate, b.endTime)}</Row> : null}
           <Row label="Kişi">{b.guestCount ?? "—"}</Row>
-          <Row label="Toplam">{b.totalPrice != null ? moneyTr(b.totalPrice, b.currency ?? "TRY") : "—"}</Row>
+          {b.estimatedPrice != null ? <Row label="Misafirin gördüğü">{moneyTr(b.estimatedPrice, b.currency ?? "TRY")}</Row> : null}
+          {b.estimateLines && b.estimateLines.length > 1
+            ? b.estimateLines.map((l, i) => (
+                <Row key={i} label={l.label}>
+                  {moneyTr(l.amount, b.currency ?? "TRY")}
+                </Row>
+              ))
+            : null}
+          <Row label="Kaptanın fiyatı">{b.totalPrice != null ? moneyTr(b.totalPrice, b.currency ?? "TRY") : "—"}</Row>
+          {b.respondBy && (b.status === "PENDING" || b.status === "OFFERED") ? <Row label="Son yanıt">{dateTr(b.respondBy)}</Row> : null}
+          {b.closedBy ? (
+            <Row label={b.status === "EXPIRED" ? "Yanıtlamayan" : "İptal eden"}>{CLOSED_BY[b.closedBy] ?? b.closedBy}</Row>
+          ) : null}
           {b.rejectionNote ? <Row label="İptal ya da red notu">{b.rejectionNote}</Row> : null}
         </Box>
         <Box title="Ödeme">
@@ -106,6 +120,15 @@ export default function ReservationDetailPage() {
           <Row label="E-posta">{owner.email ?? "—"}</Row>
           <Row label="Telefon">{owner.phone ?? "—"}</Row>
         </Box>
+        {b.reviews.length > 0 ? (
+          <Box title="Değerlendirmeler">
+            {b.reviews.map((r) => (
+              <Row key={r.author} label={r.author === "GUEST" ? "Misafir" : "Kaptan"}>
+                {r.rating}/5{r.comment ? ` · ${r.comment}` : ""}
+              </Row>
+            ))}
+          </Box>
+        ) : null}
       </div>
     </>
   );

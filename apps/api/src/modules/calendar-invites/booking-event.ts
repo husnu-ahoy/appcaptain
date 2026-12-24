@@ -52,7 +52,7 @@ const PAID = new Set<string>(["PAID", "PAYOUT_SENT"]);
 /** What the calendars should say now; null while the captain has not answered. */
 export function calendarState(b: Pick<CalendarBooking, "status" | "bookingPayment">): CalendarState | null {
   if (LIVE.has(b.status)) return PAID.has(b.bookingPayment?.status ?? "") ? "CONFIRMED" : "AWAITING_PAYMENT";
-  return b.status === "PENDING" ? null : "CANCELLED";
+  return b.status === "PENDING" || b.status === "OFFERED" ? null : "CANCELLED";
 }
 
 /** Same booking and recipient, same id: Google refuses a second event (a-v and 0-9 are allowed). */

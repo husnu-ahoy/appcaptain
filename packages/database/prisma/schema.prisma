@@ -79,10 +79,12 @@ enum ReservationStatus {
 
 enum BookingStatus {
   PENDING
+  OFFERED
   APPROVED
   REJECTED
   CANCELLED
   COMPLETED
+  EXPIRED
 }
 
 enum RentalType {
@@ -804,11 +806,22 @@ model Booking {
   status        BookingStatus @default(PENDING)
   rejectionNote String?
 
+  /// What the guest saw when sending the request; worked out by the API, never taken from the browser.
+  estimatedPrice Float?
+  /// [{ label, amount }]: rental and chosen extras behind estimatedPrice.
+  estimateLines  Json?
+  /// Answer deadline: the captain's while PENDING, the guest's while OFFERED.
+  respondBy      DateTime?
+  /// GUEST, CAPTAIN or ADMIN: who cancelled, or who let the deadline pass.
+  closedBy       String?
+  completedAt    DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   boat Boat @relation(fields: [boatId], references: [id], onDelete: Cascade)
 
+  reviews           BookingReview[]
   guestConversation GuestConversation?
   bookingPayment    BookingPayment?
   calendarEvents    BookingCalendarEvent[]
@@ -1644,4 +1657,19 @@ model BookingCalendarEvent {
   @@unique([bookingId, role])
   @@index([status, nextAttemptAt])
   @@map("booking_calendar_events")
+}
+
+/// After a finished tour guest and captain rate each other, once each.
+model BookingReview {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  /// GUEST (about boat and captain) or CAPTAIN (about the guest).
+  author    String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@unique([bookingId, author])
+  @@map("booking_reviews")
 }

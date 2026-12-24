@@ -1024,7 +1024,9 @@
     "end": "End",
     "startTime": "Start time",
     "endTime": "End time",
-    "chooseTime": "Choose a time"
+    "chooseTime": "Choose a time",
+    "nextDay": "next day",
+    "noTimes": "No free hours left on this day. Choose another day."
   },
   "rental": {
     "meta": {
@@ -1586,11 +1588,11 @@
       "trip": "Choose a date to continue.",
       "name": "Your full name must be at least 2 characters.",
       "email": "Enter a valid e-mail address.",
-      "phone": "Enter a valid phone number.",
+      "phone": "Enter a phone number with its country or area code.",
       "agree": "You need to accept the terms to continue.",
       "network": "There was a connection error. Please try again.",
       "failed": "Your booking request could not be sent. Please try again.",
-      "taken": "There is already a booking for these dates. Choose another date.",
+      "taken": "The day or hours you chose are taken. Choose another time.",
       "openRequests": "You already have pending requests. You can send a new one after the captain replies.",
       "capacity": "The number of guests is above this boat’s capacity.",
       "rentalType": "This boat does not offer the rental type you chose.",
@@ -1616,11 +1618,10 @@
       "afterApproval": "After the captain’s approval ({percent}% deposit)",
       "onBoard": "To the captain on board",
       "rest": "Remaining amount",
-      "note": "The final amount is confirmed with the captain’s approval. Extras and fuel are stated separately."
+      "note": "If the captain sets a different price, your booking is confirmed only if you accept it."
     },
     "extras": {
-      "intro": "You can add a menu, a package or an extra service to your tour. The captain states the final amount when approving.",
-      "none": "There are no extras to choose in advance on this boat. If you have a special request, you can write to the captain in the next step.",
+      "intro": "You can add a menu, a package or an extra service to your tour.",
       "menus": "Food menus",
       "packages": "Packages",
       "extras": "Extra services",
@@ -1639,12 +1640,13 @@
       "namePlaceholder": "As on your ID",
       "email": "E-mail",
       "emailPlaceholder": "name@example.com",
-      "phone": "Phone (optional)",
+      "phone": "Phone",
       "phonePlaceholder": "+44 7xxx xxxxxx",
       "messageTitle": "Your message to the captain (optional)",
       "messageHint": "Share what the captain should know about your trip and route.",
       "message": "Your message to the captain",
-      "messagePlaceholder": "Hello {name}! My preferred route, a celebration or special requests…"
+      "messagePlaceholder": "Hello {name}! My preferred route, a celebration or special requests…",
+      "phoneHint": "We ask for your phone number so the captain can reach you on the day of the tour."
     },
     "pay": {
       "when": "When will you pay?",
@@ -1691,15 +1693,15 @@
     },
     "done": {
       "title": "Your request was sent to {name}",
-      "text": "Once the captain approves, we will contact you at <b>{email}</b>. You have not been charged at this stage.",
+      "text": "We sent your tracking link to <b>{email}</b>. You can follow your request there and cancel it if you wish. You have not been charged at this stage.",
       "sent": "Request sent",
       "approval": "Captain’s approval",
-      "approvalText": "You will get an e-mail when the captain approves your request.",
+      "approvalText": "The captain has to reply within 24 hours at the latest. If not, your request closes and we let you know.",
       "payment": "Payment",
       "sail": "Set sail",
       "sailText": "Meet your captain at the marina at check-in time.",
-      "toBookings": "Go to my bookings",
-      "toBoats": "Browse other boats"
+      "toBoats": "Browse other boats",
+      "track": "Follow my request"
     }
   },
   "offers": {
@@ -1797,7 +1799,7 @@
     "noUpcoming": "You have no upcoming bookings",
     "noUpcomingText": "Make the sea your next plan; have a look at the boats.",
     "past": "Past",
-    "ended": "Cancelled and declined",
+    "ended": "Cancelled and closed",
     "guests": "{count, plural, one {# guest} other {# guests}}",
     "total": "Total {amount}",
     "pricePending": "The price is confirmed once the captain approves",
@@ -1806,7 +1808,6 @@
     "viewListing": "View listing",
     "calendarMissing": "Not in your calendar?",
     "addToCalendar": "Add to Google Calendar",
-    "unanswered": "No reply",
     "unknown": "Status unknown",
     "types": {
       "HOURLY": "Hourly",
@@ -1839,6 +1840,93 @@
         "label": "Completed",
         "title": "Your trip is complete",
         "text": "This booking is complete."
+      },
+      "OFFERED": {
+        "label": "Waiting for you",
+        "title": "The captain set a new price",
+        "text": "Your booking is confirmed if you accept the new price."
+      },
+      "EXPIRED": {
+        "label": "Expired",
+        "title": "Your request has expired",
+        "text": "The captain did not reply in time, so your request was closed. You have not been charged."
+      }
+    },
+    "nextDay": "next day",
+    "estimate": "Estimated {amount}",
+    "details": "Details",
+    "boardingCard": "Boarding card",
+    "answerOffer": "Answer the price",
+    "track": {
+      "metaTitle": "Your booking | AhoyBoat",
+      "reference": "Booking {ref}",
+      "rental": "Boat rental",
+      "total": "Total",
+      "estimate": "Estimated total",
+      "pendingUntil": "Your request was sent to the captain, who has to reply by {time} (Türkiye time).",
+      "offerExpired": "The new price was not answered in time, so your request was closed. You have not been charged.",
+      "refund": "Your booking is cancelled. Our team will contact you about your refund.",
+      "changed": "The status of your booking has changed. You can see the latest below.",
+      "failed": "That did not go through. Please try again.",
+      "contact": "Contact us",
+      "help": "Is something wrong? <a>Write to us</a> and we will help.",
+      "notFound": {
+        "title": "We could not find this booking",
+        "text": "The link may not have been copied in full. Try opening it again with the button in your e-mail."
+      },
+      "offline": {
+        "title": "Your booking cannot be opened right now",
+        "text": "Check your connection and refresh the page. If it continues, write to us."
+      },
+      "offer": {
+        "title": "Do you accept the new price?",
+        "before": "When you sent the request",
+        "now": "The captain’s price",
+        "text": "Please answer by {time} (Türkiye time); otherwise your request closes. No payment is taken at this step.",
+        "accept": "Accept",
+        "decline": "Decline"
+      },
+      "boarding": {
+        "title": "Your boarding card",
+        "when": "Date and time",
+        "noHours": "Agree the boarding time with your captain",
+        "where": "Boarding point",
+        "noPlace": "Your captain will tell you",
+        "map": "Open in maps",
+        "captain": "Captain",
+        "noCaptain": "Your captain",
+        "guests": "Guests",
+        "bring": "What to bring"
+      },
+      "bring": {
+        "id": "ID card or passport",
+        "clothes": "A light jacket for the wind",
+        "sun": "Sun cream, a hat and sunglasses",
+        "swim": "Swimwear and a towel if you plan to swim",
+        "shoes": "Clean, non-slip shoes"
+      },
+      "review": {
+        "title": "How was your tour?",
+        "titleDone": "Reviews",
+        "text": "Rate your captain and the boat. The captain sees your review only after writing their own, or once the 30-day period ends.",
+        "choose": "Your rating",
+        "of5": "{rating} out of 5",
+        "comment": "Add a few words if you like",
+        "send": "Send review",
+        "mine": "Your review",
+        "theirs": "The captain’s review",
+        "waiting": "The captain’s review will appear here once it is written."
+      },
+      "cancel": {
+        "request": "Cancel my request",
+        "booking": "Cancel my booking",
+        "requestTitle": "Cancel your request?",
+        "bookingTitle": "Cancel your booking?",
+        "requestText": "We let the captain know. You can send a new request whenever you like.",
+        "bookingText": "We let the captain know straight away and these hours open up for others. This cannot be undone.",
+        "paid": "We let the captain know straight away. Your refund follows the cancellation policy on the listing; our team will contact you.",
+        "yes": "Yes, cancel",
+        "no": "Keep it"
       }
     }
   },
@@ -1904,7 +1992,7 @@
       "requested": "Requested on",
       "price": "Price",
       "total": "Total",
-      "pricePending": "The total price is confirmed once the captain approves your request.",
+      "pricePending": "The captain approves the estimated amount or sets a new price; a new price applies only if you accept it.",
       "priceAsk": "You can write to the captain in this conversation about the price.",
       "cancellation": "Cancellation policy",
       "cancellationText": "<b>{policy}.</b> The captain’s cancellation policy applies. You can ask the captain for details in this conversation.",

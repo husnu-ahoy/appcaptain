@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { istanbulHoursAllowed } from "./booking-time";
 
 /**
  * İstanbul tekneleri: saatlik, limandan limana çalışan tekneler için ilan bilgileri
@@ -432,6 +433,13 @@ export const istanbulProfilePatchSchema = istanbulProfileSchema.omit({ swim: tru
   ports: z
     .array(z.string().refine((slug) => HARBOUR_BY_SLUG.has(slug), "Bilinmeyen liman"))
     .length(ISTANBUL_LIMITS.ports, "Tek bir kalkış limanı seç")
+    .optional(),
+  schedule: istanbulProfileSchema.shape.schedule
+    .unwrap()
+    .refine((s) => istanbulHoursAllowed(s.startTime, s.endTime), {
+      path: ["endTime"],
+      message: "Turlar en erken 07:00'de başlar, en geç ertesi gün 03:00'te biter",
+    })
     .optional(),
   payment: z
     .object({

@@ -14,7 +14,7 @@ const COLLECTED = ["PAID", "PAYOUT_SENT"];
 
 /** Para alınmışsa rezervasyon doğrudan iptal edilmez; iade kaydı girilince kendiliğinden iptal olur. */
 export function canCancelBooking(booking: { status: string; bookingPayment: { status: string } | null }) {
-  return ["PENDING", "APPROVED"].includes(booking.status) && !COLLECTED.includes(booking.bookingPayment?.status ?? "");
+  return ["PENDING", "OFFERED", "APPROVED"].includes(booking.status) && !COLLECTED.includes(booking.bookingPayment?.status ?? "");
 }
 
 export function CancelBookingButton({

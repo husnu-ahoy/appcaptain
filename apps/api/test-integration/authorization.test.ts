@@ -63,6 +63,7 @@ const request = (over: Record<string, unknown> = {}) => {
     boatId: boatA,
     guestName: "Ayşe Deneme",
     guestEmail: mail(`misafir${day}`),
+    guestPhone: "0532 000 00 00",
     guestCount: 4,
     rentalType: "DAILY",
     startDate: date,
@@ -120,7 +121,8 @@ describe("booking requests", () => {
     const code = async (over: Record<string, unknown>) => (await call("POST", "/bookings", {}, request(over))).json().code;
     assert.equal(await code({ guestCount: 9 }), "OVER_CAPACITY");
     assert.equal(await code({ rentalType: "WEEKLY" }), "RENTAL_TYPE_NOT_OFFERED");
-    assert.equal((await call("POST", "/bookings", {}, request({ startTime: "18:00", endTime: "10:00" }))).statusCode, 400);
+    const byTheDay = await call("POST", "/bookings", {}, request({ startTime: "18:00", endTime: "20:00" }));
+    assert.deepEqual([byTheDay.statusCode, byTheDay.json().booking.startTime], [201, null], "hours belong to hourly tours; a day rental takes the day");
     assert.equal((await call("POST", "/bookings", {}, request({ guestCount: -1 }))).statusCode, 400);
     assert.notEqual((await call("POST", "/bookings", {}, request({ boatId: draftA }))).statusCode, 201);
   });
@@ -181,7 +183,7 @@ describe("one person's data is not another's", () => {
     const id = await book();
     refused((await call("PATCH", `/bookings/${id}/approve`, captain(captainB), { totalPrice: 5000 })).statusCode, "approve");
     refused((await call("PATCH", `/bookings/${id}/reject`, captain(captainB), {})).statusCode, "reject");
-    assert.equal((await call("PATCH", `/bookings/${id}/approve`, captain(captainA), { totalPrice: 5000 })).statusCode, 200);
+    assert.equal((await call("PATCH", `/bookings/${id}/approve`, captain(captainA), { totalPrice: 1000 })).statusCode, 200);
     const payment = await prisma.bookingPayment.findUniqueOrThrow({ where: { bookingId: id } });
     refused((await call("GET", `/payments/${payment.id}`, captain(captainB))).statusCode, "payment");
     assert.equal((await call("GET", `/payments/${payment.id}`, captain(captainA))).statusCode, 200);
@@ -212,6 +214,8 @@ describe("one person's data is not another's", () => {
 describe("payment records", () => {
   const approved = async (price = 10_000) => {
     const id = await book();
+    // The price the guest saw: only then the captain's yes books at once.
+    await prisma.booking.update({ where: { id }, data: { estimatedPrice: price } });
     assert.equal((await call("PATCH", `/bookings/${id}/approve`, captain(captainA), { totalPrice: price })).statusCode, 200);
     return prisma.bookingPayment.findUniqueOrThrow({ where: { bookingId: id } });
   };

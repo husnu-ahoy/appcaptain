@@ -84,7 +84,9 @@ export default function ReservationsPage() {
                       <td data-label="Tarih" className="whitespace-nowrap px-4 py-3">
                         {bookingDay(r.startDate)}
                         <span className="cp-admin-stat-label block">
-                          {r.endDate && r.endDate !== r.startDate
+                          {r.startTime && r.endTime
+                            ? `${r.startTime}–${r.endTime}`
+                            : r.endDate && r.endDate !== r.startDate
                             ? `${bookingDay(r.endDate)} bitiş`
                             : (RENTAL_TYPE_LABELS[r.rentalType] ?? r.rentalType)}
                         </span>

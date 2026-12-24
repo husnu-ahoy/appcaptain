@@ -9,19 +9,13 @@ import type { BookingDTO } from '@ahoy/shared'
 import { fetchMyBookings, fetchMyConversations } from '@/lib/api'
 import { useSessionUser } from '@/lib/favorites'
 import { formatMoney } from '@/lib/boatFormat'
-import { bookingStatus, dayOf, formatRange, isUpcoming, rentalTypeLabel, type BookingsText, type StatusTone } from '@/lib/bookingDisplay'
+import { bookingStatus, dayOf, formatRange, isUpcoming, rentalTypeLabel } from '@/lib/bookingDisplay'
 import AccountGate, { AccountLoading } from './AccountGate'
 import { TripsArt } from './AccountArt'
 
 interface Trip {
   booking: BookingDTO
   conversationId: string | null
-}
-
-function tripStatus(booking: BookingDTO, t: BookingsText): { label: string; tone: StatusTone } {
-  // Tarihi geçmiş ama hâlâ bekleyen talep: kaptan zamanında yanıt vermemiş.
-  if (booking.status === 'PENDING' && !isUpcoming(booking.endDate)) return { label: t('unanswered'), tone: 'muted' }
-  return bookingStatus(booking.status, t)
 }
 
 const byStart = (a: Trip, b: Trip) => dayOf(a.booking.startDate).getTime() - dayOf(b.booking.startDate).getTime()
@@ -53,7 +47,7 @@ export default function TripsClient() {
     )
   }
 
-  const closed = (t: Trip) => t.booking.status === 'REJECTED' || t.booking.status === 'CANCELLED'
+  const closed = (t: Trip) => ['REJECTED', 'CANCELLED', 'EXPIRED'].includes(t.booking.status)
   const upcoming = (trips ?? []).filter(t => !closed(t) && t.booking.status !== 'COMPLETED' && isUpcoming(t.booking.endDate)).sort(byStart)
   const past = (trips ?? []).filter(t => !closed(t) && !upcoming.includes(t)).sort((a, b) => byStart(b, a))
   const ended = (trips ?? []).filter(closed).sort((a, b) => byStart(b, a))
@@ -146,20 +140,23 @@ function TripRow({ trip, large = false }: { trip: Trip; large?: boolean }) {
   const boatT = useTranslations('boat')
   const locale = useLocale()
   const { booking: b, conversationId } = trip
-  const status = tripStatus(b, t)
+  const status = bookingStatus(b.status, t)
   const name = b.boat?.name ?? boatT('boat')
   const thread = conversationId ? `/mesajlarim?c=${encodeURIComponent(conversationId)}` : '/mesajlarim'
+  const page = b.trackingPath ?? thread
   const details = [t('guests', { count: b.guestCount }), rentalTypeLabel(b.rentalType, t)].filter(Boolean).join(' · ')
   const price =
-    b.totalPrice != null && (b.status === 'APPROVED' || b.status === 'COMPLETED')
+    b.totalPrice != null && (b.status === 'OFFERED' || b.status === 'APPROVED' || b.status === 'COMPLETED')
       ? t('total', { amount: formatMoney(b.totalPrice, b.currency, locale) })
-      : b.status === 'PENDING' && status.tone === 'pending'
-        ? t('pricePending')
+      : b.status === 'PENDING'
+        ? b.estimatedPrice != null
+          ? t('estimate', { amount: formatMoney(b.estimatedPrice, b.currency, locale) })
+          : t('pricePending')
         : null
 
   return (
     <li className={`sh-rsv${large ? ' is-large' : ''}`}>
-      <Link href={thread} className="sh-rsv-photo" tabIndex={-1} aria-hidden="true">
+      <Link href={page} className="sh-rsv-photo" tabIndex={-1} aria-hidden="true">
         {b.boat?.coverPhoto ? (
           <Image src={b.boat.coverPhoto} alt="" fill sizes={large ? '(max-width: 860px) 100vw, 280px' : '120px'} />
         ) : (
@@ -172,17 +169,20 @@ function TripRow({ trip, large = false }: { trip: Trip; large?: boolean }) {
           {status.label}
         </p>
         <h3>
-          <Link href={thread}>{name}</Link>
+          <Link href={page}>{name}</Link>
         </h3>
         <p className="sh-rsv-dates">
           {formatRange(b.startDate, b.endDate, locale)}
-          {b.startTime && b.endTime ? ` · ${b.startTime}–${b.endTime}` : ''}
+          {b.startTime && b.endTime ? ` · ${b.startTime}–${b.endTime}${b.endTime <= b.startTime ? ` (${t('nextDay')})` : ''}` : ''}
         </p>
         <p className="sh-rsv-meta">{details}</p>
         {price && <p className="sh-rsv-price">{price}</p>}
         {b.status === 'REJECTED' && b.rejectionNote && <p className="sh-rsv-note">{t('captainNote', { note: b.rejectionNote })}</p>}
         <div className="sh-rsv-actions">
-          <Link href={thread} className="sh-rsv-btn">
+          <Link href={page} className="sh-rsv-btn">
+            {t(b.status === 'OFFERED' ? 'answerOffer' : b.status === 'APPROVED' ? 'boardingCard' : 'details')}
+          </Link>
+          <Link href={thread} className="sh-rsv-link">
             {t('messages')}
           </Link>
           {b.boatId && (

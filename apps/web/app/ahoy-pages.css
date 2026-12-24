@@ -433,6 +433,7 @@
 @media (hover: hover) { .sh-times-list button:hover { border-color: var(--sh-navy); } }
 .sh-times-list button:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: -2px; }
 .sh-times-list button[aria-pressed='true'] { border-color: var(--sh-navy); background: var(--sh-navy); color: #fff; }
+.sh-times-list button small { display: block; margin-top: -2px; font-size: 10.5px; font-weight: 500; line-height: 12px; }
 .sh-bk-box > .sh-times { border-bottom: 1.5px solid #DDDDDD; }
 .sh-times--inline { margin-top: 20px; border: 1.5px solid #DDDDDD; border-radius: 12px; }
 .sh-times--inline .sh-times-panel { position: static; padding: 14px 16px 16px; border-top: 1.5px solid #DDDDDD; border-radius: 0; background: none; box-shadow: none; }
@@ -502,7 +503,6 @@ body:has(.sh-co:not(.is-done)) .sh-nav.sh-nav--home:not(.sh-nav--compact):not(.s
 .sh-co-step-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--co-soft); }
 .sh-co-prev { display: inline-flex; align-items: center; gap: 8px; height: 48px; margin-right: auto; padding: 0 12px 0 0; border: 0; background: none; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--sh-navy); cursor: pointer; }
 .sh-co-prev:hover { text-decoration: underline; text-underline-offset: 4px; }
-.sh-co-none { padding: 18px 20px; border-radius: 14px; background: #EDF8FC; font-size: 15.5px; line-height: 24px; color: var(--sh-text); }
 @keyframes shCoIn { from { opacity: 0; transform: translateY(6px); } }
 .sh-co-side { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 @media (min-height: 620px) { .sh-co-side { position: sticky; top: 104px; } }

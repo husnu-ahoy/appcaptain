@@ -47,6 +47,9 @@ import {
   getIstanbulHarbour,
   istanbulCancellationText,
   istanbulOfferContent,
+  ISTANBUL_START_CHOICES,
+  ISTANBUL_TOUR_DAY,
+  istanbulEndChoices,
   istanbulWorkingHours,
   readIstanbulProfile,
   type IstanbulCancellationPolicy,
@@ -355,8 +358,14 @@ export function IstanbulScheduleScreen({ boat, onSaved, goBack }: IstanbulScreen
   const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
   const totalCapacity = boat.features.find((f) => f.key === "capacity")?.value?.trim() || "";
 
-  const [startTime, setStartTime] = useState(profile.schedule?.startTime ?? "09:00");
-  const [endTime, setEndTime] = useState(profile.schedule?.endTime ?? "23:00");
+  // Eskiden kaydedilmiş, artık izin verilmeyen saatler en yakın izinli saatle açılır.
+  const [startTime, setStartTime] = useState(() => {
+    const saved = profile.schedule?.startTime ?? "09:00";
+    return ISTANBUL_START_CHOICES.includes(saved) ? saved : ISTANBUL_TOUR_DAY.earliestStart;
+  });
+  const endChoices = istanbulEndChoices(startTime);
+  const [chosenEnd, setEndTime] = useState(profile.schedule?.endTime ?? "23:00");
+  const endTime = endChoices.includes(chosenEnd) ? chosenEnd : ISTANBUL_TOUR_DAY.latestEnd;
   const [minHours, setMinHours] = useState<number | null>(profile.schedule?.minHours ?? 2);
   const [specialOn, setSpecialOn] = useState(profile.schedule?.specialDayMinHours != null);
   const [specialHours, setSpecialHours] = useState<number | null>(profile.schedule?.specialDayMinHours ?? 4);
@@ -395,13 +404,14 @@ export function IstanbulScheduleScreen({ boat, onSaved, goBack }: IstanbulScreen
       errorSummary={errorSummary}
     >
       <section>
-        <SectionTitle hint="Günün ilk turunun başlayabileceği ve son turun biteceği saat.">Çalışma saatleri</SectionTitle>
+        <SectionTitle hint="Günün ilk turunun başlayabileceği ve son turun biteceği saat. En erken 07:00’de başlar, en geç ertesi gün 03:00’te biter.">Çalışma saatleri</SectionTitle>
         <div className="grid grid-cols-2 divide-x divide-gray-300 overflow-hidden rounded-2xl border border-gray-300">
-          <TimeHalf label="İlk tur başlar" value={startTime} onChange={setStartTime} />
+          <TimeHalf label="İlk tur başlar" value={startTime} onChange={setStartTime} choices={ISTANBUL_START_CHOICES} />
           <TimeHalf
             label="Son tur biter"
             value={endTime}
             onChange={setEndTime}
+            choices={endChoices}
             note={overnight ? "ertesi gün" : endTime === "00:00" ? "gece yarısı" : undefined}
           />
         </div>

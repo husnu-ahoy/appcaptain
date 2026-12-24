@@ -11,6 +11,7 @@ interface Times {
 }
 
 interface Props {
+  /** Seçilen günün kuralları (bookingPrice.rulesForDay). */
   hours: HourRules
   startTime: string | null
   endTime: string | null
@@ -79,7 +80,10 @@ export default function TimeRangeField({ hours, startTime, endTime, onChange, in
     >
       <span>
         <small>{label}</small>
-        <b className={value ? '' : 'is-empty'}>{value ?? t('chooseTime')}</b>
+        <b className={value ? '' : 'is-empty'}>
+          {value ?? t('chooseTime')}
+          {which === 'end' && value && startTime && value <= startTime ? ` (${t('nextDay')})` : ''}
+        </b>
       </span>
       <ChevronDown size={17} aria-hidden="true" />
     </button>
@@ -99,11 +103,12 @@ export default function TimeRangeField({ hours, startTime, endTime, onChange, in
       </div>
       {open && (
         <div className="sh-times-panel" ref={panelRef} role="group" aria-label={t(open === 'start' ? 'startTime' : 'endTime')}>
-          <p>{t(open === 'start' ? 'startTime' : 'endTime')}</p>
+          <p>{t(options.length === 0 ? 'noTimes' : open === 'start' ? 'startTime' : 'endTime')}</p>
           <div className="sh-times-list">
             {options.map(time => (
               <button key={time} type="button" aria-pressed={time === selected} onClick={() => pick(time)}>
                 {time}
+                {open === 'end' && startTime && time <= startTime && <small>{t('nextDay')}</small>}
               </button>
             ))}
           </div>

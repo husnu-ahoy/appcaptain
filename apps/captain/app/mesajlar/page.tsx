@@ -25,10 +25,12 @@ import { api, ApiError } from "../../lib/api";
 
 const BOOKING_STATUS_TONE: Record<string, Tone> = {
   PENDING: "warning",
+  OFFERED: "info",
   APPROVED: "success",
   REJECTED: "danger",
   CANCELLED: "neutral",
   COMPLETED: "info",
+  EXPIRED: "neutral",
 };
 
 function statusLabel(status: string): string {

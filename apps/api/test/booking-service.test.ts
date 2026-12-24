@@ -27,6 +27,7 @@ const input = {
   boatId: "boat_1",
   guestName: "Ayşe",
   guestEmail: "ayse@example.com",
+  guestPhone: "0532 000 00 00",
   guestCount: 2,
   rentalType: "DAILY",
   startDate: "2030-06-01",
@@ -37,6 +38,7 @@ beforeEach(() => {
   calls.length = 0;
   repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE" });
   repo.countOpenRequests = async () => ({ forBoat: 0, total: 0 });
+  repo.listDue = async () => [];
   repo.createIfAvailable = async () => ({ ok: true, booking: booking() });
   repo.getById = async () => booking();
   (guestConversationRepository as unknown as Stubbed).getOrCreateForBooking = async () => {
@@ -100,7 +102,7 @@ test("the captain id comes from the boat, never from the request", async () => {
 test("an overlapping request is a 409 and opens no conversation", async () => {
   repo.createIfAvailable = async () => ({
     ok: false,
-    conflict: { startDate: new Date("2030-06-02"), endDate: new Date("2030-06-04") },
+    conflict: { startDate: new Date("2030-06-02"), endDate: new Date("2030-06-04"), startTime: null, endTime: null },
   });
   assert.equal(await status(createBooking(input)), 409);
   assert.deepEqual(calls, []);
@@ -116,7 +118,7 @@ test("approve is refused when another APPROVED booking overlaps", async () => {
   repo.approveIfPending = async () => ({
     ok: false,
     reason: "conflict",
-    conflict: { startDate: new Date("2030-06-01"), endDate: new Date("2030-06-02") },
+    conflict: { startDate: new Date("2030-06-01"), endDate: new Date("2030-06-02"), startTime: null, endTime: null },
   });
   assert.equal(await status(approveBooking("bk_1", "cap_1", 1000)), 409);
 });
@@ -198,8 +200,55 @@ test("a tour shorter than the captain's minimum is refused before anything is wr
   const schedule = { startTime: "10:00", endTime: "22:00", minHours: 2 };
   const rules = { market: "istanbul", istanbul_profile: JSON.stringify({ schedule }) };
   repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE", structuredRules: rules });
-  assert.equal(await status(createBooking({ ...input, startTime: "10:00", endTime: "11:00" })), 400);
+  const tour = (startTime: string, endTime: string) =>
+    status(createBooking({ ...input, rentalType: "HOURLY", endDate: input.startDate, startTime, endTime }));
+  assert.equal(await tour("10:00", "11:00"), 400);
+  assert.equal(await tour("09:00", "12:00"), 400, "before the boat's first tour");
+  assert.equal(await tour("21:00", "23:00"), 400, "after its last one");
   assert.equal(written, 0);
-  await createBooking({ ...input, startTime: "10:00", endTime: "12:00" });
+  assert.equal(await tour("10:00", "12:00"), 200);
   assert.equal(written, 1);
+});
+
+test("the estimate the guest saw is worked out here and stored with the request", async () => {
+  const rules = {
+    market: "istanbul",
+    istanbul_profile: JSON.stringify({
+      ...JSON.parse(istanbulRules.istanbul_profile),
+      schedule: { startTime: "07:00", endTime: "03:00", minHours: 2 },
+      pricing: { hourPrices: { 3: 8000 } },
+    }),
+  };
+  const pricing = [{ listingModelKey: "hourly", price: 3000 }];
+  let sent: Record<string, unknown> = {};
+  repo.createIfAvailable = async (i: never) => {
+    sent = i;
+    return { ok: true, booking: booking() };
+  };
+  const tour = { ...input, rentalType: "HOURLY" as const, endDate: input.startDate };
+  repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE", structuredRules: rules, pricing, dayPrices: [] });
+  await createBooking({ ...tour, startTime: "14:00", endTime: "17:00", offerIds: ["m1", "e1"], estimatedPrice: 1 } as typeof tour);
+  assert.equal(sent.estimatedPrice, 8000 + 2 * 2500 + 3 * 3000, "package price, menu per person, DJ per hour");
+  assert.deepEqual(sent.estimateLines, [
+    { label: "Tekne kirası, 3 saat", amount: 8000 },
+    { label: "Balık menü", amount: 5000 },
+    { label: "DJ", amount: 9000 },
+  ]);
+  // Past midnight, on a day with its own price.
+  repo.getBoatForBooking = async () => ({
+    ownerId: "cap_1", status: "ACTIVE", structuredRules: rules, pricing,
+    dayPrices: [{ date: input.startDate, listingModelKey: "hourly", price: 4000 }],
+  });
+  await createBooking({ ...tour, startTime: "23:00", endTime: "02:00" });
+  assert.equal(sent.estimatedPrice, 12_000);
+  // A boat without such a price: nothing is made up.
+  repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE", structuredRules: null, pricing: [], dayPrices: [] });
+  await createBooking(input);
+  assert.equal(sent.estimatedPrice, null);
+});
+
+test("another price than the estimate books nothing yet", async () => {
+  repo.approveIfPending = async () => ({ ok: true, booking: booking({ status: "OFFERED", totalPrice: 1000 }) });
+  assert.equal(await status(approveBooking("bk_1", "cap_1", 1000)), 200);
+  assert.deepEqual(calls, [], "no payment row until the guest agrees");
 });

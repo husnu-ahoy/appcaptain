@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { rentalStartsAt, turkeyNow } from "../booking-time";
 import { RentalType } from "../enums";
 
 const timeString = z
@@ -15,13 +16,20 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const BOOKING_MAX_SPAN_DAYS = 90;
 export const BOOKING_MAX_ADVANCE_DAYS = 730;
 
+const PHONE_NEEDED = "Tur günü sana ulaşabilmemiz için geçerli bir telefon numarası gir";
+
 /** Public booking request payload (guest — no account required). */
 export const createBookingSchema = z
   .object({
     boatId: z.string().min(1, "Tekne seçilmeli").max(64),
     guestName: z.string().trim().min(2, "Ad Soyad en az 2 karakter olmalı").max(120),
     guestEmail: z.string().trim().email("Geçerli bir e-posta girin").max(254),
-    guestPhone: z.string().trim().max(40).optional().nullable(),
+    /** The captain calls this number on the day of the tour. */
+    guestPhone: z
+      .string({ required_error: PHONE_NEEDED, invalid_type_error: PHONE_NEEDED })
+      .trim()
+      .max(40)
+      .refine((v) => v.replace(/\D/g, "").length >= 10, PHONE_NEEDED),
     guestCount: z
       .number({ invalid_type_error: "Misafir sayısı gerekli" })
       .int()
@@ -66,13 +74,18 @@ export const createBookingSchema = z
     }
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
 
-    // Dates arrive as UTC midnights; two days of slack keep "today" bookable in every time zone.
+    // Days and hours are Turkish ones, whatever clock the browser runs on.
     const now = Date.now();
-    if (start.getTime() < now - 2 * DAY_MS) {
+    if (rentalStartsAt({ ...data, startDate: start, endDate: end }).getTime() <= now) {
+      const today = start.toISOString().slice(0, 10) === turkeyNow().day;
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["startDate"],
-        message: "Geçmiş bir tarih seçilemez",
+        path: [today && data.startTime ? "startTime" : "startDate"],
+        message: !today
+          ? "Geçmiş bir tarih seçilemez"
+          : data.startTime
+            ? "Bu saat geçti. Daha geç bir saat ya da başka bir gün seç."
+            : "Bugün için artık çok geç. Yarından itibaren bir gün seç.",
       });
     }
     if (start.getTime() > now + BOOKING_MAX_ADVANCE_DAYS * DAY_MS) {
@@ -92,7 +105,16 @@ export const createBookingSchema = z
   });
 
 export const approveBookingSchema = z.object({
-  totalPrice: z.number().positive().max(99_999_999, "Tutar çok yüksek").optional().nullable(),
+  /** The full sum the guest pays; a price other than the estimate goes to the guest first. */
+  totalPrice: z
+    .number({ required_error: "Toplam fiyatı yaz", invalid_type_error: "Toplam fiyatı yaz" })
+    .positive("Toplam fiyatı yaz")
+    .max(99_999_999, "Tutar çok yüksek"),
+});
+
+export const bookingReviewSchema = z.object({
+  rating: z.number({ required_error: "Bir puan seç", invalid_type_error: "Bir puan seç" }).int().min(1, "Bir puan seç").max(5),
+  comment: z.string().trim().max(1000, "Yorum en fazla 1000 karakter olabilir").optional().nullable(),
 });
 
 export const rejectBookingSchema = z.object({

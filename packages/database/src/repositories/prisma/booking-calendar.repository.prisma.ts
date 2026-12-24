@@ -7,6 +7,8 @@ import type {
   UpdateBlockData,
 } from "../booking-calendar.repository.js";
 
+import { holding } from "./booking.repository.prisma.js";
+
 const dayStart = (day: string) => new Date(`${day}T00:00:00.000Z`);
 import { toBlockResponseDTO, toMockReservationRow } from "../booking-calendar.repository.js";
 
@@ -67,16 +69,17 @@ export class PrismaBookingCalendarRepository
   }
 
   async getActiveBookingsByBoatAndRange(boatId: string, start: Date, end: Date) {
-    // Guest requests live in `bookings` (modules/bookings). PENDING counts as taken,
+    // Guest requests live in `bookings` (modules/bookings). Requests that can still be answered count as taken,
     // exactly as it does for guests on the public availability endpoint.
     const rows = await prisma.booking.findMany({
       where: {
         boatId,
-        status: { in: ["PENDING", "APPROVED"] },
+        ...holding(new Date()),
         startDate: { lte: end },
-        endDate: { gte: start },
+        // A night tour reaches into the next morning.
+        endDate: { gte: new Date(start.getTime() - 86_400_000) },
       },
-      select: { id: true, startDate: true, endDate: true },
+      select: { id: true, rentalType: true, startDate: true, endDate: true, startTime: true, endTime: true },
       orderBy: { startDate: "asc" },
     });
     return rows;

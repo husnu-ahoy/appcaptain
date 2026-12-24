@@ -53,7 +53,7 @@ import { placeName } from '@/i18n/text'
 import { boatTypeLabel, boatText, cleanText, formatDayMonth, formatMoney as money, listingRef, offerName, prettyValue } from '@/lib/boatFormat'
 import { boatView } from '@/lib/boatView'
 import { staticMapUrl } from '@/lib/googleMaps'
-import { durationLabel, estimatePrice, parseDate } from '@/lib/bookingPrice'
+import { calendarLimits, durationLabel, estimatePrice, fitTimes, parseDate } from '@/lib/bookingPrice'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
 import ListingGallery from './ListingGallery'
 import BookingPanel, { useBookingState, type ListingSection } from './BookingPanel'
@@ -367,7 +367,7 @@ export default function ListingDetail({
   )
 
   /* ---------- satır içi takvim ---------- */
-  const { trip, setTrip, blocked, hourly } = booking
+  const { trip, setTrip, blocked, hourly, hours } = booking
   // Süre etiketi fiyat hesabıyla aynı: günlükte "5 gün", konaklamalıda "4 gece", haftalıkta "1 hafta".
   const length = estimatePrice(booking.price, trip.range.start, trip.range.end)
   const span = length ? durationLabel(length, boatT) : null
@@ -558,7 +558,7 @@ export default function ListingDetail({
               <h2 className="sh-ld-h2">{t('sections.availability')}</h2>
               <p className="sh-ld-sub">{calStatus}</p>
               <div className="sh-ld-cal">
-                <RangeCalendar value={trip.range} blocked={blocked} single={hourly} onChange={range => setTrip(t => ({ ...t, range }))} />
+                <RangeCalendar value={trip.range} {...calendarLimits(hours, blocked)} single={hourly} onChange={range => setTrip(t => fitTimes({ ...t, range }, hours, blocked))} />
               </div>
               {(minDuration || weeklyDay) && (
                 <p className="sh-ld-cal-note">

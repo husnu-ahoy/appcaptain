@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { blockCoversBooking, timeRangesOverlap } from "../src/repositories/occupancy.ts";
+import { blockCoversBooking } from "../src/repositories/occupancy.ts";
 
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const block = (over: Partial<Parameters<typeof blockCoversBooking>[0]> = {}) => ({
@@ -36,10 +36,4 @@ test("an hourly block only takes its own time window from an hourly booking on t
   // a day booking, or an hourly booking without times, still loses the whole day
   assert.equal(blockCoversBooking(hb, booking({ ...same })), true);
   assert.equal(blockCoversBooking(hb, booking({ rentalType: "HOURLY", ...same })), true);
-});
-
-test("time windows compare as HH:mm text", () => {
-  assert.equal(timeRangesOverlap("09:00", "12:00", "11:30", "13:00"), true);
-  assert.equal(timeRangesOverlap("09:00", "12:00", "12:00", "13:00"), false);
-  assert.equal(timeRangesOverlap("20:00", "23:00", "08:00", "09:00"), false);
 });

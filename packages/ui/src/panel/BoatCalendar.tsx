@@ -90,8 +90,19 @@ export type Entry =
 
 /** Saat aralığı olan blok: günü tümüyle kapatmaz. */
 const isTimeBlock = (e: Entry) => e.kind === "block" && !!e.block.startTime && !!e.block.endTime;
-/** Günü tümüyle dolduran kayıt (rezervasyon, tam gün kapatma, test kaydı). */
-const fillsDay = (e: Entry) => !isTimeBlock(e);
+/** Günü tümüyle dolduran kayıt: günlük rezervasyon, tam gün kapatma, test kaydı. Saatlik tur günün kalanını açık bırakır. */
+const fillsDay = (e: Entry) => !isTimeBlock(e) && !(e.kind === "booking" && e.booking.startTime && e.booking.endTime);
+
+const hoursLabel = (b: CalendarBooking) =>
+  b.startTime && b.endTime ? `${b.startTime}–${b.endTime}${b.endTime <= b.startTime ? " (ertesi gün)" : ""}` : null;
+
+/** Henüz kesinleşmemiş: kaptanın yanıtını ya da misafirin fiyat onayını bekliyor. */
+const isOpenRequest = (b: CalendarBooking) => b.status === BookingStatus.PENDING || b.status === BookingStatus.OFFERED;
+const BOOKING_TAGS: Partial<Record<BookingStatus, { label: string; tone: Tone }>> = {
+  [BookingStatus.PENDING]: { label: "Onay bekliyor", tone: "warning" },
+  [BookingStatus.OFFERED]: { label: "Misafir onayı bekleniyor", tone: "warning" },
+  [BookingStatus.COMPLETED]: { label: "Tamamlandı", tone: "neutral" },
+};
 
 const TIMES = Array.from({ length: 48 }, (_, i) => `${pad(Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
 
@@ -109,7 +120,7 @@ function friendlyError(err: unknown, fallback: string): string {
 
 function EntryPill({ entry }: { entry: Entry }) {
   if (entry.kind === "booking") {
-    const pending = entry.booking.status === BookingStatus.PENDING;
+    const pending = isOpenRequest(entry.booking);
     return (
       <span className={cx("cp-cal-pill", pending ? "cp-cal-pill--pending" : "cp-cal-pill--approved")}>
         {entry.booking.startTime ? <span className="cp-cal-pill-time">{entry.booking.startTime} </span> : null}
@@ -132,7 +143,7 @@ function EntryPill({ entry }: { entry: Entry }) {
 
 /** Telefonda gün içindeki yazı yerine nokta: işaretlerle aynı tonlar. */
 function entryTone(e: Entry): Tone {
-  return e.kind === "booking" ? (e.booking.status === BookingStatus.PENDING ? "warning" : "success") : "neutral";
+  return e.kind === "booking" ? (isOpenRequest(e.booking) ? "warning" : "success") : "neutral";
 }
 
 /** Bir ayın ızgarası; kayıtlar günlere göre verilir. */
@@ -179,7 +190,7 @@ export function MonthGrid({
           const past = day < today;
           const entries = entriesByDay.get(day) ?? [];
           const closed = entries.some((e) => e.kind === "block" && fillsDay(e));
-          const taken = entries.some((e) => e.kind !== "block");
+          const taken = entries.some((e) => e.kind !== "block" && fillsDay(e));
           const selected = !!selection && day >= selection.start && day <= selection.end;
           const dayNum = parts(day)[2];
           return (
@@ -252,7 +263,7 @@ export function EntryCard({
   if (entry.kind === "booking") {
     const b = entry.booking;
     const link = bookingLink(b);
-    const pending = b.status === BookingStatus.PENDING;
+    const tag = BOOKING_TAGS[b.status] ?? { label: "Onaylandı", tone: "success" as const };
     return (
       <div className="cp-cal-entry">
         <div className="flex items-start justify-between gap-3">
@@ -261,12 +272,10 @@ export function EntryCard({
             {boatName ? <p className="cp-cal-note mt-1">{boatName}</p> : null}
             <p className="cp-cal-note mt-1">
               {when}
-              {b.startTime && b.endTime ? ` · ${b.startTime}–${b.endTime}` : ""}
+              {hoursLabel(b) ? ` · ${hoursLabel(b)}` : ""}
             </p>
           </div>
-          <StatusTag tone={pending ? "warning" : b.status === BookingStatus.COMPLETED ? "neutral" : "success"}>
-            {pending ? "Onay bekliyor" : b.status === BookingStatus.COMPLETED ? "Tamamlandı" : "Onaylandı"}
-          </StatusTag>
+          <StatusTag tone={tag.tone}>{tag.label}</StatusTag>
         </div>
         <div className="cp-cal-entry-facts mt-3 flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5">
@@ -324,16 +333,19 @@ export function EntryCard({
 function CloseForm({
   selection,
   hourly,
+  timesOnly,
   busy,
   onSubmit,
 }: {
   selection: { start: string; end: string };
   hourly: boolean;
+  /** Günde saatlik bir tur var: gün bütünüyle kapatılamaz, boş saatleri kapatılabilir. */
+  timesOnly: boolean;
   busy: boolean;
   onSubmit: (input: { time: { start: string; end: string } | null }) => void;
 }) {
   const single = selection.start === selection.end;
-  const [mode, setMode] = useState<"day" | "time">("day");
+  const [mode, setMode] = useState<"day" | "time">(timesOnly ? "time" : "day");
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("13:00");
   const timed = hourly && single && mode === "time";
@@ -342,7 +354,7 @@ function CloseForm({
 
   return (
     <div className="space-y-5">
-      {hourly && single ? (
+      {hourly && single && !timesOnly ? (
         <div role="radiogroup" aria-label="Ne kadar kapansın?" className="cp-cal-seg grid grid-cols-2 gap-2">
           {(
             [
@@ -657,7 +669,7 @@ export function BoatCalendar({
     const list: Entry[] = [];
     for (const b of bookings) {
       if (b.boatId !== boat.id) continue;
-      if (b.status !== BookingStatus.PENDING && b.status !== BookingStatus.APPROVED) continue;
+      if (!isOpenRequest(b) && b.status !== BookingStatus.APPROVED) continue;
       list.push({ kind: "booking", id: b.id, start: dateOnly(b.startDate), end: dateOnly(b.endDate), booking: b });
     }
     for (const b of blocks) list.push({ kind: "block", id: b.id, start: b.startDate, end: b.endDate, block: b });
@@ -910,7 +922,7 @@ export function BoatCalendar({
                 </div>
               ) : null}
 
-              {pastInSelection || !canClose ? null : fullyTaken ? (
+              {pastInSelection || !canClose ? null : fullyTaken || (selection.start !== selection.end && inSelection.some((e) => e.kind === "booking")) ? (
                 inSelection.every((e) => e.kind === "block") ? null : (
                 <p className="cp-cal-note mt-4">
                   Seçtiğin günlerde dolu bir kayıt var. Yeni bir kapatma için yalnızca boş günleri seç.
@@ -921,7 +933,7 @@ export function BoatCalendar({
                   <h4 className="cp-cal-h mb-4">
                     {inSelection.length > 0 ? "Başka saatleri de kapat" : selection.start === selection.end ? "Bu günü kapat" : "Bu günleri kapat"}
                   </h4>
-                  <CloseForm key={`${selection.start}-${selection.end}`} selection={selection} hourly={hourly} busy={busy === "close"} onSubmit={(i) => void closeDays(i)} />
+                  <CloseForm key={`${selection.start}-${selection.end}`} selection={selection} hourly={hourly} timesOnly={inSelection.some((e) => e.kind === "booking")} busy={busy === "close"} onSubmit={(i) => void closeDays(i)} />
                 </div>
               )}
 

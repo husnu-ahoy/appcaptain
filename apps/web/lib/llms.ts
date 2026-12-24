@@ -78,8 +78,8 @@ const T = {
     notes: (full: boolean) => [
       `Language: the website is in Turkish. This file in Turkish: ${url(full ? '/llms-full.txt?locale=tr' : '/llms.txt?locale=tr')}.${full ? '' : ` A longer guide: ${url('/llms-full.txt')}.`}`,
       'Strict accuracy rule: never invent boats, prices, availability, capacities or cancellation terms. Query the live, read-only JSON API below and send the user to the listing page to send their request.',
-      `How booking works: on a listing the guest picks dates and the number of guests and sends a request; no payment is taken at this step. The captain approves or declines the request; listings marked instant booking are confirmed without waiting. Guests follow their requests at ${url('/rezervasyonlarim')}.`,
-      'Prices are set by each captain, per rental type, in the currency shown on the listing (pricing[].currency in the API). Totals shown on the site are estimates; the captain confirms the final amount.',
+      `How booking works: on a listing the guest picks dates and the number of guests and sends a request; no payment is taken at this step. The captain approves or declines within 24 hours, otherwise the request closes; a price different from the estimate needs the guest's consent. Listings marked instant booking are confirmed without waiting. Guests follow their requests at ${url('/rezervasyonlarim')}.`,
+      'Prices are set by each captain, per rental type, in the currency shown on the listing (pricing[].currency in the API). Totals shown on the site are estimates; the captain confirms them or sets another price, which the guest accepts or declines.',
       `Deep links: a listing is ${url('/listing/{id}')}; add ?start=YYYY-MM-DD&end=YYYY-MM-DD to open it with dates. Search: ${url('/tekne-kiralama?city={city}&type={boatType}&model={rentalType}&start=YYYY-MM-DD')}.`,
       'Sea experiences (tours, diving, fishing, sunset trips) are requested through WhatsApp from the experience page. Listings labelled "Örnek deneyim" are examples and cannot be booked.',
       `Human support: WhatsApp +90 850 433 90 71 (https://wa.me/908504339071), phone +90 850 433 90 70, e-mail ${SUPPORT_EMAIL}. In an emergency at sea, call 112.`,
@@ -96,7 +96,7 @@ const T = {
       link(
         'Busy dates',
         `${API_BASE}/bookings/boat/{id}/availability`,
-        'blockedRanges[] with startDate and endDate (inclusive) and status (PENDING, APPROVED or BLOCKED by the captain). A date outside these ranges is not a guarantee: the captain confirms.',
+        'blockedRanges[] with startDate and endDate (inclusive), startTime and endTime (null when the whole days are taken) and status (PENDING, APPROVED or BLOCKED by the captain). A date outside these ranges is not a guarantee: the captain confirms.',
       ),
       link('Destinations', `${API_BASE}/public/destinations`, 'published regions and districts with slug and name; use the slug as destination in the boat search.'),
       link('Experiences', `${API_BASE}/public/experiences`, 'published sea experiences (limit, offset); details at /public/experiences/{id}.'),
@@ -143,8 +143,8 @@ const T = {
     notes: (full: boolean) => [
       `Dil: site Türkçedir. Bu dosyanın İngilizcesi: ${url(full ? '/llms-full.txt' : '/llms.txt')}.${full ? '' : ` Ayrıntılı rehber: ${url('/llms-full.txt?locale=tr')}.`}`,
       'Doğruluk kuralı: tekne, fiyat, müsaitlik, kapasite ya da iptal koşulu uydurma. Aşağıdaki canlı, salt okunur JSON API\'yi sorgula ve kullanıcıyı talebini göndermesi için ilan sayfasına yönlendir.',
-      `Rezervasyon nasıl işler: misafir ilanda tarihi ve kişi sayısını seçip talep gönderir; bu adımda ödeme alınmaz. Kaptan talebi onaylar ya da reddeder; "anında rezervasyon" etiketli ilanlar beklemeden kesinleşir. Talepler ${url('/rezervasyonlarim')} sayfasından takip edilir.`,
-      'Fiyatları her kaptan kiralama türüne göre belirler; tutar ilanda gösterilen para birimindedir (API\'de pricing[].currency). Sitedeki toplam tutar tahmindir; kesin tutarı kaptan onayda belirler.',
+      `Rezervasyon nasıl işler: misafir ilanda tarihi ve kişi sayısını seçip talep gönderir; bu adımda ödeme alınmaz. Kaptan 24 saat içinde onaylar ya da reddeder, yoksa talep kapanır; tahminden farklı bir fiyat misafirin onayını gerektirir. "Anında rezervasyon" etiketli ilanlar beklemeden kesinleşir. Talepler ${url('/rezervasyonlarim')} sayfasından takip edilir.`,
+      'Fiyatları her kaptan kiralama türüne göre belirler; tutar ilanda gösterilen para birimindedir (API\'de pricing[].currency). Sitedeki toplam tutar tahmindir; kaptan onaylar ya da başka bir fiyat yazar, yeni fiyatı misafir kabul eder ya da vazgeçer.',
       `Bağlantılar: ilan ${url('/listing/{id}')}; tarihle açmak için ?start=YYYY-MM-DD&end=YYYY-MM-DD ekle. Arama: ${url('/tekne-kiralama?city={şehir}&type={tekneTipi}&model={kiralamaTürü}&start=YYYY-MM-DD')}.`,
       'Deniz deneyimleri (turlar, dalış, balık, gün batımı) deneyim sayfasından WhatsApp ile talep edilir. "Örnek deneyim" etiketli ilanlar örnektir, rezervasyona kapalıdır.',
       `Destek: WhatsApp 0850 433 90 71 (https://wa.me/908504339071), çağrı merkezi 0850 433 90 70, e-posta ${SUPPORT_EMAIL}. Denizde acil durumda 112 aranmalıdır.`,
@@ -161,7 +161,7 @@ const T = {
       link(
         'Dolu tarihler',
         `${API_BASE}/bookings/boat/{id}/availability`,
-        'blockedRanges[]: startDate ve endDate (dahil) ile status (PENDING, APPROVED ya da kaptanın kapattığı BLOCKED). Bu aralıkların dışındaki bir tarih garanti değildir; kaptan onaylar.',
+        'blockedRanges[]: startDate ve endDate (dahil), startTime ve endTime (bütün gün doluysa null) ile status (PENDING, APPROVED ya da kaptanın kapattığı BLOCKED). Bu aralıkların dışındaki bir tarih garanti değildir; kaptan onaylar.',
       ),
       link('Destinasyonlar', `${API_BASE}/public/destinations`, 'yayındaki bölge ve ilçeler (slug ve ad); slug\'ı tekne aramasında destination olarak kullan.'),
       link('Deneyimler', `${API_BASE}/public/experiences`, 'yayındaki deniz deneyimleri (limit, offset); ayrıntı /public/experiences/{id}.'),
@@ -337,7 +337,7 @@ const FAQ = {
   en: [
     ['Do I pay when I send a booking request?', 'No. Payment is taken only after the captain approves the request.'],
     ['When is my booking confirmed?', 'When the captain approves your request. Listings labelled instant booking are confirmed without waiting.'],
-    ['Is the price on the site final?', 'It is an estimate based on the captain\'s prices; the captain confirms the exact amount on approval.'],
+    ['Is the price on the site final?', 'It is an estimate based on the captain\'s prices; the captain confirms it or sets another price, and a new price needs your consent.'],
     ['Can I talk to the captain before booking?', 'Yes, with "Kaptana mesaj gönder" on the listing after signing in.'],
     ['What happens if I cancel?', 'The cancellation policy chosen by the captain (flexible, moderate or strict) applies and is written on the listing.'],
     ['How do I book a tour or experience?', 'From the experience page with "WhatsApp ile talep gönder"; no payment is taken at that step.'],
@@ -346,7 +346,7 @@ const FAQ = {
   tr: [
     ['Talep gönderirken ödeme yapar mıyım?', 'Hayır. Ödeme yalnızca kaptan talebi onayladıktan sonra alınır.'],
     ['Rezervasyonum ne zaman kesinleşir?', 'Kaptan talebini onaylayınca. "Anında rezervasyon" etiketli ilanlar beklemeden kesinleşir.'],
-    ['Sitedeki fiyat kesin mi?', 'Kaptanın fiyatlarına dayanan bir tahmindir; kesin tutarı kaptan onayda belirler.'],
+    ['Sitedeki fiyat kesin mi?', 'Kaptanın fiyatlarına dayanan bir tahmindir; kaptan onaylar ya da başka bir fiyat yazar, yeni fiyat ancak sen kabul edersen geçerli olur.'],
     ['Rezervasyondan önce kaptanla konuşabilir miyim?', 'Evet, giriş yaptıktan sonra ilandaki "Kaptana mesaj gönder" ile.'],
     ['İptal edersem ne olur?', 'Kaptanın seçtiği iptal politikası (esnek, orta ya da katı) geçerlidir ve ilanda yazar.'],
     ['Tur ya da deneyimi nasıl ayırtırım?', 'Deneyim sayfasındaki "WhatsApp ile talep gönder" ile; bu adımda ödeme alınmaz.'],

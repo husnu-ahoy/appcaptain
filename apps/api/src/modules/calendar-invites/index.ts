@@ -3,6 +3,7 @@ import { calendarEmailSchema, calendarEmailVerifySchema, calendarEnabledSchema }
 import { assertCron } from "../../lib/cron.js";
 import { parseDetailed } from "../../lib/validate.js";
 import { sweepCalendar } from "./calendar.service.js";
+import { settleBookings } from "../bookings/services/lifecycle.service.js";
 import * as settings from "./settings.service.js";
 
 /** The captain's calendar settings (profile page). */
@@ -27,10 +28,14 @@ export async function calendarSettingsRoutes(app: FastifyInstance) {
   app.delete("/profile/me/calendar/email", async (req) => settings.clearCalendarEmail(req.authUser!.id));
 }
 
-/** Daily clean-up of invitations that failed or never started (vercel.json crons). */
+/**
+ * Once a day (vercel.json crons): overdue requests and finished tours are closed,
+ * then invitations that failed or never started are tried again.
+ */
 export async function calendarCronRoutes(app: FastifyInstance) {
   app.get("/cron/calendar", async (req) => {
     assertCron(req);
-    return sweepCalendar(30, req.log);
+    const bookings = await settleBookings({}, 100);
+    return { bookings, ...(await sweepCalendar(30, req.log)) };
   });
 }

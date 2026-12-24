@@ -34,11 +34,15 @@ export function readRange(start?: string, end?: string, now: Date = new Date()):
   return { start, end: last }
 }
 
-/** Same rule as the listing calendar (components/sh/RangeCalendar): whole days, both ends included, any status blocks. */
-export function overlapsRange(blocked: { startDate: string; endDate: string }, range: DateRange): boolean | null {
+/**
+ * Whole days, both ends included, any status blocks. A tour of a few hours leaves the rest of its day free,
+ * so it never closes the day here: the listing shows which hours are left.
+ */
+export function overlapsRange(blocked: { startDate: string; endDate: string; startTime?: string | null }, range: DateRange): boolean | null {
   const from = new Date(blocked.startDate)
   const to = new Date(blocked.endDate)
   if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return null
+  if (blocked.startTime) return false
   return istanbulDate(from) <= range.end && istanbulDate(to) >= range.start
 }
 

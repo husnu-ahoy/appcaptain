@@ -18,9 +18,11 @@ interface StatusCopy {
 
 const STATUS_TONE = {
   PENDING: 'pending',
+  OFFERED: 'pending',
   APPROVED: 'ok',
   REJECTED: 'bad',
   CANCELLED: 'muted',
+  EXPIRED: 'muted',
   COMPLETED: 'done',
 } as const satisfies Record<string, StatusTone>
 

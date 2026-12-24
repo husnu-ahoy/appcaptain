@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 import { ArrowRight, Minus, Plus, X } from 'lucide-react'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import type { BlockedRange } from '@/lib/api'
-import { hoursAreValid, type HourRules } from '@/lib/bookingPrice'
+import { calendarLimits, fitTimes, hoursAreValid, rulesForDay, type HourRules } from '@/lib/bookingPrice'
 import { formatDayMonth } from '@/lib/boatFormat'
 import TimeRangeField from './TimeRangeField'
 
@@ -31,9 +31,9 @@ interface Props {
   onConfirm: (v: TripValue) => void
 }
 
-export function tripIsComplete(v: TripValue, hours: HourRules | null): boolean {
+export function tripIsComplete(v: TripValue, hours: HourRules | null, blocked: readonly BlockedRange[]): boolean {
   if (!v.range.start || !v.range.end) return false
-  if (hours) return hoursAreValid(hours, v.startTime, v.endTime)
+  if (hours) return hoursAreValid(rulesForDay(hours, v.range.start, blocked), v.startTime, v.endTime)
   return true
 }
 
@@ -70,7 +70,7 @@ export default function TripPickerModal({ open, title, initial, hours, maxGuests
 
   const confirm = () => {
     if (!v.range.start || !v.range.end) return setError(t(hourly ? 'errorDay' : 'errorDates'))
-    if (!tripIsComplete(v, hours)) return setError(t('errorTimes'))
+    if (!tripIsComplete(v, hours, blocked)) return setError(t('errorTimes'))
     onConfirm(v)
   }
 
@@ -112,11 +112,11 @@ export default function TripPickerModal({ open, title, initial, hours, maxGuests
           </div>
 
           <p className="sh-trip-label">{summary}</p>
-          <RangeCalendar value={v.range} blocked={blocked} single={hourly} onChange={range => setV(s => ({ ...s, range }))} />
+          <RangeCalendar value={v.range} {...calendarLimits(hours, blocked)} single={hourly} onChange={range => setV(s => fitTimes({ ...s, range }, hours, blocked))} />
 
           {hours && (
             <>
-              <TimeRangeField inline hours={hours} startTime={v.startTime} endTime={v.endTime} onChange={times => setV(s => ({ ...s, ...times }))} />
+              <TimeRangeField inline hours={rulesForDay(hours, v.range.start, blocked)} startTime={v.startTime} endTime={v.endTime} onChange={times => setV(s => ({ ...s, ...times }))} />
               {hours.minHours && <p className="sh-trip-min">{t('minTour', { count: hours.minHours })}</p>}
             </>
           )}

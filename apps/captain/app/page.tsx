@@ -103,8 +103,8 @@ function BookingRow({ booking, today }: { booking: BookingDTO; today: string }) 
             </span>
           </span>
         </span>
-        {booking.totalPrice != null ? (
-          <span className="cp-row-end cp-hide-phone">{money(booking.totalPrice, booking.currency)}</span>
+        {(booking.totalPrice ?? booking.estimatedPrice) != null ? (
+          <span className="cp-row-end cp-hide-phone">{money((booking.totalPrice ?? booking.estimatedPrice)!, booking.currency)}</span>
         ) : null}
         <Icon name="chevron-right" className="cp-row-go cp-icon--sm" />
       </Link>

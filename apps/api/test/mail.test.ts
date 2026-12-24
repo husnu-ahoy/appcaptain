@@ -56,6 +56,10 @@ const bookingRow = (over: Record<string, unknown> = {}) => ({
   startTime: "10:00",
   endTime: "18:00",
   totalPrice: 900,
+  estimatedPrice: 900,
+  respondBy: new Date("2030-05-20T11:30:00.000Z"),
+  closedBy: null,
+  status: "PENDING",
   currency: "TRY",
   message: "Merhaba <script>alert(1)</script>\nİkinci satır",
   rejectionNote: null,
@@ -167,6 +171,7 @@ describe("booking e-mails", () => {
     const repo = stub(db.bookingRepository);
     repo.getBoatForBooking = async () => ({ ownerId: "cap_1", status: "ACTIVE" });
     repo.countOpenRequests = async () => ({ forBoat: 0, total: 0 });
+    repo.listDue = async () => [];
     repo.createIfAvailable = async () => ({ ok: true, booking: { ...bookingRow(), captainId: "cap_1", boatId: "boat_1" } });
     repo.getById = async () => ({ ...bookingRow(), captainId: "cap_1" });
     repo.approveIfPending = async () => ({ ok: true, booking: { ...bookingRow(), captainId: "cap_1", boat: { name: "x" } } });
@@ -176,7 +181,7 @@ describe("booking e-mails", () => {
   });
 
   test("a new request: the guest gets a receipt, the captain the request", async () => {
-    await bookings.createBooking({} as Parameters<typeof bookings.createBooking>[0]);
+    await bookings.createBooking({ boatId: "boat_1", rentalType: "DAILY", startDate: "2030-06-01", endDate: "2030-06-01", guestCount: 4 } as Parameters<typeof bookings.createBooking>[0]);
     assert.equal(resend.sent.length, 2);
     const guest = resend.sent.find((m) => m.body.to[0] === "ayse@example.com")!;
     const captain = resend.sent.find((m) => m.body.to[0] === "kaptan@example.com")!;
@@ -190,7 +195,10 @@ describe("booking e-mails", () => {
       assert.ok(mail.body.html.includes("900 TL"));
       assert.ok(mail.body.html.includes("#ABCD1234"), "short reference");
     }
-    assert.ok(guest.body.html.includes('href="https://web.example/rezervasyonlarim"'));
+    const link = /href="https:\/\/web\.example(\/rezervasyon\/ckbooking0000000000abcd1234-[0-9a-f]{40})"/.exec(guest.body.html);
+    assert.ok(link, "the guest's own page, no account needed");
+    assert.ok(!captain.body.html.includes("/rezervasyon/ck") && !captain.body.text.includes("/rezervasyon/ck"), "the captain never gets that link");
+    assert.ok(guest.body.text.includes("20 Mayıs 14:30") && captain.body.text.includes("20 Mayıs 14:30"), "the deadline on the Turkish clock");
     assert.ok(guest.body.text.includes("Bu aşamada hiçbir ödeme alınmadı"));
     assert.ok(captain.body.html.includes('href="https://captain.example/rezervasyonlar"'));
     assert.ok(captain.body.html.includes("Merhaba Kemal,"));
@@ -220,7 +228,7 @@ describe("booking e-mails", () => {
 
   test("a provider outage does not fail the booking", async () => {
     resend.fail({ status: 500, name: "application_error", message: "down" });
-    const booking = await bookings.createBooking({} as Parameters<typeof bookings.createBooking>[0]);
+    const booking = await bookings.createBooking({ boatId: "boat_1", rentalType: "DAILY", startDate: "2030-06-01", endDate: "2030-06-01", guestCount: 4 } as Parameters<typeof bookings.createBooking>[0]);
     assert.equal(booking.id, "ckbooking0000000000abcd1234");
   });
 });

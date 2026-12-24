@@ -27,7 +27,9 @@ export const experienceStatus = pick(EXPERIENCE_STATUS);
 
 export const BOOKING_STATUS: Record<string, Label> = {
   PENDING: { label: "Onay bekliyor", tone: "warning" },
+  OFFERED: { label: "Misafir onayı bekleniyor", tone: "warning" },
   APPROVED: { label: "Onaylandı", tone: "success" },
+  EXPIRED: { label: "Süresi doldu", tone: "neutral" },
   COMPLETED: { label: "Tamamlandı", tone: "neutral" },
   CANCELLED: { label: "İptal edildi", tone: "danger" },
   REJECTED: { label: "Reddedildi", tone: "danger" },

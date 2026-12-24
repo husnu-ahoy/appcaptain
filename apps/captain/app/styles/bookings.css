@@ -14,6 +14,10 @@
 .cp-bk-facts > span { display: inline-flex; align-items: center; gap: 8px; }
 .cp-bk-facts .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); color: var(--cp-subtle); }
 .cp-bk-contact { margin-top: 8px; }
+.cp-bk-note { max-width: 64ch; margin-top: 12px; color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+.cp-bk-review { max-width: 64ch; margin-top: 12px; color: var(--cp-ink); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
+.cp-bk-review-text { display: block; color: var(--cp-muted); overflow-wrap: anywhere; }
+.cp-bk-stars { color: #b7791f; letter-spacing: 1px; }
 .cp-bk-quote { max-width: 64ch; margin-top: 12px; color: var(--cp-muted); font-size: var(--cp-fs-body); font-style: italic; line-height: var(--cp-lh-body); }
 .cp-bk-reason { max-width: 64ch; margin-top: 12px; color: var(--cp-tag-danger-fg); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
 
@@ -21,6 +25,7 @@
 .cp-bk-side { display: flex; flex-shrink: 0; flex-direction: column; align-items: flex-end; gap: 16px; text-align: right; }
 .cp-bk-price { color: var(--cp-muted); font-size: var(--cp-fs-body); white-space: nowrap; }
 .cp-bk-price-value { color: var(--cp-ink); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
+.cp-bk-line { color: var(--cp-muted); font-size: var(--cp-fs-small); }
 .cp-bk-actions { display: flex; gap: 8px; }
 
 @media (max-width: 560px) {
@@ -32,3 +37,6 @@
 /* onay / red penceresi */
 .cp-bk-modal-text { margin-bottom: 20px; color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
 .cp-bk-modal-name { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+.cp-bk-rate { display: flex; gap: 4px; margin-bottom: 20px; }
+.cp-bk-rate button { padding: 0 4px; color: #c4c9d1; font-size: 34px; line-height: 40px; }
+.cp-bk-rate button.is-on { color: #e3a008; }

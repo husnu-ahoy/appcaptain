@@ -556,6 +556,8 @@ export const api = {
         rentalType: string;
         startDate: string;
         endDate: string | null;
+        startTime: string | null;
+        endTime: string | null;
         totalPrice: number | null;
         currency: string | null;
         status: string;
@@ -587,6 +589,11 @@ export const api = {
         message: string | null;
         status: string;
         rejectionNote: string | null;
+        estimatedPrice: number | null;
+        estimateLines: { label: string; amount: number }[] | null;
+        respondBy: string | null;
+        closedBy: string | null;
+        reviews: { author: "GUEST" | "CAPTAIN"; rating: number; comment: string | null; createdAt: string }[];
         createdAt: string;
         updatedAt: string;
         boat: {

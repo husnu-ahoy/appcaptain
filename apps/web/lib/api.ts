@@ -1,5 +1,6 @@
 import type {
   BookingDTO,
+  BookingTrackingDTO,
   CreateBookingInput,
   ExperienceDTO,
   GuestConversationDTO,
@@ -227,6 +228,9 @@ export async function fetchLocations(): Promise<PublicLocation[]> {
 export interface BlockedRange {
   startDate: string;
   endDate: string;
+  /** Saatlik tur ya da kapatılan saatler; yoksa gün(ler) bütünüyle dolu. */
+  startTime?: string | null;
+  endTime?: string | null;
 }
 
 export async function fetchAvailability(boatId: string): Promise<BlockedRange[]> {
@@ -249,7 +253,7 @@ export class ApiError extends Error {
 export async function submitBooking(
   input: CreateBookingInput,
   turnstileToken?: string | null
-): Promise<{ bookingId: string }> {
+): Promise<{ trackingPath: string }> {
   const res = await fetch(`${BASE}/bookings`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -260,7 +264,23 @@ export async function submitBooking(
     throw new ApiError(err.message ?? "", res.status, err.code ?? null);
   }
   const data = await res.json();
-  return { bookingId: (data.booking as { id: string }).id };
+  return { trackingPath: data.booking.trackingPath };
+}
+
+/** E-postadaki bağlantıyla açılan tek rezervasyon; giriş gerekmez. `step` verilmezse yalnız okunur. */
+export async function trackBooking(
+  code: string,
+  step?: "accept" | "cancel" | "review",
+  body?: { rating: number; comment: string | null }
+): Promise<BookingTrackingDTO> {
+  const res = await fetch(`${BASE}/bookings/track/${encodeURIComponent(code)}${step ? `/${step}` : ""}`, {
+    method: step ? "POST" : "GET",
+    cache: "no-store",
+    ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
+  });
+  const data = (await res.json().catch(() => ({}))) as { booking?: BookingTrackingDTO; message?: string; code?: string };
+  if (!res.ok || !data.booking) throw new ApiError(data.message ?? "", res.status, data.code ?? null);
+  return data.booking;
 }
 
 /**

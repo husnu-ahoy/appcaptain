@@ -26,7 +26,9 @@ import {
   istanbulServiceFee,
   isIstanbulBoat,
   readIstanbulProfile,
+  offerCost,
   slugifyDestination,
+  tourHours,
   type IstanbulOffer,
   type IstanbulOfferKind,
   type SerializedBoatDTO,
@@ -39,7 +41,7 @@ import DolphinMascot from '@/components/sh/DolphinMascot'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { ApiError, fetchAvailability, submitBooking, type BlockedRange, type PublicBoatDetail } from '@/lib/api'
 import { boatView } from '@/lib/boatView'
-import { checkoutHref, depositRatio, durationLabel, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
+import { checkoutHref, depositRatio, durationLabel, estimatePrice, fitTimes, hourPricesOf, hourRulesOf, hoursAreValid, parseCheckoutParams } from '@/lib/bookingPrice'
 import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, offerName, toISODate } from '@/lib/boatFormat'
 import { paymentNote } from '@/lib/captainNote'
 import { listingPathOfDetail } from '@/lib/listingUrl'
@@ -55,9 +57,8 @@ const PAY_OPTIONS: { key: PayMethod; icon: typeof CreditCard }[] = [
   { key: 'transfer', icon: Building2 },
 ]
 
-/** Üç adım (12-22): üstte numaralı çizgi, adım başına tek ekran, özet hep sağda. */
-const STEPS = ['extras', 'info', 'pay'] as const
-const LAST = STEPS.length
+/** Üstte numaralı çizgi, adım başına tek ekran, özet hep sağda. Ekstrası olmayan teknede ilk adım yoktur. */
+type Step = 'extras' | 'info' | 'pay'
 const OFFER_GROUPS: IstanbulOfferKind[] = ['menus', 'packages', 'extras']
 
 type CheckoutText = ReturnType<typeof useTranslations<'checkout'>>
@@ -96,6 +97,9 @@ export default function CheckoutClient({ boat, search }: Props) {
   const hours = useMemo(() => (hourly ? hourRulesOf(rulesMap) : null), [hourly, rulesMap])
   const offers = useMemo(() => (istanbul ? istanbulBookableOffers(readIstanbulProfile(rulesMap)) : []), [istanbul, rulesMap])
 
+  const steps: Step[] = offers.length > 0 ? ['extras', 'info', 'pay'] : ['info', 'pay']
+  const last = steps.length
+
   const [trip, setTrip] = useState<TripValue>({
     range: { start: initial.start, end: hourly ? initial.start : initial.end },
     guests: Math.min(initial.guests, maxGuests),
@@ -119,18 +123,26 @@ export default function CheckoutClient({ boat, search }: Props) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [done, setDone] = useState(false)
+  /** Gönderilen talebin kendi sayfası; gönderilene kadar null. */
+  const [sent, setSent] = useState<string | null>(null)
+  const done = sent !== null
   const [userEmail, setUserEmail] = useState<string | null>(null)
   const [authOpen, setAuthOpen] = useState(false)
   const closeAuth = useCallback(() => setAuthOpen(false), [])
   // Rezervasyon talebi girişsiz gönderilir; API'de TURNSTILE_SECRET_KEY varsa anahtarsız talep reddedilir.
   const captcha = useTurnstile('booking')
 
-  const ready = tripIsComplete(trip, hours)
+  const ready = tripIsComplete(trip, hours, blocked)
 
   useEffect(() => {
-    fetchAvailability(boat.id).then(setBlocked).catch(() => setBlocked([]))
-    if (!tripIsComplete(trip, hours)) setPickerOpen(true)
+    fetchAvailability(boat.id)
+      .catch((): BlockedRange[] => [])
+      .then(ranges => {
+        setBlocked(ranges)
+        const fitting = fitTimes(trip, hours, ranges)
+        setTrip(fitting)
+        if (!tripIsComplete(fitting, hours, ranges)) setPickerOpen(true)
+      })
     // yalnızca ilk açılışta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boat.id])
@@ -180,10 +192,9 @@ export default function CheckoutClient({ boat, search }: Props) {
     if (fixedPay) setPayWhen(fixedPay)
   }, [fixedPay])
 
-  const tripHours = hourly && trip.startTime && trip.endTime ? Math.max(0, (minutesOf(trip.endTime) - minutesOf(trip.startTime)) / 60) : 1
-  const offerCost = (o: IstanbulOffer) => (o.unit === 'person' ? o.price * trip.guests : o.unit === 'hour' ? o.price * tripHours : o.price)
+  const tripHours = hourly && trip.startTime && trip.endTime ? tourHours(trip.startTime, trip.endTime) : 1
   const pickedOffers = offers.filter(o => picked.includes(o.id))
-  const extrasTotal = pickedOffers.reduce((sum, o) => sum + offerCost(o), 0)
+  const extrasTotal = pickedOffers.reduce((sum, o) => sum + offerCost(o, trip.guests, tripHours), 0)
   // Servis ücreti (İstanbul): yalnız var / yok bilinir, toplama girmez.
   const serviceFee = useMemo(() => istanbulServiceFee(rulesMap), [rulesMap])
   const totalAmount = estimate ? estimate.total + extrasTotal : null
@@ -208,12 +219,12 @@ export default function CheckoutClient({ boat, search }: Props) {
   const validateStep = (n: number) => {
     const e: Record<string, string> = {}
     if (n === 1 && !ready) e.trip = t('errors.trip')
-    if (n === 2) {
+    if (steps[n - 1] === 'info') {
       if (form.name.trim().length < 2) e.name = t('errors.name')
       if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = t('errors.email')
-      if (form.phone.trim() && form.phone.replace(/\D/g, '').length < 10) e.phone = t('errors.phone')
+      if (form.phone.replace(/\D/g, '').length < 10) e.phone = t('errors.phone')
     }
-    if (n === LAST && !agree) e.agree = t('errors.agree')
+    if (n === last && !agree) e.agree = t('errors.agree')
     setErrors(e)
     if (e.trip) setPickerOpen(true)
     return Object.keys(e).length === 0
@@ -235,9 +246,9 @@ export default function CheckoutClient({ boat, search }: Props) {
 
   const next = () => {
     if (!validateStep(step)) return
-    if (step < LAST) return goTo(step + 1)
+    if (step < last) return goTo(step + 1)
     // Göndermeden önce tarihi ve iletişim bilgilerini son kez doğrula.
-    for (const n of [1, 2]) {
+    for (let n = 1; n < last; n++) {
       if (!validateStep(n)) return goTo(n)
     }
     if (!captcha.check()) return
@@ -250,11 +261,11 @@ export default function CheckoutClient({ boat, search }: Props) {
     setSubmitting(true)
     const split = payWhen === 'split' && canSplit ? { now: percent, rest: restPercent } : null
     try {
-      await submitBooking({
+      const { trackingPath } = await submitBooking({
         boatId: boat.id,
         guestName: form.name.trim(),
         guestEmail: form.email.trim(),
-        guestPhone: form.phone.trim() || null,
+        guestPhone: form.phone.trim(),
         guestCount: trip.guests,
         rentalType: toRentalType(price?.listingModelKey ?? boat.pricing[0]?.listingModelKey),
         startDate: toISODate(trip.range.start),
@@ -264,7 +275,7 @@ export default function CheckoutClient({ boat, search }: Props) {
         message: [form.message.trim(), paymentNote({ split, onBoard: istanbul, method: pay })].filter(Boolean).join('\n\n'),
         ...(picked.length > 0 ? { offerIds: picked } : {}),
       }, captcha.token)
-      setDone(true)
+      setSent(trackingPath)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
       if (!(e instanceof ApiError)) setSubmitError(t('errors.network'))
@@ -306,7 +317,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   const extrasRows = pickedOffers.map(o => (
     <div key={o.id}>
       <dt>{nameOf(o)}</dt>
-      <dd>{money(offerCost(o))}</dd>
+      <dd>{money(offerCost(o, trip.guests, tripHours))}</dd>
     </div>
   ))
 
@@ -497,8 +508,8 @@ export default function CheckoutClient({ boat, search }: Props) {
               </li>
             </ol>
             <div className="sh-co-done-ctas">
-              <Link href={userEmail ? '/rezervasyonlarim' : '/tekne-kiralama'} className="sh-btn sh-btn--navy">
-                {t(userEmail ? 'done.toBookings' : 'done.toBoats')}
+              <Link href={sent} className="sh-btn sh-btn--navy">
+                {t('done.track')}
               </Link>
               <Link href={listingUrl} className="sh-ld-outline">
                 {t('backToListing')}
@@ -521,8 +532,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   if (schedule?.checkIn) ruleItems.push({ key: 'schedule', icon: Sailboat, text: t('rules.schedule', { in: schedule.checkIn, out: schedule.checkOut ?? '—' }) })
   for (const h of rules.house) ruleItems.push({ key: h.key, icon: ShieldCheck, text: houseRuleText(h, t) })
 
-  const extrasStep =
-    offers.length > 0 ? (
+  const extrasStep = (
       <>
         <p className="sh-co-extras-intro">{t('extras.intro')}</p>
         {OFFER_GROUPS.map(kind => {
@@ -576,9 +586,7 @@ export default function CheckoutClient({ boat, search }: Props) {
           )
         })}
       </>
-    ) : (
-      <p className="sh-co-none">{t('extras.none')}</p>
-    )
+  )
 
   const infoStep = (
     <>
@@ -605,9 +613,10 @@ export default function CheckoutClient({ boat, search }: Props) {
           </label>
           <label className={`sh-co-input${errors.phone ? ' is-invalid' : ''}`}>
             <small>{t('info.phone')}</small>
-            <input {...field('phone')} type="tel" autoComplete="tel" placeholder={t('info.phonePlaceholder')} />
+            <input {...field('phone')} type="tel" autoComplete="tel" required placeholder={t('info.phonePlaceholder')} />
           </label>
         </div>
+        <p className="sh-co-fine">{t('info.phoneHint')}</p>
         {(errors.name || errors.email || errors.phone) && <p className="sh-co-err">{errors.name ?? errors.email ?? errors.phone}</p>}
 
         <h3 className="sh-co-sub">{t('info.messageTitle')}</h3>
@@ -697,8 +706,8 @@ export default function CheckoutClient({ boat, search }: Props) {
     </>
   )
 
-  const primaryLabel = t(step === LAST ? (submitting ? 'sending' : 'send') : 'continue')
-  const current = STEPS[step - 1]!
+  const primaryLabel = t(step === last ? (submitting ? 'sending' : 'send') : 'continue')
+  const current = steps[step - 1]!
 
   /* ---------- sayfa ---------- */
   return (
@@ -713,7 +722,7 @@ export default function CheckoutClient({ boat, search }: Props) {
 
         <nav className="sh-container" aria-label={t('stepsLabel')}>
           <ol className="sh-co-steps">
-            {STEPS.map((key, i) => {
+            {steps.map((key, i) => {
               const n = i + 1
               return (
                 <li key={key} className={n === step ? 'is-active' : n < step ? 'is-done' : undefined}>
@@ -734,9 +743,9 @@ export default function CheckoutClient({ boat, search }: Props) {
 
           <section key={step} className="sh-co-step" aria-labelledby="co-step-title">
             <h2 id="co-step-title" ref={headingRef} tabIndex={-1}>
-              {t(step === 1 && offers.length === 0 ? 'steps.extras.label' : `steps.${current}.title`)}
+              {t(`steps.${current}.title`)}
             </h2>
-            {step === 1 ? extrasStep : step === 2 ? infoStep : payStep}
+            {current === 'extras' ? extrasStep : current === 'info' ? infoStep : payStep}
             {errors.trip && <p className="sh-co-err">{errors.trip}</p>}
             <div className="sh-co-step-foot">
               {step > 1 && (

@@ -27,6 +27,15 @@ export interface BookingDTO {
   currency: string;
   message: string | null;
 
+  /** What the guest saw when sending the request, worked out by the API; null when the boat has no such price. */
+  estimatedPrice: number | null;
+  estimateLines: BookingEstimateLine[] | null;
+  /** Answer deadline: the captain's while PENDING, the guest's while OFFERED. */
+  respondBy: string | null;
+  /** Who cancelled, or who let the deadline pass (EXPIRED). */
+  closedBy: BookingCloser | null;
+  completedAt: string | null;
+
   status: BookingStatus;
   rejectionNote: string | null;
 
@@ -36,13 +45,71 @@ export interface BookingDTO {
   boat: BookingBoatRefDTO | null;
   /** "Add to Google Calendar" link of an approved, upcoming booking (guest's own list only). */
   calendarUrl?: string | null;
+  /** The booking's own page on the website (guest's own list only). */
+  trackingPath?: string;
+  /** Captain's list only. */
+  reviews?: BookingReviewsDTO;
+}
+
+export interface BookingEstimateLine {
+  label: string;
+  amount: number;
+}
+
+export type BookingCloser = "GUEST" | "CAPTAIN" | "ADMIN";
+
+export interface BookingReviewDTO {
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+}
+
+/** Each side sees the other's words only after writing its own, or once the window has closed. */
+export interface BookingReviewsDTO {
+  canReview: boolean;
+  mine: BookingReviewDTO | null;
+  theirs: BookingReviewDTO | null;
+}
+
+/** One booking on its own page: opened with the link in the e-mails, no account needed. */
+export interface BookingTrackingDTO {
+  reference: string;
+  status: BookingStatus;
+  boat: { id: string; name: string; coverPhoto: string | null };
+  guestName: string;
+  guestCount: number;
+  rentalType: RentalType;
+  startDate: string;
+  endDate: string;
+  startTime: string | null;
+  endTime: string | null;
+  currency: string;
+  estimatedPrice: number | null;
+  estimateLines: BookingEstimateLine[] | null;
+  totalPrice: number | null;
+  respondBy: string | null;
+  closedBy: BookingCloser | null;
+  /** The captain's reason for a refusal. */
+  rejectionNote: string | null;
+  canCancel: boolean;
+  /** Money was collected: a cancellation needs a refund by the team. */
+  paid: boolean;
+  /** Only once the booking stands. */
+  boarding: {
+    captainName: string | null;
+    place: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    calendarUrl: string | null;
+  } | null;
+  reviews: BookingReviewsDTO;
 }
 
 export interface CreateBookingInput {
   boatId: string;
   guestName: string;
   guestEmail: string;
-  guestPhone?: string | null;
+  guestPhone: string;
   guestCount: number;
   rentalType: RentalType;
   startDate: string;
@@ -76,5 +143,8 @@ export interface BookingListResponse {
 export interface BookingBlockedRange {
   startDate: string;
   endDate: string;
+  /** Hourly tours and hour blocks take only these hours; null: the whole days. */
+  startTime: string | null;
+  endTime: string | null;
   status: BookingStatus | "BLOCKED";
 }

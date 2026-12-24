@@ -571,7 +571,8 @@ export const api = {
       `/bookings/captain${qs ? `?${qs}` : ""}`
     );
   },
-  approveBooking: (id: string, totalPrice?: number | null) =>
+  /** Misafirin gördüğü tutarla aynıysa kesinleşir, farklıysa misafire sorulur. */
+  approveBooking: (id: string, totalPrice: number) =>
     request<{ booking: import("@ahoy/shared").BookingDTO }>(
       `/bookings/${id}/approve`,
       { method: "PATCH", body: { totalPrice } }
@@ -581,6 +582,8 @@ export const api = {
       `/bookings/${id}/reject`,
       { method: "PATCH", body: { rejectionNote } }
     ),
+  reviewBooking: (id: string, body: { rating: number; comment: string | null }) =>
+    request<{ ok: true }>(`/bookings/${id}/review`, { method: "POST", body }),
 
   // ---- Calendar / availability ----
   getCalendarAvailability: (

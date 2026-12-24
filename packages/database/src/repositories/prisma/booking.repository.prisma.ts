@@ -1,50 +1,86 @@
-import type {
-  BookingListQuery,
-  CreateBookingInput,
-} from "@ahoy/shared";
-import { BookingStatus } from "@ahoy/shared";
+import type { BookingListQuery } from "@ahoy/shared";
+import { BOOKING_ANSWER_HOURS, BookingStatus, rentalsOverlap, type RentalTimes } from "@ahoy/shared";
 import { Prisma } from "../../client.js";
 import { prisma } from "../../client.js";
 import type {
   ApproveBookingResult,
   BookingRepository,
   CreateBookingResult,
+  DueScope,
+  NewBooking,
   RejectBookingResult,
+  ReviewAuthor,
 } from "../booking.repository.js";
 import { toBookingDTO } from "../booking.repository.js";
-import { blockCoversBooking, type BookingWindow } from "../occupancy.js";
+import { blockTimes, bookingTimes, type BookingWindow } from "../occupancy.js";
 
-/** Overlap test used everywhere: dates are inclusive, as in the original check. */
-function overlapping(boatId: string, startDate: Date, endDate: Date) {
-  return {
-    boatId,
-    AND: [{ startDate: { lte: endDate } }, { endDate: { gte: startDate } }],
-  } satisfies Prisma.BookingWhereInput;
-}
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
+/** Rows that might touch these days; a night tour reaches into the next one. The hours decide afterwards. */
+const around = (boatId: string, from: Date, to: Date) => ({
+  boatId,
+  startDate: { lte: new Date(to.getTime() + DAY_MS) },
+  endDate: { gte: new Date(from.getTime() - DAY_MS) },
+});
+
+const TIMES = { rentalType: true, startDate: true, endDate: true, startTime: true, endTime: true } as const;
+
+/** The first other booking (in these states) that takes some of the same time. */
+async function findBookingConflict(db: Db, boatId: string, wanted: BookingWindow, where: Prisma.BookingWhereInput) {
+  const rows = await db.booking.findMany({
+    where: { AND: [around(boatId, wanted.startDate, wanted.endDate), where] },
+    select: TIMES,
+    orderBy: { startDate: "asc" },
+  });
+  const times = bookingTimes(wanted);
+  return rows.map(bookingTimes).find((r) => rentalsOverlap(r, times)) ?? null;
+}
+
 /**
  * The captain's side of the calendar: manual blocks and mock ("offline")
- * reservations. Both make the dates unavailable to guests, exactly as a
- * PENDING/APPROVED booking does (see ../occupancy.ts).
+ * reservations. Both make the time unavailable to guests, exactly as an open or
+ * approved booking does (see ../occupancy.ts).
  */
-async function findCalendarConflict(db: Db, boatId: string, booking: BookingWindow) {
-  const range = { startDate: { lte: booking.endDate }, endDate: { gte: booking.startDate } };
-  const blocks = await db.calendarBlock.findMany({
-    where: { boatId, ...range },
-    select: { model: true, startDate: true, endDate: true, startTime: true, endTime: true },
-    orderBy: { startDate: "asc" },
-  });
-  const block = blocks.find((b) => blockCoversBooking(b, booking));
-  if (block) return { startDate: block.startDate, endDate: block.endDate };
-  const mock = await db.calendarMockReservation.findFirst({
-    where: { boatId, ...range },
-    select: { startDate: true, endDate: true },
-    orderBy: { startDate: "asc" },
-  });
-  return mock ?? null;
+async function findCalendarConflict(db: Db, boatId: string, wanted: BookingWindow) {
+  const where = around(boatId, wanted.startDate, wanted.endDate);
+  const [blocks, mocks] = await Promise.all([
+    db.calendarBlock.findMany({
+      where,
+      select: { model: true, startDate: true, endDate: true, startTime: true, endTime: true },
+      orderBy: { startDate: "asc" },
+    }),
+    db.calendarMockReservation.findMany({ where, select: { startDate: true, endDate: true }, orderBy: { startDate: "asc" } }),
+  ]);
+  const times = bookingTimes(wanted);
+  return [...blocks.map(blockTimes), ...mocks].find((r) => rentalsOverlap(r, times)) ?? null;
 }
+
+const asRange = (r: RentalTimes) => ({
+  startDate: new Date(r.startDate),
+  endDate: new Date(r.endDate),
+  startTime: r.startTime ?? null,
+  endTime: r.endTime ?? null,
+});
+
+/** Requests from before deadlines existed get theirs from the moment they came. */
+const legacyLimit = (now: Date) => new Date(now.getTime() - BOOKING_ANSWER_HOURS * 60 * 60 * 1000);
+
+/** Waiting for an answer whose deadline has passed. */
+const overdue = (now: Date): Prisma.BookingWhereInput => ({
+  status: { in: OPEN_STATUSES },
+  OR: [{ respondBy: { lte: now } }, { respondBy: null, createdAt: { lte: legacyLimit(now) } }],
+});
+
+/** Waiting for an answer that can still come. Not `NOT overdue`: a null deadline would match neither. */
+const answerable = (now: Date): Prisma.BookingWhereInput => ({
+  status: { in: OPEN_STATUSES },
+  OR: [{ respondBy: { gt: now } }, { respondBy: null, createdAt: { gt: legacyLimit(now) } }],
+});
+
+/** Bookings that hold their time. */
+export const holding = (now: Date): Prisma.BookingWhereInput => ({ OR: [{ status: BookingStatus.APPROVED }, answerable(now)] });
 
 /**
  * Serialises booking writes per boat: concurrent transactions for the same
@@ -69,36 +105,47 @@ const includeBoat = {
   },
 } satisfies Prisma.BookingInclude;
 
-const ACTIVE_STATUSES = [BookingStatus.PENDING, BookingStatus.APPROVED];
+const OPEN_STATUSES: BookingStatus[] = [BookingStatus.PENDING, BookingStatus.OFFERED];
+const ACTIVE_STATUSES: BookingStatus[] = [...OPEN_STATUSES, BookingStatus.APPROVED];
+const COLLECTED: Array<"PAID" | "PAYOUT_SENT"> = ["PAID", "PAYOUT_SENT"];
+
+/** Moves a booking to APPROVED if nothing else has taken its time meanwhile. */
+async function approve(
+  id: string,
+  from: BookingStatus,
+  data: (current: { estimatedPrice: number | null }) => Prisma.BookingUpdateManyMutationInput
+): Promise<ApproveBookingResult> {
+  return prisma.$transaction(async (tx) => {
+    const current = await tx.booking.findUnique({ where: { id }, select: { boatId: true, estimatedPrice: true, ...TIMES } });
+    if (!current) return { ok: false as const, reason: "not_found" as const };
+
+    await lockBoat(tx, current.boatId);
+    // Another APPROVED booking, or a block/mock reservation the captain added after the request came in.
+    const clash =
+      (await findBookingConflict(tx, current.boatId, current, { id: { not: id }, status: BookingStatus.APPROVED })) ??
+      (await findCalendarConflict(tx, current.boatId, current));
+    if (clash) return { ok: false as const, reason: "conflict" as const, conflict: asRange(clash) };
+
+    // Conditional transition: a closed booking can no longer be approved.
+    const { count } = await tx.booking.updateMany({ where: { id, status: from }, data: data(current) });
+    if (count === 0) return { ok: false as const, reason: "not_pending" as const };
+
+    const row = await tx.booking.findUniqueOrThrow({ where: { id }, include: includeBoat });
+    return { ok: true as const, booking: toBookingDTO(row) };
+  });
+}
 
 export class PrismaBookingRepository implements BookingRepository {
-  async findConflict(boatId: string, startDate: Date, endDate: Date) {
-    const row = await prisma.booking.findFirst({
-      where: { ...overlapping(boatId, startDate, endDate), status: { in: ACTIVE_STATUSES } },
-      select: { startDate: true, endDate: true },
-    });
-    if (row) return row;
-    return findCalendarConflict(prisma, boatId, { rentalType: "DAILY", startDate, endDate });
-  }
-
-  async createIfAvailable(input: CreateBookingInput, captainId: string): Promise<CreateBookingResult> {
+  async createIfAvailable(input: NewBooking, captainId: string): Promise<CreateBookingResult> {
     const startDate = new Date(input.startDate);
     const endDate = new Date(input.endDate);
+    const wanted = { rentalType: input.rentalType, startDate, endDate, startTime: input.startTime, endTime: input.endTime };
     return prisma.$transaction(async (tx) => {
       await lockBoat(tx, input.boatId);
       const clash =
-        (await tx.booking.findFirst({
-          where: { ...overlapping(input.boatId, startDate, endDate), status: { in: ACTIVE_STATUSES } },
-          select: { startDate: true, endDate: true },
-        })) ??
-        (await findCalendarConflict(tx, input.boatId, {
-          rentalType: input.rentalType,
-          startDate,
-          endDate,
-          startTime: input.startTime,
-          endTime: input.endTime,
-        }));
-      if (clash) return { ok: false as const, conflict: clash };
+        (await findBookingConflict(tx, input.boatId, wanted, holding(new Date()))) ??
+        (await findCalendarConflict(tx, input.boatId, wanted));
+      if (clash) return { ok: false as const, conflict: asRange(clash) };
 
       const row = await tx.booking.create({
         data: {
@@ -106,7 +153,7 @@ export class PrismaBookingRepository implements BookingRepository {
           captainId,
           guestName: input.guestName,
           guestEmail: input.guestEmail,
-          guestPhone: input.guestPhone ?? null,
+          guestPhone: input.guestPhone,
           guestCount: input.guestCount,
           rentalType: input.rentalType,
           startDate,
@@ -114,6 +161,9 @@ export class PrismaBookingRepository implements BookingRepository {
           startTime: input.startTime ?? null,
           endTime: input.endTime ?? null,
           message: input.message ?? null,
+          estimatedPrice: input.estimatedPrice,
+          ...(input.estimateLines ? { estimateLines: input.estimateLines as unknown as Prisma.InputJsonValue } : {}),
+          respondBy: input.respondBy,
           // Ahoy prices are in Turkish lira; set it here rather than relying on the column default.
           currency: "TRY",
         },
@@ -160,39 +210,77 @@ export class PrismaBookingRepository implements BookingRepository {
     };
   }
 
-  async approveIfPending(id: string, totalPrice?: number | null): Promise<ApproveBookingResult> {
+  approveIfPending(id: string, totalPrice: number, offerDeadline: Date): Promise<ApproveBookingResult> {
+    return approve(id, BookingStatus.PENDING, ({ estimatedPrice }) =>
+      estimatedPrice === totalPrice
+        ? { status: BookingStatus.APPROVED, totalPrice, respondBy: null }
+        : { status: BookingStatus.OFFERED, totalPrice, respondBy: offerDeadline }
+    );
+  }
+
+  acceptOffer(id: string): Promise<ApproveBookingResult> {
+    return approve(id, BookingStatus.OFFERED, () => ({ status: BookingStatus.APPROVED, respondBy: null }));
+  }
+
+  async cancelByGuest(id: string) {
     return prisma.$transaction(async (tx) => {
-      const current = await tx.booking.findUnique({
-        where: { id },
-        select: { boatId: true, startDate: true, endDate: true, rentalType: true, startTime: true, endTime: true },
-      });
-      if (!current) return { ok: false as const, reason: "not_found" as const };
-
-      await lockBoat(tx, current.boatId);
-      // Another APPROVED booking, or a block/mock reservation the captain added after the request came in.
-      const clash =
-        (await tx.booking.findFirst({
-          where: {
-            ...overlapping(current.boatId, current.startDate, current.endDate),
-            id: { not: id },
-            status: BookingStatus.APPROVED,
-          },
-          select: { startDate: true, endDate: true },
-        })) ?? (await findCalendarConflict(tx, current.boatId, current));
-      if (clash) return { ok: false as const, reason: "conflict" as const, conflict: clash };
-
-      // Conditional transition: a REJECTED/CANCELLED booking can no longer be approved.
+      const before = await tx.booking.findUnique({ where: { id }, select: { status: true } });
+      if (!before || !ACTIVE_STATUSES.includes(before.status)) return { ok: false as const };
+      // A payment nobody has made yet is closed with the booking. Collected money stays on
+      // record as PAID: only the Ahoy team returns it (admin/finance/payment-transitions.ts).
+      await tx.bookingPayment.updateMany({ where: { bookingId: id, status: "PENDING" }, data: { status: "FAILED" } });
       const { count } = await tx.booking.updateMany({
-        where: { id, status: BookingStatus.PENDING },
-        data: {
-          status: BookingStatus.APPROVED,
-          ...(totalPrice != null ? { totalPrice } : {}),
-        },
+        where: { id, status: before.status },
+        data: { status: BookingStatus.CANCELLED, closedBy: "GUEST", respondBy: null },
       });
-      if (count === 0) return { ok: false as const, reason: "not_pending" as const };
-
+      if (count === 0) throw new Error("booking changed while it was being cancelled");
+      const paid = await tx.bookingPayment.count({ where: { bookingId: id, status: { in: COLLECTED } } });
       const row = await tx.booking.findUniqueOrThrow({ where: { id }, include: includeBoat });
-      return { ok: true as const, booking: toBookingDTO(row) };
+      return { ok: true as const, booking: toBookingDTO(row), from: before.status, paid: paid > 0 };
+    });
+  }
+
+  async listDue(now: Date, scope: DueScope, limit: number) {
+    const { guestEmail, ...own } = scope;
+    const rows = await prisma.booking.findMany({
+      where: {
+        ...own,
+        ...(guestEmail ? { guestEmail: { equals: guestEmail, mode: "insensitive" } } : {}),
+        // The hours of the last day are the caller's to check.
+        OR: [overdue(now), { status: BookingStatus.APPROVED, endDate: { lte: now } }],
+      },
+      select: { id: true, status: true, ...TIMES },
+      orderBy: { endDate: "asc" },
+      take: limit,
+    });
+    return rows;
+  }
+
+  async expire(id: string, from: BookingStatus) {
+    const { count } = await prisma.booking.updateMany({
+      where: { AND: [{ id, status: from }, overdue(new Date())] },
+      data: { status: BookingStatus.EXPIRED, closedBy: from === BookingStatus.OFFERED ? "GUEST" : "CAPTAIN" },
+    });
+    return count > 0;
+  }
+
+  async complete(id: string, at: Date) {
+    const { count } = await prisma.booking.updateMany({
+      where: { id, status: BookingStatus.APPROVED },
+      data: { status: BookingStatus.COMPLETED, completedAt: at },
+    });
+    return count > 0;
+  }
+
+  async addReview(bookingId: string, author: ReviewAuthor, input: { rating: number; comment: string | null }) {
+    const { count } = await prisma.bookingReview.createMany({ data: { bookingId, author, ...input }, skipDuplicates: true });
+    return count > 0;
+  }
+
+  listReviews(bookingIds: string[]) {
+    return prisma.bookingReview.findMany({
+      where: { bookingId: { in: bookingIds } },
+      select: { bookingId: true, author: true, rating: true, comment: true, createdAt: true },
     });
   }
 
@@ -210,13 +298,13 @@ export class PrismaBookingRepository implements BookingRepository {
         where: {
           id,
           status: { in: ACTIVE_STATUSES },
-          NOT: { bookingPayment: { status: { in: ["PAID", "PAYOUT_SENT"] } } },
+          NOT: { bookingPayment: { status: { in: COLLECTED } } },
         },
-        data: { status: BookingStatus.REJECTED, rejectionNote: rejectionNote ?? null },
+        data: { status: BookingStatus.REJECTED, closedBy: "CAPTAIN", respondBy: null, rejectionNote: rejectionNote ?? null },
       });
       if (count === 0) {
         const paid = await tx.bookingPayment.count({
-          where: { bookingId: id, status: { in: ["PAID", "PAYOUT_SENT"] }, booking: { status: { in: ACTIVE_STATUSES } } },
+          where: { bookingId: id, status: { in: COLLECTED }, booking: { status: { in: ACTIVE_STATUSES } } },
         });
         return { ok: false as const, reason: paid > 0 ? ("paid" as const) : ("closed" as const) };
       }
@@ -225,7 +313,7 @@ export class PrismaBookingRepository implements BookingRepository {
     });
   }
 
-  async getBoatForBooking(boatId: string) {
+  async getBoatForBooking(boatId: string, from: string, to: string) {
     const boat = await prisma.boat.findUnique({
       where: { id: boatId },
       select: {
@@ -233,17 +321,32 @@ export class PrismaBookingRepository implements BookingRepository {
         status: true,
         structuredRules: true,
         listingModels: { select: { listingModelKey: true } },
-        pricing: { select: { listingModelKey: true } },
+        pricing: { where: { price: { gt: 0 } }, select: { listingModelKey: true, price: true } },
+        seasonalPrices: {
+          where: { startDate: { lte: new Date(to) }, endDate: { gte: new Date(from) } },
+          orderBy: { startDate: "asc" },
+          select: { listingModelKey: true, price: true, startDate: true, endDate: true },
+        },
         featureValues: { where: { featureKey: "capacity" }, select: { value: true } },
       },
     });
     if (!boat) return null;
     const capacity = Number(boat.featureValues[0]?.value);
+    const dayPrices = boat.seasonalPrices.flatMap((p) => {
+      const days: Array<{ date: string; listingModelKey: string; price: number }> = [];
+      for (let t = p.startDate.getTime(); t <= p.endDate.getTime(); t += DAY_MS) {
+        const date = new Date(t).toISOString().slice(0, 10);
+        if (date >= from && date <= to) days.push({ date, listingModelKey: p.listingModelKey, price: Number(p.price) });
+      }
+      return days;
+    });
     return {
       ownerId: boat.ownerId,
       status: String(boat.status),
       structuredRules: (boat.structuredRules as Record<string, unknown> | null) ?? null,
       capacity: Number.isInteger(capacity) && capacity > 0 ? capacity : null,
+      pricing: boat.pricing.map((p) => ({ listingModelKey: p.listingModelKey, price: Number(p.price) })),
+      dayPrices,
       // Without any price the website has no rental type to choose from and sends the default one.
       listingModelKeys:
         boat.pricing.length > 0 ? [...new Set([...boat.listingModels, ...boat.pricing].map((m) => m.listingModelKey))] : [],
@@ -259,25 +362,26 @@ export class PrismaBookingRepository implements BookingRepository {
   }
 
   async listAvailability(boatId: string) {
-    const today = new Date();
-    const future = { boatId, endDate: { gte: today } };
+    const now = new Date();
+    // Yesterday too: a night tour is still out this morning.
+    const upcoming = { boatId, endDate: { gte: new Date(now.getTime() - 2 * DAY_MS) } };
     const [rows, blocks, mocks] = await Promise.all([
-      prisma.booking.findMany({
-        where: { ...future, status: { in: ACTIVE_STATUSES } },
-        select: { startDate: true, endDate: true, status: true },
-      }),
+      prisma.booking.findMany({ where: { AND: [upcoming, holding(now)] }, select: { status: true, ...TIMES } }),
       // The captain's own blocks and offline reservations are just as unavailable to guests.
-      prisma.calendarBlock.findMany({ where: future, select: { startDate: true, endDate: true } }),
-      prisma.calendarMockReservation.findMany({ where: future, select: { startDate: true, endDate: true } }),
+      prisma.calendarBlock.findMany({
+        where: upcoming,
+        select: { model: true, startDate: true, endDate: true, startTime: true, endTime: true },
+      }),
+      prisma.calendarMockReservation.findMany({ where: upcoming, select: { startDate: true, endDate: true } }),
     ]);
-    const iso = (r: { startDate: Date; endDate: Date }) => ({
-      startDate: r.startDate.toISOString(),
-      endDate: r.endDate.toISOString(),
-    });
+    const range = (r: RentalTimes, status: BookingStatus | "BLOCKED") => {
+      const { startDate, endDate, startTime, endTime } = asRange(r);
+      return { startDate: startDate.toISOString(), endDate: endDate.toISOString(), startTime, endTime, status };
+    };
     return [
-      ...rows.map((r) => ({ ...iso(r), status: r.status as BookingStatus })),
-      ...blocks.map((b) => ({ ...iso(b), status: "BLOCKED" as const })),
-      ...mocks.map((m) => ({ ...iso(m), status: "BLOCKED" as const })),
+      ...rows.map((r) => range(bookingTimes(r), r.status as BookingStatus)),
+      ...blocks.map((b) => range(blockTimes(b), "BLOCKED")),
+      ...mocks.map((m) => range(m, "BLOCKED")),
     ].sort((a, b) => a.startDate.localeCompare(b.startDate));
   }
 
@@ -291,9 +395,9 @@ export class PrismaBookingRepository implements BookingRepository {
   }
 
   async countOpenRequests(guestEmail: string, boatId: string) {
-    const pending = {
-      guestEmail: { equals: guestEmail, mode: "insensitive" as const },
-      status: BookingStatus.PENDING,
+    const pending: Prisma.BookingWhereInput = {
+      guestEmail: { equals: guestEmail, mode: "insensitive" },
+      ...answerable(new Date()),
     };
     const [forBoat, total] = await Promise.all([
       prisma.booking.count({ where: { ...pending, boatId } }),

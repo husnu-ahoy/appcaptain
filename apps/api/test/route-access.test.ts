@@ -37,6 +37,11 @@ const PUBLIC = new Set([
   "POST /api/v1/auth/activate",
   "POST /api/v1/bookings",
   "GET /api/v1/bookings/boat/:boatId/availability",
+  // One booking, for whoever holds the signed link from the guest's e-mail.
+  "GET /api/v1/bookings/track/:code",
+  "POST /api/v1/bookings/track/:code/accept",
+  "POST /api/v1/bookings/track/:code/cancel",
+  "POST /api/v1/bookings/track/:code/review",
   "GET /api/v1/boats/:boatId/calendar/availability",
   "POST /api/v1/admin/auth/login",
   "POST /api/v1/admin/support/tickets", // the site's contact form

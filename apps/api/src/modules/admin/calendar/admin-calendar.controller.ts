@@ -59,7 +59,7 @@ export async function adminCalendarRoutes(app: FastifyInstance) {
     if (!(days > 0 && days <= MAX_RANGE_DAYS)) throw badRequest("Geçersiz tarih aralığı");
     const bookings = await prisma.booking.findMany({
       where: {
-        status: { in: ["PENDING", "APPROVED", "COMPLETED"] },
+        status: { in: ["PENDING", "OFFERED", "APPROVED", "COMPLETED"] },
         startDate: { lte: end },
         endDate: { gte: start },
       },
@@ -88,7 +88,7 @@ export async function adminCalendarRoutes(app: FastifyInstance) {
         },
       }),
       prisma.booking.findMany({
-        where: { boatId: id, status: { in: ["PENDING", "APPROVED"] }, endDate: { gte: since } },
+        where: { boatId: id, status: { in: ["PENDING", "OFFERED", "APPROVED"] }, endDate: { gte: since } },
         orderBy: { startDate: "asc" },
         take: MAX_BOOKINGS,
         select: BOOKING_SELECT,

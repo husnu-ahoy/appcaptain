@@ -1,7 +1,22 @@
-import { hourlyRentalTotal, isIstanbulBoat, minRentalHours, readIstanbulProfile, type IstanbulHourPrices } from '@ahoy/shared'
+import {
+  DAY_RENTAL_START,
+  busyMinutes,
+  clockMinutes,
+  clockOf,
+  estimateRental,
+  isClock,
+  isIstanbulBoat,
+  readIstanbulProfile,
+  tourDayOf,
+  tourEnds,
+  tourStarts,
+  turkeyNow,
+  type IstanbulHourPrices,
+  type RentalEstimate,
+  type TourDay,
+} from '@ahoy/shared'
+import type { BlockedRange } from './api'
 import { toISODate, type BoatText } from './boatFormat'
-
-const DAY = 86_400_000
 
 export interface PriceOption {
   listingModelKey: string
@@ -10,14 +25,7 @@ export interface PriceOption {
   currency: string
 }
 
-export interface Estimate {
-  /** Süre: 4 saat, 5 gün, 3 gece, 1 hafta. */
-  unit: 'hour' | 'day' | 'night' | 'week'
-  count: number
-  total: number
-  /** Birim fiyat: seçilen günlerin hepsi aynı fiyattaysa o fiyat, değilse null (karışık). */
-  unitPrice: number | null
-}
+export type Estimate = RentalEstimate
 
 /** Kaptanın takvimde belirli günlere verdiği fiyat (SerializedBoatDTO.dayPrices). */
 export interface DayPrice {
@@ -29,16 +37,9 @@ export interface DayPrice {
 /** "5 gün" / "5 days" */
 export const durationLabel = (e: Pick<Estimate, 'unit' | 'count'>, t: BoatText): string => t(`duration.${e.unit}`, { count: e.count })
 
-/** "10:30" → 630 dakika */
-export function minutesOf(t: string): number {
-  const [h, m] = t.split(':').map(Number)
-  return (h ?? 0) * 60 + (m ?? 0)
-}
-
 /**
- * Tahmini tutar — kesin tutarı kaptan onayda belirler.
- * hourPrices: İstanbul ilanında süreye özel toplam fiyatlar; o güne özel fiyat verilmişse geçmez.
- * daily: gün sayısı (uçlar dahil), overnight: gece, weekly_charter: hafta (yukarı yuvarlanır), hourly: saat.
+ * Tahmini tutar. Aynı hesabı API de yapıp talebe yazar (packages/shared/src/booking-estimate.ts);
+ * kaptan bundan farklı bir fiyat yazarsa misafire sorulur.
  */
 export function estimatePrice(
   option: PriceOption | null,
@@ -50,36 +51,7 @@ export function estimatePrice(
   hourPrices?: IstanbulHourPrices | null,
 ): Estimate | null {
   if (!option || !start || !end) return null
-  const nights = Math.max(0, Math.round((end.getTime() - start.getTime()) / DAY))
-  // Gün bazlı fiyat varsa o gün için onu, yoksa standart fiyatı kullan.
-  const special = new Map(
-    (dayPrices ?? []).filter(d => d.listingModelKey === option.listingModelKey).map(d => [d.date, d.price]),
-  )
-  const priceOn = (offset: number) => special.get(toISODate(new Date(start.getTime() + offset * DAY))) ?? option.price
-  const sumDays = (count: number) => {
-    const list = Array.from({ length: count }, (_, i) => priceOn(i))
-    return { total: list.reduce((a, b) => a + b, 0), unitPrice: list.every(p => p === list[0]) ? (list[0] ?? option.price) : null }
-  }
-  switch (option.listingModelKey) {
-    case 'hourly': {
-      if (!startTime || !endTime) return null
-      const hours = (minutesOf(endTime) - minutesOf(startTime)) / 60
-      if (hours <= 0) return null
-      const perHour = priceOn(0)
-      const total = perHour === option.price ? hourlyRentalTotal(hours, perHour, hourPrices) : hours * perHour
-      return { unit: 'hour', count: hours, total, unitPrice: total === hours * perHour ? perHour : null }
-    }
-    case 'daily':
-      return { unit: 'day', count: nights + 1, ...sumDays(nights + 1) }
-    case 'overnight':
-      return nights > 0 ? { unit: 'night', count: nights, ...sumDays(nights) } : null
-    case 'weekly_charter': {
-      const weeks = Math.max(1, Math.ceil(nights / 7))
-      return { unit: 'week', count: weeks, total: weeks * option.price, unitPrice: option.price }
-    }
-    default:
-      return null
-  }
+  return estimateRental(option, toISODate(start), toISODate(end), startTime, endTime, dayPrices, hourPrices)
 }
 
 /** İstanbul ilanının süreye özel fiyatları (yoksa null). */
@@ -111,7 +83,7 @@ export const parseDate = (v: string | null | undefined) => {
   const date = new Date(y!, m! - 1, d!)
   return Number.isNaN(date.getTime()) ? null : date
 }
-const parseTime = (v: string | null | undefined) => (v && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null)
+const parseTime = (v: string | null | undefined) => (isClock(v) ? v : null)
 
 export function parseCheckoutParams(sp: Record<string, string | undefined>): CheckoutParams {
   const guests = Number(sp.guests)
@@ -143,32 +115,36 @@ export const TIME_OPTIONS = Array.from({ length: 29 }, (_, i) => {
   return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`
 })
 
-/** Saatlik ilanın saat kuralı: İstanbul'da yalnız tam saatler; her ilanda kaptanın en kısa turu. */
-export interface HourRules {
-  times: readonly string[]
-  minHours: number | null
+/** Saatlik ilanın saat kuralı: teknenin tur saatleri ve en kısa tur; güne göre dolu ve geçmiş saatler çıkar. */
+export interface HourRules extends TourDay {
+  /** O günün dolu dakikaları (seçilen gün yoksa boş). */
+  busy: Array<[number, number]>
+  /** Bugün için: bu dakikadan sonraki başlangıçlar. */
+  after: number
 }
 
-export function hourRulesOf(rules: Record<string, unknown> | null): HourRules {
-  return {
-    times: isIstanbulBoat(rules) ? TIME_OPTIONS.filter(t => t.endsWith(':00')) : TIME_OPTIONS,
-    minHours: minRentalHours(rules),
-  }
+export const hourRulesOf = (rules: Record<string, unknown> | null): HourRules => ({ ...tourDayOf(rules), busy: [], after: -1 })
+
+/** Seçilen günün saatleri: başka turlar, kapalı saatler ve (bugünse) geçen saatler düşülür. */
+export function rulesForDay(r: HourRules, day: Date | null, blocked: readonly BlockedRange[]): HourRules {
+  if (!day) return r
+  const iso = toISODate(day)
+  const now = turkeyNow()
+  return { ...r, busy: busyMinutes(iso, blocked), after: iso === now.day ? now.minutes : iso < now.day ? Infinity : -1 }
 }
 
-/** Seçilen başlangıca göre bitiş saatleri: kaptanın en kısa turundan kısa olanlar listelenmez. */
+/** Seçilen başlangıca göre bitiş saatleri; gece yarısından sonrakiler ertesi güne aittir ("01:00"). */
 export function endTimesFor(r: HourRules, start: string | null): string[] {
-  const from = minutesOf(start ?? r.times[0]!)
-  return r.times.filter(t => minutesOf(t) > from && minutesOf(t) - from >= (r.minHours ?? 0) * 60)
+  return start ? tourEnds(r, clockMinutes(start), r.busy).map(clockOf) : []
 }
 
 /** Sonuna en kısa tur sığan başlangıç saatleri. */
 export function startTimesFor(r: HourRules): string[] {
-  return r.times.filter(t => endTimesFor(r, t).length > 0)
+  return tourStarts(r, r.busy, r.after).map(clockOf)
 }
 
 export function hoursAreValid(r: HourRules, start: string | null, end: string | null): boolean {
-  return !!start && !!end && r.times.includes(start) && endTimesFor(r, start).includes(end)
+  return !!start && !!end && startTimesFor(r).includes(start) && endTimesFor(r, start).includes(end)
 }
 
 /** Başlangıç değişince artık uymayan bitiş saati silinir. */
@@ -176,8 +152,31 @@ export function withStartTime<T extends { startTime: string | null; endTime: str
   return { ...v, startTime: start, endTime: start && !hoursAreValid(r, start, v.endTime) ? null : v.endTime }
 }
 
-/** Aramadan gelen saatlik kiralama saatleri ("10:00"–"14:00"): ikisi de seçenek listesinde ve sıralı olmalı. */
+interface TimedTrip {
+  range: { start: Date | null; end: Date | null }
+  startTime: string | null
+  endTime: string | null
+}
+
+/** Gün ya da doluluk değişince o güne uymayan saatler silinir. */
+export function fitTimes<T extends TimedTrip>(trip: T, hours: HourRules | null, blocked: readonly BlockedRange[]): T {
+  if (!hours || !trip.startTime || !trip.range.start) return trip
+  const day = rulesForDay(hours, trip.range.start, blocked)
+  if (!startTimesFor(day).includes(trip.startTime)) return { ...trip, startTime: null, endTime: null }
+  return trip.endTime && !endTimesFor(day, trip.startTime).includes(trip.endTime) ? { ...trip, endTime: null } : trip
+}
+
+/** Takvimde seçilebilecek günler (Türkiye saatiyle). Saatlikte bir gün ancak hiç saati kalmadıysa kapalıdır. */
+export function calendarLimits(hours: HourRules | null, blocked: readonly BlockedRange[]) {
+  const now = turkeyNow()
+  const from = parseDate(now.day)!
+  if (hours) return { from, isFull: (day: Date) => startTimesFor(rulesForDay(hours, day, blocked)).length === 0 }
+  // Günlük kiralama sabah başlar: o saat geçtiyse bugün seçilemez.
+  if (now.minutes >= clockMinutes(DAY_RENTAL_START)) from.setDate(from.getDate() + 1)
+  return { from, blocked: [...blocked] }
+}
+
+/** Aramadan gelen saatlik kiralama saatleri ("22:00"–"02:00" gece turudur). İlana uymuyorsa ilanda yeniden seçilir. */
 export function readTimes(from?: string | null, to?: string | null): { from: string; to: string } | null {
-  if (!from || !to || !TIME_OPTIONS.includes(from) || !TIME_OPTIONS.includes(to)) return null
-  return minutesOf(to) > minutesOf(from) ? { from, to } : null
+  return isClock(from) && isClock(to) && from !== to ? { from, to } : null
 }
