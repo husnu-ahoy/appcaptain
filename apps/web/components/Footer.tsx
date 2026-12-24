@@ -22,7 +22,6 @@ const COLUMNS = [
       { label: 'about', href: '/hakkimizda' },
       { label: 'why', href: '/neden-ahoy' },
       { label: 'careers', href: '/kariyer' },
-      { label: 'press', href: '#' },
       { label: 'contact', href: '/iletisim' },
     ],
   },
