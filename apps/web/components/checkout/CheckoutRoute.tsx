@@ -45,7 +45,7 @@ export default async function CheckoutRoute({
     Object.entries(searchParams).map(([k, v]) => [k, typeof v === 'string' ? v : undefined])
   )
   return (
-    <PageMessages locale={locale} names={['boat', 'trip', 'checkout', 'offers']}>
+    <PageMessages locale={locale} names={['boat', 'trip', 'checkout', 'offers', 'phone']}>
       <CheckoutClient boat={boat} search={search} />
     </PageMessages>
   )

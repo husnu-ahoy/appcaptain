@@ -6,9 +6,11 @@ import { useEffect, useId, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { Loader2, X } from 'lucide-react'
+import PhoneInput from '@/components/sh/PhoneInput'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { INTL_LOCALE, type Locale } from '@/i18n/config'
 import { requestGiftCard } from '@/lib/api'
+import { countryName, internationalPhone, phoneFromStored } from '@/lib/phone'
 import { supabase } from '@/lib/supabase'
 import { GIFT_DESIGNS, GiftDesignCard, type GiftDesignId } from './giftDesigns'
 
@@ -27,6 +29,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  */
 export default function GiftCardForm() {
   const t = useTranslations('giftCard')
+  const phoneT = useTranslations('phone')
   const locale = useLocale()
   const tl = (n: number) => money(n, locale)
   const ids = useId()
@@ -38,7 +41,7 @@ export default function GiftCardForm() {
   const [message, setMessage] = useState('')
   const [senderName, setSenderName] = useState('')
   const [senderEmail, setSenderEmail] = useState('')
-  const [senderPhone, setSenderPhone] = useState('')
+  const [senderPhone, setSenderPhone] = useState(() => phoneFromStored(''))
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [reference, setReference] = useState('')
@@ -78,6 +81,7 @@ export default function GiftCardForm() {
     if (recipientEmail.trim() && !EMAIL.test(recipientEmail.trim())) return t('checkRecipientsEmailAddress')
     if (senderName.trim().length < 2) return t('enterName')
     if (!EMAIL.test(senderEmail.trim())) return t('checkEmailAddressWe')
+    if (senderPhone.national.trim() && !internationalPhone(senderPhone)) return phoneT('invalid', { country: countryName(senderPhone.country, locale) })
     return null
   }
 
@@ -102,7 +106,7 @@ export default function GiftCardForm() {
           message: message.trim() || undefined,
           senderName: senderName.trim(),
           senderEmail: senderEmail.trim(),
-          senderPhone: senderPhone.trim() || undefined,
+          senderPhone: internationalPhone(senderPhone) ?? undefined,
         },
         captcha.token,
       )
@@ -244,7 +248,12 @@ export default function GiftCardForm() {
         <input className="sh-gc-input" type="email" inputMode="email" placeholder={t('email')} aria-label={t('email')} value={senderEmail} maxLength={254} autoComplete="email" onChange={e => setSenderEmail(e.target.value)} />
       </div>
       <div className="sh-gc-row sh-gc-row--half">
-        <input className="sh-gc-input" type="tel" inputMode="tel" placeholder={t('phoneOptional')} aria-label={t('phoneOptional')} value={senderPhone} maxLength={20} autoComplete="tel" onChange={e => setSenderPhone(e.target.value)} />
+        <div>
+          <label className="sh-gc-phone-label" htmlFor={`${ids}-phone`}>
+            {t('phoneOptional')}
+          </label>
+          <PhoneInput id={`${ids}-phone`} className="sh-ph--box" optional value={senderPhone} onChange={setSenderPhone} />
+        </div>
       </div>
 
       {captcha.widget}

@@ -81,6 +81,7 @@ interface Props {
 
 export default function CheckoutClient({ boat, search }: Props) {
   const t = useTranslations('checkout')
+  const phoneT = useTranslations('phone')
   const boatT = useTranslations('boat')
   const offersT = useTranslations('offers')
   const locale = useLocale()
@@ -225,7 +226,7 @@ export default function CheckoutClient({ boat, search }: Props) {
       if (form.name.trim().length < 2) e.name = t('errors.name')
       if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = t('errors.email')
       if (!form.phone.national.trim()) e.phone = t('errors.phone')
-      else if (!internationalPhone(form.phone)) e.phone = t('errors.phoneInvalid', { country: countryName(form.phone.country, locale) })
+      else if (!internationalPhone(form.phone)) e.phone = phoneT('invalid', { country: countryName(form.phone.country, locale) })
     }
     if (n === last && !agree) e.agree = t('errors.agree')
     setErrors(e)

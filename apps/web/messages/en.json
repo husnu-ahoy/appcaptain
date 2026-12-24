@@ -1557,6 +1557,13 @@
       "cancelWeather": "If the wind or sea is not suitable for sailing, the captain puts safety first and may change the route or suggest moving the date. If you cannot agree, you can write to the AhoyBoat support team."
     }
   },
+  "phone": {
+    "country": "Country code: {country} {dial}",
+    "search": "Search country or code",
+    "countries": "Countries",
+    "none": "No results",
+    "invalid": "This number does not look valid for {country}. Check the country code and the number."
+  },
   "checkout": {
     "meta": {
       "title": "Complete your booking — AhoyBoat"
@@ -1589,7 +1596,6 @@
       "name": "Your full name must be at least 2 characters.",
       "email": "Enter a valid e-mail address.",
       "phone": "Enter your phone number.",
-      "phoneInvalid": "This number does not look valid for {country}. Check the country code and the number.",
       "agree": "You need to accept the terms to continue.",
       "network": "There was a connection error. Please try again.",
       "failed": "Your booking request could not be sent. Please try again.",
@@ -1642,10 +1648,6 @@
       "email": "E-mail",
       "emailPlaceholder": "name@example.com",
       "phone": "Phone",
-      "phoneCountry": "Country code: {country} {dial}",
-      "phoneSearch": "Search country or code",
-      "phoneCountries": "Countries",
-      "phoneNone": "No results",
       "messageTitle": "Your message to the captain (optional)",
       "messageHint": "Share what the captain should know about your trip and route.",
       "message": "Your message to the captain",

@@ -1557,6 +1557,13 @@
       "cancelWeather": "Rüzgâr ya da deniz seyre uygun değilse kaptan güvenliği esas alır; rotayı değiştirebilir ya da tarihi kaydırmayı önerebilir. Anlaşamazsanız AhoyBoat destek ekibine yazabilirsin."
     }
   },
+  "phone": {
+    "country": "Ülke kodu: {country} {dial}",
+    "search": "Ülke ya da kod ara",
+    "countries": "Ülkeler",
+    "none": "Sonuç yok",
+    "invalid": "Bu numara {country} için geçerli görünmüyor. Ülke kodunu ve numarayı kontrol et."
+  },
   "checkout": {
     "meta": {
       "title": "Rezervasyonu tamamla — AhoyBoat"
@@ -1589,7 +1596,6 @@
       "name": "Ad soyad en az 2 karakter olmalı.",
       "email": "Geçerli bir e-posta adresi gir.",
       "phone": "Telefon numaranı yaz.",
-      "phoneInvalid": "Bu numara {country} için geçerli görünmüyor. Ülke kodunu ve numarayı kontrol et.",
       "agree": "Devam etmek için koşulları kabul etmelisin.",
       "network": "Bağlantı hatası oluştu. Lütfen tekrar dene.",
       "failed": "Rezervasyon oluşturulamadı",
@@ -1642,10 +1648,6 @@
       "email": "E-posta",
       "emailPlaceholder": "ornek@eposta.com",
       "phone": "Telefon",
-      "phoneCountry": "Ülke kodu: {country} {dial}",
-      "phoneSearch": "Ülke ya da kod ara",
-      "phoneCountries": "Ülkeler",
-      "phoneNone": "Sonuç yok",
       "messageTitle": "Kaptana mesajın (isteğe bağlı)",
       "messageHint": "Kaptanın teknesi ve rotan hakkında bilmesi gerekenleri paylaş.",
       "message": "Kaptana mesajın",

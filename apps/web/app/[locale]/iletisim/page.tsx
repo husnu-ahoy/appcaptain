@@ -79,7 +79,7 @@ export default async function IletisimPage({ params }: LocaleProps) {
             </ul>
           </div>
           <div className="sh-ct-write-form">
-            <PageMessages locale={locale} names={['contact']}>
+            <PageMessages locale={locale} names={['contact', 'phone']}>
               <ContactForm />
             </PageMessages>
           </div>

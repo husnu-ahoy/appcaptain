@@ -68,6 +68,9 @@
 .sh-gc-input, .sh-gc-textarea { width: 100%; border: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px #2A2A3A; font-family: var(--sh-sans); font-size: 16px; color: var(--sh-ink); transition: box-shadow 0.15s ease; }
 .sh-gc-input { height: 52px; padding: 0 16px; }
 .sh-gc-textarea { min-height: 160px; padding: 14px 16px; line-height: 1.5; resize: vertical; }
+.sh-gc-phone-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--sh-ink); }
+.sh-gc-row .sh-ph--box { box-shadow: inset 0 0 0 1.5px #2A2A3A; }
+.sh-gc-row .sh-ph--box:focus-within { box-shadow: inset 0 0 0 2px var(--sh-navy); }
 .sh-gc-input:focus, .sh-gc-textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--sh-navy); }
 .sh-gc-input::placeholder, .sh-gc-textarea::placeholder { color: #8A847E; }
 .sh-gc-hint { margin-top: 8px; font-size: 14px; line-height: 1.5; color: #6B655F; }

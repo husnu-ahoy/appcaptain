@@ -78,7 +78,7 @@ export default async function GiftCardPage({ params }: LocaleProps) {
 
       <section className="sh-gc-main" aria-label={t('giftCardRequest')}>
         <div className="sh-gc-col">
-          <PageMessages locale={locale} names={['giftCard']}>
+          <PageMessages locale={locale} names={['giftCard', 'phone']}>
             <GiftCardForm />
           </PageMessages>
         </div>

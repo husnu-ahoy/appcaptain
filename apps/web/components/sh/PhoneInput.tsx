@@ -24,8 +24,23 @@ function Flag({ code, flags }: { code: string; flags: FlagSet | null }) {
 }
 
 /** Telefon numarası: solda bayraklı ülke kodu seçici, sağda o ülkenin biçimiyle numara. */
-export default function PhoneInput({ id, value, onChange, invalid }: { id: string; value: PhoneValue; onChange: (v: PhoneValue) => void; invalid?: boolean }) {
-  const t = useTranslations('checkout.info')
+export default function PhoneInput({
+  id,
+  value,
+  onChange,
+  invalid,
+  optional,
+  className,
+}: {
+  id: string
+  value: PhoneValue
+  onChange: (v: PhoneValue) => void
+  invalid?: boolean
+  optional?: boolean
+  /** Alanın kendi kutusu yoksa çerçeve sınıfı: "sh-ph--box". */
+  className?: string
+}) {
+  const t = useTranslations('phone')
   const locale = useLocale()
   const [flags, setFlags] = useState<FlagSet | null>(null)
   const [open, setOpen] = useState(false)
@@ -108,14 +123,14 @@ export default function PhoneInput({ id, value, onChange, invalid }: { id: strin
   const dial = `+${getCountryCallingCode(value.country)}`
 
   return (
-    <div className="sh-ph" ref={box}>
+    <div className={className ? `sh-ph ${className}` : 'sh-ph'} ref={box}>
       <button
         type="button"
         ref={toggle}
         className="sh-ph-country"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={t('phoneCountry', { country: countryName(value.country, locale), dial })}
+        aria-label={t('country', { country: countryName(value.country, locale), dial })}
         onClick={() => (open ? setOpen(false) : show())}
       >
         <Flag code={value.country} flags={flags} />
@@ -129,7 +144,7 @@ export default function PhoneInput({ id, value, onChange, invalid }: { id: strin
         type="tel"
         inputMode="tel"
         autoComplete="tel-national"
-        required
+        required={!optional}
         aria-invalid={invalid || undefined}
         placeholder={phoneExample(value.country)}
         maxLength={30}
@@ -148,8 +163,8 @@ export default function PhoneInput({ id, value, onChange, invalid }: { id: strin
               aria-autocomplete="list"
               aria-controls={listId}
               aria-activedescendant={shown[active] ? `${listId}-${shown[active].code}` : undefined}
-              aria-label={t('phoneSearch')}
-              placeholder={t('phoneSearch')}
+              aria-label={t('search')}
+              placeholder={t('search')}
               autoComplete="off"
               value={query}
               onChange={e => {
@@ -172,8 +187,8 @@ export default function PhoneInput({ id, value, onChange, invalid }: { id: strin
               }}
             />
           </div>
-          <ul className="sh-ph-list" role="listbox" id={listId} ref={list} aria-label={t('phoneCountries')}>
-            {shown.length === 0 && <li className="is-empty">{t('phoneNone')}</li>}
+          <ul className="sh-ph-list" role="listbox" id={listId} ref={list} aria-label={t('countries')}>
+            {shown.length === 0 && <li className="is-empty">{t('none')}</li>}
             {shown.map((c, i) => (
               <li
                 key={c.code}

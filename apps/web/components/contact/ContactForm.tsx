@@ -6,8 +6,10 @@ import type { Translate } from '@/i18n/messages'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Loader2 } from 'lucide-react'
 import DolphinMascot from '@/components/sh/DolphinMascot'
+import PhoneInput from '@/components/sh/PhoneInput'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { sendSupportMessage } from '@/lib/api'
+import { countryName, internationalPhone, phoneFromStored } from '@/lib/phone'
 import { supabase } from '@/lib/supabase'
 
 /** Talebin konusu ekibin panelinde hep Türkçe yazar; sayfadaki adlar dil dosyasından gelir. */
@@ -27,11 +29,12 @@ const MESSAGE_MAX = 2000
 /** /iletisim formu: destek talebi açar (API: POST /admin/support/tickets, bot koruması "support"). */
 export default function ContactForm() {
   const t = useTranslations('contact')
+  const phoneT = useTranslations('phone')
   const locale = useLocale()
   const ids = useId()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState(() => phoneFromStored(''))
   const [topic, setTopic] = useState<string>('')
   const [message, setMessage] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
@@ -57,6 +60,7 @@ export default function ContactForm() {
   function validate(): string | null {
     if (name.trim().length < 2) return t('enterName')
     if (!EMAIL.test(email.trim())) return t('checkEmailAddressWe')
+    if (phone.national.trim() && !internationalPhone(phone)) return phoneT('invalid', { country: countryName(phone.country, locale) })
     if (!topic) return t('chooseTopic')
     if (message.trim().length < 10) return t('writeMessageLittleMore')
     return null
@@ -75,7 +79,7 @@ export default function ContactForm() {
         {
           name: name.trim(),
           email: email.trim(),
-          phone: phone.trim() || undefined,
+          phone: internationalPhone(phone) ?? undefined,
           subject: `${TICKET_TOPICS[topic]} · İletişim formu`,
           message: message.trim(),
         },
@@ -127,12 +131,12 @@ export default function ContactForm() {
           <span>{t('email')}</span>
           <input type="email" inputMode="email" value={email} maxLength={254} autoComplete="email" onChange={e => setEmail(e.target.value)} />
         </label>
-        <label className="sh-ct-field">
+        <div className="sh-ct-field">
           <span>
-            {t.rich('phoneOptional', { em: c => <em>{c}</em> })}
+            <label htmlFor={`${ids}-phone`}>{t.rich('phoneOptional', { em: c => <em>{c}</em> })}</label>
           </span>
-          <input type="tel" inputMode="tel" value={phone} maxLength={20} autoComplete="tel" onChange={e => setPhone(e.target.value)} />
-        </label>
+          <PhoneInput id={`${ids}-phone`} className="sh-ph--box" optional value={phone} onChange={setPhone} />
+        </div>
         <label className="sh-ct-field">
           <span>{t('topic')}</span>
           <select value={topic} onChange={e => setTopic(e.target.value)} aria-describedby={`${ids}-topic-hint`}>
