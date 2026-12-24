@@ -21,38 +21,66 @@ import { LocationPicker, toOurPlace, type OurPlace } from "@ahoy/ui";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError, uploadToStorage } from "../../lib/api";
-import { Button, Checkbox, Field, FieldError, Icon, Input, Label, Select, Textarea } from "../ds";
+import { DateField } from "@ahoy/ui/panel/date-picker";
+import { todayYmd } from "@ahoy/ui/panel/dates";
+import { Button, Field, FieldError, Icon, Input, Label, Select, Textarea } from "../ds";
+import { checkPhone, PhoneField, phoneExample, phoneFromStored, useCountryNames } from "../forms/PhoneField";
 import { ChipInput } from "./ChipInput";
 import {
+  BoxList,
+  DurationPicker,
+  IdeaChips,
+  MoneyInput,
+  PickChips,
+  PickTiles,
+  Reveal,
+  Stepper,
+  TimesPicker,
+  TwoWay,
+} from "./fields";
+import {
   ChoiceTiles,
-  LinesField,
   SectionTitle,
   StepShell,
   ToggleTile,
   UploadDropzone,
 } from "./form-utils";
+import {
+  ACCESSIBILITY_OPTIONS,
+  CANCELLATION_SENTENCES,
+  CANCELLATION_TEXT,
+  EQUIPMENT_OPTIONS,
+  EXCLUDED_OPTIONS,
+  GUEST_QUESTIONS,
+  highlightIdeas,
+  INCLUDED_OPTIONS,
+  keywordIdeas,
+  KNOW_OPTIONS,
+  LANGUAGE_OPTIONS,
+  NOT_ALLOWED_OPTIONS,
+  SEASON_NAMES,
+  TIER_PRESETS,
+  TO_BRING_OPTIONS,
+} from "./suggestions";
 
-const INCLUDED_SUGGESTIONS = ["Kaptan", "Yakıt", "Ekipman", "Sigorta", "Atıştırmalık", "Su"];
-const EXCLUDED_SUGGESTIONS = ["Ulaşım", "Öğle yemeği", "Kişisel harcamalar", "Bahşiş"];
-const TO_BRING_SUGGESTIONS = ["Güneş kremi", "Havlu", "Yüzme kıyafeti", "Fotoğraf makinesi"];
-const NOT_ALLOWED_SUGGESTIONS = ["Evcil hayvan", "Cam şişe", "Sigara (iç mekanda)", "Alkol"];
-
-const MIN_AGE_OPTIONS = ["", "0", "6", "8", "10", "12", "16", "18"];
+const MIN_AGES = [6, 8, 10, 12, 16, 18];
+const CHILD_DISCOUNTS = [0, 10, 20, 25, 50, 100];
 
 const TICKET_TYPE_OPTIONS: { value: string; label: string }[] = [
-  { value: "" as const, label: "Belirtilmedi" },
+  { value: "", label: "Belirtilmedi" },
   { value: "mobile", label: "Mobil bilet" },
   { value: "printed", label: "Baskılı bilet" },
   { value: "both", label: "Her ikisi de" },
 ];
 
-const ACCESSIBILITY_OPTIONS = [
-  "Tekerlekli sandalye erişimi",
-  "İşitme engelli uyumlu",
-  "Görme engelli uyumlu",
-  "Bebek arabası uygun",
-  "Yaşlı/hareket kısıtlı uyumlu",
-];
+const DIFFICULTY_TEXT: Record<ExperienceDifficultyLevel, string> = {
+  [ExperienceDifficultyLevel.EASY]: "Herkes katılabilir",
+  [ExperienceDifficultyLevel.MEDIUM]: "Biraz hareket ister",
+  [ExperienceDifficultyLevel.HARD]: "İyi kondisyon ister",
+  [ExperienceDifficultyLevel.EXPERT]: "Deneyim şart",
+};
+
+const uniqueNumbers = (list: number[]) => [...new Set(list)].sort((a, b) => a - b);
 
 export interface ExperienceStepProps {
   experience: ExperienceDTO;
@@ -250,6 +278,7 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
         <Label>Başlık *</Label>
         <Input
           value={title}
+          placeholder="Örn. Bodrum gün batımı yelken turu"
           onChange={(e) => setTitle(e.target.value)}
           maxLength={120}
           error={!!errFor("title")}
@@ -260,19 +289,11 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
         </p>
       </Field>
       <Field>
-        <Label>Referans kodu</Label>
-        <Input
-          value={referenceCode}
-          onChange={(e) => setReferenceCode(e.target.value)}
-          maxLength={40}
-          placeholder="Örn. EXP-1234 (opsiyonel — dahili takip için)"
-        />
-      </Field>
-      <Field>
         <Label>Kısa açıklama *</Label>
         <Textarea
           rows={3}
           value={shortDescription}
+          placeholder="Deneyimini bir iki cümleyle anlat."
           onChange={(e) => setShortDescription(e.target.value)}
           error={!!errFor("shortDescription")}
         />
@@ -286,6 +307,7 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
         <Textarea
           rows={6}
           value={fullDescription}
+          placeholder="Gün nasıl geçiyor? Nereden başlıyor, nerede mola veriliyor, misafiri neler bekliyor?"
           onChange={(e) => setFullDescription(e.target.value)}
           error={!!errFor("fullDescription")}
         />
@@ -294,22 +316,35 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
           {fullLen} / 5000{fullLen < 100 ? " (en az 100)" : ""}
         </p>
       </Field>
-      <div>
-        <LinesField
-          label="Öne çıkanlar"
-          hint="Deneyimini özel kılan 3-5 madde yaz."
-          value={highlights}
-          onChange={setHighlights}
-          required
-        />
-        <FieldError>{errFor("highlights")}</FieldError>
-      </div>
-      <LinesField
+      <BoxList
+        title="Öne çıkanlar"
+        hint="Deneyimini özel kılan 3-5 madde. Her kutuya bir madde yaz ya da alttaki hazır cümlelere dokun."
+        required
+        value={highlights}
+        onChange={setHighlights}
+        ideas={highlightIdeas(experience.category)}
+        placeholders={["Örn. Sakin koylarda yüzme molası", "Örn. Teknede ikram", "Örn. Gün batımını denizden izleme"]}
+        error={errFor("highlights")}
+      />
+      <ChipInput
         label="Anahtar kelimeler"
-        hint="Müşterilerin seni bulmasına yardımcı etiketler (örn. tekne turu, yelken, Çeşme)."
+        description="Misafirlerin seni bulmasına yardımcı olur. Hazır kelimelere dokun ya da kendin yaz."
+        placeholder="Örn. Çeşme, yelken…"
         value={keywords}
         onChange={setKeywords}
+        suggestions={keywordIdeas(experience.category)}
       />
+      <Reveal label="Referans kodu ekle (kendi takibin için)" open={!!experience.referenceCode}>
+        <Field>
+          <Label>Referans kodu</Label>
+          <Input
+            value={referenceCode}
+            onChange={(e) => setReferenceCode(e.target.value)}
+            maxLength={40}
+            placeholder="Örn. EXP-1234"
+          />
+        </Field>
+      </Reveal>
     </StepShell>
   );
 }
@@ -320,81 +355,125 @@ export function IncludedInfoStep({ experience, onSaved, onNext }: ExperienceStep
   const [toBring, setToBring] = useState(experience.toBring);
   const [notAllowed, setNotAllowed] = useState(experience.notAllowed);
   const [knowBeforeYouGo, setKnowBeforeYouGo] = useState(experience.knowBeforeYouGo);
-  const [emergencyContactPhone, setEmergencyContactPhone] = useState(
-    experience.emergencyContactPhone ?? ""
-  );
+  const [phone, setPhone] = useState(() => phoneFromStored(experience.emergencyContactPhone));
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [profilePhone, setProfilePhone] = useState<string | null>(null);
+  const countryName = useCountryNames();
   const [difficultyLevel, setDifficultyLevel] = useState(experience.difficultyLevel ?? "");
   const { saving, error, fieldErrors, save } = useStepSave(ExperienceStep.INCLUDED_INFO);
 
+  // "Profilimdeki numarayı kullan" düğmesi için; gelmezse düğme görünmez.
+  useEffect(() => {
+    api
+      .getProfile()
+      .then((res) => setProfilePhone(res.profile?.phone ?? null))
+      .catch(() => {});
+  }, []);
+
+  function handleSave() {
+    let emergencyContactPhone: string | null = null;
+    if (phone.national.trim()) {
+      const check = checkPhone(phone, countryName);
+      if (!check.ok) {
+        setPhoneError(check.error);
+        document.getElementById("acil-telefon")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      emergencyContactPhone = check.value;
+    }
+    void save(
+      experience.id,
+      {
+        included,
+        notIncluded,
+        toBring,
+        notAllowed,
+        knowBeforeYouGo,
+        emergencyContactPhone,
+        difficultyLevel: difficultyLevel || null,
+      },
+      (next) => {
+        onSaved(next);
+        onNext();
+      }
+    );
+  }
+
   return (
-    <StepShell title="Dahil / Hariç / Bilgilendirme" error={error} fieldErrors={fieldErrors}
+    <StepShell
+      title="Dahil / Hariç / Bilgilendirme"
+      description="Uyanlara dokun; listede yoksa kendin ekle."
+      error={error}
+      fieldErrors={fieldErrors}
       footer={
-        <Button size="lg"
-          onClick={() =>
-            void save(
-              experience.id,
-              {
-                included,
-                notIncluded,
-                toBring,
-                notAllowed,
-                knowBeforeYouGo,
-                emergencyContactPhone: emergencyContactPhone || null,
-                difficultyLevel: difficultyLevel || null,
-              },
-              (next) => { onSaved(next); onNext(); }
-            )
-          }
-          disabled={saving}
-        >
+        <Button size="lg" onClick={handleSave} disabled={saving}>
           {saving ? "Kaydediliyor…" : "Kaydet ve ilerle"}
         </Button>
       }
     >
-      <ChipInput
-        label="Fiyata dahil olanlar"
-        description="Bilet fiyatına dahil olan her şeyi ekle"
-        placeholder="Örn. Kaptan, Yakıt, Sigorta…"
+      <PickTiles
+        title="Fiyata dahil olanlar"
+        required
+        options={INCLUDED_OPTIONS}
         value={included}
         onChange={setIncluded}
-        required
-        suggestions={INCLUDED_SUGGESTIONS}
+        placeholder="Örn. Meyve tabağı"
       />
-      <ChipInput
-        label="Fiyata dahil olmayanlar"
-        description="Ayrıca ödenmesi gereken şeyler"
-        placeholder="Örn. Ulaşım, Öğle yemeği…"
+      <PickTiles
+        title="Fiyata dahil olmayanlar"
+        hint="Misafirin ayrıca ödeyeceği şeyler."
+        options={EXCLUDED_OPTIONS}
         value={notIncluded}
         onChange={setNotIncluded}
-        suggestions={EXCLUDED_SUGGESTIONS}
+        placeholder="Örn. Otopark"
       />
-      <ChipInput
-        label="Getirmeniz gerekenler"
-        description="Katılımcıların yanında getirmesi gerekenler"
-        placeholder="Örn. Güneş kremi, Havlu…"
+      <PickTiles
+        title="Misafir yanında ne getirsin?"
+        options={TO_BRING_OPTIONS}
         value={toBring}
         onChange={setToBring}
-        suggestions={TO_BRING_SUGGESTIONS}
+        placeholder="Örn. Deniz ayakkabısı"
       />
-      <ChipInput
-        label="İzin verilmeyenler"
-        description="Katılımcıların yapmaması gerekenler"
-        placeholder="Örn. Evcil hayvan, Cam şişe…"
+      <PickTiles
+        title="İzin verilmeyenler"
+        options={NOT_ALLOWED_OPTIONS}
         value={notAllowed}
         onChange={setNotAllowed}
-        suggestions={NOT_ALLOWED_SUGGESTIONS}
+        placeholder="Örn. Drone"
       />
-      <ChipInput
-        label="Gitmeden bilinmesi gerekenler"
-        description="Önemli uyarılar ve bilgiler"
-        placeholder="Örn. Deniz tutması için ilaç alın…"
+      <PickTiles
+        title="Gitmeden bilinmesi gerekenler"
+        wide
+        options={KNOW_OPTIONS}
         value={knowBeforeYouGo}
         onChange={setKnowBeforeYouGo}
+        placeholder="Örn. Teknede tuvalet yok."
       />
-      <Field>
-        <Label>Acil durum telefonu</Label>
-        <Input value={emergencyContactPhone} onChange={(e) => setEmergencyContactPhone(e.target.value)} />
-      </Field>
+      <section id="acil-telefon">
+        <SectionTitle optional hint="Ülke kodunu seç, numarayı yaz. Sitede herkese açık gösterilmez.">
+          Acil durum telefonu
+        </SectionTitle>
+        <PhoneField
+          value={phone}
+          error={!!phoneError}
+          onChange={(next) => {
+            setPhone(next);
+            setPhoneError(null);
+          }}
+        />
+        <FieldError>{phoneError}</FieldError>
+        <div className="cp-exp-phonehelp mt-4">
+          {phoneExample(phone.country) ? (
+            <span className="cp-hint">Örnek: {phoneExample(phone.country)!.international}</span>
+          ) : null}
+          {profilePhone && !phone.national ? (
+            <button type="button" className="cp-chip" onClick={() => setPhone(phoneFromStored(profilePhone))}>
+              <Icon name="phone" className="cp-icon--sm" />
+              Profilimdeki numarayı kullan
+            </button>
+          ) : null}
+        </div>
+      </section>
       <section>
         <SectionTitle>Zorluk seviyesi</SectionTitle>
         <ChoiceTiles<ExperienceDifficultyLevel | "">
@@ -402,10 +481,11 @@ export function IncludedInfoStep({ experience, onSaved, onNext }: ExperienceStep
           value={difficultyLevel as ExperienceDifficultyLevel | ""}
           onChange={(v) => setDifficultyLevel(v)}
           options={[
-            { value: "" as const, label: "Belirtilmedi" },
+            { value: "" as const, label: "Belirtilmedi", description: "Sitede gösterilmez" },
             ...Object.entries(EXPERIENCE_DIFFICULTY_LEVEL_LABELS).map(([key, label]) => ({
               value: key as ExperienceDifficultyLevel,
               label,
+              description: DIFFICULTY_TEXT[key as ExperienceDifficultyLevel],
             })),
           ]}
         />
@@ -415,7 +495,7 @@ export function IncludedInfoStep({ experience, onSaved, onNext }: ExperienceStep
 }
 
 export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepProps) {
-  const [durationMinutes, setDurationMinutes] = useState(String(experience.durationMinutes));
+  const [durationMinutes, setDurationMinutes] = useState(experience.durationMinutes);
   const [meetingPoint, setMeetingPoint] = useState(experience.meetingPoint);
   const [meetingPointLat, setMeetingPointLat] = useState(
     experience.meetingPointLat != null ? String(experience.meetingPointLat) : ""
@@ -427,9 +507,9 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
   const [isSameEndPoint, setIsSameEndPoint] = useState(experience.isSameEndPoint);
   const [endPoint, setEndPoint] = useState(experience.endPoint);
   const [languages, setLanguages] = useState(experience.languages.length ? experience.languages : ["Türkçe"]);
-  const [minParticipants, setMinParticipants] = useState(String(experience.minParticipants));
-  const [maxParticipants, setMaxParticipants] = useState(String(experience.maxParticipants));
-  const [minAge, setMinAge] = useState(experience.minAge != null ? String(experience.minAge) : "");
+  const [minParticipants, setMinParticipants] = useState(experience.minParticipants);
+  const [maxParticipants, setMaxParticipants] = useState(experience.maxParticipants);
+  const [minAge, setMinAge] = useState(experience.minAge ?? 0);
   const [ticketType, setTicketType] = useState(experience.ticketType ?? "");
   const [requiredEquipment, setRequiredEquipment] = useState(experience.requiredEquipment);
   const [accessibilityInfo, setAccessibilityInfo] = useState(experience.accessibilityInfo ?? "");
@@ -437,7 +517,11 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
     experience.accessibilityOptions
   );
   const [pickupOffered, setPickupOffered] = useState(experience.pickupOffered);
-  const [pickupAreas, setPickupAreas] = useState(experience.pickupAreas ?? "");
+  // Tek metin olarak saklanır; ekranda her bölge ayrı etiket.
+  const [pickupAreas, setPickupAreas] = useState(() =>
+    (experience.pickupAreas ?? "").split(/[,\n]/).map((a) => a.trim()).filter(Boolean)
+  );
+  const [pickupPaid, setPickupPaid] = useState(!!experience.pickupFee);
   const [pickupFee, setPickupFee] = useState(
     experience.pickupFee != null ? String(experience.pickupFee) : ""
   );
@@ -455,21 +539,15 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
       .catch(() => {});
   }, []);
 
-  function toggleAccessibility(option: string) {
-    setAccessibilityOptions((prev) =>
-      prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option]
-    );
-  }
-
   return (
-    <StepShell title="Lojistik" error={error} fieldErrors={fieldErrors}
+    <StepShell title="Lojistik" description="Ne zaman, nerede, kaç kişiyle?" error={error} fieldErrors={fieldErrors}
       footer={
         <Button size="lg"
           onClick={() =>
             void save(
               experience.id,
               {
-                durationMinutes: Number(durationMinutes),
+                durationMinutes,
                 meetingPoint,
                 meetingPointLat: meetingPointLat ? Number(meetingPointLat) : null,
                 meetingPointLng: meetingPointLng ? Number(meetingPointLng) : null,
@@ -477,16 +555,16 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
                 isSameEndPoint,
                 endPoint: isSameEndPoint ? "" : endPoint,
                 languages,
-                minParticipants: Number(minParticipants),
-                maxParticipants: Number(maxParticipants),
-                minAge: minAge ? Number(minAge) : null,
+                minParticipants,
+                maxParticipants,
+                minAge: minAge || null,
                 ticketType: ticketType || null,
                 requiredEquipment,
                 accessibilityInfo: accessibilityInfo || null,
                 accessibilityOptions,
                 pickupOffered,
-                pickupAreas: pickupAreas || null,
-                pickupFee: pickupFee ? Number(pickupFee) : null,
+                pickupAreas: pickupAreas.join(", ") || null,
+                pickupFee: pickupPaid && pickupFee ? Number(pickupFee) : null,
               },
               (next) => { onSaved(next); onNext(); }
             )
@@ -497,15 +575,12 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
         </Button>
       }
     >
-      <Field>
-        <Label>Süre (dakika) *</Label>
-        <Input type="number" value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} />
-      </Field>
+      <DurationPicker value={durationMinutes} onChange={setDurationMinutes} />
+      <TimesPicker value={meetingTime} onChange={setMeetingTime} />
       <Field>
         <Label>Buluşma noktası *</Label>
         <p className="cp-exp-help">
-          Haritadan konum ara, tıkla veya işaretçiyi sürükle. Seçtiğin nokta katılımcılara
-          gösterilir.
+          Haritada ara, dokun ya da işaretçiyi sürükle. Seçtiğin nokta misafirlere gösterilir.
         </p>
         <LocationPicker
           apiKey={googleMapsApiKey}
@@ -526,106 +601,144 @@ export function LogisticsStep({ experience, onSaved, onNext }: ExperienceStepPro
         <Input
           value={meetingPoint}
           onChange={(e) => setMeetingPoint(e.target.value)}
-          placeholder="Buluşma noktası adı / açıklaması"
+          placeholder="Örn. Bodrum Marina, ana giriş kapısı"
           className="mt-2"
         />
       </Field>
-      <Field>
-        <Label>Buluşma saati *</Label>
-        <Input value={meetingTime} onChange={(e) => setMeetingTime(e.target.value)} placeholder="örn. 10:00" />
-      </Field>
-      <Field>
-        <Checkbox
-          checked={isSameEndPoint}
-          onChange={(e) => setIsSameEndPoint(e.target.checked)}
-          label="Buluşma ve bitiş noktası aynı"
-        />
-      </Field>
+      <TwoWay
+        title="Deneyim nerede bitiyor?"
+        value={isSameEndPoint}
+        onChange={setIsSameEndPoint}
+        yes="Buluşma noktasında"
+        no="Başka bir yerde"
+      />
       {!isSameEndPoint ? (
         <Field>
           <Label>Bitiş noktası</Label>
           <Input
             value={endPoint}
             onChange={(e) => setEndPoint(e.target.value)}
-            placeholder="Deneyimin sona erdiği konum"
+            placeholder="Örn. Yalıkavak Marina girişi"
           />
         </Field>
       ) : null}
-      <Field>
-        <Checkbox
-          checked={pickupOffered}
-          onChange={(e) => setPickupOffered(e.target.checked)}
-          label="Otelden alış (pickup) hizmeti sunuyorum"
-        />
-      </Field>
+      <TwoWay
+        title="Misafiri otelinden alıyor musun?"
+        value={pickupOffered}
+        onChange={setPickupOffered}
+        yes="Evet, alıyorum"
+        no="Hayır"
+      />
       {pickupOffered ? (
-        <div className="cp-exp-grid grid gap-4 sm:grid-cols-2">
-          <Field>
-            <Label>Hizmet bölgeleri / oteller</Label>
-            <Textarea
-              rows={2}
-              value={pickupAreas}
-              onChange={(e) => setPickupAreas(e.target.value)}
-              placeholder="Örn. Bodrum merkez otelleri, Gümbet…"
-            />
-          </Field>
-          <Field>
-            <Label>Ek ücret (varsa)</Label>
-            <Input type="number" min="0" step="0.01" value={pickupFee} onChange={(e) => setPickupFee(e.target.value)} />
-          </Field>
+        <div className="cp-exp-sub">
+          <ChipInput
+            label="Aldığın bölgeler ya da oteller"
+            placeholder="Örn. Gümbet, Bodrum merkez…"
+            value={pickupAreas}
+            onChange={setPickupAreas}
+          />
+          <TwoWay
+            title="Otelden alış ücretli mi?"
+            value={pickupPaid}
+            onChange={setPickupPaid}
+            yes="Ek ücretli"
+            no="Fiyata dahil"
+          />
+          {pickupPaid ? (
+            <MoneyInput ariaLabel="Otelden alış ücreti" placeholder="Örn. 500" value={pickupFee} onChange={setPickupFee} />
+          ) : null}
         </div>
       ) : null}
-      <LinesField label="Diller" value={languages} onChange={setLanguages} required />
-      <div className="cp-exp-grid grid gap-4 sm:grid-cols-2">
-        <Field>
-          <Label>Min katılımcı *</Label>
-          <Input type="number" value={minParticipants} onChange={(e) => setMinParticipants(e.target.value)} />
-        </Field>
-        <Field>
-          <Label>Maks katılımcı (grup büyüklüğü) *</Label>
-          <Input type="number" value={maxParticipants} onChange={(e) => setMaxParticipants(e.target.value)} />
-        </Field>
-      </div>
-      <div className="cp-exp-grid grid gap-4 sm:grid-cols-2">
-        <Field>
-          <Label>Minimum yaş</Label>
-          <Select value={minAge} onChange={(e) => setMinAge(e.target.value)}>
-            {MIN_AGE_OPTIONS.map((age) => (
-              <option key={age || "none"} value={age}>
-                {age === "" ? "Yaş sınırı yok" : `${age}+`}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field>
-          <Label>Bilet türü</Label>
-          <Select value={ticketType} onChange={(e) => setTicketType(e.target.value)}>
-            {TICKET_TYPE_OPTIONS.map((opt) => (
-              <option key={opt.value || "none"} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
-      <LinesField label="Gerekli ekipman / beceriler" value={requiredEquipment} onChange={setRequiredEquipment} />
+      <PickTiles
+        title="Diller"
+        hint="Deneyimi hangi dillerde anlatabiliyorsun?"
+        required
+        options={LANGUAGE_OPTIONS}
+        value={languages}
+        onChange={setLanguages}
+        addLabel="Başka dil"
+        placeholder="Örn. Japonca"
+      />
       <section>
-        <SectionTitle>Erişilebilirlik seçenekleri</SectionTitle>
+        <SectionTitle hint="En az sayıya ulaşılmazsa deneyim yapılmayabilir; en çok sayı grubun üst sınırıdır.">
+          Kaç kişi katılabilir? <span className="cp-label-req">*</span>
+        </SectionTitle>
         <div className="grid gap-3 sm:grid-cols-2">
-          {ACCESSIBILITY_OPTIONS.map((option) => (
-            <ToggleTile
-              key={option}
-              on={accessibilityOptions.includes(option)}
-              onToggle={() => toggleAccessibility(option)}
-              label={option}
-            />
-          ))}
+          <Stepper
+            label="En az"
+            unit="kişi"
+            min={1}
+            max={500}
+            value={minParticipants}
+            onChange={(n) => {
+              setMinParticipants(n);
+              if (n > maxParticipants) setMaxParticipants(n);
+            }}
+          />
+          <Stepper
+            label="En çok"
+            unit="kişi"
+            min={1}
+            max={500}
+            value={maxParticipants}
+            onChange={(n) => {
+              setMaxParticipants(n);
+              if (n < minParticipants) setMinParticipants(n);
+            }}
+          />
         </div>
       </section>
-      <Field>
-        <Label>Ek erişilebilirlik notu</Label>
-        <Textarea rows={3} value={accessibilityInfo} onChange={(e) => setAccessibilityInfo(e.target.value)} />
-      </Field>
+      <section>
+        <SectionTitle>En küçük yaş</SectionTitle>
+        <PickChips<number>
+          ariaLabel="En küçük yaş"
+          value={minAge}
+          onChange={setMinAge}
+          options={uniqueNumbers([0, ...MIN_AGES, experience.minAge ?? 0]).map((age) => ({
+            value: age,
+            label: age ? `${age}+` : "Yaş sınırı yok",
+          }))}
+        />
+      </section>
+      <section>
+        <SectionTitle>Bilet türü</SectionTitle>
+        <ChoiceTiles<string>
+          columns={2}
+          ariaLabel="Bilet türü"
+          value={ticketType}
+          onChange={setTicketType}
+          options={TICKET_TYPE_OPTIONS}
+        />
+      </section>
+      <PickTiles
+        title="Gerekli ekipman ve beceriler"
+        optional
+        options={EQUIPMENT_OPTIONS}
+        value={requiredEquipment}
+        onChange={setRequiredEquipment}
+        placeholder="Örn. Dalış bilgisayarı"
+      />
+      <PickTiles
+        title="Erişilebilirlik"
+        optional
+        wide
+        custom={false}
+        options={ACCESSIBILITY_OPTIONS}
+        value={accessibilityOptions}
+        onChange={setAccessibilityOptions}
+      />
+      <Reveal label="Erişilebilirlik notu ekle" open={!!experience.accessibilityInfo}>
+        <Field>
+          <Label>Erişilebilirlik notu</Label>
+          <Textarea
+            rows={3}
+            maxLength={1000}
+            value={accessibilityInfo}
+            onChange={(e) => setAccessibilityInfo(e.target.value)}
+            placeholder="Örn. Tekneye iki basamakla çıkılıyor."
+          />
+        </Field>
+      </Reveal>
       <CustomerInfoFieldBuilder experience={experience} onSaved={onSaved} />
     </StepShell>
   );
@@ -638,122 +751,183 @@ function CustomerInfoFieldBuilder({
   experience: ExperienceDTO;
   onSaved: (next: ExperienceDTO) => void;
 }) {
+  const [adding, setAdding] = useState(false);
   const [label, setLabel] = useState("");
   const [fieldType, setFieldType] = useState<CustomerInfoFieldType>(CustomerInfoFieldType.TEXT);
   const [required, setRequired] = useState(false);
-  const [options, setOptions] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [removingId, setRemovingId] = useState<string | null>(null);
+  const [options, setOptions] = useState<string[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const fields = experience.customerInfoFields;
+
+  /** Tek istek: bitince liste sunucudan geldiği gibi yenilenir. */
+  async function run(key: string, failure: string, call: () => Promise<{ items: ExperienceDTO["customerInfoFields"] }>) {
+    setBusy(key);
+    setError(null);
+    try {
+      const { items } = await call();
+      onSaved({ ...experience, customerInfoFields: items });
+      return true;
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : failure);
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const remove = (id: string) =>
+    run(id, "Soru silinemedi", () => api.removeExperienceCustomerInfoField(experience.id, id));
 
   async function handleAdd() {
     if (label.trim().length < 2) {
-      setError("Alan adı en az 2 karakter olmalı");
+      setError("Sorunun adı en az 2 karakter olmalı");
       return;
     }
-    setBusy(true);
-    setError(null);
-    try {
-      const { items } = await api.addExperienceCustomerInfoField(experience.id, {
+    if (fieldType === CustomerInfoFieldType.DROPDOWN && options.length < 2) {
+      setError("En az iki seçenek ekle");
+      return;
+    }
+    const ok = await run("new", "Soru eklenemedi", () =>
+      api.addExperienceCustomerInfoField(experience.id, {
         label: label.trim(),
         fieldType,
         required,
-        options:
-          fieldType === CustomerInfoFieldType.DROPDOWN
-            ? options.split(",").map((o) => o.trim()).filter(Boolean)
-            : [],
-      });
-      onSaved({ ...experience, customerInfoFields: items });
-      setLabel("");
-      setOptions("");
-      setRequired(false);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Alan eklenemedi");
-    } finally {
-      setBusy(false);
-    }
+        options: fieldType === CustomerInfoFieldType.DROPDOWN ? options : [],
+      })
+    );
+    if (!ok) return;
+    setLabel("");
+    setOptions([]);
+    setRequired(false);
+    setFieldType(CustomerInfoFieldType.TEXT);
+    setAdding(false);
   }
 
-  async function handleRemove(fieldId: string) {
-    setRemovingId(fieldId);
-    setError(null);
-    try {
-      const { items } = await api.removeExperienceCustomerInfoField(experience.id, fieldId);
-      onSaved({ ...experience, customerInfoFields: items });
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Alan silinemedi");
-    } finally {
-      setRemovingId(null);
-    }
-  }
+  const own = fields.filter((f) => !GUEST_QUESTIONS.some((q) => q.label === f.label));
 
   return (
-    <Field>
-      <Label>Müşteriden istenecek ek bilgiler</Label>
-      <p className="cp-exp-help">
-        Rezervasyon sırasında müşteriden istenecek özel alanlar (ör. pasaport no, diyet kısıtlaması).
-      </p>
-      {experience.customerInfoFields.length > 0 ? (
-        <ul className="cp-list cp-exp-items mb-4">
-          {experience.customerInfoFields.map((f) => (
-            <li key={f.id} className="cp-exp-item flex items-center justify-between gap-3">
-              <span className="min-w-0">
-                {f.label}{" "}
-                <span className="cp-exp-faint">
-                  ({CUSTOMER_INFO_FIELD_TYPE_LABELS[f.fieldType]}
-                  {f.required ? ", zorunlu" : ""})
+    <section>
+      <SectionTitle optional hint="Rezervasyonda sorulur. Yalnız gerçekten ihtiyaç duyduğun bilgiyi seç.">
+        Misafirden istenecek bilgiler
+      </SectionTitle>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {GUEST_QUESTIONS.map((q) => {
+          const current = fields.find((f) => f.label === q.label);
+          return (
+            <ToggleTile
+              key={q.label}
+              on={!!current}
+              disabled={busy !== null}
+              label={q.label}
+              onToggle={() =>
+                void (current
+                  ? remove(current.id)
+                  : run(q.label, "Soru eklenemedi", () =>
+                      api.addExperienceCustomerInfoField(experience.id, {
+                        label: q.label,
+                        fieldType: q.fieldType,
+                        required: false,
+                        options: q.options ?? [],
+                      })
+                    ))
+              }
+            />
+          );
+        })}
+        {!adding ? (
+          <button type="button" className="cp-exp-tile cp-exp-tile--add" onClick={() => setAdding(true)}>
+            <Icon name="plus" className="cp-icon--sm" />
+            Kendi sorunu ekle
+          </button>
+        ) : null}
+      </div>
+      {own.length > 0 ? (
+        <div className="mt-4">
+          <ul className="cp-list cp-exp-items">
+            {own.map((f) => (
+              <li key={f.id} className="cp-exp-item flex items-center justify-between gap-3">
+                <span className="min-w-0">
+                  {f.label}{" "}
+                  <span className="cp-exp-faint">
+                    ({CUSTOMER_INFO_FIELD_TYPE_LABELS[f.fieldType]}
+                    {f.required ? ", zorunlu" : ""})
+                  </span>
                 </span>
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                icon="trash-2"
-                disabled={removingId === f.id}
-                onClick={() => void handleRemove(f.id)}
-              />
-            </li>
-          ))}
-        </ul>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  icon="trash-2"
+                  aria-label={`${f.label}: sil`}
+                  disabled={busy !== null}
+                  onClick={() => void remove(f.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Alan adı (ör. Pasaport No)" />
-        <Select value={fieldType} onChange={(e) => setFieldType(e.target.value as CustomerInfoFieldType)}>
-          {Object.entries(CUSTOMER_INFO_FIELD_TYPE_LABELS).map(([key, l]) => (
-            <option key={key} value={key}>
-              {l}
-            </option>
-          ))}
-        </Select>
-      </div>
-      {fieldType === CustomerInfoFieldType.DROPDOWN ? (
-        <Input
-          className="mt-3"
-          value={options}
-          onChange={(e) => setOptions(e.target.value)}
-          placeholder="Seçenekler (virgülle ayır)"
-        />
+      {adding ? (
+        <div className="cp-exp-sub mt-4">
+          <Field>
+            <Label>Sorun</Label>
+            <Input
+              autoFocus
+              maxLength={120}
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder="Örn. Ayakkabı numaran"
+            />
+          </Field>
+          <section>
+            <SectionTitle>Misafir nasıl cevaplasın?</SectionTitle>
+            <ChoiceTiles<CustomerInfoFieldType>
+              columns={2}
+              ariaLabel="Cevap türü"
+              value={fieldType}
+              onChange={setFieldType}
+              options={[
+                { value: CustomerInfoFieldType.TEXT, label: "Yazarak" },
+                { value: CustomerInfoFieldType.DROPDOWN, label: "Seçenekten seçerek" },
+                { value: CustomerInfoFieldType.DATE, label: "Tarih seçerek" },
+                { value: CustomerInfoFieldType.FILE, label: "Dosya yükleyerek" },
+              ]}
+            />
+          </section>
+          {fieldType === CustomerInfoFieldType.DROPDOWN ? (
+            <ChipInput
+              label="Seçenekler"
+              placeholder="Örn. Evet, Hayır…"
+              value={options}
+              onChange={setOptions}
+              suggestions={["Evet", "Hayır"]}
+            />
+          ) : null}
+          <TwoWay title="Cevap zorunlu mu?" value={required} onChange={setRequired} yes="Zorunlu" no="İsteğe bağlı" />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" size="sm" icon="plus" disabled={busy !== null} onClick={() => void handleAdd()}>
+              {busy === "new" ? "Ekleniyor…" : "Soruyu ekle"}
+            </Button>
+            <button type="button" className="cp-link" onClick={() => setAdding(false)}>
+              Vazgeç
+            </button>
+          </div>
+        </div>
       ) : null}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <Checkbox checked={required} onChange={(e) => setRequired(e.target.checked)} label="Zorunlu alan" />
-        <Button variant="secondary" size="sm" icon="plus" disabled={busy} onClick={() => void handleAdd()}>
-          {busy ? "Ekleniyor…" : "Alan Ekle"}
-        </Button>
-      </div>
       <FieldError>{error}</FieldError>
-    </Field>
+    </section>
   );
 }
 
 export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps) {
   const [basePrice, setBasePrice] = useState(String(experience.basePrice || ""));
   const [pricingType, setPricingType] = useState(experience.pricingType);
-  const [childDiscountPercent, setChildDiscountPercent] = useState(
-    experience.childDiscountPercent != null ? String(experience.childDiscountPercent) : ""
-  );
+  const [childDiscountPercent, setChildDiscountPercent] = useState(experience.childDiscountPercent ?? 0);
+  const perGroup = pricingType === ExperiencePricingType.PER_GROUP;
   const { saving, error, fieldErrors, save } = useStepSave(ExperienceStep.PRICING);
 
   return (
-    <StepShell title="Fiyatlandırma" error={error} fieldErrors={fieldErrors}
+    <StepShell title="Fiyatlandırma" description="Tüm fiyatlar Türk lirası (₺) olarak gösterilir." error={error} fieldErrors={fieldErrors}
       footer={
         <Button size="lg"
           onClick={() =>
@@ -764,7 +938,7 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
                 // Every price on Ahoy is in Turkish lira.
                 currency: "TRY",
                 pricingType,
-                childDiscountPercent: childDiscountPercent ? Number(childDiscountPercent) : null,
+                childDiscountPercent: childDiscountPercent || null,
                 currencyLocked: false,
                 displayCurrency: null,
               },
@@ -777,16 +951,6 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
         </Button>
       }
     >
-      <div className="cp-exp-grid grid gap-4 sm:grid-cols-2">
-        <Field>
-          <Label>Temel fiyat *</Label>
-          <Input type="number" min="0" step="0.01" value={basePrice} onChange={(e) => setBasePrice(e.target.value)} />
-        </Field>
-        <Field>
-          <Label>Para birimi</Label>
-          <Input value="Türk lirası (₺)" readOnly disabled />
-        </Field>
-      </div>
       <section>
         <SectionTitle>
           Fiyatlandırma tipi <span className="cp-label-req">*</span>
@@ -799,19 +963,40 @@ export function PricingStep({ experience, onSaved, onNext }: ExperienceStepProps
           options={Object.entries(EXPERIENCE_PRICING_TYPE_LABELS).map(([key, label]) => ({
             value: key as ExperiencePricingType,
             label,
+            description:
+              key === ExperiencePricingType.PER_GROUP
+                ? "Kaç kişi gelirse gelsin tek fiyat"
+                : "Fiyat katılan kişi sayısıyla çarpılır",
           }))}
         />
       </section>
-      <Field>
-        <Label>Çocuk indirimi (%)</Label>
-        <Input
-          type="number"
-          min="0"
-          max="100"
-          value={childDiscountPercent}
-          onChange={(e) => setChildDiscountPercent(e.target.value)}
+      <section>
+        <SectionTitle>
+          {perGroup ? "Grup fiyatı" : "Kişi başı fiyat"} <span className="cp-label-req">*</span>
+        </SectionTitle>
+        <MoneyInput
+          ariaLabel={perGroup ? "Grup fiyatı" : "Kişi başı fiyat"}
+          placeholder="Örn. 1.500"
+          suffix={perGroup ? "/ grup" : "/ kişi"}
+          value={basePrice}
+          onChange={setBasePrice}
         />
-      </Field>
+      </section>
+      {/* Grup fiyatında site çocuk indirimini uygulamaz (web: experienceFormat). */}
+      {!perGroup ? (
+        <section>
+          <SectionTitle>Çocuk indirimi</SectionTitle>
+          <PickChips<number>
+            ariaLabel="Çocuk indirimi"
+            value={childDiscountPercent}
+            onChange={setChildDiscountPercent}
+            options={uniqueNumbers([...CHILD_DISCOUNTS, experience.childDiscountPercent ?? 0]).map((p) => ({
+              value: p,
+              label: p === 0 ? "İndirim yok" : p === 100 ? "Çocuklar ücretsiz" : `%${p}`,
+            }))}
+          />
+        </section>
+      ) : null}
       <SeasonalPricingBuilder experience={experience} onSaved={onSaved} />
     </StepShell>
   );
@@ -828,13 +1013,14 @@ function SeasonalPricingBuilder({
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [price, setPrice] = useState("");
+  const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleAdd() {
     if (!startDate || !endDate || !price) {
-      setError("Tarih aralığı ve fiyat gerekli");
+      setError("Başlangıç, bitiş ve fiyatı seç");
       return;
     }
     setBusy(true);
@@ -851,6 +1037,7 @@ function SeasonalPricingBuilder({
       setStartDate("");
       setEndDate("");
       setPrice("");
+      setAdding(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Kural eklenemedi");
     } finally {
@@ -872,11 +1059,10 @@ function SeasonalPricingBuilder({
   }
 
   return (
-    <Field>
-      <Label>Sezonluk fiyat kuralları</Label>
-      <p className="cp-exp-help">
-        Belirli tarih aralıkları için farklı bir fiyat tanımla (ör. yüksek sezon).
-      </p>
+    <section>
+      <SectionTitle optional hint="Belirli tarihlerde farklı bir fiyat uygula (örn. yüksek sezon, bayram).">
+        Sezon fiyatları
+      </SectionTitle>
       {experience.seasonalPricingRules.length > 0 ? (
         <ul className="cp-list cp-exp-items mb-4">
           {experience.seasonalPricingRules.map((r) => (
@@ -885,12 +1071,13 @@ function SeasonalPricingBuilder({
                 {r.label ? `${r.label}: ` : ""}
                 {new Date(r.startDate).toLocaleDateString("tr-TR")} –{" "}
                 {new Date(r.endDate).toLocaleDateString("tr-TR")} —{" "}
-                <span className="cp-exp-strong">{r.price.toLocaleString("tr-TR")}</span>
+                <span className="cp-exp-strong">{r.price.toLocaleString("tr-TR")} ₺</span>
               </span>
               <Button
                 variant="ghost"
                 size="icon"
                 icon="trash-2"
+                aria-label="Sezon fiyatını sil"
                 disabled={removingId === r.id}
                 onClick={() => void handleRemove(r.id)}
               />
@@ -898,19 +1085,64 @@ function SeasonalPricingBuilder({
           ))}
         </ul>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Etiket (ör. Yüksek Sezon)" />
-        <Input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Fiyat" />
-        <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-      </div>
-      <div className="mt-4">
-        <Button variant="secondary" size="sm" icon="plus" disabled={busy} onClick={() => void handleAdd()}>
-          {busy ? "Ekleniyor…" : "Kural Ekle"}
-        </Button>
-      </div>
+      {adding ? (
+        <div className="cp-exp-sub">
+          <section>
+            <SectionTitle>Dönemin adı</SectionTitle>
+            <PickChips<string>
+              ariaLabel="Dönemin adı"
+              value={label}
+              onChange={(name) => setLabel(name === label ? "" : name)}
+              options={SEASON_NAMES.map((name) => ({ value: name, label: name }))}
+            />
+            <Input
+              className="mt-4"
+              aria-label="Dönemin adı"
+              maxLength={120}
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder="Ya da kendin yaz"
+            />
+          </section>
+          <div className="cp-exp-grid grid gap-4 sm:grid-cols-2">
+            <Field>
+              <Label>Başlangıç</Label>
+              <DateField
+                label="Başlangıç"
+                value={startDate}
+                min={todayYmd()}
+                onChange={(day) => {
+                  setStartDate(day);
+                  if (endDate && day > endDate) setEndDate("");
+                }}
+              />
+            </Field>
+            <Field>
+              <Label>Bitiş</Label>
+              <DateField key={startDate} label="Bitiş" value={endDate} min={startDate || todayYmd()} onChange={setEndDate} />
+            </Field>
+          </div>
+          <section>
+            <SectionTitle>Bu dönemdeki fiyat</SectionTitle>
+            <MoneyInput ariaLabel="Bu dönemdeki fiyat" placeholder="Örn. 2.000" value={price} onChange={setPrice} />
+          </section>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" size="sm" icon="plus" disabled={busy} onClick={() => void handleAdd()}>
+              {busy ? "Ekleniyor…" : "Sezon fiyatını ekle"}
+            </Button>
+            <button type="button" className="cp-link" onClick={() => setAdding(false)}>
+              Vazgeç
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="cp-exp-tile cp-exp-tile--add w-full" onClick={() => setAdding(true)}>
+          <Icon name="plus" className="cp-icon--sm" />
+          Sezon fiyatı ekle
+        </button>
+      )}
       <FieldError>{error}</FieldError>
-    </Field>
+    </section>
   );
 }
 
@@ -923,7 +1155,11 @@ export function CancellationStep({ experience, onSaved, onNext }: ExperienceStep
   const { saving, error, fieldErrors, save } = useStepSave(ExperienceStep.CANCELLATION);
 
   function addTier() {
-    setTiers((prev) => [...prev, { daysBefore: 7, refundPercent: 50 }]);
+    setTiers((prev) => {
+      // Aynı gün iki kez eklenmesin: sıradaki boş kademeyi öner.
+      const free = [7, 3, 1, 14, 30, 0].find((d) => !prev.some((t) => t.daysBefore === d));
+      return [...prev, { daysBefore: free ?? 7, refundPercent: 50 }];
+    });
   }
 
   function updateTier(index: number, patch: Partial<{ daysBefore: number; refundPercent: number }>) {
@@ -974,50 +1210,89 @@ export function CancellationStep({ experience, onSaved, onNext }: ExperienceStep
           options={Object.entries(CANCELLATION_POLICY_LABELS).map(([key, label]) => ({
             value: key as CancellationPolicyType,
             label,
+            description: CANCELLATION_TEXT[key as CancellationPolicyType],
           }))}
         />
       </section>
       {cancellationPolicy === CancellationPolicyType.CUSTOM ? (
         <Field>
           <Label>Özel iptal metni *</Label>
-          <Textarea rows={4} value={cancellationPolicyText} onChange={(e) => setCancellationPolicyText(e.target.value)} />
+          <Textarea
+            rows={4}
+            maxLength={2000}
+            value={cancellationPolicyText}
+            onChange={(e) => setCancellationPolicyText(e.target.value)}
+            placeholder="Koşullarını yaz ya da alttaki cümlelere dokun."
+          />
+          <IdeaChips
+            label="Dokun, metne eklensin:"
+            ideas={CANCELLATION_SENTENCES.filter((line) => !cancellationPolicyText.includes(line))}
+            onPick={(line) => setCancellationPolicyText((text) => (text.trim() ? `${text.trim()} ${line}` : line))}
+          />
         </Field>
       ) : null}
-      <Field>
-        <Label>Zaman dilimli iptal kesinti tablosu</Label>
-        <p className="cp-exp-help">
-          “Tur tarihinden X gün öncesine kadar %Y iade” şeklinde birden fazla kademe ekleyebilirsin.
-        </p>
-        {tiers.map((tier, i) => (
-          <div key={i} className="cp-exp-tier mb-4 flex flex-wrap items-center gap-2">
-            {/* Telefonda cümle iki satıra bölünür: "7 gün öncesine kadar %" / "100 iade" */}
-            <span className="flex items-center gap-2">
-              <Input
-                type="number"
-                min="0"
-                value={tier.daysBefore}
-                onChange={(e) => updateTier(i, { daysBefore: Number(e.target.value) })}
-              />
-              <span className="cp-exp-inline">gün öncesine kadar %</span>
-            </span>
-            <span className="flex flex-1 items-center gap-2">
-              <Input
-                type="number"
-                min="0"
-                max="100"
-                value={tier.refundPercent}
-                onChange={(e) => updateTier(i, { refundPercent: Number(e.target.value) })}
-                className="cp-exp-tier-pct"
-              />
-              <span className="cp-exp-inline">iade</span>
-              <Button variant="ghost" size="icon" icon="trash-2" onClick={() => removeTier(i)} className="ml-auto" />
-            </span>
+      <section>
+        <SectionTitle optional hint="İptal ne kadar erken olursa o kadar çok iade etmek istiyorsan kullan.">
+          Kademeli iade
+        </SectionTitle>
+        {tiers.length === 0 ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {TIER_PRESETS.map((preset) => (
+              <button key={preset.label} type="button" className="cp-exp-tile" onClick={() => setTiers(preset.tiers)}>
+                <span>{preset.label}</span>
+                {preset.tiers.map((t) => (
+                  <span key={t.daysBefore} className="cp-exp-tile-text">
+                    {t.daysBefore} gün önce: %{t.refundPercent}
+                  </span>
+                ))}
+              </button>
+            ))}
           </div>
-        ))}
-        <Button variant="secondary" size="sm" icon="plus" onClick={addTier}>
-          Kademe Ekle
-        </Button>
-      </Field>
+        ) : (
+          <ul className="space-y-3">
+            {tiers.map((tier, i) => (
+              <li key={i} className="cp-exp-tier">
+                <Select
+                  aria-label={`${i + 1}. kademe: ne zamana kadar`}
+                  value={String(tier.daysBefore)}
+                  onChange={(e) => updateTier(i, { daysBefore: Number(e.target.value) })}
+                >
+                  {uniqueNumbers([0, 1, 2, 3, 5, 7, 10, 14, 21, 30, 60, tier.daysBefore]).map((d) => (
+                    <option key={d} value={d}>
+                      {d === 0 ? "Son 24 saat" : `En geç ${d} gün önce`}
+                    </option>
+                  ))}
+                </Select>
+                <Select
+                  aria-label={`${i + 1}. kademe: iade oranı`}
+                  value={String(tier.refundPercent)}
+                  onChange={(e) => updateTier(i, { refundPercent: Number(e.target.value) })}
+                >
+                  {uniqueNumbers([0, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100, tier.refundPercent])
+                    .reverse()
+                    .map((p) => (
+                      <option key={p} value={p}>
+                        {p === 0 ? "İade yok" : `%${p} iade`}
+                      </option>
+                    ))}
+                </Select>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  icon="trash-2"
+                  aria-label={`${i + 1}. kademeyi sil`}
+                  onClick={() => removeTier(i)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4">
+          <Button variant="secondary" size="sm" icon="plus" onClick={addTier}>
+            Kademe ekle
+          </Button>
+        </div>
+      </section>
     </StepShell>
   );
 }
@@ -1176,7 +1451,7 @@ export function MediaStep({ experience, onSaved }: ExperienceStepProps) {
 
       <Field>
         <Label>Video URL (opsiyonel)</Label>
-        <Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://..." />
+        <Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="Örn. https://www.youtube.com/watch?v=…" />
       </Field>
 
     </StepShell>

@@ -2,50 +2,10 @@
 
 import type { ValidationFieldError } from "@ahoy/shared";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Alert, Button, Field, Icon, Label, PageHeader, Textarea } from "../ds";
+import { Alert, Button, Icon, PageHeader } from "../ds";
 import { useWizardChrome } from "@ahoy/boat-wizard/focus";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
-
-/** Textarea where each non-empty line becomes a list item. */
-export function LinesField({
-  label,
-  hint,
-  value,
-  onChange,
-  rows = 4,
-  required,
-}: {
-  label: string;
-  hint?: string;
-  value: string[];
-  onChange: (value: string[]) => void;
-  rows?: number;
-  required?: boolean;
-}) {
-  const text = value.join("\n");
-  return (
-    <Field>
-      <Label>
-        {label}
-        {required ? " *" : ""}
-      </Label>
-      {hint ? <p className="cp-exp-help">{hint}</p> : null}
-      <Textarea
-        rows={rows}
-        value={text}
-        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
-          const lines = e.target.value
-            .split("\n")
-            .map((l: string) => l.trim())
-            .filter(Boolean);
-          onChange(lines);
-        }}
-        placeholder="Her satıra bir madde yazın"
-      />
-    </Field>
-  );
-}
 
 // ─── Sihirbaz çerçevesi (tekne sihirbazının @ahoy/boat-wizard/focus görünümünün kaptan paneli karşılığı) ───
 
@@ -215,10 +175,12 @@ export function ToggleTile({
   onToggle,
   label,
   className,
+  disabled,
 }: {
   on: boolean;
   onToggle: () => void;
   label: string;
+  disabled?: boolean;
   className?: string;
 }) {
   return (
@@ -226,6 +188,7 @@ export function ToggleTile({
       type="button"
       role="checkbox"
       aria-checked={on}
+      disabled={disabled}
       onClick={onToggle}
       className={cx("cp-exp-tile", on && "is-active", className)}
     >

@@ -4,9 +4,11 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   getCountries,
   getCountryCallingCode,
+  getExampleNumber,
   parsePhoneNumberFromString,
   type CountryCode,
 } from "libphonenumber-js";
+import examples from "libphonenumber-js/mobile/examples";
 import { Icon } from "../ds";
 
 /**
@@ -30,6 +32,13 @@ export function phoneFromStored(stored: string | null | undefined): PhoneValue {
   const parsed = parsePhoneNumberFromString(text, DEFAULT_COUNTRY);
   if (parsed?.country) return { country: parsed.country, national: parsed.formatNational() };
   return { country: DEFAULT_COUNTRY, national: text };
+}
+
+/** Seçili ülkenin örnek cep numarası: kutunun içinde ve altındaki satırda gösterilir. */
+export function phoneExample(country: CountryCode): { national: string; international: string } | null {
+  if (country === "TR") return { national: "532 123 45 67", international: "+90 532 123 45 67" };
+  const example = getExampleNumber(country, examples);
+  return example ? { national: example.formatNational(), international: example.formatInternational() } : null;
 }
 
 export type PhoneCheck = { ok: true; value: string } | { ok: false; error: string };
@@ -205,7 +214,7 @@ export function PhoneField({
         className="cp-input"
         aria-invalid={error || undefined}
         aria-label="Telefon numarası"
-        placeholder={value.country === "TR" ? "532 123 45 67" : undefined}
+        placeholder={phoneExample(value.country)?.national}
         maxLength={30}
         value={value.national}
         onChange={(e) => changeNumber(e.target.value)}

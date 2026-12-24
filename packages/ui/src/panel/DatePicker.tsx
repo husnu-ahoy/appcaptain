@@ -34,7 +34,7 @@ function MonthPicker({
 }) {
   const today = todayYmd();
   const [cursor, setCursor] = useState(() => {
-    const [y, m] = parts(start || end || today);
+    const [y, m] = parts(start || end || (min && min > today ? min : today));
     return { y, m: m - 1 };
   });
   const shift = (n: number) =>

@@ -173,8 +173,70 @@
 .cp-exp-item { padding: 8px 0; font-size: var(--cp-fs-body); line-height: var(--cp-lh-body); }
 
 /* ---------- iptal kademeleri ---------- */
-.cp-exp-tier .cp-input { width: calc(var(--cp-field-h) * 1.75); }
-.cp-exp-tier .cp-input.cp-exp-tier-pct { width: calc(var(--cp-field-h) * 1.5); }
+.cp-exp-tier { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+@media (max-width: 560px) { .cp-exp-tier .cp-input { padding-left: 12px; font-size: var(--cp-fs-body); } .cp-exp-tier .cp-select-wrap select.cp-input { padding-right: 32px; } .cp-exp-tier .cp-select-wrap > .cp-icon { right: 10px; } }
+
+/* ---------- "Kendin ekle" kutusu ve yazma satırı ---------- */
+.cp-exp-tile:disabled { opacity: 0.6; cursor: progress; }
+.cp-exp-tile.cp-exp-tile--add { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; padding-right: 16px; border-style: dashed; color: var(--cp-muted); }
+.cp-exp-tile--add:hover { color: var(--cp-ink); }
+.cp-exp-addrow { display: flex; align-items: center; gap: 8px; }
+.cp-exp-addrow > :first-child { min-width: 0; flex: 1; }
+
+/* ---------- madde kutuları (Öne çıkanlar) ---------- */
+.cp-exp-boxes { display: grid; gap: 12px; }
+.cp-exp-box {
+  display: flex;
+  min-height: var(--cp-field-h);
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 14px;
+  border: 1.5px solid var(--cp-line-strong);
+  border-radius: var(--cp-radius-field);
+  background: var(--cp-surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cp-exp-box:focus-within { border-color: var(--cp-ink); box-shadow: var(--cp-focus-ring); }
+.cp-exp-box:has(input[aria-invalid="true"]) { border-color: var(--cp-tag-danger-fg); }
+.cp-exp-box-no { display: grid; width: 26px; height: 26px; flex-shrink: 0; place-items: center; border-radius: var(--cp-radius-pill); background: var(--cp-fill); color: var(--cp-muted); font-size: var(--cp-fs-small); font-weight: var(--cp-w-strong); }
+.cp-exp-box input { min-width: 0; height: calc(var(--cp-field-h) - 3px); flex: 1; border: 0; background: transparent; color: var(--cp-ink); font-family: var(--cp-font); font-size: var(--cp-fs-strong); outline: none; }
+.cp-exp-box input::placeholder { color: var(--cp-subtle); }
+.cp-exp-box-x { display: grid; width: var(--cp-btn-h-xs); height: var(--cp-btn-h-xs); flex-shrink: 0; place-items: center; border: 0; border-radius: var(--cp-radius-pill); background: transparent; color: var(--cp-muted); cursor: pointer; }
+.cp-exp-box-x:hover { background: var(--cp-fill); color: var(--cp-ink); }
+/* uzun hazır cümleler telefonda taşmasın */
+.cp-chip.cp-exp-idea { max-width: 100%; height: auto; min-height: var(--cp-btn-h-xs); padding-block: 6px; text-align: left; white-space: normal; }
+.cp-exp-idea .cp-icon { flex-shrink: 0; }
+
+/* ---------- süre, yaş, indirim ve saat düğmeleri ---------- */
+.cp-exp-picks .cp-chip, .cp-exp-times .cp-chip { height: var(--cp-btn-h-sm); border-color: var(--cp-line-strong); border-radius: var(--cp-radius-field); }
+.cp-exp-picks .cp-chip[aria-pressed="true"], .cp-exp-times .cp-chip[aria-pressed="true"] { border-color: var(--cp-ink); }
+.cp-exp-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.cp-exp-times .cp-chip { justify-content: center; padding: 0 8px; font-variant-numeric: tabular-nums; }
+.cp-exp-times .cp-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.cp-exp-othertime { max-width: 240px; }
+
+/* ---------- sayaç: − 12 + ---------- */
+.cp-exp-stepper { display: flex; min-height: calc(var(--cp-field-h) + 8px); align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 8px 16px; border: 1px solid var(--cp-line-strong); border-radius: var(--cp-radius-field); font-size: var(--cp-fs-body); }
+.cp-exp-stepper-ctl { display: flex; align-items: center; gap: 6px; }
+.cp-exp-stepper-ctl button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--cp-line-strong); border-radius: var(--cp-radius-pill); background: var(--cp-surface); color: var(--cp-ink); cursor: pointer; }
+.cp-exp-stepper-ctl button:hover:not(:disabled) { border-color: var(--cp-ink); }
+.cp-exp-stepper-ctl button:disabled { opacity: 0.4; cursor: not-allowed; }
+.cp-exp-stepper-ctl button .cp-icon { width: var(--cp-icon-sm); height: var(--cp-icon-sm); }
+.cp-exp-stepper-ctl input { width: 48px; height: 40px; border: 0; border-radius: var(--cp-radius-field); background: transparent; color: var(--cp-ink); font-family: var(--cp-font); font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); font-variant-numeric: tabular-nums; text-align: center; outline: none; }
+.cp-exp-stepper-ctl input:focus { box-shadow: var(--cp-focus-ring); }
+
+/* ---------- ₺ kutusu ---------- */
+.cp-exp-money { position: relative; display: flex; max-width: 320px; align-items: center; gap: 12px; }
+.cp-exp-money > span:first-child { position: absolute; left: 16px; color: var(--cp-muted); font-size: var(--cp-fs-strong); pointer-events: none; }
+.cp-exp-money .cp-input { padding-left: 38px; font-weight: var(--cp-w-strong); }
+.cp-exp-money .cp-input::placeholder { font-weight: var(--cp-w-regular); }
+
+/* ---------- seçime bağlı açılan alanlar, telefon yardımı ---------- */
+.cp-exp-sub { display: grid; gap: 24px; padding: var(--cp-card-pad); border-radius: var(--cp-radius-card); background: var(--cp-bg); border: 1px solid var(--cp-line); }
+.cp-exp-sub > * { min-width: 0; }
+.cp-exp-phonehelp { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.cp-exp-phonehelp .cp-hint { margin: 0; }
+.cp-exp-main .cp-dp-trigger { padding-right: 40px; }
 
 /* ---------- fotoğraf yükleme alanı ---------- */
 .cp-exp-drop {
