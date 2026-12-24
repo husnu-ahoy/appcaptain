@@ -4449,3 +4449,82 @@ body:has(.sh-preview) > :not(main):not(.sh-bk-top):not(.sh-modal-overlay):not(sc
   .sh-home--index .sh-section-head + .sh-rail { margin-top: 0; }
 }
 
+
+/* Ana sayfa, telefon (≤600px): yazı ölçeği bir kademe küçük; başlık, açıklama ve görsel aralıkları tek ritimde (2026-12-24).
+   Ölçek: sayfa başlığı 32 · bölüm başlığı 22 · kart başlığı 16 · gövde 14–15 · küçük 13.
+   Ritim: başlık→açıklama 10 · açıklama→sekme 20 · başlık bloğu→içerik 28 · görsel→kart başlığı 14 · bölüm arası 56. */
+@media (max-width: 600px) {
+  /* kahraman */
+  .sh-home--index .sh-hc-title { font-size: 32px; line-height: 1.08; }
+  .sh-home--index .sh-hc-lede { margin-top: 12px; max-width: 310px; font-size: 15px; line-height: 22px; }
+  .sh-home--index .sh-hero--c .sh-hb-search { margin-top: 24px; }
+  .sh-home--index .sh-hc-places-label { font-size: 13px; }
+  .sh-home--index .sh-hc-places button { font-size: 13.5px; }
+  .sh-home--index .sh-promo-title { font-size: 22px; line-height: 28px; }
+
+  /* bölüm başlıkları */
+  .sh-home--index .sh-h2 { font-size: 22px; line-height: 1.2; }
+  .sh-home--index .sh-sub { margin-top: 10px; font-size: 14.5px; line-height: 21px; }
+  .sh-home--index .sh-section-head { gap: 20px; margin-bottom: 28px; }
+  .sh-home--index .sh-band + .sh-band { padding-top: 68px; }
+
+  /* kartlar */
+  .sh-home--index .sh-tcard-title { margin-top: 14px; font-size: 16px; line-height: 22px; }
+  .sh-home--index .sh-tcard-meta, .sh-home--index .sh-tcard-desc { font-size: 13.5px; line-height: 19px; }
+  .sh-home--index .sh-tcard-back-title { font-size: 16px; }
+
+  /* cashback */
+  .sh-home--index .sh-cash-chip { font-size: 13.5px; }
+  .sh-home--index .sh-cash-title { margin-top: 20px; font-size: 22px; line-height: 28px; }
+  .sh-home--index .sh-cash-desc { margin-top: 14px; font-size: 14px; line-height: 21px; }
+  .sh-home--index .sh-cash .sh-btn { margin-top: 24px; }
+
+  /* lokasyonlar */
+  .sh-home--index .sh-section-head .sh-toggle button { font-size: 14.5px; }
+  .sh-home--index .sh-loc-name, .sh-home--index .sh-loc--lg .sh-loc-name { font-size: 21px; }
+  .sh-home--index .sh-loc-region, .sh-home--index .sh-loc--lg .sh-loc-region { font-size: 14.5px; }
+  .sh-home--index .sh-center { margin-top: 28px; }
+  .sh-home--index .sh-center .sh-btn { font-size: 15px; }
+
+  /* harita ve adımlar */
+  .sh-home--index .sh-steps { margin-top: 24px; }
+  .sh-home--index .sh-step-title { font-size: 16px; line-height: 22px; }
+  .sh-home--index .sh-step-desc { margin-top: 8px; font-size: 14px; line-height: 21px; }
+
+  /* güven bandı */
+  .sh-home--index .sh-disc-title { font-size: 24px; line-height: 30px; }
+  .sh-home--index .sh-disc--trust .sh-disc-desc { margin-top: 14px; font-size: 14.5px; line-height: 21px; }
+  .sh-home--index .sh-disc-trust h3 { font-size: 15px; }
+  .sh-home--index .sh-disc-trust p { margin-top: 6px; font-size: 13px; }
+
+  /* partner yorumları: bağlantının 44px dokunma alanı boşluğa sayılır */
+  .sh-home--index .sh-testi-wrap .sh-section-head { gap: 10px; margin-bottom: 14px; }
+  .sh-home--index .sh-link-arrow { font-size: 14.5px; }
+  .sh-home--index .sh-testi-name { font-size: 15.5px; }
+  .sh-home--index .sh-testi-role { font-size: 13.5px; }
+  .sh-home--index .sh-testi-quote { margin-top: 16px; font-size: 15px; line-height: 21px; }
+  .sh-home--index .sh-testi-num { font-size: 24px; }
+  .sh-home--index .sh-testi-num-desc { font-size: 13px; }
+
+  /* blog: kayan satırın 4px gölge payı başlık boşluğundan düşmesin */
+  .sh-home--index .sh-blog-wrap .sh-section-head { margin-bottom: 32px; }
+  .sh-home--index .sh-post-title { font-size: 16px; line-height: 22px; }
+  .sh-home--index .sh-post-date { font-size: 12.5px; }
+
+  /* popüler aramalar */
+  .sh-home--index .sh-pop-head { gap: 20px; margin-bottom: 28px; }
+  .sh-home--index .sh-pop-head .sh-toggle button { font-size: 14.5px; }
+  .sh-home--index .sh-links-grid b { font-size: 15px; }
+  .sh-home--index .sh-links-grid span { font-size: 13px; }
+  .sh-home--index .sh-pop-wrap .sh-h2 + .sh-sub + .sh-links-grid { margin-top: 28px; }
+  .sh-home--index .sh-pop-block + .sh-pop-block { margin-top: 56px; }
+
+  /* bülten */
+  .sh-home--index .sh-nl-title { font-size: 21px; line-height: 27px; }
+  .sh-home--index .sh-nl-desc { font-size: 14.5px; line-height: 21px; }
+}
+@media (max-width: 380px) {
+  .sh-home--index .sh-hc-title { font-size: 29px; }
+  .sh-home--index .sh-h2 { font-size: 21px; }
+  .sh-home--index .sh-promo-title { font-size: 20px; line-height: 26px; }
+}

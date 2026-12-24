@@ -521,7 +521,7 @@ export function PopularSearches({ destinations }: { destinations?: DestinationCa
         <div className="sh-pop-block">
           <h2 className="sh-h2">{t('rentalTitle')}</h2>
           <p className="sh-sub">{t('rentalSubtitle')}</p>
-          <div className="sh-links-grid" style={{ marginTop: 52 }}>
+          <div className="sh-links-grid">
             {POPULAR_RENTAL_LOCATIONS.map(([city, near], i) => (
               <Link key={`${city}-${i}`} href={cityHref(city)}>
                 <b>{placeName(city, locale)}</b>

@@ -1137,7 +1137,7 @@ a.sh-arrow { text-decoration: none; }
 .sh-links-grid b { display: block; font-family: var(--sh-sans); font-weight: 500; font-size: 17px; color: var(--sh-ink); letter-spacing: -0.02em; }
 .sh-links-grid span { display: block; margin-top: 6px; font-family: var(--sh-inter); font-size: 14px; font-weight: 400; color: #6B6B6B; }
 .sh-links-grid a:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.sh-pop-wrap .sh-h2 + .sh-sub + .sh-links-grid { margin-top: 42px; }
+.sh-pop-wrap .sh-h2 + .sh-sub + .sh-links-grid { margin-top: 52px; }
 .sh-pop-block + .sh-pop-block { margin-top: 72px; }
 
 /* ==========================================================================
