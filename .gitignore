@@ -34,3 +34,6 @@ pnpm-debug.log*
 coverage/
 *.tsbuildinfo
 .vercel
+
+# küçük görsel boyları (apps/web/scripts/build-images.mjs)
+apps/web/public/boylar/

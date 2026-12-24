@@ -1,5 +1,6 @@
 'use client'
 
+import imageLoader from '@/lib/imageLoader'
 import Image from 'next/image'
 import Link from '@/i18n/Link'
 import { useLocale, useTranslations } from 'next-intl'
@@ -27,8 +28,8 @@ type Field = 'location' | Picker | null
 /** Bu genişlikte tarih seçimi alttan açılan pencerede yapılır (ahoy.css ile aynı kırılım). */
 const MOBILE = '(max-width: 860px)'
 /** Hero C: her fotoğraf bu kadar ekranda kalır; diğer fotoğraflar ilk fotoğraftan bu kadar sonra yüklenir. */
-/** Sanity'deki fotoğrafı Sanity'nin CDN'i, sitedeki yedek dosyayı next/image'ın uç noktası küçültür. */
-const optimized = (src: string, w: number) => (isCmsImageUrl(src) ? cmsImageUrl(src, w) : `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`)
+/** Sanity'deki fotoğrafı Sanity'nin CDN'i, sitedeki yedek dosyanın boyları derlemede hazırdır (lib/imageLoader). */
+const optimized = (src: string, w: number) => (isCmsImageUrl(src) ? cmsImageUrl(src, w) : imageLoader({ src, width: w }))
 const optimizedSet = (src: string, widths: number[]) => widths.map(w => `${optimized(src, w)} ${w}w`).join(', ')
 
 const SLIDE_MS = 6500
@@ -382,12 +383,12 @@ export default function HomeHero({
               {/* Telefon ve masaüstü için ayrı fotoğraf (sanat yönetimi): <picture> yalnız uyan kaynağı indirir.
                   Boyutlar Sanity'nin CDN'inden gelir. */}
               <picture>
-                <source media="(max-width: 860px)" srcSet={optimizedSet(image(s.phone).src, [750, 1080])} sizes="100vw" />
+                <source media="(max-width: 860px)" srcSet={optimizedSet(image(s.phone).src, [640, 828, 1080])} sizes="100vw" />
                 <img
                   ref={i === 0 ? firstPhoto : undefined}
                   onError={() => setOwnPhotos(true)}
                   src={optimized(image(s.desktop).src, 1920)}
-                  srcSet={optimizedSet(image(s.desktop).src, [1200, 1920, 3840])}
+                  srcSet={optimizedSet(image(s.desktop).src, [1080, 1920, 2560])}
                   sizes="100vw"
                   alt=""
                   decoding="async"

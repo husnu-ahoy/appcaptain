@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import createNextIntlPlugin from "next-intl/plugin";
 import { contentSecurityPolicy } from "../../packages/config/csp.mjs";
 import { PREVIEW_PATH, previewPanelOrigins } from "../../packages/config/preview.mjs";
@@ -61,12 +62,22 @@ const nextConfig = {
   async headers() {
     return [
       { source: `/((?!${PREVIEW_PATH.slice(1)}$).*)`, headers: securityHeaders() },
+      { source: "/boylar/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       { source: PREVIEW_PATH, headers: securityHeaders(previewPanelOrigins()) },
     ];
   },
-  env: { NEXT_PUBLIC_PREVIEW_PANELS: previewPanelOrigins().join(" ") },
+  env: {
+    NEXT_PUBLIC_PREVIEW_PANELS: previewPanelOrigins().join(" "),
+    // scripts/build-images.mjs çalıştıysa hazır boylar kullanılır; yoksa özgün dosyalar.
+    NEXT_PUBLIC_IMAGE_SIZES: existsSync(new URL("./public/boylar/2560", import.meta.url)) ? "1" : "",
+  },
   transpilePackages: ["@ahoy/ui", "@ahoy/shared"],
   images: {
+    // Vercel'in görsel küçültme servisi (/_next/image, kotalı) kullanılmaz: bkz. lib/imageLoader.ts.
+    loader: "custom",
+    loaderFile: "./lib/imageLoader.ts",
+    deviceSizes: [640, 828, 1080, 1920, 2560],
+    imageSizes: [256, 384],
     remotePatterns: [
       { protocol: "https", hostname: supabaseHost(), pathname: "/storage/v1/object/public/**" },
       // Sample content (app/kaptanlar/data.ts, lib/data.ts) still uses Unsplash.
