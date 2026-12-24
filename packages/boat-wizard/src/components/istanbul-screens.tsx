@@ -36,6 +36,7 @@ import {
   ISTANBUL_HARBOURS,
   ISTANBUL_LIMITS,
   ISTANBUL_MENU_CONTENTS,
+  ISTANBUL_READY_EXTRAS,
   ISTANBUL_OFFER_UNIT_LABELS,
   ISTANBUL_OFFER_UNIT_SHORT,
   ISTANBUL_OFFER_UNITS,
@@ -541,7 +542,6 @@ export function IstanbulConditionsScreen({ boat, onSaved, goBack }: IstanbulScre
 type CatalogItem = { name: string; unit: IstanbulOfferUnit };
 const perPerson = (name: string): CatalogItem => ({ name, unit: "person" });
 const perBooking = (name: string): CatalogItem => ({ name, unit: "booking" });
-const perHour = (name: string): CatalogItem => ({ name, unit: "hour" });
 
 const OFFER_KINDS: Record<
   IstanbulOfferKind,
@@ -569,27 +569,7 @@ const OFFER_KINDS: Record<
     tab: "Ekstralar",
     intro: "Tura eklenebilen tek tek hizmetler. Sunduklarının fiyatını yazman yeterli.",
     empty: "Henüz ekstra eklemedin.",
-    catalog: [
-      perHour("Özel DJ"),
-      perBooking("Barbekü"),
-      perBooking("Rehber"),
-      perBooking("4-6 Kişilik Pasta"),
-      perBooking("8-12 Kişilik Pasta"),
-      perPerson("Doğum Günü Pastası"),
-      perPerson("Düğün Pastası"),
-      perBooking("Masa Süsleme"),
-      perBooking("Balon Süsleme"),
-      perBooking("Balon ve Masa Süsleme"),
-      perBooking("Gül Buketi"),
-      perBooking("Karışık Kır Çiçeği Buketi"),
-      perPerson("Servis Hizmeti"),
-      perBooking("Servis Elemanı"),
-      perHour("Fasıl Ekibi"),
-      perHour("Kemancı"),
-      perBooking("Boğazda Lazer Gösterisi"),
-      perBooking("Volkanlı Karşılama Seremonisi"),
-      perHour("Fotoğraf ve Video Çekimi"),
-    ],
+    catalog: [...ISTANBUL_READY_EXTRAS],
   },
 };
 

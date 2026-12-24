@@ -74,6 +74,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map(d => ({ url: `${SITE_URL}/tekne-kiralama/${d.slug}`, lastModified: d.updatedAt, changeFrequency: 'daily' as const, priority: 0.8 })),
     ...[...kindPages].map(path => ({ url: `${SITE_URL}${path}`, changeFrequency: 'daily' as const, priority: 0.7 })),
     ...data.boats.map(b => ({ url: `${SITE_URL}${listingUrl(b)}`, lastModified: b.updatedAt, changeFrequency: 'weekly' as const, priority: 0.6 })),
+    // İngilizcesi hazır ilanlar, kendi İngilizce adresleriyle.
+    ...data.boats.flatMap(b => {
+      const title = b.translations?.en?.title
+      const path = title ? listingPath({ id: b.id, title, city: b.city, boatTypeKey: b.boatTypeKey, language: 'en' }) : null
+      return path && isEnglishIndexed(path) ? [{ url: `${SITE_URL}${localizePath(path, 'en')}`, lastModified: b.updatedAt, changeFrequency: 'weekly' as const, priority: 0.6 }] : []
+    }),
     // The other languages' blog homes join once they have a post (Turkish /blog is in STATIC_PAGES).
     ...blogs.filter(b => b.language !== 'tr' && b.posts.length > 0).map(b => ({ url: `${SITE_URL}${blogHome(b.language)}`, changeFrequency: 'weekly' as const, priority: 0.4 })),
     ...blogs.flatMap(b =>

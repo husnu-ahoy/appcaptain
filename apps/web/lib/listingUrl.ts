@@ -1,5 +1,7 @@
-import { slugifyDestination, type SerializedBoatDTO } from '@ahoy/shared'
+import { slugifyDestination, type ListingTranslations, type SerializedBoatDTO } from '@ahoy/shared'
 import { boatText, type BoatText } from '@/lib/boatFormat'
+import type { Locale } from '@/i18n/config'
+import { localizePath } from '@/i18n/routes'
 
 /**
  * Search-friendly listing addresses, built like the boat-type pages they sit under:
@@ -60,15 +62,27 @@ export function refFromSegment(segment: string): string | null {
   return REF_RE.test(ref) ? ref : null
 }
 
-/** Up to 60 characters of the title, cut between words, without repeating the type word. */
-function titlePart(title: string | null | undefined, kindSlug: string): string {
+/** Up to 60 characters of the title, cut between words, without repeating the type word of its language. */
+function titlePart(title: string | null | undefined, kindSlug: string, language: Locale = 'tr'): string {
   // "Bebek'ten" → "bebekten", not "bebek-ten".
   let slug = slugifyDestination((title ?? '').replace(/['’`´]/g, ''))
-  const word = kindSlug.replace(/-kiralama$/, '')
-  if (slug === word) return ''
-  if (slug.startsWith(`${word}-`)) slug = slug.slice(word.length + 1)
+  // English titles: "Motor yacht rental in Göcek" → "in-gocek", since the address already starts with the type.
+  const words = language === 'tr' ? [kindSlug.replace(/-kiralama$/, '')] : typeWords(kindSlug, language)
+  for (const word of words) {
+    if (slug === word) return ''
+    if (slug.startsWith(`${word}-`)) {
+      slug = slug.slice(word.length + 1)
+      break
+    }
+  }
   if (slug.length > 60) slug = slug.slice(0, 61).replace(/-[^-]*$/, '')
   return slug
+}
+
+/** ["motor-yacht-rental", "motor-yacht"]: how a title in this language may repeat the type. */
+function typeWords(kindSlug: string, language: Locale): string[] {
+  const own = localizePath(`/${kindSlug}`, language).split('/').pop()!
+  return [own, own.replace(/-rental$/, '')]
 }
 
 export interface ListingUrlFields {
@@ -76,27 +90,39 @@ export interface ListingUrlFields {
   title: string | null | undefined
   city: string | null | undefined
   boatTypeKey: string | null | undefined
+  /** Language of the title; Turkish when the listing is not translated. */
+  language?: Locale
 }
 
 /** Site path of a listing, e.g. /gulet-kiralama/bodrum/gulet-kiralama-mavi-ruya-uv2ebgel. */
 export function listingPath(boat: ListingUrlFields): string {
   const kind = kindOfType(boat.boatTypeKey)?.slug ?? ALL_BOATS_SLUG
-  const name = [kind, titlePart(boat.title, kind), listingRefOf(boat.id)].filter(Boolean).join('-')
+  const name = [kind, titlePart(boat.title, kind, boat.language), listingRefOf(boat.id)].filter(Boolean).join('-')
   return `/${kind}/${placeSlug(boat.city)}/${name}`
 }
 
 /** Listing path from a list card (PublicBoatSummary and the like). */
-export const listingPathOf = (b: { id: string; title: string | null; city?: string | null; boatType?: { key: string } | null }) =>
-  listingPath({ id: b.id, title: b.title, city: b.city ?? null, boatTypeKey: b.boatType?.key ?? null })
+export const listingPathOf = (b: { id: string; title: string | null; city?: string | null; boatType?: { key: string } | null; language?: Locale }) =>
+  listingPath({ id: b.id, title: b.title, city: b.city ?? null, boatTypeKey: b.boatType?.key ?? null, language: b.language })
+
+type ListingDetailFields = SerializedBoatDTO & { language?: Locale; originalTitle?: string | null; translations?: ListingTranslations }
 
 /** Listing path from the full listing. */
-export const listingPathOfDetail = (boat: SerializedBoatDTO) =>
+export const listingPathOfDetail = (boat: ListingDetailFields, title = boat.title, language = boat.language) =>
   listingPath({
     id: boat.id,
-    title: boat.title,
+    title,
+    language,
     city: boat.features.find(f => f.key === 'city')?.value ?? null,
     boatTypeKey: boat.boatType?.key ?? null,
   })
+
+/** The listing's path with its title in this language, whatever language it was loaded in; null when it has none. */
+export function listingPathIn(boat: ListingDetailFields, language: Locale): string | null {
+  if (language === 'tr') return listingPathOfDetail(boat, boat.originalTitle ?? (boat.language ? null : boat.title), undefined)
+  const title = boat.translations?.[language]?.title
+  return title ? listingPathOfDetail(boat, title, language) : null
+}
 
 /** Boat-type page of a place: /gulet-kiralama/bodrum; /tekne-kiralama/bodrum for every type. */
 export const kindPlacePath = (kind: RentalKind | null, place: string) => `/${kind?.slug ?? ALL_BOATS_SLUG}/${place}`

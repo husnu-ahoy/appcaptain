@@ -15,6 +15,7 @@ import {
 } from "@ahoy/shared";
 import { parseDetailed } from "../../../lib/validate.js";
 import * as service from "../services/onboarding.service.js";
+import { translateChanged } from "../../translations/translation.service.js";
 import { generateListingText } from "../services/listing-text.service.js";
 
 /**
@@ -40,7 +41,11 @@ export interface BoatAccess {
 
 const idParam = (req: FastifyRequest) => (req.params as { id: string }).id;
 
+/** Steps that hold text the captain writes; a published listing's translation follows them. */
+const TEXT_CHANGES = new Set(["description-rules", "pricing", "istanbul-profile", "extras"]);
+
 async function changed(access: BoatAccess, req: FastifyRequest, change: string) {
+  if (TEXT_CHANGES.has(change)) translateChanged({ kind: "BOAT", id: idParam(req) }, req.log);
   if (access.onChanged) await access.onChanged(req, idParam(req), change);
 }
 
@@ -116,7 +121,9 @@ export function registerBoatStepRoutes(app: FastifyInstance, access: BoatAccess)
   // Autosave: frequent and partial, so it is not reported to onChanged.
   app.patch("/boats/:id/draft", async (req) => {
     await access.canEdit(req, idParam(req));
-    return service.saveDraft(idParam(req), boatDraftPatchSchema.parse(req.body));
+    const boat = await service.saveDraft(idParam(req), boatDraftPatchSchema.parse(req.body));
+    translateChanged({ kind: "BOAT", id: idParam(req) }, req.log);
+    return boat;
   });
 
   app.post("/boats/:id/extras", async (req, reply) => {

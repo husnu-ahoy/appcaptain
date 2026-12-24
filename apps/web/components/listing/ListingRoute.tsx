@@ -10,12 +10,12 @@ import { readTimes } from '@/lib/bookingPrice'
 import { fetchDestinationBoats, fetchPublishedDestinations } from '@/lib/destinations'
 import { buildListingFaq, faqRegion } from '@/lib/listingFaq'
 import { listingPlaces, nearbyLinks, typeLinks } from '@/lib/listingLinks'
-import { listingPathOfDetail, placeSlug, refFromSegment } from '@/lib/listingUrl'
+import { listingPathIn, listingPathOfDetail, placeSlug, refFromSegment } from '@/lib/listingUrl'
 import type { Locale } from '@/i18n/config'
 import { LISTING_NAMESPACES } from '@/i18n/messages'
 import PageMessages from '@/i18n/PageMessages'
 import { localizePath } from '@/i18n/routes'
-import { languageAlternates } from '@/i18n/seo'
+import { isEnglishIndexed } from '@/i18n/seo'
 import { inSentence, placeName } from '@/i18n/text'
 import { faqLd, ldJson, listingLd } from '@/lib/structuredData'
 
@@ -44,16 +44,24 @@ export function isCurrentPath(path: string, canonical: string, locale: Locale): 
   return path === canonical.replace(/[^/]+$/, own ?? '')
 }
 
-const loadListing = async (segment: string) => {
+const loadListing = async (segment: string, locale: Locale) => {
   const ref = refFromSegment(segment)
-  return ref ? fetchBoatByRef(ref) : null
+  return ref ? fetchBoatByRef(ref, locale) : null
 }
 
 const cityOf = (boat: PublicBoatDetail) => cleanText(boat.features.find(f => f.key === 'city')?.value ?? '')
 
+/** hreflang: ilanın her dildeki kendi adresi; İngilizcesi yalnız çevirisi hazırsa ve İngilizce açıksa. */
+function listingAlternates(boat: PublicBoatDetail) {
+  if (isSampleListing(boat.structuredRules)) return undefined
+  const tr = listingPathIn(boat, 'tr')
+  const en = boat.translations?.en ? listingPathIn(boat, 'en') : null
+  return tr && en && isEnglishIndexed(en) ? { tr, en: localizePath(en, 'en'), 'x-default': tr } : undefined
+}
+
 export async function listingMetadata(segment: string, locale: Locale): Promise<Metadata> {
   const [boat, t, rentalT, boatT] = await Promise.all([
-    loadListing(segment),
+    loadListing(segment, locale),
     getTranslations({ locale, namespace: 'listing.meta' }),
     getTranslations({ locale, namespace: 'rental' }),
     getTranslations({ locale, namespace: 'boat' }),
@@ -64,19 +72,25 @@ export async function listingMetadata(segment: string, locale: Locale): Promise<
   const kind = inSentence(type, locale)
   const rental = city ? rentalT('placeKind', { place: city, type: kind }) : rentalT('kindRental', { type: kind })
   const name = boat.title ? cleanText(boat.title) : null
-  const title = name ? t('title', { name, rental }) : t('titleOnly', { rental: rental.charAt(0).toLocaleUpperCase(locale) + rental.slice(1) })
-  // Kaptanın açıklaması çevrilmez; öteki dilin arama sonucunda sayfanın kendi cümlesi kullanılır.
-  const description = (locale === 'tr' && boat.description?.trim().slice(0, 160)) || t('description', { name: name ?? type, rental })
+  // Öteki dilde arama başlığı ve açıklaması çeviriyle birlikte yazılır; henüz yoksa sayfanın kendi cümlesi kullanılır.
+  const title = boat.metaTitle
+    ? `${boat.metaTitle} — AhoyBoat`
+    : name
+      ? t('title', { name, rental })
+      : t('titleOnly', { rental: rental.charAt(0).toLocaleUpperCase(locale) + rental.slice(1) })
+  const description = boat.metaDescription || (locale === 'tr' && boat.description?.trim().slice(0, 160)) || t('description', { name: name ?? type, rental })
   const cover = boat.photos.find(p => p.isCover && p.publicUrl)?.publicUrl ?? boat.photos.find(p => p.publicUrl)?.publicUrl
   const path = listingPathOfDetail(boat)
   const url = localizePath(path, locale)
+  // Çevirisi hazır olmayan ilan öteki dilde açılır ama arama motorlarına gösterilmez.
+  const untranslated = locale !== 'tr' && boat.language !== locale
   return {
     title,
     description,
     // Dates in the query (?start=…) open the same listing: one canonical page for search engines.
-    alternates: { canonical: url, languages: languageAlternates(path) },
+    alternates: { canonical: url, languages: listingAlternates(boat) },
     // Örnek ilanlar arama motorlarında görünmez.
-    ...(isSampleListing(boat.structuredRules) ? { robots: { index: false, follow: true } } : {}),
+    ...(isSampleListing(boat.structuredRules) || untranslated ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title, description, type: 'website', url, ...(cover ? { images: [{ url: cover }] } : {}) },
     twitter: { card: cover ? 'summary_large_image' : 'summary', title, description, ...(cover ? { images: [cover] } : {}) },
   }
@@ -95,13 +109,13 @@ export default async function ListingRoute({
   searchParams: ListingSearchParams
 }) {
   setRequestLocale(locale)
-  const boat = await loadListing(segment)
+  const boat = await loadListing(segment, locale)
   if (!boat) notFound()
   const canonical = listingPathOfDetail(boat)
   if (!isCurrentPath(path, canonical, locale)) permanentRedirect(localizePath(`${canonical}${queryOf(searchParams)}`, locale))
 
   const one = (k: string) => (typeof searchParams[k] === 'string' ? (searchParams[k] as string) : undefined)
-  const [list, assistant, published] = await Promise.all([fetchBoats({ limit: 100 }), fetchChatEnabled(), fetchPublishedDestinations()])
+  const [list, assistant, published] = await Promise.all([fetchBoats({ limit: 100, locale }), fetchChatEnabled(), fetchPublishedDestinations()])
 
   // Benzer tekneler: önce aynı şehir, sonra aynı tip, sonra diğerleri.
   const city = boat.features.find(f => f.key === 'city')?.value ?? null
@@ -116,7 +130,7 @@ export default async function ListingRoute({
   const places = listingPlaces(boat, published)
   const typePlace = places.broad ?? places.specific
   const placeBoats = typePlace?.destination
-    ? await fetchDestinationBoats(typePlace.slug).catch(() => [])
+    ? await fetchDestinationBoats(typePlace.slug, locale).catch(() => [])
     : typePlace
       ? list.items.filter(b => placeSlug(b.city) === typePlace.slug)
       : []

@@ -4,6 +4,7 @@
   "installCommand": "cd ../.. && corepack enable && corepack prepare pnpm@9.15.0 --activate && pnpm install --filter @ahoy/api...",
   "buildCommand": "pnpm build:vercel",
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "crons": [{ "path": "/api/v1/cron/translations", "schedule": "0 4 * * *" }],
   "functions": {
     "api/index.js": {
       "maxDuration": 60,

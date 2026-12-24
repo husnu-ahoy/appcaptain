@@ -49,8 +49,8 @@ export default async function SiteHaritasiPage({ params }: { params: Promise<{ l
   const t = await getTranslations('siteMap')
   const experienceT = await getTranslations('experience')
   const [boats, experiences, locations, posts, blogCategories] = await Promise.all([
-    fetchBoats({ limit: 100 }),
-    fetchExperiences({ limit: 100 }),
+    fetchBoats({ limit: 100, locale }),
+    fetchExperiences({ limit: 100, locale }),
     fetchLocations(),
     fetchAllBlogPosts(),
     fetchBlogCategories(),

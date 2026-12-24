@@ -34,7 +34,7 @@ export default async function CheckoutRoute({
 }) {
   setRequestLocale(locale)
   const ref = refFromSegment(segment)
-  const boat = ref ? await fetchBoatByRef(ref) : null
+  const boat = ref ? await fetchBoatByRef(ref, locale) : null
   if (!boat) notFound()
   const canonical = listingPathOfDetail(boat)
   // Örnek ilan rezervasyon almaz: ilan sayfasındaki bilgi kutusuna dönülür.

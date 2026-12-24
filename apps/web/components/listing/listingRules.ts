@@ -1,4 +1,5 @@
 import { INCLUDED_FEE_FIELD_GROUPS, readIncludedFeePair } from '@ahoy/shared'
+import type { Locale } from '@/i18n/config'
 import { boatText, ruleValue, type BoatText } from '@/lib/boatFormat'
 
 type Rules = Record<string, unknown>
@@ -32,8 +33,8 @@ export interface HouseRule {
   note?: string
 }
 
-/** Kaptanın fiyat adımında verdiği kurallar, aktif dilde; kendi yazdığı metinler çevrilmez. */
-export function buildRules(raw: Rules | null | undefined, t: BoatText) {
+/** Kaptanın fiyat adımında verdiği kurallar, aktif dilde; kendi yazdığı metinler ilanla birlikte çevrilmiş gelir. */
+export function buildRules(raw: Rules | null | undefined, t: BoatText, locale: Locale) {
   const r = raw ?? {}
 
   const schedules: Schedule[] = []
@@ -70,7 +71,7 @@ export function buildRules(raw: Rules | null | undefined, t: BoatText) {
       key: 'pets',
       label: t('house.pets'),
       allowed: true,
-      note: r.welcome_at_additional_charge === true ? t('petNotes.paid') : t('petNotes.fee', { fee: str(r.welcome_at_additional_charge).toLocaleLowerCase('tr') }),
+      note: r.welcome_at_additional_charge === true ? t('petNotes.paid') : t('petNotes.fee', { fee: str(r.welcome_at_additional_charge).toLocaleLowerCase(locale) }),
     })
 
   const services = str(r.services_dj_photoshoot_decoration_birthday_laser_show_etc)

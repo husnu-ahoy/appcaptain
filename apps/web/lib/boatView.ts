@@ -3,7 +3,7 @@ import { boatText, ruleValue, type BoatText } from '@/lib/boatFormat'
 
 /**
  * @ahoy/shared'ın ilan görünümü, etiketleri aktif dilde: tekne özellikleri, ön ödeme, iptal ve onay.
- * Dil dosyasında karşılığı olmayan anahtar paketteki Türkçe etiketiyle kalır; kaptanın yazdıkları çevrilmez.
+ * Dil dosyasında karşılığı olmayan anahtar paketteki Türkçe etiketiyle kalır; kaptanın yazdıklarını API çevirir.
  */
 
 /** İlanın özet satırındaki özellikler, paketteki sırayla. */

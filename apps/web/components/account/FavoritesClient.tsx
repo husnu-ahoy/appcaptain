@@ -1,6 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import type { Locale } from '@/i18n/config'
 import Link from '@/i18n/Link'
 import { useEffect, useRef, useState } from 'react'
 import BoatListCard from '@/components/boats/BoatListCard'
@@ -13,11 +14,11 @@ const PAGE_SIZE = 100 // herkese açık liste uç noktasının üst sınırı
 const MAX_PAGES = 10
 
 /** Favori ilanları yayındaki tekneler arasında bulur; liste 100'lük sayfalarla taranır. */
-async function findBoats(ids: string[]): Promise<Map<string, PublicBoatSummary>> {
+async function findBoats(ids: string[], locale: Locale): Promise<Map<string, PublicBoatSummary>> {
   const wanted = new Set(ids)
   const found = new Map<string, PublicBoatSummary>()
   for (let page = 0; page < MAX_PAGES && found.size < wanted.size; page++) {
-    const res = await fetchBoats({ limit: PAGE_SIZE, offset: page * PAGE_SIZE })
+    const res = await fetchBoats({ limit: PAGE_SIZE, offset: page * PAGE_SIZE, locale })
     for (const boat of res.items) if (wanted.has(boat.id)) found.set(boat.id, boat)
     if (res.items.length < PAGE_SIZE || (page + 1) * PAGE_SIZE >= res.total) break
   }
@@ -26,6 +27,7 @@ async function findBoats(ids: string[]): Promise<Map<string, PublicBoatSummary>>
 
 export default function FavoritesClient() {
   const t = useTranslations('favorites')
+  const locale = useLocale()
   const { user, ready, ids } = useFavorites()
   const [boats, setBoats] = useState<PublicBoatSummary[] | null>(null)
   // Bir kez arananlar: kalpten çıkarınca liste yeniden indirilmez, yalnızca süzülür.
@@ -42,7 +44,7 @@ export default function FavoritesClient() {
       return
     }
     let alive = true
-    findBoats(list)
+    findBoats(list, locale)
       .then(found => {
         found.forEach((boat, id) => cache.current.set(id, boat))
         list.forEach(id => searched.current.add(id))
@@ -52,7 +54,7 @@ export default function FavoritesClient() {
     return () => {
       alive = false
     }
-  }, [key, user])
+  }, [key, user, locale])
 
   if (!ready) return <AccountLoading />
   if (!user) {

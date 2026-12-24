@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { assertValidGeoFilter, GeoFilterError, type GeoFilter } from "@ahoy/database";
-import { BLOG_CATEGORY_SLUGS, BLOG_LIMITS } from "@ahoy/shared";
+import { BLOG_CATEGORY_SLUGS, BLOG_LIMITS, isTranslationLocale } from "@ahoy/shared";
 import { HttpError } from "../../lib/errors.js";
 import { parseTyped } from "../../lib/validate.js";
 import * as service from "./services/public.service.js";
@@ -42,6 +42,12 @@ export function parseGeoQuery(q: { bbox?: string; near?: string; radiusKm?: stri
   }
   return filter;
 }
+
+/** `?locale=en`: listings in that language where a translation is ready; anything else means Turkish. */
+const localeOf = (query: unknown) => {
+  const { locale } = query as { locale?: unknown };
+  return isTranslationLocale(locale) ? locale : undefined;
+};
 
 /** GET /public/blog: an unknown category or a bad number is a 400, never an empty list. */
 const blogListQuery = z.object({
@@ -90,6 +96,7 @@ export async function publicRoutes(app: FastifyInstance) {
       limit: q.limit !== undefined ? Number(q.limit) : undefined,
       offset: q.offset !== undefined ? Number(q.offset) : undefined,
       geo,
+      locale: localeOf(req.query),
     });
   });
 
@@ -128,7 +135,7 @@ export async function publicRoutes(app: FastifyInstance) {
 
   app.get("/boats/:id", async (req) => {
     const { id } = req.params as { id: string };
-    const boat = await service.getPublicBoat(id);
+    const boat = await service.getPublicBoat(id, localeOf(req.query));
     if (!boat) throw new HttpError(404, "Boat not found", "NOT_FOUND");
     return boat;
   });
@@ -137,7 +144,7 @@ export async function publicRoutes(app: FastifyInstance) {
   app.get("/boats/ref/:ref", async (req) => {
     const { ref } = req.params as { ref: string };
     if (!service.LISTING_REF_RE.test(ref)) throw new HttpError(400, "Listing reference must be 8 letters or digits", "INVALID_REF");
-    const boat = await service.getPublicBoatByRef(ref);
+    const boat = await service.getPublicBoatByRef(ref, localeOf(req.query));
     if (!boat) throw new HttpError(404, "Boat not found", "NOT_FOUND");
     return boat;
   });
@@ -148,12 +155,13 @@ export async function publicRoutes(app: FastifyInstance) {
       category: q.category,
       limit: q.limit !== undefined ? Number(q.limit) : undefined,
       offset: q.offset !== undefined ? Number(q.offset) : undefined,
+      locale: localeOf(req.query),
     });
   });
 
   app.get("/experiences/:id", async (req) => {
     const { id } = req.params as { id: string };
-    const experience = await service.getPublicExperience(id);
+    const experience = await service.getPublicExperience(id, localeOf(req.query));
     if (!experience) throw new HttpError(404, "Experience not found", "NOT_FOUND");
     return experience;
   });

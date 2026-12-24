@@ -118,7 +118,7 @@ export default function InboxClient() {
     fresh.forEach(id => requestedBoats.current.add(id))
     void Promise.all(
       fresh.map(async id => {
-        const boat = await fetchBoat(id)
+        const boat = await fetchBoat(id, locale)
         const info: BoatInfo | null = boat ? { model: boatModel(boat, boatT, locale), owner: boat.owner ?? null } : null
         return [id, info] as const
       }),

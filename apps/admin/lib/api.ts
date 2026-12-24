@@ -10,6 +10,8 @@ import {
   type DiscountDTO,
   type DiscountListQuery,
   type DiscountListResponse,
+  type ListingTranslationView,
+  type TranslationLocale,
   type UpdateDiscountInput,
 } from "@ahoy/shared";
 import type { BlockResponseDTO, BoatMarket, DayPriceDTO, MockReservationDTO } from "@ahoy/shared";
@@ -63,6 +65,7 @@ export async function request<T>(
   return data as T;
 }
 
+export type TranslatedType = "boats" | "experiences";
 export type SignupType = "owner" | "affiliate";
 export interface OwnerSignup {
   type: "owner";
@@ -234,6 +237,20 @@ export const api = {
     request<{ ok: boolean }>(`/admin/boats/${boatId}/photos/reorder`, { method: "PATCH", body: { photos } }),
   setBoatPhotoCover: (boatId: string, photoId: string) =>
     request<{ ok: boolean }>(`/admin/boats/${boatId}/photos/${photoId}/cover`, { method: "PATCH", body: {} }),
+  getTranslation: (type: TranslatedType, id: string, locale: TranslationLocale) =>
+    request<ListingTranslationView>(`/admin/${type}/${id}/translations/${locale}`),
+  /** A text is a correction the automatic translation keeps its hands off; null hands the field back. */
+  saveTranslation: (type: TranslatedType, id: string, locale: TranslationLocale, fields: Record<string, string | null>) =>
+    request<ListingTranslationView>(`/admin/${type}/${id}/translations/${locale}`, { method: "PUT", body: { fields } }),
+  runTranslation: (type: TranslatedType, id: string, locale: TranslationLocale) =>
+    request<{ result: "ready" | "failed" | "busy" | "skipped"; translation: ListingTranslationView }>(
+      `/admin/${type}/${id}/translations/${locale}/run`,
+      { method: "POST", body: {} }
+    ),
+  countMissingTranslations: (type: TranslatedType, locale: TranslationLocale) =>
+    request<{ missing: number }>(`/admin/translations/${type}/${locale}/missing`),
+  translateMissing: (type: TranslatedType, locale: TranslationLocale) =>
+    request<{ ready: number; failed: number; remaining: number }>(`/admin/translations/${type}/${locale}/missing`, { method: "POST", body: {} }),
   bulkBoatStatus: (body: { ids: string[]; status: string; rejectionReason?: string }) =>
     request<{ updated: number; skipped: { id: string; reason: string }[] }>("/admin/boats/bulk-status", { method: "POST", body }),
   bulkDeleteBoats: (ids: string[]) =>

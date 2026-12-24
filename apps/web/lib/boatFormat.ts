@@ -13,9 +13,9 @@ export function boatText(t: BoatText, path: string, values?: Record<string, stri
   return t.has(key) ? (t as (k: string, v?: Record<string, string | number>) => string)(key, values) : null
 }
 
-/** Hazır listeden seçilen İstanbul menüsü, paketi ya da ekstrası aktif dilde; kaptanın kendi yazdığı ad değişmez. */
-export function offerName(name: string, t: BoatText, locale: Locale): string {
-  return (locale === 'tr' ? null : boatText(t, `offerNames.${slugifyDestination(name)}`)) ?? name
+/** Hazır listeden seçilen İstanbul menüsü, paketi ya da ekstrası aktif dilde; kaptanın kendi yazdığı ad, ilanın çevirisinden (translated) gelir. */
+export function offerName(name: string, t: BoatText, locale: Locale, translated?: Record<string, string>): string {
+  return (locale === 'tr' ? null : boatText(t, `offerNames.${slugifyDestination(name)}`)) ?? translated?.[name] ?? name
 }
 
 /** İlan no: kimliğin son 8 karakteri, büyük harf (API'nin e-postalarındaki referansla aynı biçim). */

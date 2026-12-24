@@ -210,7 +210,7 @@ export default function RentalClient({
     const controller = new AbortController()
     setSearching(true)
     setSearchError(null)
-    fetchBoatsInArea(areaKey, controller.signal)
+    fetchBoatsInArea(areaKey, locale, controller.signal)
       .then(r => setAreaBoats(r.items))
       .catch(() => {
         if (controller.signal.aborted) return
@@ -221,7 +221,7 @@ export default function RentalClient({
         if (!controller.signal.aborted) setSearching(false)
       })
     return () => controller.abort()
-  }, [areaKey, t])
+  }, [areaKey, t, locale])
 
   // Sayfa her ekranda haritasız (liste) açılır; harita "Haritada göster" / "Harita" butonuyla açılır:
   // geniş ekranda listenin yanında, telefonda tam ekran.

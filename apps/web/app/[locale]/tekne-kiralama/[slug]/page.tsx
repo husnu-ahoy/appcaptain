@@ -84,7 +84,7 @@ export default async function DestinationPage({ params, searchParams }: Props) {
   const page = await fetchDestinationPage(slug, sp.onizleme)
   if (!page) notFound()
 
-  const [boats, all] = await Promise.all([fetchDestinationBoats(page.slug, sp.onizleme), fetchBoats({ limit: 200 })])
+  const [boats, all] = await Promise.all([fetchDestinationBoats(page.slug, locale, sp.onizleme), fetchBoats({ limit: 200, locale })])
   const b = page.area?.bbox
   const bbox: BBox = b ? [b.west, b.south, b.east, b.north] : bboxAround(page.center.lat, page.center.lng, 20)
 

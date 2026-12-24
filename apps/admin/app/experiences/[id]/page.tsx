@@ -11,6 +11,8 @@ import { Alert, Icon, PageHeader, Section, SkeletonRows, StatusTag } from "@ahoy
 import { api } from "../../../lib/api";
 import { dateTr, experienceStatus, moneyTr } from "../../../lib/labels";
 import { useLoad } from "../../../lib/use-list";
+import { TranslationSection } from "../../../components/TranslationSection";
+import { useAdminCan } from "../../../lib/admin-role";
 import { ExperienceActions } from "../../../components/ExperienceActions";
 import { Fact, FactBox, LongFact } from "../../../components/Facts";
 
@@ -24,6 +26,7 @@ const label = (map: Record<string, string>, key: string | null) => (key ? (map[k
 export default function ExperienceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data, error, reload } = useLoad(id, () => api.getExperience(id));
+  const can = useAdminCan();
   if (error && !data) return <Alert>{error}</Alert>;
   if (!data) return <SkeletonRows count={5} />;
 
@@ -86,6 +89,7 @@ export default function ExperienceDetailPage() {
               <LongFact label="İptal koşulu notu" value={e.cancellationPolicyText} />
             </dl>
           </Section>
+          <TranslationSection type="experiences" id={id} version={e.status} canEdit={can("experiences.moderate")} />
         </div>
         <aside className="space-y-4">
           <FactBox title="Plan ve fiyat">

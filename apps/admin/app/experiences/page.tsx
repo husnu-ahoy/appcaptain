@@ -7,6 +7,8 @@ import { api } from "../../lib/api";
 import { dateTr, EXPERIENCE_STATUS, experienceStatus } from "../../lib/labels";
 import { useLoad, useUrlFilters } from "../../lib/use-list";
 import { ExperienceActions } from "../../components/ExperienceActions";
+import { MissingTranslations } from "../../components/MissingTranslations";
+import { useAdminCan } from "../../lib/admin-role";
 import { Pager } from "../../components/Pager";
 import { SearchInput } from "../../components/SearchInput";
 
@@ -14,12 +16,14 @@ const LIMIT = 20;
 const CATEGORIES: Record<string, string> = EXPERIENCE_CATEGORY_LABELS;
 
 export default function AdminExperiencesPage() {
+  const can = useAdminCan();
   const { values: f, page, set, setPage, clear, active } = useUrlFilters(["search", "status", "category"]);
   const { data, error, loading, reload } = useLoad(JSON.stringify([f, page]), () => api.listExperiences({ ...f, page, limit: LIMIT }));
 
   return (
     <>
       <PageHeader title="Deneyimler" />
+      {can("experiences.moderate") ? <MissingTranslations type="experiences" noun="deneyimin" /> : null}
       <div className="cp-admin-filters">
         <SearchInput value={f.search} onChange={(search) => set({ search })} placeholder="Deneyim, kaptan ya da e-posta ara" />
         <select aria-label="Durum" value={f.status} onChange={(e) => set({ status: e.target.value })} className="cp-input w-auto">

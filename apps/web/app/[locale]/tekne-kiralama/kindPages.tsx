@@ -58,7 +58,7 @@ export async function kindMetadata(slug: string, locale: Locale): Promise<Metada
   if (!kind) return notFoundMetadata(locale)
   const t = await getTranslations({ locale, namespace: 'rental.meta' })
   const type = kindLabel(kind, await getTranslations({ locale, namespace: 'boat' }))
-  const all = await fetchBoats({ limit: 200 })
+  const all = await fetchBoats({ limit: 200, locale })
   const title = t('kindTitle', { type: titleCase(type, locale) })
   const description = t('kindDescription', { type: locale === 'tr' ? inSentence(type, locale) : type })
   return {
@@ -72,7 +72,7 @@ export async function kindMetadata(slug: string, locale: Locale): Promise<Metada
 
 export async function KindPage({ locale, slug, sp }: { locale: Locale; slug: string; sp: KindSearchParams }) {
   const kind = kindBySlug(slug)!
-  const all = await fetchBoats({ limit: 200 })
+  const all = await fetchBoats({ limit: 200, locale })
   const keys = usedKeys(kind, all.items)
   const [t, boatT] = await Promise.all([getTranslations('rental'), getTranslations('boat')])
   return (
@@ -116,11 +116,11 @@ type Place =
   | { type: 'city'; slug: string; name: string; boats: PublicBoatSummary[]; all: PublicBoatSummary[] }
 
 /** A published destination with this slug; otherwise the listings whose city has this slug; null for neither. */
-async function resolvePlace(slug: string): Promise<Place | null> {
+async function resolvePlace(slug: string, locale: Locale): Promise<Place | null> {
   if (!DESTINATION_SLUG_RE.test(slug)) return null
-  const [page, all] = await Promise.all([fetchDestinationPage(slug), fetchBoats({ limit: 200 })])
+  const [page, all] = await Promise.all([fetchDestinationPage(slug), fetchBoats({ limit: 200, locale })])
   if (page && page.status === 'PUBLISHED') {
-    const boats = await fetchDestinationBoats(page.slug)
+    const boats = await fetchDestinationBoats(page.slug, locale)
     return { type: 'destination', slug: page.slug, name: page.texts.name, page, boats, all: all.items }
   }
   const boats = all.items.filter(b => placeSlug(b.city) === slug)
@@ -137,7 +137,7 @@ async function placeTitle(kind: RentalKind, place: Place, locale: Locale): Promi
 
 export async function kindPlaceMetadata(slug: string, placeSlugParam: string, locale: Locale): Promise<Metadata> {
   const kind = kindBySlug(slug)
-  const place = kind ? await resolvePlace(placeSlugParam) : null
+  const place = kind ? await resolvePlace(placeSlugParam, locale) : null
   if (!kind || !place) return notFoundMetadata(locale)
   const t = await getTranslations({ locale, namespace: 'rental.meta' })
   const type = kindLabel(kind, await getTranslations({ locale, namespace: 'boat' }))
@@ -210,7 +210,7 @@ async function KindPlaceLinks({ locale, kind, place }: { locale: Locale; kind: R
 
 export async function KindPlacePage({ locale, slug, place: placeParam, sp }: { locale: Locale; slug: string; place: string; sp: KindSearchParams }) {
   const kind = kindBySlug(slug)
-  const place = kind ? await resolvePlace(placeParam) : null
+  const place = kind ? await resolvePlace(placeParam, locale) : null
   if (!kind || !place) notFound()
   const keys = usedKeys(kind, place.boats)
   const t = await getTranslations('rental')

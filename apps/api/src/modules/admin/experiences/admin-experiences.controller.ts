@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { HttpError } from "../../../lib/errors.js";
+import { translateApproved } from "../../translations/translation.service.js";
 import { pageParams } from "../../../lib/query.js";
 
 const reviewStatusSchema = z
@@ -124,6 +125,7 @@ export async function adminExperiencesRoutes(app: FastifyInstance) {
       ip: req.ip,
     });
 
+    if (status === "APPROVED") translateApproved([{ kind: "EXPERIENCE", id }], req.log);
     return { experience: updated };
   });
 }

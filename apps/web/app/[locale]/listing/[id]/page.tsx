@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function ListingIdPage({ params, searchParams }: Props) {
   const [{ locale, id }, sp] = await Promise.all([params, searchParams])
-  const boat = await fetchBoat(id)
+  const boat = await fetchBoat(id, locale)
   if (!boat) notFound()
   permanentRedirect(localizePath(`${listingPathOfDetail(boat)}${queryOf(sp)}`, locale))
 }

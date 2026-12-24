@@ -87,13 +87,15 @@
 - Sade, sıcak, ikinci tekil kişi ("you"). "luxury", "exclusive", "unforgettable" gibi abartılı sözler eklenmez.
 - Yer adları Türkçe yazımıyla kalır (Göcek, Kaş, Beşiktaş); yalnızca **Istanbul** ve **Izmir** İngilizce yazılır.
 - Tarih ve sayı biçimi dile göre değişir; para birimi ₺ kalır, kur çevrilmez.
-- İlan, blog, yorum ve veritabanından gelen metinler çevrilmez. Kaptanın panelde listeden seçtiği değerler
+- Tekne ve deneyim ilanlarının metinleri, ilan onaylanınca API'de otomatik çevrilir (`apps/api/src/modules/translations`);
+  çevirisi hazır olmayan metin Türkçe görünür. Yorumlar ve mesajlar çevrilmez; blogun İngilizcesi Sanity'dedir.
+  Kaptanın panelde listeden seçtiği değerler
   ("4 saat", "Cumartesi", "Fiyata dahil") ise çevrilir (`lib/boatFormat.ts` → `ruleValue`).
 - İstanbul'un hazır menü, paket ve ekstra adları `boat.offerNames`, içerikleri `offers` bölümünden gelir; kaptanın kendi yazdığı ad ve
-  açıklamalar çevrilmez.
+  açıklamalar ilanla birlikte otomatik çevrilir (`offerTexts`).
 - Uzun içerikler ayrı klasördedir: `messages/help`, `routes`, `profiles`, `privacy`, `samples`. Kaptan yardım yazıları, forum ve kariyer
   yalnızca Türkçedir. İletişim ve tanıtım ortağı formlarının ekibe giden konu/kanal adları her dilde Türkçedir.
-- Örnek deneyimlerin metinleri `messages/samples/` altındadır. Kaptanın eklediği gerçek deneyimin başlığı ve açıklaması çevrilmez;
+- Örnek deneyimlerin metinleri `messages/samples/` altındadır. Kaptanın eklediği gerçek deneyimin metinleri otomatik çevrilir;
   panelin önerdiği hazır değerler ("İngilizce", "Yakıt") `experience.values` bölümünden gelir.
 - Rezervasyon talebinde kaptana giden ödeme notu her dilde Türkçedir (`lib/captainNote.ts`).
 - Tekne tipi, özellik ve imkan adları veritabanındaki anahtarla `boat` bölümünden gelir; anahtar yoksa ilandaki ad yazılır.

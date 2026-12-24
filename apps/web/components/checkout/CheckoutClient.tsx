@@ -37,7 +37,7 @@ import TripPickerModal, { tripIsComplete, type TripValue } from '@/components/li
 import { buildRules, type HouseRule } from '@/components/listing/listingRules'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { useTurnstile } from '@/components/sh/Turnstile'
-import { ApiError, fetchAvailability, submitBooking, type BlockedRange } from '@/lib/api'
+import { ApiError, fetchAvailability, submitBooking, type BlockedRange, type PublicBoatDetail } from '@/lib/api'
 import { boatView } from '@/lib/boatView'
 import { checkoutHref, depositRatio, durationLabel, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
 import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, offerName, toISODate } from '@/lib/boatFormat'
@@ -72,7 +72,7 @@ const API_ERRORS = {
 } as const
 
 interface Props {
-  boat: SerializedBoatDTO
+  boat: SerializedBoatDTO & Pick<PublicBoatDetail, 'offerTexts'>
   search: Record<string, string | undefined>
 }
 
@@ -187,7 +187,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   // Servis ücreti (İstanbul): yalnız var / yok bilinir, toplama girmez.
   const serviceFee = useMemo(() => istanbulServiceFee(rulesMap), [rulesMap])
   const totalAmount = estimate ? estimate.total + extrasTotal : null
-  const rules = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT), [boat.structuredRules, boatT])
+  const rules = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT, locale), [boat.structuredRules, boatT, locale])
   const cover = model.gallery[0]?.url ?? null
   const type = boatTypeLabel(boat.boatType, boatT) ?? model.boatTypeLabel
   const owner = boat.owner ?? null
@@ -297,7 +297,7 @@ export default function CheckoutClient({ boat, search }: Props) {
       <dd>{t('summary.separately')}</dd>
     </div>
   ) : null
-  const nameOf = (o: IstanbulOffer) => offerName(o.name, boatT, locale)
+  const nameOf = (o: IstanbulOffer) => offerName(o.name, boatT, locale, boat.offerTexts)
   /** Hazır menü ve paketlerin sabit içeriği @ahoy/shared'dadır (Türkçe); öteki dildeki karşılığı offers bölümünde. */
   const offerText = (part: 'items' | 'notes', name: string, turkish: string) => {
     const key = `${part}.${slugifyDestination(name)}` as Parameters<typeof offersT>[0]
@@ -545,7 +545,7 @@ export default function CheckoutClient({ boat, search }: Props) {
                         />
                         <span className="sh-co-extra-text">
                           <b>{nameOf(o)}</b>
-                          {kind !== 'extras' && !content && o.description ? <small>{o.description}</small> : null}
+                          {kind !== 'extras' && !content && o.description ? <small>{boat.offerTexts?.[o.description] ?? o.description}</small> : null}
                         </span>
                         <span className="sh-co-extra-price">
                           <b>{price ? money(o.price) : o.price}</b>

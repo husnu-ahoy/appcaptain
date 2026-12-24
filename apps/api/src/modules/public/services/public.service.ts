@@ -9,7 +9,9 @@ import {
   type GeoFilter,
   type Prisma,
 } from "@ahoy/database";
-import { destinationTexts, isSampleListing } from "@ahoy/shared";
+import { destinationTexts, isSampleListing, type SerializedBoatDTO, type TranslatedListing, type TranslationLocale } from "@ahoy/shared";
+import { applyToBoat, applyToCard, applyToExperience, metaOf } from "../../translations/translation.source.js";
+import { readTranslatedTitles, readTranslations } from "../../translations/translation.service.js";
 import { toPublicBoat, toPublicExperience, toPublicExperienceListItem } from "../public-projection.js";
 
 /**
@@ -80,6 +82,7 @@ export interface PublicBoatListQuery {
   offset?: number;
   /** Map area or point + radius (validated by the caller with assertValidGeoFilter). */
   geo?: GeoFilter;
+  locale?: TranslationLocale;
 }
 
 const BOAT_LIST_SELECT = {
@@ -156,6 +159,22 @@ function toBoatListItem(boat: BoatListRow, distanceKm: number | null = null) {
 const LIST_LIMIT = 100;
 const MAP_LIST_LIMIT = 300;
 
+/** Title and description of the cards in the asked language; a card without a translation stays Turkish. */
+async function translateCards<T extends { id: string; title: string | null }, K extends "description" | "shortDescription">(
+  kind: "BOAT" | "EXPERIENCE",
+  items: Array<T & Record<K, string | null>>,
+  textKey: K,
+  locale: TranslationLocale | undefined
+): Promise<Array<T & Record<K, string | null> & TranslatedListing>> {
+  if (!locale) return items;
+  const translations = await readTranslations(kind, items.map((i) => i.id), locale);
+  return items.map((item) => {
+    const stored = translations.get(item.id);
+    if (!stored) return item;
+    return { ...item, title: applyToCard(stored, "title", item.title), [textKey]: applyToCard(stored, textKey, item[textKey]), language: locale };
+  });
+}
+
 export async function listPublicBoats(query: PublicBoatListQuery) {
   const limit = Math.min(query.geo ? MAP_LIST_LIMIT : LIST_LIMIT, Math.max(1, query.limit ?? 20));
   const offset = Math.max(0, query.offset ?? 0);
@@ -185,7 +204,12 @@ export async function listPublicBoats(query: PublicBoatListQuery) {
     });
     if (query.geo.kind === "near") rows.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
     return {
-      items: rows.slice(offset, offset + limit).map((boat) => toBoatListItem(boat, distance.get(boat.id) ?? null)),
+      items: await translateCards(
+        "BOAT",
+        rows.slice(offset, offset + limit).map((boat) => toBoatListItem(boat, distance.get(boat.id) ?? null)),
+        "description",
+        query.locale
+      ),
       total: rows.length,
     };
   }
@@ -201,19 +225,29 @@ export async function listPublicBoats(query: PublicBoatListQuery) {
     prisma.boat.count({ where }),
   ]);
 
-  const items = rows.map((boat) => toBoatListItem(boat));
+  const items = await translateCards("BOAT", rows.map((boat) => toBoatListItem(boat)), "description", query.locale);
   return { items, total };
 }
 
-export async function getPublicBoat(id: string) {
-  const boat = await boatRepository.getState(id);
-  if (!boat || boat.status !== "ACTIVE") return null;
+/** The listing in the asked language when its translation is ready; `language` says so. */
+export async function getPublicBoat(id: string, locale?: TranslationLocale) {
+  const original = (await boatRepository.getState(id)) as SerializedBoatDTO | null;
+  if (!original || original.status !== "ACTIVE") return null;
+  const [stored, titles] = await Promise.all([
+    locale ? readTranslations("BOAT", [id], locale).then((m) => m.get(id)) : undefined,
+    readTranslatedTitles("BOAT", [id]),
+  ]);
+  const boat = stored ? applyToBoat(original, stored) : original;
   const [owner, destinations] = await Promise.all([getPublicOwner(boat.ownerId), getBoatDestinations(boat.id)]);
   return {
     ...toPublicBoat(boat),
     isSample: isSampleListing(boat.structuredRules),
     owner,
     destinations,
+    /** The Turkish title and the ready translations: the page's address in each language. */
+    originalTitle: original.title,
+    translations: titles.get(id) ?? {},
+    ...(stored ? { language: locale, ...metaOf(stored) } : {}),
   };
 }
 
@@ -221,13 +255,13 @@ export async function getPublicBoat(id: string) {
 export const LISTING_REF_RE = /^[a-z0-9]{8}$/i;
 
 /** The listing behind a short reference; null when no ACTIVE boat's id ends with it. */
-export async function getPublicBoatByRef(ref: string) {
+export async function getPublicBoatByRef(ref: string, locale?: TranslationLocale) {
   if (!LISTING_REF_RE.test(ref)) return null;
   const row = await prisma.boat.findFirst({
     where: { status: "ACTIVE", id: { endsWith: ref.toLowerCase() } },
     select: { id: true },
   });
-  return row ? getPublicBoat(row.id) : null;
+  return row ? getPublicBoat(row.id, locale) : null;
 }
 
 /**
@@ -313,6 +347,7 @@ export interface PublicExperienceListQuery {
   category?: string;
   limit?: number;
   offset?: number;
+  locale?: TranslationLocale;
 }
 
 export async function listPublicExperiences(query: PublicExperienceListQuery) {
@@ -327,11 +362,20 @@ export async function listPublicExperiences(query: PublicExperienceListQuery) {
     prisma.experience.count({ where }),
   ]);
 
-  return { items: rows.map((row) => toPublicExperienceListItem(toExperienceListItem(row), row)), total };
+  const items = rows.map((row) => toPublicExperienceListItem(toExperienceListItem(row), row));
+  return { items: await translateCards("EXPERIENCE", items, "shortDescription", query.locale), total };
 }
 
-export async function getPublicExperience(id: string) {
+export async function getPublicExperience(id: string, locale?: TranslationLocale) {
   const experience = await experienceRepository.getById(id);
   if (!experience || experience.status !== "ACTIVE") return null;
-  return toPublicExperience(experience);
+  const [stored, titles] = await Promise.all([
+    locale ? readTranslations("EXPERIENCE", [id], locale).then((m) => m.get(id)) : undefined,
+    readTranslatedTitles("EXPERIENCE", [id]),
+  ]);
+  return {
+    ...toPublicExperience(stored ? applyToExperience(experience, stored) : experience),
+    translations: titles.get(id) ?? {},
+    ...(stored ? { language: locale, ...metaOf(stored) } : {}),
+  };
 }

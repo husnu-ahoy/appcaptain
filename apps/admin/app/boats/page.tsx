@@ -11,6 +11,7 @@ import { useLoad, useUrlFilters } from "../../lib/use-list";
 import { AddBoatDialog } from "../../components/AddBoatDialog";
 import { BoatActions } from "../../components/BoatActions";
 import { askReason, confirmDialog, notify } from "../../components/dialogs";
+import { MissingTranslations } from "../../components/MissingTranslations";
 import { Pager } from "../../components/Pager";
 import { SearchInput } from "../../components/SearchInput";
 
@@ -125,6 +126,7 @@ export default function AdminBoatsPage() {
         }
       />
       <AddBoatDialog open={adding} onClose={closeAdd} />
+      {moderates ? <MissingTranslations type="boats" noun="ilanın" /> : null}
 
       <div role="tablist" aria-label="İlan durumu" className="cp-tabs cp-admin-tabs !mb-5">
         {["", ...TABS].map((s) => (

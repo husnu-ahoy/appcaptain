@@ -19,6 +19,7 @@ import { adminCaptainBoatRoutes } from "./captains/admin-captain-boats.controlle
 import { adminDestinationsRoutes } from "./destinations/admin-destinations.controller.js";
 import { adminBlogRoutes } from "./blog/admin-blog.controller.js";
 import { adminCalendarRoutes } from "./calendar/admin-calendar.controller.js";
+import { adminTranslationsRoutes } from "../translations/index.js";
 import { adminSignupsRoutes } from "./signups/admin-signups.controller.js";
 
 export async function adminModule(app: FastifyInstance) {
@@ -26,6 +27,7 @@ export async function adminModule(app: FastifyInstance) {
   await app.register(adminDashboardRoutes, { prefix: "/admin" });
   await app.register(adminBoatsRoutes, { prefix: "/admin" });
   await app.register(adminExperiencesRoutes, { prefix: "/admin" });
+  await app.register(adminTranslationsRoutes, { prefix: "/admin" });
   await app.register(adminUsersRoutes, { prefix: "/admin" });
   await app.register(adminReservationsRoutes, { prefix: "/admin" });
   await app.register(adminFinanceRoutes, { prefix: "/admin" });

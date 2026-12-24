@@ -61,8 +61,8 @@ export default async function TekneKiralamaPage({ params, searchParams }: Props)
   // Tüm aktif ilanlar tek seferde çekilir; şehir/tip/kişi filtreleri tarayıcıda anında uygulanır.
   // Bir yer ya da harita alanı aranmışsa o alandaki tekneler PostGIS ile ayrıca gelir.
   const [all, inArea] = await Promise.all([
-    fetchBoats({ limit: 200 }),
-    area ? fetchBoats({ bbox: formatBBox(area.bbox), limit: MAP_RESULT_LIMIT }) : Promise.resolve(null),
+    fetchBoats({ limit: 200, locale }),
+    area ? fetchBoats({ bbox: formatBBox(area.bbox), limit: MAP_RESULT_LIMIT, locale }) : Promise.resolve(null),
   ])
   return (
     <PageMessages locale={locale} names={RENTAL_NAMESPACES}>

@@ -12,6 +12,7 @@ import {
 } from "../../boat-onboarding/controllers/boat-steps.routes.js";
 import * as onboarding from "../../boat-onboarding/services/onboarding.service.js";
 import * as brands from "../../boat-brands/services/boat-brand.service.js";
+import { translateApproved } from "../../translations/translation.service.js";
 import { requireCaptainManager } from "./access.js";
 
 /**
@@ -102,6 +103,7 @@ export async function adminCaptainBoatRoutes(app: FastifyInstance) {
       metadata: { ownerId: boat.ownerId, previousStatus: boat.status },
       ip: req.ip,
     });
+    if (publish) translateApproved([{ kind: "BOAT", id: boatId }], req.log);
     return onboarding.getBoatState(boatId);
   });
 

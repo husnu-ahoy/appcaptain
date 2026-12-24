@@ -146,6 +146,17 @@ const envSchema = z.object({
       const trimmed = value?.trim();
       return trimmed && trimmed.length >= 24 ? trimmed : undefined;
     }),
+  /**
+   * Vercel sends it with the daily translation sweep (vercel.json crons). Unset or shorter than
+   * 16 characters: the sweep is refused; translations still run when a listing is approved.
+   */
+  CRON_SECRET: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const trimmed = value?.trim();
+      return trimmed && trimmed.length >= 16 ? trimmed : undefined;
+    }),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
   // z.coerce.boolean() read "false" as true; unset means "TLS when the port is 465".

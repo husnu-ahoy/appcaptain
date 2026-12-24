@@ -3,7 +3,7 @@
  * hem kaptan hem misafir aynı içeriği görür. Kayıtta yalnız ad durur, içerik addan bulunur;
  * bu yüzden bir adı değiştirmek eski kayıtların içeriğini koparır.
  */
-import type { IstanbulOfferKind } from "./istanbul";
+import type { IstanbulOfferKind, IstanbulOfferUnit } from "./istanbul";
 
 export interface IstanbulOfferContent {
   sections: ReadonlyArray<{ title: string; items: readonly string[] }>;
@@ -132,4 +132,36 @@ export const ISTANBUL_PACKAGE_CONTENTS: Readonly<Record<string, IstanbulOfferCon
 export function istanbulOfferContent(kind: IstanbulOfferKind, name: string): IstanbulOfferContent | null {
   const list = kind === "menus" ? ISTANBUL_MENU_CONTENTS : kind === "packages" ? ISTANBUL_PACKAGE_CONTENTS : {};
   return Object.hasOwn(list, name) ? (list[name] ?? null) : null;
+}
+
+/** Kaptanın listeden seçtiği hazır ekstralar, listedeki sırayla. */
+export const ISTANBUL_READY_EXTRAS: ReadonlyArray<{ name: string; unit: IstanbulOfferUnit }> = [
+  { name: "Özel DJ", unit: "hour" },
+  { name: "Barbekü", unit: "booking" },
+  { name: "Rehber", unit: "booking" },
+  { name: "4-6 Kişilik Pasta", unit: "booking" },
+  { name: "8-12 Kişilik Pasta", unit: "booking" },
+  { name: "Doğum Günü Pastası", unit: "person" },
+  { name: "Düğün Pastası", unit: "person" },
+  { name: "Masa Süsleme", unit: "booking" },
+  { name: "Balon Süsleme", unit: "booking" },
+  { name: "Balon ve Masa Süsleme", unit: "booking" },
+  { name: "Gül Buketi", unit: "booking" },
+  { name: "Karışık Kır Çiçeği Buketi", unit: "booking" },
+  { name: "Servis Hizmeti", unit: "person" },
+  { name: "Servis Elemanı", unit: "booking" },
+  { name: "Fasıl Ekibi", unit: "hour" },
+  { name: "Kemancı", unit: "hour" },
+  { name: "Boğazda Lazer Gösterisi", unit: "booking" },
+  { name: "Volkanlı Karşılama Seremonisi", unit: "booking" },
+  { name: "Fotoğraf ve Video Çekimi", unit: "hour" },
+];
+
+/** Hazır listeden seçilen ad mı? Bunların öteki dildeki karşılığı sitenin dil dosyasındadır. */
+export function isReadyIstanbulOffer(name: string): boolean {
+  return (
+    Object.hasOwn(ISTANBUL_MENU_CONTENTS, name) ||
+    Object.hasOwn(ISTANBUL_PACKAGE_CONTENTS, name) ||
+    ISTANBUL_READY_EXTRAS.some((e) => e.name === name)
+  );
 }

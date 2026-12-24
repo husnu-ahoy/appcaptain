@@ -12,6 +12,7 @@ import { webUrl } from "../../lib/mail/links.js";
 import type { MailLogger } from "../../lib/mail/send.js";
 import { storageFileName } from "../../lib/sanitize.js";
 import { getSupabaseAdmin, PHOTOS_BUCKET, publicUrl } from "../../lib/supabase.js";
+import { readTranslatedTitles } from "../translations/translation.service.js";
 import { refreshWebsite } from "../../lib/website-refresh.js";
 import { assertOwnedStoragePath } from "../boat-onboarding/storage-paths.js";
 
@@ -443,7 +444,10 @@ export async function sitemapEntries() {
       take: 10000,
     }),
   ]);
-  const counts = await destinationGeoRepository.boatCounts(destinations.map((d) => d.id));
+  const [counts, titles] = await Promise.all([
+    destinationGeoRepository.boatCounts(destinations.map((d) => d.id)),
+    readTranslatedTitles("BOAT", boats.map((b) => b.id)),
+  ]);
   return {
     destinations: destinations.map((d) => ({ slug: d.slug, updatedAt: d.updatedAt, boatCount: counts.get(d.id) ?? 0 })),
     // Örnek ilanlar arama motorlarına gösterilmez.
@@ -455,6 +459,7 @@ export async function sitemapEntries() {
         title: b.title,
         city: b.featureValues[0]?.value ?? null,
         boatTypeKey: b.boatTypeKey,
+        translations: titles.get(b.id) ?? {},
       })),
   };
 }

@@ -49,7 +49,7 @@ export default async function HomePage({ params }: Props) {
   const preview = (await draftMode()).isEnabled
   // Hero kartındaki bilet fiyatı /deneyimler ile aynı kaynaktan: yayındakiler, yoksa örnekler.
   const [{ items }, homeDestinations, published, chatEnabled, blog, images] = await Promise.all([
-    fetchExperiences({ limit: 100 }),
+    fetchExperiences({ limit: 100, locale }),
     // Destinations an admin published for the homepage; null keeps the designed lists.
     fetchHomepageDestinations(),
     fetchPublishedDestinations(),

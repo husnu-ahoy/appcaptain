@@ -4,14 +4,17 @@ import type {
   ExperienceDTO,
   GuestConversationDTO,
   GuestMessageDTO,
+  ListingTranslations,
   PublicExperienceListItemDTO,
   SerializedBoatDTO,
+  TranslatedListing,
 } from "@ahoy/shared";
+import type { Locale } from "@/i18n/config";
 import { supabase } from "@/lib/supabase";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "https://appcaptain-api.vercel.app/api/v1";
 
-export interface PublicBoatSummary {
+export interface PublicBoatSummary extends TranslatedListing {
   id: string;
   title: string | null;
   description: string | null;
@@ -55,12 +58,15 @@ export interface PublicBoatListParams {
   offset?: number;
   /** Map area "west,south,east,north" (PostGIS search on the API). */
   bbox?: string;
+  /** Titles and descriptions in this language where a translation is ready. */
+  locale?: Locale;
 }
 
 export interface PublicExperienceListParams {
   category?: string;
   limit?: number;
   offset?: number;
+  locale?: Locale;
 }
 
 interface Paginated<T> {
@@ -77,6 +83,9 @@ function toQueryString(params?: Record<string, string | number | undefined>): st
   const qs = new URLSearchParams(entries.map(([key, value]) => [key, String(value)])).toString();
   return `?${qs}`;
 }
+
+/** Turkish is the API's own language: its requests carry no parameter. */
+const language = (locale: Locale | undefined) => (locale === "tr" ? undefined : locale);
 
 /**
  * GET a public endpoint without ever throwing — a stale/unreachable API
@@ -109,7 +118,7 @@ export async function fetchChatEnabled(): Promise<boolean> {
 export async function fetchBoats(
   params?: PublicBoatListParams
 ): Promise<Paginated<PublicBoatSummary>> {
-  const qs = toQueryString(params as Record<string, string | number | undefined> | undefined);
+  const qs = toQueryString({ ...params, locale: language(params?.locale) });
   return safeGet(`/public/boats${qs}`, 60, { items: [], total: 0 });
 }
 
@@ -120,8 +129,8 @@ export const MAP_RESULT_LIMIT = 300;
  * Boats in a map area, from the browser ("Bu alanda ara", a picked place).
  * Throws on failure so the page can say so instead of showing an empty map.
  */
-export async function fetchBoatsInArea(bbox: string, signal?: AbortSignal): Promise<Paginated<PublicBoatSummary>> {
-  const res = await fetch(`${BASE}/public/boats?bbox=${encodeURIComponent(bbox)}&limit=${MAP_RESULT_LIMIT}`, {
+export async function fetchBoatsInArea(bbox: string, locale: Locale, signal?: AbortSignal): Promise<Paginated<PublicBoatSummary>> {
+  const res = await fetch(`${BASE}/public/boats${toQueryString({ bbox, limit: MAP_RESULT_LIMIT, locale: language(locale) })}`, {
     signal,
     cache: "no-store",
   });
@@ -162,38 +171,46 @@ export interface BoatDestinationRef {
 }
 
 /** The public listing: the boat plus what only the public endpoint adds. */
-export type PublicBoatDetail = SerializedBoatDTO & {
+export type PublicBoatDetail = SerializedBoatDTO & TranslatedListing & {
+  /** The captain's own title, whatever language the listing came in. */
+  originalTitle?: string | null;
+  /** Languages the listing is ready in, with its title there. */
+  translations?: ListingTranslations;
+  /** The captain's own menus, packages and extras: Turkish text → text in this language. */
+  offerTexts?: Record<string, string>;
   isSample?: boolean;
   /** Older API versions do not send it. */
   destinations?: BoatDestinationRef[];
 };
 
-export async function fetchBoat(id: string): Promise<PublicBoatDetail | null> {
-  return safeGet(`/public/boats/${encodeURIComponent(id)}`, 60, null);
+export async function fetchBoat(id: string, locale: Locale): Promise<PublicBoatDetail | null> {
+  return safeGet(`/public/boats/${encodeURIComponent(id)}${toQueryString({ locale: language(locale) })}`, 60, null);
 }
 
 /**
  * The listing behind its 8-character reference (the end of its address). While an older
  * API without the lookup is live, the newest listings are searched instead.
  */
-export async function fetchBoatByRef(ref: string): Promise<PublicBoatDetail | null> {
+export async function fetchBoatByRef(ref: string, locale: Locale): Promise<PublicBoatDetail | null> {
   if (!/^[a-z0-9]{8}$/.test(ref)) return null;
-  const boat = await safeGet<PublicBoatDetail | null>(`/public/boats/ref/${ref}`, 60, null);
+  const boat = await safeGet<PublicBoatDetail | null>(`/public/boats/ref/${ref}${toQueryString({ locale: language(locale) })}`, 60, null);
   if (boat) return boat;
   const list = await safeGet<Paginated<PublicBoatSummary>>("/public/boats?limit=100", 60, { items: [], total: 0 });
   const hit = list.items.find((b) => b.id.toLowerCase().endsWith(ref));
-  return hit ? fetchBoat(hit.id) : null;
+  return hit ? fetchBoat(hit.id, locale) : null;
 }
 
 export async function fetchExperiences(
   params?: PublicExperienceListParams
 ): Promise<Paginated<PublicExperienceListItemDTO>> {
-  const qs = toQueryString(params as Record<string, string | number | undefined> | undefined);
+  const qs = toQueryString({ ...params, locale: language(params?.locale) });
   return safeGet(`/public/experiences${qs}`, 60, { items: [], total: 0 });
 }
 
-export async function fetchExperience(id: string): Promise<ExperienceDTO | null> {
-  return safeGet(`/public/experiences/${id}`, 60, null);
+export type PublicExperienceDetail = ExperienceDTO & TranslatedListing & { translations?: ListingTranslations };
+
+export async function fetchExperience(id: string, locale: Locale): Promise<PublicExperienceDetail | null> {
+  return safeGet(`/public/experiences/${id}${toQueryString({ locale: language(locale) })}`, 60, null);
 }
 
 export interface PublicLocation {

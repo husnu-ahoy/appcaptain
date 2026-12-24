@@ -23,6 +23,7 @@ export * from "./istanbul";
 export * from "./istanbul-offers";
 export * from "./sample-listing";
 export * from "./listing-text";
+export * from "./listing-translation";
 export * from "./dto/onboarding";
 export * from "./dto/cabin";
 export * from "./dto/experience";

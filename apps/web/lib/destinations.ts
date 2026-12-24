@@ -1,4 +1,5 @@
-import type { DestinationKind, DestinationTexts } from '@ahoy/shared'
+import type { DestinationKind, DestinationTexts, ListingTranslations } from '@ahoy/shared'
+import type { Locale } from '@/i18n/config'
 import type { PublicBoatSummary } from './api'
 import { MAP_RESULT_LIMIT } from './api'
 
@@ -88,9 +89,10 @@ export async function fetchDestinationPage(slug: string, preview?: string): Prom
 }
 
 /** The destination's boats: every boat whose departure point lies in its area (PostGIS). */
-export async function fetchDestinationBoats(slug: string, preview?: string): Promise<PublicBoatSummary[]> {
+export async function fetchDestinationBoats(slug: string, locale: Locale, preview?: string): Promise<PublicBoatSummary[]> {
   const qs = new URLSearchParams({ destination: slug, limit: String(MAP_RESULT_LIMIT) })
   if (preview) qs.set('preview', preview)
+  if (locale !== 'tr') qs.set('locale', locale)
   const data = await getJson<{ items: PublicBoatSummary[] }>(`/public/boats?${qs}`, preview)
   return data?.items ?? []
 }
@@ -120,7 +122,7 @@ export function ownTitle(page: DestinationPageData): string | null {
 export interface SitemapData {
   destinations: Array<{ slug: string; updatedAt: string; boatCount: number }>
   /** title, city and boatTypeKey build the listing address; older API versions send only id and date. */
-  boats: Array<{ id: string; updatedAt: string; title?: string | null; city?: string | null; boatTypeKey?: string | null }>
+  boats: Array<{ id: string; updatedAt: string; title?: string | null; city?: string | null; boatTypeKey?: string | null; translations?: ListingTranslations }>
 }
 
 export async function fetchSitemapData(): Promise<SitemapData> {

@@ -608,6 +608,7 @@ model Boat {
   calendarMockReservations CalendarMockReservation[]
 
   guestConversations GuestConversation[]
+  translations       ListingTranslation[]
 
   @@index([ownerId])
   @@index([status])
@@ -690,6 +691,7 @@ model Experience {
   discounts         Discount[]
   customerInfoFields ExperienceCustomerInfoField[]
   seasonalPricingRules ExperienceSeasonalPricingRule[]
+  translations       ListingTranslation[]
 
   @@index([captainId])
   @@index([status])
@@ -1567,4 +1569,37 @@ model BlogPost {
   @@index([status, publishedAt(sort: Desc)], map: "blog_posts_status_publishedAt_idx")
   @@index([category, status, publishedAt(sort: Desc)], map: "blog_posts_category_status_publishedAt_idx")
   @@map("blog_posts")
+}
+
+/// A boat's or an experience's text in another language (exactly one of the two ids is set).
+/// Written by modules/translations in the API; the Turkish original is never copied here.
+model ListingTranslation {
+  id           String      @id @default(cuid())
+  boatId       String?
+  boat         Boat?       @relation(fields: [boatId], references: [id], onDelete: Cascade)
+  experienceId String?     @db.Uuid
+  experience   Experience? @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+  /// "en"; never "tr".
+  locale       String
+  /// PENDING, RUNNING, READY or FAILED.
+  status       String      @default("PENDING")
+  /// The translated title once the page can be shown in this language, otherwise null.
+  title        String?
+  /// { [field]: { text, source, manual? } }; `source` is the hash of the Turkish text it was made from.
+  fields       Json        @default("{}")
+  attempts     Int         @default(0)
+  nextAttemptAt DateTime?
+  startedAt    DateTime?
+  translatedAt DateTime?
+  lastError    String?
+  /// Claude usage so far, to see what a listing costs.
+  inputTokens  Int         @default(0)
+  outputTokens Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([boatId, locale])
+  @@unique([experienceId, locale])
+  @@index([status, nextAttemptAt])
+  @@map("listing_translations")
 }

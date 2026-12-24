@@ -43,7 +43,7 @@ import {
   isSampleListing,
   type SerializedBoatDTO,
 } from '@ahoy/shared'
-import type { PublicBoatSummary } from '@/lib/api'
+import type { PublicBoatDetail, PublicBoatSummary } from '@/lib/api'
 import BoatListCard from '@/components/boats/BoatListCard'
 import AuthModal from '@/components/auth/AuthModal'
 import ShareModal from '@/components/sh/ShareModal'
@@ -69,7 +69,7 @@ import ListingFaq from './ListingFaq'
 import type { FaqItem } from '@/lib/listingFaq'
 
 interface Props {
-  boat: SerializedBoatDTO
+  boat: SerializedBoatDTO & Pick<PublicBoatDetail, 'offerTexts'>
   similar: PublicBoatSummary[]
   /** Aramadan gelen tarihler ("2026-11-29"); rezervasyon kartı bunlarla dolu açılır. */
   initialStart?: string
@@ -207,7 +207,7 @@ export default function ListingDetail({
   const crew = num('number_of_crew_members')
   const crewIncluded = num('crew_members_included_in_the_price')
 
-  const r = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT), [boat.structuredRules, boatT])
+  const r = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT, locale), [boat.structuredRules, boatT, locale])
   const { minDuration, weeklyDay, acUsage } = r
   const istanbul = isIstanbulBoat(boat.structuredRules as Record<string, unknown> | null)
   const docs = boat.documents.map(
@@ -270,7 +270,7 @@ export default function ListingDetail({
       const unit = EXTRA_UNITS.find(u => u === e.pricingType)
       return { key: `x-${e.id}`, icon: Gift, label: e.name, value: `${formatMoney(e.price, e.currency)}${unit ? ` · ${t(`extraUnits.${unit}`)}` : ''}` }
     }),
-    r.services && { key: 'services', icon: PartyPopper, label: t('services.other'), value: r.services === 'Yok' ? t('services.no') : r.services.split(', ').map(name => offerName(name, boatT, locale)).join(', ') },
+    r.services && { key: 'services', icon: PartyPopper, label: t('services.other'), value: r.services === 'Yok' ? t('services.no') : r.services.split(', ').map(name => offerName(name, boatT, locale, boat.offerTexts)).join(', ') },
   ].filter(Boolean) as Row[]
 
   /* ---------- ilan özellikleri ---------- */

@@ -8,6 +8,7 @@ import { api, ApiError } from "../../../lib/api";
 import { useAdminCan, useCaptainManager } from "../../../lib/admin-role";
 import { boatStatus, dateTr, documentStatus, MARKET_LABELS, moneyTr } from "../../../lib/labels";
 import { BoatActions } from "../../../components/BoatActions";
+import { TranslationSection } from "../../../components/TranslationSection";
 import { BoatCalendarPanel } from "../../../components/BoatCalendarPanel";
 import { askReason, confirmDialog, notify } from "../../../components/dialogs";
 
@@ -304,6 +305,8 @@ export default function BoatDetailPage() {
               </dl>
             )}
           </Section>
+
+          <TranslationSection type="boats" id={boat.id} version={boat.updatedAt} canEdit={moderates} />
 
           <Section title={`Fotoğraflar (${boat.photos.length})`}>
             {boat.photos.length === 0 ? (

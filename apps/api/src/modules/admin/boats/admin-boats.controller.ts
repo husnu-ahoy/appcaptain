@@ -8,6 +8,7 @@ import { DOCUMENTS_BUCKET, getSupabaseAdmin, PHOTOS_BUCKET } from "../../../lib/
 import * as onboarding from "../../boat-onboarding/services/onboarding.service.js";
 import { boatFolder, isOwnedStoragePath } from "../../boat-onboarding/storage-paths.js";
 import { sendBoatRejectionEmail, sendBoatApprovalEmail } from "../../../lib/email.js";
+import { translateApproved, translateChanged } from "../../translations/translation.service.js";
 import { dayRange, pageParams } from "../../../lib/query.js";
 
 const statusSchema = z.object({
@@ -339,6 +340,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
       metadata: { fields: Object.keys(parsed.data) },
       ip: req.ip,
     });
+    translateChanged({ kind: "BOAT", id }, req.log);
 
     return { boat: updated };
   });
@@ -348,7 +350,9 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
     const { id } = req.params as { id: string };
     const parsed = statusSchema.safeParse(req.body);
     if (!parsed.success) throw badRequest("Girilen bilgi geçersiz.");
-    return changeBoatStatus(id, parsed.data.status, parsed.data.rejectionReason, { adminId: req.adminUser!.id, ip: req.ip });
+    const result = await changeBoatStatus(id, parsed.data.status, parsed.data.rejectionReason, { adminId: req.adminUser!.id, ip: req.ip });
+    if (parsed.data.status === "ACTIVE") translateApproved([{ kind: "BOAT", id }], req.log);
+    return result;
   });
 
   // Edit pricing for a specific listing model
@@ -524,6 +528,10 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
         else if (r.reason instanceof HttpError) skipped.push({ id: batch[n]!, reason: r.reason.message });
         else throw r.reason;
       });
+    }
+    if (status === "ACTIVE") {
+      const failed = new Set(skipped.map((s) => s.id));
+      translateApproved(unique.filter((id) => !failed.has(id)).map((id) => ({ kind: "BOAT", id })), req.log);
     }
     return { updated, skipped };
   });

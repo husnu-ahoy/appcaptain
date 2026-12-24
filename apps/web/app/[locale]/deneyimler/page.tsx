@@ -31,7 +31,7 @@ export default async function DeneyimlerPage({ params, searchParams }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
   const { tur, q, city, tarih } = await searchParams
-  const { items } = await fetchExperiences({ limit: 100 })
+  const { items } = await fetchExperiences({ limit: 100, locale })
   // Yayında deneyim yokken örnek deneyimler gösterilir (rezervasyona kapalı, "Örnek deneyim" etiketli).
   const experiences = items.length > 0 ? items.map(e => cardFromListItem(e, locale)) : sampleExperiences(locale).map(e => cardFromDetail(e, locale))
   const { group, type } = resolveTur(tur)

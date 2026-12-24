@@ -17,9 +17,9 @@ type Props = { params: Promise<{ locale: Locale; slug: string }>; searchParams?:
 /** Örnek deneyimler koddan, diğerleri herkese açık API'den (yalnızca yayındakiler). */
 async function load(slug: string, locale: Locale) {
   const sample = sampleExperienceById(slug, locale)
-  if (sample) return { exp: sample, sample: true }
-  const dto = await fetchExperience(slug)
-  return dto ? { exp: normalizeExperience(dto), sample: false } : null
+  if (sample) return { exp: sample, sample: true, dto: null }
+  const dto = await fetchExperience(slug, locale)
+  return dto ? { exp: normalizeExperience(dto), sample: false, dto } : null
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -27,11 +27,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'experience' })
   const data = await load(slug, locale)
   if (!data) return { title: t('notFoundTitle') }
-  const { exp, sample } = data
+  const { exp, sample, dto } = data
+  // Öteki dilde yalnız çevirisi hazır deneyim arama motorlarına açılır.
+  const untranslated = !sample && locale !== 'tr' && dto?.language !== locale
   return {
-    title: `${exp.title} — AhoyBoat`,
-    description: exp.shortDescription || `${categoryLabel(exp.category, t) ?? t('experience')} · ${durationLabel(exp.durationMinutes, t)}`,
-    ...(sample ? { robots: { index: false, follow: true } } : { alternates: { languages: languageAlternates(`/deneyimler/${slug}`) } }),
+    title: `${dto?.metaTitle ?? exp.title} — AhoyBoat`,
+    description: dto?.metaDescription || exp.shortDescription || `${categoryLabel(exp.category, t) ?? t('experience')} · ${durationLabel(exp.durationMinutes, t)}`,
+    ...(sample || untranslated ? { robots: { index: false, follow: true } } : {}),
+    ...(!sample && dto?.translations?.en ? { alternates: { languages: languageAlternates(`/deneyimler/${slug}`) } } : {}),
   }
 }
 
@@ -39,7 +42,7 @@ export default async function ExperiencePage({ params, searchParams }: Props) {
   const { locale, slug } = await params
   setRequestLocale(locale)
   const { tarih } = (await searchParams) ?? {}
-  const [data, list] = await Promise.all([load(slug, locale), fetchExperiences({ limit: 24 })])
+  const [data, list] = await Promise.all([load(slug, locale), fetchExperiences({ limit: 24, locale })])
   if (!data) notFound()
   // Aynı kategorideki (ana ya da ikincil) deneyimler önce gelir.
   const own = new Set([data.exp.category, ...data.exp.secondaryCategories].filter(Boolean))
