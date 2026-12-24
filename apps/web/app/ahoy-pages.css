@@ -792,8 +792,9 @@ body:has(.sh-co:not(.is-done)) .sh-nav.sh-nav--home:not(.sh-nav--compact):not(.s
   .sh-bk-bar-dates { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; }
 
   /* pencere → alt sayfa */
+  /* Yükseklik % ile: vh, tarayıcı çubukları gizliymiş gibi hesaplanır ve pencerenin başlığı ekranın üstünde kalırdı. */
   .sh-modal-overlay { padding: 0; align-items: flex-end; }
-  .sh-modal { width: 100%; max-height: 94vh; border-radius: 28px 28px 0 0; animation: shSheetIn 0.25s ease; }
+  .sh-modal { width: 100%; max-height: 94%; border-radius: 28px 28px 0 0; animation: shSheetIn 0.25s ease; }
   .sh-modal-body { padding: 20px; }
   .sh-modal-foot { padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
   .sh-modal-foot-info { font-size: 13px; }
