@@ -1,0 +1,16 @@
+/* TR / EN seçici ve "View in English?" önerisi (NEXT_PUBLIC_LANGUAGE_SWITCHER=on iken). */
+.sh-lang { display: inline-flex; align-items: center; gap: 10px; }
+.sh-lang a { color: inherit; font-weight: 500; text-decoration: none; opacity: .6; }
+.sh-lang a:hover, .sh-lang a[aria-current] { opacity: 1; }
+.sh-lang a[aria-current] { font-weight: 700; }
+.sh-lang--menu { display: flex; gap: 18px; padding: 12px 22px; font-size: 15px; }
+
+.sh-lang-tip {
+  position: fixed; left: 24px; bottom: 24px; z-index: 40;
+  display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 18px;
+  background: #fff; color: var(--sh-navy); border-radius: 999px; box-shadow: 0 6px 24px rgba(21, 54, 118, .18); font-size: 14px; font-weight: 600;
+}
+.sh-lang-tip a { color: inherit; text-decoration: none; }
+.sh-lang-tip a:hover { text-decoration: underline; }
+.sh-lang-tip button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+@media (max-width: 860px) { .sh-lang-tip { left: 16px; bottom: 96px; } }

@@ -2,10 +2,14 @@ import { BLOG_DEFAULT_AUTHOR, type CmsLanguage, type SerializedBoatDTO } from '@
 import { postHref } from '@/lib/blogFormat'
 import { BLOG_TEXT, blogHome } from '@/lib/blogText'
 import type { BlogPostPage } from '@/lib/blogTypes'
+import { INTL_LOCALE, type Locale } from '@/i18n/config'
+import { localizePath } from '@/i18n/routes'
 import { SITE_URL } from '@/lib/siteLinks'
 import { SUPPORT_EMAIL } from '@/lib/contact'
-import { boatTypeLabel, cleanText, lowestPrice } from '@/lib/boatFormat'
-import { kindOfType, kindPlacePath, kindTitle, listingPathOfDetail, placeSlug } from '@/lib/listingUrl'
+import type { useTranslations } from 'next-intl'
+import { inSentence, placeName } from '@/i18n/text'
+import { boatTypeLabel, cleanText, lowestPrice, type BoatText } from '@/lib/boatFormat'
+import { kindOfType, kindLabel, kindPlacePath, listingPathOfDetail, placeSlug } from '@/lib/listingUrl'
 
 /**
  * schema.org JSON-LD for search engines and AI answer engines (one consistent "Ahoy Boat"
@@ -16,7 +20,7 @@ import { kindOfType, kindPlacePath, kindTitle, listingPathOfDetail, placeSlug } 
 export const ORG_ID = `${SITE_URL}/#organization`
 
 /** Homepage: who Ahoy Boat is and how to reach it, plus the site's search. */
-export function organizationLd() {
+export function organizationLd(locale: Locale, description: string) {
   return [
     {
       '@context': 'https://schema.org',
@@ -26,7 +30,7 @@ export function organizationLd() {
       alternateName: ['Ahoy', 'ahoyboat.com'],
       url: SITE_URL,
       logo: `${SITE_URL}/brand/ahoy-boat-primary.png`,
-      description: 'Türkiye\'de tekne kiralama ve deniz deneyimleri pazaryeri: gulet, yelkenli, katamaran, motoryat ve RIB kiralamaları ile denizde turlar, dersler ve etkinlikler.',
+      description,
       email: SUPPORT_EMAIL,
       areaServed: { '@type': 'Country', name: 'Türkiye' },
       contactPoint: [
@@ -39,12 +43,12 @@ export function organizationLd() {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       name: 'AhoyBoat',
-      url: SITE_URL,
-      inLanguage: 'tr-TR',
+      url: locale === 'tr' ? SITE_URL : `${SITE_URL}/${locale}`,
+      inLanguage: INTL_LOCALE[locale],
       publisher: { '@id': ORG_ID },
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/tekne-kiralama?city={search_term_string}` },
+        target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}${localizePath('/tekne-kiralama', locale)}?city={search_term_string}` },
         'query-input': 'required name=search_term_string',
       },
     },
@@ -54,18 +58,19 @@ export function organizationLd() {
 const UNIT: Record<string, string> = { hourly: 'HUR', daily: 'DAY', overnight: 'DAY', weekly_charter: 'WEE' }
 
 /** A boat listing: the rental offer (lowest price the captain set) and the breadcrumb trail. */
-export function listingLd(boat: SerializedBoatDTO) {
-  const pageUrl = `${SITE_URL}${listingPathOfDetail(boat)}`
+export function listingLd(boat: SerializedBoatDTO, { t, boatT, locale }: { t: ReturnType<typeof useTranslations<'rental'>>; boatT: BoatText; locale: Locale }) {
+  const address = (path: string) => `${SITE_URL}${localizePath(path, locale)}`
+  const pageUrl = address(listingPathOfDetail(boat))
   const rawCity = boat.features.find(f => f.key === 'city')?.value ?? null
-  const city = rawCity ? cleanText(rawCity) : null
+  const city = rawCity ? placeName(cleanText(rawCity), locale) : null
   const photos = boat.photos
     .filter(p => p.publicUrl)
     .sort((a, b) => Number(b.isCover) - Number(a.isCover) || a.sortOrder - b.sortOrder)
     .slice(0, 6)
     .map(p => p.publicUrl as string)
   const low = lowestPrice(boat.pricing)
-  const type = boatTypeLabel(boat.boatType)
-  const name = boat.title?.trim() || `${type ?? 'Tekne'} kiralama`
+  const type = boatTypeLabel(boat.boatType, boatT)
+  const name = boat.title?.trim() || t('kindRental', { type: type ?? boatT('boat') })
   const product: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -73,7 +78,7 @@ export function listingLd(boat: SerializedBoatDTO) {
     name,
     url: pageUrl,
     sku: boat.id,
-    category: type ? `${type} kiralama` : 'Tekne kiralama',
+    category: t('kindRental', { type: type ?? boatT('boat') }),
     ...(boat.description ? { description: boat.description.trim().slice(0, 500) } : {}),
     ...(photos.length ? { image: photos } : {}),
   }
@@ -90,15 +95,17 @@ export function listingLd(boat: SerializedBoatDTO) {
         : {}),
     }
   }
+  const kind = kindOfType(boat.boatType?.key)
+  const kindName = kindLabel(kind, boatT)
   const crumbs = [
-    { name: 'Ana sayfa', item: SITE_URL },
-    { name: 'Tekne kiralama', item: `${SITE_URL}/tekne-kiralama` },
+    { name: t('home'), item: locale === 'tr' ? SITE_URL : address('/') },
+    { name: t('boatRental'), item: address('/tekne-kiralama') },
     // The listing's boat-type page in its city: /gulet-kiralama/bodrum ("Bodrum gulet kiralama").
     ...(city
       ? [
           {
-            name: `${city} ${kindTitle(kindOfType(boat.boatType?.key)).toLocaleLowerCase('tr')}`,
-            item: `${SITE_URL}${kindPlacePath(kindOfType(boat.boatType?.key), placeSlug(rawCity))}`,
+            name: t('placeKind', { place: city, type: locale === 'tr' ? inSentence(kindName, locale) : kindName }),
+            item: address(kindPlacePath(kind, placeSlug(rawCity))),
           },
         ]
       : []),
@@ -122,11 +129,11 @@ export function faqLd(items: { q: string; a: string }[]) {
 }
 
 /** A breadcrumb trail; paths are site paths ("/blog"). */
-export function breadcrumbLd(items: { name: string; path: string }[]) {
+export function breadcrumbLd(items: { name: string; path: string }[], locale: Locale = 'tr') {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: `${SITE_URL}${c.path}` })),
+    itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: `${SITE_URL}${localizePath(c.path, locale)}` })),
   }
 }
 

@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
+import Link from '@/i18n/Link'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Bus,
@@ -38,9 +39,10 @@ import {
   estimate,
   fromPrice,
   isFreeCancellation,
-  joinTr,
+  joinList,
   meetingTimes,
   money,
+  panelValue,
   placeOf,
   priceUnitLabel,
   productTypeLabel,
@@ -110,6 +112,9 @@ export default function ExperienceDetail({
   /** Ana sayfa aramasında seçilen gün ("2026-12-05"); rezervasyon kartı bununla dolu açılır. */
   initialDay?: string | null
 }) {
+  const t = useTranslations('experience')
+  const locale = useLocale()
+  const values = (list: string[]) => list.map(v => panelValue(v, t, locale))
   const times = meetingTimes(exp.meetingTime)
   const [party, setParty] = useState<Party>({ adults: Math.max(1, Math.min(2, exp.maxParticipants || 2)), children: 0 })
   const [date, setDate] = useState<Date | null>(() => (initialDay ? dayFromISO(initialDay) : null))
@@ -125,15 +130,16 @@ export default function ExperienceDetail({
   const booking: BookingState = { party, setParty, date, setDate, language, setLanguage }
 
   const gallery = useMemo(
-    () => [exp.coverPhotoUrl, ...exp.photoUrls].filter(Boolean).map((url, i) => ({ url, alt: i === 0 ? exp.title : `${exp.title} — fotoğraf ${i + 1}` })),
-    [exp],
+    () => [exp.coverPhotoUrl, ...exp.photoUrls].filter(Boolean).map((url, i) => ({ url, alt: i === 0 ? exp.title : t('gallery.photo', { title: exp.title, index: i + 1 }) })),
+    [exp, t],
   )
   const type = typeOfCategory(exp.category)
-  const category = categoryLabel(exp.category)
-  const place = placeOf(exp.meetingPoint)
-  const duration = durationLabel(exp.durationMinutes)
+  const category = categoryLabel(exp.category, t)
+  const place = placeOf(exp.meetingPoint, locale)
+  const duration = durationLabel(exp.durationMinutes, t)
   const free = isFreeCancellation(exp.cancellationPolicy)
-  const est = estimate(exp, party, date)
+  const pickupFee = exp.pickupFee ? money(exp.pickupFee, exp.currency, locale) : null
+  const est = estimate(exp, party, date, t, locale)
 
   const scrollToEl = (el: HTMLElement | null) => {
     if (!el) return
@@ -163,23 +169,23 @@ export default function ExperienceDetail({
 
   /* ---------- öne çıkan özellikler ---------- */
   const feats = [
-    free && { icon: CalendarCheck, title: 'Ücretsiz iptal', text: cancellationText(exp.cancellationPolicy, exp.cancellationPolicyText) },
-    { icon: Wallet, title: 'Önce talep, sonra ödeme', text: 'Talebini gönderirken hiçbir ücret ödemezsin.' },
+    free && { icon: CalendarCheck, title: t('freeCancellation'), text: cancellationText(exp.cancellationPolicy, exp.cancellationPolicyText, t) },
+    { icon: Wallet, title: t('booking.requestFirst'), text: t('booking.requestFirstText') },
     {
       icon: Clock3,
-      title: `Süre: ${duration}`,
-      text: times.length ? `Başlangıç saati: ${times.join(', ')}` : 'Başlangıç saatini talebinde netleştirirsin.',
+      title: t('detail.duration', { duration }),
+      text: times.length ? t('detail.startTimes', { times: times.join(', ') }) : t('detail.startAsk'),
     },
-    exp.languages.length > 0 && { icon: Languages, title: 'Rehberlik dili', text: joinTr(exp.languages) },
+    exp.languages.length > 0 && { icon: Languages, title: t('booking.language'), text: joinList(values(exp.languages), t) },
     exp.pickupOffered && {
       icon: Bus,
-      title: 'Otelden alınma mevcut',
-      text: `${exp.pickupAreas ?? 'Belirli bölgelerdeki oteller'}${exp.pickupFee ? ` · ek ücret ${money(exp.pickupFee, exp.currency)}` : ' · ücretsiz'}`,
+      title: t('detail.pickup'),
+      text: `${exp.pickupAreas ?? t('detail.pickupAreas')} · ${pickupFee ? t('pickup.fee', { amount: pickupFee }) : t('pickup.free')}`,
     },
     exp.maxParticipants > 0 && {
       icon: Users,
-      title: exp.maxParticipants <= 12 ? 'Küçük grup' : 'Grup büyüklüğü',
-      text: exp.minParticipants > 1 ? `${exp.minParticipants}–${exp.maxParticipants} kişi` : `En fazla ${exp.maxParticipants} kişi`,
+      title: t(exp.maxParticipants <= 12 ? 'detail.smallGroup' : 'detail.groupSize'),
+      text: exp.minParticipants > 1 ? t('detail.range', { min: exp.minParticipants, max: exp.maxParticipants }) : t('detail.upTo', { count: exp.maxParticipants }),
     },
   ].filter(Boolean) as Feature[]
 
@@ -187,31 +193,30 @@ export default function ExperienceDetail({
   const desc = exp.fullDescription.trim()
   const paragraphs = desc ? desc.split(/\n{2,}/).map(p => p.trim()).filter(Boolean) : []
   const longDesc = desc.length > 420
-  const difficulty = difficultyLabel(exp.difficultyLevel)
+  const difficulty = difficultyLabel(exp.difficultyLevel, t)
   const who = [
-    exp.minAge ? `${exp.minAge} yaş ve üzeri katılımcılar` : null,
-    difficulty ? `Zorluk seviyesi: ${difficulty}` : null,
+    exp.minAge ? t('detail.age', { age: exp.minAge }) : null,
+    difficulty ? t('detail.level', { level: difficulty }) : null,
     ...exp.requiredEquipment,
-    ...exp.accessibilityOptions,
+    ...values(exp.accessibilityOptions),
     exp.accessibilityInfo,
   ].filter(Boolean) as string[]
   const important = [
-    { title: 'Yanına al', items: exp.toBring },
-    { title: 'İzin verilmeyenler', items: exp.notAllowed },
-    { title: 'Bilmen gerekenler', items: exp.knowBeforeYouGo },
+    { title: t('detail.toBring'), items: values(exp.toBring) },
+    { title: t('detail.notAllowed'), items: values(exp.notAllowed) },
+    { title: t('detail.know'), items: exp.knowBeforeYouGo },
   ].filter(g => g.items.length > 0)
+  const basePrice = `${money(exp.basePrice, exp.currency, locale)} ${priceUnitLabel(exp.pricingType, t)}`
   const prices = [
-    `${money(exp.basePrice, exp.currency)} ${priceUnitLabel(exp.pricingType)}${
-      exp.pricingType === 'PER_GROUP' && exp.maxParticipants ? ` (en fazla ${exp.maxParticipants} kişi)` : ''
-    }`,
-    exp.childDiscountPercent && exp.pricingType !== 'PER_GROUP' ? `Çocuklara %${exp.childDiscountPercent} indirim` : null,
+    exp.pricingType === 'PER_GROUP' && exp.maxParticipants ? t('detail.upToGroup', { price: basePrice, count: exp.maxParticipants }) : basePrice,
+    exp.childDiscountPercent && exp.pricingType !== 'PER_GROUP' ? t('detail.childDiscount', { percent: exp.childDiscountPercent }) : null,
     ...exp.seasonalPricingRules.map(
-      r => `${r.label} (${formatLongDate(dayOf(toIso(r.startDate)))} – ${formatLongDate(dayOf(toIso(r.endDate)))}): ${money(r.price, exp.currency)}`,
+      r => `${r.label} (${formatLongDate(dayOf(toIso(r.startDate)), locale)} – ${formatLongDate(dayOf(toIso(r.endDate)), locale)}): ${money(r.price, exp.currency, locale)}`,
     ),
-    exp.pickupOffered ? (exp.pickupFee ? `Otelden alınma: ${money(exp.pickupFee, exp.currency)} ek ücret` : 'Otelden alınma: ücretsiz') : null,
+    exp.pickupOffered ? (pickupFee ? t('detail.pickupFee', { amount: pickupFee }) : t('detail.pickupFree')) : null,
   ].filter(Boolean) as string[]
   const fields = [...exp.customerInfoFields].sort((a, b) => a.sortOrder - b.sortOrder)
-  const ticket = ticketLabel(exp.ticketType)
+  const ticket = ticketLabel(exp.ticketType, t)
 
   /* ---------- buluşma ve güzergah ---------- */
   const lat = exp.meetingPointLat
@@ -232,19 +237,19 @@ export default function ExperienceDetail({
     exp.meetingPoint && {
       key: 'start',
       icon: MapPin,
-      title: 'Buluşma noktası',
+      title: t('detail.meetingPoint'),
       time: startChip,
       text: clockTimes.length || !times.length ? exp.meetingPoint : `${exp.meetingPoint} · ${times.join(', ')}`,
       main: true,
     },
-    exp.pickupOffered && { key: 'pickup', icon: Bus, title: 'Otelden alınma (isteğe bağlı)', time: null, text: exp.pickupAreas ?? 'Belirli bölgelerdeki oteller', main: false },
-    { key: 'exp', icon: Sparkles, title: category ?? 'Deneyim', time: null, text: `${duration} sürer`, main: false },
+    exp.pickupOffered && { key: 'pickup', icon: Bus, title: t('detail.pickupStep'), time: null, text: exp.pickupAreas ?? t('detail.pickupAreas'), main: false },
+    { key: 'exp', icon: Sparkles, title: category ?? t('experience'), time: null, text: t('detail.takes', { duration }), main: false },
     {
       key: 'end',
       icon: Flag,
-      title: endChip ? 'Tahmini dönüş' : 'Bitiş',
+      title: t(endChip ? 'detail.returnTime' : 'detail.end'),
       time: endChip,
-      text: exp.isSameEndPoint || !exp.endPoint ? 'Başlangıç noktasında sona erer' : exp.endPoint,
+      text: exp.isSameEndPoint || !exp.endPoint ? t('detail.sameEnd') : exp.endPoint,
       main: true,
     },
   ].filter(Boolean) as { key: string; icon: LucideIcon; title: string; time: string | null; text: string; main: boolean }[]
@@ -260,20 +265,18 @@ export default function ExperienceDetail({
         {sample && (
           <p className="sh-xp-sample" role="note">
             <Info size={18} strokeWidth={1.9} aria-hidden="true" />
-            <span>
-              Bu bir <b>örnek deneyim</b>: kaptanların Kaptan Paneli’nden eklediği deneyimlerin nasıl görüneceğini gösterir, rezervasyona kapalıdır.
-            </span>
+            <span>{t.rich('detail.sampleNote', { b: text => <b>{text}</b> })}</span>
           </p>
         )}
 
-        <nav className="sh-crumbs sh-xp-crumbs" aria-label="Sayfa yolu">
-          <Link href="/">Ana sayfa</Link>
+        <nav className="sh-crumbs sh-xp-crumbs" aria-label={t('crumbs')}>
+          <Link href="/">{t('home')}</Link>
           <span aria-hidden="true">/</span>
-          <Link href="/deneyimler">Deneyimler</Link>
+          <Link href="/deneyimler">{t('title')}</Link>
           {type && (
             <>
               <span aria-hidden="true">/</span>
-              <Link href={typeHref(type)}>{type.label}</Link>
+              <Link href={typeHref(type)}>{t(`types.${type.slug}.label`)}</Link>
             </>
           )}
         </nav>
@@ -285,14 +288,14 @@ export default function ExperienceDetail({
             <div className="sh-xp-meta-l">
               {category && <span className="sh-xp-badge">{category}</span>}
               <span className="sh-xp-new">
-                <Sparkles size={16} strokeWidth={2} aria-hidden="true" /> Yeni deneyim
+                <Sparkles size={16} strokeWidth={2} aria-hidden="true" /> {t('detail.new')}
               </span>
               {place && <span className="sh-xp-dot">{place}</span>}
-              {productTypeLabel(exp.productType) && <span className="sh-xp-dot">{productTypeLabel(exp.productType)}</span>}
+              {productTypeLabel(exp.productType, t) && <span className="sh-xp-dot">{productTypeLabel(exp.productType, t)}</span>}
             </div>
             <button type="button" className="sh-xp-act" onClick={() => setShareOpen(true)}>
               <Share size={18} strokeWidth={2} aria-hidden="true" />
-              <span>Paylaş</span>
+              <span>{t('detail.share')}</span>
             </button>
           </div>
         </header>
@@ -342,11 +345,11 @@ export default function ExperienceDetail({
             {/* ---------- deneyim ayrıntıları ---------- */}
             <section className="sh-xp-sec" aria-labelledby="xp-about">
               <h2 className="sh-xp-h2" id="xp-about">
-                Deneyim
+                {t('experience')}
               </h2>
               <div className="sh-xp-rows">
                 {exp.highlights.length > 0 && (
-                  <Row label="Öne çıkanlar">
+                  <Row label={t('detail.highlights')}>
                     <ul className="sh-xp-hl">
                       {exp.highlights.map(h => (
                         <li key={h}>
@@ -359,7 +362,7 @@ export default function ExperienceDetail({
                 )}
 
                 {paragraphs.length > 0 && (
-                  <Row label="Tam açıklama">
+                  <Row label={t('detail.description')}>
                     <div className={`sh-xp-desc${longDesc && !descOpen ? ' is-clamped' : ''}`}>
                       {paragraphs.map(p => (
                         <p key={p.slice(0, 40)}>{p}</p>
@@ -367,29 +370,29 @@ export default function ExperienceDetail({
                     </div>
                     {longDesc && (
                       <button type="button" className="sh-xp-more" onClick={() => setDescOpen(o => !o)} aria-expanded={descOpen}>
-                        {descOpen ? 'Daha az göster' : 'Daha fazlasını gör'}
+                        {t(descOpen ? 'detail.less' : 'detail.more')}
                       </button>
                     )}
                     {exp.videoUrl && /^https?:\/\//.test(exp.videoUrl) && (
                       <a href={exp.videoUrl} target="_blank" rel="noopener noreferrer" className="sh-xp-video">
-                        <PlayCircle size={19} strokeWidth={1.8} aria-hidden="true" /> Tanıtım videosunu izle
+                        <PlayCircle size={19} strokeWidth={1.8} aria-hidden="true" /> {t('detail.video')}
                       </a>
                     )}
                   </Row>
                 )}
 
                 {(exp.included.length > 0 || exp.notIncluded.length > 0) && (
-                  <Row label="Dahil olanlar">
+                  <Row label={t('detail.includes')}>
                     <ul className="sh-xp-inc">
-                      {exp.included.map(i => (
+                      {values(exp.included).map(i => (
                         <li key={`y-${i}`} className="is-yes">
-                          <Check size={18} strokeWidth={2.4} aria-label="Dahil" />
+                          <Check size={18} strokeWidth={2.4} aria-label={t('detail.included')} />
                           <span>{i}</span>
                         </li>
                       ))}
-                      {exp.notIncluded.map(i => (
+                      {values(exp.notIncluded).map(i => (
                         <li key={`n-${i}`} className="is-no">
-                          <X size={18} strokeWidth={2.4} aria-label="Dahil değil" />
+                          <X size={18} strokeWidth={2.4} aria-label={t('detail.notIncluded')} />
                           <span>{i}</span>
                         </li>
                       ))}
@@ -398,13 +401,13 @@ export default function ExperienceDetail({
                 )}
 
                 {who.length > 0 && (
-                  <Row label="Kimler katılabilir?">
+                  <Row label={t('detail.who')}>
                     <Bullets items={who} />
                   </Row>
                 )}
 
                 {important.length > 0 && (
-                  <Row label="Önemli bilgiler">
+                  <Row label={t('detail.important')}>
                     <div className="sh-xp-groups">
                       {important.map(g => (
                         <div key={g.title}>
@@ -416,29 +419,29 @@ export default function ExperienceDetail({
                   </Row>
                 )}
 
-                <Row label="Fiyatlar">
+                <Row label={t('detail.prices')}>
                   <Bullets items={prices} />
                 </Row>
 
-                <Row label="İptal politikası">
-                  <p className="sh-xp-strong">{cancellationTitle(exp.cancellationPolicy, exp.cancellationPolicyText)}</p>
-                  <p className="sh-xp-text">{cancellationText(exp.cancellationPolicy, exp.cancellationPolicyText)}</p>
+                <Row label={t('detail.cancellation')}>
+                  <p className="sh-xp-strong">{cancellationTitle(exp.cancellationPolicy, exp.cancellationPolicyText, t)}</p>
+                  <p className="sh-xp-text">{cancellationText(exp.cancellationPolicy, exp.cancellationPolicyText, t)}</p>
                   {exp.cancellationTiers.length > 0 && (
                     <table className="sh-xp-tiers">
-                      <caption className="sr-only">İade tablosu</caption>
+                      <caption className="sr-only">{t('detail.refundTable')}</caption>
                       <thead>
                         <tr>
-                          <th scope="col">İptal zamanı</th>
-                          <th scope="col">İade</th>
+                          <th scope="col">{t('detail.cancelTime')}</th>
+                          <th scope="col">{t('detail.refund')}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {[...exp.cancellationTiers]
                           .sort((a, b) => b.daysBefore - a.daysBefore)
-                          .map(t => (
-                            <tr key={`${t.daysBefore}-${t.refundPercent}`}>
-                              <td>{tierWhen(t.daysBefore)}</td>
-                              <td>{t.refundPercent > 0 ? `%${t.refundPercent}` : 'İade yok'}</td>
+                          .map(tier => (
+                            <tr key={`${tier.daysBefore}-${tier.refundPercent}`}>
+                              <td>{tierWhen(tier.daysBefore, t)}</td>
+                              <td>{tier.refundPercent > 0 ? t('detail.percent', { percent: tier.refundPercent }) : t('detail.noRefund')}</td>
                             </tr>
                           ))}
                       </tbody>
@@ -447,21 +450,21 @@ export default function ExperienceDetail({
                 </Row>
 
                 {(fields.length > 0 || ticket) && (
-                  <Row label="Rezervasyon bilgileri">
+                  <Row label={t('detail.bookingInfo')}>
                     {fields.length > 0 && (
                       <ul className="sh-xp-fields">
                         {fields.map(fld => (
                           <li key={fld.id}>
                             <b>
-                              {fld.label} <small>{fld.required ? 'Zorunlu' : 'İsteğe bağlı'}</small>
+                              {fld.label} <small>{t(fld.required ? 'detail.required' : 'detail.optional')}</small>
                             </b>
                             {fld.helpText && <p>{fld.helpText}</p>}
-                            {fld.options.length > 0 && <p>Seçenekler: {fld.options.join(', ')}</p>}
+                            {fld.options.length > 0 && <p>{t('detail.options', { list: fld.options.join(', ') })}</p>}
                           </li>
                         ))}
                       </ul>
                     )}
-                    {ticket && <p className="sh-xp-text">Bilet: {ticket}</p>}
+                    {ticket && <p className="sh-xp-text">{t('detail.ticket', { ticket })}</p>}
                   </Row>
                 )}
               </div>
@@ -471,7 +474,7 @@ export default function ExperienceDetail({
             {exp.meetingPoint && (
               <section className="sh-xp-sec" aria-labelledby="xp-route">
                 <h2 className="sh-xp-h2" id="xp-route">
-                  Buluşma ve güzergah
+                  {t('detail.route')}
                 </h2>
                 <div className="sh-xp-route">
                   <ol className="sh-xp-steps">
@@ -494,7 +497,7 @@ export default function ExperienceDetail({
                     {mapUrl ? (
                       // Mapbox statik harita — next/image optimizasyonu gerekmiyor.
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={mapUrl} alt={`${exp.title} buluşma noktası haritası`} loading="lazy" />
+                      <img src={mapUrl} alt={t('detail.map', { title: exp.title })} loading="lazy" />
                     ) : (
                       <div className="sh-xp-map-fallback">
                         <MapPin size={28} aria-hidden="true" />
@@ -503,7 +506,7 @@ export default function ExperienceDetail({
                     )}
                     {directionsUrl && (
                       <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="sh-btn sh-btn--white sh-xp-map-btn">
-                        Yol tarifi al <Navigation size={16} fill="currentColor" aria-hidden="true" />
+                        {t('detail.directions')} <Navigation size={16} fill="currentColor" aria-hidden="true" />
                       </a>
                     )}
                   </div>
@@ -522,13 +525,13 @@ export default function ExperienceDetail({
           <section className="sh-xp-similar" aria-labelledby="xp-similar">
             <div className="sh-xp-similar-head">
               <h2 className="sh-xp-h2" id="xp-similar">
-                Bunları da beğenebilirsin
+                {t('detail.similar')}
               </h2>
               <div className="sh-xh-arrows">
-                <button type="button" className="sh-xh-arrow" onClick={() => scrollSimilar(-1)} aria-label="Önceki deneyimler">
+                <button type="button" className="sh-xh-arrow" onClick={() => scrollSimilar(-1)} aria-label={t('detail.previous')}>
                   <ChevronLeft size={18} strokeWidth={2.4} />
                 </button>
-                <button type="button" className="sh-xh-arrow" onClick={() => scrollSimilar(1)} aria-label="Sonraki deneyimler">
+                <button type="button" className="sh-xh-arrow" onClick={() => scrollSimilar(1)} aria-label={t('detail.next')}>
                   <ChevronRight size={18} strokeWidth={2.4} />
                 </button>
               </div>
@@ -547,9 +550,9 @@ export default function ExperienceDetail({
       {/* ---------- mobil alt çubuk ---------- */}
       <div className="sh-xp-bar">
         <div>
-          <small>{date ? (est.season ? `${est.season} · ${formatLongDate(date)}` : formatLongDate(date)) : 'Başlangıç fiyatı'}</small>
+          <small>{date ? [est.season, formatLongDate(date, locale)].filter(Boolean).join(' · ') : t('booking.from')}</small>
           <p>
-            <b>{money(date ? est.price : fromPrice(exp), exp.currency)}</b> <span>{priceUnitLabel(exp.pricingType)}</span>
+            <b>{money(date ? est.price : fromPrice(exp), exp.currency, locale)}</b> <span>{priceUnitLabel(exp.pricingType, t)}</span>
           </p>
         </div>
         <button
@@ -557,7 +560,7 @@ export default function ExperienceDetail({
           className="sh-xb-cta"
           onClick={() => scrollToEl(document.getElementById(checked && date ? 'uygunluk' : 'rezervasyon'))}
         >
-          {checked && date ? 'Seçimini gör' : 'Uygunluk durumu'}
+          {t(checked && date ? 'detail.seeChoice' : 'booking.check')}
         </button>
       </div>
 
@@ -565,6 +568,7 @@ export default function ExperienceDetail({
         <ShareModal
           url={window.location.href}
           title={exp.title}
+          heading={t('detail.shareHeading')}
           image={gallery[0]?.url ?? null}
           subtitle={[category, place].filter(Boolean).join(' · ')}
           onClose={closeShare}

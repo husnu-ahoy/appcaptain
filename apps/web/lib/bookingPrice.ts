@@ -1,5 +1,5 @@
 import { hourlyRentalTotal, isIstanbulBoat, minRentalHours, readIstanbulProfile, type IstanbulHourPrices } from '@ahoy/shared'
-import { toISODate } from './boatFormat'
+import { toISODate, type BoatText } from './boatFormat'
 
 const DAY = 86_400_000
 
@@ -11,7 +11,9 @@ export interface PriceOption {
 }
 
 export interface Estimate {
-  label: string
+  /** Süre: 4 saat, 5 gün, 3 gece, 1 hafta. */
+  unit: 'hour' | 'day' | 'night' | 'week'
+  count: number
   total: number
   /** Birim fiyat: seçilen günlerin hepsi aynı fiyattaysa o fiyat, değilse null (karışık). */
   unitPrice: number | null
@@ -23,6 +25,9 @@ export interface DayPrice {
   listingModelKey: string
   price: number
 }
+
+/** "5 gün" / "5 days" */
+export const durationLabel = (e: Pick<Estimate, 'unit' | 'count'>, t: BoatText): string => t(`duration.${e.unit}`, { count: e.count })
 
 /** "10:30" → 630 dakika */
 export function minutesOf(t: string): number {
@@ -60,18 +65,17 @@ export function estimatePrice(
       if (!startTime || !endTime) return null
       const hours = (minutesOf(endTime) - minutesOf(startTime)) / 60
       if (hours <= 0) return null
-      const unit = priceOn(0)
-      const label = `${hours.toLocaleString('tr-TR')} saat`
-      const total = unit === option.price ? hourlyRentalTotal(hours, unit, hourPrices) : hours * unit
-      return { label, total, unitPrice: total === hours * unit ? unit : null }
+      const perHour = priceOn(0)
+      const total = perHour === option.price ? hourlyRentalTotal(hours, perHour, hourPrices) : hours * perHour
+      return { unit: 'hour', count: hours, total, unitPrice: total === hours * perHour ? perHour : null }
     }
     case 'daily':
-      return { label: `${nights + 1} gün`, ...sumDays(nights + 1) }
+      return { unit: 'day', count: nights + 1, ...sumDays(nights + 1) }
     case 'overnight':
-      return nights > 0 ? { label: `${nights} gece`, ...sumDays(nights) } : null
+      return nights > 0 ? { unit: 'night', count: nights, ...sumDays(nights) } : null
     case 'weekly_charter': {
       const weeks = Math.max(1, Math.ceil(nights / 7))
-      return { label: `${weeks} hafta`, total: weeks * option.price, unitPrice: option.price }
+      return { unit: 'week', count: weeks, total: weeks * option.price, unitPrice: option.price }
     }
     default:
       return null

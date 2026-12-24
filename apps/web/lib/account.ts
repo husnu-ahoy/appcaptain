@@ -1,4 +1,6 @@
 import type { User } from '@supabase/supabase-js'
+import type { Locale } from '@/i18n/config'
+import type { Messages } from '@/i18n/messages'
 import { supabase } from '@/lib/supabase'
 
 /*
@@ -45,8 +47,8 @@ export function fullName(user: User | null): string {
 const emailName = (user: User | null) => user?.email?.split('@')[0] ?? ''
 
 /** Ad soyad; yoksa e-postanın @ öncesi. */
-export function displayName(user: User | null): string {
-  return fullName(user) || emailName(user) || 'Misafir'
+export function displayName(user: User | null, guest: string): string {
+  return fullName(user) || emailName(user) || guest
 }
 
 /** Selamlama için ilk ad. */
@@ -54,29 +56,16 @@ export function greetingName(user: User | null): string {
   return readProfile(user).firstName.split(' ')[0] || emailName(user)
 }
 
-export function initials(user: User | null): string {
+export function initials(user: User | null, locale: Locale): string {
   const { firstName, lastName } = readProfile(user)
   const letters = (firstName.charAt(0) + lastName.charAt(0)).trim() || emailName(user).charAt(0) || '?'
-  return letters.toLocaleUpperCase('tr')
+  return letters.toLocaleUpperCase(locale)
 }
 
-/** Yıl sonrasındaki "-den/-dan/-ten/-tan" eki: son okunan kelimeye göre. */
-function ablative(n: number): string {
-  const ones = ['', 'den', 'den', 'ten', 'ten', 'ten', 'dan', 'den', 'den', 'dan']
-  const tens = ['', 'dan', 'den', 'dan', 'tan', 'den', 'tan', 'ten', 'den', 'dan']
-  if (n % 10) return ones[n % 10] ?? 'den'
-  if (Math.floor(n / 10) % 10) return tens[Math.floor(n / 10) % 10] ?? 'den'
-  return 'den' // yüz, bin
-}
-
-/** "Kasım 2026’dan beri üye" */
-export function memberSince(user: User | null): string | null {
-  if (!user?.created_at) return null
-  const d = new Date(user.created_at)
-  if (Number.isNaN(d.getTime())) return null
-  const month = d.toLocaleDateString('tr-TR', { month: 'long' })
-  const year = d.getFullYear()
-  return `${month.charAt(0).toLocaleUpperCase('tr')}${month.slice(1)} ${year}’${ablative(year)} beri üye`
+/** Üyelik tarihi; okunamıyorsa null. */
+export function memberSince(user: User | null): Date | null {
+  const d = new Date(user?.created_at ?? '')
+  return Number.isNaN(d.getTime()) ? null : d
 }
 
 /** Hesabın giriş yöntemleri: "email", "google"… */
@@ -102,10 +91,19 @@ export function readMarketing(user: User | null): MarketingPrefs {
   }
 }
 
+/** Hatanın dil dosyasındaki adı (account.errors). */
+export type AccountErrorKey = keyof Messages['account']['errors']
+
+export class AccountError extends Error {
+  constructor(readonly key: AccountErrorKey) {
+    super(key)
+  }
+}
+
 /** user_metadata'ya yazar (anahtar bazında birleşir; null anahtarı siler). */
 export async function saveMetadata(data: Record<string, unknown>): Promise<User> {
   const { data: res, error } = await supabase.auth.updateUser({ data })
-  if (error) throw new Error(authErrorText(error.message))
+  if (error) throw new AccountError(accountErrorKey(error.message))
   return res.user
 }
 
@@ -121,37 +119,38 @@ export async function refreshSessionQuietly(): Promise<void> {
   }
 }
 
-export function authErrorText(message: string): string {
+export function accountErrorKey(message: string): AccountErrorKey {
   const m = message.toLowerCase()
-  if (m.includes('should be different')) return 'Yeni şifren eskisinden farklı olmalı.'
-  if (m.includes('at least')) return 'Şifre çok kısa. Daha uzun bir şifre seç.'
-  if (m.includes('weak') || m.includes('easy to guess') || m.includes('pwned')) return 'Bu şifre kolay tahmin edilebilir. Daha güçlü bir şifre seç.'
-  if (m.includes('reauthentication') || m.includes('nonce')) return 'REAUTH'
-  if (m.includes('rate limit') || m.includes('too many')) return 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.'
-  if (m.includes('captcha')) return 'Güvenlik doğrulaması geçmedi. Doğrulamayı tamamlayıp tekrar dene.'
-  if (m.includes('session') && (m.includes('missing') || m.includes('expired'))) return 'Oturumunun süresi dolmuş. Lütfen yeniden giriş yap.'
-  if (m.includes('fetch') || m.includes('network')) return 'Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.'
-  return 'Değişiklik kaydedilemedi. Lütfen tekrar dene.'
+  if (m.includes('should be different')) return 'samePassword'
+  if (m.includes('at least')) return 'shortPassword'
+  if (m.includes('weak') || m.includes('easy to guess') || m.includes('pwned')) return 'weakPassword'
+  if (m.includes('reauthentication') || m.includes('nonce')) return 'reauth'
+  if (m.includes('rate limit') || m.includes('too many')) return 'rateLimit'
+  if (m.includes('captcha')) return 'captcha'
+  if (m.includes('session') && (m.includes('missing') || m.includes('expired'))) return 'session'
+  if (m.includes('fetch') || m.includes('network')) return 'network'
+  return 'failed'
 }
 
 /* ---------- telefon ---------- */
 
-export const DIAL_CODES: { code: string; country: string }[] = [
-  { code: '+90', country: 'Türkiye' },
-  { code: '+49', country: 'Almanya' },
-  { code: '+44', country: 'Birleşik Krallık' },
-  { code: '+31', country: 'Hollanda' },
-  { code: '+33', country: 'Fransa' },
-  { code: '+39', country: 'İtalya' },
-  { code: '+41', country: 'İsviçre' },
-  { code: '+43', country: 'Avusturya' },
-  { code: '+32', country: 'Belçika' },
-  { code: '+46', country: 'İsveç' },
-  { code: '+30', country: 'Yunanistan' },
-  { code: '+7', country: 'Rusya' },
-  { code: '+380', country: 'Ukrayna' },
-  { code: '+971', country: 'Birleşik Arap Emirlikleri' },
-  { code: '+1', country: 'ABD / Kanada' },
+/** Ülke adları dil dosyasında (account.countries). */
+export const DIAL_CODES: { code: string; country: keyof Messages['account']['countries'] }[] = [
+  { code: '+90', country: 'TR' },
+  { code: '+49', country: 'DE' },
+  { code: '+44', country: 'GB' },
+  { code: '+31', country: 'NL' },
+  { code: '+33', country: 'FR' },
+  { code: '+39', country: 'IT' },
+  { code: '+41', country: 'CH' },
+  { code: '+43', country: 'AT' },
+  { code: '+32', country: 'BE' },
+  { code: '+46', country: 'SE' },
+  { code: '+30', country: 'GR' },
+  { code: '+7', country: 'RU' },
+  { code: '+380', country: 'UA' },
+  { code: '+971', country: 'AE' },
+  { code: '+1', country: 'US' },
 ]
 
 /** "+90 532 123 45 67" → { dial: "+90", number: "532 123 45 67" } */

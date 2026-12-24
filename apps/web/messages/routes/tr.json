@@ -1,0 +1,371 @@
+{
+  "tags": {
+    "swim": "Yüzme molası",
+    "history": "Tarih",
+    "bays": "Sakin koylar",
+    "city": "Şehir manzarası",
+    "nature": "Doğa"
+  },
+  "regions": {
+    "istanbul": "İstanbul",
+    "gocek": "Göcek ve Fethiye",
+    "bodrum": "Bodrum",
+    "marmaris": "Marmaris",
+    "kas": "Kaş ve Kekova"
+  },
+  "routes": {
+    "gocek-koylari": {
+      "title": "Göcek Koyları",
+      "duration": "Tam gün",
+      "airport": "Dalaman",
+      "summary": "Birbirine yakın adalar ve çam ormanının suya indiği koylar. Yol kısa, yüzmeye bolca vakit kalır.",
+      "stops": [
+        {
+          "name": "Göcek",
+          "text": "Marinadan sabah çıkılır; ilk ada yarım saat bile sürmez."
+        },
+        {
+          "name": "Yassıca Adaları",
+          "text": "Yan yana duran küçük adalar. Aralarındaki sığ su çocuklar için rahattır."
+        },
+        {
+          "name": "Tersane Adası",
+          "text": "Eski yapı kalıntılarının önünde korunaklı bir koy."
+        },
+        {
+          "name": "Hamam Koyu",
+          "text": "Kıyısında, bir bölümü su altında kalmış eski yapı kalıntıları var."
+        },
+        {
+          "name": "Bedri Rahmi Koyu",
+          "text": "Adını, Bedri Rahmi Eyüboğlu’nun buradaki kayaya çizdiği balıktan alır."
+        },
+        {
+          "name": "Boynuzbükü",
+          "text": "Rüzgâra kapalı, ağaçlarla çevrili son yüzme molası."
+        }
+      ],
+      "photos": [
+        "Göcek’te demirli bir yelkenlinin yukarıdan görünümü",
+        "Göcek’te kayalık kıyıya yakın demirli tekne"
+      ],
+      "tip": "Koylar yazın öğleye doğru kalabalıklaşır. Erken çıkarsan en güzel yerlere demir atarsın."
+    },
+    "istanbul-bogaz-turu": {
+      "title": "İstanbul Boğaz Turu",
+      "duration": "2–3 saat",
+      "airport": "İstanbul ya da Sabiha Gökçen",
+      "summary": "Avrupa kıyısından çıkıp Anadolu kıyısından dönen klasik tur. Yalılar, hisarlar ve saraylar iki yanında.",
+      "stops": [
+        {
+          "name": "Ortaköy",
+          "text": "Tur, köprünün yanındaki cami ve meydanın önünden başlar."
+        },
+        {
+          "name": "Bebek",
+          "text": "Kıyıya sıralanan yalıların en iyi göründüğü koy."
+        },
+        {
+          "name": "Rumeli Hisarı",
+          "text": "1452’de yapılan hisar, Boğaz’ın en dar yerindedir."
+        },
+        {
+          "name": "Küçüksu",
+          "text": "Karşı kıyıya geçilir; Küçüksu Kasrı suyun hemen kenarında."
+        },
+        {
+          "name": "Beylerbeyi",
+          "text": "19. yüzyıldan kalma Beylerbeyi Sarayı’nın önünden geçilir."
+        },
+        {
+          "name": "Kız Kulesi",
+          "text": "Gün batımını burada izlemek için saatini kaptanla ayarla."
+        }
+      ],
+      "photos": [
+        "Rumeli Hisarı ve Boğaz’ın yukarıdan görünümü",
+        "Kız Kulesi"
+      ],
+      "tip": "Gün batımı turu istiyorsan yola batıştan iki saat önce çık."
+    },
+    "bodrum-gokova-mavi-tur": {
+      "title": "Bodrum’dan Gökova Körfezi’ne",
+      "duration": "7 gün",
+      "airport": "Milas–Bodrum",
+      "summary": "Gökova Körfezi’ni baştan sona dolaşan yedi günlük bir rota önerisi. Her gün başka bir koyda durursun.",
+      "stops": [
+        {
+          "name": "Bodrum",
+          "text": "Limandan çıkılır, kale arkada kalır."
+        },
+        {
+          "name": "Orak Adası",
+          "text": "Berrak suyuyla bilinen adada ilk yüzme molası."
+        },
+        {
+          "name": "Kissebükü",
+          "text": "Kıyısında eski yapı kalıntıları bulunan sessiz bir koy."
+        },
+        {
+          "name": "Çökertme",
+          "text": "Türküsüyle tanınan küçük sahil köyü; akşam yemeği için iyi bir durak."
+        },
+        {
+          "name": "Akbük",
+          "text": "Dağların dibinde, çamların suya kadar indiği uzun bir koy."
+        },
+        {
+          "name": "Sedir Adası",
+          "text": "Antik kent kalıntıları ve ince kumuyla ünlü Kleopatra Plajı."
+        },
+        {
+          "name": "İngiliz Limanı",
+          "text": "Her yanı kapalı, göl gibi sakin bir koy."
+        },
+        {
+          "name": "Yedi Adalar",
+          "text": "Adacıkların ardında demir yeri çok, kalabalık azdır."
+        }
+      ],
+      "photos": [
+        "Gün batımında Bodrum limanındaki guletler",
+        "Gökova kıyısında iskele ve balıkçı tekneleri"
+      ],
+      "tip": "Yazın öğleden sonra rüzgâr sertleşebilir. Uzun geçişleri sabaha bırakmak yolculuğu rahatlatır."
+    },
+    "oludeniz-kelebekler-vadisi": {
+      "title": "Ölüdeniz ve Kelebekler Vadisi",
+      "duration": "Tam gün",
+      "airport": "Dalaman",
+      "summary": "Yüksek kayalıkların arasındaki vadiden Bizans kalıntılarıyla dolu bir adaya, bir günde altı mola.",
+      "stops": [
+        {
+          "name": "Ölüdeniz",
+          "text": "Lagünün hemen dışından yola çıkılır."
+        },
+        {
+          "name": "Kelebekler Vadisi",
+          "text": "Dik kayalıkların arasında, çoğu ziyaretçinin denizden geldiği plaj."
+        },
+        {
+          "name": "Soğuk Su Koyu",
+          "text": "Dipten çıkan kaynak suyu denizi serinletir."
+        },
+        {
+          "name": "Gemiler Adası",
+          "text": "Tepeye doğru Bizans döneminden kilise kalıntıları sıralanır."
+        },
+        {
+          "name": "Akvaryum Koyu",
+          "text": "Şnorkel için berrak, sakin su."
+        },
+        {
+          "name": "Deve Plajı",
+          "text": "Dönüşten önceki son yüzme molası."
+        }
+      ],
+      "photos": [
+        "Kelebekler Vadisi’nin yukarıdan görünümü",
+        "Kelebekler Vadisi yakınında denize inen kayalıklar"
+      ],
+      "tip": "Dalga varsa Kelebekler Vadisi’ne yanaşmak mümkün olmayabilir; son kararı kaptan verir."
+    },
+    "kekova-batik-kent": {
+      "title": "Kekova ve Batık Kent",
+      "duration": "Tam gün",
+      "airport": "Dalaman ya da Antalya",
+      "summary": "Suyun altında kalmış Likya kalıntıları, kaleli bir köy ve korunaklı koylar. Sular genellikle sakindir.",
+      "stops": [
+        {
+          "name": "Üçağız",
+          "text": "Küçük balıkçı köyünün iskelesinden çıkılır."
+        },
+        {
+          "name": "Tersane Koyu",
+          "text": "Kekova Adası’nda, kıyısında eski bir yapının kalıntısı olan koy."
+        },
+        {
+          "name": "Batık Kent",
+          "text": "Suya gömülü duvar ve merdivenler tekneden izlenir; burada yüzmek yasaktır."
+        },
+        {
+          "name": "Kaleköy (Simena)",
+          "text": "Suyun içindeki lahit ve tepedeki kale. Kaleye çıkış kısa ama diktir."
+        },
+        {
+          "name": "Gökkaya Koyu",
+          "text": "Adacıklarla çevrili, yüzmek ve öğle yemeği için rahat bir koy."
+        }
+      ],
+      "photos": [
+        "Kaleköy ve koydaki teknelerin yukarıdan görünümü",
+        "Kekova’da demirli tekneler"
+      ],
+      "tip": "Kaleköy’de kaleye çıkacaksan yanına kaymayan bir ayakkabı al."
+    },
+    "fethiye-demre-mavi-tur": {
+      "title": "Fethiye’den Demre’ye",
+      "duration": "4 gün",
+      "airport": "Dalaman (dönüşte Antalya)",
+      "summary": "Likya kıyısı boyunca tek yön, dört günlük bir rota önerisi. Ölüdeniz’den Kekova’ya her gün manzara değişir.",
+      "stops": [
+        {
+          "name": "Fethiye",
+          "text": "Limandan çıkıp körfezin batısından dolaşılır."
+        },
+        {
+          "name": "Ölüdeniz",
+          "text": "Lagünün önünde ilk yüzme molası."
+        },
+        {
+          "name": "Kelebekler Vadisi",
+          "text": "Dik kayalıkların arasındaki plaj, deniz uygunsa."
+        },
+        {
+          "name": "Gemiler Adası",
+          "text": "Kalıntıların arasında gün batımı, koyda geceleme."
+        },
+        {
+          "name": "Kaş",
+          "text": "Rotanın en uzun geçişi, ardından akşam çarşıda yürüyüş."
+        },
+        {
+          "name": "Kaleköy ve Batık Kent",
+          "text": "Kekova’nın suya gömülü kalıntıları tekneden izlenir."
+        },
+        {
+          "name": "Gökkaya Koyu",
+          "text": "Adacıkların arasında sakin bir gece."
+        },
+        {
+          "name": "Demre",
+          "text": "Yolculuk Andriake’de biter. Myra ve Aziz Nikolaos Kilisesi yakındır."
+        }
+      ],
+      "photos": [
+        "Fethiye’de bir koyda demirli tekneler",
+        "Kaş’ın ve limanının yukarıdan görünümü"
+      ],
+      "tip": "Tek yön bir rota olduğu için dönüş yolunu baştan planla."
+    },
+    "istanbul-adalar-turu": {
+      "title": "Prens Adaları Turu",
+      "duration": "Tam gün",
+      "airport": "Sabiha Gökçen ya da İstanbul",
+      "summary": "Aynı şehir, bambaşka bir gün. Kalamış’tan kalkıp beş adada yüzme ve yemek molası verirsin.",
+      "stops": [
+        {
+          "name": "Kalamış",
+          "text": "Marinadan çıkış; şehir silueti arkada kalır."
+        },
+        {
+          "name": "Kınalıada",
+          "text": "Şehre en yakın ada, kısa bir yüzme molası için uygun."
+        },
+        {
+          "name": "Burgazada",
+          "text": "Batı ucundaki Kalpazankaya, manzarasıyla bilinir."
+        },
+        {
+          "name": "Heybeliada",
+          "text": "Adanın güneyindeki Çam Limanı, çamlarla çevrili geniş bir koy."
+        },
+        {
+          "name": "Büyükada",
+          "text": "Yörükali kıyısında yüzme molası."
+        },
+        {
+          "name": "Sedef Adası",
+          "text": "Dönüşten önce, adaların en sakinlerinden birinde son durak."
+        }
+      ],
+      "photos": [
+        "Büyükada açığında demirli bir yelkenli",
+        "Adalardan İstanbul silueti ve vapur"
+      ],
+      "tip": "Hafta içi hem koylar hem dönüş yolu daha sakindir."
+    },
+    "marmaris-fethiye-mavi-tur": {
+      "title": "Marmaris’ten Fethiye’ye",
+      "duration": "7 gün",
+      "airport": "Dalaman",
+      "summary": "Çamlı Marmaris kıyısından Göcek adalarına, acele etmeden bir hafta. Yalnız üçüncü günün geçişi uzundur.",
+      "stops": [
+        {
+          "name": "Marmaris",
+          "text": "Limandan öğleden sonra çıkılır."
+        },
+        {
+          "name": "Kumlubük",
+          "text": "Körfezin dışındaki uzun koyda ilk gece."
+        },
+        {
+          "name": "Ekincik",
+          "text": "Dalyan ve Kaunos’a nehir tekneleriyle buradan gidilebilir."
+        },
+        {
+          "name": "Hamam Koyu",
+          "text": "Kıyısında, bir bölümü su altında kalmış eski yapı kalıntıları var."
+        },
+        {
+          "name": "Tersane Adası",
+          "text": "Eski yapı kalıntılarının önünde korunaklı bir koy."
+        },
+        {
+          "name": "Göcek",
+          "text": "Karaya çıkıp alışveriş yapmak ve yürümek için iyi bir gün."
+        },
+        {
+          "name": "Yassıca Adaları",
+          "text": "Küçük adaların arasında yüzme molası."
+        },
+        {
+          "name": "Fethiye",
+          "text": "Yolculuk Fethiye limanında biter."
+        }
+      ],
+      "photos": [
+        "Marmaris’te denize inen kayalık kıyı",
+        "Fethiye’de koydaki yelkenliler"
+      ],
+      "tip": "Ekincik’te bir gece fazla kalırsan Dalyan’a tam bir gün ayırabilirsin."
+    },
+    "hisaronu-bozburun": {
+      "title": "Hisarönü’nden Bozburun’a",
+      "duration": "4 gün",
+      "airport": "Dalaman",
+      "summary": "Marmaris’in batısındaki sakin yarımada. Küçük köyler, sahil sofraları ve yolu olmayan koylar.",
+      "stops": [
+        {
+          "name": "Orhaniye",
+          "text": "Denizin içine uzanan Kızkumu’nun önünden yola çıkılır."
+        },
+        {
+          "name": "Bencik Koyu",
+          "text": "Datça yarımadasının içine giren dar ve uzun bir koy."
+        },
+        {
+          "name": "Selimiye",
+          "text": "Kıyıya dizilen sofralarıyla sakin bir köy."
+        },
+        {
+          "name": "Dirsekbükü",
+          "text": "Tepelerle çevrili, teknelerin gecelemeyi sevdiği korunaklı bir koy."
+        },
+        {
+          "name": "Bozburun",
+          "text": "Gulet yapımıyla tanınan kasaba."
+        },
+        {
+          "name": "Söğüt",
+          "text": "Yolculuk, adacıklara bakan bu küçük köyde biter."
+        }
+      ],
+      "photos": [
+        "Dirsekbükü’nün yukarıdan görünümü",
+        "Datça’da akşam vakti demirli gulet"
+      ],
+      "tip": "Bazı koylarda market yok; suyunu ve erzakını yola çıkmadan tamamla."
+    }
+  }
+}

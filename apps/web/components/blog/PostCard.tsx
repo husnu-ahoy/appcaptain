@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import type { CmsLanguage } from '@ahoy/shared'
 import type { BlogPostSummary } from '@/lib/blogTypes'
 import { formatBlogDate, postHref } from '@/lib/blogFormat'

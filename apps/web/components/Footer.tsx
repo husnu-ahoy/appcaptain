@@ -1,55 +1,58 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
+import { getTranslations } from 'next-intl/server'
+import LanguageSwitcher from '@/components/language/LanguageSwitcher'
+import { SHOW_LANGUAGE_SWITCHER, type Locale } from '@/i18n/config'
 import { Globe, Headset } from 'lucide-react'
 import { Logo } from '@/components/home/Logo'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 
 const TOP_LINKS = [
-  { label: 'Popüler Lokasyonlar', href: '/lokasyonlar' },
-  { label: 'Tekne Kirala', href: '/tekne-kiralama' },
-  { label: 'Deneyimler', href: '/deneyimler' },
-  { label: 'Kaptan Paneli', href: CAPTAIN_APP_URL },
-]
+  { label: 'locations', href: '/lokasyonlar' },
+  { label: 'rent', href: '/tekne-kiralama' },
+  { label: 'experiences', href: '/deneyimler' },
+  { label: 'captainPanel', href: CAPTAIN_APP_URL },
+] as const
 
-/** Her sayfa alt bilgide bir kez geçer: yeni bağlantı eklemeden önce TOP_LINKS'e ve en alttaki satıra da bak. */
+/** label/title: dil dosyasındaki `footer` anahtarı. Her sayfa alt bilgide bir kez geçer: yeni bağlantı eklemeden önce TOP_LINKS'e ve en alttaki satıra da bak. */
 const COLUMNS = [
   {
-    title: 'AhoyBoat',
+    title: null,
     links: [
-      { label: 'Hakkımızda', href: '/hakkimizda' },
-      { label: 'Neden AhoyBoat?', href: '/neden-ahoy' },
-      { label: 'Kariyer', href: '/kariyer' },
-      { label: 'Basında Biz', href: '#' },
-      { label: 'İletişim', href: '/iletisim' },
+      { label: 'about', href: '/hakkimizda' },
+      { label: 'why', href: '/neden-ahoy' },
+      { label: 'careers', href: '/kariyer' },
+      { label: 'press', href: '#' },
+      { label: 'contact', href: '/iletisim' },
     ],
   },
   {
-    title: 'Birlikte',
+    title: 'together',
     links: [
-      { label: 'Tekne Sahipleri', href: '/tekne-sahipleri' },
-      { label: 'Tanıtım Ortağı Ol', href: '/tanitim-ortagi' },
-      { label: 'Arkadaşını Davet Et', href: '/davet' },
-      { label: 'AhoyBoat Cashback', href: '/cashback' },
+      { label: 'boatOwners', href: '/tekne-sahipleri' },
+      { label: 'affiliate', href: '/tanitim-ortagi' },
+      { label: 'invite', href: '/davet' },
+      { label: 'cashback', href: '/cashback' },
     ],
   },
   {
-    title: 'Topluluk',
+    title: 'community',
     links: [
-      { label: 'Deniz Rehberi', href: '/blog' },
-      { label: 'Rota Haritası', href: '/rotalar' },
-      { label: 'Denizci Forumu', href: '/forum' },
-      { label: 'Misafir Yorumları', href: '#' },
+      { label: 'seaGuide', href: '/blog' },
+      { label: 'routeMap', href: '/rotalar' },
+      { label: 'forum', href: '/forum' },
+      { label: 'reviews', href: '#' },
     ],
   },
   {
-    title: 'Destek',
+    title: 'support',
     links: [
-      { label: 'Yardım Merkezi', href: '/yardim-merkezi' },
-      { label: 'Güvenlik', href: '/yardim-merkezi/guvenlik' },
-      { label: 'İptal Politikası', href: '/yardim-merkezi/iptal-politikasi' },
+      { label: 'helpCentre', href: '/yardim-merkezi' },
+      { label: 'safety', href: '/yardim-merkezi/guvenlik' },
+      { label: 'cancellation', href: '/yardim-merkezi/iptal-politikasi' },
     ],
   },
-]
+] as const
 
 /* Sosyal medya simgeleri çizgi SVG: eski PNG'ler açık renkliydi ve krem zeminde görünmüyordu. */
 const SOCIAL: { label: string; icon: React.ReactNode }[] = [
@@ -97,18 +100,20 @@ function WhatsAppIcon() {
   )
 }
 
-export default function Footer() {
+export default async function Footer({ locale }: { locale: Locale }) {
+  const t = await getTranslations({ locale, namespace: 'footer' })
+  const common = await getTranslations({ locale, namespace: 'common' })
   return (
     <footer className="sh-footer" role="contentinfo">
       <div className="sh-container">
         <div className="sh-ft-top">
           <div className="sh-ft-top-left">
-            <Link href="/" aria-label="AhoyBoat ana sayfa">
+            <Link href="/" aria-label={common('homeLabel')}>
               <Logo />
             </Link>
-            <nav className="sh-ft-nav" aria-label="Alt menü">
+            <nav className="sh-ft-nav" aria-label={t('navLabel')}>
               {TOP_LINKS.map(l => (
-                <Link key={l.label} href={l.href}>{l.label}</Link>
+                <Link key={l.label} href={l.href}>{t(l.label)}</Link>
               ))}
             </nav>
           </div>
@@ -125,12 +130,12 @@ export default function Footer() {
 
         <div className="sh-ft-cols">
           {COLUMNS.map(col => (
-            <div key={col.title}>
-              <h4>{col.title}</h4>
+            <div key={col.title ?? 'brand'}>
+              <h4>{col.title ? t(col.title) : 'AhoyBoat'}</h4>
               <ul>
                 {col.links.map(l => (
                   <li key={l.label}>
-                    <Link href={l.href}>{l.label}</Link>
+                    <Link href={l.href}>{t(l.label)}</Link>
                   </li>
                 ))}
               </ul>
@@ -143,14 +148,14 @@ export default function Footer() {
             <div className="sh-ft-phone">
               <span className="sh-ft-phone-ico"><Headset size={22} strokeWidth={1.8} aria-hidden="true" /></span>
               <div>
-                <small>Çağrı merkezi</small>
+                <small>{t('callCentre')}</small>
                 <a href="tel:08504339070">0850 433 9070</a>
               </div>
             </div>
             <div className="sh-ft-phone">
               <span className="sh-ft-phone-ico"><WhatsAppIcon /></span>
               <div>
-                <small>WhatsApp Destek Hattı</small>
+                <small>{t('whatsappLine')}</small>
                 <a href="https://wa.me/908504339071">0850 433 9071</a>
               </div>
             </div>
@@ -164,13 +169,17 @@ export default function Footer() {
         <div className="sh-ft-bottom">
           <p className="sh-ft-legal">
             © 2026 AhoyBoat, Inc. <i>·</i>
-            <Link href="/gizlilik">Gizlilik ve KVKK</Link> <i>·</i>
-            <Link href="#">Kullanım Koşulları</Link> <i>·</i>
-            <Link href="/site-haritasi">Site Haritası</Link> <i>·</i>
-            <Link href="#">Çerez Tercihleri</Link>
+            <Link href="/gizlilik">{t('privacy')}</Link> <i>·</i>
+            <Link href="#">{t('terms')}</Link> <i>·</i>
+            <Link href="/site-haritasi">{t('siteMap')}</Link> <i>·</i>
+            <Link href="#">{t('cookies')}</Link>
           </p>
           <div className="sh-ft-locale">
-            <span><Globe size={24} strokeWidth={1.6} aria-hidden="true" /> Türkçe (TR)</span>
+            {SHOW_LANGUAGE_SWITCHER ? (
+              <LanguageSwitcher icon={<Globe size={24} strokeWidth={1.6} aria-hidden="true" />} />
+            ) : (
+              <span><Globe size={24} strokeWidth={1.6} aria-hidden="true" /> {t('language')}</span>
+            )}
             <span>₺ TRY</span>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import type { LabelSide, SeaRoute } from '@/lib/routes'
 
 /**
@@ -18,6 +19,7 @@ export default function RouteMap({
   onSelect?: (i: number) => void
   className?: string
 }) {
+  const t = useTranslations('routes')
   const Tag = onSelect ? 'button' : 'span'
   return (
     <div className={`sh-rt-map sh-rt-map--${size} ${className}`} {...(onSelect ? {} : { 'aria-hidden': true })}>
@@ -34,7 +36,7 @@ export default function RouteMap({
             key={s.name}
             className={`${side ? `sh-hmap-place sh-hmap-place--${side}` : 'sh-rt-dot'}${on ? ' is-active' : ''}`}
             style={{ left: `${x! / 8}%`, top: `${y! / 6}%` }}
-            {...(onSelect ? { type: 'button' as const, 'aria-pressed': on, 'aria-label': `${i + 1}. durak: ${s.name}`, onClick: () => onSelect(i) } : {})}
+            {...(onSelect ? { type: 'button' as const, 'aria-pressed': on, 'aria-label': t('stop', { i: i + 1, name: s.name }), onClick: () => onSelect(i) } : {})}
           >
             {side && (
               <>
@@ -45,7 +47,7 @@ export default function RouteMap({
           </Tag>
         )
       })}
-      <small className="sh-hmap-credit">{size === 'wide' ? '© OpenStreetMap katkıda bulunanlar' : '© OpenStreetMap'}</small>
+      <small className="sh-hmap-credit">{size === 'wide' ? t('openstreetmapContributors') : '© OpenStreetMap'}</small>
     </div>
   )
 }

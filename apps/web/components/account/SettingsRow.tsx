@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check } from 'lucide-react'
 
@@ -21,6 +22,7 @@ interface Props {
 
 /** Airbnb tarzı ayar satırı: başlık + değer + sağda "Düzenle"; tıklayınca form satırın içinde açılır. */
 export default function SettingsRow({ id, label, value, hint, action, editing, onEdit, description, children }: Props) {
+  const t = useTranslations('account')
   const open = editing === id
   const dim = editing !== null && !open
 
@@ -47,7 +49,7 @@ export default function SettingsRow({ id, label, value, hint, action, editing, o
             aria-expanded={open}
             aria-controls={`set-${id}`}
           >
-            {open ? 'Vazgeç' : action}
+            {open ? t('cancel') : action}
           </button>
         )}
       </div>
@@ -61,8 +63,9 @@ export default function SettingsRow({ id, label, value, hint, action, editing, o
 }
 
 /** Soluk "Eklenmedi" değeri. */
-export function Unset({ children = 'Eklenmedi' }: { children?: ReactNode }) {
-  return <span className="sh-set-unset">{children}</span>
+export function Unset() {
+  const t = useTranslations('account')
+  return <span className="sh-set-unset">{t('unset')}</span>
 }
 
 /** Kaydetme sonrası kısa onay ("Adın güncellendi"). */

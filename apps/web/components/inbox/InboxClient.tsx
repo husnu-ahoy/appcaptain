@@ -1,13 +1,19 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useLocale, useTranslations } from 'next-intl'
+import { INTL_LOCALE, type Locale } from '@/i18n/config'
+import Link from '@/i18n/Link'
+import { useSearchParams } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
+import { placeName } from '@/i18n/text'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MessagesSquare } from 'lucide-react'
-import { toBoatDetailViewModel, type BookingDTO, type GuestConversationDTO } from '@ahoy/shared'
+import type { BookingDTO, GuestConversationDTO, SerializedBoatDTO } from '@ahoy/shared'
 import { fetchBoat, fetchMyBookings, fetchMyConversations } from '@/lib/api'
 import { useSessionUser } from '@/lib/favorites'
+import { boatTypeLabel, type BoatText } from '@/lib/boatFormat'
+import { boatView, type BoatView } from '@/lib/boatView'
 import { bookingStatus, formatRangeShort } from '@/lib/bookingDisplay'
 import AccountGate, { AccountLoading } from '@/components/account/AccountGate'
 import { MessagesArt } from '@/components/account/AccountArt'
@@ -21,21 +27,27 @@ const MAX_BOAT_FETCH = 20
 const WIDE_QUERY = '(min-width: 1280px)'
 
 type Filter = 'all' | 'booking' | 'inquiry'
-const FILTERS: { key: Filter; label: string }[] = [
-  { key: 'all', label: 'Tümü' },
-  { key: 'booking', label: 'Rezervasyonlar' },
-  { key: 'inquiry', label: 'Sorular' },
-]
+const FILTERS: Filter[] = ['all', 'booking', 'inquiry']
 
-function listTime(iso: string): string {
+/** Türkçede tekne tipi veritabanındaki yazımıyla kalır. */
+function boatModel(boat: SerializedBoatDTO, t: BoatText, locale: Locale): BoatView {
+  const model = boatView(boat, t)
+  return locale === 'tr' ? model : { ...model, boatTypeLabel: boatTypeLabel(boat.boatType, t) ?? model.boatTypeLabel }
+}
+
+function listTime(iso: string, locale: Locale): string {
   const d = new Date(iso)
   const now = new Date()
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-  if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
-  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'numeric', year: '2-digit' })
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(INTL_LOCALE[locale], { hour: '2-digit', minute: '2-digit' })
+  if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString(INTL_LOCALE[locale], { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(INTL_LOCALE[locale], { day: 'numeric', month: 'numeric', year: '2-digit' })
 }
 
 export default function InboxClient() {
+  const t = useTranslations('inbox')
+  const bookingsT = useTranslations('bookings')
+  const boatT = useTranslations('boat')
+  const locale = useLocale()
   const router = useRouter()
   const params = useSearchParams()
   const activeId = params.get('c')
@@ -72,8 +84,8 @@ export default function InboxClient() {
     if (!user) return
     void loadList()
     void loadBookings()
-    const t = window.setInterval(() => void loadList(), POLL_MS)
-    return () => window.clearInterval(t)
+    const timer = window.setInterval(() => void loadList(), POLL_MS)
+    return () => window.clearInterval(timer)
   }, [user, loadList, loadBookings])
 
   // Kaptan bir talebi onaylayınca (durum değişince) ücret gibi ayrıntılar için rezervasyonları tazele.
@@ -107,11 +119,11 @@ export default function InboxClient() {
     void Promise.all(
       fresh.map(async id => {
         const boat = await fetchBoat(id)
-        const info: BoatInfo | null = boat ? { model: toBoatDetailViewModel(boat), owner: boat.owner ?? null } : null
+        const info: BoatInfo | null = boat ? { model: boatModel(boat, boatT, locale), owner: boat.owner ?? null } : null
         return [id, info] as const
       }),
     ).then(entries => setBoats(prev => new Map([...prev, ...entries])))
-  }, [convs, activeId, bookings])
+  }, [convs, activeId, bookings, boatT, locale])
 
   // Listeden konuşma açmak geçmişe eklenir: telefonda geri tuşu listeye döner.
   const openedFromList = useRef(false)
@@ -139,7 +151,7 @@ export default function InboxClient() {
   if (!user) {
     return (
       <div className="sh-acc-page">
-        <AccountGate art={<MessagesArt />} title="Mesajlar" text="Kaptanlarla yazışmalarını ve rezervasyon taleplerini görmek için giriş yap." />
+        <AccountGate art={<MessagesArt />} title={t('title')} text={t('signIn')} />
       </div>
     )
   }
@@ -149,16 +161,16 @@ export default function InboxClient() {
       <div className="sh-acc-page">
         <div className="sh-container">
           <header className="sh-acc-head">
-            <h1>Mesajlar</h1>
+            <h1>{t('title')}</h1>
           </header>
           <div className="sh-acc-empty">
             <div className="sh-acc-art" aria-hidden="true">
               <MessagesArt />
             </div>
-            <h2>Henüz mesajın yok</h2>
-            <p>İlan sayfasındaki “Kaptana mesaj gönder” ile soru sorduğunda ya da rezervasyon talebi gönderdiğinde yazışmaların burada görünür.</p>
+            <h2>{t('emptyTitle')}</h2>
+            <p>{t('emptyText')}</p>
             <Link href="/tekne-kiralama" className="sh-acc-cta">
-              Tekneleri keşfet
+              {t('explore')}
             </Link>
           </div>
         </div>
@@ -174,20 +186,20 @@ export default function InboxClient() {
   return (
     <div className="sh-ib-page">
       <div className={`sh-ib${activeId ? ' has-thread' : ''}${activeId && detailsOpen ? ' has-details' : ''}`}>
-        <aside className="sh-ib-list" aria-label="Konuşmalar">
+        <aside className="sh-ib-list" aria-label={t('list')}>
           <header className="sh-ib-list-head">
-            <h1>Mesajlar</h1>
-            <div className="sh-ib-filters" role="group" aria-label="Konuşmaları süz">
+            <h1>{t('title')}</h1>
+            <div className="sh-ib-filters" role="group" aria-label={t('filter')}>
               {FILTERS.map(f => (
                 <button
-                  key={f.key}
+                  key={f}
                   type="button"
-                  className={filter === f.key ? 'is-on' : undefined}
-                  aria-pressed={filter === f.key}
-                  onClick={() => setFilter(f.key)}
-                  disabled={f.key !== 'all' && counts[f.key] === 0}
+                  className={filter === f ? 'is-on' : undefined}
+                  aria-pressed={filter === f}
+                  onClick={() => setFilter(f)}
+                  disabled={f !== 'all' && counts[f] === 0}
                 >
-                  {f.label}
+                  {t(`filters.${f}`)}
                 </button>
               ))}
             </div>
@@ -197,9 +209,9 @@ export default function InboxClient() {
             {convs === null ? (
               listError ? (
                 <div className="sh-ib-none">
-                  <p>Mesajların yüklenemedi.</p>
+                  <p>{t('loadError')}</p>
                   <button type="button" className="sh-ibd-link" onClick={() => void loadList()}>
-                    Tekrar dene
+                    {t('retry')}
                   </button>
                 </div>
               ) : (
@@ -214,13 +226,13 @@ export default function InboxClient() {
                 ))
               )
             ) : visible.length === 0 ? (
-              <p className="sh-ib-none">Bu filtrede konuşma yok.</p>
+              <p className="sh-ib-none">{t('noneInFilter')}</p>
             ) : (
               visible.map(c => {
                 const isActive = c.id === activeId
                 const photo = coverOf(c)
-                const name = c.boat?.name ?? 'Tekne'
-                const status = c.booking ? bookingStatus(c.booking.status) : null
+                const name = c.boat?.name ?? boatT('boat')
+                const status = c.booking ? bookingStatus(c.booking.status, bookingsT) : null
                 const city = c.boatId ? boats.get(c.boatId)?.model.location?.city : null
                 return (
                   <button
@@ -231,22 +243,22 @@ export default function InboxClient() {
                     aria-current={isActive ? 'true' : undefined}
                   >
                     <span className="sh-ib-thumb">
-                      {photo ? <Image src={photo} alt="" fill sizes="64px" /> : <span aria-hidden="true">{name.charAt(0).toLocaleUpperCase('tr')}</span>}
+                      {photo ? <Image src={photo} alt="" fill sizes="64px" /> : <span aria-hidden="true">{name.charAt(0).toLocaleUpperCase(locale)}</span>}
                     </span>
                     <span className="sh-ib-row-main">
                       <span className="sh-ib-row-top">
                         <b>{name}</b>
-                        <time dateTime={c.lastAt}>{listTime(c.lastAt)}</time>
+                        <time dateTime={c.lastAt}>{listTime(c.lastAt, locale)}</time>
                       </span>
-                      <span className="sh-ib-row-msg">{c.lastMessage ?? (c.booking ? 'Rezervasyon talebi gönderildi' : 'Yeni konuşma')}</span>
+                      <span className="sh-ib-row-msg">{c.lastMessage ?? (t(c.booking ? 'requestSent' : 'newConversation'))}</span>
                       <span className="sh-ib-row-meta">
                         {status && c.booking ? (
                           <>
                             <i className={`sh-ib-dot is-${status.tone}`} aria-hidden="true" />
-                            {status.label} · {formatRangeShort(c.booking.startDate, c.booking.endDate)}
+                            {status.label} · {formatRangeShort(c.booking.startDate, c.booking.endDate, locale)}
                           </>
                         ) : (
-                          <>Soru{city ? ` · ${city}` : ''}</>
+                          city ? t('questionIn', { city: placeName(city, locale) }) : t('question')
                         )}
                       </span>
                     </span>
@@ -257,7 +269,7 @@ export default function InboxClient() {
           </div>
         </aside>
 
-        <section className="sh-ib-thread" aria-label="Konuşma">
+        <section className="sh-ib-thread" aria-label={t('thread')}>
           {activeId ? (
             <InboxThread
               key={activeId}
@@ -273,14 +285,14 @@ export default function InboxClient() {
           ) : (
             <div className="sh-ib-pick">
               <MessagesSquare size={34} strokeWidth={1.5} aria-hidden="true" />
-              <b>Bir konuşma seç</b>
-              <p>Kaptanlarla yazışmaların ve rezervasyon taleplerinin ayrıntıları burada açılır.</p>
+              <b>{t('pickTitle')}</b>
+              <p>{t('pickText')}</p>
             </div>
           )}
         </section>
 
         {activeId && detailsOpen && (
-          <aside className="sh-ib-details" aria-label="Konuşma detayları">
+          <aside className="sh-ib-details" aria-label={t('details')}>
             <InboxDetails conversation={active} booking={activeBooking} boat={activeBoat} onClose={() => setDetailsOpen(false)} />
           </aside>
         )}

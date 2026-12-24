@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
@@ -15,6 +15,7 @@ import { PostGrid } from '@/components/blog/PostCard'
 import TableOfContents from '@/components/blog/TableOfContents'
 import { fetchBlogPost, fetchRelatedPosts } from '@/lib/blog'
 import { categoryHref, formatBlogDate, postHref } from '@/lib/blogFormat'
+import { isEnglishIndexed } from '@/i18n/seo'
 import { BLOG_TEXT, blogHome } from '@/lib/blogText'
 import { blogPostingLd, breadcrumbLd, ldJson } from '@/lib/structuredData'
 
@@ -50,9 +51,9 @@ export async function blogArticleMetadata(language: CmsLanguage, props: BlogArti
   const description = post.seoDescription ?? post.excerpt
   const url = postHref(post.slug, language)
   const section = post.categoryLabel
-  // hreflang: this post and its published translations point at each other.
+  // hreflang: this post and its published translations point at each other, once English is open to search engines.
   const versions = Object.entries({ ...post.translations, [language]: post.slug }).map(([id, slug]) => [id, postHref(slug, id as CmsLanguage)] as const)
-  const languages = versions.length > 1 ? Object.fromEntries([...versions, ['x-default', versions.find(([id]) => id === 'tr')?.[1] ?? url]]) : undefined
+  const languages = isEnglishIndexed(`/blog/${post.slug}`) && versions.length > 1 ? Object.fromEntries([...versions, ['x-default', versions.find(([id]) => id === 'tr')?.[1] ?? url]]) : undefined
   return {
     title: `${headline} | AhoyBoat`,
     description,
@@ -130,7 +131,7 @@ export default async function BlogArticle({ language, ...props }: BlogArticlePro
                 const slug = post.translations[id]
                 return (
                   slug && (
-                    <Link key={id} href={postHref(slug, id)} hrefLang={id} lang={id}>
+                    <Link key={id} href={postHref(slug, id)} language={id} hrefLang={id} lang={id}>
                       {BLOG_TEXT[id].readIn}
                     </Link>
                   )

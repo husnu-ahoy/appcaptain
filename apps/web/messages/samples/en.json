@@ -1,0 +1,962 @@
+{
+  "common": {
+    "hotel": "Hotel name",
+    "hotelHelp": "So that we can tell you the pickup time if you want hotel pickup.",
+    "swim": "Can you swim?",
+    "yes": "Yes",
+    "no": "No",
+    "highSeason": "High season"
+  },
+  "items": {
+    "ornek-bogaz-gun-batimi": {
+      "title": "Sunset tour",
+      "shortDescription": "We set off from Kuruçeşme in the late afternoon and watch the Bosphorus from the deck as the sun sets behind the bridge.",
+      "description": [
+        "The boat leaves Kuruçeşme about an hour before sunset. First we follow the shore north, then turn back towards the bridge when the light is at its best.",
+        "The boat slows down as the sun sets, so you have plenty of time to take photos or simply watch. On the way back, the lights are on along both shores."
+      ],
+      "highlights": [
+        "Departure timed to the sunset",
+        "Views of the Bosphorus Bridge",
+        "Slow cruising for photos",
+        "Tea and biscuits served"
+      ],
+      "included": [
+        "Captain",
+        "Tea and biscuits",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Dinner",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "A light jacket",
+        "Your camera"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The departure time changes with the season."
+      ],
+      "meetingPoint": "Kuruçeşme Pier, Istanbul",
+      "meetingTime": "1 hour before sunset"
+    },
+    "ornek-bogaz-yoga": {
+      "title": "Yoga workshop",
+      "shortDescription": "A one-hour yoga class on deck as the boat glides along the Bosphorus. You can join even if you have never tried it before.",
+      "description": [
+        "We leave Beşiktaş, and once we reach a calm spot the mats are rolled out on deck. The instructor starts with breathing, then leads a flow suitable for every level.",
+        "The class ends with a short rest, followed by tea and fruit. On the way back you sit on deck and enjoy the view."
+      ],
+      "highlights": [
+        "One hour of yoga in the open air",
+        "A flow for every level",
+        "Mats ready on board",
+        "Tea and fruit after the class"
+      ],
+      "included": [
+        "Yoga instructor",
+        "Mat",
+        "Tea and fruit",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Breakfast",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Comfortable clothes",
+        "Water bottle",
+        "Sun cream"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The class may be postponed in windy weather.",
+        "Let us know in advance if you are pregnant or have a health condition."
+      ],
+      "meetingPoint": "Beşiktaş Pier, Istanbul"
+    },
+    "ornek-bogaz-evlilik-teklifi": {
+      "title": "Marriage proposal",
+      "shortDescription": "The flowers are ready and the boat is just for the two of you. When the right moment comes, the captain slows down and the rest is up to you.",
+      "description": [
+        "We talk through the proposal with you in advance: the flowers, the music, the place where the boat will stop. For your partner, it is just a late afternoon tour of the Bosphorus.",
+        "We leave from Bebek, and when we reach the spot you chose the boat slows down. Afterwards you celebrate together on deck and we take one more short tour before returning to shore."
+      ],
+      "highlights": [
+        "The boat is just for the two of you",
+        "Flowers and decoration ready",
+        "You choose the music",
+        "Prepared in advance without spoiling the surprise"
+      ],
+      "included": [
+        "Captain and crew",
+        "Bouquet of flowers",
+        "Deck decoration",
+        "Soft drinks",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "The ring",
+        "Photographer",
+        "Dinner"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "The ring",
+        "A light jacket"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "Let us discuss the details at least three days in advance.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Bebek Pier, Istanbul",
+      "meetingTime": "1 hour before sunset"
+    },
+    "ornek-izmir-kano": {
+      "title": "Canoe lesson",
+      "shortDescription": "After a short lesson on shore we go out on the water as a team and paddle to the same rhythm in the gulf.",
+      "description": [
+        "On shore you learn how to hold the paddle, how to sit and the safety rules. Then you go out on the water with the instructor, and we spend the first few minutes finding our rhythm.",
+        "The route stays close to the shore, in calm water. During a short break we look back at the city from the middle of the gulf, then paddle back."
+      ],
+      "highlights": [
+        "Short introductory lesson on shore",
+        "The instructor is with you on the water too",
+        "Calm route close to the shore",
+        "No experience needed"
+      ],
+      "included": [
+        "Canoe and paddle",
+        "Instructor",
+        "Life jacket",
+        "Insurance"
+      ],
+      "notIncluded": [
+        "Spare clothes",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Spare clothes",
+        "Hat and sunglasses",
+        "Sun cream"
+      ],
+      "knowBeforeYouGo": [
+        "You need to be able to swim.",
+        "The tour may be postponed in windy weather."
+      ],
+      "meetingPoint": "İnciraltı Beach, Izmir"
+    },
+    "ornek-gun-batimi-tekne-turu": {
+      "title": "Sunset boat tour of the Bodrum bays",
+      "shortDescription": "A 4-hour small-group tour on a wooden gulet, with swimming stops in two bays and the sunset watched from the open sea.",
+      "description": [
+        "We set off from Bodrum Marina in the afternoon on a wooden gulet. At the first stop you swim and snorkel in clear water; in the second bay we take a break on deck with a meze plate and seasonal fruit.",
+        "As the sun gets lower we head for the open sea and watch the sunset from the bow. The group is limited to 12 people, so there is room for everyone on deck; the captain and crew are with you throughout the tour.",
+        "The captain sets the route to suit the day’s wind and sea conditions."
+      ],
+      "highlights": [
+        "Watch the sunset on the open sea from the bow",
+        "Swimming and snorkelling stops in two bays",
+        "Small group of up to 12 people",
+        "Meze plate and seasonal fruit on deck",
+        "Accompanied by an experienced captain and crew"
+      ],
+      "included": [
+        "Captain and crew",
+        "Fuel",
+        "Snorkelling equipment",
+        "Meze plate and seasonal fruit",
+        "Water and soft drinks",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Alcoholic drinks",
+        "Hotel transfer (optional, at extra cost)",
+        "Tips"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors",
+        "Pets"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses",
+        "A light layer for the cool of the evening"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions.",
+        "If you are prone to seasickness, take precautions before the tour."
+      ],
+      "requiredEquipment": [
+        "Being able to swim is recommended"
+      ],
+      "accessibilityInfo": "You board from the pier with a single step; the crew help you on and off.",
+      "meetingPoint": "Bodrum Marina entrance, Neyzen Tevfik Street, Bodrum",
+      "pickupAreas": "Hotels in central Bodrum, Gümbet and Bitez"
+    },
+    "ornek-bogaz-ozel-yat": {
+      "title": "Private yacht tour on the Bosphorus",
+      "shortDescription": "A motor yacht leaves Kuruçeşme and takes just your own group along the Bosphorus as far as Rumeli Fortress; on the way back you watch the sunset near the Maiden’s Tower.",
+      "description": [
+        "The yacht leaves Kuruçeşme Pier and heads north along the European shore as far as Rumeli Fortress and the Fatih Sultan Mehmet Bridge. On the way back along the Asian shore we pass the waterside mansions of Kandilli and Beylerbeyi.",
+        "The tour is planned around the sunset; the yacht stops off the Maiden’s Tower as the sun goes down over Sarayburnu. The boat is for your group only, and we arrange the music and refreshments together."
+      ],
+      "highlights": [
+        "The yacht is reserved for your group only",
+        "Rumeli Fortress and the Bosphorus mansions from the sea",
+        "A stop off the Maiden’s Tower at sunset",
+        "With a captain and one crew member"
+      ],
+      "included": [
+        "Captain and crew",
+        "Fuel and harbour fees",
+        "Tea, coffee and soft drinks",
+        "Fruit and nut plate",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Dinner (optional, at extra cost)",
+        "Alcoholic drinks",
+        "Hotel transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "A light layer for the cool of the evening",
+        "Comfortable shoes"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Kuruçeşme Pier, Muallim Naci Street, Istanbul"
+    },
+    "ornek-kas-tuplu-dalis": {
+      "title": "Scuba diving for beginners in Kaş",
+      "shortDescription": "For people who have never dived before: after a short briefing and practice in shallow water, two sea dives with an instructor.",
+      "description": [
+        "We leave Kaş Harbour on a dive boat for a bay about twenty minutes away. The instructor first explains the equipment and the underwater signals, then has you practise breathing in shallow water.",
+        "The first dive goes to 6 metres at most, and the second, after lunch, to 8–10 metres. On each dive an instructor looks after no more than two people; no certificate is needed."
+      ],
+      "highlights": [
+        "No certificate needed, suitable for a first dive",
+        "No more than two people per instructor",
+        "Two dives in one day, 10 metres at most",
+        "All diving equipment included"
+      ],
+      "included": [
+        "Diving instructor",
+        "All diving equipment",
+        "Dive boat",
+        "Lunch",
+        "Water and tea",
+        "Diving insurance"
+      ],
+      "notIncluded": [
+        "Underwater photos (optional)",
+        "Hotel transfer",
+        "Tips"
+      ],
+      "notAllowed": [
+        "Diving after drinking alcohol"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream"
+      ],
+      "knowBeforeYouGo": [
+        "You should not fly within 24 hours of diving.",
+        "If you have a heart, lung or ear condition, consult your doctor first.",
+        "Be at the meeting point 15 minutes before departure."
+      ],
+      "requiredEquipment": [
+        "You need to be able to swim"
+      ],
+      "meetingPoint": "Kaş Harbour, Kaş"
+    },
+    "ornek-oludeniz-kelebekler": {
+      "title": "Ölüdeniz and Butterfly Valley boat tour",
+      "shortDescription": "A boat from Belcekız with swimming stops at Butterfly Valley, Soğuksu and Camel Beach; lunch is on board.",
+      "description": [
+        "We set off from the Belcekız pier in the morning. The first stop is Butterfly Valley, which can only be reached by sea; those who wish can walk to the waterfall in the valley.",
+        "In the afternoon we stop to swim in the cool spring water of Soğuksu and at Camel Beach. Lunch is cooked on board, and on the way back we see the Ölüdeniz lagoon from the sea."
+      ],
+      "highlights": [
+        "A stop to walk in Butterfly Valley",
+        "Swimming at Soğuksu and Camel Beach",
+        "Lunch prepared on board",
+        "The Ölüdeniz lagoon from the sea"
+      ],
+      "included": [
+        "Lunch",
+        "Tea and coffee",
+        "Captain and crew",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Butterfly Valley entrance fee",
+        "Drinks",
+        "Hotel transfer (optional)"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses",
+        "Comfortable sandals or shoes for walking"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Belcekız pier, Ölüdeniz, Fethiye",
+      "pickupAreas": "Hotels in Ölüdeniz, Hisarönü and Ovacık"
+    },
+    "ornek-gocek-ozel-gulet": {
+      "title": "Private gulet day in Göcek’s 12 Islands",
+      "shortDescription": "The wooden gulet is your group’s for the whole day: you choose the route with the captain between the Yassıca Islands, Bedri Rahmi Bay and Tersane Island.",
+      "description": [
+        "We leave Skopea Marina in the morning. The islands in the gulf are close together, so there is time to stop in three or four bays in a day; the shallow waters of the Yassıca Islands, Bedri Rahmi Bay and the remains of the old shipyard on Tersane Island are our most frequent stops.",
+        "Lunch is prepared on board with seasonal vegetables and grilled food. The gulet is for your group only, and you decide how long to stay in each bay."
+      ],
+      "highlights": [
+        "The gulet is your group’s for the whole day",
+        "You choose the route with the captain",
+        "Lunch prepared on board",
+        "Bedri Rahmi Bay and Tersane Island"
+      ],
+      "included": [
+        "Captain, cook and crew",
+        "Fuel",
+        "Lunch",
+        "Water, tea and soft drinks",
+        "Snorkelling equipment",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Alcoholic drinks",
+        "Transfer",
+        "Tips"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Skopea Marina, Göcek"
+    },
+    "ornek-kekova-batik-sehir": {
+      "title": "Kekova sunken city and Simena boat tour",
+      "shortDescription": "A boat from Üçağız passes over the remains of the sunken city at Kekova Island and stops below Simena castle.",
+      "description": [
+        "Earthquakes left the ruins of the ancient city under water; the boat moves slowly along the shore of Kekova Island through shallow water where you can see stairs and walls. Swimming is forbidden here because it is a protected area, so we stop to swim in the next bay.",
+        "In the afternoon we moor at Simena (Kaleköy). Those who wish can climb to the castle and look down on the gulf from among the ancient tombs."
+      ],
+      "highlights": [
+        "Passing over the remains of the sunken city",
+        "A stop on land at Simena Castle",
+        "A swimming stop in Tersane Bay",
+        "Lunch on board"
+      ],
+      "included": [
+        "Lunch",
+        "Tea and coffee",
+        "Captain and crew",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Simena Castle entrance fee",
+        "Drinks",
+        "Transfer from Kaş (optional)"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Swimming and diving are forbidden in the area of the sunken city.",
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Üçağız Pier, Kekova",
+      "pickupAreas": "Hotels in Kaş and Kalkan"
+    },
+    "ornek-didim-jet-ski": {
+      "title": "Jet ski and SUP at Altınkum",
+      "shortDescription": "30 minutes on a jet ski, then an hour of SUP (stand-up paddling). You do not need a licence; we start with a short safety briefing.",
+      "description": [
+        "We start from the pier on Altınkum Beach. The instructor explains how to use the jet ski and the safety rules; you do the first lap together and the following ones on your own within the marked area.",
+        "After the jet ski you paddle for an hour on a SUP board on the calm side of the bay. Keeping your balance is hard for the first few minutes, then it gets easier."
+      ],
+      "highlights": [
+        "30 minutes of jet ski, 1 hour of SUP",
+        "No licence or experience needed",
+        "Safety briefing before you start",
+        "Life jacket and equipment included"
+      ],
+      "included": [
+        "Jet ski (30 minutes)",
+        "SUP board and paddle (1 hour)",
+        "Instructor",
+        "Life jacket",
+        "Insurance"
+      ],
+      "notIncluded": [
+        "Extra time",
+        "Photos and video",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream"
+      ],
+      "knowBeforeYouGo": [
+        "People under 16 may not ride the jet ski.",
+        "The SUP part may be postponed in windy weather."
+      ],
+      "meetingPoint": "Altınkum Beach, Didim"
+    },
+    "ornek-marmaris-cennet-adasi": {
+      "title": "Cennet Island and Phosphorescent Cave boat tour in Marmaris",
+      "shortDescription": "A boat from Marmaris Harbour with swimming stops at Cennet Island, the Phosphorescent Cave and Aquarium Bay.",
+      "description": [
+        "In the morning the boat leaves Marmaris Harbour for Cennet Island at the mouth of the gulf. We make the first swimming stop in the bays on the island’s west coast.",
+        "In the afternoon we stop in front of the Phosphorescent Cave, which you enter by swimming. On the way back there is a last stop in Aquarium Bay."
+      ],
+      "highlights": [
+        "A swimming stop at Cennet Island",
+        "Swim into the Phosphorescent Cave",
+        "The clear water of Aquarium Bay",
+        "Lunch on board"
+      ],
+      "included": [
+        "Lunch",
+        "Captain and crew",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Drinks",
+        "Hotel transfer (optional)"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Marmaris Harbour, Marmaris",
+      "pickupAreas": "Hotels in Marmaris, İçmeler and Armutalan"
+    },
+    "ornek-gumusluk-aksam-yemegi": {
+      "title": "Dinner for two on a boat in Gümüşlük",
+      "shortDescription": "A private boat for two to four people, the sunset off Rabbit Island and dinner served on deck.",
+      "description": [
+        "We leave the Gümüşlük pier an hour before sunset. The boat anchors off Rabbit Island; if you like, you can go into the sea and swim in the shallow part by the island.",
+        "The table is laid on deck as the sun sets: meze, the catch of the day or a meat option, and dessert. After dinner the boat slowly returns to the pier."
+      ],
+      "highlights": [
+        "The boat is just for you and your group",
+        "Sunset off Rabbit Island",
+        "Dinner served on deck",
+        "Choice of fish or meat menu"
+      ],
+      "included": [
+        "Dinner (meze, main course, dessert)",
+        "Soft drinks",
+        "Captain and waiter",
+        "Fuel",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Alcoholic drinks",
+        "Transfer",
+        "Tips"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "A light layer for the cool of the evening"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Gümüşlük pier, Gümüşlük"
+    },
+    "ornek-alanya-kleopatra": {
+      "title": "Cleopatra Beach and caves boat tour in Alanya",
+      "shortDescription": "We pass the Lovers’ and Pirates’ caves below Alanya Castle and swim off Cleopatra Beach.",
+      "description": [
+        "The boat leaves the pier and follows the seaward side of the castle. There are short stops in front of the Phosphorescent Cave, the Lovers’ Cave and the Pirates’ Cave; the guide tells the story of each one.",
+        "After lunch we anchor off Cleopatra Beach and stop to swim."
+      ],
+      "highlights": [
+        "See the castle from the sea",
+        "The Lovers’ and Pirates’ caves",
+        "Swimming off Cleopatra Beach",
+        "Lunch on board"
+      ],
+      "included": [
+        "Lunch",
+        "Guide’s commentary",
+        "Captain and crew",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Drinks",
+        "Hotel transfer (optional)"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Alanya Pier, Alanya",
+      "pickupAreas": "Hotels in central Alanya, Oba and Mahmutlar"
+    },
+    "ornek-akyaka-yelken-dersi": {
+      "title": "Sailing lesson for beginners in Akyaka",
+      "shortDescription": "You learn the basic manoeuvres on a small sailboat in the steady afternoon wind of the Gulf of Gökova. Groups of up to four people.",
+      "description": [
+        "The lesson starts with a half-hour briefing on shore: wind directions, sail trim and steering. Then you are on the boat with the instructor.",
+        "In the first hour the instructor leads the tacks and gybes, and in the second you take the helm. The steady afternoon wind in Akyaka is suitable for beginners."
+      ],
+      "highlights": [
+        "Groups of up to four people",
+        "Theory and practice together",
+        "You take the helm in the second hour",
+        "Certificate of attendance at the end"
+      ],
+      "included": [
+        "Sailing instructor",
+        "Boat and equipment",
+        "Life jacket",
+        "Water",
+        "Certificate of attendance",
+        "Insurance"
+      ],
+      "notIncluded": [
+        "Lunch",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Clothes that can get wet",
+        "Sun cream",
+        "Hat"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "requiredEquipment": [
+        "You need to be able to swim"
+      ],
+      "meetingPoint": "Akyaka Pier, Akyaka"
+    },
+    "ornek-kemer-phaselis": {
+      "title": "Phaselis and Cennet Bay boat tour from Kemer",
+      "shortDescription": "A boat from Kemer Marina moors in the harbour of the ancient city of Phaselis, and we swim in Cennet Bay and Moonlight Bay.",
+      "description": [
+        "We moor in one of the three ancient harbours of Phaselis; the ruins are very close to the beach and can be visited during the one-hour stop. Then there is a swimming stop in the green water of Cennet Bay.",
+        "On the way back we make a last stop off Moonlight Bay and return to the marina in the late afternoon."
+      ],
+      "highlights": [
+        "A stop on land at the ancient city of Phaselis",
+        "Swimming in Cennet Bay",
+        "A stop off Moonlight Bay",
+        "Lunch on board"
+      ],
+      "included": [
+        "Lunch",
+        "Captain and crew",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Phaselis entrance fee",
+        "Drinks",
+        "Hotel transfer (optional)"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Kemer Marina, Kemer",
+      "pickupAreas": "Hotels in Kemer, Göynük and Beldibi"
+    },
+    "ornek-kalkan-ozel-katamaran": {
+      "title": "Bays around Kalkan on a private catamaran",
+      "shortDescription": "The catamaran with its wide deck is your group’s for half a day: swimming and snorkelling in the bays west of Kalkan, and lunch on deck.",
+      "description": [
+        "We leave Kalkan Harbour for the bays to the west. The catamaran’s wide deck is comfortable for larger groups; the ladder into the sea is at the stern.",
+        "Lunch is served on deck. You decide the return time and the number of bays together with the captain."
+      ],
+      "highlights": [
+        "The catamaran is for your group only",
+        "Swimming and snorkelling stops",
+        "Lunch on deck",
+        "Wide, shaded deck"
+      ],
+      "included": [
+        "Captain and crew",
+        "Fuel",
+        "Lunch",
+        "Water and soft drinks",
+        "Snorkelling equipment",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Alcoholic drinks",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Kalkan Harbour, Kalkan"
+    },
+    "ornek-antalya-duden": {
+      "title": "Boat tour from Kaleiçi to the Düden Waterfall in Antalya",
+      "shortDescription": "A boat from the Kaleiçi Yacht Harbour follows the cliffs to the point where the Düden Waterfall falls into the sea.",
+      "description": [
+        "A short two-hour tour: the boat leaves the Kaleiçi Yacht Harbour and heads east along the cliffs towards Lara.",
+        "The boat waits about twenty minutes where the Düden Waterfall drops from the rocks into the sea; the best view of the waterfall is from the water. There is no swimming stop, so you do not need swimwear."
+      ],
+      "highlights": [
+        "See the Düden Waterfall from the sea",
+        "A short tour along the cliffs",
+        "No swimming stop, short and comfortable",
+        "Departure from Kaleiçi"
+      ],
+      "included": [
+        "Captain and crew",
+        "Tea",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Other drinks",
+        "Hotel transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "accessibilityInfo": "You board from the pier with a single step.",
+      "meetingPoint": "Kaleiçi Yacht Harbour, Antalya"
+    },
+    "ornek-ayvalik-snorkel": {
+      "title": "Snorkelling tour around the Ayvalık islands",
+      "shortDescription": "A boat from Cunda with three snorkelling stops in shallow bays between the islands. Equipment and a short introduction are included.",
+      "description": [
+        "The islands off Ayvalık are full of shallow, sheltered bays; the water is usually calm, which makes it good for snorkelling. The boat leaves Cunda Pier and stops around the Pınar and Çiçek islands.",
+        "At the first stop the guide shows you how to use the mask and snorkel. Lunch is on board, and we return to Cunda in the late afternoon."
+      ],
+      "highlights": [
+        "Snorkelling in three different bays",
+        "Equipment and introduction included",
+        "Calm, shallow water, suitable for beginners",
+        "Lunch on board"
+      ],
+      "included": [
+        "Snorkelling equipment",
+        "Guide",
+        "Lunch",
+        "Captain and crew",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Drinks",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Cunda Pier, Ayvalık"
+    },
+    "ornek-datca-gun-batimi": {
+      "title": "Sunset sailing tour in Datça",
+      "shortDescription": "We leave Datça Harbour on a sailboat for twelve people and watch the sunset on the open sea under sail.",
+      "description": [
+        "The sailboat leaves Datça Harbour in the late afternoon. If the wind is right we turn off the engine and sail; those who wish can take the helm beside the captain.",
+        "Before sunset we make a short swimming stop in a bay. Meze and fruit are served on board as the sun goes down."
+      ],
+      "highlights": [
+        "Engine off, under sail",
+        "A chance to take the helm",
+        "A swimming stop before sunset",
+        "Meze and fruit served"
+      ],
+      "included": [
+        "Captain",
+        "Meze and fruit plate",
+        "Water and soft drinks",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Alcoholic drinks",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Datça Harbour, Datça"
+    },
+    "ornek-cesme-ozel-motoryat": {
+      "title": "Bays around Çeşme on a private motor yacht",
+      "shortDescription": "A motor yacht from Çeşme Marina for swimming in the Aya Yorgi, Çiftlik and Boyalık bays; you set the route and the times.",
+      "description": [
+        "The motor yacht is fast, so you can visit several bays in half a day. We usually start with Aya Yorgi, then stop at Çiftlik Bay and Boyalık.",
+        "Fruit, nuts and drinks are served on board. Your group and the captain decide the route and the return time."
+      ],
+      "highlights": [
+        "The motor yacht is for your group only",
+        "Three bays in half a day",
+        "A route decided with the captain",
+        "Refreshments and drinks included"
+      ],
+      "included": [
+        "Captain and crew",
+        "Fuel",
+        "Fruit and nuts",
+        "Water and soft drinks",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Food",
+        "Alcoholic drinks",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Swimwear and towel",
+        "Sun cream",
+        "Hat and sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Çeşme Marina, Çeşme"
+    },
+    "ornek-foca-olta": {
+      "title": "Morning line fishing tour in Foça",
+      "shortDescription": "A fishing boat leaves Foça early in the morning and you fish with the captain. You can have your catch cooked at the restaurant in the harbour when you return.",
+      "description": [
+        "The boat leaves Foça Harbour in the morning for the outer part of the gulf. The captain knows where the fish are; the line, the bait and instructions are given on board.",
+        "When you return, you can have the fish you caught cooked for a small fee at the partner restaurant in the harbour."
+      ],
+      "highlights": [
+        "With a local fishing captain",
+        "Line and bait included",
+        "Tea and breakfast snacks on board",
+        "You can have your catch cooked in the harbour"
+      ],
+      "included": [
+        "Line and bait",
+        "Captain",
+        "Tea and breakfast snacks",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Cooking of the fish",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Hat",
+        "Sun cream",
+        "A light layer for the cool of the morning"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Foça Harbour, Foça"
+    },
+    "ornek-kusadasi-hiz-teknesi": {
+      "title": "Speedboat tour along the coast in Kuşadası",
+      "shortDescription": "A fast one-hour tour: we leave Kuşadası Marina, pass Güvercinada and go as far as Ladies Beach and back.",
+      "description": [
+        "The speedboat takes up to eight passengers. We leave the marina after a short safety briefing from the captain.",
+        "We pass Güvercinada and follow the coast as far as the waters off Ladies Beach, with one photo stop on the way. If there are waves, the boat slows down."
+      ],
+      "highlights": [
+        "A fast one-hour coastal tour",
+        "See Güvercinada from the sea",
+        "A photo stop on the way",
+        "Up to 8 people"
+      ],
+      "included": [
+        "Captain",
+        "Fuel",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Photos and video",
+        "Transfer"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "Windbreaker",
+        "Sunglasses"
+      ],
+      "knowBeforeYouGo": [
+        "Not suitable for pregnant women or people with back or neck problems.",
+        "Be at the meeting point 15 minutes before departure."
+      ],
+      "accessibilityInfo": "Not suitable for pregnant women or people with back or neck problems.",
+      "meetingPoint": "Kuşadası Marina, Kuşadası"
+    },
+    "ornek-bozcaada-gun-batimi": {
+      "title": "Sunset boat tour in Bozcaada",
+      "shortDescription": "We leave the harbour in front of the castle for the island’s western tip, off Polente Lighthouse, and watch the sun set from the boat.",
+      "description": [
+        "The boat leaves Bozcaada Harbour, in front of the castle, in the late afternoon. We follow the island’s north coast to the waters off Polente Lighthouse at the western tip.",
+        "We wait here until the sun has set. The return is after dark, and you see the castle lit up as we enter the harbour."
+      ],
+      "highlights": [
+        "Sunset off Polente Lighthouse",
+        "See the castle from the sea",
+        "Small group, up to 20 people",
+        "The castle lit up on the way back"
+      ],
+      "included": [
+        "Captain and crew",
+        "Soft drinks",
+        "Life jacket and insurance"
+      ],
+      "notIncluded": [
+        "Dinner",
+        "Alcoholic drinks"
+      ],
+      "notAllowed": [
+        "Glass bottles",
+        "Smoking indoors"
+      ],
+      "toBring": [
+        "A light layer for the cool of the evening"
+      ],
+      "knowBeforeYouGo": [
+        "Be at the meeting point 15 minutes before departure.",
+        "The route may change depending on the wind and sea conditions."
+      ],
+      "meetingPoint": "Bozcaada Harbour, Bozcaada"
+    }
+  }
+}

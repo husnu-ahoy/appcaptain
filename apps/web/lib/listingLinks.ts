@@ -1,8 +1,11 @@
-import { readIstanbulProfile, turkishCase } from '@ahoy/shared'
+import type { useTranslations } from 'next-intl'
+import { readIstanbulProfile } from '@ahoy/shared'
+import type { Locale } from '@/i18n/config'
+import { inPlace, placeName } from '@/i18n/text'
 import type { PublicBoatDetail, PublicBoatSummary } from '@/lib/api'
-import { cleanText } from '@/lib/boatFormat'
+import { cleanText, type BoatText } from '@/lib/boatFormat'
 import { destinationByName, type DestinationCard } from '@/lib/destinations'
-import { RENTAL_KINDS, kindOfType, kindPlacePath, placeSlug, type RentalKind } from '@/lib/listingUrl'
+import { RENTAL_KINDS, kindLabel, kindOfType, kindPlacePath, placeSlug, type RentalKind } from '@/lib/listingUrl'
 
 /**
  * Internal links at the bottom of a listing: the nearest destination pages, and the
@@ -20,6 +23,14 @@ export interface ListingPlace {
 export interface ListingLinkGroup {
   title: string
   items: Array<{ href: string; label: string; name?: string }>
+}
+
+/** Texts: messages "rental", "listing.links" and "boat". */
+export interface LinkTexts {
+  t: ReturnType<typeof useTranslations<'rental'>>
+  links: ReturnType<typeof useTranslations<'listing.links'>>
+  boatT: BoatText
+  locale: Locale
 }
 
 /** Nearest destinations no further than this (straight line). */
@@ -57,7 +68,7 @@ export function listingPlaces(boat: PublicBoatDetail, published: DestinationCard
 }
 
 /** "Bebek yakınındaki tekne kiralama noktaları": published destinations around the boat, nearest first. */
-export function nearbyLinks(boat: PublicBoatDetail, published: DestinationCard[], places: ReturnType<typeof listingPlaces>): ListingLinkGroup | null {
+export function nearbyLinks(boat: PublicBoatDetail, published: DestinationCard[], places: ReturnType<typeof listingPlaces>, { t, links, boatT, locale }: LinkTexts): ListingLinkGroup | null {
   const lat = Number(feature(boat, 'latitude'))
   const lng = Number(feature(boat, 'longitude'))
   const own = published.find(d => d.slug === places.specific?.slug)
@@ -71,17 +82,23 @@ export function nearbyLinks(boat: PublicBoatDetail, published: DestinationCard[]
     .filter(x => x.dist <= NEARBY_KM)
     .sort((a, b) => a.dist - b.dist)
     .slice(0, NEARBY_LIMIT)
-    .map(({ d }) => ({ href: `/tekne-kiralama/${d.slug}`, name: d.name, label: `Tekne kiralama ${d.name}` }))
+    .map(({ d }) => ({ href: `/tekne-kiralama/${d.slug}`, name: placeName(d.name, locale), label: t('kindRentalIn', { type: kindLabel(null, boatT), place: placeName(d.name, locale) }) }))
   if (items.length === 0) return null
   const where = places.specific?.name ?? cleanText(feature(boat, 'city') ?? '')
-  return { title: where ? `${where} yakınındaki tekne kiralama noktaları` : 'Yakındaki tekne kiralama noktaları', items }
+  return { title: where ? links('near', { place: placeName(where, locale) }) : links('nearby'), items }
 }
 
 /**
  * "İstanbul'da tekne tipleri ve kiralama seçenekleri": the place's page for all boats, and one
  * page per boat type that has boats there (the listing's own type always), most boats first.
  */
-export function typeLinks(boat: PublicBoatDetail, places: ReturnType<typeof listingPlaces>, placeBoats: PublicBoatSummary[]): ListingLinkGroup | null {
+export function typeLinks(
+  boat: PublicBoatDetail,
+  places: ReturnType<typeof listingPlaces>,
+  placeBoats: PublicBoatSummary[],
+  { t, links, boatT, locale }: LinkTexts,
+): ListingLinkGroup | null {
+  const label = (kind: RentalKind | null, name: string) => t('kindRentalIn', { type: kindLabel(kind, boatT), place: placeName(name, locale) })
   const place = places.broad ?? places.specific
   if (!place) return null
   const counts = new Map<RentalKind, number>()
@@ -96,12 +113,12 @@ export function typeLinks(boat: PublicBoatDetail, places: ReturnType<typeof list
     .map(([k]) => k)
 
   const items: ListingLinkGroup['items'] = []
-  if (place.destination) items.push({ href: `/tekne-kiralama/${place.slug}`, label: `Tekne kiralama ${place.name}` })
+  if (place.destination) items.push({ href: `/tekne-kiralama/${place.slug}`, label: label(null, place.name) })
   const specific = places.specific
   if (specific && specific.destination && specific.slug !== place.slug) {
-    items.push({ href: `/tekne-kiralama/${specific.slug}`, label: `Tekne kiralama ${specific.name}` })
+    items.push({ href: `/tekne-kiralama/${specific.slug}`, label: label(null, specific.name) })
   }
-  for (const k of kinds) items.push({ href: kindPlacePath(k, place.slug), label: `${k.label} kiralama ${place.name}` })
+  for (const k of kinds) items.push({ href: kindPlacePath(k, place.slug), label: label(k, place.name) })
   if (items.length === 0) return null
-  return { title: `${turkishCase(place.name, 'locative')} tekne tipleri ve kiralama seçenekleri`, items }
+  return { title: links('types', { where: inPlace(place.name, locale) }), items }
 }

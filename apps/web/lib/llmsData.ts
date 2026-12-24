@@ -1,3 +1,4 @@
+import tr from '@/messages/tr.json'
 import { fetchExperiences } from '@/lib/api'
 import { fetchAllBlogPosts } from '@/lib/blog'
 import { fetchDestinationPage, fetchPublishedDestinations } from '@/lib/destinations'
@@ -37,7 +38,7 @@ export async function loadLlmsData(full: boolean): Promise<LlmsData> {
   return {
     destinations,
     blog: posts.map(p => ({ slug: p.slug, title: p.title, excerpt: p.excerpt })),
-    experienceCategories: EXPERIENCE_TYPES.filter(t => !t.hideWhenEmpty).map(t => ({ slug: t.slug, label: t.label, href: typeHref(t) })),
+    experienceCategories: EXPERIENCE_TYPES.filter(t => !t.hideWhenEmpty).map(t => ({ slug: t.slug, label: tr.experience.types[t.slug].label, href: typeHref(t) })),
     hasLiveExperiences: experiences.total > 0,
   }
 }

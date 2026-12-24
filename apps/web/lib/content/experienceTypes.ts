@@ -1,4 +1,9 @@
 import { ExperienceCategory, ExperienceProductType } from '@ahoy/shared'
+import type { Messages } from '@/i18n/messages'
+
+/** Adlar ve açıklamalar dil dosyasında: experience.types ve experience.groups. */
+export type TypeSlug = keyof Messages['experience']['types']
+export type GroupSlug = keyof Messages['experience']['groups']
 
 /**
  * Deneyim türleri: her tür, kaptan panelindeki deneyim sihirbazının bir
@@ -7,9 +12,7 @@ import { ExperienceCategory, ExperienceProductType } from '@ahoy/shared'
  * yanı sıra seçtiği ikincil kategorilerin çiplerinde de görünür.
  */
 export interface ExperienceType {
-  slug: string
-  label: string
-  desc: string
+  slug: TypeSlug
   categories: ExperienceCategory[]
   /** Site haritasında listelenmez (yalnızca deneyimi olduğunda çip olarak çıkar). */
   hideWhenEmpty?: boolean
@@ -23,58 +26,40 @@ export interface ExperienceType {
  */
 export const ALL_EXPERIENCES = {
   slug: 'tumu',
-  label: 'Tüm deneyimler',
-  desc: 'Turlardan atölyelere, denizde sosyal hayatın bütün halleri bir arada.',
   image: '/deneyimler/basliklar/tumu.webp',
 }
 
 export const EXPERIENCE_TYPES: ExperienceType[] = [
   {
     slug: 'gunluk-turlar',
-    label: 'Günlük tekne turları',
-    desc: 'Günü karada değil güvertede geçirdiğin tekne turları.',
     categories: [ExperienceCategory.BOAT_TOUR],
   },
   {
     slug: 'gun-batimi',
-    label: 'Gün batımı turları',
-    desc: 'Günü güvertede kapattığın akşam turları.',
     categories: [ExperienceCategory.SUNSET_CRUISE],
   },
   {
     slug: 'dalis-snorkel',
-    label: 'Dalış ve şnorkel',
-    desc: 'Şnorkel turları ve rehber eşliğinde dalışlar.',
     categories: [ExperienceCategory.DIVING_SNORKELING],
   },
   {
     slug: 'su-sporlari',
-    label: 'Su sporları',
-    desc: 'Jet ski, SUP ve kano gibi suyun üstünde hareketli aktiviteler.',
     categories: [ExperienceCategory.WATER_SPORTS],
   },
   {
     slug: 'balik-turlari',
-    label: 'Balık turları',
-    desc: 'Oltanı alıp kaptanla açıldığın balıkçılık deneyimleri.',
     categories: [ExperienceCategory.FISHING],
   },
   {
     slug: 'ozel-deneyimler',
-    label: 'Özel tekne deneyimleri',
-    desc: 'Tekneyi yalnızca sana ve grubuna ayıran özel programlar.',
     categories: [ExperienceCategory.PRIVATE_CHARTER_EXPERIENCE],
   },
   {
     slug: 'dersler',
-    label: 'Dersler ve atölyeler',
-    desc: 'Yelken, dalış ya da balıkçılık: yeni bir merakın ilk dersi.',
     categories: [ExperienceCategory.WORKSHOP_CLASS],
   },
   {
     slug: 'diger',
-    label: 'Diğer deneyimler',
-    desc: 'Bu türlerin dışında kalan deniz deneyimleri.',
     categories: [ExperienceCategory.OTHER],
     hideWhenEmpty: true,
   },
@@ -96,13 +81,11 @@ export const typeHref = (t: { slug: string } | null) => (t && t.slug !== ALL_EXP
  * "Diğer" olan deneyim, kaptanın seçtiği ürün türüne (tur / aktivite) göre yerleşir.
  */
 export interface ExperienceGroup {
-  slug: string
-  label: string
-  desc: string
+  slug: GroupSlug
   /** Başlık kartının fotoğrafı */
   image: string
   /** Grubun alt türleri (EXPERIENCE_TYPES slug'ları); sayfada çip olarak çıkar. */
-  types: string[]
+  types: TypeSlug[]
   /** Ana kategorisi "Diğer" olan deneyimler bu ürün türlerinde bu gruba girer. */
   productTypes?: ExperienceProductType[]
 }
@@ -110,23 +93,17 @@ export interface ExperienceGroup {
 export const EXPERIENCE_GROUPS: ExperienceGroup[] = [
   {
     slug: 'ozel-tekne',
-    label: 'Özel tekne',
-    desc: 'Tekneyi yalnızca sana ve grubuna ayıran, kaptanlı özel programlar.',
     image: '/deneyimler/basliklar/ozel-tekne.webp',
     types: ['ozel-deneyimler'],
   },
   {
     slug: 'geziler',
-    label: 'Geziler',
-    desc: 'Günübirlik tekne turları, gün batımı ve balık turları.',
     image: '/deneyimler/basliklar/geziler.webp',
     types: ['gunluk-turlar', 'gun-batimi', 'balik-turlari'],
     productTypes: [ExperienceProductType.TOUR],
   },
   {
     slug: 'aktiviteler',
-    label: 'Aktiviteler',
-    desc: 'Dalış, şnorkel, su sporları, dersler ve atölyeler.',
     image: '/deneyimler/basliklar/aktiviteler.webp',
     types: ['dalis-snorkel', 'su-sporlari', 'dersler'],
     productTypes: [ExperienceProductType.ACTIVITY],
@@ -137,7 +114,7 @@ export const groupBySlug = (slug: string | null | undefined): ExperienceGroup | 
   (slug && EXPERIENCE_GROUPS.find(g => g.slug === slug)) || null
 
 export const groupOfType = (typeSlug: string | null | undefined): ExperienceGroup | null =>
-  (typeSlug && EXPERIENCE_GROUPS.find(g => g.types.includes(typeSlug))) || null
+  (typeSlug && EXPERIENCE_GROUPS.find(g => g.types.some(slug => slug === typeSlug))) || null
 
 /** Deneyimin ana başlığı: ana kategorisinin grubu; kategori "Diğer" ise ürün türüne göre. */
 export function groupOf(e: { category: ExperienceCategory | null; productType?: ExperienceProductType | null }): ExperienceGroup | null {

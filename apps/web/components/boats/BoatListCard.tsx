@@ -1,12 +1,15 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Check, ChevronLeft, ChevronRight, Heart, Star } from 'lucide-react'
 import { CaptainHat as ShipWheel, Gift, InstantBolt as Zap } from '@/components/icons/ahoyIcons'
 import type { PublicBoatSummary } from '@/lib/api'
 import AuthModal from '@/components/auth/AuthModal'
+import { INTL_LOCALE } from '@/i18n/config'
+import { placeName } from '@/i18n/text'
 import { boatTypeLabel, cleanText, formatMoney, lowestPrice, priceUnit } from '@/lib/boatFormat'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
 import { listingPathOf } from '@/lib/listingUrl'
@@ -33,26 +36,28 @@ export default function BoatListCard({
   /** Search map: this boat's marker is selected or hovered. */
   active?: boolean
 }) {
+  const t = useTranslations('boat')
+  const locale = useLocale()
   const href = `${listingPathOf(boat)}${query ? `?${query}` : ''}`
-  const title = cleanText(boat.title ?? 'İsimsiz tekne')
+  const title = cleanText(boat.title ?? t('untitled'))
   const price = lowestPrice(boat.pricing)
-  const type = boatTypeLabel(boat.boatType)
+  const type = boatTypeLabel(boat.boatType, t)
   const photos = (boat.photoUrls?.length ? boat.photoUrls : boat.coverPhotoUrl ? [boat.coverPhotoUrl] : []).slice(0, MAX_PHOTOS)
 
-  const meta = [boat.brand ? cleanText(boat.brand) : type, boat.productionYear, boat.city ? cleanText(boat.city) : null]
+  const meta = [boat.brand ? cleanText(boat.brand) : type, boat.productionYear, boat.city ? placeName(cleanText(boat.city), locale) : null]
     .filter(Boolean)
     .join(' · ')
   // Kısa teknik satır: misafir · kabin · yatak · boy (her madde tek parça kalır, satır sonunda nokta kalmaz)
   const specs = [
-    boat.capacity ? `${boat.capacity} misafir` : null,
-    boat.cabinCount ? `${boat.cabinCount} kabin` : null,
-    boat.berths ? `${boat.berths} yatak` : null,
+    boat.capacity ? t('card.guests', { count: boat.capacity }) : null,
+    boat.cabinCount ? t('card.cabins', { count: boat.cabinCount }) : null,
+    boat.berths ? t('card.berths', { count: boat.berths }) : null,
     boat.length ? `${boat.length} m` : null,
   ].filter(Boolean) as string[]
   const chips = [
-    boat.crewCount ? { key: 'crew', icon: <ShipWheel size={14} strokeWidth={1.8} aria-hidden="true" />, text: 'Mürettebatlı' } : null,
+    boat.crewCount ? { key: 'crew', icon: <ShipWheel size={14} strokeWidth={1.8} aria-hidden="true" />, text: t('card.crewed') } : null,
     boat.cancellationPolicy === 'flexible'
-      ? { key: 'cancel', icon: <Check size={14} strokeWidth={2.4} className="sh-bc-ok" aria-hidden="true" />, text: 'Esnek iptal' }
+      ? { key: 'cancel', icon: <Check size={14} strokeWidth={2.4} className="sh-bc-ok" aria-hidden="true" />, text: t('cancellation.flexible') }
       : null,
   ].filter(Boolean) as { key: string; icon: ReactNode; text: string }[]
 
@@ -105,11 +110,11 @@ export default function BoatListCard({
         )}
 
         <div className="sh-bc-badges">
-          {boat.isSample && <span className="sh-bc-badge sh-bc-badge--sample">Örnek ilan</span>}
+          {boat.isSample && <span className="sh-bc-badge sh-bc-badge--sample">{t('sample')}</span>}
           {type && <span className="sh-bc-badge sh-bc-badge--type">{type}</span>}
           {boat.instantBooking && !boat.isSample && (
             <span className="sh-bc-badge">
-              <Zap size={12} strokeWidth={2.4} aria-hidden="true" /> Anında rezervasyon
+              <Zap size={12} strokeWidth={2.4} aria-hidden="true" /> {t('approval.instant')}
             </span>
           )}
         </div>
@@ -119,17 +124,17 @@ export default function BoatListCard({
           className={`sh-bc-heart${saved ? ' is-saved' : ''}`}
           onClick={toggleFav}
           aria-pressed={saved}
-          aria-label={saved ? 'Favorilerimden çıkar' : 'Favorilerime ekle'}
+          aria-label={t(saved ? 'card.removeFavorite' : 'card.addFavorite')}
         >
           <Heart size={26} strokeWidth={2} fill={saved ? 'currentColor' : 'rgba(0,0,0,0.25)'} aria-hidden="true" />
         </button>
 
         {photos.length > 1 && (
           <>
-            <button type="button" className="sh-bc-nav sh-bc-prev" onClick={() => go(-1)} disabled={index === 0} aria-label="Önceki fotoğraf">
+            <button type="button" className="sh-bc-nav sh-bc-prev" onClick={() => go(-1)} disabled={index === 0} aria-label={t('card.previousPhoto')}>
               <ChevronLeft size={18} strokeWidth={2.4} />
             </button>
-            <button type="button" className="sh-bc-nav sh-bc-next" onClick={() => go(1)} disabled={index >= photos.length - 1} aria-label="Sonraki fotoğraf">
+            <button type="button" className="sh-bc-nav sh-bc-next" onClick={() => go(1)} disabled={index >= photos.length - 1} aria-label={t('card.nextPhoto')}>
               <ChevronRight size={18} strokeWidth={2.4} />
             </button>
             <div className="sh-bc-dots" aria-hidden="true">
@@ -146,7 +151,7 @@ export default function BoatListCard({
           <p className="sh-bc-meta">{meta || title}</p>
           <span className="sh-bc-rate">
             <Star size={14} strokeWidth={0} fill="currentColor" aria-hidden="true" />
-            {boat.rating ? boat.rating.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : 'Yeni'}
+            {boat.rating ? boat.rating.toLocaleString(INTL_LOCALE[locale], { maximumFractionDigits: 2 }) : t('card.new')}
           </span>
         </div>
         {specs.length > 0 && (
@@ -170,26 +175,22 @@ export default function BoatListCard({
 
       <div className="sh-bc-foot">
         <Link href={href} className="sh-bc-price">
-          {price ? (
-            <>
-              En düşük <b>{formatMoney(price.price, price.currency)}</b> / {priceUnit(price.listingModelKey)}
-            </>
-          ) : (
-            'Fiyat için iletişime geçin'
-          )}
+          {price
+            ? t.rich('card.price', { price: formatMoney(price.price, price.currency, locale), unit: priceUnit(price.listingModelKey, t), b: text => <b>{text}</b> })
+            : t('card.noPrice')}
         </Link>
         {fav.user ? (
           <p className="sh-bc-perk">
-            <Gift size={14} strokeWidth={1.9} aria-hidden="true" /> %10’a varan cashback
+            <Gift size={14} strokeWidth={1.9} aria-hidden="true" /> {t('card.cashback')}
           </p>
         ) : (
           <button type="button" className="sh-bc-perk sh-bc-perk--btn" onClick={() => setAuth(true)}>
-            <Gift size={14} strokeWidth={1.9} aria-hidden="true" /> Cashback için giriş yap
+            <Gift size={14} strokeWidth={1.9} aria-hidden="true" /> {t('card.cashbackSignIn')}
           </button>
         )}
       </div>
 
-      {auth && <AuthModal reason="Favorilerini kaydetmek ve %10’a varan cashback kazanmak için giriş yap." onClose={closeAuth} />}
+      {auth && <AuthModal reason={t('card.signInReason')} onClose={closeAuth} />}
     </article>
   )
 }

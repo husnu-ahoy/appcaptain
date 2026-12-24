@@ -1,0 +1,201 @@
+{
+  "updated": "2026-12-18",
+  "title": "Gizlilik Politikası",
+  "blocks": [
+    {
+      "p": "Bu metin, <strong>AhoyBoat</strong> (“biz”) tarafından işletilen www.ahoyboat.com sitesi, Kaptan Paneli ve bunlara bağlı hizmetler (birlikte “Platform”) üzerinden kişisel verilerinin nasıl toplandığını, kullanıldığını, paylaşıldığını ve korunduğunu açıklar. Aynı zamanda 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamındaki aydınlatma metnimizdir ve Avrupa Birliği’nde bulunan kullanıcılar için GDPR’ye göre hazırlanmıştır."
+    },
+    {
+      "p": "AhoyBoat, Türkiye kıyılarında tekne kiralamak ya da deniz deneyimi satın almak isteyen misafirler ile kaptanları ve tekne işletmelerini buluşturan bir pazar yeridir. Veri sorumlusu AhoyBoat’tur; bize <mail>destek@ahoyboat.com</mail> adresinden ulaşabilirsin."
+    },
+    {
+      "id": "toplanan-veriler",
+      "h2": "1. Hangi verileri topluyoruz?"
+    },
+    {
+      "p": "Yalnızca hizmeti sunmak için gereken verileri topluyoruz. Platformu nasıl kullandığına göre şunlar işlenir:"
+    },
+    {
+      "h3": "Hesap verileri"
+    },
+    {
+      "ul": [
+        "<strong>E-posta ile kayıt:</strong> ad soyad, e-posta adresi, şifre (yalnızca geri döndürülemez özet olarak saklanır), istersen telefon numarası ve profil fotoğrafı, dil tercihi.",
+        "<strong>Google ile giriş:</strong> Google hesabındaki ad soyad, e-posta adresi, profil fotoğrafı ve Google’ın bize verdiği hesap kimliği. Google şifreni hiçbir zaman görmeyiz; takvimine, kişilerine ya da Drive’ına erişmeyiz. Bu bilgiler yalnızca hesabını oluşturmak, seni tanımak ve profilinde adını ile fotoğrafını göstermek için kullanılır (ayrıntı için bkz. <google>bölüm 8</google>).",
+        "<strong>Kaptan ve işletme hesapları:</strong> ek olarak işletme adı, adres, iletişim bilgileri, tekne ve belge bilgileri (ruhsat, sigorta, ehliyet gibi), ödeme yapılabilmesi için banka hesap bilgisi ve kimlik doğrulama (KYC) için yüklenen belgeler."
+      ]
+    },
+    {
+      "h3": "Rezervasyon ve mesajlaşma verileri"
+    },
+    {
+      "ul": [
+        "<strong>Rezervasyon talebi:</strong> ad soyad, e-posta, telefon, misafir sayısı, seçtiğin tarih ve saat, tekne ya da deneyim, tercih ettiğin ödeme zamanı ve yöntemi, kaptana yazdığın mesaj.",
+        "<strong>Kaptanla mesajlaşma:</strong> Platform üzerinden ya da e-posta yanıtıyla gönderdiğin mesajların içeriği, gönderim zamanı ve varsa ekleri.",
+        "<strong>Yorumlar ve değerlendirmeler:</strong> bir rezervasyondan sonra yazdığın puan ve yorum, adınla birlikte ilanda yayımlanır."
+      ]
+    },
+    {
+      "h3": "Ödeme verileri"
+    },
+    {
+      "p": "Ödemeler, AhoyBoat’un sunucularında değil, lisanslı ödeme kuruluşu <strong>iyzico</strong> gibi ödeme hizmeti sağlayıcıları üzerinden alınır. Kart numaran bize ulaşmaz ve bizde saklanmaz. Biz yalnızca ödemenin tutarını, para birimini, durumunu (bekliyor, ödendi, iade edildi) ve ödeme kuruluşunun işlem numarasını tutarız. Bazı rezervasyonlarda ödeme doğrudan kaptana yapılır; bu durumda ödeme bilgisi kaptan ile aranızdadır."
+    },
+    {
+      "h3": "Diğer iletişimler"
+    },
+    {
+      "ul": [
+        "<strong>Deniz Bülteni ve uygulama haberi:</strong> kaydolduğun e-posta adresi ve kaydolduğun yer. İstediğin an çıkabilirsin.",
+        "<strong>Destek talepleri:</strong> bize yazdığın mesajın içeriği, adın ve e-posta adresin.",
+        "<strong>AhoyBoat Asistan:</strong> sohbet kutusuna yazdıkların, yanıt üretilmesi için yapay zekâ sağlayıcımız Anthropic’e iletilir. Asistan yalnızca herkese açık ilan bilgilerine bakar; hesap, rezervasyon ya da ödeme bilgilerine erişemez. Sohbet metinleri veritabanımızda saklanmaz. Lütfen asistana kart numarası, TC kimlik numarası gibi hassas bilgiler yazma."
+      ]
+    },
+    {
+      "h3": "Otomatik toplanan teknik veriler"
+    },
+    {
+      "ul": [
+        "IP adresi, tarayıcı ve cihaz türü, görüntülenen sayfalar, istek zamanı ve hata kayıtları (sunucu günlükleri).",
+        "Formları botlardan korumak için kullandığımız Cloudflare Turnstile’ın tarayıcı doğrulama verisi. Turnstile sana görsel bulmaca göstermeden çalışır.",
+        "Harita ve konum arama özelliklerinde Google Haritalar kullanılır; haritayı görüntülediğinde Google, IP adresini ve görüntülenen bölgeyi işler."
+      ]
+    },
+    {
+      "p": "<strong>Toplamadığımız veriler:</strong> AhoyBoat, reklam ya da davranışsal analitik için çerez kullanmaz; üçüncü taraf reklam ağlarıyla veri paylaşmaz; sosyal medya takip pikseli çalıştırmaz. Kaptan ve işletme hesapları dışında kimlik belgesi istemeyiz."
+    },
+    {
+      "id": "amaclar",
+      "h2": "2. Verileri ne için kullanıyoruz?"
+    },
+    {
+      "ul": [
+        "Hesabını oluşturmak, kimliğini doğrulamak ve oturumunu açık tutmak.",
+        "Rezervasyon taleplerini ilgili kaptana iletmek, onay, ret ve değişiklikleri sana bildirmek.",
+        "Misafir ile kaptan arasındaki mesajlaşmayı ve e-posta bildirimlerini çalıştırmak.",
+        "Ödemeleri almak, kaptanlara ödeme aktarmak, iade ve cashback işlemlerini yürütmek, fatura düzenlemek.",
+        "Kaptan ve tekne belgelerini incelemek; Platformdaki ilanların güvenilirliğini sağlamak.",
+        "Destek taleplerine yanıt vermek ve anlaşmazlıkları çözmek.",
+        "Dolandırıcılığı, kötüye kullanımı ve bot trafiğini önlemek; güvenlik olaylarını incelemek.",
+        "Açık rızanla bülten ve uygulama haberleri göndermek.",
+        "Yasal yükümlülüklerimizi (vergi, muhasebe, resmi makam talepleri) yerine getirmek."
+      ]
+    },
+    {
+      "p": "Verilerini otomatik karar alma ya da profilleme amacıyla kullanmıyoruz."
+    },
+    {
+      "id": "hukuki-dayanak",
+      "h2": "3. Hukuki dayanaklar"
+    },
+    {
+      "p": "KVKK m. 5 ve GDPR m. 6 uyarınca verilerini şu dayanaklarla işleriz: <strong>sözleşmenin kurulması ve ifası</strong>(hesap, rezervasyon, ödeme, mesajlaşma), <strong>hukuki yükümlülük</strong> (vergi ve muhasebe kayıtları, resmi talepler), <strong>meşru menfaat</strong> (güvenlik, dolandırıcılık önleme, hizmetin iyileştirilmesi, sunucu günlükleri) ve <strong>açık rıza</strong> (bülten, uygulama haberleri, isteğe bağlı profil fotoğrafı). Rızaya dayalı işlemlerde rızanı dilediğin zaman geri alabilirsin; bu, geri alma öncesindeki işlemlerin hukuka uygunluğunu etkilemez."
+    },
+    {
+      "id": "paylasim",
+      "h2": "4. Verileri kimlerle paylaşıyoruz?"
+    },
+    {
+      "p": "Verilerini satmıyoruz. Yalnızca aşağıdaki durumlarda ve gerektiği kadarıyla paylaşırız:"
+    },
+    {
+      "ul": [
+        "<strong>Kaptanlar ve tekne işletmeleri:</strong> rezervasyon talebi gönderdiğinde adın, iletişim bilgilerin, misafir sayısı, tarihler ve mesajın ilgili kaptanla paylaşılır; aksi halde rezervasyon yapılamaz. Kaptanlar bu bilgileri yalnızca rezervasyonu yürütmek için kullanabilir.",
+        "<strong>Hizmet sağlayıcılarımız</strong> (veri işleyen sıfatıyla, bizim talimatımızla ve sözleşmeyle bağlı olarak):<ul><li>Supabase — kimlik doğrulama, veritabanı ve dosya depolama</li><li>Vercel — web sitesinin ve uygulama sunucularının barındırılması</li><li>Resend — rezervasyon, mesaj ve hesap e-postalarının gönderilmesi ve e-posta yanıtlarının alınması</li><li>iyzico ve benzeri lisanslı ödeme kuruluşları — ödemelerin alınması ve kaptanlara aktarılması</li><li>Google — Google ile giriş ve Google Haritalar</li><li>Cloudflare — Turnstile bot koruması</li><li>Anthropic — AhoyBoat Asistan yanıtlarının üretilmesi</li></ul>",
+        "<strong>Resmi makamlar:</strong> yasal bir zorunluluk, mahkeme kararı ya da yetkili kurum talebi olduğunda.",
+        "<strong>Şirket devri:</strong> AhoyBoat’un devri ya da birleşmesi halinde, bu politikaya bağlı kalınması koşuluyla."
+      ]
+    },
+    {
+      "p": "Bu sağlayıcıların bir kısmının sunucuları yurt dışındadır (Avrupa Birliği ve Amerika Birleşik Devletleri). Yurt dışına aktarımlar, KVKK m. 9 ve GDPR’nin ilgili hükümlerine uygun olarak, sağlayıcılarla yapılan veri işleme sözleşmeleri ve standart sözleşme hükümleri çerçevesinde yapılır."
+    },
+    {
+      "id": "cerezler",
+      "h2": "5. Çerezler ve yerel depolama"
+    },
+    {
+      "p": "Yalnızca Platformun çalışması için zorunlu çerez ve tarayıcı depolama alanlarını kullanırız:"
+    },
+    {
+      "ul": [
+        "<strong>Oturum:</strong> giriş yaptığında oturumunu açık tutan kimlik doğrulama anahtarları (Supabase oturum verisi ve yenileme çerezi). Çıkış yaptığında silinir.",
+        "<strong>Tercihler:</strong> arama formunda seçtiğin yer, tarih gibi bilgilerin sayfalar arasında korunması.",
+        "<strong>Güvenlik:</strong> Cloudflare Turnstile’ın bot doğrulaması için kullandığı kısa ömürlü çerezler."
+      ]
+    },
+    {
+      "p": "Analitik, reklam ya da pazarlama çerezi kullanmıyoruz; bu nedenle bir çerez onay bandı göstermiyoruz. Tarayıcından çerezleri silebilir ya da engelleyebilirsin; bu durumda oturum açma gibi özellikler çalışmayabilir."
+    },
+    {
+      "id": "saklama",
+      "h2": "6. Verileri ne kadar saklıyoruz?"
+    },
+    {
+      "ul": [
+        "<strong>Hesap verileri:</strong> hesabın açık olduğu sürece. Hesabını sildiğinde kişisel verilerin 30 gün içinde silinir ya da anonim hale getirilir.",
+        "<strong>Rezervasyon, ödeme ve fatura kayıtları:</strong> Vergi Usul Kanunu ve Türk Ticaret Kanunu gereği 10 yıl.",
+        "<strong>Mesajlar ve destek yazışmaları:</strong> ilgili rezervasyonun bitiminden itibaren 3 yıl (olası uyuşmazlıklar için), sonra silinir.",
+        "<strong>Sunucu günlükleri:</strong> en fazla 90 gün.",
+        "<strong>Bülten kayıtları:</strong> çıkana kadar; çıktığında e-posta adresin listeden kaldırılır."
+      ]
+    },
+    {
+      "id": "haklar",
+      "h2": "7. Hakların"
+    },
+    {
+      "p": "KVKK m. 11 ve GDPR m. 15–22 kapsamında şu haklara sahipsin:"
+    },
+    {
+      "ul": [
+        "Hangi verilerinin işlendiğini öğrenme ve bir kopyasını isteme",
+        "Eksik ya da yanlış verilerin düzeltilmesini isteme",
+        "Verilerinin silinmesini ya da anonim hale getirilmesini isteme (yasal saklama süreleri saklıdır)",
+        "İşlemeye itiraz etme ve rızanı geri alma",
+        "Verilerini yapılandırılmış, makine tarafından okunabilir biçimde alma (taşınabilirlik)",
+        "Türkiye’de Kişisel Verileri Koruma Kurulu’na, AB’de bulunduğun ülkenin denetim makamına şikâyette bulunma"
+      ]
+    },
+    {
+      "p": "Başvurularını <mail>destek@ahoyboat.com</mail> adresine, hesabına kayıtlı e-posta adresinden gönderebilirsin. Başvurunu en geç 30 gün içinde ücretsiz olarak yanıtlarız. Hesabını ve verilerini silmek için aynı adrese “hesabımı sil” yazman yeterlidir."
+    },
+    {
+      "id": "google",
+      "h2": "8. Google ile giriş ve Google kullanıcı verileri"
+    },
+    {
+      "p": "“Google ile devam et” seçeneğini kullandığında Google’dan yalnızca şu bilgileri alırız: adın, e-posta adresin, profil fotoğrafın ve Google hesap kimliğin (OpenID Connect kapsamındaki <em>openid</em>, <em>email</em> ve <em>profile</em> izinleri). Bu bilgileri AhoyBoat hesabını oluşturmak ya da mevcut hesabınla eşleştirmek, sana adınla hitap etmek ve profilinde fotoğrafını göstermek için kullanırız."
+    },
+    {
+      "p": "Google’dan aldığımız verilerin kullanımı ve başka hizmetlere aktarımı, <policy>Google API Hizmetleri Kullanıcı Verileri Politikası</policy>’na ve bu politikanın Sınırlı Kullanım (Limited Use) gerekliliklerine uygundur. Google verilerini reklam amacıyla kullanmayız, satmayız, yapay zekâ modeli eğitmek için kullanmayız ve hizmeti sunmak için gerekli olan sağlayıcılar dışında kimseyle paylaşmayız. Google hesabının AhoyBoat’a verdiği izni istediğin zaman <permissions>Google hesap ayarlarından</permissions> kaldırabilirsin."
+    },
+    {
+      "id": "guvenlik",
+      "h2": "9. Güvenlik"
+    },
+    {
+      "p": "Verilerin aktarım sırasında TLS ile şifrelenir. Şifreler yalnızca güçlü tek yönlü özet (hash) olarak saklanır. Kaptan belgeleri erişimi kısıtlı depolama alanlarında tutulur ve yalnızca inceleme yetkisi olan ekip üyeleri tarafından görüntülenebilir. Hesaplara erişim rol bazlıdır ve kayıt altına alınır. Buna rağmen internet üzerinden hiçbir aktarım yüzde yüz güvenli değildir; bir veri ihlali olması halinde yasal süreler içinde seni ve ilgili makamları bilgilendiririz."
+    },
+    {
+      "id": "cocuklar",
+      "h2": "10. Çocuklar"
+    },
+    {
+      "p": "Platform 18 yaşından küçüklere yönelik değildir ve bilerek 18 yaş altından veri toplamayız. Bir çocuğa ait verinin bize ulaştığını fark edersek sileriz. Böyle bir durumu bize bildirebilirsin."
+    },
+    {
+      "id": "degisiklikler",
+      "h2": "11. Bu politikadaki değişiklikler"
+    },
+    {
+      "p": "Hizmetlerimiz değiştikçe bu metni güncelleyebiliriz. Önemli değişiklikleri sitede duyurur ve gerekirse e-posta ile bildiririz. Yürürlükteki sürüm her zaman bu sayfada, en üstteki “son güncelleme” tarihiyle yer alır."
+    },
+    {
+      "id": "iletisim",
+      "h2": "12. İletişim"
+    },
+    {
+      "p": "Gizlilikle ilgili her türlü soru ve başvuru için: <mail>destek@ahoyboat.com</mail><br></br>AhoyBoat · www.ahoyboat.com"
+    }
+  ]
+}

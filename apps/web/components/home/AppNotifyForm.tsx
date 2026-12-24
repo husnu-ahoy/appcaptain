@@ -1,5 +1,7 @@
 'use client'
 
+import { useLocale } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useState, type FormEvent } from 'react'
 import { BellRing, Loader2, MailCheck, Send } from 'lucide-react'
 import { useTurnstile } from '@/components/sh/Turnstile'
@@ -10,6 +12,8 @@ import { subscribeEmail } from '@/lib/api'
  * Otomatik e-posta gönderilmez; liste uygulama çıkınca elle kullanılır.
  */
 export default function AppNotifyForm() {
+  const t = useTranslations('appPage')
+  const locale = useLocale()
   const [email, setEmail] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -26,7 +30,7 @@ export default function AppNotifyForm() {
       setEmail('')
     } catch (err) {
       setState('idle')
-      setError(err instanceof Error ? err.message : 'Kayıt alınamadı. Lütfen biraz sonra tekrar dene.')
+      setError(locale === 'tr' && err instanceof Error ? err.message : t('signUpCouldNot'))
     } finally {
       captcha.reset()
     }
@@ -40,11 +44,11 @@ export default function AppNotifyForm() {
             {state === 'done' ? <MailCheck size={26} strokeWidth={1.8} /> : <BellRing size={26} strokeWidth={1.8} />}
           </span>
           <div className="sh-ap-notify-copy">
-            <h2 id="ap-notify-title">{state === 'done' ? 'Teşekkürler, haber vereceğiz.' : 'Uygulama çıkınca haber verelim'}</h2>
+            <h2 id="ap-notify-title">{state === 'done' ? t('thankWeWillLet') : t('letUsTellWhen')}</h2>
             <p>
               {state === 'done'
-                ? 'Uygulama App Store ve Google Play’de yayınlandığında e-postanla ilk sen öğreneceksin.'
-                : 'E-posta adresini bırak; uygulama yayınlanınca tek bir e-postayla haber verelim. Spam yok.'}
+                ? t('whenAppPublishedApp')
+                : t('leaveEmailAddressWe')}
             </p>
           </div>
           {state !== 'done' && (
@@ -54,14 +58,14 @@ export default function AppNotifyForm() {
                 required
                 autoComplete="email"
                 inputMode="email"
-                placeholder="E-posta adresin"
-                aria-label="E-posta adresin"
+                placeholder={t('emailAddress')}
+                aria-label={t('emailAddress')}
                 value={email}
                 onChange={e => setEmail(e.target.value)}
               />
-              <button type="submit" disabled={state === 'sending'} aria-label="Haber ver">
+              <button type="submit" disabled={state === 'sending'} aria-label={t('notifyMe')}>
                 {state === 'sending' ? <Loader2 size={20} className="sh-ap-spin" aria-hidden="true" /> : <Send size={20} aria-hidden="true" />}
-                <span>Haber ver</span>
+                <span>{t('notifyMe')}</span>
               </button>
               {captcha.widget}
               {error && (

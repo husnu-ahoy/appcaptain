@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react'
 
@@ -18,6 +19,8 @@ const AREAS: Record<number, string[]> = { 1: ['m'], 2: ['m', 'b'], 3: ['m', 'b',
  * Mobilde kaydırmalı tek sıra.
  */
 export default function ExperienceGallery({ photos, title }: { photos: Photo[]; title: string }) {
+  const t = useTranslations('experience.gallery')
+  const common = useTranslations('common')
   const [open, setOpen] = useState<number | null>(null)
   const [slide, setSlide] = useState(0)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -48,7 +51,7 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
     return () => el.removeEventListener('scroll', onScroll)
   }, [])
 
-  if (count === 0) return <div className="sh-xpg sh-xpg--empty">Bu deneyim için henüz fotoğraf eklenmemiş.</div>
+  if (count === 0) return <div className="sh-xpg sh-xpg--empty">{t('empty')}</div>
 
   const shown = photos.slice(0, 4)
   const areas = AREAS[shown.length]!
@@ -62,7 +65,7 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
             type="button"
             className={`sh-xpg-cell sh-xpg-cell--${areas[i]}`}
             onClick={() => setOpen(i)}
-            aria-label={`Fotoğrafı büyüt (${i + 1} / ${count})`}
+            aria-label={t('enlarge', { index: i + 1, count })}
           >
             <Image
               src={p.url}
@@ -75,7 +78,7 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
         ))}
         {count > 1 && (
           <button type="button" className="sh-xpg-all" onClick={() => setOpen(0)}>
-            <Images size={17} strokeWidth={1.9} aria-hidden="true" /> Tümünü görüntüle
+            <Images size={17} strokeWidth={1.9} aria-hidden="true" /> {t('all')}
           </button>
         )}
       </div>
@@ -84,7 +87,7 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
       <div className="sh-xpg-m">
         <div className="sh-xpg-m-track" ref={trackRef}>
           {photos.map((p, i) => (
-            <button key={p.url + i} type="button" className="sh-xpg-m-slide" onClick={() => setOpen(i)} aria-label={`Fotoğrafı büyüt (${i + 1} / ${count})`}>
+            <button key={p.url + i} type="button" className="sh-xpg-m-slide" onClick={() => setOpen(i)} aria-label={t('enlarge', { index: i + 1, count })}>
               <Image src={p.url} alt={p.alt || title} fill priority={i === 0} sizes="100vw" />
             </button>
           ))}
@@ -97,8 +100,8 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
       </div>
 
       {open !== null && (
-        <div className="sh-lightbox" role="dialog" aria-modal="true" aria-label="Fotoğraf galerisi" onClick={() => setOpen(null)}>
-          <button type="button" className="sh-lb-close" onClick={() => setOpen(null)} aria-label="Kapat">
+        <div className="sh-lightbox" role="dialog" aria-modal="true" aria-label={t('label')} onClick={() => setOpen(null)}>
+          <button type="button" className="sh-lb-close" onClick={() => setOpen(null)} aria-label={common('close')}>
             <X size={22} />
           </button>
           <span className="sh-lb-count">
@@ -116,7 +119,7 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
                   e.stopPropagation()
                   go(-1)
                 }}
-                aria-label="Önceki fotoğraf"
+                aria-label={t('previous')}
               >
                 <ChevronLeft size={26} />
               </button>
@@ -127,7 +130,7 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
                   e.stopPropagation()
                   go(1)
                 }}
-                aria-label="Sonraki fotoğraf"
+                aria-label={t('next')}
               >
                 <ChevronRight size={26} />
               </button>

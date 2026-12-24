@@ -10,6 +10,7 @@ import {
   EXPERIENCE_STEP_ORDER,
   type ExperienceDTO,
 } from '@ahoy/shared'
+import type { SampleCommon, SampleText } from './sampleExperiences'
 
 /**
  * İlk örnek deneyim (diğer örnekler sampleExperiences.ts içinde). Kaptan panelindeki deneyim sihirbazının yedi adımındaki tüm
@@ -17,14 +18,16 @@ import {
  * iptal politikası, medya). Yayında gerçek bir deneyim yokken /deneyimler'de
  * "Örnek" etiketiyle gösterilir ve rezervasyona kapalıdır; veritabanında yer almaz.
  *
+ * Metinleri messages/samples/{tr,en}.json içindedir.
+ *
  * Fotoğraflar (Unsplash Lisansı): Lucas Salmin (gün batımı), Raelle Cameron (yüzme
  * molası), Marc Snailum (koy), Xena Comanelea (gün batımında yelken) ve eski deneyim
  * sayfasındaki koy fotoğrafı; akşam sofrası karesi sitenin kendi hero görselinden.
  */
-export const SAMPLE_EXPERIENCE_ID = 'ornek-gun-batimi-tekne-turu'
+const ID = 'ornek-gun-batimi-tekne-turu'
 
-export const SAMPLE_EXPERIENCE: ExperienceDTO = {
-  id: SAMPLE_EXPERIENCE_ID,
+const build = (text: SampleText, common: SampleCommon): ExperienceDTO => ({
+  id: ID,
   captainId: 'ornek',
   status: ExperienceStatus.ACTIVE,
   progress: { currentStep: ExperienceStep.MEDIA, completedSteps: [...EXPERIENCE_STEP_ORDER], isReadyForSubmit: true },
@@ -35,40 +38,25 @@ export const SAMPLE_EXPERIENCE: ExperienceDTO = {
   productType: ExperienceProductType.TOUR,
 
   /* 2. Başlık ve açıklama */
-  title: 'Bodrum koylarında gün batımı tekne turu',
+  title: text.title,
   referenceCode: 'ORNEK-001',
-  shortDescription:
-    'Ahşap bir gulette, iki koyda yüzme molası verip gün batımını açık denizde izlediğin 4 saatlik küçük grup turu.',
-  fullDescription: [
-    'Öğleden sonra Bodrum Marina’dan ahşap bir gulette yola çıkıyoruz. İlk durakta berrak suda yüzüp şnorkelle dalıyor, ikinci koyda güvertede meze tabağı ve mevsim meyveleriyle soluklanıyoruz.',
-    'Güneş alçalırken açık denize dönüyor, gün batımını teknenin baş tarafından izliyoruz. Grup en fazla 12 kişiyle sınırlı olduğu için güvertede herkese yer var; kaptan ve mürettebat tur boyunca yanında.',
-    'Rota rüzgâr ve deniz durumuna göre kaptan tarafından günün koşullarına uygun olarak belirlenir.',
-  ].join('\n\n'),
-  highlights: [
-    'Gün batımını açık denizde, teknenin baş tarafından izle',
-    'İki koyda yüzme ve şnorkel molası',
-    'En fazla 12 kişilik küçük grup',
-    'Güvertede meze tabağı ve mevsim meyveleri',
-    'Deneyimli kaptan ve mürettebat eşliğinde',
-  ],
-  keywords: ['gün batımı', 'bodrum', 'tekne turu', 'gulet', 'yüzme molası'],
+  shortDescription: text.shortDescription,
+  fullDescription: text.description.join('\n\n'),
+  highlights: text.highlights ?? [],
+  keywords: [],
 
   /* 3. Dahil / hariç */
-  included: ['Kaptan ve mürettebat', 'Yakıt', 'Şnorkel ekipmanı', 'Meze tabağı ve mevsim meyveleri', 'Su ve meşrubat', 'Can yeleği ve sigorta'],
-  notIncluded: ['Alkollü içecekler', 'Otel transferi (isteğe bağlı, ek ücretli)', 'Bahşiş'],
-  notAllowed: ['Cam şişe', 'Kapalı alanda sigara', 'Evcil hayvan'],
-  toBring: ['Mayo ve havlu', 'Güneş kremi', 'Şapka ve güneş gözlüğü', 'Akşam serinliği için ince bir üst'],
-  knowBeforeYouGo: [
-    'Kalkıştan 15 dakika önce buluşma noktasında ol.',
-    'Rota rüzgâr ve deniz durumuna göre değişebilir.',
-    'Deniz tutmasına yatkınsan tura çıkmadan önce önlem al.',
-  ],
+  included: text.included ?? [],
+  notIncluded: text.notIncluded ?? [],
+  notAllowed: text.notAllowed ?? [],
+  toBring: text.toBring ?? [],
+  knowBeforeYouGo: text.knowBeforeYouGo ?? [],
   emergencyContactPhone: null,
   difficultyLevel: ExperienceDifficultyLevel.EASY,
 
   /* 4. Lojistik */
   durationMinutes: 240,
-  meetingPoint: 'Bodrum Marina girişi, Neyzen Tevfik Caddesi, Bodrum',
+  meetingPoint: text.meetingPoint,
   meetingPointLat: 37.0353,
   meetingPointLng: 27.4231,
   meetingTime: '16:30',
@@ -81,11 +69,11 @@ export const SAMPLE_EXPERIENCE: ExperienceDTO = {
   maxParticipants: 12,
   minAge: 6,
   ticketType: 'mobile',
-  requiredEquipment: ['Yüzme bilmek önerilir'],
-  accessibilityInfo: 'Tekneye iskeleden tek basamakla binilir; mürettebat biniş ve inişte yardımcı olur.',
+  requiredEquipment: text.requiredEquipment ?? [],
+  accessibilityInfo: text.accessibilityInfo ?? '',
   accessibilityOptions: ['Yaşlı/hareket kısıtlı uyumlu'],
   pickupOffered: true,
-  pickupAreas: 'Bodrum merkez, Gümbet ve Bitez otelleri',
+  pickupAreas: text.pickupAreas ?? '',
   pickupFee: 250,
 
   /* 5. Fiyatlandırma */
@@ -121,22 +109,24 @@ export const SAMPLE_EXPERIENCE: ExperienceDTO = {
   customerInfoFields: [
     {
       id: 'ornek-otel',
-      label: 'Otel adı',
+      label: common.hotel,
       fieldType: CustomerInfoFieldType.TEXT,
       required: false,
-      helpText: 'Otelden alınma istiyorsan alınma saatini bildirebilmemiz için.',
+      helpText: common.hotelHelp,
       options: [],
       sortOrder: 0,
     },
     {
       id: 'ornek-yuzme',
-      label: 'Yüzme biliyor musun?',
+      label: common.swim,
       fieldType: CustomerInfoFieldType.DROPDOWN,
       required: true,
       helpText: null,
-      options: ['Evet', 'Hayır'],
+      options: [common.yes, common.no],
       sortOrder: 1,
     },
   ],
-  seasonalPricingRules: [{ id: 'ornek-sezon', label: 'Yüksek sezon', startDate: '2027-07-01', endDate: '2027-08-31', price: 1750 }],
-}
+  seasonalPricingRules: [{ id: 'ornek-sezon', label: common.highSeason, startDate: '2027-07-01', endDate: '2027-08-31', price: 1750 }],
+})
+
+export const defaultExperience = { id: ID, build }

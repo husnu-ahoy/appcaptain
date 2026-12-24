@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import type { User } from '@supabase/supabase-js'
 import { Check, Copy, Share2 } from 'lucide-react'
 import AuthModal from '@/components/auth/AuthModal'
@@ -17,6 +18,7 @@ const ShareModal = dynamic(() => import('@/components/sh/ShareModal'), { ssr: fa
  * Davet bağlantısıyla gelen: karşılama + üye ol. Ödül vaat edilmez.
  */
 export default function InvitePanel() {
+  const t = useTranslations('invite')
   const [user, setUser] = useState<User | null>(null)
   const [ready, setReady] = useState(false)
   const [code, setCode] = useState<string | null>(null)
@@ -69,33 +71,33 @@ export default function InvitePanel() {
   function applyTyped(e: FormEvent) {
     e.preventDefault()
     const c = normalizeInviteCode(typed)
-    if (!c) return setTypedError('Davet kodu 6 karakterden oluşur; harf ve rakamları kontrol et.')
+    if (!c) return setTypedError(t('inviteCodeHas6'))
     setTypedError(null)
     rememberInvite(c)
     setArrivedWith(c)
   }
 
-  if (!ready) return <div className="sh-iv-wait" role="status" aria-label="Yükleniyor" />
+  if (!ready) return <div className="sh-iv-wait" role="status" aria-label={t('loading')} />
 
   // Davetle gelen, giriş yapmamış ziyaretçi
   if (!user && arrivedWith) {
     return (
       <div className="sh-iv-body">
-        <p className="sh-gc-q">Bir arkadaşın seni AhoyBoat’a davet etti</p>
+        <p className="sh-gc-q">{t('friendInvitedAhoyboat')}</p>
         <div className="sh-iv-row sh-iv-row--static">
-          <span className="sh-iv-row-label">Davet kodu</span>
+          <span className="sh-iv-row-label">{t('inviteCode')}</span>
           <b className="sh-iv-code">{arrivedWith}</b>
         </div>
-        <p className="sh-gc-hint">Üye olduğunda bu davet hesabına kaydedilir; favorilerini, mesajlarını ve rezervasyonlarını tek yerden takip edersin.</p>
+        <p className="sh-gc-hint">{t('whenSignUpThis')}</p>
         <div className="sh-gc-actions">
           <button type="button" className="sh-btn--navy sh-gc-btn" onClick={() => setAuth('signup')}>
-            Üye ol
+            {t('signUp')}
           </button>
           <Link href="/tekne-kiralama" className="sh-btn--white sh-gc-btn">
-            Tekneleri keşfet
+            {t('exploreBoats')}
           </Link>
         </div>
-        {auth && <AuthModal initialMode={auth} reason="Davetinin hesabına kaydedilmesi için üye ol." onClose={closeAuth} />}
+        {auth && <AuthModal initialMode={auth} reason={t('signUpSaveInvite')} onClose={closeAuth} />}
       </div>
     )
   }
@@ -104,30 +106,30 @@ export default function InvitePanel() {
   if (!user) {
     return (
       <div className="sh-iv-body">
-        <p className="sh-gc-q">Davet kodunu görmek için giriş yap</p>
-        <p className="sh-gc-hint sh-iv-lead">Her üyenin kendine ait bir davet kodu ve bağlantısı var. Giriş yap ya da ücretsiz üye ol; kodun hemen hazır.</p>
+        <p className="sh-gc-q">{t('signSeeInviteCode')}</p>
+        <p className="sh-gc-hint sh-iv-lead">{t('everyMemberHasTheir')}</p>
         <div className="sh-gc-actions">
           <button type="button" className="sh-btn--navy sh-gc-btn" onClick={() => setAuth('signin')}>
-            Giriş yap
+            {t('sign')}
           </button>
           <button type="button" className="sh-btn--white sh-gc-btn" onClick={() => setAuth('signup')}>
-            Üye ol
+            {t('signUp')}
           </button>
         </div>
 
         <div className="sh-gc-or" aria-hidden="true">
-          <span>veya</span>
+          <span>{t('n')}</span>
         </div>
 
         <form className="sh-iv-typed" onSubmit={applyTyped} noValidate>
           <label className="sh-gc-q" htmlFor="iv-typed">
-            Bir arkadaşından davet kodu aldıysan buraya yaz
+            {t('ifFriendGaveInvite')}
           </label>
           <div className="sh-iv-row">
             <input
               id="iv-typed"
               className="sh-iv-row-input"
-              placeholder="ÖRN. K7M2QX"
+              placeholder={t('eGK7m2qx')}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -137,7 +139,7 @@ export default function InvitePanel() {
               aria-invalid={typedError ? true : undefined}
             />
             <button type="submit" className="sh-btn--white sh-iv-row-btn">
-              Uygula
+              {t('apply')}
             </button>
           </div>
           {typedError && (
@@ -146,7 +148,7 @@ export default function InvitePanel() {
             </p>
           )}
         </form>
-        {auth && <AuthModal initialMode={auth} reason="Davet kodunu görmek için giriş yap." onClose={closeAuth} />}
+        {auth && <AuthModal initialMode={auth} reason={t('signSeeInviteCode2')} onClose={closeAuth} />}
       </div>
     )
   }
@@ -155,40 +157,40 @@ export default function InvitePanel() {
 
   return (
     <div className="sh-iv-body">
-      <p className="sh-gc-q">Davet kodun</p>
+      <p className="sh-gc-q">{t('inviteCode2')}</p>
       <div className="sh-iv-row" aria-live="polite">
         <b className="sh-iv-code">{code ?? '······'}</b>
         <button type="button" className="sh-btn--white sh-iv-row-btn" disabled={!code} onClick={() => code && copy('code', code)}>
           {copied === 'code' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-          <span>{copied === 'code' ? 'Kopyalandı' : 'Kopyala'}</span>
+          <span>{copied === 'code' ? t('copied') : t('copy')}</span>
         </button>
       </div>
 
       <label className="sh-gc-q" htmlFor="iv-link">
-        Davet bağlantın
+        {t('inviteLink')}
       </label>
       <div className="sh-iv-row">
         <input id="iv-link" className="sh-iv-row-input" readOnly value={link} onFocus={e => e.currentTarget.select()} />
         <button type="button" className="sh-btn--white sh-iv-row-btn" disabled={!code} onClick={() => copy('link', link)}>
           {copied === 'link' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-          <span>{copied === 'link' ? 'Kopyalandı' : 'Kopyala'}</span>
+          <span>{copied === 'link' ? t('copied') : t('copy')}</span>
         </button>
       </div>
-      <p className="sh-gc-hint">Bağlantınla üye olan arkadaşlarının hesabına davetin kaydedilir.</p>
+      <p className="sh-gc-hint">{t('inviteSavedAccountsFriends')}</p>
 
       <div className="sh-gc-actions sh-gc-actions--one">
         <button type="button" className="sh-btn--navy sh-gc-btn" disabled={!code} onClick={() => setShareOpen(true)}>
           <Share2 size={18} aria-hidden="true" />
-          <span>Bağlantını paylaş</span>
+          <span>{t('shareLink')}</span>
         </button>
       </div>
 
       {shareOpen && code ? (
         <ShareModal
-          heading="Arkadaşını davet et"
+          heading={t('inviteFriend')}
           url={link}
           title="AhoyBoat"
-          subtitle="Tekne kiralama ve deniz deneyimleri"
+          subtitle={t('boatRentalSeaExperiences')}
           image="/og-default.jpg"
           onClose={closeShare}
         />

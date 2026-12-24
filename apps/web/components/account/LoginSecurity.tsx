@@ -1,18 +1,21 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useLocale, useTranslations } from 'next-intl'
+import { useRouter } from '@/i18n/navigation'
+import { localizePath } from '@/i18n/routes'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Eye, EyeOff, KeyRound } from 'lucide-react'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { useSessionUser } from '@/lib/favorites'
 import { PASSWORD_RECOVERY_EVENT, clearPasswordRecovery, isPasswordRecovery, supabase } from '@/lib/supabase'
-import { SUPPORT, authErrorText, loginProviders } from '@/lib/account'
+import { SUPPORT, accountErrorKey, loginProviders } from '@/lib/account'
 import SettingsRow, { useFlash } from './SettingsRow'
 
 const MIN_PASSWORD = 8
 const PROVIDER_LABEL: Record<string, string> = { google: 'Google', apple: 'Apple', facebook: 'Facebook' }
 
 export default function LoginSecurity() {
+  const t = useTranslations('account')
   const router = useRouter()
   const { user } = useSessionUser()
   const [editing, setEditing] = useState<string | null>(null)
@@ -41,13 +44,13 @@ export default function LoginSecurity() {
     clearPasswordRecovery()
     setRecovery(false)
     setEditing(null)
-    flash.show('Şifren güncellendi')
+    flash.show(t('security.saved'))
   }
 
   return (
     <>
       <header className="sh-set-head">
-        <h2>Giriş ve güvenlik</h2>
+        <h2>{t('security.title')}</h2>
         {flash.node}
       </header>
 
@@ -55,27 +58,27 @@ export default function LoginSecurity() {
         <div className="sh-set-banner" role="status">
           <KeyRound size={22} strokeWidth={1.7} aria-hidden="true" />
           <div>
-            <b>Yeni şifreni belirle</b>
-            <p>Şifre sıfırlama bağlantısıyla giriş yaptın. Hesabını güvene almak için şimdi yeni bir şifre seç.</p>
+            <b>{t('security.recoveryTitle')}</b>
+            <p>{t('security.recoveryText')}</p>
           </div>
         </div>
       )}
 
       <section className="sh-set-group" aria-labelledby="sec-login">
         <h3 id="sec-login" className="sh-set-group-title">
-          Giriş
+          {t('security.signInGroup')}
         </h3>
         <div className="sh-set-rows">
           <SettingsRow
             id="password"
-            label="Şifre"
+            label={t('security.password')}
             value={hasPassword ? '••••••••' : undefined}
             hint={
               hasPassword
-                ? 'Hesabına e-posta adresin ve şifrenle giriş yaparsın.'
-                : `Hesabına ${social.join(' ve ')} ile giriş yapıyorsun. İstersen e-postanla giriş yapabilmek için bir şifre de belirleyebilirsin.`
+                ? t('security.passwordHint')
+                : t('security.socialHint', { list: social.join(` ${t('and')} `) })
             }
-            action={hasPassword ? 'Güncelle' : 'Şifre belirle'}
+            action={t(hasPassword ? 'security.update' : 'security.set')}
             editing={editing}
             onEdit={id => {
               setEditing(id)
@@ -84,30 +87,30 @@ export default function LoginSecurity() {
                 setRecovery(false)
               }
             }}
-            description={`En az ${MIN_PASSWORD} karakter. Başka sitelerde kullanmadığın bir şifre seç.`}
+            description={t('security.passwordText', { count: MIN_PASSWORD })}
           >
             <PasswordForm email={user.email ?? null} onSaved={passwordSaved} />
           </SettingsRow>
 
           {social.length > 0 && (
-            <SettingsRow id="social" label="Bağlı hesaplar" value={social.join(', ')} editing={editing} onEdit={setEditing} hint="Bu hesaplarla da giriş yapabilirsin." />
+            <SettingsRow id="social" label={t('security.linked')} value={social.join(', ')} editing={editing} onEdit={setEditing} hint={t('security.linkedHint')} />
           )}
         </div>
       </section>
 
       <section className="sh-set-group" aria-labelledby="sec-sessions">
         <h3 id="sec-sessions" className="sh-set-group-title">
-          Oturumlar
+          {t('security.sessions')}
         </h3>
         <div className="sh-set-rows">
           <SettingsRow
             id="sessions"
-            label="Tüm cihazlardan çıkış yap"
-            hint="Hesabının açık olduğu tüm tarayıcı ve cihazlardaki oturumları kapatır."
-            action="Çıkış yap"
+            label={t('security.signOutAll')}
+            hint={t('security.signOutAllHint')}
+            action={t('signOut')}
             editing={editing}
             onEdit={setEditing}
-            description="Bu cihaz dahil, hesabının açık olduğu her yerden çıkış yapacaksın. Devam etmek istiyor musun?"
+            description={t('security.signOutAllText')}
           >
             <GlobalSignOut
               onDone={() => router.push('/')}
@@ -119,23 +122,21 @@ export default function LoginSecurity() {
 
       <section className="sh-set-group" aria-labelledby="sec-account">
         <h3 id="sec-account" className="sh-set-group-title">
-          Hesap
+          {t('security.account')}
         </h3>
         <div className="sh-set-rows">
           <SettingsRow
             id="close"
-            label="Hesabını kapat"
+            label={t('security.close')}
             editing={editing}
             onEdit={setEditing}
-            hint={
-              <>
-                Hesabını ve kişisel verilerini sildirmek istersen{' '}
+            hint={t.rich('security.closeHint', {
+              a: text => (
                 <a href={SUPPORT.whatsapp.href} target="_blank" rel="noopener noreferrer">
-                  WhatsApp destek hattımıza
-                </a>{' '}
-                yaz.
-              </>
-            }
+                  {text}
+                </a>
+              ),
+            })}
           />
         </div>
       </section>
@@ -144,6 +145,8 @@ export default function LoginSecurity() {
 }
 
 function PasswordForm({ email, onSaved }: { email: string | null; onSaved: () => void }) {
+  const t = useTranslations('account')
+  const locale = useLocale()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [show, setShow] = useState(false)
@@ -156,20 +159,16 @@ function PasswordForm({ email, onSaved }: { email: string | null; onSaved: () =>
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (password.length < MIN_PASSWORD) return setError(`Şifren en az ${MIN_PASSWORD} karakter olmalı.`)
-    if (password !== confirm) return setError('Şifreler birbiriyle aynı değil.')
+    if (password.length < MIN_PASSWORD) return setError(t('security.tooShort', { count: MIN_PASSWORD }))
+    if (password !== confirm) return setError(t('security.mismatch'))
     setSaving(true)
     setError(null)
     const { error: err } = await supabase.auth.updateUser({ password })
     setSaving(false)
     if (!err) return onSaved()
-    const message = authErrorText(err.message)
-    if (message === 'REAUTH') {
-      setNeedsReset(true)
-      setError('Güvenliğin için kimliğini yeniden doğrulaman gerekiyor. E-postana bir şifre sıfırlama bağlantısı gönderebiliriz.')
-    } else {
-      setError(message)
-    }
+    const key = accountErrorKey(err.message)
+    if (key === 'reauth') setNeedsReset(true)
+    setError(t(`errors.${key}`))
   }
 
   const sendReset = async () => {
@@ -177,12 +176,12 @@ function PasswordForm({ email, onSaved }: { email: string | null; onSaved: () =>
     if (!captcha.check()) return
     setSaving(true)
     const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/hesabim`,
+      redirectTo: window.location.origin + localizePath('/hesabim', locale),
       captchaToken: captcha.token ?? undefined,
     })
     setSaving(false)
     captcha.reset() // anahtar tek kullanımlık
-    if (err) return setError(authErrorText(err.message))
+    if (err) return setError(t(`errors.${accountErrorKey(err.message)}`))
     setResetSent(true)
     setError(null)
   }
@@ -190,7 +189,7 @@ function PasswordForm({ email, onSaved }: { email: string | null; onSaved: () =>
   if (resetSent) {
     return (
       <p className="sh-set-sent" role="status">
-        {email} adresine bir şifre sıfırlama bağlantısı gönderdik. Bağlantıya tıkladığında yeni şifreni buradan belirleyebilirsin.
+        {t('security.resetSent', { email: email ?? '' })}
       </p>
     )
   }
@@ -199,7 +198,7 @@ function PasswordForm({ email, onSaved }: { email: string | null; onSaved: () =>
     <form onSubmit={submit} noValidate>
       <div className="sh-set-fields">
         <label className="sh-set-field sh-set-field--pw">
-          <small>Yeni şifre</small>
+          <small>{t('security.newPassword')}</small>
           <input
             type={show ? 'text' : 'password'}
             value={password}
@@ -208,12 +207,12 @@ function PasswordForm({ email, onSaved }: { email: string | null; onSaved: () =>
             minLength={MIN_PASSWORD}
             autoFocus
           />
-          <button type="button" className="sh-set-eye" onClick={() => setShow(s => !s)} aria-label={show ? 'Şifreyi gizle' : 'Şifreyi göster'}>
+          <button type="button" className="sh-set-eye" onClick={() => setShow(s => !s)} aria-label={t(show ? 'security.hide' : 'security.show')}>
             {show ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </label>
         <label className="sh-set-field">
-          <small>Yeni şifre (tekrar)</small>
+          <small>{t('security.repeat')}</small>
           <input type={show ? 'text' : 'password'} value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" />
         </label>
       </div>
@@ -226,11 +225,11 @@ function PasswordForm({ email, onSaved }: { email: string | null; onSaved: () =>
       <div className="sh-set-actions">
         {needsReset && email ? (
           <button type="button" className="sh-set-save" onClick={() => void sendReset()} disabled={saving}>
-            {saving ? 'Gönderiliyor…' : 'Sıfırlama bağlantısı gönder'}
+            {t(saving ? 'sending' : 'security.sendReset')}
           </button>
         ) : (
           <button type="submit" className="sh-set-save" disabled={saving}>
-            {saving ? 'Kaydediliyor…' : 'Şifreyi güncelle'}
+            {t(saving ? 'saving' : 'security.updatePassword')}
           </button>
         )}
       </div>
@@ -239,6 +238,7 @@ function PasswordForm({ email, onSaved }: { email: string | null; onSaved: () =>
 }
 
 function GlobalSignOut({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+  const t = useTranslations('account')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -246,7 +246,7 @@ function GlobalSignOut({ onDone, onCancel }: { onDone: () => void; onCancel: () 
     setBusy(true)
     const { error: err } = await supabase.auth.signOut({ scope: 'global' })
     setBusy(false)
-    if (err) return setError(authErrorText(err.message))
+    if (err) return setError(t(`errors.${accountErrorKey(err.message)}`))
     onDone()
   }
 
@@ -259,10 +259,10 @@ function GlobalSignOut({ onDone, onCancel }: { onDone: () => void; onCancel: () 
       )}
       <div className="sh-set-actions">
         <button type="button" className="sh-set-save" onClick={() => void run()} disabled={busy}>
-          {busy ? 'Çıkış yapılıyor…' : 'Tüm cihazlardan çıkış yap'}
+          {t(busy ? 'security.signingOut' : 'security.signOutAll')}
         </button>
         <button type="button" className="sh-set-textbtn" onClick={onCancel} disabled={busy}>
-          Vazgeç
+          {t('cancel')}
         </button>
       </div>
     </div>

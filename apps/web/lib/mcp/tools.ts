@@ -1,9 +1,11 @@
+import { createTranslator } from 'next-intl'
 import { z } from 'zod'
 import { ApprovalType, brandModelText, toBoatDetailViewModel } from '@ahoy/shared'
 import type { PublicBoatSummary } from '@/lib/api'
 import type { DestinationCard } from '@/lib/destinations'
 import { boatTypeLabel, cleanText } from '@/lib/boatFormat'
 import { SITE_URL } from '@/lib/siteLinks'
+import tr from '@/messages/tr.json'
 import { fetchBlockedRanges, fetchBoatDetail, fetchBoatList, fetchDestinationList, SEARCH_POOL, type BoatSearchQuery } from './ahoyApi'
 import { clip, fold, isRealDate, istanbulDate, listingUrl, money, overlapsRange, readRange, slugify, toCount, toPositive, type DateRange } from './format'
 
@@ -21,6 +23,9 @@ export interface ToolResult {
 }
 
 type JsonSchema = Record<string, unknown>
+
+/** Araçlar Türkçe site adlarını verir (sayfanın dilinden bağımsız). */
+const boatT = createTranslator({ locale: 'tr', messages: tr, namespace: 'boat' })
 
 const BOAT_TYPES = ['gulet', 'sailboat', 'catamaran', 'motoryacht', 'rib'] as const
 const RENTAL_TYPES = ['hourly', 'daily', 'overnight', 'weekly_charter'] as const
@@ -478,7 +483,7 @@ function boatResult(b: PublicBoatSummary, link: { start: string; end: string | n
     title: text(b.title),
     url: listingUrl(b.id, link),
     boat_type: b.boatType?.key ?? null,
-    boat_type_label: boatTypeLabel(b.boatType),
+    boat_type_label: boatTypeLabel(b.boatType, boatT),
     city: text(b.city),
     marina: text(b.marina),
     country: text(b.country),
@@ -549,7 +554,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
     url: listingUrl(boat.id),
     title: text(boat.title),
     boat_type: boat.boatType?.key ?? null,
-    boat_type_label: boatTypeLabel(boat.boatType),
+    boat_type_label: boatTypeLabel(boat.boatType, boatT),
     description: clip(boat.description, 2000),
     location: {
       country: text(view.location?.country),

@@ -1,0 +1,201 @@
+{
+  "updated": "2026-12-18",
+  "title": "Privacy Policy",
+  "blocks": [
+    {
+      "p": "This text explains how your personal data is collected, used, shared and protected through the www.ahoyboat.com site run by <strong>AhoyBoat</strong> (“we”), the Captain Panel and the services connected to them (together, the “Platform”). It is also our information notice under the Turkish Personal Data Protection Law No. 6698 (KVKK), and it has been prepared in line with the GDPR for users in the European Union."
+    },
+    {
+      "p": "AhoyBoat is a marketplace that brings together guests who want to rent a boat or buy a sea experience on the coasts of Türkiye with captains and boat businesses. The data controller is AhoyBoat; you can reach us at <mail>destek@ahoyboat.com</mail>."
+    },
+    {
+      "id": "toplanan-veriler",
+      "h2": "1. What data do we collect?"
+    },
+    {
+      "p": "We collect only the data needed to provide the service. Depending on how you use the Platform, the following is processed:"
+    },
+    {
+      "h3": "Account data"
+    },
+    {
+      "ul": [
+        "<strong>Sign-up by email:</strong> your name, email address, password (stored only as an irreversible hash), and, if you wish, your phone number, profile photo and language preference.",
+        "<strong>Sign in with Google:</strong> the name, email address and profile photo on your Google account, and the account ID that Google gives us. We never see your Google password, and we do not access your calendar, contacts or Drive. This information is used only to create your account, recognise you and show your name and photo on your profile (for details, see <google>section 8</google>).",
+        "<strong>Captain and business accounts:</strong> in addition, the business name, address, contact details, boat and document details (such as registration, insurance and licence), bank account details so that payments can be made, and documents uploaded for identity verification (KYC)."
+      ]
+    },
+    {
+      "h3": "Booking and messaging data"
+    },
+    {
+      "ul": [
+        "<strong>Booking request:</strong> your name, email, phone, number of guests, the date and time you choose, the boat or experience, your preferred payment time and method, and your message to the captain.",
+        "<strong>Messaging with the captain:</strong> the content, sending time and any attachments of the messages you send through the Platform or by replying to an email.",
+        "<strong>Reviews and ratings:</strong> the rating and review you write after a booking are published on the listing together with your name."
+      ]
+    },
+    {
+      "h3": "Payment data"
+    },
+    {
+      "p": "Payments are not taken on AhoyBoat’s servers but through payment service providers such as the licensed payment institution <strong>iyzico</strong>. Your card number does not reach us and is not stored by us. We keep only the amount, currency and status of the payment (pending, paid, refunded) and the payment institution’s transaction number. For some bookings, payment is made directly to the captain; in that case the payment information stays between you and the captain."
+    },
+    {
+      "h3": "Other communication"
+    },
+    {
+      "ul": [
+        "<strong>Sea Newsletter and app news:</strong> the email address you sign up with and where you signed up. You can unsubscribe at any time.",
+        "<strong>Support requests:</strong> the content of the message you write to us, your name and your email address.",
+        "<strong>AhoyBoat Assistant:</strong> what you type in the chat box is sent to our artificial intelligence provider, Anthropic, so that a reply can be generated. The assistant looks only at public listing information; it cannot access account, booking or payment information. Chat texts are not stored in our database. Please do not write sensitive information such as a card number or national ID number to the assistant."
+      ]
+    },
+    {
+      "h3": "Technical data collected automatically"
+    },
+    {
+      "ul": [
+        "IP address, browser and device type, pages viewed, request time and error records (server logs).",
+        "Browser verification data from Cloudflare Turnstile, which we use to protect forms from bots. Turnstile works without showing you a visual puzzle.",
+        "Google Maps is used for the map and location search features; when you view a map, Google processes your IP address and the area you view."
+      ]
+    },
+    {
+      "p": "<strong>Data we do not collect:</strong> AhoyBoat does not use cookies for advertising or behavioural analytics, does not share data with third-party advertising networks and does not run social media tracking pixels. We do not ask for identity documents except for captain and business accounts."
+    },
+    {
+      "id": "amaclar",
+      "h2": "2. What do we use the data for?"
+    },
+    {
+      "ul": [
+        "To create your account, verify your identity and keep you signed in.",
+        "To pass booking requests on to the captain concerned, and to tell you about approvals, declines and changes.",
+        "To run messaging between guests and captains and email notifications.",
+        "To take payments, transfer payments to captains, carry out refunds and cashback, and issue invoices.",
+        "To review captain and boat documents and make sure that listings on the Platform can be trusted.",
+        "To answer support requests and resolve disputes.",
+        "To prevent fraud, abuse and bot traffic, and to investigate security incidents.",
+        "To send newsletters and app news with your explicit consent.",
+        "To meet our legal obligations (tax, accounting, requests from public authorities)."
+      ]
+    },
+    {
+      "p": "We do not use your data for automated decision-making or profiling."
+    },
+    {
+      "id": "hukuki-dayanak",
+      "h2": "3. Legal bases"
+    },
+    {
+      "p": "Under Article 5 of the KVKK and Article 6 of the GDPR, we process your data on the following bases: <strong>entering into and performing a contract</strong> (account, booking, payment, messaging), <strong>legal obligation</strong> (tax and accounting records, official requests), <strong>legitimate interest</strong> (security, fraud prevention, improving the service, server logs) and <strong>explicit consent</strong> (newsletter, app news, optional profile photo). For processing based on consent, you can withdraw your consent at any time; this does not affect the lawfulness of processing carried out before the withdrawal."
+    },
+    {
+      "id": "paylasim",
+      "h2": "4. Who do we share the data with?"
+    },
+    {
+      "p": "We do not sell your data. We share it only in the cases below and only as far as necessary:"
+    },
+    {
+      "ul": [
+        "<strong>Captains and boat businesses:</strong> when you send a booking request, your name, contact details, number of guests, dates and message are shared with the captain concerned; otherwise the booking cannot be made. Captains may use this information only to carry out the booking.",
+        "<strong>Our service providers</strong> (as data processors, acting on our instructions and bound by contract):<ul><li>Supabase — authentication, database and file storage</li><li>Vercel — hosting of the website and application servers</li><li>Resend — sending booking, message and account emails and receiving email replies</li><li>iyzico and similar licensed payment institutions — taking payments and transferring them to captains</li><li>Google — Sign in with Google and Google Maps</li><li>Cloudflare — Turnstile bot protection</li><li>Anthropic — generating AhoyBoat Assistant replies</li></ul>",
+        "<strong>Public authorities:</strong> when there is a legal obligation, a court decision or a request from an authorised body.",
+        "<strong>Transfer of the company:</strong> if AhoyBoat is transferred or merged, provided that this policy continues to be followed."
+      ]
+    },
+    {
+      "p": "Some of these providers have servers abroad (the European Union and the United States of America). Transfers abroad are made in line with Article 9 of the KVKK and the relevant provisions of the GDPR, under data processing agreements and standard contractual clauses with the providers."
+    },
+    {
+      "id": "cerezler",
+      "h2": "5. Cookies and local storage"
+    },
+    {
+      "p": "We use only the cookies and browser storage that are essential for the Platform to work:"
+    },
+    {
+      "ul": [
+        "<strong>Session:</strong> authentication keys that keep you signed in (Supabase session data and the refresh cookie). They are deleted when you sign out.",
+        "<strong>Preferences:</strong> keeping details such as the place and date you chose in the search form as you move between pages.",
+        "<strong>Security:</strong> short-lived cookies that Cloudflare Turnstile uses for bot verification."
+      ]
+    },
+    {
+      "p": "We do not use analytics, advertising or marketing cookies, so we do not show a cookie consent banner. You can delete or block cookies in your browser; in that case features such as signing in may not work."
+    },
+    {
+      "id": "saklama",
+      "h2": "6. How long do we keep the data?"
+    },
+    {
+      "ul": [
+        "<strong>Account data:</strong> for as long as your account is open. When you delete your account, your personal data is deleted or anonymised within 30 days.",
+        "<strong>Booking, payment and invoice records:</strong> 10 years, as required by the Turkish Tax Procedure Law and the Turkish Commercial Code.",
+        "<strong>Messages and support correspondence:</strong> 3 years from the end of the related booking (for possible disputes), then deleted.",
+        "<strong>Server logs:</strong> 90 days at most.",
+        "<strong>Newsletter records:</strong> until you unsubscribe; your email address is then removed from the list."
+      ]
+    },
+    {
+      "id": "haklar",
+      "h2": "7. Your rights"
+    },
+    {
+      "p": "Under Article 11 of the KVKK and Articles 15–22 of the GDPR, you have the right to:"
+    },
+    {
+      "ul": [
+        "Find out which of your data is processed and ask for a copy",
+        "Ask for incomplete or incorrect data to be corrected",
+        "Ask for your data to be deleted or anonymised (subject to statutory retention periods)",
+        "Object to processing and withdraw your consent",
+        "Receive your data in a structured, machine-readable format (portability)",
+        "Lodge a complaint with the Personal Data Protection Board in Türkiye, or with the supervisory authority of your country in the EU"
+      ]
+    },
+    {
+      "p": "You can send your requests to <mail>destek@ahoyboat.com</mail> from the email address registered on your account. We reply to your request free of charge within 30 days at the latest. To delete your account and data, it is enough to write “delete my account” to the same address."
+    },
+    {
+      "id": "google",
+      "h2": "8. Sign in with Google and Google user data"
+    },
+    {
+      "p": "When you use the “Continue with Google” option, we receive only the following from Google: your name, email address, profile photo and Google account ID (the <em>openid</em>, <em>email</em> and <em>profile</em> permissions under OpenID Connect). We use this information to create your AhoyBoat account or match it with your existing account, to address you by name and to show your photo on your profile."
+    },
+    {
+      "p": "Our use of the data we receive from Google, and its transfer to other services, complies with the <policy>Google API Services User Data Policy</policy>, including its Limited Use requirements. We do not use Google data for advertising, sell it or use it to train artificial intelligence models, and we do not share it with anyone other than the providers needed to deliver the service. You can remove the permission your Google account gives AhoyBoat at any time in your <permissions>Google account settings</permissions>."
+    },
+    {
+      "id": "guvenlik",
+      "h2": "9. Security"
+    },
+    {
+      "p": "Your data is encrypted with TLS in transit. Passwords are stored only as strong one-way hashes. Captain documents are kept in storage with restricted access and can be viewed only by team members authorised to review them. Access to accounts is role-based and logged. Even so, no transfer over the internet is one hundred per cent secure; in the event of a data breach, we inform you and the relevant authorities within the legal time limits."
+    },
+    {
+      "id": "cocuklar",
+      "h2": "10. Children"
+    },
+    {
+      "p": "The Platform is not directed at anyone under 18, and we do not knowingly collect data from anyone under 18. If we find that data belonging to a child has reached us, we delete it. You can let us know about such a situation."
+    },
+    {
+      "id": "degisiklikler",
+      "h2": "11. Changes to this policy"
+    },
+    {
+      "p": "We may update this text as our services change. We announce important changes on the site and, where necessary, let you know by email. The version in force is always on this page, with the “last updated” date at the top."
+    },
+    {
+      "id": "iletisim",
+      "h2": "12. Contact"
+    },
+    {
+      "p": "For any question or request about privacy: <mail>destek@ahoyboat.com</mail><br></br>AhoyBoat · www.ahoyboat.com"
+    }
+  ]
+}

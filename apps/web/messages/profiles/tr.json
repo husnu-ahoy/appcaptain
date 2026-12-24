@@ -1,0 +1,279 @@
+{
+  "captains": {
+    "mehmet-yilmaz": {
+      "name": "Kaptan Mehmet Yılmaz",
+      "title": "Yelkenli & gulet uzmanı",
+      "languages": [
+        "Türkçe",
+        "İngilizce"
+      ],
+      "specialties": [
+        "Yelkenli",
+        "Gulet",
+        "Aile turları",
+        "Gün batımı rotaları"
+      ],
+      "bio": "Ege ve Yunan adalarında 18 yıldır kaptanlık yapıyorum. Misafirlerime gizli koyları, en taze balığı ve güvenli demir yerlerini göstermeyi severim. Hava durumuna göre rotayı birlikte planlarız.",
+      "license": "Uluslararası Yat Kaptanı (Y1) · İlk yardım sertifikalı",
+      "boatTypes": [
+        "Yelkenli",
+        "Gulet"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "7 gece Bodrum — Datça",
+          "text": "Mehmet Bey hem denizi hem bölgeyi çok iyi biliyor. Çocuklarımız için güvenli koylar seçti, akşam yemekleri için liman önerileri harikaydı."
+        },
+        {
+          "tripLabel": "5 gece mavi tur",
+          "text": "Professional, calm and flexible with the route. Best hidden bays we have seen in the Aegean."
+        },
+        {
+          "tripLabel": "3 gece gün batımı turu",
+          "text": "İlk yelkenli deneyimimizdi, her adımı anlattı. Tekne tertemiz, iletişim çok hızlıydı."
+        }
+      ]
+    },
+    "elif-kara": {
+      "name": "Kaptan Elif Kara",
+      "title": "Katamaran & aile gezileri",
+      "languages": [
+        "Türkçe",
+        "İngilizce",
+        "Almanca"
+      ],
+      "specialties": [
+        "Katamaran",
+        "Çocuklu aileler",
+        "Dalış durakları"
+      ],
+      "bio": "Göcek ve Fethiye körfezinde katamaran kaptanlığı yapıyorum. Geniş güverteler aileler ve ilk kez denize çıkan gruplar için ideal. Dalış ve şnorkel molalarını rotaya dahil ederim.",
+      "license": "Yat Kaptanı · Ticari denizci belgesi",
+      "boatTypes": [
+        "Katamaran",
+        "Katamaran"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "10 gün Göcek",
+          "text": "Perfekt für Familien mit Kindern. Ruhige Ankerplätze und sehr geduldige Einweisung."
+        },
+        {
+          "tripLabel": "4 gece Fethiye",
+          "text": "Katamaran konforu ve Elif Hanım'ın rota önerileri mükemmeldi. Tekrar rezervasyon yapacağız."
+        }
+      ]
+    },
+    "onur-demir": {
+      "name": "Kaptan Onur Demir",
+      "title": "Motor yat & lüks charter",
+      "languages": [
+        "Türkçe",
+        "İngilizce",
+        "Rusça"
+      ],
+      "specialties": [
+        "Motor yat",
+        "VIP servis",
+        "Gece limanları"
+      ],
+      "bio": "Marmaris ve Fethiye çıkışlı motor yat turlarında uzmanım. Mürettebat koordinasyonu, özel yemek ve transfer organizasyonunu tek elden yönetirim.",
+      "license": "Kıyı Emniyeti · Y2 kaptan belgesi",
+      "boatTypes": [
+        "Motor yat"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "3 gece Marmaris",
+          "text": "Lüks ve sorunsuz bir hafta sonu. Onur Bey tüm detayları önceden planladı."
+        },
+        {
+          "tripLabel": "2 gece özel tur",
+          "text": "Tekne çok konforluydu. Hava yüzünden rota kısaldı ama kaptan sürekli bilgilendirdi."
+        }
+      ]
+    },
+    "zeynep-arslan": {
+      "name": "Kaptan Zeynep Arslan",
+      "title": "Yelken eğitimi & bareboat destek",
+      "languages": [
+        "Türkçe",
+        "İngilizce"
+      ],
+      "specialties": [
+        "Yelkenli",
+        "Eğitim",
+        "Kekova",
+        "Dalış"
+      ],
+      "bio": "Kaş ve Kekova bölgesinde yelkenli kaptanlık ve yeni başlayanlara güvenli deniz eğitimi veriyorum. Bareboat kiralayan misafirlere briefing ve rota desteği sağlıyorum.",
+      "license": "Yelken antrenörü · Y1 kaptan",
+      "boatTypes": [
+        "Yelkenli",
+        "Yelkenli"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "Kekova 5 gün",
+          "text": "Kekova rotası için en iyi kaptanlardan biri. Sabırlı anlatım, harika fotoğraf molaları."
+        }
+      ]
+    },
+    "hakan-ceylan": {
+      "name": "Kaptan Hakan Ceylan",
+      "title": "Gulet & mavi yolculuk",
+      "languages": [
+        "Türkçe"
+      ],
+      "specialties": [
+        "Gulet",
+        "Mavi yolculuk",
+        "Yerel mutfak"
+      ],
+      "bio": "Fethiye ve Göcek çıkışlı klasik mavi yolculukların vazgeçilmez rotalarını bilirim. Aşçı ve mürettebatla uyumlu çalışır, misafirleri evinde hissettiririm.",
+      "license": "Gulet kaptanı · 22 yıl ticari deneyim",
+      "boatTypes": [
+        "Gulet",
+        "Gulet"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "8 gece mavi tur",
+          "text": "Gulet deneyiminin tam hakkını verdik. Yemekler, koylar, sohbet — her şey kusursuzdu."
+        },
+        {
+          "tripLabel": "6 gece Göcek",
+          "text": "Authentic Turkish coast experience. Highly recommend Captain Hakan."
+        }
+      ]
+    },
+    "seda-nur": {
+      "name": "Kaptan Seda Nur",
+      "title": "Sürat teknesi & günübirlik",
+      "languages": [
+        "Türkçe",
+        "İngilizce"
+      ],
+      "specialties": [
+        "Sürat teknesi",
+        "Günübirlik",
+        "Sakız adası"
+      ],
+      "bio": "Çeşme ve Alaçatı çıkışlı günübirlik ve hafta sonu turları düzenliyorum. Hızlı tekne seven gruplar için ideal rotalar ve güvenli sürüş önceliğim.",
+      "license": "Amatör denizci · Kıyı yapı işletme",
+      "boatTypes": [
+        "Sürat teknesi"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "Günübirlik Sakız",
+          "text": "Çok eğlenceli ve güvenli bir gün. Seda Hanım her detayı düşünmüş."
+        }
+      ]
+    }
+  },
+  "countries": {
+    "tr": "Türkiye",
+    "gr": "Yunanistan",
+    "it": "İtalya",
+    "hr": "Hırvatistan",
+    "es": "İspanya",
+    "fr": "Fransa",
+    "me": "Karadağ",
+    "ae": "BAE"
+  },
+  "owners": {
+    "blue-horizon-charter": {
+      "summary": "Blue Horizon Charter ile gulet, motoryat ve yelkenli seçeneklerini tek panelden karşılaştırabilirsiniz.",
+      "luggagePolicy": "Standart rezervasyonlarda kişi başı bir orta boy valiz ve bir kişisel çanta kabul edilir.",
+      "routes": [
+        {
+          "from": "Bodrum",
+          "to": "Datça"
+        },
+        {
+          "from": "Marmaris",
+          "to": "Bozburun"
+        }
+      ],
+      "discounts": [
+        "Erken rezervasyonda %10",
+        "7 gece ve üzeri kiralamada ekstra %5"
+      ],
+      "fleetHighlights": [
+        "12–24 metre motoryatlar",
+        "Kaptanlı ve kaptansız seçenekler",
+        "Aile dostu tekne profili"
+      ]
+    },
+    "mavi-rota-yachting": {
+      "summary": "Mavi Rota Yachting, özellikle kısa süreli hafta sonu charter paketlerinde hızlı onay süreci sunar.",
+      "luggagePolicy": "Ek spor ekipmanları (paddle, dalış çantası) uygun tekne tiplerinde önceden bildirimle kabul edilir.",
+      "routes": [
+        {
+          "from": "Göcek",
+          "to": "12 Adalar"
+        },
+        {
+          "from": "Fethiye",
+          "to": "Ölüdeniz"
+        }
+      ],
+      "discounts": [
+        "Hafta içi çıkışlarda özel fiyat",
+        "Tekrar rezervasyonda sadakat indirimi"
+      ],
+      "fleetHighlights": [
+        "Yeni model katamaranlar",
+        "Su oyuncakları dahil paketler",
+        "Göcek çıkışlı rota uzmanlığı"
+      ]
+    },
+    "aegean-sky-boats": {
+      "summary": "Aegean Sky Boats, Kiklad adaları arasında premium servis seviyesi ve esnek check-in seçenekleriyle öne çıkar.",
+      "luggagePolicy": "Yolculuk uzunluğuna göre bagaj limitleri değişir; online rezervasyonda tekne bazlı detaylar gösterilir.",
+      "routes": [
+        {
+          "from": "Mykonos",
+          "to": "Naxos"
+        },
+        {
+          "from": "Santorini",
+          "to": "Ios"
+        }
+      ],
+      "discounts": [
+        "Dönüş rotasında eşleşmeli indirim",
+        "Grup rezervasyonlarında özel teklif"
+      ],
+      "fleetHighlights": [
+        "Premium skipper havuzu",
+        "Hızlı check-in belgeleri",
+        "Kiklad odaklı rota paketleri"
+      ]
+    },
+    "cyclades-charter-co": {
+      "summary": "Cyclades Charter Co., sezonsal etkinliklere uygun özel gezi rotalarıyla öne çıkan bir operatördür.",
+      "luggagePolicy": "Kabin sayısına göre bagaj kapasitesi değişir; fazla bagaj için destek ekibi ön onay verir.",
+      "routes": [
+        {
+          "from": "Paros",
+          "to": "Milos"
+        },
+        {
+          "from": "Atina",
+          "to": "Hydra"
+        }
+      ],
+      "discounts": [
+        "Erken rezervasyonda ücretsiz tarih değişikliği",
+        "Kampanya dönemlerinde yakıt paketi"
+      ],
+      "fleetHighlights": [
+        "Etkinlik charter seçenekleri",
+        "Geniş rota ağı",
+        "Dönemsel fiyat kampanyaları"
+      ]
+    }
+  }
+}

@@ -1,34 +1,33 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
+import Link from '@/i18n/Link'
 import { useEffect, useState } from 'react'
 import { Sailboat } from 'lucide-react'
 import type { BookingDTO } from '@ahoy/shared'
 import { fetchMyBookings, fetchMyConversations } from '@/lib/api'
 import { useSessionUser } from '@/lib/favorites'
 import { formatMoney } from '@/lib/boatFormat'
-import { RENTAL_TYPE_LABEL, bookingStatus, dayOf, formatRange, isUpcoming, type StatusTone } from '@/lib/bookingDisplay'
+import { bookingStatus, dayOf, formatRange, isUpcoming, rentalTypeLabel, type BookingsText, type StatusTone } from '@/lib/bookingDisplay'
 import AccountGate, { AccountLoading } from './AccountGate'
 import { TripsArt } from './AccountArt'
 
 interface Trip {
   booking: BookingDTO
   conversationId: string | null
-  label: string
-  tone: StatusTone
 }
 
-function toTrip(booking: BookingDTO, conversationId: string | null): Trip {
-  const status = bookingStatus(booking.status)
+function tripStatus(booking: BookingDTO, t: BookingsText): { label: string; tone: StatusTone } {
   // Tarihi geçmiş ama hâlâ bekleyen talep: kaptan zamanında yanıt vermemiş.
-  if (booking.status === 'PENDING' && !isUpcoming(booking.endDate)) return { booking, conversationId, label: 'Yanıtlanmadı', tone: 'muted' }
-  return { booking, conversationId, label: status.label, tone: status.tone }
+  if (booking.status === 'PENDING' && !isUpcoming(booking.endDate)) return { label: t('unanswered'), tone: 'muted' }
+  return bookingStatus(booking.status, t)
 }
 
 const byStart = (a: Trip, b: Trip) => dayOf(a.booking.startDate).getTime() - dayOf(b.booking.startDate).getTime()
 
 export default function TripsClient() {
+  const t = useTranslations('bookings')
   const { user, ready } = useSessionUser()
   const [trips, setTrips] = useState<Trip[] | null>(null)
 
@@ -38,7 +37,7 @@ export default function TripsClient() {
     Promise.all([fetchMyBookings(), fetchMyConversations().catch(() => [])]).then(([bookings, convs]) => {
       if (!alive) return
       const threadOf = new Map(convs.filter(c => c.bookingId).map(c => [c.bookingId as string, c.id]))
-      setTrips(bookings.map(b => toTrip(b, threadOf.get(b.id) ?? null)))
+      setTrips(bookings.map(b => ({ booking: b, conversationId: threadOf.get(b.id) ?? null })))
     })
     return () => {
       alive = false
@@ -49,7 +48,7 @@ export default function TripsClient() {
   if (!user) {
     return (
       <div className="sh-acc-page">
-        <AccountGate art={<TripsArt />} title="Rezervasyonlarım" text="Rezervasyon taleplerini ve onaylanan rezervasyonlarını görmek için giriş yap." />
+        <AccountGate art={<TripsArt />} title={t('title')} text={t('signIn')} />
       </div>
     )
   }
@@ -63,11 +62,11 @@ export default function TripsClient() {
     <div className="sh-acc-page">
       <div className="sh-container">
         <header className="sh-acc-head">
-          <h1>Rezervasyonlarım</h1>
+          <h1>{t('title')}</h1>
         </header>
 
         {trips === null ? (
-          <ul className="sh-rsv-list" aria-busy="true" aria-label="Rezervasyonlar yükleniyor">
+          <ul className="sh-rsv-list" aria-busy="true" aria-label={t('loading')}>
             {[0, 1].map(i => (
               <li key={i} className="sh-rsv is-skel" aria-hidden="true">
                 <span className="sh-rsv-photo" />
@@ -84,20 +83,20 @@ export default function TripsClient() {
             <div className="sh-acc-art" aria-hidden="true">
               <TripsArt />
             </div>
-            <h2>Henüz rezervasyonun yok</h2>
-            <p>Bir tekne seçip tarihlerini belirlediğinde talebin burada görünür; kaptanın yanıtını da buradan takip edersin.</p>
+            <h2>{t('emptyTitle')}</h2>
+            <p>{t('emptyText')}</p>
             <Link href="/tekne-kiralama" className="sh-acc-cta">
-              Tekneleri keşfet
+              {t('explore')}
             </Link>
           </div>
         ) : (
           <>
             {upcoming.length > 0 && (
               <section className="sh-rsv-sect" aria-labelledby="trips-upcoming">
-                <h2 id="trips-upcoming">Yaklaşan</h2>
+                <h2 id="trips-upcoming">{t('upcoming')}</h2>
                 <ul className="sh-rsv-list">
-                  {upcoming.map(t => (
-                    <TripRow key={t.booking.id} trip={t} large />
+                  {upcoming.map(trip => (
+                    <TripRow key={trip.booking.id} trip={trip} large />
                   ))}
                 </ul>
               </section>
@@ -106,31 +105,31 @@ export default function TripsClient() {
               <section className="sh-rsv-sect">
                 <div className="sh-rsv-next">
                   <div>
-                    <b>Yaklaşan bir rezervasyonun yok</b>
-                    <p>Bir sonraki planın deniz olsun; teknelere göz at.</p>
+                    <b>{t('noUpcoming')}</b>
+                    <p>{t('noUpcomingText')}</p>
                   </div>
                   <Link href="/tekne-kiralama" className="sh-acc-cta sh-acc-cta--ghost">
-                    Tekneleri keşfet
+                    {t('explore')}
                   </Link>
                 </div>
               </section>
             )}
             {past.length > 0 && (
               <section className="sh-rsv-sect" aria-labelledby="trips-past">
-                <h2 id="trips-past">Geçmiş</h2>
+                <h2 id="trips-past">{t('past')}</h2>
                 <ul className="sh-rsv-list">
-                  {past.map(t => (
-                    <TripRow key={t.booking.id} trip={t} />
+                  {past.map(trip => (
+                    <TripRow key={trip.booking.id} trip={trip} />
                   ))}
                 </ul>
               </section>
             )}
             {ended.length > 0 && (
               <section className="sh-rsv-sect" aria-labelledby="trips-ended">
-                <h2 id="trips-ended">İptal edilen ve onaylanmayan</h2>
+                <h2 id="trips-ended">{t('ended')}</h2>
                 <ul className="sh-rsv-list">
-                  {ended.map(t => (
-                    <TripRow key={t.booking.id} trip={t} />
+                  {ended.map(trip => (
+                    <TripRow key={trip.booking.id} trip={trip} />
                   ))}
                 </ul>
               </section>
@@ -143,15 +142,19 @@ export default function TripsClient() {
 }
 
 function TripRow({ trip, large = false }: { trip: Trip; large?: boolean }) {
+  const t = useTranslations('bookings')
+  const boatT = useTranslations('boat')
+  const locale = useLocale()
   const { booking: b, conversationId } = trip
-  const name = b.boat?.name ?? 'Tekne'
+  const status = tripStatus(b, t)
+  const name = b.boat?.name ?? boatT('boat')
   const thread = conversationId ? `/mesajlarim?c=${encodeURIComponent(conversationId)}` : '/mesajlarim'
-  const details = [`${b.guestCount} misafir`, RENTAL_TYPE_LABEL[b.rentalType]].filter(Boolean).join(' · ')
+  const details = [t('guests', { count: b.guestCount }), rentalTypeLabel(b.rentalType, t)].filter(Boolean).join(' · ')
   const price =
     b.totalPrice != null && (b.status === 'APPROVED' || b.status === 'COMPLETED')
-      ? `Toplam ${formatMoney(b.totalPrice, b.currency)}`
-      : b.status === 'PENDING' && trip.tone === 'pending'
-        ? 'Ücret, kaptan onayladığında netleşir'
+      ? t('total', { amount: formatMoney(b.totalPrice, b.currency, locale) })
+      : b.status === 'PENDING' && status.tone === 'pending'
+        ? t('pricePending')
         : null
 
   return (
@@ -165,26 +168,26 @@ function TripRow({ trip, large = false }: { trip: Trip; large?: boolean }) {
       </Link>
       <div className="sh-rsv-main">
         <p className="sh-rsv-status">
-          <i className={`sh-ib-dot is-${trip.tone}`} aria-hidden="true" />
-          {trip.label}
+          <i className={`sh-ib-dot is-${status.tone}`} aria-hidden="true" />
+          {status.label}
         </p>
         <h3>
           <Link href={thread}>{name}</Link>
         </h3>
         <p className="sh-rsv-dates">
-          {formatRange(b.startDate, b.endDate)}
+          {formatRange(b.startDate, b.endDate, locale)}
           {b.startTime && b.endTime ? ` · ${b.startTime}–${b.endTime}` : ''}
         </p>
         <p className="sh-rsv-meta">{details}</p>
         {price && <p className="sh-rsv-price">{price}</p>}
-        {b.status === 'REJECTED' && b.rejectionNote && <p className="sh-rsv-note">Kaptanın notu: “{b.rejectionNote}”</p>}
+        {b.status === 'REJECTED' && b.rejectionNote && <p className="sh-rsv-note">{t('captainNote', { note: b.rejectionNote })}</p>}
         <div className="sh-rsv-actions">
           <Link href={thread} className="sh-rsv-btn">
-            Mesajlar
+            {t('messages')}
           </Link>
           {b.boatId && (
             <Link href={`/listing/${b.boatId}`} className="sh-rsv-link">
-              İlanı gör
+              {t('viewListing')}
             </Link>
           )}
         </div>

@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/i18n/Link'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CircleCheck, Loader2, ShieldCheck, X } from 'lucide-react'
@@ -10,12 +11,7 @@ import HostAvatar from './HostAvatar'
 
 const MAX = 2000
 
-const PROMPTS = [
-  'Seçtiğim tarihlerde müsait misiniz?',
-  'Fiyata neler dahil?',
-  'Nasıl bir rota önerirsiniz?',
-  'Evcil hayvan kabul ediyor musunuz?',
-]
+const PROMPTS = ['available', 'included', 'route', 'pets'] as const
 
 interface Props {
   boatId: string
@@ -29,6 +25,9 @@ interface Props {
 
 /** İlan sayfasından kaptana ilk mesaj. Yanıtlar /mesajlarim sayfasında görünür. */
 export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostAvatar, onClose, onAuthRequired }: Props) {
+  const t = useTranslations('listing.message')
+  const common = useTranslations('common')
+  const locale = useLocale()
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -60,20 +59,21 @@ export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostA
         onAuthRequired()
         return
       }
-      setError(e instanceof Error ? e.message : 'Mesaj gönderilemedi, lütfen tekrar dene.')
+      // API'nin açıklaması Türkçedir; öteki dilde genel mesaj gösterilir.
+      setError(locale === 'tr' && e instanceof Error ? e.message : t('error'))
     } finally {
       setSending(false)
       captcha.reset() // anahtar tek kullanımlık
     }
   }
 
-  const addPrompt = (p: string) => setText(t => (t.trim() ? `${t.trim()}\n${p}` : p))
+  const addPrompt = (p: string) => setText(old => (old.trim() ? `${old.trim()}\n${p}` : p))
 
   return createPortal(
     <div className="sh-modal-overlay" onClick={onClose}>
       <div className="sh-modal sh-msg" role="dialog" aria-modal="true" aria-labelledby="msg-title" onClick={e => e.stopPropagation()}>
         <div className="sh-share-top">
-          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label="Kapat">
+          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label={common('close')}>
             <X size={18} />
           </button>
         </div>
@@ -83,14 +83,14 @@ export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostA
             <span className="sh-msg-done-ico">
               <CircleCheck size={30} strokeWidth={1.8} aria-hidden="true" />
             </span>
-            <h2 id="msg-title">Mesajın {hostName} kaptana iletildi</h2>
-            <p>Kaptan yanıt verdiğinde konuşmayı Mesajlar sayfasından takip edebilirsin.</p>
+            <h2 id="msg-title">{t('sent', { name: hostName })}</h2>
+            <p>{t('sentText')}</p>
             <div className="sh-msg-actions">
               <Link href={`/mesajlarim?c=${sentId}`} className="sh-btn sh-btn--navy">
-                Mesajlara git
+                {t('goMessages')}
               </Link>
               <button type="button" className="sh-ld-outline" onClick={onClose}>
-                Kapat
+                {common('close')}
               </button>
             </div>
           </div>
@@ -105,28 +105,28 @@ export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostA
             <div className="sh-msg-host">
               <HostAvatar name={hostName} src={hostAvatar} size={56} />
               <span>
-                <h2 id="msg-title">{hostName} kaptana mesaj gönder</h2>
+                <h2 id="msg-title">{t('title', { name: hostName })}</h2>
                 <small>{boatTitle}</small>
               </span>
             </div>
 
-            <p className="sh-msg-label">Hızlı soru ekle</p>
+            <p className="sh-msg-label">{t('quick')}</p>
             <div className="sh-msg-prompts">
-              {PROMPTS.map(p => (
-                <button key={p} type="button" onClick={() => addPrompt(p)}>
-                  {p}
+              {PROMPTS.map(key => (
+                <button key={key} type="button" onClick={() => addPrompt(t(`prompts.${key}`))}>
+                  {t(`prompts.${key}`)}
                 </button>
               ))}
             </div>
 
             <label className="sh-msg-field">
-              <span className="sr-only">Mesajın</span>
+              <span className="sr-only">{t('field')}</span>
               <textarea
                 value={text}
                 onChange={e => setText(e.target.value.slice(0, MAX))}
                 rows={6}
                 autoFocus
-                placeholder={`Merhaba ${hostName}, teknen hakkında bilgi almak istiyorum…`}
+                placeholder={t('placeholder', { name: hostName })}
               />
               <small>
                 {text.length}/{MAX}
@@ -139,11 +139,11 @@ export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostA
 
             <p className="sh-msg-safe">
               <ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />
-              Güvenliğin için iletişimi ve ödemeyi her zaman AhoyBoat üzerinden yap.
+              {t('safe')}
             </p>
 
             <button type="submit" className="sh-btn sh-btn--navy sh-msg-send" disabled={!text.trim() || sending}>
-              {sending ? <Loader2 size={18} className="sh-auth-spin" aria-hidden="true" /> : 'Mesajı gönder'}
+              {sending ? <Loader2 size={18} className="sh-auth-spin" aria-hidden="true" /> : t('send')}
             </button>
           </form>
         )}

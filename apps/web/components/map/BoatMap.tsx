@@ -1,7 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AdvancedMarker,
@@ -18,6 +19,8 @@ import { GOOGLE_MAPS_MAP_ID } from '@/lib/googleMaps'
 import { bboxOfPoints, widenBBox, type BBox } from '@/lib/geoArea'
 import { cleanText, formatMoney, lowestPrice } from '@/lib/boatFormat'
 import { listingPathOf } from '@/lib/listingUrl'
+import { placeName } from '@/i18n/text'
+import { MapOff } from './MapErrorBoundary'
 
 const MAP_ID = 'ahoy-boat-map'
 /** Google's id for trying advanced markers; production sets NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID. */
@@ -62,11 +65,7 @@ export default function BoatMap(props: Props) {
   const [selected, setSelected] = useState<string | null>(null)
 
   if (status === APILoadingStatus.AUTH_FAILURE || status === APILoadingStatus.FAILED) {
-    return (
-      <div className="sh-map sh-map--off" role="status">
-        <p>Harita şu an yüklenemiyor. Sonuçlar listede.</p>
-      </div>
-    )
+    return <MapOff />
   }
 
   return (
@@ -98,6 +97,7 @@ interface Selection {
 }
 
 function BoatMarkers({ pinned, activeId, onActive, selected, onSelect }: Props & Selection) {
+  const t = useTranslations('boat')
   const map = useMap(MAP_ID)
   const markerLib = useMapsLibrary('marker')
   const [markers, setMarkers] = useState<Record<string, google.maps.marker.AdvancedMarkerElement>>({})
@@ -109,12 +109,12 @@ function BoatMarkers({ pinned, activeId, onActive, selected, onSelect }: Props &
         const el = document.createElement('div')
         el.className = 'sh-map-cluster'
         el.textContent = String(count)
-        el.setAttribute('aria-label', `${count} tekne`)
+        el.setAttribute('aria-label', t('boats', { count }))
         return new markerLib.AdvancedMarkerElement({ position, content: el, zIndex: 1000 + count })
       },
     }
     return new MarkerClusterer({ map, renderer })
-  }, [map, markerLib])
+  }, [map, markerLib, t])
 
   useEffect(
     () => () => {
@@ -169,13 +169,15 @@ function BoatPin({
   setMarkerRef: (marker: google.maps.marker.AdvancedMarkerElement | null, id: string) => void
 }) {
   const ref = useCallback((m: google.maps.marker.AdvancedMarkerElement | null) => setMarkerRef(m, boat.id), [setMarkerRef, boat.id])
+  const t = useTranslations('boat')
+  const locale = useLocale()
   const price = lowestPrice(boat.pricing)
   return (
     <AdvancedMarker
       ref={ref}
       position={boat.location}
       zIndex={active ? 2000 : undefined}
-      title={cleanText(boat.title ?? 'Tekne')}
+      title={cleanText(boat.title ?? t('boat'))}
       onClick={() => onSelect(boat.id)}
     >
       <span
@@ -183,7 +185,7 @@ function BoatPin({
         onMouseEnter={() => onActive(boat.id)}
         onMouseLeave={() => onActive(null)}
       >
-        {price ? formatMoney(price.price, price.currency) : <Anchor size={14} aria-label="Tekne" />}
+        {price ? formatMoney(price.price, price.currency, locale) : <Anchor size={14} aria-label={t('boat')} />}
       </span>
     </AdvancedMarker>
   )
@@ -193,6 +195,7 @@ function BoatPin({
 
 function MapControls(props: Props & Selection) {
   const { area, viewKey, pinned, onSearchArea, searching, linkQuery, selected, onSelect, outline } = props
+  const t = useTranslations('rental')
   const map = useMap(MAP_ID)
   const ownMoveUntil = useRef(Date.now() + 3000) // the first load is the map's own move
   const [moved, setMoved] = useState(false)
@@ -254,7 +257,7 @@ function MapControls(props: Props & Selection) {
       {(moved || searching) && (
         <button type="button" className="sh-map-here" onClick={searchHere} disabled={searching}>
           {searching ? <Loader2 size={16} className="sh-spin" aria-hidden="true" /> : <Search size={16} aria-hidden="true" />}
-          {searching ? 'Aranıyor…' : 'Bu alanda ara'}
+          {searching ? t('searching') : t('mapView.searchHere')}
         </button>
       )}
       {boat && <MapCard boat={boat} linkQuery={linkQuery} onClose={() => onSelect(null)} />}
@@ -263,13 +266,17 @@ function MapControls(props: Props & Selection) {
 }
 
 function MapCard({ boat, linkQuery, onClose }: { boat: Pinned; linkQuery?: string; onClose: () => void }) {
-  const title = cleanText(boat.title ?? 'İsimsiz tekne')
+  const t = useTranslations('boat')
+  const map = useTranslations('rental.mapView')
+  const common = useTranslations('common')
+  const locale = useLocale()
+  const title = cleanText(boat.title ?? t('untitled'))
   const price = lowestPrice(boat.pricing)
   const href = `${listingPathOf(boat)}${linkQuery ? `?${linkQuery}` : ''}`
   const place = [boat.marina, boat.city].filter(Boolean).join(', ')
   return (
     <div className="sh-map-card" role="dialog" aria-label={title}>
-      <button type="button" className="sh-map-card-x" onClick={onClose} aria-label="Kapat">
+      <button type="button" className="sh-map-card-x" onClick={onClose} aria-label={common('close')}>
         <X size={16} />
       </button>
       <Link href={href} className="sh-map-card-link">
@@ -277,10 +284,10 @@ function MapCard({ boat, linkQuery, onClose }: { boat: Pinned; linkQuery?: strin
           {boat.coverPhotoUrl ? <Image src={boat.coverPhotoUrl} alt="" fill sizes="120px" /> : <Anchor size={22} aria-hidden="true" />}
         </span>
         <span className="sh-map-card-body">
-          {boat.isSample && <span className="sh-map-card-sample">Örnek ilan</span>}
+          {boat.isSample && <span className="sh-map-card-sample">{t('sample')}</span>}
           <b>{title}</b>
-          {place && <small>{cleanText(place)}</small>}
-          {price && <em>{formatMoney(price.price, price.currency)}&apos;den</em>}
+          {place && <small>{placeName(cleanText(place), locale)}</small>}
+          {price && <em>{map('from', { price: formatMoney(price.price, price.currency, locale) })}</em>}
         </span>
       </Link>
     </div>

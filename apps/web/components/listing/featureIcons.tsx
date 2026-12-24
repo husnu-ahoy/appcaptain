@@ -123,7 +123,7 @@ export const SPEC_ICONS: Record<string, FeatureIcon> = {
   electric_toilets: I.ToiletElectric,
 }
 
-/** Tekne tipi anahtarı → ikon (lib/boatFormat BOAT_TYPE_TR ile aynı anahtarlar). */
+/** Tekne tipi anahtarı → ikon (dil dosyasındaki boat.types ile aynı anahtarlar). */
 export function boatTypeIcon(key: string | null | undefined): FeatureIcon {
   switch (key) {
     case 'sailboat':
@@ -147,18 +147,18 @@ export function boatTypeIcon(key: string | null | undefined): FeatureIcon {
 export const DEFAULT_AMENITY_ICON: FeatureIcon = I.Anchor
 export const DEFAULT_SPEC_ICON: FeatureIcon = I.Anchor
 
-/** Teknik özellik grupları (popup'ta başlıklar altında listelenir). */
-export const SPEC_GROUPS: { title: string; keys: string[] }[] = [
-  { title: 'Tekne', keys: ['year_of_manufacture', 'year_of_refit', 'length_ft_m', 'beam_width', 'draft', 'hull_material'] },
+/** Teknik özellik grupları (popup'ta başlıklar altında listelenir; başlıklar: boat.specGroups). */
+export const SPEC_GROUPS: { id: 'boat' | 'engine' | 'tanks' | 'cabins' | 'bathrooms' | 'crew'; keys: string[] }[] = [
+  { id: 'boat', keys: ['year_of_manufacture', 'year_of_refit', 'length_ft_m', 'beam_width', 'draft', 'hull_material'] },
   {
-    title: 'Motor ve yakıt',
+    id: 'engine',
     keys: ['number_of_engines', 'total_engine_power_hp', 'engine_type_brand', 'max_speed', 'fuel_type', 'fuel_tank_capacity', 'fuel_consumption'],
   },
-  { title: 'Su ve atık tankı', keys: ['water_tank_capacity', 'waste_tank_capacity'] },
+  { id: 'tanks', keys: ['water_tank_capacity', 'waste_tank_capacity'] },
   {
-    title: 'Kabinler ve yataklar',
+    id: 'cabins',
     keys: ['master_cabin', 'double_cabin', 'single_cabin', 'double_cabin_bunk_beds', 'beds_in_saloon', 'maximum_sleeps_berths'],
   },
-  { title: 'Banyolar', keys: ['shared_bathrooms', 'electric_toilets'] },
-  { title: 'Mürettebat', keys: ['number_of_crew_members', 'crew_members_included_in_the_price'] },
+  { id: 'bathrooms', keys: ['shared_bathrooms', 'electric_toilets'] },
+  { id: 'crew', keys: ['number_of_crew_members', 'crew_members_included_in_the_price'] },
 ]

@@ -1,0 +1,20 @@
+/* Sitenin bütün stilleri, yüklenme sırasıyla (sonraki öncekini ezer; ahoy-buttons en sonda olmalı).
+   Tek dosya: Next, layout'taki ayrı CSS içe aktarmalarının sırasını bileşen eklendikçe karıştırabiliyor. */
+@import '@fortawesome/fontawesome-svg-core/styles.css';
+@import './globals.css';
+@import './ahoy.css';
+@import './ahoy-pages.css';
+@import './ahoy-chat.css';
+@import './ahoy-blog.css';
+@import './ahoy-gift.css';
+@import './ahoy-contact.css';
+@import './ahoy-cashback.css';
+@import './ahoy-about.css';
+@import './ahoy-careers.css';
+@import './ahoy-owners.css';
+@import './ahoy-partners.css';
+@import './ahoy-help.css';
+@import './ahoy-routes.css';
+@import './ahoy-places.css';
+@import './ahoy-buttons.css';
+@import './ahoy-language.css';

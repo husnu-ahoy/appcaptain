@@ -1,0 +1,3722 @@
+{
+  "common": {
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next",
+    "seeAll": "See all",
+    "homeLabel": "AhoyBoat home page",
+    "whatsappSupport": "WhatsApp support"
+  },
+  "meta": {
+    "title": "AhoyBoat — Boat Rental and Sea Experiences",
+    "description": "Rent the boat you like and make your own plan, or join a sea experience prepared for you. One step closer to the sea with AhoyBoat.",
+    "keywords": "boat rental, sailboat, yacht rental, sea experience, bodrum, marmaris",
+    "ogDescription": "Boat rentals and sea experiences in one sea ecosystem.",
+    "ogAlt": "AhoyBoat: boat rental in Türkiye",
+    "organization": "Marketplace for boat rental and sea experiences in Türkiye: gulet, sailboat, catamaran, motor yacht and RIB rentals, plus tours, lessons and events at sea."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "boats": "Boats",
+    "experiences": "Experiences",
+    "why": "Why AhoyBoat",
+    "invite": "Invite a friend",
+    "cashback": "Cashback Programme",
+    "giftCard": "Gift card",
+    "about": "About us",
+    "messages": "Messages",
+    "bookings": "My bookings",
+    "wishlist": "Wishlist",
+    "settings": "Profile settings",
+    "help": "Help and contact",
+    "listYourBoat": "List your boat",
+    "profileMenu": "Profile menu",
+    "signInOrUp": "Sign in or sign up",
+    "menu": "Menu",
+    "profile": "Profile",
+    "signOut": "Sign out",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "guest": "Guest",
+    "searchType": "Search type",
+    "boatRental": "Boat rental",
+    "openSearch": "Open the search form",
+    "whereShort": "Where to?",
+    "whenShort": "When?",
+    "where": "Where to",
+    "when": "When",
+    "addDate": "Add dates",
+    "placeholderRental": "Search a harbour or area",
+    "placeholderExperience": "Search an experience or area",
+    "searchBoats": "Search boats",
+    "searchExperiences": "Search experiences",
+    "search": "Search",
+    "suggested": "Suggested places"
+  },
+  "footer": {
+    "navLabel": "Footer menu",
+    "locations": "Popular Locations",
+    "rent": "Rent a Boat",
+    "experiences": "Experiences",
+    "captainPanel": "Captain Panel",
+    "about": "About Us",
+    "why": "Why AhoyBoat?",
+    "careers": "Careers",
+    "press": "Press",
+    "contact": "Contact",
+    "together": "Together",
+    "boatOwners": "Boat Owners",
+    "affiliate": "Become an Affiliate",
+    "invite": "Invite a Friend",
+    "cashback": "AhoyBoat Cashback",
+    "community": "Community",
+    "seaGuide": "Sea Guide",
+    "routeMap": "Route Map",
+    "forum": "Sailors’ Forum",
+    "reviews": "Guest Reviews",
+    "support": "Support",
+    "helpCentre": "Help Centre",
+    "safety": "Safety",
+    "cancellation": "Cancellation Policy",
+    "callCentre": "Call centre",
+    "whatsappLine": "WhatsApp Support Line",
+    "privacy": "Privacy and Data Protection",
+    "terms": "Terms of Use",
+    "siteMap": "Site Map",
+    "cookies": "Cookie Preferences",
+    "language": "English (EN)"
+  },
+  "language": {
+    "label": "Language",
+    "tr": "Türkçe",
+    "en": "English",
+    "suggestion": "View in English?",
+    "dismiss": "Dismiss"
+  },
+  "calendar": {
+    "months": {
+      "0": "January",
+      "1": "February",
+      "2": "March",
+      "3": "April",
+      "4": "May",
+      "5": "June",
+      "6": "July",
+      "7": "August",
+      "8": "September",
+      "9": "October",
+      "10": "November",
+      "11": "December"
+    },
+    "days": {
+      "0": "Mo",
+      "1": "Tu",
+      "2": "We",
+      "3": "Th",
+      "4": "Fr",
+      "5": "Sa",
+      "6": "Su"
+    },
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "clear": "Clear dates"
+  },
+  "turnstile": {
+    "failed": "The security check could not load. Check your connection and refresh the page; if you use an ad blocker, turn it off for this site.",
+    "nudge": "Complete the security check before you send."
+  },
+  "notFound": {
+    "metaTitle": "Page not found | AhoyBoat",
+    "eyebrow": "Page not found",
+    "title1": "This bay is not",
+    "title2": "on the map.",
+    "lede": "The page you are looking for may have been removed or moved. Let us take you to the right place.",
+    "home": "Back to the home page",
+    "boats": "Explore boats",
+    "maybe": "Maybe these:",
+    "experiences": "Experiences",
+    "why": "Why AhoyBoat",
+    "seaGuide": "Sea Guide",
+    "cashback": "Cashback",
+    "chart": "A sea chart showing a boat that has drifted off its route",
+    "north": "N",
+    "coordinates": "36°37′N · 29°06′E · route not found"
+  },
+  "auth": {
+    "errors": {
+      "credentials": "Wrong e-mail or password. If you have no account with this e-mail, go to the “Sign up” tab.",
+      "code": "The code is wrong or has expired. Check the code or ask for a new one.",
+      "waitMinute": "Wait a minute before asking for a new code.",
+      "registered": "There is already an account with this e-mail. Go to the “Sign in” tab.",
+      "weakPassword": "This password is not strong enough. Try a longer or different one.",
+      "rateLimit": "Too many attempts. Please try again a little later.",
+      "provider": "This sign-in method is not available right now.",
+      "captcha": "The security check did not pass. Complete it and try again.",
+      "unconfirmed": "Your e-mail address is not verified yet. Ask for a new code.",
+      "passwordNotSaved": "Your e-mail is verified but your password could not be saved. Try again, or set a new one later with “Forgot password”.",
+      "noSession": "Your account is open but we could not sign you in. Close this window and sign in with your e-mail and password.",
+      "passwordMissing": "Your password still needs: {list}."
+    },
+    "passwordRules": {
+      "length": "At least 8 characters",
+      "upper": "One capital letter",
+      "digit": "One number"
+    },
+    "passwordParts": {
+      "length": "at least 8 characters",
+      "upper": "one capital letter",
+      "digit": "one number",
+      "and": "and"
+    },
+    "resetSent": "We sent a password reset link to {email}. Click the link to set your new password.",
+    "title": {
+      "reset": "Reset your password",
+      "code": "Verify your e-mail",
+      "signin": "Sign in to your account",
+      "signup": "Create a new account"
+    },
+    "lede": {
+      "reset": "Let us send a reset link to your e-mail address.",
+      "codeSent": "We sent a verification code to your address. Enter it to open your account.",
+      "code": "Enter the code from your e-mail to open your account.",
+      "signinPassword": "Enter your account password.",
+      "signupPassword": "Choose a password for your new account.",
+      "signin": "Already a member? Your bookings, messages and wishlist are waiting for you.",
+      "signup": "First time here? Membership is free and takes only a few steps."
+    },
+    "checkEmail": "Check your e-mail",
+    "ok": "OK",
+    "tabs": "Sign in or sign up",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "back": "Back",
+    "providerSignIn": "Sign in with {provider}",
+    "providerSignUp": "Sign up with {provider}",
+    "or": "or",
+    "email": "Your e-mail address",
+    "change": "Change",
+    "yourPassword": "Your password",
+    "newPassword": "New password",
+    "password": "Password",
+    "hidePassword": "Hide password",
+    "showPassword": "Show password",
+    "codeTitle": "The code in your e-mail",
+    "codeLabel": "Verification code",
+    "resend": "Send a new code",
+    "resendWait": "Send a new code ({seconds} s)",
+    "codeHint": "If the code has not arrived, check your spam folder. If you already have an account with this address, no code is sent; you can sign in.",
+    "forgot": "Forgot password",
+    "continue": "Continue",
+    "savePassword": "Save my password",
+    "verify": "Verify and open your account",
+    "sendReset": "Send reset link",
+    "terms": "By continuing, you accept the AhoyBoat Terms of Use and Privacy Policy.",
+    "bubble": "Ahoy! Is the sea your plan today?",
+    "perks": {
+      "cashback": "Up to 10% cashback",
+      "cashbackText": "To use on your next booking",
+      "captains": "Verified captains",
+      "captainsText": "Insured boats and 24/7 support"
+    }
+  },
+  "assistant": {
+    "home": {
+      "placeholder": "Where, how many people, when? Ask the AhoyBoat Assistant…",
+      "short": "Ask the AhoyBoat Assistant…",
+      "label": "AhoyBoat Assistant",
+      "examples": {
+        "0": "I am looking for a boat for 8 people",
+        "1": "Is there a sunset tour in Istanbul?",
+        "2": "How is my booking confirmed?",
+        "3": "Suggest a gulet for the weekend",
+        "4": "How do the cancellation policies work?"
+      }
+    },
+    "listing": {
+      "placeholder": "Ask the AhoyBoat Assistant about this boat…",
+      "short": "Ask about this boat…",
+      "label": "AhoyBoat Assistant about this boat",
+      "examples": {
+        "0": "What is included in the price?",
+        "1": "What are the cancellation terms?",
+        "2": "Is this boat available next weekend?",
+        "3": "How many people can it take?",
+        "4": "When do I pay?"
+      }
+    },
+    "newChat": "New chat",
+    "typing": "Writing a reply",
+    "retry": "Try again",
+    "inputLabel": "{label}: write your question",
+    "stopLabel": "Stop the reply",
+    "stop": "Stop",
+    "send": "Send",
+    "legal": "AI can make mistakes; check important details on the listing page. Do not share card details, passwords or similar information.",
+    "liveSupport": "Live support",
+    "answered": "AhoyBoat Assistant replied: {text}",
+    "checking": "Running the security check…",
+    "retrying": "Trying again…",
+    "stopped": "The reply was stopped.",
+    "errors": {
+      "empty": "No reply came. Would you try again?",
+      "cut": "The reply was cut off. Would you try again?",
+      "connection": "Could not connect. Check your internet connection and try again.",
+      "check": "The security check could not be completed. Would you try again?",
+      "disabled": "The assistant is off right now. You can write to our WhatsApp support line.",
+      "busy": "The assistant cannot reply right now. Try again a little later or write to our WhatsApp support line."
+    }
+  },
+  "home": {
+    "preview": "Preview: you are seeing unpublished images ·",
+    "leavePreview": "Leave preview",
+    "sections": {
+      "rentals": "Rentals and experiences",
+      "plan": "Plan your trip",
+      "searches": "Popular searches"
+    },
+    "hero": {
+      "title1": "Today,",
+      "title2": "make the sea your plan.",
+      "lede": "Rent the boat you like and make your own plan, or join a sea experience carefully prepared for you.",
+      "tabs": {
+        "rental": "Boats",
+        "experience": "Experiences"
+      },
+      "search": {
+        "rental": "Search boats",
+        "experience": "Search experiences"
+      },
+      "searchType": "Search type",
+      "place": "Place",
+      "placeExample": "Istanbul",
+      "date": "Date",
+      "pickDay": "Pick a day",
+      "whereTo": "Where to?",
+      "clear": "Clear",
+      "matching": "Matching places",
+      "popular": "Popular places",
+      "noSuggestion": "No suggestion with this name; you can search with what you typed.",
+      "done": "Done",
+      "photos": "Hero photos",
+      "photo": "Photo {number} / {total}",
+      "routes": "Popular routes",
+      "places": {
+        "istanbul": {
+          "name": "Istanbul",
+          "sub": "Bosphorus, Golden Horn, Princes’ Islands"
+        },
+        "gocek": {
+          "name": "Göcek",
+          "sub": "Muğla, Türkiye"
+        },
+        "bodrum": {
+          "name": "Bodrum",
+          "sub": "Muğla, Türkiye"
+        },
+        "marmaris": {
+          "name": "Marmaris",
+          "sub": "Muğla, Türkiye"
+        },
+        "fethiye": {
+          "name": "Fethiye",
+          "sub": "Muğla, Türkiye"
+        },
+        "kas": {
+          "name": "Kaş",
+          "sub": "Antalya, Türkiye"
+        },
+        "cesme": {
+          "name": "Çeşme",
+          "sub": "Izmir, Türkiye"
+        }
+      }
+    },
+    "heroB": {
+      "chip": "Now in Istanbul: Bosphorus, Golden Horn, Princes’ Islands",
+      "title1": "Out to sea",
+      "title2": "for the price of a ticket.",
+      "lede": "Start with a ticket for a sunset tour, then rent your own boat by the hour. There is something for every budget at sea.",
+      "trust": {
+        "checked": "Boats checked on site",
+        "payment": "Your payment is safe with Ahoyboats",
+        "support": "24/7 support"
+      },
+      "photoAlt": "A tour boat serving dinner at sea",
+      "ticketLabel": "Experience",
+      "ticketTitle": "Sunset tour",
+      "sample": "Sample",
+      "perTicket": "/ ticket",
+      "tours": "Tours",
+      "look": "have a look"
+    },
+    "promos": {
+      "boats": {
+        "line1": "Say goodbye to land",
+        "line2": "for a while.",
+        "cta": "See the boats"
+      },
+      "experiences": {
+        "line1": "We launched social life",
+        "line2": "onto the water.",
+        "cta": "Explore experiences"
+      },
+      "locations": {
+        "line1": "Same city,",
+        "line2": "different view.",
+        "cta": "Browse locations"
+      }
+    },
+    "deal": {
+      "label": "Offer",
+      "title": "Good-value boat offers we picked for you",
+      "text": "Time is running out. Make your booking before 7 October to benefit from the discounts.",
+      "cta": "Book now"
+    },
+    "boatTypes": {
+      "title": "Choose by boat type",
+      "subtitle": "Compare boat types and choose the rental option that suits your travel plan.",
+      "cta": "See boats",
+      "motoryacht": {
+        "title": "Motor yacht",
+        "meta": "850 boats available",
+        "back": "Fast and comfortable: from bay to bay in a short time, with a large sunbathing area and cabins.",
+        "fact1": "Speed and comfort together",
+        "fact2": "Daily and hourly rental",
+        "fact3": "Suitable for large groups"
+      },
+      "gulet": {
+        "title": "Gulet",
+        "meta": "400 boats available",
+        "back": "Traditional wooden boat: the classic of the blue cruise, with a wide deck and a crew on board.",
+        "fact1": "Blue cruise with crew",
+        "fact2": "Wide deck, many cabins",
+        "fact3": "Weekly rental"
+      },
+      "catamaran": {
+        "title": "Catamaran",
+        "meta": "275 boats available",
+        "back": "Two hulls, less rolling: calm sailing, a large living area and access to shallow bays.",
+        "fact1": "Stable and spacious",
+        "fact2": "Comfortable for families",
+        "fact3": "Can enter shallow bays"
+      },
+      "sailboat": {
+        "title": "Sailboat",
+        "meta": "380 boats available",
+        "back": "Sailing with the wind: quiet, sporty and economical, for those who want to feel the sea.",
+        "fact1": "Quiet sailing with the wind",
+        "fact2": "Sporty and economical",
+        "fact3": "With captain or bareboat"
+      }
+    },
+    "experiences": {
+      "title": "Experiences that suit you",
+      "subtitle": "From activities you love to new interests, discover many different sea experiences.",
+      "sunset": {
+        "title": "Sunset tour",
+        "desc": "You are on deck as the sun sets behind the bridge."
+      },
+      "yoga": {
+        "title": "Yoga workshop",
+        "desc": "Roll out your mat and let your breath follow the rhythm of the Bosphorus."
+      },
+      "proposal": {
+        "title": "Marriage proposal",
+        "desc": "The flowers are ready and the boat is just for the two of you. The question is yours."
+      },
+      "canoe": {
+        "title": "Canoe lesson",
+        "desc": "Take your paddle and find the same rhythm as your team."
+      }
+    },
+    "cashback": {
+      "title": "Cashback on your bookings,<br></br><hl>up to 10%</hl>",
+      "text": "We built a booking system that works in your favour. Save today, or earn more for your next booking.",
+      "cta": "Explore cashback"
+    },
+    "locations": {
+      "title": "Popular Locations",
+      "subtitle": "Browse the destinations that sea lovers choose most.",
+      "type": "Location type",
+      "boats": "Boats",
+      "experiences": "Experiences",
+      "city": "Istanbul",
+      "boatCount": "{count, plural, one {boat} other {boats}}",
+      "experienceCount": "{count, plural, one {experience} other {experiences}}",
+      "all": "Browse all locations"
+    },
+    "plan": {
+      "title": "Which AHOY shall we meet at today?",
+      "subtitle": "Browse boats at departure points near you.",
+      "appLink": "Learn more about our app",
+      "boats": "See boats",
+      "appLabel": "AhoyBoat app: coming soon",
+      "appAlt": "The AhoyBoat mobile app and its download QR code",
+      "appText": "Make many<br></br>more plans<br></br>with our app",
+      "mapAlt": "Map of the Istanbul Strait",
+      "openPlace": "Open the {place} page",
+      "mapCredit": "© OpenStreetMap contributors",
+      "steps": {
+        "ecosystem": {
+          "title": "Sea Ecosystem",
+          "text": "There is no single way to meet the sea. Sometimes you want time for yourself, sometimes for the people you love. We work hard on our ecosystem so you can find what you are looking for."
+        },
+        "host": {
+          "title": "Host of the Sea",
+          "text": "Hospitality has its place at sea too. For us it is not only about you going out to sea, but how you feel there. We want you to feel at home every time you meet the sea."
+        },
+        "everyone": {
+          "title": "A Sea for Everyone",
+          "text": "We believe the sea is a part of life, not a privilege. With options for different tastes, budgets and expectations, we make the sea accessible to everyone."
+        }
+      }
+    },
+    "discover": {
+      "title": "One step closer to the sea<br></br>with AhoyBoat.",
+      "text": "Complete your booking with peace of mind: verified boats, secure payment and 24/7 support.",
+      "join": "Join us now",
+      "why": "Why AhoyBoat"
+    },
+    "trust": {
+      "title": "We make your sea experience<br></br>effortless.",
+      "text": "<b>Safe Booking, Smooth Experience —</b> Complete your booking on AhoyBoat with peace of mind: verified boats, secure payment and 24/7 support.",
+      "captains": {
+        "title": "Approved Captains",
+        "text": "All our captains are licensed, identity-verified people whose experience has been checked."
+      },
+      "insurance": {
+        "title": "Insured Boats",
+        "text": "All boats on our platform have comprehensive marine insurance. You are fully covered if something happens."
+      },
+      "support": {
+        "title": "24/7 Support Line",
+        "text": "At sea or on land, day or night, our support team can be reached at any time. Service in Turkish and English."
+      },
+      "protection": {
+        "title": "Guest Protection",
+        "text": "Full refund guarantee for last-minute cancellations. Secure payment and encrypted protection of personal data."
+      }
+    },
+    "testimonials": {
+      "title": "What do our partners say?",
+      "subtitle": "Real opinions from boat owners, charter companies and industry leaders.",
+      "all": "See all comments from our partners",
+      "read": "Read the Story",
+      "page": "Page {number}",
+      "ahmet": {
+        "role": "CEO",
+        "quote": "Our bookings are in order; the customer reach and the digital infrastructure have really made our work easier.",
+        "stat": "27%",
+        "statText": "Faster bookings and appointments on holidays."
+      },
+      "selin": {
+        "role": "Staff member",
+        "quote": "Occupancy rose clearly after we listed our experience tours; the integration was smooth.",
+        "stat": "50%",
+        "statText": "Higher occupancy and a fast integration process."
+      }
+    },
+    "blog": {
+      "title": "Latest from the Sea Guide",
+      "subtitle": "Route ideas, rental tips and stories from the sea.",
+      "all": "Explore all blog articles"
+    },
+    "searches": {
+      "title": "Popular searches",
+      "subtitle": "Explore popular searches and find the activity you are looking for.",
+      "category": "Search category",
+      "tabs": {
+        "boat": "Boat type",
+        "experience": "Experience type",
+        "destinations": "Popular destinations",
+        "rental": "Rental type",
+        "location": "By location"
+      },
+      "rentalTitle": "Popular rental locations",
+      "rentalSubtitle": "Explore popular locations and book the one you are looking for now.",
+      "boat": {
+        "catamaran": {
+          "title": "Catamaran",
+          "sub": "850 boats available"
+        },
+        "speedboat": {
+          "title": "Speedboat",
+          "sub": "250 boats available"
+        },
+        "diving": {
+          "title": "Diving Boat",
+          "sub": "120 boats available"
+        },
+        "gulet": {
+          "title": "Gulet",
+          "sub": "160 boats available"
+        },
+        "luxury": {
+          "title": "Luxury Yacht",
+          "sub": "44 yachts available"
+        },
+        "offshore": {
+          "title": "Offshore Yacht",
+          "sub": "62 yachts available"
+        },
+        "sailboat": {
+          "title": "Sailboat",
+          "sub": "12 sailboats available"
+        },
+        "party": {
+          "title": "Party Boat",
+          "sub": "67 boats available"
+        },
+        "aftCockpit": {
+          "title": "Aft Cockpit Sailboat",
+          "sub": "8 sailboats available"
+        },
+        "motorYacht": {
+          "title": "Motor Yacht",
+          "sub": "14 yachts available"
+        },
+        "fishing": {
+          "title": "Fishing Boat",
+          "sub": "21 boats available"
+        },
+        "cabin": {
+          "title": "Cabin Yacht",
+          "sub": "55 yachts available"
+        }
+      },
+      "experience": {
+        "sunset": {
+          "title": "Sunset Tour",
+          "sub": "52 experiences available"
+        },
+        "diving": {
+          "title": "Diving Course",
+          "sub": "37 experiences available"
+        },
+        "island": {
+          "title": "Island Tour",
+          "sub": "44 experiences available"
+        },
+        "fishing": {
+          "title": "Fishing Lesson",
+          "sub": "24 experiences available"
+        },
+        "snorkel": {
+          "title": "Snorkelling Tour",
+          "sub": "31 experiences available"
+        },
+        "sailing": {
+          "title": "Sailing Training",
+          "sub": "18 experiences available"
+        },
+        "party": {
+          "title": "Boat Party",
+          "sub": "26 experiences available"
+        },
+        "yoga": {
+          "title": "Yoga Tour",
+          "sub": "9 experiences available"
+        }
+      },
+      "rental": {
+        "captain": {
+          "title": "Rental With Captain",
+          "sub": "Captain and crew included"
+        },
+        "bareboat": {
+          "title": "Bareboat Rental",
+          "sub": "Bareboat, licence required"
+        },
+        "daily": {
+          "title": "Daily Rental",
+          "sub": "From morning to evening"
+        },
+        "weekly": {
+          "title": "Weekly Rental",
+          "sub": "Blue cruise"
+        },
+        "hourly": {
+          "title": "Hourly Rental",
+          "sub": "For short tours"
+        },
+        "cabin": {
+          "title": "Cabin Rental",
+          "sub": "Booking by the cabin"
+        },
+        "event": {
+          "title": "Events",
+          "sub": "Birthdays and celebrations"
+        },
+        "corporate": {
+          "title": "Corporate Events",
+          "sub": "Company trips"
+        }
+      },
+      "cities": {
+        "istanbulSub": "Bosphorus tours"
+      }
+    },
+    "newsletter": {
+      "badge": "SEA NEWSLETTER",
+      "title": "Do not miss new routes, <br></br>inspiring stories <br></br>and special offers.",
+      "text": "Get special offers, new routes and news from the sea straight to your inbox.",
+      "placeholder": "Enter your e-mail address",
+      "email": "E-mail address",
+      "submit": "Subscribe",
+      "error": "We could not sign you up. Please try again a little later.",
+      "done": "Thank you! You are signed up for the Sea Newsletter.",
+      "note": "No spam. You can leave at any time. We respect your privacy."
+    }
+  },
+  "boat": {
+    "untitled": "Untitled boat",
+    "boat": "Boat",
+    "captain": "Captain",
+    "sample": "Sample listing",
+    "boats": "{count, plural, one {# boat} other {# boats}}",
+    "sampleNotice": "This is a sample listing. It was added to show how the site works; it does not accept bookings or messages.",
+    "types": {
+      "sailboat": "Sailboat",
+      "sailing_yacht": "Sailboat",
+      "motoryacht": "Motor yacht",
+      "motor_yacht": "Motor yacht",
+      "motorboat": "Motorboat",
+      "catamaran": "Catamaran",
+      "gulet": "Gulet",
+      "speedboat": "Speedboat",
+      "speed_boat": "Speedboat",
+      "rib": "RIB",
+      "tour_boat": "Tour boat",
+      "luxury_yacht": "Luxury yacht",
+      "fishing_boat": "Fishing boat",
+      "trawler": "Trawler"
+    },
+    "kinds": {
+      "tekne-kiralama": "Boat",
+      "motoryat-kiralama": "Motor yacht",
+      "gulet-kiralama": "Gulet",
+      "yelkenli-kiralama": "Sailboat",
+      "katamaran-kiralama": "Catamaran",
+      "surat-teknesi-kiralama": "Speedboat",
+      "sisme-bot-kiralama": "RIB",
+      "gezi-teknesi-kiralama": "Tour boat",
+      "motorbot-kiralama": "Motorboat",
+      "luks-yat-kiralama": "Luxury yacht",
+      "balikci-teknesi-kiralama": "Fishing boat",
+      "trawler-kiralama": "Trawler"
+    },
+    "models": {
+      "hourly": "Hourly rental",
+      "daily": "Daily rental",
+      "overnight": "Overnight rental",
+      "weekly_charter": "Weekly rental",
+      "bareboat": "Without captain (bareboat)",
+      "captain_included": "With captain"
+    },
+    "modelsShort": {
+      "hourly": "Hourly",
+      "daily": "Daily",
+      "overnight": "Overnight",
+      "weekly_charter": "Weekly"
+    },
+    "units": {
+      "hourly": "hour",
+      "daily": "day",
+      "overnight": "night",
+      "weekly_charter": "week"
+    },
+    "duration": {
+      "hour": "{count, plural, one {# hour} other {# hours}}",
+      "day": "{count, plural, one {# day} other {# days}}",
+      "night": "{count, plural, one {# night} other {# nights}}",
+      "week": "{count, plural, one {# week} other {# weeks}}",
+      "hourPerDay": "{count, plural, one {# hour/day} other {# hours/day}}"
+    },
+    "days": {
+      "0": "Monday",
+      "1": "Tuesday",
+      "2": "Wednesday",
+      "3": "Thursday",
+      "4": "Friday",
+      "5": "Saturday",
+      "6": "Sunday"
+    },
+    "values": {
+      "STEEL": "Steel",
+      "FIBERGLASS": "Fibreglass",
+      "GRP": "Fibreglass",
+      "ALUMINIUM": "Aluminium",
+      "ALUMINUM": "Aluminium",
+      "WOOD": "Wood",
+      "CARBON": "Carbon",
+      "DIESEL": "Diesel",
+      "GASOLINE": "Petrol",
+      "PETROL": "Petrol",
+      "ELECTRIC": "Electric",
+      "HYBRID": "Hybrid",
+      "OUTBOARD": "Outboard",
+      "INBOARD": "Inboard",
+      "yes": "Yes",
+      "no": "No",
+      "true": "Yes",
+      "false": "No"
+    },
+    "stats": {
+      "capacity": "{count, plural, one {# guest} other {# guests}}",
+      "number_of_cabins_for_customer_without_crew": "{count, plural, one {# cabin} other {# cabins}}",
+      "total_toilets_just_for_customers": "{count, plural, one {# toilet} other {# toilets}}",
+      "length_ft_m": "{count} m"
+    },
+    "specs": {
+      "year_of_manufacture": "Year built",
+      "year_of_refit": "Last refit",
+      "beam_width": "Beam",
+      "draft": "Draught",
+      "water_tank_capacity": "Water tank capacity",
+      "waste_tank_capacity": "Waste water tank capacity",
+      "hull_material": "Hull material",
+      "number_of_engines": "Number of engines",
+      "total_engine_power_hp": "Total engine power (hp)",
+      "fuel_tank_capacity": "Fuel tank capacity",
+      "fuel_consumption": "Fuel consumption",
+      "engine_type_brand": "Engine brand",
+      "fuel_type": "Fuel type",
+      "number_of_crew_members": "Total crew",
+      "max_speed": "Maximum speed",
+      "master_cabin": "Master cabin",
+      "single_cabin": "Single cabin",
+      "double_cabin": "Double cabin",
+      "double_cabin_bunk_beds": "Twin cabin (bunk beds)",
+      "beds_in_saloon": "Beds in the saloon",
+      "maximum_sleeps_berths": "Maximum berths",
+      "shared_bathrooms": "Shared bathrooms",
+      "electric_toilets": "Electric toilets",
+      "crew_members_included_in_the_price": "Crew included in the price",
+      "boat_type": "Boat type",
+      "manufacturer_brand": "Brand",
+      "model": "Model"
+    },
+    "specGroups": {
+      "boat": "Boat",
+      "engine": "Engine and fuel",
+      "tanks": "Water and waste tanks",
+      "cabins": "Cabins and beds",
+      "bathrooms": "Bathrooms",
+      "crew": "Crew",
+      "other": "Other"
+    },
+    "amenityGroups": {
+      "kitchen_equipment": "Kitchen",
+      "interior_equipment": "Interior",
+      "deck": "Deck",
+      "navigation": "Navigation",
+      "entertainment": "Entertainment",
+      "security": "Safety",
+      "safety": "Safety",
+      "other_amenities": "Other"
+    },
+    "amenities": {
+      "air_conditioning": "Air conditioning",
+      "bbq": "Barbecue",
+      "coffee_machine": "Coffee machine",
+      "cooker": "Hob",
+      "dishwasher": "Dishwasher",
+      "freezer": "Freezer",
+      "fridge": "Fridge",
+      "heating_isinma_webasto": "Heating (Webasto)",
+      "ice_maker": "Ice maker",
+      "kitchen_utensils": "Kitchen utensils",
+      "microwave": "Microwave",
+      "outside_shower": "Outdoor shower",
+      "oven": "Oven",
+      "shower": "Shower",
+      "towels": "Towels",
+      "usb_socket": "USB socket",
+      "wi_fi": "Wi-Fi",
+      "fans": "Fans",
+      "water_maker": "Water maker",
+      "audio_system_hoparlor": "Sound system",
+      "sprayhood": "Sprayhood",
+      "lazy_bag": "Lazy bag",
+      "hair_dryer": "Hair dryer",
+      "cockpit_cushion": "Cockpit cushions",
+      "teak_cockpit": "Teak cockpit",
+      "cockpit_table": "Cockpit table",
+      "usb_aux_connection": "USB/AUX connection",
+      "usb_mp3": "USB MP3 player",
+      "bar": "Bar",
+      "tv": "Television",
+      "autopilot": "Autopilot",
+      "bimini": "Bimini (sunshade)",
+      "bow_thruster": "Bow thruster",
+      "dinghy": "Dinghy",
+      "dinghy_s_motor": "Dinghy motor",
+      "electric_winches": "Electric winches",
+      "flybridge": "Flybridge",
+      "generator": "Generator",
+      "inverter": "Inverter",
+      "outside_gps_plotter": "Outdoor GPS plotter",
+      "radar": "Radar",
+      "solar_panels": "Solar panels",
+      "teak_deck": "Teak deck",
+      "220v_power_outlet": "220V socket",
+      "gps": "GPS",
+      "sun_deck": "Sun deck",
+      "vhf": "VHF radio",
+      "depth_sounder": "Depth sounder",
+      "bathing_ladder": "Swimming ladder",
+      "guides_and_maps": "Guides and maps",
+      "hot_water": "Hot water",
+      "swim_platform": "Swim platform",
+      "life_jackets": "Life jackets",
+      "life_belts": "Lifebuoy",
+      "safety_lines": "Safety lines",
+      "life_raft": "Life raft",
+      "signal_flags": "Signal flags",
+      "epirb_emergency_position_indicating_radio_beacons": "EPIRB emergency beacon",
+      "outdoor_speakers": "Outdoor speakers",
+      "guest_wc": "Toilet",
+      "kitchen": "Kitchen",
+      "indoor_seating": "Indoor seating area",
+      "emergency_tiller": "Emergency tiller",
+      "distress_flares": "Distress flares",
+      "fire_extinguisher": "Fire extinguisher",
+      "flashlight": "Torch",
+      "first_aid_kit": "First-aid kit"
+    },
+    "docs": {
+      "certificate_of_insurance": "insurance policy",
+      "certificate_of_ownership": "boat licence",
+      "certificate_of_registry": "certificate of registry",
+      "captain_license": "captain’s licence"
+    },
+    "docsIstanbul": {
+      "certificate_of_insurance": "passenger insurance",
+      "certificate_of_ownership": "certificate of seaworthiness"
+    },
+    "deposit": {
+      "percent_20": "20% deposit",
+      "percent_50": "50% deposit",
+      "full": "Full payment"
+    },
+    "cancellation": {
+      "flexible": "Flexible cancellation",
+      "moderate": "Moderate cancellation",
+      "strict": "Strict cancellation"
+    },
+    "cancellationShort": {
+      "flexible": "Flexible",
+      "moderate": "Moderate",
+      "strict": "Strict"
+    },
+    "cancellationText": "Free cancellation with a full refund up to {days, plural, one {# day} other {# days}} before the tour. No refund with less than {days, plural, one {# day} other {# days}} to go.",
+    "approval": {
+      "instant": "Instant booking",
+      "request": "Approval required"
+    },
+    "fees": {
+      "mooring_fees_included": "Harbour fee",
+      "final_cleaning_included": "Final cleaning",
+      "transit_log_included": "Transit log",
+      "included": "Included in the price",
+      "notIncluded": "Not included in the price"
+    },
+    "schedule": {
+      "overnight": "Overnight / weekly rental",
+      "daily": "Daily rental"
+    },
+    "house": {
+      "food": "Bringing your own food and drinks",
+      "alcohol": "Alcohol",
+      "smoking": "Smoking outdoors only",
+      "pets": "Pets"
+    },
+    "petNotes": {
+      "free": "free of charge",
+      "paid": "for an extra fee",
+      "fee": "extra fee: {fee}"
+    },
+    "card": {
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "cabins": "{count, plural, one {# cabin} other {# cabins}}",
+      "berths": "{count, plural, one {# berth} other {# berths}}",
+      "crewed": "With crew",
+      "addFavorite": "Add to wishlist",
+      "removeFavorite": "Remove from wishlist",
+      "previousPhoto": "Previous photo",
+      "nextPhoto": "Next photo",
+      "new": "New",
+      "price": "From <b>{price}</b> / {unit}",
+      "noPrice": "Contact us for the price",
+      "cashback": "Up to 10% cashback",
+      "cashbackSignIn": "Sign in for cashback",
+      "signInReason": "Sign in to save your wishlist and earn up to 10% cashback."
+    },
+    "offerNames": {
+      "klasik-yemek-menu": "Classic meal menu",
+      "luks-balik-menu": "Premium fish menu",
+      "luks-iftar-menu": "Premium iftar menu",
+      "serpme-kahvalti": "Turkish spread breakfast",
+      "klasik-kokteyl-menu": "Classic cocktail menu",
+      "karisik-izgara-menu": "Mixed grill menu",
+      "mevsim-baligi-izgara-menu": "Grilled seasonal fish menu",
+      "tavuk-izgara-menu": "Grilled chicken menu",
+      "dana-antrikot-menu": "Beef entrecôte menu",
+      "kokteyl-menu": "Cocktail menu",
+      "ekonomik-kokteyl-menu": "Budget cocktail menu",
+      "luks-kokteyl-menu": "Premium cocktail menu",
+      "luks-evlilik-teklifi-paketi": "Premium marriage proposal package",
+      "klasik-evlilik-teklifi-paketi": "Classic marriage proposal package",
+      "ekonomik-evlilik-teklifi-paketi": "Budget marriage proposal package",
+      "bekarliga-veda-susleme-paketi": "Hen party decoration package",
+      "ozel-dj": "Private DJ",
+      "barbeku": "Barbecue",
+      "rehber": "Guide",
+      "4-6-kisilik-pasta": "Cake for 4–6 people",
+      "8-12-kisilik-pasta": "Cake for 8–12 people",
+      "dogum-gunu-pastasi": "Birthday cake",
+      "dugun-pastasi": "Wedding cake",
+      "masa-susleme": "Table decoration",
+      "balon-susleme": "Balloon decoration",
+      "balon-ve-masa-susleme": "Balloon and table decoration",
+      "gul-buketi": "Bouquet of roses",
+      "karisik-kir-cicegi-buketi": "Mixed wildflower bouquet",
+      "servis-hizmeti": "Table service",
+      "servis-elemani": "Waiting staff",
+      "fasil-ekibi": "Fasıl band (traditional Turkish music)",
+      "kemanci": "Violinist",
+      "bogazda-lazer-gosterisi": "Laser show on the Bosphorus",
+      "volkanli-karsilama-seremonisi": "Welcome ceremony with fountain fireworks",
+      "fotograf-ve-video-cekimi": "Photo and video shoot"
+    }
+  },
+  "share": {
+    "heading": "Share this listing",
+    "email": "Email",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "more": "More options"
+  },
+  "filters": {
+    "decrease": "Decrease: {label}",
+    "increase": "Increase: {label}",
+    "all": "Any",
+    "atLeast": "Minimum",
+    "atMost": "Maximum",
+    "minimum": "Minimum",
+    "maximum": "Maximum"
+  },
+  "trip": {
+    "title": "Choose dates and guests",
+    "titleHourly": "Choose a day, time and guests",
+    "guest": "Guests",
+    "maxGuests": "{count, plural, one {Up to # guest} other {Up to # guests}}",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "errorDay": "Please choose a day.",
+    "errorDates": "Please choose your check-in and check-out dates.",
+    "errorTimes": "Please choose a start and end time.",
+    "chooseEnd": "choose check-out",
+    "chooseDay": "Choose a day",
+    "chooseStart": "Choose your check-in date",
+    "minTour": "The shortest tour on this boat is {count, plural, one {# hour} other {# hours}}.",
+    "start": "Start",
+    "end": "End",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "chooseTime": "Choose a time"
+  },
+  "rental": {
+    "meta": {
+      "title": "Boat rental — AhoyBoat",
+      "areaTitle": "Boat rental in {place} — AhoyBoat",
+      "description": "Make your own plan: compare sailboats, motor yachts, gulets and catamarans by price, duration and terms, and send your booking request with ease.",
+      "kindTitle": "{type} rental — AhoyBoat",
+      "kindDescription": "{type} rental in Türkiye: compare listings by photos, prices and terms, make your own plan and send your booking request.",
+      "kindPlaceTitle": "{type} rental in {place} | AhoyBoat",
+      "kindPlaceDescription": "{type} rental {where}: compare listings by photos, prices and terms, make your own plan and send your booking request.",
+      "placeTitle": "Boat rental in {place} | AhoyBoat",
+      "placeDescription": "Compare boats departing from around {place} and rent with confidence from verified captains.",
+      "notFound": "Page not found — AhoyBoat"
+    },
+    "home": "Home",
+    "boatRental": "Boat rental",
+    "kindRental": "{type} rental",
+    "kindRentalIn": "{type} rental in {place}",
+    "placeKind": "{type} rental in {place}",
+    "title": "{type} rental",
+    "placeTitle": "{type} rental in {place}",
+    "mapArea": "Area on the map",
+    "sorts": {
+      "recommended": "Recommended",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "capacity": "Capacity: largest first",
+      "newest": "Year built: newest first"
+    },
+    "searchError": "The boats in this area could not be loaded. Please try again shortly.",
+    "available": "{count, plural, one {# boat available} other {# boats available}}",
+    "samples": "{count, plural, one {# sample listing} other {# sample listings}}",
+    "none": "No matching boats",
+    "availableLine": "<b>{line}</b> available.",
+    "from": "From {date}",
+    "guests": "{count}+ guests",
+    "instant": "Instant booking",
+    "flexible": "Flexible cancellation",
+    "pets": "Pet friendly",
+    "winter": "Winter ready",
+    "topRated": "Top rated",
+    "refShort": "Enter at least 6 characters of the listing number.",
+    "refMany": "More than one listing matches; enter the full number.",
+    "refNone": "No live listing was found with this number.",
+    "searching": "Searching…",
+    "searchLabel": "Search boats",
+    "chooseLocation": "Choose a location",
+    "chooseDate": "Choose a date",
+    "showBoats": "Show boats",
+    "changeType": "{title}: change the boat type",
+    "clearFilters": "Clear filters",
+    "allOf": "All of {place}",
+    "placesInside": "Places in this area:",
+    "placesNearby": "Nearby places:",
+    "boatPlaces": "Where the boats are",
+    "allLocations": "All locations",
+    "clearDate": "Clear date",
+    "ok": "Done",
+    "boatType": "Boat type",
+    "allBoats": "All boats",
+    "filters": "Filters",
+    "clear": "Clear",
+    "results": "Boats",
+    "noteDates": "Your dates carry over to the listing page, where you can see availability.",
+    "notePrices": "Prices are starting prices for the selected rental type.",
+    "hideMap": "Hide map",
+    "showMap": "Show on map",
+    "remove": "Remove",
+    "clearAll": "Clear all",
+    "list": "List",
+    "map": "Map",
+    "searchingArea": "Searching for boats in this area…",
+    "emptyPlace": "No matching boats found for {place}",
+    "empty": "No matching boats found",
+    "emptyArea": "No boats depart from this area yet. You can zoom out and press \"Search this area\", or search for another place.",
+    "emptyFilters": "Try loosening your filters or looking at nearby locations.",
+    "backToAll": "Back to all boats",
+    "showCount": "{count, plural, one {Show # boat} other {Show # boats}}",
+    "panel": {
+      "guests": "Guests",
+      "location": "Location",
+      "typeCount": "{type}, {count, plural, one {# boat} other {# boats}}",
+      "typeTitle": "{type} · {count, plural, one {# boat} other {# boats}}",
+      "price": "Starting price",
+      "instantHint": "Book without waiting for the captain’s approval",
+      "flexibleHint": "Boats with a flexible cancellation policy",
+      "petsHint": "Boats that welcome your pet",
+      "winter": "Winter-ready boats",
+      "winterHint": "Boats with heating (Webasto), comfortable in the cold too",
+      "topRated": "Top-rated listings",
+      "topRatedHint": "Boats with a guest rating of 4.5 or higher",
+      "amenities": "Amenities",
+      "less": "Show less",
+      "more": "Show more ({count, plural, one {# more amenity} other {# more amenities}})",
+      "length": "Boat length",
+      "power": "Engine power",
+      "ref": "Search by listing number",
+      "refPlaceholder": "E.g. UV2EBGEL",
+      "refLabel": "Listing number",
+      "search": "Search",
+      "refHint": "The listing number is below the title on the listing page.",
+      "help": "Need help?",
+      "helpText": "Let’s find the right boat for your plan together.",
+      "phone": "Call centre",
+      "whatsapp": "WhatsApp support line",
+      "email": "Email"
+    },
+    "mapView": {
+      "off": "The map cannot be loaded right now. The results are in the list.",
+      "searchHere": "Search this area",
+      "from": "from {price}"
+    },
+    "placeSearch": {
+      "placeholder": "Where would you like to depart from? Bebek, Çeşme, Göcek…",
+      "label": "Location",
+      "resolving": "Finding the location",
+      "clear": "Clear location",
+      "none": "No place was found with this name.",
+      "error": "Place search is not responding right now. You can also choose on the map."
+    },
+    "place": {
+      "about": "About {place}",
+      "soon": "Coming soon",
+      "readMore": "Read more",
+      "faq": "Frequently asked questions",
+      "inside": "In the {place} area",
+      "nearby": "Nearby destinations",
+      "options": "Rental options in {place}",
+      "others": "Other options {where}",
+      "allTypes": "All boat types",
+      "previewDraft": "Preview: this page is still a draft. The link is valid for one hour; search engines do not see this view.",
+      "previewLive": "Preview: this page is live. The link is valid for one hour; search engines do not see this view."
+    }
+  },
+  "listing": {
+    "meta": {
+      "notFound": "Listing not found — AhoyBoat",
+      "title": "{name} · {rental} — AhoyBoat",
+      "titleOnly": "{rental} — AhoyBoat",
+      "description": "{name}: {rental}. See the photos, prices and terms, choose your date and send the captain your booking request."
+    },
+    "sections": {
+      "photos": "Photos",
+      "amenities": "Amenities",
+      "services": "Services",
+      "specs": "Details",
+      "availability": "Availability",
+      "location": "Location",
+      "info": "Good to know"
+    },
+    "ref": "Listing no: <b>{ref}</b>",
+    "share": "Share",
+    "saved": "In my wishlist",
+    "newListing": "New listing",
+    "refit": "{year} (refitted {refit})",
+    "toast": {
+      "added": "Added to your wishlist",
+      "removed": "Removed from your wishlist",
+      "error": "Something went wrong, please try again",
+      "preview": "This is a preview; this button works on the live page",
+      "link": "Wishlist"
+    },
+    "host": {
+      "section": "Listed by",
+      "name": "Listed by {name}",
+      "message": "Message the captain",
+      "justJoined": "New to AhoyBoat",
+      "months": "Listing for {count, plural, one {# month} other {# months}}",
+      "years": "Listing for {count, plural, one {# year} other {# years}}"
+    },
+    "assistant": "AhoyBoat Assistant",
+    "highlights": {
+      "crew": "Rental with crew",
+      "crewText": "{count, plural, one {A professional crew member is} other {A professional crew of # is}} on board.",
+      "instantText": "Your request is confirmed without waiting for the captain.",
+      "request": "Booking approved by the captain",
+      "requestText": "The captain usually replies to your request within a few hours.",
+      "cancellationText": "The cancellation policy set by the captain applies to this boat.",
+      "docs": "Documented boat",
+      "docsText": "Uploaded to AhoyBoat: {docs}."
+    },
+    "services": {
+      "title": "Services and extras",
+      "crew": "Crew ({count, plural, one {# person} other {# people}})",
+      "crewSome": "{count, plural, one {# person} other {# people}} included in the price",
+      "paidSeparately": "Paid separately",
+      "paidSeparatelyFee": "Paid separately · {fee}",
+      "fuel": "Fuel",
+      "fuelAsk": "To be agreed with the captain",
+      "serviceFee": "Service fee",
+      "yes": "Yes",
+      "no": "No",
+      "paid": "Extra charge",
+      "paidPrice": "Extra charge · {price}",
+      "other": "Additional services",
+      "showAll": "{count, plural, one {Show # service} other {Show all # services}}"
+    },
+    "extraUnits": {
+      "PER_BOOKING": "per booking",
+      "PER_PERSON": "per person",
+      "PER_DAY": "per day",
+      "PER_HOUR": "per hour"
+    },
+    "terms": {
+      "title": "Price and terms",
+      "hourPrices": "Prices by duration",
+      "hourPrice": "{hours, plural, one {# hour} other {# hours}} {price}",
+      "hourPricesLong": "{list}. For longer tours, extra hours are added to the 7-hour price at the hourly rate.",
+      "hourPricesText": "{list}. The hourly rate applies to other durations.",
+      "minDuration": "Minimum rental: {duration}",
+      "minDurationText": "This boat can be rented for at least {duration}.",
+      "weeklyDay": "Weekly changeover day: {day}",
+      "weeklyDayText": "For weekly rentals, check-in and check-out are on {day}.",
+      "fuelAsk": "Fuel: to be agreed with the captain",
+      "fuelAskText": "The fuel cost is agreed with the captain, based on the route and cruising time.",
+      "fuelIncluded": "Fuel included in the price",
+      "fuelIncludedText": "There is no separate payment for fuel.",
+      "fuelNote": "Fuel: {note}",
+      "fuelNoteText": "The fuel cost is calculated by usage.",
+      "ac": "Air conditioning: {usage}",
+      "acText": "This is the daily air-conditioning time set by the captain.",
+      "payment": "Payment",
+      "paymentDeposit": "Payment: {deposit}",
+      "paymentText": "Payment is taken after the captain approves your request; you pay nothing until then.",
+      "paymentDepositText": "The {deposit} is taken after the captain approves your request; you pay nothing until then.",
+      "cancellation": "Cancellation policy: {policy}",
+      "cancellationText": "The captain’s cancellation policy applies. You can ask the captain for details.",
+      "ask": "Need more information? <u>Message the captain for details.</u>"
+    },
+    "rules": {
+      "title": "Boat rules",
+      "petsYes": "Welcome",
+      "petsYesNote": "Welcome ({note})",
+      "petsNo": "Not allowed",
+      "smoking": "Smoking",
+      "smokingText": "Outdoors only",
+      "allowed": "Allowed",
+      "notAllowed": "Not allowed",
+      "note": "<b>Captain’s note:</b> {note}"
+    },
+    "about": {
+      "title": "About the boat",
+      "less": "Show less",
+      "more": "Show more"
+    },
+    "amenities": {
+      "title": "Amenities",
+      "paid": "Extra charge",
+      "missing": "Not available: ",
+      "showAll": "{count, plural, one {Show # amenity} other {Show all # amenities}}",
+      "missingTitle": "Not available on this boat",
+      "safety": "The captain has not listed this equipment. If you have a question, you can message the captain."
+    },
+    "specs": {
+      "title": "Boat details",
+      "showAll": "{count, plural, one {Show # more detail} other {Show # more details}}"
+    },
+    "availability": {
+      "hourly": "{date} · choose the hours in the booking card",
+      "chooseEnd": "Now choose your check-out date",
+      "chooseStart": "Choose a check-in date to see availability and the estimated price.",
+      "min": "This boat can be rented for at least <b>{duration}</b>.",
+      "weekly": "For weekly rentals, the changeover day is <b>{day}</b>."
+    },
+    "sample": {
+      "browse": "Browse boats",
+      "owner": "Do you have a boat? <a>List it for free</a>"
+    },
+    "location": {
+      "title": "Where will you board?",
+      "alt": "Location of {title}",
+      "directions": "Get directions"
+    },
+    "schedule": {
+      "title": "Check-in and check-out times",
+      "in": "Check-in: {time}",
+      "out": "Check-out: {time}",
+      "note": "Note from the captain"
+    },
+    "similar": {
+      "title": "Similar boats",
+      "all": "See all boats"
+    },
+    "signIn": {
+      "message": "Sign in or create a free account to message {name}.",
+      "favorite": "Sign in or create a free account to add this to your wishlist."
+    },
+    "gallery": {
+      "empty": "No photos have been added to this listing yet.",
+      "photo": "Photo {number}",
+      "all": "Show all photos",
+      "label": "Photo gallery"
+    },
+    "faqTitle": "Frequently asked questions",
+    "faqMore": "Do you have other questions?",
+    "cashback": "<b>Up to 10%</b> cashback to use on your next booking.",
+    "booking": {
+      "label": "Booking",
+      "group": "Group price for up to {count, plural, one {# guest} other {# guests}}",
+      "starting": "Starting price",
+      "noPrice": "Contact us for the price",
+      "type": "Rental type",
+      "min": "At least {duration}",
+      "chooseDates": "Choose dates",
+      "date": "Date",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "addDate": "Add a date",
+      "guestCount": "Number of guests",
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "fewer": "Fewer guests",
+      "more": "More guests",
+      "book": "Book now",
+      "check": "Check availability",
+      "noPayment": "You won’t be charged yet.",
+      "total": "Estimated total",
+      "tabs": "Listing sections",
+      "chooseForTotal": "Choose dates for an estimated total",
+      "chooseDate": "Choose dates",
+      "continue": "Continue"
+    },
+    "message": {
+      "prompts": {
+        "available": "Are you available on the dates I chose?",
+        "included": "What is included in the price?",
+        "route": "What route would you suggest?",
+        "pets": "Do you accept pets?"
+      },
+      "error": "Your message could not be sent, please try again.",
+      "sent": "Your message was sent to {name}",
+      "sentText": "When the captain replies, you can follow the conversation on the Messages page.",
+      "goMessages": "Go to messages",
+      "title": "Message {name}",
+      "quick": "Add a quick question",
+      "field": "Your message",
+      "placeholder": "Hello {name}, I would like to know more about your boat…",
+      "safe": "For your safety, always communicate and pay through AhoyBoat.",
+      "send": "Send message"
+    },
+    "links": {
+      "near": "Boat rental locations near {place}",
+      "nearby": "Nearby boat rental locations",
+      "types": "Boat types and rental options {where}"
+    }
+  },
+  "listingFaq": {
+    "request": "You choose your date and send a booking request; no payment is taken and no card details are asked for at this step.",
+    "approval": {
+      "instant": "This listing has instant approval: your request is approved right away and you move on to payment.",
+      "request": "You move on to payment once the captain approves your request."
+    },
+    "fuel": {
+      "ask": "The fuel cost depends on your route; you agree the amount with the captain.",
+      "included": "Fuel is included in the price on this listing.",
+      "note": "Fuel is not included in the price; consumption stated by the captain: {note}.",
+      "unknown": "The Price and terms section of the listing says whether fuel is included."
+    },
+    "cancellation": {
+      "text": "The “{policy}” policy applies to this listing: {text}",
+      "label": "The “{policy}” policy applies to this listing; the details are in the Price and terms section.",
+      "unknown": "The captain sets the cancellation policy; it is in the Price and terms section of the listing."
+    },
+    "shores": {
+      "bosphorus_europe": "Bosphorus · European side",
+      "bosphorus_asia": "Bosphorus · Asian side",
+      "golden_horn": "Golden Horn",
+      "marmara": "Marmara coast"
+    },
+    "methods": {
+      "cash": "cash",
+      "transfer": "bank transfer",
+      "card": "credit card"
+    },
+    "conditions": {
+      "outside_food": {
+        "yes": "You can bring your own food and drinks.",
+        "paid": "You can bring your own food and drinks for a service fee.",
+        "no": "You cannot bring your own food and drinks."
+      },
+      "alcohol": {
+        "yes": "Alcohol may be consumed on board.",
+        "no": "Alcohol may not be consumed on board."
+      },
+      "outside_alcohol": {
+        "yes": "You can bring your own alcohol.",
+        "paid": "You can bring your own alcohol for a service fee.",
+        "no": "You cannot bring your own alcohol."
+      },
+      "barbecue": {
+        "yes": "You can have a barbecue.",
+        "paid": "You can have a barbecue for a fee.",
+        "no": "Barbecues are not possible."
+      }
+    },
+    "istanbul": {
+      "minHours": {
+        "q": "What is the minimum number of hours for a Bosphorus tour?",
+        "known": "The shortest rental on this boat is {hours, plural, one {# hour} other {# hours}}.",
+        "special": "The shortest rental on this boat is {hours, plural, one {# hour} other {# hours}}; on special days such as New Year’s Eve and public holidays it is {special, plural, one {# hour} other {# hours}}.",
+        "text": "Shortest rental on this boat: {duration}.",
+        "unknown": "Boats in Istanbul are rented by the hour; the captain sets the minimum, and it is in the Price and terms section of the listing.",
+        "typical": "A classic Bosphorus tour past Ortaköy, Bebek, Rumeli Fortress and the Maiden’s Tower usually takes 2 hours; for an evening with dinner or a sunset tour, 3–4 hours is more comfortable."
+      },
+      "boarding": {
+        "q": "Where do we board the boat?",
+        "harbour": "The boat departs from {name} pier ({shore}).",
+        "place": "The boat departs from around {place}; you can see the place on the map in the Location section.",
+        "unknown": "The departure point is shown on the map in the Location section.",
+        "exact": "The captain sends you the exact boarding point and time by message after approving your request. If you would like to board from another pier, you can ask the captain."
+      },
+      "route": {
+        "q": "What route will we take on the Bosphorus?",
+        "a": "You decide the route with the captain, based on the duration and the weather. Shorter tours pass the waterside mansions on both shores, Ortaköy Mosque, Rumeli Fortress and the Maiden’s Tower; longer tours can go as far as the Black Sea mouth of the Bosphorus or the Princes’ Islands. You can write the places you would like to see in the note on your booking request."
+      },
+      "hours": {
+        "q": "At what times of day can I take the tour?",
+        "known": "This boat operates between {start} and {end}; you choose the start and end time when booking.",
+        "unknown": "For hourly rentals, you choose the start and end time when booking.",
+        "best": "Summer evenings are the best time for sunset and dinner tours; in winter, daytime tours are more comfortable."
+      },
+      "people": {
+        "q": "How many of us can come on board? Do children count?",
+        "known": "This boat takes up to {count, plural, one {# guest} other {# guests}}.",
+        "dining": "This boat takes up to {count, plural, one {# guest} other {# guests}}; up to {dining, plural, one {# person} other {# people}} can eat at the table.",
+        "unknown": "The maximum number of guests is at the top of the listing.",
+        "children": "Babies and children count as guests too; for safety, the boat’s capacity cannot be exceeded."
+      },
+      "events": {
+        "q": "Can I arrange something like a birthday or a marriage proposal?",
+        "packages": "{count, plural, one {The captain’s package} other {The captain’s packages}} can be chosen when booking.",
+        "text": "You can message the captain with requests such as decorations, a cake, music or a photographer; the captain tells you the price of paid services."
+      },
+      "food": {
+        "q": "Can I bring food and drinks?",
+        "unknown": "The rules on food, drinks and alcohol are in the Boat rules section of the listing.",
+        "menus": "{count, plural, one {The captain’s menu} other {The captain’s menus}} can be chosen when booking; the cost is added to the total price."
+      },
+      "included": {
+        "q": "What is included in the price?",
+        "where": "What is included and the extras are listed one by one in the Price and terms section.",
+        "feeYes": "A separate service fee is charged on this boat.",
+        "feeNo": "There is no service fee on this boat.",
+        "offers": "Menus, packages and additional services are charged separately; the ones you choose are added to the total in your booking summary."
+      },
+      "payment": {
+        "q": "How and when do I pay?",
+        "split": "On this listing, 20% is paid through AhoyBoat after approval and the remaining 80% is paid to the captain on board.",
+        "splitMethods": "On this listing, 20% is paid through AhoyBoat after approval and the remaining 80% is paid to the captain on board ({methods}).",
+        "full": "On this listing, the full amount is paid through AhoyBoat after approval; nothing is paid on board."
+      },
+      "cancel": {
+        "q": "What happens if I cancel or the weather turns bad?",
+        "weather": "If the tour cannot take place because of wind or rain, you can agree a new day or time with the captain; if you cannot agree, you can write to the AhoyBoat support team."
+      },
+      "extend": {
+        "q": "Can I extend the tour while on board?",
+        "a": "If the boat is free for the following hours, you can agree with the captain to extend the tour. You agree the cost of the extra time with the captain."
+      },
+      "talk": {
+        "q": "Can I talk to the captain before booking?",
+        "a": "Yes. After signing in, you can use “Message the captain” to ask about your route, the boarding point or special requests; replies arrive in your Messages."
+      }
+    },
+    "coastal": {
+      "type": {
+        "q": "Should I choose a day trip or an overnight rental?",
+        "text": "On a day trip you leave the harbour in the morning, spend the day at sea swimming in the bays and return in the late afternoon. On an overnight rental you spend the nights on the boat, in a quiet bay or in a harbour.",
+        "options": "Options for this boat: {list}."
+      },
+      "transit": {
+        "q": "What is a transit log, and is it included in the price?",
+        "text": "A transit log is the official cruising document that reports the boat’s voyage and the people on board to the harbour master. In rentals it is usually a cost paid once per rental.",
+        "included": "The transit log is included in the price on this listing.",
+        "notIncluded": "The transit log is not included in the price on this listing; you agree the amount with the captain.",
+        "unknown": "The Price and terms section says whether it is included on this listing."
+      },
+      "times": {
+        "q": "What are the check-in and check-out times for overnight rentals?",
+        "in": "Captain’s note: check-in {in}.",
+        "inOut": "Captain’s note: check-in {in}; check-out {out}.",
+        "weekly": "Changeover day for weekly rentals: {day}.",
+        "text": "Check-in is usually in the afternoon and check-out on the morning of the last day; the captain sends you the exact times after approving your request."
+      },
+      "sleep": {
+        "q": "How many people can stay overnight? Is it the same as the daytime capacity?",
+        "day": "This boat takes up to {count, plural, one {# guest} other {# guests}} during the day.",
+        "night": "Up to {count, plural, one {# person} other {# people}} can stay overnight.",
+        "nightCabins": "Up to {count, plural, one {# person} other {# people}} can stay overnight in {cabins, plural, one {# cabin} other {# cabins}}.",
+        "cabins": "The boat has {cabins, plural, one {# cabin} other {# cabins}} for guests.",
+        "text": "The overnight capacity may be lower than the daytime capacity; the number of cabins and berths is in the boat details."
+      },
+      "children": {
+        "q": "Do children count towards the capacity?",
+        "a": "Yes. Babies and children count towards both the daytime and the overnight capacity; for safety, the boat’s capacity cannot be exceeded. It is a good idea to let the captain know in advance if you need something like a child’s life jacket."
+      },
+      "fuel": {
+        "q": "Is fuel included in the price?",
+        "text": "Fuel consumption depends on the time under engine and the route; for long routes it is a good idea to talk to the captain in advance."
+      },
+      "route": {
+        "q": "How can I plan my route?",
+        "from": "You decide the route with a captain who knows the area and the wind well. Day trips from {place} visit the nearby bays; on longer rentals, the number of stops grows with the duration.",
+        "fromHarbour": "You decide the route with a captain who knows the area and the wind well. Day trips from the departure harbour visit the nearby bays; on longer rentals, the number of stops grows with the duration.",
+        "note": "You can write the bays you would like to see in the note on your booking request."
+      },
+      "min": {
+        "q": "What is the minimum rental period?",
+        "unknown": "The minimum set by the captain is in the Price and terms section of the listing.",
+        "text": "Day trips are rented for a single day; for overnight rentals, the minimum depends on the boat."
+      },
+      "crew": {
+        "q": "Is there a captain and crew on board?",
+        "count": "This boat has a crew of {count}.",
+        "text": "When you rent with a captain, the captain sails the boat and you enjoy the day.",
+        "bareboat": "This boat can also be rented without a captain (bareboat); you need a valid skipper’s licence for this."
+      },
+      "payment": {
+        "q": "How can I pay for my booking?",
+        "deposit": "On this listing, you pay a {percent}% deposit after approval and the rest when the captain asks for it; if you prefer, you can pay the full amount after approval.",
+        "full": "On this listing, the full amount is paid after approval."
+      },
+      "extras": {
+        "q": "How do I pay for additional services and extras?",
+        "list": "The prices of the extras on this listing (e.g. {list}) are in the Price and terms section.",
+        "unknown": "The extras offered on the boat are in the Price and terms section of the listing.",
+        "text": "You can write the extras you want in the note on your booking request or message the captain; you agree the payment with the captain."
+      },
+      "cancelWeather": "If the wind or sea is not suitable for sailing, the captain puts safety first and may change the route or suggest moving the date. If you cannot agree, you can write to the AhoyBoat support team."
+    }
+  },
+  "checkout": {
+    "meta": {
+      "title": "Complete your booking — AhoyBoat"
+    },
+    "title": "Booking request",
+    "stepsLabel": "Booking steps",
+    "steps": {
+      "extras": {
+        "label": "Extras",
+        "title": "Add extras to your tour"
+      },
+      "info": {
+        "label": "Your details",
+        "title": "Enter your details"
+      },
+      "pay": {
+        "label": "Payment and confirmation",
+        "title": "Choose how to pay and confirm"
+      }
+    },
+    "backToListing": "Back to the listing",
+    "back": "Back",
+    "continue": "Continue",
+    "send": "Send booking request",
+    "sending": "Sending…",
+    "save": "Save",
+    "guests": "{count, plural, one {# guest} other {# guests}}",
+    "errors": {
+      "trip": "Choose a date to continue.",
+      "name": "Your full name must be at least 2 characters.",
+      "email": "Enter a valid e-mail address.",
+      "phone": "Enter a valid phone number.",
+      "agree": "You need to accept the terms to continue.",
+      "network": "There was a connection error. Please try again.",
+      "failed": "Your booking request could not be sent. Please try again.",
+      "taken": "There is already a booking for these dates. Choose another date.",
+      "openRequests": "You already have pending requests. You can send a new one after the captain replies.",
+      "capacity": "The number of guests is above this boat’s capacity.",
+      "rentalType": "This boat does not offer the rental type you chose.",
+      "rateLimit": "Too many attempts. Please try again a little later."
+    },
+    "summary": {
+      "title": "Booking summary",
+      "dateTime": "Date and time",
+      "dates": "Dates",
+      "noDate": "No date chosen",
+      "changeDate": "Change the date",
+      "chooseDate": "Choose a date",
+      "change": "Change",
+      "guests": "Guests",
+      "changeGuests": "Change the number of guests",
+      "extras": "{count, plural, one {# extra} other {# extras}}",
+      "breakdown": "Price breakdown",
+      "total": "Total ({currency})",
+      "totalRich": "Total <u>{currency}</u>",
+      "today": "Due today",
+      "serviceFee": "Service fee",
+      "separately": "Paid separately",
+      "afterApproval": "After the captain’s approval ({percent}% deposit)",
+      "onBoard": "To the captain on board",
+      "rest": "Remaining amount",
+      "note": "The final amount is confirmed with the captain’s approval. Extras and fuel are stated separately."
+    },
+    "extras": {
+      "intro": "You can add a menu, a package or an extra service to your tour. The captain states the final amount when approving.",
+      "none": "There are no extras to choose in advance on this boat. If you have a special request, you can write to the captain in the next step.",
+      "menus": "Food menus",
+      "packages": "Packages",
+      "extras": "Extra services",
+      "more": "See what is included",
+      "moreOf": "{name}: see what is included",
+      "units": {
+        "person": "per person",
+        "booking": "per booking",
+        "hour": "per hour"
+      }
+    },
+    "info": {
+      "contact": "Your contact details",
+      "login": "Have an account? <b>Sign in</b> — your details are filled in and you can follow your booking.",
+      "name": "Full name",
+      "namePlaceholder": "As on your ID",
+      "email": "E-mail",
+      "emailPlaceholder": "name@example.com",
+      "phone": "Phone (optional)",
+      "phonePlaceholder": "+44 7xxx xxxxxx",
+      "messageTitle": "Your message to the captain (optional)",
+      "messageHint": "Share what the captain should know about your trip and route.",
+      "message": "Your message to the captain",
+      "messagePlaceholder": "Hello {name}! My preferred route, a celebration or special requests…"
+    },
+    "pay": {
+      "when": "When will you pay?",
+      "whenLabel": "Payment time",
+      "full": "Pay {amount} after approval",
+      "fullNoAmount": "Pay the full amount after approval",
+      "fullText": "You pay the full amount once the captain approves your request.",
+      "fullTextIstanbul": "You pay the full amount through AhoyBoat once the captain approves your request. Nothing is paid on board.",
+      "split": "Pay part after approval and the rest later",
+      "splitIstanbul": "Set aside {percent}% now, pay {rest}% on board",
+      "splitText": "You pay {amount} ({percent}%) after approval and the remaining {rest} when the captain asks for it. There is no extra charge.",
+      "splitTextNoAmount": "A {percent}% deposit after approval, the rest later. There is no extra charge.",
+      "splitTextIstanbul": "You pay {amount} through AhoyBoat after approval and the remaining {rest} to the captain on board.",
+      "splitTextIstanbulNoAmount": "You pay {percent}% through AhoyBoat after approval and the remaining {rest}% to the captain on board.",
+      "how": "How will you pay?",
+      "howLabel": "Payment method",
+      "card": {
+        "title": "Credit or debit card",
+        "text": "You pay by card after the captain’s approval.",
+        "done": "After approval, you complete your payment by card."
+      },
+      "transfer": {
+        "title": "Bank transfer",
+        "text": "You pay by bank transfer after the captain’s approval.",
+        "done": "After approval, you complete your payment by bank transfer."
+      },
+      "reassure": "You pay nothing today and no card details are asked for. Once the captain approves, we contact you about the payment step.",
+      "agree": "I have read and accept the booking terms, the cancellation policy and the boat rules."
+    },
+    "rules": {
+      "title": "Boat rules",
+      "cancellation": "{policy}: {text}",
+      "cancellationOnly": "The “{policy}” policy applies.",
+      "schedule": "Check-in {in}, check-out {out}.",
+      "petsYes": "Pets are welcome.",
+      "petsNote": "Pets are welcome ({note}).",
+      "petsNo": "Pets are not allowed.",
+      "allowed": "{rule}: allowed.",
+      "notAllowed": "{rule}: not allowed."
+    },
+    "notes": {
+      "cashback": "This booking comes with up to 10% cashback.",
+      "noCharge": "No payment is taken before the captain approves. <a>How does it work?</a>"
+    },
+    "done": {
+      "title": "Your request was sent to {name}",
+      "text": "Once the captain approves, we will contact you at <b>{email}</b>. You have not been charged at this stage.",
+      "sent": "Request sent",
+      "approval": "Captain’s approval",
+      "approvalText": "You will get an e-mail when the captain approves your request.",
+      "payment": "Payment",
+      "sail": "Set sail",
+      "sailText": "Meet your captain at the marina at check-in time.",
+      "toBookings": "Go to my bookings",
+      "toBoats": "Browse other boats"
+    }
+  },
+  "offers": {
+    "items": {
+      "hos-geldin-kokteyli": "Welcome cocktail",
+      "cips": "Crisps",
+      "karisik-cerez": "Mixed nuts and snacks",
+      "krudite": "Crudités",
+      "ordovr-tabagi": "Hors d’oeuvre plate",
+      "kisir": "Kısır (bulgur salad)",
+      "patates-salatasi": "Potato salad",
+      "acili-ezme": "Acılı ezme (spicy tomato dip)",
+      "saksuka": "Şakşuka (fried aubergine in tomato sauce)",
+      "havuc-tarator": "Carrot tarator (with yoghurt)",
+      "haydari": "Haydari (herbed yoghurt dip)",
+      "domates-sogus": "Sliced tomatoes",
+      "salatalik-sogus": "Sliced cucumbers",
+      "ana-yemek": "Main course",
+      "tereyagli-pilav-esliginde-tavuk-izgara-kofte-izgara-ya-da-mevsim-baligi-izgara": "Grilled chicken, grilled meatballs or grilled seasonal fish, with buttered rice",
+      "icecek": "Drinks",
+      "sinirsiz-alkolsuz-icecek": "Unlimited soft drinks",
+      "mezeler": "Mezes",
+      "suzme-yogurt": "Strained yoghurt",
+      "humus": "Hummus",
+      "ara-sicaklar": "Hot starters",
+      "sigara-boregi": "Sigara böreği (fried cheese rolls)",
+      "patates-kizartmasi": "Chips",
+      "salata": "Salad",
+      "mevsim-salatasi": "Seasonal salad",
+      "levrek-izgara": "Grilled sea bass",
+      "tatli": "Dessert",
+      "meyve-tabagi": "Fruit plate",
+      "alkolsuz-icecekler": "Soft drinks",
+      "iftariyelikler": "Iftar appetisers",
+      "ekmek-ve-pide-cesitleri": "Selection of bread and pide",
+      "beyaz-peynir": "White cheese",
+      "burgu-peynir": "Twisted string cheese",
+      "pastirma": "Pastırma (cured beef)",
+      "hurma": "Dates",
+      "corba": "Soup",
+      "suzme-mercimek-corbasi-ya-da-dugun-corbasi": "Lentil soup or wedding soup",
+      "ara-sicak": "Hot starter",
+      "pastirmali-pacanga-boregi": "Paçanga böreği (pastry with pastırma)",
+      "zeytinyagli-yaprak-sarma": "Stuffed vine leaves in olive oil",
+      "mevsim-salatasi-kisi-basi": "Seasonal salad (per person)",
+      "hunkar-begendi-ya-da-coban-kavurma": "Hünkar beğendi (lamb on aubergine purée) or çoban kavurma (sautéed lamb)",
+      "mevsim-meyveleri-ya-da-turk-tatlilari": "Seasonal fruit or Turkish desserts",
+      "sinirsiz-cay-ve-mesrubat": "Unlimited tea and soft drinks",
+      "kokteyl": "Cocktail",
+      "kuruyemis": "Nuts",
+      "mitite-kofte": "Mini meatballs",
+      "nugget": "Nuggets",
+      "meyve-tabagi-masalara-serpme": "Fruit plate (shared at the table)",
+      "karisik-izgara-tavuk-ve-kofte": "Mixed grill (chicken and meatballs)",
+      "mevsim-baligi-izgara": "Grilled seasonal fish",
+      "tavuk-izgara": "Grilled chicken",
+      "dana-antrikot": "Beef entrecôte",
+      "cerez": "Snack mix",
+      "paket-icerigi": "What is included",
+      "bogaz-da-lazer-gosterisi-volkanlar-esliginde": "Laser show on the Bosphorus (with fountain fireworks)",
+      "masa-ve-balon-susleme": "Table and balloon decoration",
+      "fotograf-ve-video-cekimi-en-fazla-2-saat": "Photo and video shoot (up to 2 hours)",
+      "volkanli-karsilama-seremonisi": "Welcome ceremony with fountain fireworks",
+      "gul-buketi": "Bouquet of roses",
+      "bride-to-be-balonlari": "Bride To Be balloons"
+    },
+    "notes": {
+      "klasik-yemek-menu": "You tell the captain your choice of main course after booking. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "luks-balik-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "luks-iftar-menu": "You tell the captain your choice of main course after booking. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "serpme-kahvalti": "The breakfast selection may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "klasik-kokteyl-menu": "If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "karisik-izgara-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "mevsim-baligi-izgara-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "tavuk-izgara-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "dana-antrikot-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "kokteyl-menu": "If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "ekonomik-kokteyl-menu": "If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "luks-kokteyl-menu": "If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "luks-evlilik-teklifi-paketi": "After booking, you agree the text for the laser show (usually 1–3 sentences) with the captain. The show is held on the Bosphorus Bridge or the Fatih Sultan Mehmet Bridge, depending on availability.",
+      "klasik-evlilik-teklifi-paketi": "After booking, you agree the text for the laser show (usually 1–3 sentences) with the captain. The show is held on the Bosphorus Bridge or the Fatih Sultan Mehmet Bridge, depending on availability.",
+      "ekonomik-evlilik-teklifi-paketi": "After booking, you agree the text for the laser show (usually 1–3 sentences) with the captain. The show is held on the Bosphorus Bridge or the Fatih Sultan Mehmet Bridge, depending on availability.",
+      "bekarliga-veda-susleme-paketi": "You discuss the details of the decoration with the captain after booking. If you would like a different decoration, its price is agreed separately."
+    }
+  },
+  "bookings": {
+    "metaTitle": "My bookings | AhoyBoat",
+    "title": "My bookings",
+    "signIn": "Sign in to see your booking requests and confirmed bookings.",
+    "loading": "Loading your bookings",
+    "emptyTitle": "You have no bookings yet",
+    "emptyText": "When you choose a boat and your dates, your request appears here and you can follow the captain’s reply.",
+    "explore": "Explore boats",
+    "upcoming": "Upcoming",
+    "noUpcoming": "You have no upcoming bookings",
+    "noUpcomingText": "Make the sea your next plan; have a look at the boats.",
+    "past": "Past",
+    "ended": "Cancelled and declined",
+    "guests": "{count, plural, one {# guest} other {# guests}}",
+    "total": "Total {amount}",
+    "pricePending": "The price is confirmed once the captain approves",
+    "captainNote": "Captain’s note: “{note}”",
+    "messages": "Messages",
+    "viewListing": "View listing",
+    "unanswered": "No reply",
+    "unknown": "Status unknown",
+    "types": {
+      "HOURLY": "Hourly",
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "STAY": "Overnight"
+    },
+    "status": {
+      "PENDING": {
+        "label": "Awaiting approval",
+        "title": "Waiting for the captain’s reply",
+        "text": "Your request was sent to the captain. Once the captain approves, we contact you about the payment step."
+      },
+      "APPROVED": {
+        "label": "Approved",
+        "title": "Your request was approved",
+        "text": "The captain approved your dates. We will contact you about the payment step."
+      },
+      "REJECTED": {
+        "label": "Declined",
+        "title": "Your request was declined",
+        "text": "The captain could not accept your request for these dates. You can send a new request for other dates or similar boats."
+      },
+      "CANCELLED": {
+        "label": "Cancelled",
+        "title": "The booking was cancelled",
+        "text": "This booking was cancelled."
+      },
+      "COMPLETED": {
+        "label": "Completed",
+        "title": "Your trip is complete",
+        "text": "This booking is complete."
+      }
+    }
+  },
+  "inbox": {
+    "metaTitle": "Messages | AhoyBoat",
+    "title": "Messages",
+    "signIn": "Sign in to see your conversations with captains and your booking requests.",
+    "emptyTitle": "You have no messages yet",
+    "emptyText": "When you ask a question with “Message the captain” on a listing or send a booking request, your conversations appear here.",
+    "explore": "Explore boats",
+    "filters": {
+      "all": "All",
+      "booking": "Bookings",
+      "inquiry": "Questions"
+    },
+    "list": "Conversations",
+    "filter": "Filter conversations",
+    "loadError": "Your messages could not be loaded.",
+    "retry": "Try again",
+    "noneInFilter": "There are no conversations in this filter.",
+    "requestSent": "Booking request sent",
+    "newConversation": "New conversation",
+    "question": "Question",
+    "questionIn": "Question · {city}",
+    "thread": "Conversation",
+    "pickTitle": "Choose a conversation",
+    "pickText": "Your conversations with captains and the details of your booking requests open here.",
+    "details": "Conversation details",
+    "openError": "The conversation could not be opened. Refresh the page and try again.",
+    "sendError": "Your message could not be sent. Please try again.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "captain": "Captain: {name}",
+    "beforeBooking": "Question before booking",
+    "back": "Back to conversations",
+    "hideDetails": "Hide details",
+    "showDetails": "Show details",
+    "detailsButton": "Details",
+    "loading": "Loading…",
+    "noMessages": "There are no messages yet. You can start the conversation by writing your question to the captain.",
+    "awaiting": "Your message was sent to the captain. The reply will appear here.",
+    "write": "Write a message",
+    "send": "Send",
+    "left": "{count, plural, one {# character} other {# characters}} left",
+    "panel": {
+      "back": "Back to the conversation",
+      "title": "Details",
+      "close": "Close details",
+      "offline": "This listing is not published right now.",
+      "viewListing": "View listing",
+      "similar": "See similar boats",
+      "noRequest": "You have no booking request yet",
+      "noRequestText": "When you choose your dates and send a request, the captain’s reply and your booking details appear here.",
+      "chooseDate": "Choose a date",
+      "booking": "Your booking details",
+      "date": "Date",
+      "time": "Time",
+      "start": "Start",
+      "end": "End",
+      "guest": "Guests",
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "rental": "Rental",
+      "requested": "Requested on",
+      "price": "Price",
+      "total": "Total",
+      "pricePending": "The total price is confirmed once the captain approves your request.",
+      "priceAsk": "You can write to the captain in this conversation about the price.",
+      "cancellation": "Cancellation policy",
+      "cancellationText": "<b>{policy}.</b> The captain’s cancellation policy applies. You can ask the captain for details in this conversation.",
+      "help": "Need help?",
+      "whatsapp": "WhatsApp support line",
+      "phone": "Call centre",
+      "previousPhoto": "Previous photo",
+      "nextPhoto": "Next photo"
+    }
+  },
+  "account": {
+    "signIn": "Sign in",
+    "loading": "Loading",
+    "title": "Account settings",
+    "gate": "Sign in to manage your personal details and account settings.",
+    "metaTitle": "Account settings | AhoyBoat",
+    "guest": "Guest",
+    "memberSince": "Member since {date}",
+    "signOut": "Sign out",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "add": "Add",
+    "unset": "Not added",
+    "save": "Save",
+    "saving": "Saving…",
+    "sending": "Sending…",
+    "and": "and",
+    "errors": {
+      "samePassword": "Your new password must be different from the old one.",
+      "shortPassword": "The password is too short. Choose a longer one.",
+      "weakPassword": "This password is easy to guess. Choose a stronger one.",
+      "reauth": "For your security, you need to verify your identity again. We can send a password reset link to your e-mail.",
+      "rateLimit": "Too many attempts. Please try again a little later.",
+      "captcha": "The security check did not pass. Complete it and try again.",
+      "session": "Your session has expired. Please sign in again.",
+      "network": "We could not connect. Check your internet connection and try again.",
+      "failed": "Your change could not be saved. Please try again."
+    },
+    "personal": {
+      "metaTitle": "Personal details | AhoyBoat",
+      "title": "Personal details",
+      "name": "Full name",
+      "nameText": "Write it as on your ID. Captains see this name in your conversations and it is filled in on the booking form.",
+      "nameSaved": "Your name was updated",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "nameMissing": "Enter your first name.",
+      "email": "E-mail address",
+      "emailHint": "Your bookings and messages are linked to this address, so it cannot be changed here. If you need to change it, write to our <a>WhatsApp support line</a>.",
+      "phone": "Phone number",
+      "phoneText": "It is filled in when you send a booking request; the captain can reach you on this number about your request.",
+      "phoneRemoved": "Your phone number was removed",
+      "phoneSaved": "Your phone number was saved",
+      "phoneInvalid": "Enter a valid phone number.",
+      "dial": "Country code",
+      "removePhone": "Remove number",
+      "whyTitle": "What are these details for?",
+      "whyText": "We fill in the booking form for you, so you do not have to write your details again when you send a request.",
+      "seesTitle": "What does the captain see?",
+      "seesText": "When you message a captain, they see your name and e-mail address. When you send a booking request, your phone number is also shared with that boat’s captain."
+    },
+    "countries": {
+      "TR": "Türkiye",
+      "DE": "Germany",
+      "GB": "United Kingdom",
+      "NL": "Netherlands",
+      "FR": "France",
+      "IT": "Italy",
+      "CH": "Switzerland",
+      "AT": "Austria",
+      "BE": "Belgium",
+      "SE": "Sweden",
+      "GR": "Greece",
+      "RU": "Russia",
+      "UA": "Ukraine",
+      "AE": "United Arab Emirates",
+      "US": "USA / Canada"
+    },
+    "security": {
+      "metaTitle": "Sign-in and security | AhoyBoat",
+      "title": "Sign-in and security",
+      "saved": "Your password was updated",
+      "recoveryTitle": "Set your new password",
+      "recoveryText": "You signed in with a password reset link. Choose a new password now to secure your account.",
+      "signInGroup": "Sign-in",
+      "password": "Password",
+      "passwordHint": "You sign in with your e-mail address and password.",
+      "socialHint": "You sign in with {list}. You can also set a password to sign in with your e-mail.",
+      "update": "Update",
+      "set": "Set a password",
+      "passwordText": "At least {count} characters. Choose a password you do not use on other sites.",
+      "linked": "Linked accounts",
+      "linkedHint": "You can also sign in with these accounts.",
+      "sessions": "Sessions",
+      "signOutAll": "Sign out of all devices",
+      "signOutAllHint": "Ends your sessions in every browser and device where your account is open.",
+      "signOutAllText": "You will be signed out everywhere your account is open, including this device. Do you want to continue?",
+      "signingOut": "Signing out…",
+      "account": "Account",
+      "close": "Close your account",
+      "closeHint": "If you want your account and personal data deleted, write to our <a>WhatsApp support line</a>.",
+      "tooShort": "Your password must be at least {count} characters.",
+      "mismatch": "The passwords do not match.",
+      "resetSent": "We sent a password reset link to {email}. When you click it, you can set your new password here.",
+      "newPassword": "New password",
+      "repeat": "New password (again)",
+      "hide": "Hide password",
+      "show": "Show password",
+      "sendReset": "Send reset link",
+      "updatePassword": "Update password"
+    },
+    "notifications": {
+      "metaTitle": "Notifications | AhoyBoat",
+      "title": "Notifications",
+      "on": "Your permission was saved",
+      "off": "Your permission was withdrawn",
+      "group": "Campaigns and offers",
+      "text": "Give permission if you would like to hear about new experiences, boat offers and campaigns. You can withdraw it here at any time.",
+      "email": "E-mail",
+      "sms": "SMS",
+      "smsHint": "For SMS, <a>add your phone number</a> first.",
+      "changed": "Last changed: {date}"
+    }
+  },
+  "favorites": {
+    "metaTitle": "Wishlist | AhoyBoat",
+    "title": "Wishlist",
+    "signIn": "Sign in to save the boats you like and see them on every device.",
+    "count": "You saved {count, plural, one {# boat} other {# boats}}",
+    "loading": "Loading your wishlist",
+    "goneTitle": "The boats you saved cannot be shown right now",
+    "goneText": "The listings may have been taken down. You can browse similar boats and add new ones to your wishlist.",
+    "emptyTitle": "Your wishlist is empty",
+    "emptyText": "Tap the heart on boats you like and see them all here, on every device.",
+    "explore": "Explore boats",
+    "hidden": "{count, plural, one {# boat on your wishlist is} other {# boats on your wishlist are}} not published right now, so not shown here."
+  },
+  "experience": {
+    "metaTitle": "Experiences — AhoyBoat",
+    "metaDescription": "Social life at sea: boat tours, sunsets, diving, water sports, lessons and workshops. Choose the sea experience that suits you.",
+    "groupMetaTitle": "{name} — AhoyBoat experiences",
+    "notFoundTitle": "Experience not found — AhoyBoat",
+    "title": "Experiences",
+    "experience": "Experience",
+    "crumbs": "Breadcrumb",
+    "home": "Home",
+    "sample": "Sample experience",
+    "and": "and",
+    "freeCancellation": "Free cancellation",
+    "all": {
+      "label": "All experiences",
+      "desc": "Every side of social life at sea in one place, from tours to workshops."
+    },
+    "types": {
+      "gunluk-turlar": {
+        "label": "Day boat tours",
+        "desc": "Boat tours where you spend the day on deck instead of on land."
+      },
+      "gun-batimi": {
+        "label": "Sunset tours",
+        "desc": "Evening tours where you end the day on deck."
+      },
+      "dalis-snorkel": {
+        "label": "Diving and snorkelling",
+        "desc": "Snorkelling tours and guided dives."
+      },
+      "su-sporlari": {
+        "label": "Water sports",
+        "desc": "Active time on the water, such as jet skiing, SUP and canoeing."
+      },
+      "balik-turlari": {
+        "label": "Fishing trips",
+        "desc": "Fishing experiences where you take your line and head out with the captain."
+      },
+      "ozel-deneyimler": {
+        "label": "Private boat experiences",
+        "desc": "Private programmes that keep the boat for you and your group only."
+      },
+      "dersler": {
+        "label": "Lessons and workshops",
+        "desc": "Sailing, diving or fishing: the first lesson of a new interest."
+      },
+      "diger": {
+        "label": "Other experiences",
+        "desc": "Sea experiences outside these types."
+      }
+    },
+    "groups": {
+      "ozel-tekne": {
+        "label": "Private boat",
+        "desc": "Private programmes with a captain that keep the boat for you and your group only."
+      },
+      "geziler": {
+        "label": "Tours",
+        "desc": "Day boat tours, sunset tours and fishing trips."
+      },
+      "aktiviteler": {
+        "label": "Activities",
+        "desc": "Diving, snorkelling, water sports, lessons and workshops."
+      }
+    },
+    "categories": {
+      "BOAT_TOUR": "Boat tour",
+      "WATER_SPORTS": "Water sports",
+      "FISHING": "Fishing",
+      "DIVING_SNORKELING": "Diving / Snorkelling",
+      "SUNSET_CRUISE": "Sunset tour",
+      "PRIVATE_CHARTER_EXPERIENCE": "Private charter",
+      "WORKSHOP_CLASS": "Workshop / Lesson",
+      "OTHER": "Other"
+    },
+    "productTypes": {
+      "TOUR": "Tour",
+      "ACTIVITY": "Activity",
+      "TRANSFER": "Transfer",
+      "TICKET": "Ticket"
+    },
+    "difficulty": {
+      "EASY": "Easy",
+      "MEDIUM": "Medium",
+      "HARD": "Hard",
+      "EXPERT": "Expert"
+    },
+    "tickets": {
+      "mobile": "Mobile ticket",
+      "printed": "Printed ticket",
+      "both": "Mobile or printed ticket"
+    },
+    "duration": {
+      "none": "Duration not stated",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "minutes": "{count} min"
+    },
+    "unit": {
+      "person": "per person",
+      "group": "per group"
+    },
+    "cancellation": {
+      "title": {
+        "FREE_24H": "Free cancellation up to 24 hours before",
+        "FREE_48H": "Free cancellation up to 48 hours before",
+        "NON_REFUNDABLE": "Non-refundable",
+        "CUSTOM": "Special policy"
+      },
+      "captain": "The captain’s cancellation policy",
+      "text": {
+        "FREE_24H": "You can cancel free of charge up to 24 hours before the experience starts.",
+        "FREE_48H": "You can cancel free of charge up to 48 hours before the experience starts.",
+        "NON_REFUNDABLE": "There is no refund if you cancel this experience.",
+        "CUSTOM": "You can ask the captain about the cancellation terms."
+      },
+      "last24": "Within the last 24 hours",
+      "oneDay": "Up to 1 day (24 hours) before",
+      "days": "Up to {count} days before"
+    },
+    "pickup": {
+      "card": "Hotel pickup",
+      "fee": "extra fee {amount}",
+      "free": "free of charge"
+    },
+    "estimate": {
+      "group": "Group price",
+      "adults": "{count, plural, one {# adult} other {# adults}} × {price}",
+      "children": "{count, plural, one {# child} other {# children}} × {price}"
+    },
+    "card": {
+      "from": "From",
+      "ask": "Contact us for the price"
+    },
+    "guarantee": {
+      "word": "safe",
+      "label": "ahoy! safe",
+      "title": "Set sail with peace of mind.",
+      "text": "Verified captains, insured boats and 24/7 support keep your booking safe from start to finish. <a>Why AhoyBoat?</a>"
+    },
+    "gallery": {
+      "empty": "No photos have been added for this experience yet.",
+      "enlarge": "Enlarge photo ({index} / {count})",
+      "all": "View all",
+      "label": "Photo gallery",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "photo": "{title} — photo {index}"
+    },
+    "list": {
+      "headings": "Experience headings",
+      "count": "{count, plural, one {# experience} other {# experiences}}",
+      "none": "None yet",
+      "emptyTitle": "There are no experiences under this heading yet",
+      "emptyText": "{desc} When a new experience is published under this heading, you will see it here.",
+      "showAll": "See all experiences",
+      "previousFilters": "Previous filters",
+      "nextFilters": "Next filters",
+      "chips": "Types and filters",
+      "filters": "Filters",
+      "remove": "Remove",
+      "guests": "{count}+ people",
+      "resultsFor": "<b>{count}</b> {count, plural, one {result} other {results}} for “{query}”",
+      "results": "<b>{count}</b> {count, plural, one {result} other {results}}: {scope}",
+      "sortBy": "Sort: <b>{sort}</b>",
+      "sort": "Sort order",
+      "sorts": {
+        "recommended": "Recommended",
+        "price-asc": "Price: low to high",
+        "price-desc": "Price: high to low",
+        "duration": "Duration: short to long"
+      },
+      "durations": {
+        "all": "Any duration",
+        "short": "Up to 3 hours",
+        "half": "3–6 hours",
+        "long": "Over 6 hours"
+      },
+      "noMatchQuery": "No experiences found for “{query}”",
+      "noMatch": "No experiences match your filters",
+      "noMatchText": "You can try fewer filters or a different search.",
+      "clearFilters": "Clear filters",
+      "captain": "<b>Do you organise an experience at sea?</b> Add your tour, workshop or event in the Captain Panel; once approved, it is listed here.",
+      "captainLink": "Go to the Captain Panel",
+      "duration": "Duration",
+      "price": "Price range",
+      "people": "Number of people",
+      "freeHint": "Free cancellation up to 24 or 48 hours before",
+      "clear": "Clear",
+      "show": "{count, plural, one {Show # experience} other {Show # experiences}}"
+    },
+    "booking": {
+      "label": "Booking",
+      "seasonPrice": "{season} price",
+      "dayPrice": "Price for the day you chose",
+      "from": "Starting price",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "adultsX": "Adults x {adults}",
+      "partyX": "Adults x {adults}, Children x {children}",
+      "adults": "{adults, plural, one {# adult} other {# adults}}",
+      "party": "{adults, plural, one {# adult} other {# adults}}, {children, plural, one {# child} other {# children}}",
+      "participants": "Number of participants",
+      "adult": "Adults",
+      "child": "Children",
+      "peopleCount": "Number of people",
+      "decrease": "Decrease: {label}",
+      "increase": "Increase: {label}",
+      "age": "Age {age} and over",
+      "childDiscount": "{percent}% off",
+      "max": "Up to {max, plural, one {# person} other {# people}}.",
+      "maxMin": "Up to {max} people · runs with at least {min}.",
+      "done": "Done",
+      "chooseDate": "Choose a date",
+      "date": "Date",
+      "needDate": "Choose a date first to see availability.",
+      "chooseLanguage": "Choose a language",
+      "language": "Guide’s language",
+      "check": "Check availability",
+      "freeText": "You can cancel free of charge up to {hours} hours before the experience.",
+      "requestFirst": "Request first, pay later",
+      "requestFirstText": "You pay nothing when you send your request."
+    },
+    "detail": {
+      "sampleNote": "This is a <b>sample experience</b>: it shows how the experiences captains add in the Captain Panel will look, and it cannot be booked.",
+      "new": "New experience",
+      "share": "Share",
+      "shareHeading": "Share this experience",
+      "duration": "Duration: {duration}",
+      "startTimes": "Start time: {times}",
+      "startAsk": "You settle the start time in your request.",
+      "pickup": "Hotel pickup available",
+      "pickupAreas": "Hotels in certain areas",
+      "smallGroup": "Small group",
+      "groupSize": "Group size",
+      "range": "{min}–{max} people",
+      "upTo": "Up to {count, plural, one {# person} other {# people}}",
+      "age": "Participants aged {age} and over",
+      "level": "Difficulty level: {level}",
+      "toBring": "What to bring",
+      "notAllowed": "Not allowed",
+      "know": "Good to know",
+      "upToGroup": "{price} (up to {count, plural, one {# person} other {# people}})",
+      "childDiscount": "{percent}% off for children",
+      "pickupFee": "Hotel pickup: extra fee {amount}",
+      "pickupFree": "Hotel pickup: free of charge",
+      "meetingPoint": "Meeting point",
+      "pickupStep": "Hotel pickup (optional)",
+      "takes": "Takes {duration}",
+      "returnTime": "Estimated return",
+      "end": "End",
+      "sameEnd": "Ends at the starting point",
+      "highlights": "Highlights",
+      "description": "Full description",
+      "less": "Show less",
+      "more": "See more",
+      "video": "Watch the video",
+      "includes": "What is included",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "who": "Who can join?",
+      "important": "Important information",
+      "prices": "Prices",
+      "cancellation": "Cancellation policy",
+      "refundTable": "Refund table",
+      "cancelTime": "Time of cancellation",
+      "refund": "Refund",
+      "percent": "{percent}%",
+      "noRefund": "No refund",
+      "bookingInfo": "Booking details",
+      "required": "Required",
+      "optional": "Optional",
+      "options": "Options: {list}",
+      "ticket": "Ticket: {ticket}",
+      "route": "Meeting point and route",
+      "map": "Map of the meeting point: {title}",
+      "directions": "Get directions",
+      "similar": "You may also like",
+      "previous": "Previous experiences",
+      "next": "Next experiences",
+      "seeChoice": "See your choice"
+    },
+    "availability": {
+      "title": "Your choice",
+      "change": "Change",
+      "guide": "Guide: {language}",
+      "meeting": "Meeting point: {place}",
+      "startTime": "Start time",
+      "pickup": "I would like hotel pickup",
+      "pickupAsk": "You can ask about the pickup areas in your request",
+      "until": "Free cancellation until {date}",
+      "late": "Free cancellation is no longer possible for the day you chose.",
+      "total": "Estimated total",
+      "season": "The {season} price applies.",
+      "pickupNote": "The hotel pickup fee ({amount}) is not included in this amount.",
+      "min": "This experience runs with at least {count} people.",
+      "send": "Send a request on WhatsApp",
+      "sampleNote": "This sample experience cannot be booked; for experiences added by captains, you send your request here.",
+      "note": "For now, we take requests through our WhatsApp support line. You do not pay anything yet.",
+      "fields": "Your request will also ask for these details",
+      "message": {
+        "intro": "Hello, I would like to send a booking request for the experience “{title}”.",
+        "date": "Date: {date}",
+        "people": "People: {who}",
+        "language": "Language: {language}",
+        "pickupYes": "Hotel pickup: yes, please",
+        "pickupNo": "Hotel pickup: no, thank you",
+        "total": "Estimated total: {amount}"
+      }
+    },
+    "values": {
+      "turkce": "Turkish",
+      "ingilizce": "English",
+      "almanca": "German",
+      "rusca": "Russian",
+      "fransizca": "French",
+      "ispanyolca": "Spanish",
+      "italyanca": "Italian",
+      "arapca": "Arabic",
+      "felemenkce": "Dutch",
+      "tekerlekli-sandalye-erisimi": "Wheelchair access",
+      "isitme-engelli-uyumlu": "Suitable for people with hearing loss",
+      "gorme-engelli-uyumlu": "Suitable for people with sight loss",
+      "bebek-arabasi-uygun": "Suitable for pushchairs",
+      "yasli-hareket-kisitli-uyumlu": "Suitable for older people and people with limited mobility",
+      "kaptan": "Captain",
+      "yakit": "Fuel",
+      "ekipman": "Equipment",
+      "sigorta": "Insurance",
+      "atistirmalik": "Snacks",
+      "su": "Water",
+      "ulasim": "Transport",
+      "ogle-yemegi": "Lunch",
+      "kisisel-harcamalar": "Personal expenses",
+      "bahsis": "Tips",
+      "gunes-kremi": "Sun cream",
+      "havlu": "Towel",
+      "yuzme-kiyafeti": "Swimwear",
+      "fotograf-makinesi": "Camera",
+      "evcil-hayvan": "Pets",
+      "cam-sise": "Glass bottles",
+      "sigara-ic-mekanda": "Smoking indoors",
+      "alkol": "Alcohol"
+    }
+  },
+  "cashback": {
+    "metaTitle": "AhoyBoat Cashback — 4% discount or 10% cashback",
+    "metaDescription": "On boat rentals and experiences the choice is yours: an instant 4% discount, or 10% cashback to use on your next booking.",
+    "perks": {
+      "noExtraFee": {
+        "title": "No extra fee",
+        "text": "You do not pay anything more."
+      },
+      "noApplicationNeeded": {
+        "title": "No application needed",
+        "text": "It is calculated automatically."
+      },
+      "bothIncluded": {
+        "title": "Both included",
+        "text": "Boats and experiences."
+      }
+    },
+    "promos": {
+      "sameCity": {
+        "title1": "The same city,",
+        "title2": "one more benefit.",
+        "cta": "Istanbul boats"
+      },
+      "rentBoat": {
+        "title1": "Rent your boat,",
+        "title2": "choose your benefit.",
+        "cta": "Explore boats"
+      },
+      "experiences": {
+        "title1": "Experiences are",
+        "title2": "included too.",
+        "cta": "See experiences"
+      }
+    },
+    "steps": {
+      "chooseBoatExperience": {
+        "title": "Choose your boat or experience",
+        "text": "Book through AhoyBoat. Both boat rentals and experiences are included."
+      },
+      "pickBenefit": {
+        "title": "Pick your benefit",
+        "text": "Choose the instant 4% discount if you want to pay less today, or 10% cashback if you want to save it for next time."
+      },
+      "useNextBooking": {
+        "title": "Use it on your next booking",
+        "text": "If you chose cashback, the amount is added to your balance once your payment is completed and the cancellation period has passed."
+      }
+    },
+    "terms": {
+      "noExtraFee": {
+        "title": "No extra fee",
+        "text": "You pay nothing extra for the discount or the cashback."
+      },
+      "noApplicationNeeded": {
+        "title": "No application needed",
+        "text": "It is calculated automatically on eligible bookings."
+      },
+      "completedBookings": {
+        "title": "For completed bookings",
+        "text": "Only for valid, completed bookings."
+      },
+      "ratesMayChange": {
+        "title": "Rates may change",
+        "text": "They may be updated depending on the campaign period and the partner."
+      }
+    },
+    "faq": {
+      "whenCashbackCredited": {
+        "q": "When is cashback credited?",
+        "a": "It is added to your balance on eligible bookings, after your booking has been paid in full and the cancellation period has passed."
+      },
+      "whatRatesDoThey": {
+        "q": "What are the rates, and do they change?",
+        "a": "At the moment the instant discount is 4%, and the cashback you can use on your next booking is 10%. Rates may be updated depending on the campaign period; you see the terms that apply when you book."
+      },
+      "whatHappensIfI": {
+        "q": "What happens if I cancel or make a change?",
+        "a": "Cancellation and partial refund rules depend on the partner’s cancellation policy; cashback is calculated only for valid, completed bookings."
+      },
+      "shouldIChooseDiscount": {
+        "q": "Should I choose the discount or the cashback?",
+        "a": "If you want to pay less today, the 4% discount may suit you better; if you plan to head out to sea again soon, the 10% cashback may. You use your cashback balance on your next eligible boat or experience booking."
+      }
+    },
+    "discountToday": "A discount today,",
+    "cashbackNextTime": "or cashback next time.",
+    "chooseBookingBenefitInstant": "You choose your booking benefit: an instant 4% discount, or 10% cashback to use on your next booking.",
+    "searchBoats": "Search boats",
+    "howMuchWouldI": "How much would I get?",
+    "boatsExperiencesSameChoice": "<b>On boats and on experiences</b>The same choice on both.",
+    "cashbackDetails": "Cashback details",
+    "whichOneSuits": "Which one suits you?",
+    "moveBookingAmountSee": "Move the booking amount and see what each option gives you, side by side.",
+    "chooseBenefitThreeSteps": "Choose your benefit <b>in three steps</b>",
+    "choosePickBenefitSave": "Choose, pick your benefit, and save it for next time if you like.",
+    "whereCanUse": "Where can you use it?",
+    "todaysPlanTomorrowsBenefit": "Today’s plan, tomorrow’s benefit",
+    "rentBoatJoinExperience": "Rent a boat or join an experience; you decide what form your benefit takes.",
+    "exploreBoats": "Explore boats",
+    "ahoyboatCashbackRatesTerms": "AhoyBoat Cashback rates and terms may change between campaign periods. The definitive rules are shown when you book and in your account agreement.",
+    "bookingAmount": "Booking amount",
+    "today": "Today",
+    "n4DiscountTakenStraight": "4% discount, taken straight off the amount you pay.",
+    "n": "or",
+    "nextBooking": "On your next booking",
+    "n10CashbackUseNext": "10% cashback, to use on your next eligible booking.",
+    "thisSampleCalculationExact": "This is a sample calculation. The exact rates and terms are shown when you book and in your account agreement.",
+    "options": {
+      "instantDiscount": {
+        "title": "Instant discount",
+        "label": "Amount you pay today"
+      },
+      "cashback": {
+        "title": "Cashback",
+        "label": "For your next booking"
+      }
+    },
+    "benefitChoiceSampleView": "Benefit choice, sample view",
+    "sampleView": "Sample view",
+    "chooseBenefit": "Choose your benefit",
+    "phoneTrip": "Boat rental"
+  },
+  "invite": {
+    "metaTitle": "Invite a friend | AhoyBoat",
+    "metaDescription": "Share your invite code and link with your friends; let your next get-together be at sea.",
+    "steps": {
+      "sendLink": {
+        "title": "Send your link",
+        "text": "Send your invite link or code to your friend by WhatsApp, text message or email."
+      },
+      "friendSignsUp": {
+        "title": "Your friend signs up",
+        "text": "When they come through the link and sign up, your invite is saved to their account; they do not need to do anything else."
+      },
+      "chooseWhereMeet": {
+        "title": "You choose where to meet",
+        "text": "Decide on a boat or an experience together, then book through AhoyBoat."
+      }
+    },
+    "faq": {
+      "thereRewardInvitingSomeone": {
+        "q": "Is there a reward for inviting someone?",
+        "a": "There is no reward linked to invites at the moment. Invites are saved to accounts; if we start an invite programme, we will announce it here."
+      },
+      "whereDoesMyInvite": {
+        "q": "Where does my invite code come from?",
+        "a": "The code belongs to your account and does not change; you see the same code every time you sign in. You do not need to change or renew it."
+      },
+      "canMyFriendUse": {
+        "q": "Can my friend use the code instead of the link?",
+        "a": "Yes. They only need to come to this page and enter the code; your invite is then saved to their account when they sign up."
+      },
+      "canIInviteSomeone": {
+        "q": "Can I invite someone who already has an account?",
+        "a": "Invites are saved only to newly opened accounts. You can still choose a boat and book together with a friend who already has an account."
+      }
+    },
+    "inviteFriendAhoyboat": "Invite a friend to AhoyBoat",
+    "letNextGetTogether": "Let your next get-together be at sea. Send your link; when your friends sign up, your invite is saved to their accounts.",
+    "inviteCodeLink": "Invite code and link",
+    "howDoesWork": "How does it work?",
+    "doHaveQuestion": "Do you have a question?",
+    "inviteCodeHas6": "An invite code has 6 characters; check the letters and numbers.",
+    "loading": "Loading",
+    "friendInvitedAhoyboat": "A friend invited you to AhoyBoat",
+    "inviteCode": "Invite code",
+    "whenSignUpThis": "When you sign up, this invite is saved to your account; you can follow your wishlist, messages and bookings in one place.",
+    "signUp": "Sign up",
+    "exploreBoats": "Explore boats",
+    "signUpSaveInvite": "Sign up to save your invite to your account.",
+    "signSeeInviteCode": "Sign in to see your invite code",
+    "everyMemberHasTheir": "Every member has their own invite code and link. Sign in or sign up for free and your code is ready straight away.",
+    "sign": "Sign in",
+    "n": "or",
+    "ifFriendGaveInvite": "If a friend gave you an invite code, enter it here",
+    "eGK7m2qx": "E.G. K7M2QX",
+    "apply": "Apply",
+    "signSeeInviteCode2": "Sign in to see your invite code.",
+    "inviteCode2": "Your invite code",
+    "copied": "Copied",
+    "copy": "Copy",
+    "inviteLink": "Your invite link",
+    "inviteSavedAccountsFriends": "Your invite is saved to the accounts of friends who sign up through your link.",
+    "shareLink": "Share your link",
+    "inviteFriend": "Invite a friend",
+    "boatRentalSeaExperiences": "Boat rental and sea experiences"
+  },
+  "about": {
+    "metaTitle": "About us — AhoyBoat",
+    "metaDescription": "Why does AhoyBoat exist? We see the sea as part of life and bring boat rental and sea experiences together in one hospitable ecosystem.",
+    "steps": {
+      "weChangingPerceptions": {
+        "title": "We are changing perceptions",
+        "text": "You do not have to own a boat or be on holiday to head out to sea."
+      },
+      "weAddingMoreChoice": {
+        "title": "We are adding more choice",
+        "text": "We make room for different tastes, budgets and expectations."
+      },
+      "weReducingUncertainty": {
+        "title": "We are reducing uncertainty",
+        "text": "We want you to have the price and terms in front of you before you decide."
+      },
+      "wePutGuestFirst": {
+        "title": "We put the guest first",
+        "text": "How you feel at sea matters to us at least as much as the route."
+      }
+    },
+    "proofs": {
+      "roomQuestions": {
+        "title": "Room for your questions",
+        "text": "You can ask the captain anything before you book."
+      },
+      "weDoNotLeave": {
+        "title": "We do not leave you on your own",
+        "text": "You can reach our support team if there is a problem."
+      }
+    },
+    "reasons": {
+      "seaEveryone": {
+        "title": "The sea is for everyone",
+        "text": "Whether you are an experienced sailor or it is your first time, there is a place for you here."
+      },
+      "hospitalitySea": {
+        "title": "Hospitality at sea",
+        "text": "We care that you are welcomed with attention and have a comfortable day."
+      },
+      "oneEcosystem": {
+        "title": "One ecosystem",
+        "text": "Boat rentals, tours, workshops and social events in one place."
+      },
+      "partEverydayLife": {
+        "title": "Part of everyday life",
+        "text": "The sea is not only for summer holidays; it can also be an evening after work or a weekend get-together."
+      },
+      "trustTransparency": {
+        "title": "Trust and transparency",
+        "text": "We review listings before they go live and ask for the terms to be written clearly."
+      },
+      "respectSea": {
+        "title": "Respect for the sea",
+        "text": "We support a boating culture that looks after the coast and marine life."
+      }
+    },
+    "captainTools": {
+      "createListing": {
+        "title": "Create your listing",
+        "text": "Present your boat or the experience you run, step by step."
+      },
+      "calendarPrice": {
+        "title": "Calendar and price",
+        "text": "Close the days you are not available and update your prices."
+      },
+      "requestsMessages": {
+        "title": "Requests and messages",
+        "text": "Answer booking requests and guest questions in one place."
+      },
+      "discounts": {
+        "title": "Discounts",
+        "text": "Set date- and time-based discounts for boats and experiences."
+      }
+    },
+    "faq": {
+      "whatAhoyboat": {
+        "q": "What is AhoyBoat?",
+        "a": "A digital sea ecosystem that brings together boat rentals and different experiences at sea. We connect guests with captains, boat owners and experience organisers."
+      },
+      "whatDoesSeaHospitality": {
+        "q": "What does Sea Hospitality mean?",
+        "a": "Hospitality at sea. We care not only about getting you to a boat, but about you having a day where you know what to expect, get answers to your questions and feel at ease."
+      },
+      "howCaptainsBoatsVerified": {
+        "q": "How are captains and boats verified?",
+        "a": "Captains upload boat documents such as the registration and insurance to AhoyBoat before a listing is published. Listings go live after our team has reviewed them."
+      },
+      "whatCanIDo": {
+        "q": "What can I do on AhoyBoat?",
+        "a": "There are two ways: you can rent a boat and make your own plan, or join an experience prepared in advance. Let how you feel that day decide which suits you."
+      },
+      "doINeedKnow": {
+        "q": "Do I need to know about boating?",
+        "a": "No. On boats with a captain, sailing the boat is the captain’s job. If you are new to the sea, you can start with the articles in the Sea Guide and ask the captain anything you are unsure about."
+      },
+      "iHaveBoatRun": {
+        "q": "I have a boat or run an experience. How do I join?",
+        "a": "You can open your free account in the Captain Panel and create your listing. It goes live after our team has reviewed it."
+      }
+    },
+    "twoMastedGuletAnchor": "A two-masted gulet at anchor on a calm blue sea stretching to the horizon",
+    "bringing": "Bringing you",
+    "closerSea": "closer to the sea.",
+    "headingOutSeaStill": "Heading out to sea still feels out of reach to many people. AhoyBoat exists to change that and make the sea a natural part of everyday life.",
+    "whatDoWeWant": "What do we want to change?",
+    "seaHospitalityHospitalitySea": "Sea Hospitality: hospitality at sea",
+    "goodHostThinksAbout": "A good host thinks about the guest before they reach the door.",
+    "weTryDoSame": "We try to do the same: while you choose your boat, as you set off and when you are back on land, we want you to feel at home.",
+    "searchBoats": "Search boats",
+    "momentsFromSea": "Moments from the sea",
+    "motorboatSpeedingAlongBosphorus": "A motorboat speeding along the Bosphorus",
+    "friendsSittingBowSailboat": "Friends sitting at the bow of a sailboat, watching the shore",
+    "deckSailboatSunsetGuests": "The deck of a sailboat at sunset with guests sitting at the bow",
+    "whatDoWeBelieve": "What do we believe in?",
+    "weHostsTogether": "We are hosts<br></br>together",
+    "captainsBoatOwnersExperience": "Captains, boat owners and experience organisers are the other half of this ecosystem. We are building the Captain Panel so they can run their work from one place.",
+    "listBoat": "List your boat",
+    "captainPanel": "Captain Panel",
+    "frequentlyAskedQuestions": "Frequently asked questions",
+    "doHaveAnotherQuestion": "Do you have another question?",
+    "writeWhatsapp": "Write on WhatsApp",
+    "ahoyboatPhoneSearchingBoat": "AhoyBoat on a phone: searching for a boat on the home page, a list of boats in Istanbul, then the listing page of one boat opening"
+  },
+  "why": {
+    "metaTitle": "Why AhoyBoat? — Boat rental and sea experiences",
+    "metaDescription": "Reviewed listings, terms that are clear from the start, bookings you can tailor and a choice of discount or cashback: concrete reasons to choose AhoyBoat.",
+    "facts": {
+      "respectSea": {
+        "lead": "Respect for the sea",
+        "text": "an approach that looks after the coast and marine life."
+      },
+      "differentBoats": {
+        "lead": "Different boats",
+        "text": "motor yachts, sailboats, gulets and catamarans."
+      },
+      "n10Cashback": {
+        "lead": "10% cashback",
+        "text": "or an instant 4% discount."
+      },
+      "n247Support": {
+        "lead": "24/7 support",
+        "text": "by phone and WhatsApp."
+      }
+    },
+    "values": {
+      "reviewedListings": {
+        "title": "Reviewed listings",
+        "text": "Captains upload the boat’s documents; listings go live after our team has reviewed them."
+      },
+      "termsClearFromStart": {
+        "title": "Terms clear from the start",
+        "text": "You see what the price includes, the boat rules and the cancellation policy before you send a request."
+      },
+      "boatsExperiences": {
+        "title": "Boats and experiences",
+        "text": "Rent a boat, or join a ready-made tour, workshop or event."
+      },
+      "directContactCaptain": {
+        "title": "Direct contact with the captain",
+        "text": "You write your question to the captain before booking and follow the reply on your Messages page."
+      }
+    },
+    "colourfulSailboatsAroundSmall": "Colourful sailboats around a small island in front of forested mountains",
+    "easyChoose": "Easy to choose,",
+    "clearTerms": "clear terms.",
+    "compareDifferentBoatsExperiences": "Compare different boats and experiences, shape your plan the way you like, and book knowing what to expect.",
+    "whatDoWeDo": "What do we do differently?",
+    "fourReasonsChooseAhoyboat": "Four reasons to choose AhoyBoat",
+    "concreteDifferencesThatMake": "Concrete differences that make things easier, from the moment you start searching until you book.",
+    "woodenGuletSailingHorizon": "A wooden gulet sailing on the horizon in the open sea",
+    "bookingsCanTailor": "Bookings you can tailor",
+    "makePlan": "You make the plan",
+    "chooseDateDurationNumber": "Choose your date, duration and number of people. If the boat offers them, add menus, packages and extra services to your booking and let the day take the shape you want.",
+    "paymentBenefitsHighlights": "Payment, benefits and highlights",
+    "sendingBookingRequestFree": "Sending a booking request is free. When you rent a boat, payment is taken after the captain approves your request. On boats labelled “Instant booking” you do not wait for approval.",
+    "alsoChooseBenefit4": "You also choose your benefit: a 4% discount on today’s booking, or 10% cashback to use on the next one. Both boat rentals and experiences are included.",
+    "ahoyboatTeam": "— The AhoyBoat team",
+    "highlights": "Highlights",
+    "twoShoresSea": "The two shores of the sea",
+    "guests": "For guests",
+    "findBoatThatSuits": "Find the boat that suits you.",
+    "compareAskCaptainSend": "Compare, ask the captain, send your request.",
+    "exploreBoats": "Explore boats",
+    "captains": "For captains",
+    "listBoatRunWork": "List your boat, run your work from one place.",
+    "listingsCalendarRequestsMessages": "Listings, calendar, requests and messages in the same panel.",
+    "goCaptainPanel": "Go to the Captain Panel",
+    "whereWouldLikeStart": "Where would you like to start?",
+    "seeBoats": "See boats",
+    "also": "Also:",
+    "seeAllBoats": "See all boats",
+    "getTouch": "Get in touch",
+    "ifThereAnythingWant": "If there is anything you want to ask before you decide, our team is here to help.",
+    "callCentre": "Call centre",
+    "whatsappSupportLine": "WhatsApp support line",
+    "captainCreateListing": "Are you a captain? <b>Create your listing</b>",
+    "ahoyboatComHomePage": "The ahoyboat.com home page seen on a phone"
+  },
+  "giftCard": {
+    "metaTitle": "Gift card — AhoyBoat",
+    "metaDescription": "Give someone you love a day at sea. Choose the amount and write your message; the AhoyBoat team sends the payment step and the card code by email.",
+    "benefits": {
+      "boatExperience": {
+        "title": "A boat or an experience",
+        "text": "The card is valid for boat rentals and sea experiences on AhoyBoat. The person who receives it decides how to use it."
+      },
+      "personalMessage": {
+        "title": "With your personal message",
+        "text": "The message you write is sent with the card. If you do not enter the recipient’s email, we send the card code to you and you pass it on."
+      },
+      "recipientChoosesDate": {
+        "title": "The recipient chooses the date",
+        "text": "A birthday, an anniversary or simply a thank you: once they have the card, they choose the day that suits them."
+      }
+    },
+    "faq": {
+      "howDoIPay": {
+        "q": "How do I pay?",
+        "a": "No payment is taken on the site at the moment. After you send your request, the AhoyBoat team sends you the payment step by email; no card code is created until payment is completed."
+      },
+      "whoReceivesCardCode": {
+        "q": "Who receives the card code, and when?",
+        "a": "It is sent once payment is completed: to the recipient if you entered their email, or to you if you did not."
+      },
+      "whichAmountsCanI": {
+        "q": "Which amounts can I choose?",
+        "a": "You can choose 500, 1,000, 1,500, 2,000 or 2,500 TL, or enter any amount between 250 TL and 50,000 TL."
+      },
+      "doIHaveChoose": {
+        "q": "Do I have to choose a particular boat or experience?",
+        "a": "No. The card carries an amount; the person who receives it chooses the boat, the route and the day."
+      },
+      "howDoIUse": {
+        "q": "How do I use the card?",
+        "a": "How to use the card and its validity terms are in the email that comes with the card code. If you have a question, you can write to our support team."
+      }
+    },
+    "giveAhoyboatGiftCard": "Give an AhoyBoat gift card",
+    "givePeopleLoveSome": "Give the people you love some time: a boat, an experience, and on which day? Let them decide.",
+    "giftCardRequest": "Gift card request",
+    "thoughtfulGiftFewSteps": "A thoughtful gift in a few steps",
+    "doHaveQuestion": "Do you have a question?",
+    "amountMustBeBetween": "The amount must be between {MIN} and {MAX}.",
+    "chooseEnterAmount": "Choose or enter an amount.",
+    "enterRecipientsName": "Enter the recipient’s name.",
+    "checkRecipientsEmailAddress": "Check the recipient’s email address.",
+    "enterName": "Enter your name.",
+    "checkEmailAddressWe": "Check your email address; we will send the payment details here.",
+    "requestCouldNotBe": "Your request could not be sent. Please try again a little later.",
+    "weHaveReceivedRequest": "We have received your request",
+    "noCardCodeCreated": "No card code is created until payment is completed. No payment was taken on the site.",
+    "requestAnotherCard": "Request another card",
+    "whichDesignDoLike": "Which design do you like?",
+    "chooseGiftCardAmount": "Choose the gift card amount:",
+    "n": "or",
+    "chooseOwnAmount": "CHOOSE YOUR OWN AMOUNT…",
+    "enterAnotherAmountTl": "Enter another amount (TL)",
+    "whoGift": "Who is the gift for?",
+    "recipientsName": "Recipient’s name",
+    "recipientsEmailOptional": "Recipient’s email (optional)",
+    "ifLeaveRecipientsEmail": "If you leave the recipient’s email empty, we send the card code to you and you can pass it on as you like.",
+    "addPersonalMessageOptional": "Add a personal message (optional)",
+    "details": "Your details",
+    "name": "Your name",
+    "email": "Your email",
+    "phoneOptional": "Phone (optional)",
+    "preview": "Preview",
+    "sendRequest": "Send request",
+    "noPaymentTakenSite": "No payment is taken on the site at the moment. After your request, the AhoyBoat team sends the payment step and the card code by email.",
+    "close": "Close",
+    "ahoyboatGiftCard": "AhoyBoat Gift Card",
+    "daySeaWaiting": "A day at sea is waiting for you",
+    "thisCardValidBoat": "This card is valid for <b>boat rentals and sea experiences</b> on AhoyBoat.",
+    "cardCodeTermsUse": "The card code and terms of use are sent by email once payment is completed. Have a great time at sea!",
+    "cardValue": "Card value",
+    "codeCreatedAfterPayment": "The code is created after payment.",
+    "lovelySurprise": "{to}, a lovely surprise!",
+    "lovelySurprise2": "A lovely surprise!",
+    "canBookAnyBoat": "You can book any boat or sea experience you like on AhoyBoat.",
+    "designs": {
+      "koylar": "Bays",
+      "gun-batimi": "Sunset",
+      "bogaz": "Bosphorus",
+      "turkuaz": "AhoyBoat turquoise"
+    },
+    "done": "We have received your request for a {amount} gift card{reference}. We will email the payment step and the card code to <strong>{email}</strong>.",
+    "doneReference": " (request no. {reference})"
+  },
+  "contact": {
+    "metaTitle": "Contact — AhoyBoat",
+    "metaDescription": "Reach the AhoyBoat support team by phone, WhatsApp or email; let us help with booking, payment and boat questions.",
+    "channels": {
+      "callCentre": {
+        "title": "Call centre",
+        "text": "The quickest way for booking and payment questions."
+      },
+      "ifPreferWriteCan": {
+        "text": "If you prefer to write; you can also send photos and documents."
+      },
+      "email": {
+        "title": "Email",
+        "text": "For detailed matters and when you want a written record."
+      }
+    },
+    "topics": {
+      "myBookings": {
+        "title": "My bookings",
+        "text": "The status of your requests, and changes to dates and number of people."
+      },
+      "cashbackProgramme": {
+        "title": "Cashback programme",
+        "text": "The discount or cashback choice, rates and how to use it."
+      },
+      "giftCard": {
+        "title": "Gift card",
+        "text": "Amounts, the request process and how the card code is sent.",
+        "label": "Gift card"
+      },
+      "iWantListMy": {
+        "title": "I want to list my boat",
+        "text": "The Captain Panel, creating a listing and the approval process."
+      },
+      "privacyDataProtection": {
+        "title": "Privacy and data protection",
+        "text": "How your data is processed, and your rights."
+      },
+      "booking": {
+        "label": "Booking"
+      },
+      "paymentRefund": {
+        "label": "Payment and refund"
+      },
+      "boatOwnerCaptain": {
+        "label": "Boat owner / captain"
+      },
+      "other": {
+        "label": "Other"
+      }
+    },
+    "helloHowCanWe": "Hello, how can we help?",
+    "bookingPaymentBoatExperience": "A booking, a payment, a boat, an experience or something else: choose the channel that suits you and let us look at it together.",
+    "contactChannels": "Contact channels",
+    "writeUs": "Write to us",
+    "messageReachesOurSupport": "Your message reaches our support team as a request; we reply to your email.",
+    "ifAboutBookingBoat": "If it is about a booking: the boat name and date",
+    "ifAboutPaymentTransaction": "If it is about a payment: the transaction date and amount",
+    "ifCaptainNameListing": "If you are a captain: the name of your listing",
+    "frequentlyVisitedTopics": "Frequently visited topics",
+    "emergencySeaCall112": "In an emergency at sea, call <b>112</b> first; then let us know.",
+    "enterName": "Enter your name.",
+    "checkEmailAddressWe": "Check your email address; we will reply to you there.",
+    "chooseTopic": "Choose a topic.",
+    "writeMessageLittleMore": "Write your message in a little more detail (at least 10 characters).",
+    "messageCouldNotBe": "Your message could not be sent. Please try again a little later.",
+    "weHaveReceivedMessage": "We have received your message",
+    "weWillReplyAs": "We will reply to <strong>{email}</strong> as soon as possible.",
+    "requestNumber": "Your request number is {reference}.",
+    "writeNewMessage": "Write a new message",
+    "fullName": "Full name",
+    "email": "Email",
+    "phoneOptional": "Phone <em>(optional)</em>",
+    "topic": "Topic",
+    "choose": "Choose",
+    "message": "Your message",
+    "ifAboutBookingInclude": "If it is about a booking, include the boat name and date so we can help you faster.",
+    "receiveReplyByEmail": "You receive the reply by email. Your request reaches our team as a support ticket; if you enter your phone number, we call you if needed.",
+    "send": "Send"
+  },
+  "appPage": {
+    "metaTitle": "The AhoyBoat app — Coming soon",
+    "metaDescription": "The AhoyBoat mobile app is on its way for iPhone and Android: boats, experiences, your messages and your cashback balance in one app.",
+    "comingSoon": "Coming soon",
+    "todayMakeSeaPlan": "Today, make<b>the sea your plan.</b>",
+    "boats": "Boats",
+    "experiences": "Experiences",
+    "place": "Place",
+    "chooseDay": "Choose a day",
+    "date": "Date",
+    "searchBoats": "Search boats",
+    "boatOptions": "Boat options",
+    "motorYacht": "Motor yacht",
+    "gulet": "Gulet",
+    "motorYachtIstanbul": "Motor yacht · Istanbul",
+    "privateBoatCaptainBosphorus": "Private boat with captain on the Bosphorus",
+    "captain": "With captain",
+    "instantApproval": "Instant approval",
+    "saturday": "Saturday",
+    "n6People": "6 people",
+    "guests": "Guests",
+    "up10Cashback": "Up to 10% cashback",
+    "bookNow": "Book now",
+    "seaEcosystemComingPocket": "The sea ecosystem<span>is coming to your pocket.</span>",
+    "ahoyboatAppItsWay": "The AhoyBoat app is on its way for iPhone and Android. One app will be enough to rent your boat, join an experience and write to your captain.",
+    "untilAppArrivesFind": "Until the app arrives, find us on our website: <link>Explore boats</link>",
+    "continueWeb": "Continue on the web",
+    "noNeedWait": "No need to wait.",
+    "boatsExperiencesAlreadyOur": "Boats and experiences are already on our website. You can make today’s plan here.",
+    "exploreBoats": "Explore boats",
+    "browseExperiences": "Browse experiences",
+    "signUpCouldNot": "Your sign-up could not be saved. Please try again a little later.",
+    "thankWeWillLet": "Thank you, we will let you know.",
+    "letUsTellWhen": "Let us tell you when the app is out",
+    "whenAppPublishedApp": "When the app is published on the App Store and Google Play, you will be the first to know by email.",
+    "leaveEmailAddressWe": "Leave your email address and we will let you know with a single email when the app is published. No spam.",
+    "emailAddress": "Your email address",
+    "notifyMe": "Notify me"
+  },
+  "affiliate": {
+    "metaTitle": "Affiliate Programme — AhoyBoat",
+    "metaDescription": "The AhoyBoat affiliate programme for content creators, bloggers and companies. Sign up for free, share the sea with your followers and let us earn together.",
+    "audience": {
+      "contentCreators": {
+        "title": "Content creators",
+        "text": "If you share travel, city or sea content on Instagram, YouTube or TikTok."
+      },
+      "blogsWebsites": {
+        "title": "Blogs and websites",
+        "text": "If you write about routes, holidays or things to do in Istanbul."
+      },
+      "companies": {
+        "title": "Companies",
+        "text": "If you want to recommend the sea to your guests, employees or community."
+      }
+    },
+    "steps": {
+      "signUp": {
+        "title": "Sign up",
+        "text": "Fill in the form and add the address of your channel."
+      },
+      "letUsTalkAbout": {
+        "title": "Let us talk about the terms",
+        "text": "Our team looks at your channel and sends you the rate, the tracking method and the payment days in writing."
+      },
+      "tellOwnWords": {
+        "title": "Tell it in your own words",
+        "text": "Share the boat, experience or route you like with your followers."
+      },
+      "letUsEarnTogether": {
+        "title": "Let us earn together",
+        "text": "Your earnings are calculated on the terms we agreed at the start."
+      }
+    },
+    "share": {
+      "afternoon": {
+        "title1": "An afternoon",
+        "title2": "on the Bosphorus",
+        "cta": "Boats"
+      },
+      "new": {
+        "title1": "A new",
+        "title2": "experience",
+        "cta": "Experiences"
+      },
+      "newRoute": {
+        "title1": "A new route",
+        "title2": "on the map",
+        "cta": "Routes"
+      }
+    },
+    "faq": {
+      "whoCanBecomeAffiliate": {
+        "q": "Who can become an affiliate?",
+        "a": "Content creators, blog and website owners, and companies. We do not require a certain number of followers; we look at the topic and tone of your channel."
+      },
+      "howMuchDoI": {
+        "q": "How much do I earn?",
+        "a": "The rate and payment terms depend on your channel and how we work together. Our team sends them to you in writing after you sign up."
+      },
+      "doICommitAnything": {
+        "q": "Do I commit to anything by signing up?",
+        "a": "No. Signing up is free and not binding. You decide whether to continue once you have seen the terms."
+      },
+      "doIHaveSay": {
+        "q": "Do I have to say that my posts are a collaboration?",
+        "a": "Yes. In posts that contain promotion, you need to state this clearly, where your followers can see it."
+      }
+    },
+    "shareSeaLetUs": "Share the sea, <b>let us earn together.</b>",
+    "introduceAhoyboatFollowersReaders": "Introduce AhoyBoat to your followers, readers or guests. Sign up and let us set the terms together.",
+    "ifHaveAudienceThat": "If you have <b>an audience that loves the sea</b>",
+    "howDoWeWork": "How do <b>we work?</b>",
+    "therePlentyShare": "There is <b>plenty to share</b>",
+    "takeStorySea": "Take your story to sea",
+    "signingUpFreeTell": "Signing up is free. Tell us about your channel and we will talk about the rest together.",
+    "signUp": "Sign up",
+    "channels": {
+      "blogWebsite": {
+        "label": "Blog or website"
+      },
+      "company": {
+        "label": "Company"
+      },
+      "other": {
+        "label": "Other"
+      }
+    },
+    "enterName": "Enter your name.",
+    "checkEmailAddressWe": "Check your email address; we will reply to you there.",
+    "chooseWhereShareContent": "Choose where you share your content.",
+    "enterAddressProfileWebsite": "Enter the address of your profile or website.",
+    "signUpCouldNot": "Your sign-up could not be sent. Please try again a little later.",
+    "ahoyWeHaveReceived": "Ahoy! We have received your sign-up",
+    "ourTeamWillLook": "Our team will look at your channel and send the working terms to <strong>{email}</strong>.",
+    "signUpNumber": "Your sign-up number is {reference}.",
+    "freeCommitNothingBefore": "Free. You commit to nothing before you see the terms.",
+    "fullName": "Full name",
+    "email": "Email",
+    "whereDoShareContent": "Where do you share your content?",
+    "profileWebsiteAddress": "Profile or website address",
+    "usernameYourwebsiteCom": "@username or yourwebsite.com",
+    "tellUsAboutYourself": "Tell us about yourself <em>(optional)</em>",
+    "becomeAffiliate": "Become an affiliate",
+    "weUseDetailsOnly": "We use your details only to review your application. <link>Privacy and data protection</link>"
+  },
+  "partner": {
+    "metaTitle": "List your boat on AhoyBoat — AhoyBoat Partner",
+    "metaDescription": "AhoyBoat for boat owners, captains and experience organisers: create your listing, reach new guests, and manage your calendar, requests and messages in one panel.",
+    "pillars": {
+      "reachNewGuests": {
+        "title": "Reach new guests",
+        "text": "Your listing appears in the search results of guests who want to head out to sea."
+      },
+      "runWorkFromOne": {
+        "title": "Run your work from one place",
+        "text": "Calendar, requests and messages in the same panel; you only need to update your availability once."
+      },
+      "getStartedEasily": {
+        "title": "Get started easily",
+        "text": "Open your free account and create your listing step by step; our team reviews it and puts it live."
+      }
+    },
+    "stats": {
+      "boatTypesCanList": {
+        "text": "boat types you can list: sailboat, motor yacht, gulet and catamaran."
+      },
+      "cancellationPoliciesChooseFrom": {
+        "text": "cancellation policies to choose from: flexible, moderate or strict."
+      },
+      "openAccountCaptainPanel": {
+        "text": "to open an account in the Captain Panel."
+      }
+    },
+    "kinds": {
+      "boat": {
+        "title": "Boat",
+        "text": "Offer your sailboat, motor yacht, gulet or catamaran for rent by the hour, day or night.",
+        "cta": "Create a boat listing"
+      },
+      "experience": {
+        "title": "Experience",
+        "text": "Tours, workshops, diving or social events: publish the experiences you run as separate listings from the same account.",
+        "cta": "Create an experience listing"
+      }
+    },
+    "faq": {
+      "whatDoINeed": {
+        "q": "What do I need to list on AhoyBoat?",
+        "a": "Create your account in the Captain Panel, present your boat with photos and details, and upload documents such as the registration and insurance. Your listing goes live after our team has reviewed it."
+      },
+      "whichBoatsCanI": {
+        "q": "Which boats can I list?",
+        "a": "At the moment you can create listings for sailboats, motor yachts, gulets and catamarans. You can also publish your tours and experiences as separate listings."
+      },
+      "whoSetsPrices": {
+        "q": "Who sets the prices?",
+        "a": "You do. You choose the rental options that suit you, such as hourly, daily or nightly, and set your prices; you can update them in the panel at any time."
+      },
+      "howDoBookingRequests": {
+        "q": "How do booking requests reach me?",
+        "a": "The guest chooses a date and number of people and sends a request, which appears on the Bookings screen in the Captain Panel. You can approve it, or decline it and add a reason if you like."
+      },
+      "howDoIClose": {
+        "q": "How do I close the days I am not available?",
+        "a": "You select a date range on the Calendar screen and block it. Closed dates cannot be selected on your listing, and guests cannot send requests for those days."
+      },
+      "doIChooseCancellation": {
+        "q": "Do I choose the cancellation policy?",
+        "a": "Yes. You choose one of the flexible, moderate and strict cancellation policies; the one you choose is clearly shown to guests on your listing."
+      }
+    },
+    "letUsGrowBusiness": "Let us grow your business<br></br>at sea together.",
+    "introduceBoatsExperiencesNew": "Introduce your boats and experiences to new guests on AhoyBoat; manage your calendar, booking requests and messages in one panel.",
+    "freeAccount": "Free account",
+    "openingAccountCaptainPanel": "Opening an account in the Captain Panel is free.",
+    "price": "Your price",
+    "setPricesRules": "You set your prices and rules.",
+    "addBoat": "Add your boat",
+    "howDoesWork": "How does it work?",
+    "hostGuestsLetUs": "You host your guests.<br></br>Let us set up the rest together.",
+    "meetRightGuests": "Meet<br></br>the right guests",
+    "ahoyboatGuestsSearchBy": "On AhoyBoat, guests search by location, boat type and number of people; your listing comes up in these searches.",
+    "appearSearchesAreaWhere": "Appear in searches for the area where your boat is",
+    "seeBoats": "See boats",
+    "offerHourlyDailyNightly": "Offer hourly, daily or nightly rental options",
+    "publishToursWorkshopsEvents": "Publish your tours, workshops and events as separate listings",
+    "seeExperiences": "See experiences",
+    "popularRoutes": "Popular routes",
+    "bookingsScreenAhoyboatCaptain": "The Bookings screen in the AhoyBoat Captain Panel: pending requests with Approve and Decline buttons",
+    "everythingOnePanel": "Everything<br></br>in one panel",
+    "doNotNeedSeparate": "You do not need separate tools for booking requests, your calendar and guest messages.",
+    "approveDeclineRequestsFollow": "Approve or decline requests and follow their status in one list",
+    "closeDatesNotAvailable": "Close the dates you are not available in the calendar",
+    "messageGuestsSeeEarnings": "Message your guests, and see your earnings and payment status",
+    "setDiscountsDatesChoose": "Set discounts for the dates you choose",
+    "goCaptainPanel": "Go to the Captain Panel",
+    "liveFourSteps": "Live in four steps",
+    "everyStepCaptainPanel": "Every step is in the Captain Panel, from opening your account to answering your first request.",
+    "knowSeaWeKnow": "You know the sea.<br></br>We know the technology.",
+    "whatWouldLikeList": "What would you like to list?",
+    "manageBoatsExperiencesFrom": "You manage your boats and experiences from the same account.",
+    "weHereWhenGet": "We are here<br></br>when you get stuck.",
+    "ourTeamHereAnything": "Our team is here for anything you are unsure about while you create your listing, upload your documents or answer your first request. Call our call centre or write on WhatsApp.",
+    "callCentre": "Call centre",
+    "whatsappSupportLine": "WhatsApp support line",
+    "frequentlyAskedQuestions": "Frequently asked questions",
+    "whatPeopleWantKnow": "What people want to know about listings, prices and bookings.",
+    "joinAhoyboatEcosystem": "Join the AhoyBoat ecosystem",
+    "openingAccountFreeCreate": "Opening an account is free. Create your listing in a few steps; our team reviews it and puts it live.",
+    "openFreeAccount": "Open your free account",
+    "alreadyHaveAccountSign": "Already have an account? Sign in",
+    "links": {
+      "howWorks": {
+        "label": "How it works"
+      },
+      "captainPanel": {
+        "label": "Captain Panel"
+      },
+      "questions": {
+        "label": "Questions"
+      }
+    },
+    "pageSections": "Page sections",
+    "sign": "Sign in",
+    "steps": {
+      "createAccount": {
+        "tab": "Create your account",
+        "title": "Create your account",
+        "text": "Open a free account in the Captain Panel in a few minutes with your name, email and a password. Then complete your contact details and move on to your first listing.",
+        "alt": "The “Become an AhoyBoat captain” sign-up form in the Captain Panel"
+      },
+      "presentBoat": {
+        "tab": "Present your boat",
+        "title": "Present your boat",
+        "text": "The listing wizard guides you step by step: rental type, boat type, amenities, location, photos and prices. Your details are saved at every step; you can continue where you left off at any time.",
+        "alt": "The four stages of the listing wizard: boat details, amenities, photos and prices, documents"
+      },
+      "uploadDocuments": {
+        "tab": "Upload your documents",
+        "title": "Upload your documents",
+        "text": "Upload documents such as the registration and insurance and send your listing for review. Our team checks it; once approved, your listing goes live and you see its status on the My boats screen.",
+        "alt": "Two listings on the My boats screen with the statuses “In review” and “Live”"
+      },
+      "answerRequests": {
+        "tab": "Answer requests",
+        "title": "Answer requests",
+        "text": "Guest requests appear on the Bookings screen; you see the dates, number of people and price, and approve or decline with one tap. You message your guests and keep your calendar up to date.",
+        "alt": "A pending request on the Bookings screen with Approve and Decline buttons"
+      }
+    },
+    "steps2": "Steps",
+    "step": "Step {active} / {count}"
+  },
+  "owners": {
+    "metaTitle": "Boat Owners — List your boat on AhoyBoat",
+    "metaDescription": "List your boat on AhoyBoat with a free account. Set your own price and calendar, and manage booking requests and guest messages in one panel.",
+    "reasons": {
+      "showUpRightSearch": {
+        "title": "Show up in the right search",
+        "text": "Guests search by location, boat type and number of people. Your listing appears in the searches it matches."
+      },
+      "setPrice": {
+        "title": "You set the price",
+        "text": "Update your prices whenever you like and set discounts for the dates you choose."
+      },
+      "haveFinalSay": {
+        "title": "You have the final say",
+        "text": "You see every request with its date and number of people, and approve it if it suits you."
+      },
+      "keepCalendarUpDate": {
+        "title": "Keep your calendar up to date",
+        "text": "Close the days you are not available; no requests come in for those days."
+      },
+      "talkGuests": {
+        "title": "Talk to your guests",
+        "text": "Questions, the meeting point and final details are on the Messages screen in your panel."
+      },
+      "addExperiencesToo": {
+        "title": "Add your experiences too",
+        "text": "A tour, a workshop or a sunset trip. Publish it as a separate listing from the same account."
+      }
+    },
+    "boats": {
+      "gulet": {
+        "name": "Gulet"
+      },
+      "sailboat": {
+        "name": "Sailboat"
+      },
+      "catamaran": {
+        "name": "Catamaran"
+      },
+      "motorYacht": {
+        "name": "Motor yacht"
+      },
+      "tourBoat": {
+        "name": "Tour boat"
+      },
+      "rib": {
+        "name": "RIB"
+      }
+    },
+    "steps": {
+      "openAccount": {
+        "title": "Open your account",
+        "text": "Create your free account in the Captain Panel."
+      },
+      "presentBoat": {
+        "title": "Present your boat",
+        "text": "Choose your area; add your details, photos and prices."
+      },
+      "uploadDocuments": {
+        "title": "Upload your documents",
+        "text": "Add documents such as your registration and insurance, and send your listing for review."
+      },
+      "welcomeGuests": {
+        "title": "Welcome your guests",
+        "text": "Once our team approves it, your listing goes live and requests arrive in your panel."
+      }
+    },
+    "faq": {
+      "doesCostAnythingOpen": {
+        "q": "Does it cost anything to open an account?",
+        "a": "No, opening an account in the Captain Panel is free. Our support team can tell you about commission, payments and contract terms."
+      },
+      "whenDoesMyListing": {
+        "q": "When does my listing go live?",
+        "a": "Our team reviews your details, photos and documents. The review takes 24–48 hours on average; you can keep editing your listing in the meantime."
+      },
+      "whichDocumentsDoI": {
+        "q": "Which documents do I need?",
+        "a": "Documents such as the boat’s registration and insurance are required. The panel shows you which ones to upload as you prepare your listing."
+      },
+      "canIDeclineRequest": {
+        "q": "Can I decline a request?",
+        "a": "Yes. You can approve or decline every request; when you decline, you can add a reason if you like."
+      },
+      "whoDecidesCancellationPolicy": {
+        "q": "Who decides the cancellation policy?",
+        "a": "You do. You choose one of the flexible, moderate and strict policies; your choice is shown to guests on your listing."
+      },
+      "canIAddMore": {
+        "q": "Can I add more than one boat?",
+        "a": "Yes. You manage all your boats and experiences in the same account, as separate listings."
+      }
+    },
+    "boatReadyGuestsNext": "Your boat is ready, <b>your guests are next.</b>",
+    "listBoatAhoyboatManage": "List your boat on AhoyBoat; manage your calendar, requests and messages in one panel. You set the price and have the final say.",
+    "addBoat": "Add your boat",
+    "howDoesWork": "How does it work?",
+    "alreadyHaveAccountSign": "Already have an account? <a>Sign in</a>",
+    "ahoyboatBoatOwners": "AhoyBoat for boat owners",
+    "knowSeaLetUs": "You know the sea. <b>Let us make the rest easier.</b>",
+    "whichBoatsCanList": "Which boats <b>can you list?</b>",
+    "datesDecisionsHands": "The dates and the decisions <b>are in your hands.</b>",
+    "approveRequestCloseBusy": "Approve the request, close your busy days. That is how simple things are in the Captain Panel.",
+    "openFreeAccount": "Open a free account",
+    "outSeaFourSteps": "Out to sea <b>in four steps</b>",
+    "weHereWhenGet": "We are here when you get stuck",
+    "askAnythingUnsureAbout": "Ask anything you are unsure about while you prepare your listing or answer your first request.",
+    "writeUs": "Write to us",
+    "helpCentre": "Help Centre",
+    "introduceBoatAhoyboat": "Introduce your boat to AhoyBoat",
+    "openingAccountFreeStart": "Opening an account is free. Start your listing today and continue where you left off whenever you like.",
+    "days1": "Mon",
+    "days2": "Tue",
+    "days3": "Wed",
+    "days4": "Thu",
+    "days5": "Fri",
+    "days6": "Sat",
+    "days7": "Sun",
+    "captainPanelSampleView": "Captain Panel, sample view",
+    "sampleViewTapTry": "Sample view, tap and try",
+    "bookingRequest": "Booking request",
+    "awaitingReply": "Awaiting your reply",
+    "approved": "Approved",
+    "declined": "Declined",
+    "saturday11July": "Saturday 11 July",
+    "n6Guests": "6 guests",
+    "approve": "Approve",
+    "decline": "Decline",
+    "startAgain": "Start again",
+    "calendar": "Calendar",
+    "july": "July",
+    "open": "Open",
+    "closed": "Closed",
+    "booked": "Booked",
+    "demo": {
+      "dayBooked": "{d} July, booked",
+      "dayClosed": "{d} July, closed",
+      "dayOpen": "{d} July, open"
+    }
+  },
+  "ownerProfiles": {
+    "metaTitle": "Boat Owner Profiles — AhoyBoat",
+    "metaDescription": "Explore and compare boat owners’ profiles, fleets and routes by country and city.",
+    "sampleProfile": "Sample profile",
+    "viewProfile": "View profile",
+    "searchNameCityRoute": "Search a name, city or route",
+    "searchBoatOwners": "Search boat owners",
+    "clearSearch": "Clear search",
+    "boatOwnerProfiles": "Boat Owner Profiles",
+    "otherSampleProfilesAvailable": "<b>{count, plural, one {# sample profile} other {# sample profiles}}</b> available.",
+    "noResults": "No results",
+    "filterByCountry": "Filter by country",
+    "all": "All",
+    "noBoatOwnerMatches": "No boat owner matches your search",
+    "tryChoosingAnotherCountry": "Try choosing another country or clearing the search.",
+    "clearFilters": "Clear filters",
+    "boatOwners": "For boat owners",
+    "doHaveBoatToo": "Do you have a boat too?",
+    "joinAhoyboatEcosystemList": "Join the AhoyBoat ecosystem; list your boats and manage booking requests in one panel.",
+    "addBoat": "Add your boat",
+    "boatOwnerNotFound": "Boat owner not found — AhoyBoat",
+    "fleet": "Fleet",
+    "offers": "Offers",
+    "luggage": "Luggage",
+    "allBoatOwners": "All boat owners",
+    "popularRoutes": "Popular routes",
+    "seeBoats": "See boats",
+    "searchBoats": "Search boats",
+    "boatsAhoyboat": "Boats on AhoyBoat",
+    "checkAvailabilityChooseBoat": "Check availability, choose the boat that suits you and send your booking request.",
+    "otherBoatOwners": "Other boat owners",
+    "ownerTitle": "{name} — Boat Owners | AhoyBoat",
+    "ownerDescription": "See the routes, fleet details and offers of {name} ({city}, {country}).",
+    "cityBoats": "See boats in {city}",
+    "boatsFrom": "Boats departing from {city}"
+  },
+  "captains": {
+    "metaTitle": "Approved Captains — AhoyBoat",
+    "metaDescription": "Get to know AhoyBoat captains: their experience, specialities, boats and guest reviews in one place.",
+    "approvedCaptains": "Approved captains",
+    "getKnowHostSea": "Get to know<span>your host at sea.</span>",
+    "goodDayStartsGood": "A good day starts with a good host. Look at the captains’ experience, boats and languages; you decide who to head out with.",
+    "boatRental": "Boat rental",
+    "haveMetCaptainNow": "You have met your captain, now for the boat",
+    "exploreBoats": "Explore boats",
+    "sorts": {
+      "highestRated": {
+        "label": "Highest rated"
+      },
+      "mostReviewed": {
+        "label": "Most reviewed"
+      },
+      "mostExperienced": {
+        "label": "Most experienced"
+      }
+    },
+    "captains": "Captains",
+    "filterByArea": "Filter by area",
+    "sort": "Sort",
+    "superCaptain": "Super Captain",
+    "rating": "Rating",
+    "experience": "Experience",
+    "noCaptainsThisArea": "No captains in this area yet.",
+    "captainNotFoundAhoyboat": "Captain not found — AhoyBoat",
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "experience2": "experience",
+    "trips": "trips",
+    "readReviews": "Read the reviews",
+    "about": "About",
+    "certificates": "Certificates",
+    "specialities": "Specialities",
+    "languages": "Languages",
+    "boats": "Boats",
+    "perNight": "per night",
+    "guestReviews": "Guest reviews",
+    "otherCaptains": "Other captains",
+    "allCaptains": "All captains",
+    "regions": {
+      "all": "All",
+      "aegean": "Aegean",
+      "mediterranean": "Mediterranean"
+    },
+    "reviews": "{count, plural, one {# review} other {# reviews}}",
+    "years": "{count, plural, one {# year} other {# years}}",
+    "tripCount": "{count, number}+ trips",
+    "ratings": "{count, plural, one {# rating} other {# ratings}}",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "captainOf": "Captain · {port}, {region}",
+    "searchIn": "Search boats {place}",
+    "allBoatsIn": "All boats {place}",
+    "profileTitle": "{name} — Captain Profile | AhoyBoat",
+    "profileDescription": "{name} · {title} · {port}. Experience, boats and guest reviews."
+  },
+  "help": {
+    "ahoyboatHelpCentre": "{title} — AhoyBoat Help Centre",
+    "helpCentre": "Help Centre",
+    "captain": "Captain",
+    "guest": "Guest",
+    "relatedTopics": "Related topics",
+    "metaTitle": "Help Centre — AhoyBoat",
+    "metaDescription": "Short, clear answers about boat rental, experiences, payment, cancellation and your account.",
+    "ahoyWhereStuck": "Ahoy! Where are you stuck?",
+    "more": "More",
+    "safety": "Safety",
+    "howDoWeReview": "How do we review listings, and what should you look out for at sea?",
+    "cashbackProgramme": "Cashback programme",
+    "howDo4Discount": "How do the 4% discount and 10% cashback options work?",
+    "couldntFindWhatWere": "Couldn’t find what you were looking for?",
+    "writeOurTeamLet": "Write to our team and let us solve it together.",
+    "writeWhatsapp": "Write on WhatsApp",
+    "allWaysContactUs": "All ways to contact us",
+    "call": "or call: <a>{display}</a>",
+    "paymentCancellationBooking": "Payment, cancellation, booking…",
+    "searchHelpArticles": "Search the help articles",
+    "search": "Search",
+    "otherResults": "{count, plural, one {# result} other {# results}}",
+    "noResults": "No results",
+    "thereNoArticleAbout": "There is no article about this. <link>Write to us</link> and let us look at it together.",
+    "tabs": {
+      "guest": {
+        "label": "Guest",
+        "guides": {
+          "iAmRentingBoat": {
+            "label": "I am renting a boat for the first time"
+          },
+          "howDoesPaymentWork": {
+            "label": "How does payment work?"
+          },
+          "goingOutSeaSafely": {
+            "label": "Going out to sea safely"
+          }
+        }
+      },
+      "captainBoatOwner": {
+        "label": "Captain and boat owner",
+        "guides": {
+          "iAmCreatingMy": {
+            "label": "I am creating my first listing"
+          },
+          "managingRequests": {
+            "label": "Managing requests"
+          },
+          "calendarPrices": {
+            "label": "Calendar and prices"
+          }
+        }
+      }
+    },
+    "whoHelp": "Who is the help for?",
+    "listingRequestsPanel": "Your listing and requests are in the panel",
+    "manageCalendarPricesGuest": "Manage your calendar, prices and guest messages from the Captain Panel.",
+    "goCaptainPanel": "Go to the Captain Panel",
+    "aboutBooking": "Is it about a booking?",
+    "seeStatusRequestsWrite": "See the status of your requests or write directly to your captain.",
+    "myBookings": "My bookings",
+    "doHaveBooking": "Do you have a booking?",
+    "signSeeRequestsWrite": "Sign in to see your requests and write to your captain.",
+    "signSignUp": "Sign in or sign up",
+    "startHere": "Start here",
+    "frequentlyAsked": "Frequently asked",
+    "allTopics": "All topics",
+    "signSeeBookingsWrite": "Sign in to see your bookings and write to your captain."
+  },
+  "routes": {
+    "routeMapAhoyboat": "{title}: Route and Map — AhoyBoat",
+    "helloIWouldLike": "Hello, I would like information about the \"{title}\" route.",
+    "allRoutes": "All routes",
+    "departure": "Departure",
+    "duration": "Duration",
+    "distance": "Distance",
+    "aboutNauticalMiles": "About {miles} nautical miles",
+    "stops": "Stops",
+    "otherStops": "{count, plural, one {# stop} other {# stops}}",
+    "nearestAirport": "Nearest airport",
+    "stopsRoute": "Stops on the route",
+    "wouldLikeAddThis": "Would you like to add this route to your plan?",
+    "routeSuggestionRentalLength": "{tip} The route is a suggestion. Rental length depends on the listing; at sea the captain makes the final decision according to the weather.",
+    "askWhatsapp": "Ask on WhatsApp",
+    "otherRoutes": "Other routes",
+    "otherStops2": "{duration}, {count, plural, one {# stop} other {# stops}}",
+    "metaTitle": "Route Maps: Boat Routes Stop by Stop — AhoyBoat",
+    "metaDescription": "Boat routes with maps for Istanbul, Göcek, Fethiye, Bodrum, Marmaris and Kekova: stops, duration and approximate distance.",
+    "routeMaps": "Route Maps",
+    "ifDoNotKnow": "If you do not know where to start, look at the map, explore the stops and get ideas. Routes are suggestions; durations and departure options are on the boats’ listings.",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "nauticalMiles": "~{miles} nautical miles",
+    "otherMoreStops": "{more, plural, one {# more stop} other {# more stops}}",
+    "viewRoute": "View route",
+    "viewRoute2": "View the {title} route",
+    "lineDistancesApproximateNot": "The line and distances are approximate and not for navigation.",
+    "day": "Day {day}",
+    "day2": "Day {days}",
+    "backWhereStarted": "Back to where you started.",
+    "durations": {
+      "dayTrip": {
+        "label": "Day trip"
+      },
+      "n24Days": {
+        "label": "2–4 days"
+      },
+      "n1Week": {
+        "label": "1 week"
+      }
+    },
+    "sorts": {
+      "recommended": {
+        "label": "Recommended"
+      },
+      "shortestFirst": {
+        "label": "Shortest first"
+      },
+      "longestFirst": {
+        "label": "Longest first"
+      }
+    },
+    "all": "All",
+    "filterRoutes": "Filter routes",
+    "area": "Area",
+    "interest": "Interest",
+    "sort": "Sort",
+    "otherRoutes2": "{count, plural, one {# route} other {# routes}}",
+    "noResults": "No results",
+    "noRouteMatchesThese": "No route matches these choices",
+    "tryAnotherAreaDuration": "Try another area or duration.",
+    "clearFilters": "Clear filters",
+    "stop": "Stop {i}: {name}",
+    "openstreetmapContributors": "© OpenStreetMap contributors",
+    "leg": "{miles, plural, one {# nautical mile} other {# nautical miles}} to the next stop",
+    "placeBoats": "See boats in {place}"
+  },
+  "locations": {
+    "metaTitle": "Popular Locations: Boat Rental Areas — AhoyBoat",
+    "metaDescription": "Both shores of the Bosphorus, the Golden Horn, the Marmara coast, the Aegean and the Mediterranean. See where you can rent a boat, area by area, and choose the one close to you.",
+    "istanbulActions": {
+      "boats": {
+        "label": "Boats"
+      },
+      "experiences": {
+        "label": "Experiences"
+      }
+    },
+    "coastActions": {
+      "boats": {
+        "label": "Boats"
+      },
+      "routes": {
+        "label": "Routes"
+      }
+    },
+    "regions": {
+      "bosphorusEuropeanSide": {
+        "title": "Bosphorus, European side",
+        "text": "From Kabataş to Sarıyer"
+      },
+      "bosphorusAsianSide": {
+        "title": "Bosphorus, Asian side",
+        "text": "From Harem to Beykoz"
+      },
+      "goldenHorn": {
+        "title": "Golden Horn",
+        "text": "From Eminönü and Karaköy to Eyüpsultan"
+      },
+      "marmaraCoast": {
+        "title": "Marmara coast",
+        "text": "Kadıköy to Kartal, and Büyükçekmece"
+      },
+      "aegean": {
+        "title": "Aegean",
+        "text": "From Çeşme to Marmaris"
+      },
+      "mediterranean": {
+        "title": "Mediterranean",
+        "text": "From Göcek to Kemer"
+      }
+    },
+    "popularLocations": "Popular Locations",
+    "fewHoursBosphorusWeekend": "A few hours on the Bosphorus or a weekend in Göcek. Choose where you want to head out to sea.",
+    "allLocationsByArea": "All locations by area",
+    "findAreaFirstThen": "Find your area first, then choose the departure point closest to you.",
+    "otherLocations": "Other locations",
+    "boats": "{count, plural, one {# boat} other {# boats}}"
+  },
+  "siteMap": {
+    "metaTitle": "Site map — AhoyBoat",
+    "metaDescription": "Every page on the AhoyBoat site: boat rental, experiences, areas, the sea guide, captains and account pages.",
+    "sample": "Sample",
+    "explore": "Explore",
+    "home": "Home",
+    "boatRental": "Boat rental",
+    "blueCruise": "Blue cruise",
+    "experiences": "Experiences",
+    "popularLocations": "Popular locations",
+    "routeMaps": "Route maps",
+    "boatRentalByArea": "Boat rental by area",
+    "boats": "Boats",
+    "allPublishedBoatListings": "All published boat listings",
+    "untitledBoat": "Untitled boat",
+    "allExperiences": "All experiences",
+    "whyAhoyboat": "Why AhoyBoat",
+    "aboutUs": "About us",
+    "contact": "Contact",
+    "helpCentre": "Help Centre",
+    "careers": "Careers",
+    "affiliateProgramme": "Affiliate programme",
+    "cashbackProgramme": "Cashback programme",
+    "giftCard": "Gift card",
+    "inviteFriend": "Invite a friend",
+    "siteMap": "Site map",
+    "privacyPolicyDataProtection": "Privacy policy and data protection",
+    "communitySeaGuide": "Community and sea guide",
+    "sailorsForum": "Sailors’ forum",
+    "seaGuide": "Sea Guide",
+    "category": "Category",
+    "captains": "Captains",
+    "allCaptains": "All captains",
+    "boatOwners": "Boat owners",
+    "ahoyboatBoatOwners": "AhoyBoat for boat owners",
+    "boatOwnerProfiles": "Boat owner profiles",
+    "listBoatAhoyboat": "List your boat on AhoyBoat",
+    "createCaptainAccount": "Create a captain account",
+    "captainPanel": "Captain Panel",
+    "myAccount": "My account",
+    "afterSign": "After you sign in",
+    "wishlist": "Wishlist",
+    "messages": "Messages",
+    "myBookings": "My bookings",
+    "personalDetails": "Personal details",
+    "signSecurity": "Sign-in and security",
+    "notifications": "Notifications",
+    "everyPageAhoyboatOne": "Every page on AhoyBoat<span>in one place.</span>",
+    "sections": "Sections",
+    "otherPages": "{count, plural, one {# page} other {# pages}}",
+    "opensNewTab": "(opens in a new tab)",
+    "haydarpasaPhotoAllieCaulfield": "Haydarpaşa photo: <a>Allie_Caulfield</a>, <a2>CC BY 2.0</a2> (cropped, colours adjusted)",
+    "rentalIn": "Boat rental {place}",
+    "boatCount": "{count, plural, one {# boat} other {# boats}}"
+  },
+  "privacy": {
+    "metaTitle": "Privacy Policy — AhoyBoat",
+    "metaDescription": "Which personal data AhoyBoat collects and why, who it is shared with, how long it is kept, and your rights under KVKK and the GDPR.",
+    "updated": "Last updated: {date}",
+    "otherLanguage": "This is a translation. The Turkish version is the binding one.",
+    "backHome": "← Back to the home page"
+  }
+}

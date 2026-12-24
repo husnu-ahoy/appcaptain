@@ -3,10 +3,14 @@ import { CMS_LANGUAGES } from '@ahoy/shared'
 import { fetchAllBlogPosts, fetchBlogCategories } from '@/lib/blog'
 import { blogHome } from '@/lib/blogText'
 import { JOBS } from '@/lib/careers'
-import { HELP_ARTICLES, helpHref } from '@/lib/help'
-import { SEA_ROUTES, routeHref } from '@/lib/routes'
+import { helpHref } from '@/lib/help'
+import { helpArticles } from '@/lib/helpArticles'
+import { routeHref } from '@/lib/routes'
+import { ROUTE_SLUGS } from '@/lib/seaRoutes'
 import { categoryHref, postHref } from '@/lib/blogFormat'
 import { fetchSitemapData } from '@/lib/destinations'
+import { isEnglishIndexed } from '@/i18n/seo'
+import { localizePath } from '@/i18n/routes'
 import { SITE_URL } from '@/lib/siteLinks'
 import { kindOfType, kindPlacePath, listingPath, placeSlug } from '@/lib/listingUrl'
 
@@ -31,9 +35,9 @@ const STATIC_PAGES: Array<{ path: string; priority: number }> = [
   { path: '/hakkimizda', priority: 0.4 },
   { path: '/kaptanlar', priority: 0.4 },
   { path: '/rotalar', priority: 0.7 },
-  ...SEA_ROUTES.map(r => ({ path: routeHref(r.slug), priority: 0.6 })),
+  ...ROUTE_SLUGS.map(slug => ({ path: routeHref(slug), priority: 0.6 })),
   { path: '/yardim-merkezi', priority: 0.5 },
-  ...HELP_ARTICLES.map(a => ({ path: helpHref(a.slug), priority: 0.3 })),
+  ...helpArticles('tr').map(a => ({ path: helpHref(a.slug), priority: 0.3 })),
   { path: '/kariyer', priority: 0.4 },
   ...JOBS.map(j => ({ path: `/kariyer/${j.slug}`, priority: 0.3 })),
   { path: '/tekne-sahipleri', priority: 0.5 },
@@ -49,7 +53,8 @@ const STATIC_PAGES: Array<{ path: string; priority: number }> = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [data, ...blogs] = await Promise.all([
     fetchSitemapData(),
-    ...CMS_LANGUAGES.map(async ({ id }) => ({ language: id, posts: await fetchAllBlogPosts(id), categories: await fetchBlogCategories(id) })),
+    // İngilizce, sahibin onayına kadar sitemap'e girmez (i18n/config.ts).
+    ...CMS_LANGUAGES.filter(l => l.id === 'tr' || isEnglishIndexed('/blog')).map(async ({ id }) => ({ language: id, posts: await fetchAllBlogPosts(id), categories: await fetchBlogCategories(id) })),
   ])
   // Older APIs send only id and date: those listings keep the /listing/{id} address (it redirects).
   const listingUrl = (b: (typeof data.boats)[number]) =>
@@ -63,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   return [
     ...STATIC_PAGES.map(p => ({ url: `${SITE_URL}${p.path}`, changeFrequency: 'weekly' as const, priority: p.priority })),
+    ...STATIC_PAGES.filter(p => p.path !== '/blog' && isEnglishIndexed(p.path || '/')).map(p => ({ url: `${SITE_URL}${localizePath(p.path || '/', 'en')}`, changeFrequency: 'weekly' as const, priority: p.priority })),
     ...data.destinations
       .filter(d => d.boatCount > 0)
       .map(d => ({ url: `${SITE_URL}/tekne-kiralama/${d.slug}`, lastModified: d.updatedAt, changeFrequency: 'daily' as const, priority: 0.8 })),

@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/i18n/Link'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Heart, MessageCircleMore, Navigation, Share, Star, X } from 'lucide-react'
@@ -36,13 +37,10 @@ import {
 } from '@/components/icons/ahoyIcons'
 import {
   ApprovalType,
-  FUEL_INCLUDED_NOTE,
-  SAMPLE_LISTING_NOTICE,
   istanbulHourPriceList,
-  istanbulDocumentLabel,
   istanbulServiceFee,
+  isIstanbulBoat,
   isSampleListing,
-  toBoatDetailViewModel,
   type SerializedBoatDTO,
 } from '@ahoy/shared'
 import type { PublicBoatSummary } from '@/lib/api'
@@ -50,9 +48,12 @@ import BoatListCard from '@/components/boats/BoatListCard'
 import AuthModal from '@/components/auth/AuthModal'
 import ShareModal from '@/components/sh/ShareModal'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
-import { boatTypeLabel, cleanText, formatDayMonth, formatMoney, listingRef, prettyValue } from '@/lib/boatFormat'
+import { INTL_LOCALE } from '@/i18n/config'
+import { placeName } from '@/i18n/text'
+import { boatTypeLabel, boatText, cleanText, formatDayMonth, formatMoney as money, listingRef, offerName, prettyValue } from '@/lib/boatFormat'
+import { boatView } from '@/lib/boatView'
 import { staticMapUrl } from '@/lib/googleMaps'
-import { estimatePrice, parseDate } from '@/lib/bookingPrice'
+import { durationLabel, estimatePrice, parseDate } from '@/lib/bookingPrice'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
 import ListingGallery from './ListingGallery'
 import BookingPanel, { useBookingState, type ListingSection } from './BookingPanel'
@@ -104,25 +105,13 @@ interface Note {
   text: string
 }
 
-const DOC_LABELS: Record<string, string> = {
-  certificate_of_insurance: 'Sigorta poliçesi',
-  certificate_of_ownership: 'Tekne ruhsatı',
-  certificate_of_registry: 'Tescil belgesi',
-  captain_license: 'Kaptan ehliyeti',
-}
-
 const FEE_ICONS: Record<string, AhoyIcon> = {
-  'Liman ücreti': Anchor,
-  'Final temizliği': SprayCan,
-  'Transit log': FileText,
+  mooring_fees_included: Anchor,
+  final_cleaning_included: SprayCan,
+  transit_log_included: FileText,
 }
 
-const EXTRA_UNIT: Record<string, string> = {
-  PER_BOOKING: 'rezervasyon başı',
-  PER_PERSON: 'kişi başı',
-  PER_DAY: 'gün başı',
-  PER_HOUR: 'saat başı',
-}
+const EXTRA_UNITS = ['PER_BOOKING', 'PER_PERSON', 'PER_DAY', 'PER_HOUR'] as const
 
 /** Özellikler popup'ında "Tekne" grubunun başına eklenen genel satırlar. */
 const GENERAL_SPEC_KEYS = ['boat_type', 'manufacturer_brand', 'model']
@@ -144,7 +133,11 @@ export default function ListingDetail({
   placeLinks = null,
   preview = false,
 }: Props) {
-  const model = useMemo(() => toBoatDetailViewModel(boat), [boat])
+  const t = useTranslations('listing')
+  const boatT = useTranslations('boat')
+  const locale = useLocale()
+  const formatMoney = (amount: number, currency: string) => money(amount, currency, locale)
+  const model = useMemo(() => boatView(boat, boatT), [boat, boatT])
   const booking = useBookingState(boat, searchRange(initialStart, initialEnd), initialTimes)
   // Örnek ilan: sitenin nasıl çalıştığını gösterir; rezervasyon ve mesaj almaz.
   const sample = isSampleListing(boat.structuredRules)
@@ -163,16 +156,17 @@ export default function ListingDetail({
 
   const showToast = useCallback((text: string, link = false) => {
     setToast({ text, link })
-    window.setTimeout(() => setToast(t => (t?.text === text ? null : t)), 3200)
+    window.setTimeout(() => setToast(old => (old?.text === text ? null : old)), 3200)
   }, [])
   // Giriş öncesi kalbe basıldıysa giriş yapılınca otomatik eklenir.
-  const fav = useFavorites({ onPendingAdded: id => id === boat.id && showToast('Favorilerine eklendi', true) })
+  const fav = useFavorites({ onPendingAdded: id => id === boat.id && showToast(t('toast.added'), true) })
   const saved = fav.isFavorite(boat.id)
 
   /* ---------- ilan sahibi + kaptana mesaj ---------- */
   const owner = boat.owner ?? null
-  const hostName = owner?.name ?? 'Kaptan'
-  const previewNote = () => showToast('Bu bir önizleme, bu düğme yayında çalışır')
+  const hostName = owner?.name ?? boatT('captain')
+  const joined = owner ? hostSince(owner.joinedAt) : null
+  const previewNote = () => showToast(t('toast.preview'))
   const openMessage = () => {
     if (preview) return previewNote()
     if (!fav.ready) return
@@ -189,9 +183,9 @@ export default function ListingDetail({
     }
     try {
       const added = await fav.toggle(boat.id)
-      showToast(added ? 'Favorilerine eklendi' : 'Favorilerinden çıkarıldı', !!added)
+      showToast(added ? t('toast.added') : t('toast.removed'), !!added)
     } catch {
-      showToast('Bir sorun oluştu, lütfen tekrar dene')
+      showToast(t('toast.error'))
     }
   }
 
@@ -206,49 +200,44 @@ export default function ListingDetail({
   const capacityKnown = feature('capacity') != null && Number.isFinite(capacityRaw) && capacityRaw > 0 ? capacityRaw : null
   const year = feature('year_of_manufacture')
   const refit = feature('year_of_refit')
-  const type = boatTypeLabel(boat.boatType) ?? model.boatTypeLabel
+  const type = boatTypeLabel(boat.boatType, boatT) ?? model.boatTypeLabel
   const loc = model.location
-  const place = cleanText([loc?.marina, loc?.city, loc?.region].filter(Boolean).join(', ') || 'Türkiye')
+  const place = placeName(cleanText([loc?.marina, loc?.city, loc?.region].filter(Boolean).join(', ') || 'Türkiye'), locale)
   const instant = boat.approvalType === ApprovalType.INSTANT
   const crew = num('number_of_crew_members')
   const crewIncluded = num('crew_members_included_in_the_price')
 
-  const r = useMemo(
-    () => buildRules(boat.structuredRules as Record<string, unknown> | null, model.contactForFuelCost, model.fuelCostNote),
-    [boat.structuredRules, model.contactForFuelCost, model.fuelCostNote],
-  )
-  const cond = (label: string) => r.conditions.find(c => c.label.startsWith(label))?.value ?? null
-  const minDuration = cond('Minimum')
-  const weeklyDay = cond('Haftalık')
-  const acUsage = cond('Günlük klima')
+  const r = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT), [boat.structuredRules, boatT])
+  const { minDuration, weeklyDay, acUsage } = r
+  const istanbul = isIstanbulBoat(boat.structuredRules as Record<string, unknown> | null)
   const docs = boat.documents.map(
     d =>
-      istanbulDocumentLabel(boat.structuredRules as Record<string, unknown> | null, d.documentTypeKey) ??
-      DOC_LABELS[d.documentTypeKey] ??
+      (istanbul ? boatText(boatT, `docsIstanbul.${d.documentTypeKey}`) : null) ??
+      boatText(boatT, `docs.${d.documentTypeKey}`) ??
       d.documentTypeLabel,
   )
 
   /* ---------- özet satırı: "Yelkenli · 8 kişi · 1 kabin · 14 m · 2019" ---------- */
   const facts = [
     type,
-    ...model.stats.map(s => s.value),
-    year ? (refit && refit !== year ? `${year} (${refit} yenileme)` : year) : null,
+    ...model.stats,
+    year ? (refit && refit !== year ? t('refit', { year, refit }) : year) : null,
   ].filter(Boolean) as string[]
 
   /* ---------- öne çıkanlar ---------- */
   const highlights: Note[] = [
-    crew > 0 && { icon: ShipWheel, title: 'Mürettebatlı kiralama', text: `Teknede ${crew} kişilik profesyonel mürettebat bulunur.` },
+    crew > 0 && { icon: ShipWheel, title: t('highlights.crew'), text: t('highlights.crewText', { count: crew }) },
     instant
-      ? { icon: Zap, title: 'Anında rezervasyon', text: 'Talebin kaptan onayı beklemeden kesinleşir.' }
-      : { icon: ShieldCheck, title: 'Kaptan onaylı rezervasyon', text: 'Kaptan talebini genellikle birkaç saat içinde yanıtlar.' },
-    model.cancellationLabel && { icon: CalendarCheck, title: model.cancellationLabel, text: model.cancellationText ?? 'Bu teknede kaptanın belirlediği iptal politikası geçerlidir.' },
-    docs.length > 0 && { icon: FileCheck2, title: 'Belgeli tekne', text: `${joinTr(docs)} AhoyBoat’a yüklendi.` },
+      ? { icon: Zap, title: boatT('approval.instant'), text: t('highlights.instantText') }
+      : { icon: ShieldCheck, title: t('highlights.request'), text: t('highlights.requestText') },
+    model.cancellationLabel && { icon: CalendarCheck, title: model.cancellationLabel, text: model.cancellationText ?? t('highlights.cancellationText') },
+    docs.length > 0 && { icon: FileCheck2, title: t('highlights.docs'), text: t('highlights.docsText', { docs: new Intl.ListFormat(INTL_LOCALE[locale]).format(docs) }) },
   ].filter(Boolean) as Note[]
 
   /* ---------- imkanlar ---------- */
-  const amenityGroups = useMemo(() => groupAmenities(boat.amenities), [boat.amenities])
+  const amenityGroups = useMemo(() => groupAmenities(boat.amenities, boatT, locale), [boat.amenities, boatT, locale])
   const amenities = amenityGroups.flatMap(g => g.items)
-  const missing = useMemo(() => missingAmenities(boat.amenities), [boat.amenities])
+  const missing = useMemo(() => missingAmenities(boat.amenities, boatT), [boat.amenities, boatT])
 
   /* ---------- hizmetler ve ekstralar ---------- */
   const rulesMap = boat.structuredRules as Record<string, unknown> | null
@@ -258,46 +247,44 @@ export default function ListingDetail({
     crew > 0 && {
       key: 'crew',
       icon: ShipWheel,
-      label: `Mürettebat (${crew} kişi)`,
-      value: crewIncluded >= crew ? 'Fiyata dahil' : crewIncluded > 0 ? `${crewIncluded} kişi fiyata dahil` : 'Fiyata dahil değil',
+      label: t('services.crew', { count: crew }),
+      value: crewIncluded >= crew ? boatT('fees.included') : crewIncluded > 0 ? t('services.crewSome', { count: crewIncluded }) : boatT('fees.notIncluded'),
     },
-    ...r.included.map(f => ({ key: `inc-${f.label}`, icon: FEE_ICONS[f.label] ?? CircleCheck, label: f.label, value: 'Fiyata dahil' })),
-    ...r.extras.map(f => ({ key: `ext-${f.label}`, icon: FEE_ICONS[f.label] ?? CircleCheck, label: f.label, value: f.value ? `Ayrıca ödenir · ${f.value}` : 'Ayrıca ödenir' })),
+    ...r.included.map(f => ({ key: `inc-${f.key}`, icon: FEE_ICONS[f.key] ?? CircleCheck, label: f.label, value: boatT('fees.included') })),
+    ...r.extras.map(f => ({ key: `ext-${f.key}`, icon: FEE_ICONS[f.key] ?? CircleCheck, label: f.label, value: f.value ? t('services.paidSeparatelyFee', { fee: f.value }) : t('services.paidSeparately') })),
     model.contactForFuelCost
-      ? { key: 'fuel', icon: Fuel, label: 'Yakıt', value: 'Kaptanla netleştirilir' }
+      ? { key: 'fuel', icon: Fuel, label: t('services.fuel'), value: t('services.fuelAsk') }
       : model.fuelCostNote
-        ? { key: 'fuel', icon: Fuel, label: 'Yakıt', value: model.fuelCostNote }
+        ? { key: 'fuel', icon: Fuel, label: t('services.fuel'), value: model.fuelCostNote }
         : null,
     serviceFee !== null && {
       key: 'service-fee',
       icon: Utensils,
-      label: 'Servis ücreti',
-      value: serviceFee ? 'Var' : 'Yok',
+      label: t('services.serviceFee'),
+      value: t(serviceFee ? 'services.yes' : 'services.no'),
     },
     ...amenities
       .filter(a => a.isExtra)
-      .map(a => ({ key: `am-${a.key}`, icon: a.icon, label: a.label, value: a.price ? `Ücretli · ${a.price.replace('+', '')}` : 'Ücretli' })),
-    ...boat.extras.map(e => ({
-      key: `x-${e.id}`,
-      icon: Gift,
-      label: e.name,
-      value: `${formatMoney(e.price, e.currency)}${EXTRA_UNIT[e.pricingType] ? ` · ${EXTRA_UNIT[e.pricingType]}` : ''}`,
-    })),
-    r.services && { key: 'services', icon: PartyPopper, label: 'Ek hizmetler', value: r.services },
+      .map(a => ({ key: `am-${a.key}`, icon: a.icon, label: a.label, value: a.price ? t('services.paidPrice', { price: a.price.replace('+', '') }) : t('services.paid') })),
+    ...boat.extras.map(e => {
+      const unit = EXTRA_UNITS.find(u => u === e.pricingType)
+      return { key: `x-${e.id}`, icon: Gift, label: e.name, value: `${formatMoney(e.price, e.currency)}${unit ? ` · ${t(`extraUnits.${unit}`)}` : ''}` }
+    }),
+    r.services && { key: 'services', icon: PartyPopper, label: t('services.other'), value: r.services === 'Yok' ? t('services.no') : r.services.split(', ').map(name => offerName(name, boatT, locale)).join(', ') },
   ].filter(Boolean) as Row[]
 
   /* ---------- ilan özellikleri ---------- */
   const brand = feature('manufacturer_brand')
   const modelName = feature('model')
   const specRows: Row[] = [
-    type && { key: 'boat_type', icon: boatTypeIcon(boat.boatType?.key), label: 'Tekne tipi', value: type },
-    brand && { key: 'manufacturer_brand', icon: Award, label: 'Marka', value: brand },
-    modelName && { key: 'model', icon: Tag, label: 'Model', value: modelName },
+    type && { key: 'boat_type', icon: boatTypeIcon(boat.boatType?.key), label: boatT('specs.boat_type'), value: type },
+    brand && { key: 'manufacturer_brand', icon: Award, label: boatT('specs.manufacturer_brand'), value: brand },
+    modelName && { key: 'model', icon: Tag, label: boatT('specs.model'), value: modelName },
     ...model.specs.map(sp => ({
       key: sp.key ?? sp.label,
       icon: (sp.key && SPEC_ICONS[sp.key]) || DEFAULT_SPEC_ICON,
       label: sp.label,
-      value: prettyValue(sp.value),
+      value: prettyValue(sp.value, boatT),
     })),
   ].filter(Boolean) as Row[]
 
@@ -306,44 +293,48 @@ export default function ListingDetail({
     hourPrices.length > 0 && {
       icon: Tag,
       art: PriceTagArt,
-      title: 'Süreye özel fiyatlar',
-      text: `${hourPrices.map(p => `${p.hours} saat ${formatMoney(p.price, 'TRY')}`).join(' · ')}. ${
-        hourPrices.some(p => p.hours === 7) ? 'Daha uzun turlarda 7 saat fiyatına ek saatler saatlik fiyattan eklenir.' : 'Diğer sürelerde saatlik fiyat geçerlidir.'
-      }`,
+      title: t('terms.hourPrices'),
+      text: t(hourPrices.some(p => p.hours === 7) ? 'terms.hourPricesLong' : 'terms.hourPricesText', {
+        list: hourPrices.map(p => t('terms.hourPrice', { hours: p.hours, price: formatMoney(p.price, 'TRY') })).join(' · '),
+      }),
     },
-    minDuration && { icon: Hourglass, art: HourglassArt, title: `Minimum kiralama: ${minDuration}`, text: `Bu tekne en az ${minDuration} için kiralanabilir.` },
-    weeklyDay && { icon: CalendarDays, art: CalendarDayArt, title: `Haftalık teslim günü: ${weeklyDay}`, text: `Haftalık kiralamalarda giriş ve çıkış ${weeklyDay} günü yapılır.` },
+    minDuration && { icon: Hourglass, art: HourglassArt, title: t('terms.minDuration', { duration: minDuration }), text: t('terms.minDurationText', { duration: minDuration }) },
+    weeklyDay && { icon: CalendarDays, art: CalendarDayArt, title: t('terms.weeklyDay', { day: weeklyDay }), text: t('terms.weeklyDayText', { day: weeklyDay }) },
     model.contactForFuelCost
-      ? { icon: Fuel, art: FuelArt, title: 'Yakıt: kaptanla netleştirilir', text: 'Yakıt ücreti rotaya ve seyir süresine göre kaptanla birlikte belirlenir.' }
+      ? { icon: Fuel, art: FuelArt, title: t('terms.fuelAsk'), text: t('terms.fuelAskText') }
       : model.fuelCostNote
-        ? model.fuelCostNote === FUEL_INCLUDED_NOTE
-          ? { icon: Fuel, art: FuelArt, title: 'Yakıt fiyata dahil', text: 'Yakıt için ayrıca ödeme yapılmaz.' }
-          : { icon: Fuel, art: FuelArt, title: `Yakıt: ${model.fuelCostNote}`, text: 'Yakıt ücreti kullanıma göre hesaplanır.' }
+        ? model.fuelIncluded
+          ? { icon: Fuel, art: FuelArt, title: t('terms.fuelIncluded'), text: t('terms.fuelIncludedText') }
+          : { icon: Fuel, art: FuelArt, title: t('terms.fuelNote', { note: model.fuelCostNote }), text: t('terms.fuelNoteText') }
         : null,
-    acUsage && { icon: Snowflake, art: AcArt, title: `Klima kullanımı: ${acUsage}`, text: 'Kaptanın belirlediği günlük klima kullanım süresidir.' },
+    acUsage && { icon: Snowflake, art: AcArt, title: t('terms.ac', { usage: acUsage }), text: t('terms.acText') },
     {
       icon: CreditCard,
       art: PaymentArt,
-      title: model.depositLabel ? `Ödeme: ${model.depositLabel}` : 'Ödeme',
-      text: model.depositLabel
-        ? `Kaptan talebini onayladıktan sonra ${model.depositLabel.toLocaleLowerCase('tr')} alınır; o zamana kadar ödeme yapmazsın.`
-        : 'Kaptan talebini onayladıktan sonra ödeme alınır; o zamana kadar ödeme yapmazsın.',
+      title: model.depositLabel ? t('terms.paymentDeposit', { deposit: model.depositLabel }) : t('terms.payment'),
+      text: model.depositLabel ? t('terms.paymentDepositText', { deposit: model.depositLabel.toLocaleLowerCase(locale) }) : t('terms.paymentText'),
     },
     model.cancellationLabel && {
       icon: CalendarX2,
       art: CancelArt,
-      title: `İptal politikası: ${model.cancellationLabel.replace(/ iptal$/, '')}`,
-      text: model.cancellationText ?? 'Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana sorabilirsin.',
+      title: t('terms.cancellation', { policy: model.cancellationShort ?? model.cancellationLabel }),
+      text: model.cancellationText ?? t('terms.cancellationText'),
     },
   ].filter(Boolean) as Note[]
 
   /* ---------- tekne kuralları ---------- */
   const house: Note[] = r.house.map(h => {
-    if (h.label === 'Evcil hayvan')
-      return { icon: PawPrint, art: PawArt, title: 'Evcil hayvan', text: h.allowed ? `Kabul ediliyor${h.note ? ` (${h.note.toLocaleLowerCase('tr')})` : ''}` : 'Kabul edilmiyor' }
-    if (h.label.startsWith('Sigara')) return { icon: Cigarette, art: SmokeArt, title: 'Sigara', text: 'Yalnızca açık alanda içilebilir' }
-    if (h.label === 'Alkol') return { icon: Wine, art: WineArt, title: 'Alkol', text: h.allowed ? 'Serbest' : 'İzin verilmiyor' }
-    return { icon: Utensils, art: FoodArt, title: h.label, text: h.allowed ? 'Serbest' : 'İzin verilmiyor' }
+    const allowed = t(h.allowed ? 'rules.allowed' : 'rules.notAllowed')
+    switch (h.key) {
+      case 'pets':
+        return { icon: PawPrint, art: PawArt, title: h.label, text: !h.allowed ? t('rules.petsNo') : h.note ? t('rules.petsYesNote', { note: h.note }) : t('rules.petsYes') }
+      case 'smoking':
+        return { icon: Cigarette, art: SmokeArt, title: t('rules.smoking'), text: t('rules.smokingText') }
+      case 'alcohol':
+        return { icon: Wine, art: WineArt, title: h.label, text: allowed }
+      default:
+        return { icon: Utensils, art: FoodArt, title: h.label, text: allowed }
+    }
   })
 
   const desc = model.description ?? ''
@@ -364,28 +355,29 @@ export default function ListingDetail({
   const sections = useMemo<ListingSection[]>(
     () =>
       [
-        { id: 'fotograflar', label: 'Fotoğraflar' },
-        amenities.length > 0 && { id: 'imkanlar', label: 'İmkanlar' },
-        services.length > 0 && { id: 'hizmetler', label: 'Hizmetler' },
-        specRows.length > 0 && { id: 'ozellikler', label: 'Özellikler' },
-        { id: 'musaitlik', label: 'Müsaitlik' },
-        loc && { id: 'konum', label: 'Konum' },
-        hasInfo && { id: 'bilinmesi-gerekenler', label: 'Bilinmesi gerekenler' },
+        { id: 'fotograflar', label: t('sections.photos') },
+        amenities.length > 0 && { id: 'imkanlar', label: t('sections.amenities') },
+        services.length > 0 && { id: 'hizmetler', label: t('sections.services') },
+        specRows.length > 0 && { id: 'ozellikler', label: t('sections.specs') },
+        { id: 'musaitlik', label: t('sections.availability') },
+        loc && { id: 'konum', label: t('sections.location') },
+        hasInfo && { id: 'bilinmesi-gerekenler', label: t('sections.info') },
       ].filter(Boolean) as ListingSection[],
-    [amenities.length, services.length, specRows.length, loc, hasInfo],
+    [amenities.length, services.length, specRows.length, loc, hasInfo, t],
   )
 
   /* ---------- satır içi takvim ---------- */
   const { trip, setTrip, blocked, hourly } = booking
   // Süre etiketi fiyat hesabıyla aynı: günlükte "5 gün", konaklamalıda "4 gece", haftalıkta "1 hafta".
-  const span = estimatePrice(booking.price, trip.range.start, trip.range.end)?.label ?? null
+  const length = estimatePrice(booking.price, trip.range.start, trip.range.end)
+  const span = length ? durationLabel(length, boatT) : null
   const calStatus = trip.range.start
     ? trip.range.end && !hourly
-      ? `${formatDayMonth(trip.range.start)} — ${formatDayMonth(trip.range.end)}${span ? ` · ${span}` : ''}`
+      ? `${formatDayMonth(trip.range.start, locale)} — ${formatDayMonth(trip.range.end, locale)}${span ? ` · ${span}` : ''}`
       : hourly
-        ? `${formatDayMonth(trip.range.start)} · saatleri rezervasyon kartından seçebilirsin`
-        : 'Şimdi çıkış tarihini seç'
-    : 'Giriş tarihini seçerek müsaitliği ve tahmini fiyatı gör.'
+        ? t('availability.hourly', { date: formatDayMonth(trip.range.start, locale) })
+        : t('availability.chooseEnd')
+    : t('availability.chooseStart')
 
   return (
     <div className="sh-ld">
@@ -394,27 +386,25 @@ export default function ListingDetail({
         <div className="sh-ld-top">
           <header className="sh-ld-head">
             <div className="sh-ld-titlewrap">
-              {sample && <span className="sh-ld-sample-tag">Örnek ilan</span>}
+              {sample && <span className="sh-ld-sample-tag">{boatT('sample')}</span>}
               <h1 className="sh-ld-title">{model.title}</h1>
               {/* /tekne-kiralama'daki "İlan no ile ara" bu numarayı arar. */}
-              <p className="sh-ld-ref">
-                İlan no: <b>{listingRef(boat.id)}</b>
-              </p>
+              <p className="sh-ld-ref">{t.rich('ref', { ref: listingRef(boat.id), b: text => <b>{text}</b> })}</p>
             </div>
             <div className="sh-ld-actions">
-              <button type="button" className="sh-ld-act" onClick={() => (preview ? previewNote() : setShareOpen(true))} aria-label="Paylaş">
+              <button type="button" className="sh-ld-act" onClick={() => (preview ? previewNote() : setShareOpen(true))} aria-label={t('share')}>
                 <Share size={18} strokeWidth={2} aria-hidden="true" />
-                <span>Paylaş</span>
+                <span>{t('share')}</span>
               </button>
               <button
                 type="button"
                 className={`sh-ld-act${saved ? ' is-saved' : ''}`}
                 onClick={toggleFavorite}
                 aria-pressed={saved}
-                aria-label={saved ? 'Favorilerimden çıkar' : 'Favorilerime ekle'}
+                aria-label={boatT(saved ? 'card.removeFavorite' : 'card.addFavorite')}
               >
                 <Heart size={18} strokeWidth={2} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
-                <span>{saved ? 'Favorilerimde' : 'Favorilerime ekle'}</span>
+                <span>{saved ? t('saved') : boatT('card.addFavorite')}</span>
               </button>
             </div>
           </header>
@@ -431,7 +421,7 @@ export default function ListingDetail({
                 <h2>{place}</h2>
                 {instant && (
                   <span className="sh-ld-instant">
-                    <Zap size={14} strokeWidth={2.2} aria-hidden="true" /> Anında rezervasyon
+                    <Zap size={14} strokeWidth={2.2} aria-hidden="true" /> {boatT('approval.instant')}
                   </span>
                 )}
               </div>
@@ -451,31 +441,31 @@ export default function ListingDetail({
                 </p>
               )}
               <p className="sh-ld-new">
-                <Star size={16} strokeWidth={0} fill="currentColor" aria-hidden="true" /> Yeni ilan
+                <Star size={16} strokeWidth={0} fill="currentColor" aria-hidden="true" /> {t('newListing')}
               </p>
             </section>
 
             {owner && (
-              <section className="sh-ld-sec sh-ld-host" aria-label="İlan sahibi">
+              <section className="sh-ld-sec sh-ld-host" aria-label={t('host.section')}>
                 <HostAvatar name={hostName} src={owner.avatarUrl} size={56} />
                 <div className="sh-ld-host-text">
-                  <b>İlan sahibi: {hostName}</b>
+                  <b>{t('host.name', { name: hostName })}</b>
                   <p>
-                    {hostSince(owner.joinedAt)}
+                    {joined ? t(`host.${joined.unit}`, { count: joined.count }) : t('host.justJoined')}
                     {owner.badge ? ` · ${owner.badge}` : ''}
                   </p>
                 </div>
                 {!sample && (
                   <button type="button" className="sh-ld-outline sh-ld-host-btn" onClick={openMessage}>
                     <MessageCircleMore size={19} strokeWidth={1.8} aria-hidden="true" />
-                    Kaptana mesaj gönder
+                    {t('host.message')}
                   </button>
                 )}
                 {assistant && <AhoyAssistant variant="listing" />}
               </section>
             )}
             {!owner && assistant && (
-              <section className="sh-ld-sec" aria-label="AhoyBoat Asistan">
+              <section className="sh-ld-sec" aria-label={t('assistant')}>
                 <AhoyAssistant variant="listing" />
               </section>
             )}
@@ -496,11 +486,11 @@ export default function ListingDetail({
 
             {desc && (
               <section className="sh-ld-sec" id="hakkinda">
-                <h2 className="sh-ld-h2">Tekne hakkında</h2>
-                <p className={`sh-ld-text${longDesc && !descOpen ? ' is-clamped' : ''}`}>{desc}</p>
+                <h2 className="sh-ld-h2">{t('about.title')}</h2>
+                <p lang={locale === 'tr' ? undefined : 'tr'} className={`sh-ld-text${longDesc && !descOpen ? ' is-clamped' : ''}`}>{desc}</p>
                 {longDesc && (
                   <button type="button" className="sh-ld-more" onClick={() => setDescOpen(o => !o)}>
-                    {descOpen ? 'Daha az göster' : 'Daha fazla göster'}
+                    {t(descOpen ? 'about.less' : 'about.more')}
                   </button>
                 )}
               </section>
@@ -508,7 +498,7 @@ export default function ListingDetail({
 
             {amenities.length > 0 && (
               <section className="sh-ld-sec" id="imkanlar">
-                <h2 className="sh-ld-h2">İmkanlar</h2>
+                <h2 className="sh-ld-h2">{t('amenities.title')}</h2>
                 {/* iki sütun; teknede olmayan önemli imkanlar sonda, üstü çizili */}
                 <ul className="sh-ld-list sh-ld-list--2">
                   {amenities.slice(0, AMENITY_PREVIEW).map(({ key, label, icon: Icon, isExtra }) => (
@@ -516,7 +506,7 @@ export default function ListingDetail({
                       <Icon size={24} strokeWidth={1.5} />
                       <span>
                         {label}
-                        {isExtra && <small> · Ücretli</small>}
+                        {isExtra && <small> · {t('amenities.paid')}</small>}
                       </span>
                     </li>
                   ))}
@@ -526,7 +516,7 @@ export default function ListingDetail({
                         <Icon size={24} strokeWidth={1.5} />
                       </span>
                       <s>
-                        <span className="sr-only">Yok: </span>
+                        <span className="sr-only">{t('amenities.missing')}</span>
                         {label}
                       </s>
                     </li>
@@ -534,7 +524,7 @@ export default function ListingDetail({
                 </ul>
                 {(amenities.length > AMENITY_PREVIEW || missing.length > MISSING_PREVIEW) && (
                   <button type="button" className="sh-ld-outline" onClick={() => setSheet('amenities')}>
-                    {amenities.length} imkanın tümünü göster
+                    {t('amenities.showAll', { count: amenities.length })}
                   </button>
                 )}
               </section>
@@ -542,11 +532,11 @@ export default function ListingDetail({
 
             {services.length > 0 && (
               <section className="sh-ld-sec" id="hizmetler">
-                <h2 className="sh-ld-h2">Sunulan hizmetler ve ekstralar</h2>
+                <h2 className="sh-ld-h2">{t('services.title')}</h2>
                 <RowList rows={services.slice(0, SERVICE_PREVIEW)} />
                 {services.length > SERVICE_PREVIEW && (
                   <button type="button" className="sh-ld-outline" onClick={() => setSheet('services')}>
-                    {services.length} hizmetin tümünü göster
+                    {t('services.showAll', { count: services.length })}
                   </button>
                 )}
               </section>
@@ -554,18 +544,18 @@ export default function ListingDetail({
 
             {specRows.length > 0 && (
               <section className="sh-ld-sec" id="ozellikler">
-                <h2 className="sh-ld-h2">İlan özellikleri</h2>
+                <h2 className="sh-ld-h2">{t('specs.title')}</h2>
                 <RowList rows={specRows.slice(0, SPEC_PREVIEW)} />
                 {specRows.length > SPEC_PREVIEW && (
                   <button type="button" className="sh-ld-outline" onClick={() => setSheet('specs')}>
-                    +{specRows.length - SPEC_PREVIEW} özelliğin tümünü göster
+                    {t('specs.showAll', { count: specRows.length - SPEC_PREVIEW })}
                   </button>
                 )}
               </section>
             )}
 
             <section className="sh-ld-sec" id="musaitlik">
-              <h2 className="sh-ld-h2">Müsaitlik</h2>
+              <h2 className="sh-ld-h2">{t('sections.availability')}</h2>
               <p className="sh-ld-sub">{calStatus}</p>
               <div className="sh-ld-cal">
                 <RangeCalendar value={trip.range} blocked={blocked} single={hourly} onChange={range => setTrip(t => ({ ...t, range }))} />
@@ -573,15 +563,9 @@ export default function ListingDetail({
               {(minDuration || weeklyDay) && (
                 <p className="sh-ld-cal-note">
                   {minDuration && (
-                    <>
-                      Bu tekne en az <b>{minDuration}</b> kiralanabilir.{' '}
-                    </>
+                    <>{t.rich('availability.min', { duration: minDuration, b: text => <b>{text}</b> })} </>
                   )}
-                  {weeklyDay && (
-                    <>
-                      Haftalık kiralamalarda teslim günü <b>{weeklyDay}</b>.
-                    </>
-                  )}
+                  {weeklyDay && t.rich('availability.weekly', { day: weeklyDay, b: text => <b>{text}</b> })}
                 </p>
               )}
             </section>
@@ -589,14 +573,14 @@ export default function ListingDetail({
 
           <div className="sh-ld-side">
             {sample ? (
-              <aside className="sh-bk-card sh-ld-sample" aria-label="Örnek ilan">
-                <span className="sh-ld-sample-tag">Örnek ilan</span>
-                <p className="sh-ld-sample-text">{SAMPLE_LISTING_NOTICE}</p>
+              <aside className="sh-bk-card sh-ld-sample" aria-label={boatT('sample')}>
+                <span className="sh-ld-sample-tag">{boatT('sample')}</span>
+                <p className="sh-ld-sample-text">{boatT('sampleNotice')}</p>
                 <Link href="/tekne-kiralama" className="sh-btn sh-btn--navy sh-bk-cta">
-                  Teknelere göz at
+                  {t('sample.browse')}
                 </Link>
                 <p className="sh-bk-note">
-                  Teknen mi var? <a href="https://partner.ahoyboat.com">İlanını ücretsiz ver</a>
+                  {t.rich('sample.owner', { a: text => <a href="https://partner.ahoyboat.com">{text}</a> })}
                 </p>
               </aside>
             ) : (
@@ -608,6 +592,7 @@ export default function ListingDetail({
                   maxGuests={maxGuests}
                   capacity={capacityKnown}
                   approvalLabel={model.approvalLabel}
+                  instant={instant}
                   cancellationLabel={model.cancellationLabel}
                   minDuration={minDuration}
                   onPreview={preview ? previewNote : undefined}
@@ -622,14 +607,14 @@ export default function ListingDetail({
         {/* ---------- tam genişlik bölümler ---------- */}
         {loc && (
           <section className="sh-ld-sec sh-ld-wide" id="konum">
-            <h2 className="sh-ld-h2">Nereden bineceksin?</h2>
+            <h2 className="sh-ld-h2">{t('location.title')}</h2>
             <p className="sh-ld-loc">{place}</p>
-            {loc.summary && <p className="sh-ld-sub">{cleanText(loc.summary)}</p>}
+            {loc.summary && <p className="sh-ld-sub">{placeName(cleanText(loc.summary), locale)}</p>}
             <div className="sh-ld-map">
               {mapUrl ? (
                 // Mapbox statik harita — next/image optimizasyonu gerekmiyor.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={mapUrl} alt={`${model.title} konumu`} loading="lazy" />
+                <img src={mapUrl} alt={t('location.alt', { title: model.title })} loading="lazy" />
               ) : (
                 <div className="sh-ld-map-fallback">
                   <MapPin size={28} aria-hidden="true" />
@@ -637,7 +622,7 @@ export default function ListingDetail({
               )}
               {directionsUrl && (
                 <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="sh-btn sh-btn--white sh-ld-map-btn">
-                  Yol tarifi al <Navigation size={16} fill="currentColor" aria-hidden="true" />
+                  {t('location.directions')} <Navigation size={16} fill="currentColor" aria-hidden="true" />
                 </a>
               )}
             </div>
@@ -648,17 +633,17 @@ export default function ListingDetail({
           <div id="bilinmesi-gerekenler">
             {r.schedules.length > 0 && (
               <section className="sh-ld-sec sh-ld-wide">
-                <h2 className="sh-ld-h2">Giriş ve çıkış saatleri</h2>
+                <h2 className="sh-ld-h2">{t('schedule.title')}</h2>
                 <ul className="sh-ld-cols sh-ld-cols--ico">
                   {r.schedules.map(s => {
-                    const Icon = s.title.startsWith('Günlük') ? Sun : Moon
+                    const Icon = s.key === 'daily' ? Sun : Moon
                     return (
                       <li key={s.title}>
                         <Icon size={28} strokeWidth={1.4} aria-hidden="true" />
                         <div>
                           <b>{s.title}</b>
-                          <p>Giriş: {s.checkIn ?? '—'}</p>
-                          <p>Çıkış: {s.checkOut ?? '—'}</p>
+                          <p>{t('schedule.in', { time: s.checkIn ?? '—' })}</p>
+                          <p>{t('schedule.out', { time: s.checkOut ?? '—' })}</p>
                         </div>
                       </li>
                     )
@@ -667,7 +652,7 @@ export default function ListingDetail({
                     <li>
                       <NotebookPen size={28} strokeWidth={1.4} aria-hidden="true" />
                       <div>
-                        <b>Kaptandan not</b>
+                        <b>{t('schedule.note')}</b>
                         {boat.checkInNotes && <p>{boat.checkInNotes}</p>}
                         {boat.checkOutNotes && <p>{boat.checkOutNotes}</p>}
                       </div>
@@ -679,7 +664,7 @@ export default function ListingDetail({
 
             {terms.length > 0 && (
               <section className="sh-ld-sec sh-ld-wide">
-                <h2 className="sh-ld-h2">Ücret ve koşullar</h2>
+                <h2 className="sh-ld-h2">{t('terms.title')}</h2>
                 <ul className="sh-ld-cols sh-ld-cols--ico sh-ld-cols--art">
                   {terms.map(({ icon: Icon, art: Art, title, text }) => (
                     <li key={title}>
@@ -694,9 +679,7 @@ export default function ListingDetail({
                 {!sample && (
                   <button type="button" className="sh-ld-ask" onClick={openMessage}>
                     <MessageCircleMore size={22} strokeWidth={1.6} aria-hidden="true" />
-                    <span>
-                      Ek açıklamaya mı ihtiyacın var? <u>Ayrıntılar için kaptana mesaj gönder.</u>
-                    </span>
+                    <span>{t.rich('terms.ask', { u: text => <u>{text}</u> })}</span>
                   </button>
                 )}
               </section>
@@ -704,7 +687,7 @@ export default function ListingDetail({
 
             {(house.length > 0 || model.rules) && (
               <section className="sh-ld-sec sh-ld-wide">
-                <h2 className="sh-ld-h2">Tekne kuralları</h2>
+                <h2 className="sh-ld-h2">{t('rules.title')}</h2>
                 {house.length > 0 && (
                   <ul className="sh-ld-cols sh-ld-cols--ico sh-ld-cols--art">
                     {house.map(({ icon: Icon, art: Art, title, text }) => (
@@ -719,9 +702,7 @@ export default function ListingDetail({
                   </ul>
                 )}
                 {model.rules && (
-                  <p className="sh-ld-foot">
-                    <b>Kaptanın notu:</b> {model.rules}
-                  </p>
+                  <p className="sh-ld-foot">{t.rich('rules.note', { note: model.rules, b: text => <b>{text}</b> })}</p>
                 )}
               </section>
             )}
@@ -732,10 +713,10 @@ export default function ListingDetail({
           <section className="sh-ld-sec sh-ld-wide sh-ld-similar" aria-labelledby="similar-title">
             <div className="sh-ld-similar-head">
               <h2 className="sh-ld-h2" id="similar-title">
-                Benzer tekneler
+                {t('similar.title')}
               </h2>
               <Link href="/tekne-kiralama" className="sh-link-arrow">
-                Tüm tekneleri gör
+                {t('similar.all')}
               </Link>
             </div>
             <div className="sh-bgrid">
@@ -763,8 +744,8 @@ export default function ListingDetail({
         <AuthModal
           reason={
             authFor === 'message'
-              ? `${hostName} kaptana mesaj göndermek için giriş yap ya da ücretsiz hesap oluştur.`
-              : 'Favorilerine eklemek için giriş yap ya da ücretsiz hesap oluştur.'
+              ? t('signIn.message', { name: hostName })
+              : t('signIn.favorite')
           }
           // Mesaj için giriş yapıldıysa pencere kapanınca mesaj penceresi açılır.
           onSuccess={authFor === 'message' ? () => setMsgOpen(true) : undefined}
@@ -788,17 +769,17 @@ export default function ListingDetail({
         <div className="sh-toast" role="status">
           <Heart size={16} strokeWidth={2.2} fill={toast.link ? 'currentColor' : 'none'} aria-hidden="true" />
           <span>{toast.text}</span>
-          {toast.link && <Link href="/favorilerim">Favoriler</Link>}
+          {toast.link && <Link href="/favorilerim">{t('toast.link')}</Link>}
         </div>
       )}
 
       {sheet === 'amenities' && (
-        <FeatureSheet title="İmkanlar" onClose={closeSheet}>
+        <FeatureSheet title={t('amenities.title')} onClose={closeSheet}>
           <AmenitySheetContent groups={amenityGroups} missing={missing} />
         </FeatureSheet>
       )}
       {sheet === 'services' && (
-        <FeatureSheet title="Sunulan hizmetler ve ekstralar" onClose={closeSheet}>
+        <FeatureSheet title={t('services.title')} onClose={closeSheet}>
           <ul className="sh-sheet-list">
             {services.map(({ key, icon: Icon, label, value }) => (
               <li key={key}>
@@ -811,7 +792,7 @@ export default function ListingDetail({
         </FeatureSheet>
       )}
       {sheet === 'specs' && (
-        <FeatureSheet title="İlan özellikleri" onClose={closeSheet}>
+        <FeatureSheet title={t('specs.title')} onClose={closeSheet}>
           <SpecSheetContent rows={specRows} />
         </FeatureSheet>
       )}
@@ -835,6 +816,7 @@ function RowList({ rows }: { rows: Row[] }) {
 }
 
 function FeatureSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const common = useTranslations('common')
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -849,7 +831,7 @@ function FeatureSheet({ title, onClose, children }: { title: string; onClose: ()
     <div className="sh-modal-overlay" onClick={onClose}>
       <div className="sh-modal sh-sheet" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
         <div className="sh-modal-head">
-          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label="Kapat">
+          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label={common('close')}>
             <X size={18} />
           </button>
           <h2>{title}</h2>
@@ -863,6 +845,7 @@ function FeatureSheet({ title, onClose, children }: { title: string; onClose: ()
 }
 
 function AmenitySheetContent({ groups, missing }: { groups: AmenityGroup[]; missing: MissingAmenity[] }) {
+  const t = useTranslations('listing')
   return (
     <>
       {groups.map(g => (
@@ -874,7 +857,7 @@ function AmenitySheetContent({ groups, missing }: { groups: AmenityGroup[]; miss
                 <Icon size={26} strokeWidth={1.5} />
                 <span>
                   {label}
-                  {isExtra && <small>Ücretli{price ? ` · ${price.replace('+', '')}` : ''}</small>}
+                  {isExtra && <small>{price ? t('services.paidPrice', { price: price.replace('+', '') }) : t('services.paid')}</small>}
                 </span>
               </li>
             ))}
@@ -883,7 +866,7 @@ function AmenitySheetContent({ groups, missing }: { groups: AmenityGroup[]; miss
       ))}
       {missing.length > 0 && (
         <section className="sh-sheet-group">
-          <h3>Mevcut olmayan imkanlar</h3>
+          <h3>{t('amenities.missingTitle')}</h3>
           <ul className="sh-sheet-list">
             {missing.map(({ key, label, icon: Icon, safety }) => (
               <li key={key} className="is-off">
@@ -892,7 +875,7 @@ function AmenitySheetContent({ groups, missing }: { groups: AmenityGroup[]; miss
                 </span>
                 <span>
                   <s>{label}</s>
-                  {safety && <small>Kaptan bu ekipmanı belirtmedi. Sorun varsa kaptana mesaj gönderebilirsin.</small>}
+                  {safety && <small>{t('amenities.safety')}</small>}
                 </span>
               </li>
             ))}
@@ -904,13 +887,14 @@ function AmenitySheetContent({ groups, missing }: { groups: AmenityGroup[]; miss
 }
 
 function SpecSheetContent({ rows }: { rows: Row[] }) {
+  const t = useTranslations('boat.specGroups')
   const known = new Set([...GENERAL_SPEC_KEYS, ...SPEC_GROUPS.flatMap(g => g.keys)])
   const groups = SPEC_GROUPS.map((g, i) => ({
-    title: g.title,
+    title: t(g.id),
     items: (i === 0 ? [...GENERAL_SPEC_KEYS, ...g.keys] : g.keys).flatMap(k => rows.filter(row => row.key === k)),
   })).filter(g => g.items.length > 0)
   const other = rows.filter(row => !known.has(row.key))
-  if (other.length > 0) groups.push({ title: 'Diğer', items: other })
+  if (other.length > 0) groups.push({ title: t('other'), items: other })
 
   return (
     <>
@@ -932,7 +916,6 @@ function SpecSheetContent({ rows }: { rows: Row[] }) {
   )
 }
 
-/** Katılım tarihinden "4 aydır ilan sahibi" / "2 yıldır ilan sahibi". */
 /** Aramadan gelen tarih aralığı: geçmiş ya da ters sıralı tarihler yok sayılır. */
 function searchRange(start?: string, end?: string): DateRangeValue | undefined {
   const s = parseDate(start)
@@ -944,17 +927,11 @@ function searchRange(start?: string, end?: string): DateRangeValue | undefined {
   return { start: s, end: e && e >= s ? e : null }
 }
 
-function hostSince(joinedAt: string): string {
+/** Katılım tarihinden geçen süre ("4 aydır ilan sahibi", "2 yıldır ilan sahibi"); bir aydan azsa null. */
+function hostSince(joinedAt: string): { unit: 'months' | 'years'; count: number } | null {
   const joined = new Date(joinedAt)
   const now = new Date()
   const months = (now.getFullYear() - joined.getFullYear()) * 12 + (now.getMonth() - joined.getMonth()) - (now.getDate() < joined.getDate() ? 1 : 0)
-  if (!Number.isFinite(months) || months < 1) return 'AhoyBoat’a yeni katıldı'
-  if (months < 12) return `${months} aydır ilan sahibi`
-  return `${Math.floor(months / 12)} yıldır ilan sahibi`
-}
-
-/** ["a","b","c"] → "a, b ve c" */
-function joinTr(list: string[]): string {
-  if (list.length <= 1) return list.join('')
-  return `${list.slice(0, -1).join(', ')} ve ${list[list.length - 1]}`
+  if (!Number.isFinite(months) || months < 1) return null
+  return months < 12 ? { unit: 'months', count: months } : { unit: 'years', count: Math.floor(months / 12) }
 }

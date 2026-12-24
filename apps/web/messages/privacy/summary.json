@@ -1,0 +1,71 @@
+[
+  {
+    "id": "english",
+    "h2": "Privacy Policy (English summary)"
+  },
+  {
+    "p": "This is a summary of the Turkish policy above, which is the binding version. AhoyBoat operates www.ahoyboat.com and the Captain Panel, a marketplace connecting guests with boat captains and charter companies in Türkiye. AhoyBoat is the data controller; contact us at <mail>destek@ahoyboat.com</mail>."
+  },
+  {
+    "h3": "Data we collect"
+  },
+  {
+    "ul": [
+      "<strong>Account:</strong> name, e-mail, password (stored only as a one-way hash), optional phone number and profile photo, language.",
+      "<strong>Sign in with Google:</strong> your Google name, e-mail address, profile picture and account ID (the <em>openid</em>, <em>email</em> and <em>profile</em> scopes only). We never see your Google password and do not access your calendar, contacts or files.",
+      "<strong>Captain and company accounts:</strong> business name, address, boat and licence documents, bank details for payouts, identity verification documents.",
+      "<strong>Bookings and messages:</strong> name, e-mail, phone, party size, dates, chosen boat or experience, payment preference, messages exchanged with the captain, reviews.",
+      "<strong>Payments:</strong> processed by licensed payment providers such as iyzico; card numbers never reach our servers. We keep amount, currency, status and the provider’s transaction reference.",
+      "<strong>Newsletter, support requests, AhoyBoat Assistant chat:</strong> the e-mail or message you send. Assistant messages are sent to Anthropic to generate a reply, only use public listing data and are not stored in our database.",
+      "<strong>Technical data:</strong> IP address, browser and device type, pages requested, server logs, Cloudflare Turnstile bot-protection data, Google Maps usage data when you view a map."
+    ]
+  },
+  {
+    "h3": "How we use it"
+  },
+  {
+    "p": "To create and secure your account, relay booking requests to captains and notify you of the outcome, run messaging and e-mail notifications, process payments, payouts, refunds and cashback, review captain documents, answer support requests, prevent fraud and abuse, send newsletters with your consent, and meet legal obligations. We do not use your data for automated decision-making or profiling."
+  },
+  {
+    "h3": "Legal bases"
+  },
+  {
+    "p": "Performance of a contract, legal obligation, legitimate interests (security, fraud prevention, service improvement) and consent (newsletter, optional profile photo). You can withdraw consent at any time."
+  },
+  {
+    "h3": "Sharing"
+  },
+  {
+    "p": "We never sell personal data. We share booking details with the captain you book with, and use processors bound by contract: Supabase (authentication, database, storage), Vercel (hosting), Resend (e-mail), iyzico and similar licensed payment institutions, Google (Sign in with Google, Maps), Cloudflare (Turnstile) and Anthropic (assistant replies). Some providers are located in the EU and the US; transfers rely on data-processing agreements and standard contractual clauses. We disclose data to authorities only when legally required."
+  },
+  {
+    "h3": "Cookies"
+  },
+  {
+    "p": "Only strictly necessary cookies and browser storage: session tokens, search preferences and Turnstile security cookies. No analytics, advertising or marketing cookies."
+  },
+  {
+    "h3": "Retention"
+  },
+  {
+    "p": "Account data while your account exists (deleted or anonymised within 30 days of deletion); booking, payment and invoice records for 10 years as required by Turkish tax and commercial law; messages and support threads for 3 years after the booking; server logs up to 90 days; newsletter addresses until you unsubscribe."
+  },
+  {
+    "h3": "Your rights"
+  },
+  {
+    "p": "Access, rectification, erasure, restriction, objection, data portability and withdrawal of consent, plus the right to lodge a complaint with the Turkish Personal Data Protection Authority or your local EU supervisory authority. E-mail <mail>destek@ahoyboat.com</mail>; we reply within 30 days, free of charge. Writing “delete my account” is enough to have your account and data removed."
+  },
+  {
+    "h3": "Google user data"
+  },
+  {
+    "p": "Our use and transfer of information received from Google APIs adheres to the <policy>Google API Services User Data Policy</policy>, including the Limited Use requirements. Google data is used only to create or match your AhoyBoat account and show your name and photo; it is never used for advertising, sold, or used to train AI models. You can revoke AhoyBoat’s access at any time in your Google account permissions."
+  },
+  {
+    "h3": "Children, security, changes"
+  },
+  {
+    "p": "The platform is not directed at anyone under 18. Data is encrypted in transit; passwords are hashed; document storage is access-restricted. We will announce material changes on this page and, where appropriate, by e-mail. Last updated: 18 December 2026."
+  }
+]

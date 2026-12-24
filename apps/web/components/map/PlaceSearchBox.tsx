@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2, MapPin, X } from 'lucide-react'
 import { isSpecificSpot, usePlaceAutocomplete, type PlaceSuggestion } from '@ahoy/ui/places'
@@ -25,7 +26,8 @@ function detailOf(secondary: string): string | undefined {
  * cities and marinas in Türkiye. Must render inside <MapsProvider>.
  * A picked place becomes a map area: a marina gets 10 km around it, an area at least 12 km.
  */
-export default function PlaceSearchBox({ area, onPick, onClear, placeholder = 'Nereden kalkmak istersin? Bebek, Çeşme, Göcek…', label = 'Konum' }: Props) {
+export default function PlaceSearchBox({ area, onPick, onClear, placeholder, label }: Props) {
+  const t = useTranslations('rental')
   const [query, setQuery] = useState(area?.label ?? '')
   const [open, setOpen] = useState(false)
   const [highlight, setHighlight] = useState(0)
@@ -81,7 +83,7 @@ export default function PlaceSearchBox({ area, onPick, onClear, placeholder = 'N
   return (
     <div className="sh-plc">
       <label className="sh-plc-label" htmlFor={`${listId}-input`}>
-        {label}
+        {label ?? t('placeSearch.label')}
       </label>
       <div className="sh-plc-field">
         <MapPin size={18} strokeWidth={2} aria-hidden="true" className="sh-plc-ico" />
@@ -90,7 +92,7 @@ export default function PlaceSearchBox({ area, onPick, onClear, placeholder = 'N
           id={`${listId}-input`}
           className="sh-plc-input"
           value={query}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('placeSearch.placeholder')}
           autoComplete="off"
           role="combobox"
           aria-expanded={showList}
@@ -106,12 +108,12 @@ export default function PlaceSearchBox({ area, onPick, onClear, placeholder = 'N
           onKeyDown={onKeyDown}
         />
         {resolving ? (
-          <Loader2 size={18} className="sh-plc-spin" aria-label="Konum aranıyor" />
+          <Loader2 size={18} className="sh-plc-spin" aria-label={t('placeSearch.resolving')} />
         ) : query ? (
           <button
             type="button"
             className="sh-plc-clear"
-            aria-label="Konumu temizle"
+            aria-label={t('placeSearch.clear')}
             onClick={() => {
               setQuery('')
               onClear()
@@ -124,9 +126,9 @@ export default function PlaceSearchBox({ area, onPick, onClear, placeholder = 'N
       </div>
       {showList && (
         <ul id={listId} className="sh-plc-list" role="listbox" onMouseDown={e => e.preventDefault()}>
-          {loading && suggestions.length === 0 && <li className="sh-plc-note">Aranıyor…</li>}
-          {!loading && !error && suggestions.length === 0 && <li className="sh-plc-note">Bu adla bir yer bulunamadı.</li>}
-          {error && <li className="sh-plc-note">{error}</li>}
+          {loading && suggestions.length === 0 && <li className="sh-plc-note">{t('searching')}</li>}
+          {!loading && !error && suggestions.length === 0 && <li className="sh-plc-note">{t('placeSearch.none')}</li>}
+          {error && <li className="sh-plc-note">{t('placeSearch.error')}</li>}
           {suggestions.map((s, i) => (
             <li
               key={s.placeId}

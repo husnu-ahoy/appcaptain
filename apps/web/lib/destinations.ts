@@ -103,7 +103,7 @@ export function placeLinks(page: DestinationPageData | null) {
   const inside = !!page && page.children.length > 0
   const list = inside ? page.children : (page?.nearby ?? [])
   return {
-    placesLabel: inside ? 'Bölgedeki yerler:' : 'Yakın yerler:',
+    placesInside: inside,
     places: list
       .map(({ slug, name, boatCount }) => ({ slug, name, boatCount }))
       .sort((a, b) => Number(b.boatCount > 0) - Number(a.boatCount > 0)),

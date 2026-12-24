@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { endTimesFor, startTimesFor, withStartTime, type HourRules } from '@/lib/bookingPrice'
@@ -24,6 +25,7 @@ interface Props {
  * Başlangıç seçilince bitiş saatleri kendiliğinden açılır.
  */
 export default function TimeRangeField({ hours, startTime, endTime, onChange, inline = false, onOpen }: Props) {
+  const t = useTranslations('trip')
   const [open, setOpen] = useState<'start' | 'end' | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const startRef = useRef<HTMLButtonElement>(null)
@@ -77,7 +79,7 @@ export default function TimeRangeField({ hours, startTime, endTime, onChange, in
     >
       <span>
         <small>{label}</small>
-        <b className={value ? '' : 'is-empty'}>{value ?? 'Saat seçin'}</b>
+        <b className={value ? '' : 'is-empty'}>{value ?? t('chooseTime')}</b>
       </span>
       <ChevronDown size={17} aria-hidden="true" />
     </button>
@@ -92,16 +94,16 @@ export default function TimeRangeField({ hours, startTime, endTime, onChange, in
       }}
     >
       <div className="sh-times-row">
-        {half('start', 'Başlangıç', startTime)}
-        {half('end', 'Bitiş', endTime)}
+        {half('start', t('start'), startTime)}
+        {half('end', t('end'), endTime)}
       </div>
       {open && (
-        <div className="sh-times-panel" ref={panelRef} role="group" aria-label={open === 'start' ? 'Başlangıç saati' : 'Bitiş saati'}>
-          <p>{open === 'start' ? 'Başlangıç saati' : 'Bitiş saati'}</p>
+        <div className="sh-times-panel" ref={panelRef} role="group" aria-label={t(open === 'start' ? 'startTime' : 'endTime')}>
+          <p>{t(open === 'start' ? 'startTime' : 'endTime')}</p>
           <div className="sh-times-list">
-            {options.map(t => (
-              <button key={t} type="button" aria-pressed={t === selected} onClick={() => pick(t)}>
-                {t}
+            {options.map(time => (
+              <button key={time} type="button" aria-pressed={time === selected} onClick={() => pick(time)}>
+                {time}
               </button>
             ))}
           </div>

@@ -1,7 +1,10 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
+import { INTL_LOCALE } from '@/i18n/config'
+import { placeName } from '@/i18n/text'
+import Link from '@/i18n/Link'
 import { useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -18,15 +21,16 @@ import {
   Sailboat,
   X,
 } from 'lucide-react'
-import type { BoatDetailViewModel, BookingDTO, GuestConversationDTO, PublicBoatOwnerDTO } from '@ahoy/shared'
+import type { BookingDTO, GuestConversationDTO, PublicBoatOwnerDTO } from '@ahoy/shared'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { SUPPORT } from '@/lib/account'
-import { RENTAL_TYPE_LABEL, bookingStatus, formatDayLong, isSameDay, type StatusTone } from '@/lib/bookingDisplay'
+import type { BoatView } from '@/lib/boatView'
+import { bookingStatus, formatDayLong, isSameDay, rentalTypeLabel, type StatusTone } from '@/lib/bookingDisplay'
 import { formatMoney } from '@/lib/boatFormat'
 
 /** İlan sayfasının herkese açık verisinden türetilen tekne bilgisi. */
 export interface BoatInfo {
-  model: BoatDetailViewModel
+  model: BoatView
   owner: PublicBoatOwnerDTO | null
 }
 
@@ -47,23 +51,27 @@ interface Props {
 }
 
 export default function InboxDetails({ conversation, booking, boat, onClose }: Props) {
+  const t = useTranslations('inbox.panel')
+  const bookingsT = useTranslations('bookings')
+  const boatT = useTranslations('boat')
+  const locale = useLocale()
   const ref = conversation?.booking ?? null
-  const status = ref ? bookingStatus(ref.status) : null
+  const status = ref ? bookingStatus(ref.status, bookingsT) : null
   const model = boat?.model
-  const title = model?.title ?? conversation?.boat?.name ?? booking?.boat?.name ?? 'Tekne'
+  const title = model?.title ?? conversation?.boat?.name ?? booking?.boat?.name ?? boatT('boat')
   const photos = model?.gallery.length ? model.gallery.map(g => g.url) : booking?.boat?.coverPhoto ? [booking.boat.coverPhoto] : []
   const place = model?.location ? [model.location.marina, model.location.city].filter(Boolean).join(', ') || model.location.summary : null
-  const facts = model?.stats.map(s => s.value) ?? []
+  const facts = model?.stats ?? []
   const boatId = conversation?.boatId ?? booking?.boatId ?? null
 
   return (
     <div className="sh-ibd">
       <header className="sh-ibd-head">
-        <button type="button" className="sh-ib-icon sh-ibd-back" onClick={onClose} aria-label="Konuşmaya dön">
+        <button type="button" className="sh-ib-icon sh-ibd-back" onClick={onClose} aria-label={t('back')}>
           <ArrowLeft size={20} />
         </button>
-        <h2>Detaylar</h2>
-        <button type="button" className="sh-ib-icon sh-ibd-close" onClick={onClose} aria-label="Detayları kapat">
+        <h2>{t('title')}</h2>
+        <button type="button" className="sh-ib-icon sh-ibd-close" onClick={onClose} aria-label={t('close')}>
           <X size={20} />
         </button>
       </header>
@@ -82,14 +90,14 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
           {(model?.subtitle || model?.boatTypeLabel) && <p>{[model.subtitle, model.boatTypeLabel].filter(Boolean).join(' · ')}</p>}
           {place && (
             <p className="sh-ibd-place">
-              <MapPin size={16} strokeWidth={1.8} aria-hidden="true" /> {place}
+              <MapPin size={16} strokeWidth={1.8} aria-hidden="true" /> {placeName(place, locale)}
             </p>
           )}
           {facts.length > 0 && <p className="sh-ibd-facts">{facts.join(' · ')}</p>}
-          {boat === null && <p className="sh-ibd-muted">Bu ilan şu an yayında değil.</p>}
+          {boat === null && <p className="sh-ibd-muted">{t('offline')}</p>}
           {boatId && boat !== null && (
             <Link href={`/listing/${boatId}`} className="sh-ibd-link">
-              İlanı görüntüle
+              {t('viewListing')}
             </Link>
           )}
         </section>
@@ -110,7 +118,7 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
               {ref?.status === 'REJECTED' && booking?.rejectionNote && <p className="sh-ibd-quote">“{booking.rejectionNote}”</p>}
               {ref?.status === 'REJECTED' && (
                 <Link href="/tekne-kiralama" className="sh-ibd-link">
-                  Benzer tekneleri gör
+                  {t('similar')}
                 </Link>
               )}
             </div>
@@ -121,11 +129,11 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
               <CalendarClock size={22} strokeWidth={1.8} />
             </span>
             <div>
-              <b>Henüz rezervasyon talebin yok</b>
-              <p>Tarihlerini seçip talep gönderdiğinde kaptanın yanıtı ve rezervasyon bilgilerin burada görünür.</p>
+              <b>{t('noRequest')}</b>
+              <p>{t('noRequestText')}</p>
               {boatId && boat !== null && (
                 <Link href={`/listing/${boatId}`} className="sh-ibd-btn">
-                  Tarih seç
+                  {t('chooseDate')}
                 </Link>
               )}
             </div>
@@ -134,17 +142,17 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
 
         {ref && (
           <section className="sh-ibd-sect">
-            <h3>Rezervasyon bilgilerin</h3>
+            <h3>{t('booking')}</h3>
             <dl className="sh-ibd-dl">
               {isSameDay(ref.startDate, ref.endDate) ? (
                 <>
                   <div>
-                    <dt>Tarih</dt>
-                    <dd>{formatDayLong(ref.startDate)}</dd>
+                    <dt>{t('date')}</dt>
+                    <dd>{formatDayLong(ref.startDate, locale)}</dd>
                   </div>
                   {booking?.startTime && booking.endTime && (
                     <div>
-                      <dt>Saat</dt>
+                      <dt>{t('time')}</dt>
                       <dd>
                         {booking.startTime}–{booking.endTime}
                       </dd>
@@ -154,16 +162,16 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
               ) : (
                 <>
                   <div>
-                    <dt>Başlangıç</dt>
+                    <dt>{t('start')}</dt>
                     <dd>
-                      {formatDayLong(ref.startDate)}
+                      {formatDayLong(ref.startDate, locale)}
                       {booking?.startTime ? `, ${booking.startTime}` : ''}
                     </dd>
                   </div>
                   <div>
-                    <dt>Bitiş</dt>
+                    <dt>{t('end')}</dt>
                     <dd>
-                      {formatDayLong(ref.endDate)}
+                      {formatDayLong(ref.endDate, locale)}
                       {booking?.endTime ? `, ${booking.endTime}` : ''}
                     </dd>
                   </div>
@@ -171,20 +179,20 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
               )}
               {booking && (
                 <div>
-                  <dt>Misafir</dt>
-                  <dd>{booking.guestCount} kişi</dd>
+                  <dt>{t('guest')}</dt>
+                  <dd>{t('guests', { count: booking.guestCount })}</dd>
                 </div>
               )}
-              {booking?.rentalType && RENTAL_TYPE_LABEL[booking.rentalType] && (
+              {rentalTypeLabel(booking?.rentalType, bookingsT) && (
                 <div>
-                  <dt>Kiralama</dt>
-                  <dd>{RENTAL_TYPE_LABEL[booking.rentalType]}</dd>
+                  <dt>{t('rental')}</dt>
+                  <dd>{rentalTypeLabel(booking?.rentalType, bookingsT)}</dd>
                 </div>
               )}
               {booking && (
                 <div>
-                  <dt>Talep tarihi</dt>
-                  <dd>{new Date(booking.createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</dd>
+                  <dt>{t('requested')}</dt>
+                  <dd>{new Date(booking.createdAt).toLocaleDateString(INTL_LOCALE[locale], { day: 'numeric', month: 'long', year: 'numeric' })}</dd>
                 </div>
               )}
             </dl>
@@ -193,19 +201,17 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
 
         {ref && (ref.status === 'PENDING' || ref.status === 'APPROVED' || ref.status === 'COMPLETED') && (
           <section className="sh-ibd-sect">
-            <h3>Ücret</h3>
+            <h3>{t('price')}</h3>
             {booking?.totalPrice != null && ref.status !== 'PENDING' ? (
               <dl className="sh-ibd-dl">
                 <div className="is-total">
-                  <dt>Toplam</dt>
-                  <dd>{formatMoney(booking.totalPrice, booking.currency)}</dd>
+                  <dt>{t('total')}</dt>
+                  <dd>{formatMoney(booking.totalPrice, booking.currency, locale)}</dd>
                 </div>
               </dl>
             ) : (
               <p className="sh-ibd-muted">
-                {ref.status === 'PENDING'
-                  ? 'Toplam ücret, kaptan talebini onayladığında netleşir.'
-                  : 'Ücret bilgisi için kaptana bu konuşmadan yazabilirsin.'}
+                {t(ref.status === 'PENDING' ? 'pricePending' : 'priceAsk')}
               </p>
             )}
           </section>
@@ -213,21 +219,19 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
 
         {model?.cancellationLabel && (
           <section className="sh-ibd-sect">
-            <h3>İptal politikası</h3>
-            <p className="sh-ibd-text">
-              <b>{model.cancellationLabel}.</b> Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana bu konuşmadan sorabilirsin.
-            </p>
+            <h3>{t('cancellation')}</h3>
+            <p className="sh-ibd-text">{t.rich('cancellationText', { policy: model.cancellationLabel, b: text => <b>{text}</b> })}</p>
           </section>
         )}
 
         <section className="sh-ibd-sect">
-          <h3>Yardıma mı ihtiyacın var?</h3>
+          <h3>{t('help')}</h3>
           <ul className="sh-ibd-help">
             <li>
               <a href={SUPPORT.whatsapp.href} target="_blank" rel="noopener noreferrer">
                 <MessageCircle size={20} strokeWidth={1.7} aria-hidden="true" />
                 <span>
-                  WhatsApp destek hattı
+                  {t('whatsapp')}
                   <small>{SUPPORT.whatsapp.label}</small>
                 </span>
               </a>
@@ -236,7 +240,7 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
               <a href={SUPPORT.phone.href}>
                 <Headset size={20} strokeWidth={1.7} aria-hidden="true" />
                 <span>
-                  Çağrı merkezi
+                  {t('phone')}
                   <small>{SUPPORT.phone.label}</small>
                 </span>
               </a>
@@ -249,6 +253,7 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
 }
 
 function Gallery({ photos, title }: { photos: string[]; title: string }) {
+  const t = useTranslations('inbox.panel')
   const [index, setIndex] = useState(0)
   const count = photos.length
   if (count === 0) {
@@ -265,10 +270,10 @@ function Gallery({ photos, title }: { photos: string[]; title: string }) {
       <Image key={src} src={src} alt={i === 0 ? title : ''} fill sizes="(max-width: 860px) 100vw, 360px" />
       {count > 1 && (
         <>
-          <button type="button" className="sh-ibd-nav is-prev" onClick={() => setIndex((i - 1 + count) % count)} aria-label="Önceki fotoğraf">
+          <button type="button" className="sh-ibd-nav is-prev" onClick={() => setIndex((i - 1 + count) % count)} aria-label={t('previousPhoto')}>
             <ChevronLeft size={18} strokeWidth={2.2} />
           </button>
-          <button type="button" className="sh-ibd-nav is-next" onClick={() => setIndex((i + 1) % count)} aria-label="Sonraki fotoğraf">
+          <button type="button" className="sh-ibd-nav is-next" onClick={() => setIndex((i + 1) % count)} aria-label={t('nextPhoto')}>
             <ChevronRight size={18} strokeWidth={2.2} />
           </button>
           <span className="sh-ibd-dots" aria-hidden="true">

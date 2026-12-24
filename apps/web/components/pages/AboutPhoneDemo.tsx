@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 
 /**
  * /hakkimizda "Bizi denedin mi?" telefonu (12-21): canlı sitenin gerçek telefon ekranları (390×844, @2x).
@@ -15,11 +16,12 @@ const SCREENS = [
 ] as const
 
 export default function AboutPhoneDemo() {
+  const t = useTranslations('about')
   return (
     <div
       className="sh-ab-phone"
       role="img"
-      aria-label="AhoyBoat telefonda: ana sayfada tekne aranıyor, İstanbul’daki tekneler listeleniyor ve bir teknenin ilan sayfası açılıyor"
+      aria-label={t('ahoyboatPhoneSearchingBoat')}
     >
       <div className="sh-ab-phone-screen" aria-hidden="true">
         {SCREENS.map(s => (

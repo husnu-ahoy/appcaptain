@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 
 /**
@@ -244,8 +245,9 @@ export function CaptainsArt() {
  * (390 px genişlikte, 2026-12-22 yeni ana sayfa metinleriyle alındı: public/pages/hakkimizda-site-telefon-2.webp).
  */
 export function ValuesPhone() {
+  const t = useTranslations('why')
   return (
-    <div className="sh-pc-phone" role="img" aria-label="ahoyboat.com ana sayfası, telefondan görünüm">
+    <div className="sh-pc-phone" role="img" aria-label={t('ahoyboatComHomePage')}>
       <div className="sh-pc-phone-screen" aria-hidden="true">
         <span className="sh-pc-phone-bar">
           <span className="sh-pc-phone-island" />

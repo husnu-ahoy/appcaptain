@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import type { FaqItem } from '@/lib/listingFaq'
 
 /**
@@ -6,13 +7,14 @@ import type { FaqItem } from '@/lib/listingFaq'
  * JavaScript. `onAsk` adds the "ask the captain" line under the questions.
  */
 export default function ListingFaq({ items, onAsk }: { items: FaqItem[]; onAsk?: () => void }) {
+  const t = useTranslations('listing')
   if (items.length === 0) return null
   const half = Math.ceil(items.length / 2)
   const columns = [items.slice(0, half), items.slice(half)]
   return (
     <section className="sh-ld-sec sh-ld-wide sh-ld-faq" aria-labelledby="ld-faq-title">
       <h2 className="sh-ld-h2" id="ld-faq-title">
-        Sıkça sorulan sorular
+        {t('faqTitle')}
       </h2>
       <div className="sh-ld-faq-grid">
         {columns.map((col, c) => (
@@ -31,9 +33,9 @@ export default function ListingFaq({ items, onAsk }: { items: FaqItem[]; onAsk?:
       </div>
       {onAsk && (
         <p className="sh-ld-faq-more">
-          <span>Farklı soruların mı var?</span>
+          <span>{t('faqMore')}</span>
           <button type="button" className="sh-ld-outline" onClick={onAsk}>
-            Kaptana mesaj gönder
+            {t('host.message')}
           </button>
         </p>
       )}

@@ -1,4 +1,5 @@
 import { slugifyDestination, type SerializedBoatDTO } from '@ahoy/shared'
+import { boatText, type BoatText } from '@/lib/boatFormat'
 
 /**
  * Search-friendly listing addresses, built like the boat-type pages they sit under:
@@ -14,25 +15,23 @@ import { slugifyDestination, type SerializedBoatDTO } from '@ahoy/shared'
 export interface RentalKind {
   /** Address segment: "gulet-kiralama". */
   slug: string
-  /** "Gulet", "Sürat teknesi" (sentence case, for "Bodrum gulet kiralama"). */
-  label: string
   /** Boat type keys shown on the kind's pages. */
   keys: string[]
 }
 
-/** Every boat type with its own address; types without one use "tekne-kiralama". */
+/** Every boat type with its own address; types without one use "tekne-kiralama". Names: messages boat.kinds. */
 export const RENTAL_KINDS: RentalKind[] = [
-  { slug: 'motoryat-kiralama', label: 'Motoryat', keys: ['motoryacht', 'motor_yacht'] },
-  { slug: 'gulet-kiralama', label: 'Gulet', keys: ['gulet'] },
-  { slug: 'yelkenli-kiralama', label: 'Yelkenli', keys: ['sailboat', 'sailing_yacht'] },
-  { slug: 'katamaran-kiralama', label: 'Katamaran', keys: ['catamaran'] },
-  { slug: 'surat-teknesi-kiralama', label: 'Sürat teknesi', keys: ['speedboat', 'speed_boat'] },
-  { slug: 'sisme-bot-kiralama', label: 'Şişme bot', keys: ['rib'] },
-  { slug: 'gezi-teknesi-kiralama', label: 'Gezi teknesi', keys: ['tour_boat'] },
-  { slug: 'motorbot-kiralama', label: 'Motorbot', keys: ['motorboat'] },
-  { slug: 'luks-yat-kiralama', label: 'Lüks yat', keys: ['luxury_yacht'] },
-  { slug: 'balikci-teknesi-kiralama', label: 'Balıkçı teknesi', keys: ['fishing_boat'] },
-  { slug: 'trawler-kiralama', label: 'Trawler', keys: ['trawler'] },
+  { slug: 'motoryat-kiralama', keys: ['motoryacht', 'motor_yacht'] },
+  { slug: 'gulet-kiralama', keys: ['gulet'] },
+  { slug: 'yelkenli-kiralama', keys: ['sailboat', 'sailing_yacht'] },
+  { slug: 'katamaran-kiralama', keys: ['catamaran'] },
+  { slug: 'surat-teknesi-kiralama', keys: ['speedboat', 'speed_boat'] },
+  { slug: 'sisme-bot-kiralama', keys: ['rib'] },
+  { slug: 'gezi-teknesi-kiralama', keys: ['tour_boat'] },
+  { slug: 'motorbot-kiralama', keys: ['motorboat'] },
+  { slug: 'luks-yat-kiralama', keys: ['luxury_yacht'] },
+  { slug: 'balikci-teknesi-kiralama', keys: ['fishing_boat'] },
+  { slug: 'trawler-kiralama', keys: ['trawler'] },
 ]
 
 /** All boat types: the existing /tekne-kiralama pages. */
@@ -44,8 +43,8 @@ const BY_TYPE = new Map(RENTAL_KINDS.flatMap(k => k.keys.map(key => [key, k] as 
 export const kindBySlug = (slug: string): RentalKind | null => BY_SLUG.get(slug) ?? null
 export const kindOfType = (typeKey: string | null | undefined): RentalKind | null => (typeKey ? (BY_TYPE.get(typeKey) ?? null) : null)
 
-/** "Gulet kiralama", "Sürat teknesi kiralama"; "Tekne kiralama" for other types. */
-export const kindTitle = (kind: RentalKind | null) => `${kind?.label ?? 'Tekne'} kiralama`
+/** "Gulet", "Sürat teknesi" (sentence case); "Tekne" for other types. */
+export const kindLabel = (kind: RentalKind | null, t: BoatText): string => boatText(t, `kinds.${kind?.slug ?? ALL_BOATS_SLUG}`) ?? t('boat')
 
 /** City in an address: "İstanbul" → "istanbul" (same rule as destination slugs, so they line up). */
 export const placeSlug = (city: string | null | undefined) => slugifyDestination(city ?? '') || 'turkiye'

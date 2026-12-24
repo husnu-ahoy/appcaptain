@@ -36,6 +36,7 @@
 - Ask before making changes to files outside the current task scope
 - Always check `noUnusedLocals` and `noUnusedParameters` (both true in tsconfig) before committing
 - Run typecheck (`npx tsc --noEmit`) on both affected apps before committing
+- apps/web içinde koda doğrudan kullanıcı metni yazılmaz, dil dosyasına eklenir. (`apps/web/messages/tr.json` + `en.json`; terimler `GLOSSARY.md`)
 
 ## Start commands
 - API: `pnpm --filter @ahoy/api dev`

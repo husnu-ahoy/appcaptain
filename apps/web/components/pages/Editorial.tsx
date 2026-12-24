@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import type { ReactNode } from 'react'
 import { Anchor, ArrowRight, Plus, Sailboat, Ship, Sunset, Waves } from 'lucide-react'
 import { MARQUEE } from '@/components/home/content'

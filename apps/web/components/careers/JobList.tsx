@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import { useState } from 'react'
 import { ArrowRight, MapPin } from 'lucide-react'
 import { JOBS } from '@/lib/careers'

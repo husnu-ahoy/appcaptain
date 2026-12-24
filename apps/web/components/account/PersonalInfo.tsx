@@ -1,9 +1,11 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState, type FormEvent } from 'react'
 import { MessageSquareText, UserRoundCheck } from 'lucide-react'
 import { useSessionUser } from '@/lib/favorites'
 import {
+  AccountError,
   DIAL_CODES,
   SUPPORT,
   formatPhone,
@@ -19,6 +21,7 @@ import SettingsRow, { Unset, useFlash } from './SettingsRow'
 const clean = (s: string) => s.trim().replace(/\s+/g, ' ')
 
 export default function PersonalInfo() {
+  const t = useTranslations('account')
   const { user } = useSessionUser()
   const [editing, setEditing] = useState<string | null>(null)
   const flash = useFlash()
@@ -34,7 +37,7 @@ export default function PersonalInfo() {
   return (
     <>
       <header className="sh-set-head">
-        <h2>Kişisel bilgiler</h2>
+        <h2>{t('personal.title')}</h2>
         {flash.node}
       </header>
 
@@ -42,45 +45,43 @@ export default function PersonalInfo() {
         <div className="sh-set-rows">
           <SettingsRow
             id="name"
-            label="Ad soyad"
+            label={t('personal.name')}
             value={name || <Unset />}
-            action={name ? 'Düzenle' : 'Ekle'}
+            action={t(name ? 'edit' : 'add')}
             editing={editing}
             onEdit={setEditing}
-            description="Kimliğindeki gibi yaz. Kaptanla yazışmalarında bu ad görünür, rezervasyon formuna da otomatik eklenir."
+            description={t('personal.nameText')}
           >
-            <NameForm firstName={profile.firstName} lastName={profile.lastName} onSaved={() => saved('Adın güncellendi')} />
+            <NameForm firstName={profile.firstName} lastName={profile.lastName} onSaved={() => saved(t('personal.nameSaved'))} />
           </SettingsRow>
 
           <SettingsRow
             id="email"
-            label="E-posta adresi"
+            label={t('personal.email')}
             value={user.email ?? <Unset />}
             editing={editing}
             onEdit={setEditing}
-            hint={
-              <>
-                Rezervasyonların ve mesajların bu adrese bağlı olduğu için e-posta adresi buradan değiştirilemez. Değiştirmen gerekirse{' '}
+            hint={t.rich('personal.emailHint', {
+              a: text => (
                 <a href={SUPPORT.whatsapp.href} target="_blank" rel="noopener noreferrer">
-                  WhatsApp destek hattımıza
-                </a>{' '}
-                yaz.
-              </>
-            }
+                  {text}
+                </a>
+              ),
+            })}
           />
 
           <SettingsRow
             id="phone"
-            label="Telefon numarası"
+            label={t('personal.phone')}
             value={profile.phone || <Unset />}
-            action={profile.phone ? 'Düzenle' : 'Ekle'}
+            action={t(profile.phone ? 'edit' : 'add')}
             editing={editing}
             onEdit={setEditing}
-            description="Rezervasyon talebi gönderirken forma otomatik eklenir; kaptan talebinle ilgili sana bu numaradan ulaşabilir."
+            description={t('personal.phoneText')}
           >
             <PhoneForm
               initial={profile.phone}
-              onSaved={removed => saved(removed ? 'Telefon numaran kaldırıldı' : 'Telefon numaran kaydedildi')}
+              onSaved={removed => saved(t(removed ? 'personal.phoneRemoved' : 'personal.phoneSaved'))}
             />
           </SettingsRow>
         </div>
@@ -89,15 +90,13 @@ export default function PersonalInfo() {
           <div className="sh-set-info">
             <div>
               <UserRoundCheck size={30} strokeWidth={1.4} aria-hidden="true" />
-              <h3>Bu bilgiler ne işe yarar?</h3>
-              <p>Rezervasyon formunu senin yerine doldururuz. Böylece talep gönderirken bilgilerini tekrar yazmazsın.</p>
+              <h3>{t('personal.whyTitle')}</h3>
+              <p>{t('personal.whyText')}</p>
             </div>
             <div>
               <MessageSquareText size={30} strokeWidth={1.4} aria-hidden="true" />
-              <h3>Kaptan neyi görür?</h3>
-              <p>
-                Kaptana mesaj yazdığında adını ve e-posta adresini görür. Rezervasyon talebi gönderdiğinde telefon numaran da o teknenin kaptanıyla paylaşılır.
-              </p>
+              <h3>{t('personal.seesTitle')}</h3>
+              <p>{t('personal.seesText')}</p>
             </div>
           </div>
         </aside>
@@ -107,6 +106,7 @@ export default function PersonalInfo() {
 }
 
 function NameForm({ firstName, lastName, onSaved }: { firstName: string; lastName: string; onSaved: () => void }) {
+  const t = useTranslations('account')
   const [first, setFirst] = useState(firstName)
   const [last, setLast] = useState(lastName)
   const [saving, setSaving] = useState(false)
@@ -116,7 +116,7 @@ function NameForm({ firstName, lastName, onSaved }: { firstName: string; lastNam
     e.preventDefault()
     const f = clean(first)
     const l = clean(last)
-    if (!f) return setError('Adını yaz.')
+    if (!f) return setError(t('personal.nameMissing'))
     setSaving(true)
     setError(null)
     try {
@@ -124,7 +124,7 @@ function NameForm({ firstName, lastName, onSaved }: { firstName: string; lastNam
       await refreshSessionQuietly()
       onSaved()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Değişiklik kaydedilemedi.')
+      setError(t(`errors.${err instanceof AccountError ? err.key : 'failed'}`))
     } finally {
       setSaving(false)
     }
@@ -134,11 +134,11 @@ function NameForm({ firstName, lastName, onSaved }: { firstName: string; lastNam
     <form onSubmit={submit} noValidate>
       <div className="sh-set-fields sh-set-fields--2">
         <label className="sh-set-field">
-          <small>Ad</small>
+          <small>{t('personal.firstName')}</small>
           <input value={first} onChange={e => setFirst(e.target.value)} maxLength={60} autoComplete="given-name" autoFocus />
         </label>
         <label className="sh-set-field">
-          <small>Soyad</small>
+          <small>{t('personal.lastName')}</small>
           <input value={last} onChange={e => setLast(e.target.value)} maxLength={60} autoComplete="family-name" />
         </label>
       </div>
@@ -149,7 +149,7 @@ function NameForm({ firstName, lastName, onSaved }: { firstName: string; lastNam
       )}
       <div className="sh-set-actions">
         <button type="submit" className="sh-set-save" disabled={saving}>
-          {saving ? 'Kaydediliyor…' : 'Kaydet'}
+          {t(saving ? 'saving' : 'save')}
         </button>
       </div>
     </form>
@@ -157,6 +157,7 @@ function NameForm({ firstName, lastName, onSaved }: { firstName: string; lastNam
 }
 
 function PhoneForm({ initial, onSaved }: { initial: string; onSaved: (removed: boolean) => void }) {
+  const t = useTranslations('account')
   const start = splitPhone(initial)
   const [dial, setDial] = useState(start.dial)
   const [number, setNumber] = useState(start.number)
@@ -170,7 +171,7 @@ function PhoneForm({ initial, onSaved }: { initial: string; onSaved: (removed: b
       await saveMetadata({ phone })
       onSaved(phone === null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Değişiklik kaydedilemedi.')
+      setError(t(`errors.${err instanceof AccountError ? err.key : 'failed'}`))
     } finally {
       setSaving(false)
     }
@@ -178,7 +179,7 @@ function PhoneForm({ initial, onSaved }: { initial: string; onSaved: (removed: b
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!isValidPhone(number)) return setError('Geçerli bir telefon numarası yaz.')
+    if (!isValidPhone(number)) return setError(t('personal.phoneInvalid'))
     void save(formatPhone(dial, number))
   }
 
@@ -186,17 +187,17 @@ function PhoneForm({ initial, onSaved }: { initial: string; onSaved: (removed: b
     <form onSubmit={submit} noValidate>
       <div className="sh-set-fields sh-set-fields--phone">
         <label className="sh-set-field sh-set-field--select">
-          <small>Ülke kodu</small>
+          <small>{t('personal.dial')}</small>
           <select value={dial} onChange={e => setDial(e.target.value)} autoComplete="tel-country-code">
             {DIAL_CODES.map(d => (
               <option key={d.code} value={d.code}>
-                {d.country} ({d.code})
+                {t(`countries.${d.country}`)} ({d.code})
               </option>
             ))}
           </select>
         </label>
         <label className="sh-set-field">
-          <small>Telefon numarası</small>
+          <small>{t('personal.phone')}</small>
           <input
             type="tel"
             inputMode="tel"
@@ -216,11 +217,11 @@ function PhoneForm({ initial, onSaved }: { initial: string; onSaved: (removed: b
       )}
       <div className="sh-set-actions">
         <button type="submit" className="sh-set-save" disabled={saving}>
-          {saving ? 'Kaydediliyor…' : 'Kaydet'}
+          {t(saving ? 'saving' : 'save')}
         </button>
         {initial && (
           <button type="button" className="sh-set-textbtn" onClick={() => void save(null)} disabled={saving}>
-            Numarayı kaldır
+            {t('personal.removePhone')}
           </button>
         )}
       </div>

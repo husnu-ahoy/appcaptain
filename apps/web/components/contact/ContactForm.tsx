@@ -1,5 +1,8 @@
 'use client'
 
+import { useLocale } from 'next-intl'
+import { useTranslations } from 'next-intl'
+import type { Translate } from '@/i18n/messages'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Loader2 } from 'lucide-react'
 import DolphinMascot from '@/components/sh/DolphinMascot'
@@ -7,19 +10,24 @@ import { useTurnstile } from '@/components/sh/Turnstile'
 import { sendSupportMessage } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
 
-export const CONTACT_TOPICS = [
-  { value: 'rezervasyon', label: 'Rezervasyon' },
-  { value: 'odeme', label: 'Ödeme ve iade' },
-  { value: 'kaptan', label: 'Tekne sahibi / kaptan' },
-  { value: 'hediye', label: 'Hediye kartı' },
-  { value: 'diger', label: 'Diğer' },
-] as const
+/** Talebin konusu ekibin panelinde hep Türkçe yazar; sayfadaki adlar dil dosyasından gelir. */
+const TICKET_TOPICS: Record<string, string> = { rezervasyon: 'Rezervasyon', odeme: 'Ödeme ve iade', kaptan: 'Tekne sahibi / kaptan', hediye: 'Hediye kartı', diger: 'Diğer' }
+
+const topics = (t: Translate<'contact'>) => [
+  { value: 'rezervasyon', label: t('topics.booking.label') },
+  { value: 'odeme', label: t('topics.paymentRefund.label') },
+  { value: 'kaptan', label: t('topics.boatOwnerCaptain.label') },
+  { value: 'hediye', label: t('topics.giftCard.label') },
+  { value: 'diger', label: t('topics.other.label') },
+]
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MESSAGE_MAX = 2000
 
 /** /iletisim formu: destek talebi açar (API: POST /admin/support/tickets, bot koruması "support"). */
 export default function ContactForm() {
+  const t = useTranslations('contact')
+  const locale = useLocale()
   const ids = useId()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -47,10 +55,10 @@ export default function ContactForm() {
   }, [name, email, phone, topic, message])
 
   function validate(): string | null {
-    if (name.trim().length < 2) return 'Adını yaz.'
-    if (!EMAIL.test(email.trim())) return 'E-posta adresini kontrol et; sana buradan döneceğiz.'
-    if (!topic) return 'Bir konu seç.'
-    if (message.trim().length < 10) return 'Mesajını biraz daha ayrıntılı yaz (en az 10 karakter).'
+    if (name.trim().length < 2) return t('enterName')
+    if (!EMAIL.test(email.trim())) return t('checkEmailAddressWe')
+    if (!topic) return t('chooseTopic')
+    if (message.trim().length < 10) return t('writeMessageLittleMore')
     return null
   }
 
@@ -62,14 +70,13 @@ export default function ContactForm() {
     if (!captcha.check()) return
     setState('sending')
     setError(null)
-    const topicLabel = CONTACT_TOPICS.find(t => t.value === topic)?.label ?? 'Diğer'
     try {
       const ref = await sendSupportMessage(
         {
           name: name.trim(),
           email: email.trim(),
           phone: phone.trim() || undefined,
-          subject: `${topicLabel} · İletişim formu`,
+          subject: `${TICKET_TOPICS[topic]} · İletişim formu`,
           message: message.trim(),
         },
         captcha.token,
@@ -78,7 +85,7 @@ export default function ContactForm() {
       setState('done')
     } catch (err) {
       setState('idle')
-      setError(err instanceof Error ? err.message : 'Mesajın gönderilemedi. Lütfen biraz sonra tekrar dene.')
+      setError(locale === 'tr' && err instanceof Error ? err.message : t('messageCouldNotBe'))
     } finally {
       captcha.reset()
     }
@@ -88,10 +95,10 @@ export default function ContactForm() {
     return (
       <div className="sh-ct-done" role="status">
         <DolphinMascot mood="happy" className="sh-ct-done-mascot" />
-        <h3>Mesajın bize ulaştı</h3>
+        <h3>{t('weHaveReceivedMessage')}</h3>
         <p>
-          {reference ? `Talep numaran ${reference}. ` : ''}
-          <strong>{email.trim()}</strong> adresine en kısa sürede dönüş yapacağız.
+          {reference ? t('requestNumber', { reference }) : ''}{' '}
+          {t.rich('weWillReplyAs', { email: email.trim(), strong: c => <strong>{c}</strong> })}
         </p>
         <button
           type="button"
@@ -103,7 +110,7 @@ export default function ContactForm() {
             setMessage('')
           }}
         >
-          Yeni mesaj yaz
+          {t('writeNewMessage')}
         </button>
       </div>
     )
@@ -113,26 +120,26 @@ export default function ContactForm() {
     <form className="sh-ct-form" onSubmit={submit} noValidate>
       <div className="sh-ct-grid">
         <label className="sh-ct-field">
-          <span>Ad soyad</span>
+          <span>{t('fullName')}</span>
           <input value={name} maxLength={200} autoComplete="name" onChange={e => setName(e.target.value)} />
         </label>
         <label className="sh-ct-field">
-          <span>E-posta</span>
+          <span>{t('email')}</span>
           <input type="email" inputMode="email" value={email} maxLength={254} autoComplete="email" onChange={e => setEmail(e.target.value)} />
         </label>
         <label className="sh-ct-field">
           <span>
-            Telefon <em>(isteğe bağlı)</em>
+            {t.rich('phoneOptional', { em: c => <em>{c}</em> })}
           </span>
           <input type="tel" inputMode="tel" value={phone} maxLength={20} autoComplete="tel" onChange={e => setPhone(e.target.value)} />
         </label>
         <label className="sh-ct-field">
-          <span>Konu</span>
+          <span>{t('topic')}</span>
           <select value={topic} onChange={e => setTopic(e.target.value)} aria-describedby={`${ids}-topic-hint`}>
             <option value="" disabled>
-              Seç
+              {t('choose')}
             </option>
-            {CONTACT_TOPICS.map(t => (
+            {topics(t).map(t => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
@@ -141,12 +148,12 @@ export default function ContactForm() {
         </label>
       </div>
       <label className="sh-ct-field">
-        <span>Mesajın</span>
+        <span>{t('message')}</span>
         <textarea
           rows={6}
           value={message}
           maxLength={MESSAGE_MAX}
-          placeholder="Rezervasyonla ilgiliyse tekne adını ve tarihi de yazarsan daha hızlı yardımcı oluruz."
+          placeholder={t('ifAboutBookingInclude')}
           onChange={e => setMessage(e.target.value)}
         />
         <small className="sh-ct-count">
@@ -154,7 +161,7 @@ export default function ContactForm() {
         </small>
       </label>
       <p id={`${ids}-topic-hint`} className="sh-ct-note">
-        Yanıtı e-postanla alırsın. Talebin ekibimizin önüne bir destek kaydı olarak düşer; telefon numaranı yazarsan gerekirse seni ararız.
+        {t('receiveReplyByEmail')}
       </p>
       {captcha.widget}
       {error && (
@@ -164,7 +171,7 @@ export default function ContactForm() {
       )}
       <button type="submit" className="sh-btn--navy sh-ct-btn sh-ct-send" disabled={state === 'sending'}>
         {state === 'sending' && <Loader2 size={18} className="sh-ct-spin" aria-hidden="true" />}
-        <span>Gönder</span>
+        <span>{t('send')}</span>
       </button>
     </form>
   )

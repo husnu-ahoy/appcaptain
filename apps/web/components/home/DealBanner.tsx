@@ -1,18 +1,20 @@
-import Link from 'next/link'
-import { DEAL } from './content'
+import { useTranslations } from 'next-intl'
+import Link from '@/i18n/Link'
+import { DEAL_HREF } from './content'
 
-/** Kampanya bandı — Figma: ana sayfada tanıtım kartlarının altındaki lacivert şerit. Metin: content.ts → DEAL */
+/** Kampanya bandı — Figma: ana sayfada tanıtım kartlarının altındaki lacivert şerit. Metin: messages → home.deal */
 export default function DealBanner() {
+  const t = useTranslations('home.deal')
   return (
     <div className="sh-container">
-      <aside className="sh-deal" aria-label="Kampanya">
+      <aside className="sh-deal" aria-label={t('label')}>
         <DealIcon />
         <div className="sh-deal-text">
-          <p className="sh-deal-title">{DEAL.title}</p>
-          <p className="sh-deal-sub">{DEAL.text}</p>
+          <p className="sh-deal-title">{t('title')}</p>
+          <p className="sh-deal-sub">{t('text')}</p>
         </div>
-        <Link href={DEAL.href} className="sh-btn sh-btn--white">
-          {DEAL.cta}
+        <Link href={DEAL_HREF} className="sh-btn sh-btn--white">
+          {t('cta')}
         </Link>
       </aside>
     </div>

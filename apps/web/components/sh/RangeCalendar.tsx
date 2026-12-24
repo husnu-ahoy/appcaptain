@@ -1,10 +1,12 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
-const DAYS = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz']
+/** Dil dosyasındaki sıra: ay 0 = Ocak, gün 0 = Pazartesi. */
+const MONTHS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'] as const
+const DAYS = ['0', '1', '2', '3', '4', '5', '6'] as const
 
 export interface DateRangeValue {
   start: Date | null
@@ -24,6 +26,8 @@ const strip = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 const same = (a: Date | null, b: Date | null) => !!a && !!b && a.getTime() === b.getTime()
 
 export default function RangeCalendar({ value, onChange, blocked = [], single = false }: Props) {
+  const t = useTranslations('calendar')
+  const monthName = (month: Date) => t(`months.${MONTHS[month.getMonth()]!}`)
   const today = strip(new Date())
   const [view, setView] = useState(() => {
     const base = value.start ?? today
@@ -77,7 +81,7 @@ export default function RangeCalendar({ value, onChange, blocked = [], single = 
           onClick={() => pick(d)}
           onMouseEnter={() => setHover(d)}
           onMouseLeave={() => setHover(null)}
-          aria-label={`${i} ${MONTHS[first.getMonth()]}`}
+          aria-label={`${i} ${monthName(first)}`}
           aria-pressed={isStart || isEnd}
         >
           <span>{i}</span>
@@ -87,12 +91,12 @@ export default function RangeCalendar({ value, onChange, blocked = [], single = 
     return (
       <div className={`sh-cal-month${offset === 1 ? ' sh-cal-month--second' : ''}`} key={offset}>
         <p className="sh-cal-title">
-          {MONTHS[first.getMonth()]} {first.getFullYear()}
+          {monthName(first)} {first.getFullYear()}
         </p>
         <div className="sh-cal-grid">
           {DAYS.map(d => (
             <span key={d} className="sh-cal-wd">
-              {d}
+              {t(`days.${d}`)}
             </span>
           ))}
           {cells}
@@ -111,7 +115,7 @@ export default function RangeCalendar({ value, onChange, blocked = [], single = 
           className="sh-cal-arrow"
           disabled={!canPrev}
           onClick={() => setView(v => new Date(v.getFullYear(), v.getMonth() - 1, 1))}
-          aria-label="Önceki ay"
+          aria-label={t('previousMonth')}
         >
           <ChevronLeft size={18} />
         </button>
@@ -119,7 +123,7 @@ export default function RangeCalendar({ value, onChange, blocked = [], single = 
           type="button"
           className="sh-cal-arrow"
           onClick={() => setView(v => new Date(v.getFullYear(), v.getMonth() + 1, 1))}
-          aria-label="Sonraki ay"
+          aria-label={t('nextMonth')}
         >
           <ChevronRight size={18} />
         </button>
@@ -130,7 +134,7 @@ export default function RangeCalendar({ value, onChange, blocked = [], single = 
       </div>
       {(value.start || value.end) && (
         <button type="button" className="sh-cal-clear" onClick={() => onChange({ start: null, end: null })}>
-          Tarihleri temizle
+          {t('clear')}
         </button>
       )}
     </div>

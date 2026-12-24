@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Fragment } from 'react'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import { ArrowRight } from 'lucide-react'
 import type { CmsLanguage } from '@ahoy/shared'
 import CmsImage from '@/components/cms/CmsImage'
@@ -10,6 +10,7 @@ import BlogRail from '@/components/blog/BlogRail'
 import PostCard, { postByline } from '@/components/blog/PostCard'
 import { fetchBlogList, fetchCategoryShelves } from '@/lib/blog'
 import { categoryHref, postHref } from '@/lib/blogFormat'
+import { isEnglishIndexed } from '@/i18n/seo'
 import { BLOG_TEXT, blogHome } from '@/lib/blogText'
 import type { BlogPostSummary } from '@/lib/blogTypes'
 import BlogLanguage from '@/components/blog/BlogLanguage'
@@ -26,7 +27,7 @@ export async function blogHomeMetadata(language: CmsLanguage): Promise<Metadata>
   const t = BLOG_TEXT[language]
   const title = `${t.name} | AhoyBoat`
   const url = blogHome(language)
-  const english = (await fetchBlogList({ language: 'en', limit: 1 })).total > 0
+  const english = isEnglishIndexed('/blog') && (await fetchBlogList({ language: 'en', limit: 1 })).total > 0
   return {
     title,
     description: t.description,

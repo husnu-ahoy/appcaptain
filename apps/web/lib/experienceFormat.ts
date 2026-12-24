@@ -1,8 +1,8 @@
+import type { useTranslations } from 'next-intl'
+import { INTL_LOCALE, type Locale } from '@/i18n/config'
+import { foldText, placeName } from '@/i18n/text'
 import {
-  CANCELLATION_POLICY_LABELS,
-  EXPERIENCE_CATEGORY_LABELS,
-  EXPERIENCE_DIFFICULTY_LEVEL_LABELS,
-  EXPERIENCE_PRODUCT_TYPE_LABELS,
+  slugifyDestination,
   type CancellationPolicyType,
   type ExperienceCategory,
   type ExperienceDTO,
@@ -13,68 +13,70 @@ import {
 } from '@ahoy/shared'
 import { dayOf } from '@/lib/bookingDisplay'
 import { formatMoney } from '@/lib/boatFormat'
-import { isSampleExperience } from '@/lib/content/sampleExperiences'
 
 /* Deneyim sayfaları için biçim yardımcıları. Etiketler kaptan panelindeki sihirbazla aynıdır. */
 
-export const categoryLabel = (c: ExperienceCategory | null | undefined) => (c ? EXPERIENCE_CATEGORY_LABELS[c] : null)
-export const productTypeLabel = (p: ExperienceProductType | null | undefined) => (p ? EXPERIENCE_PRODUCT_TYPE_LABELS[p] : null)
-export const difficultyLabel = (d: ExperienceDifficultyLevel | null | undefined) => (d ? EXPERIENCE_DIFFICULTY_LEVEL_LABELS[d] : null)
+export type ExperienceText = ReturnType<typeof useTranslations<'experience'>>
 
-const TICKET_LABELS: Record<string, string> = { mobile: 'Mobil bilet', printed: 'Baskılı bilet', both: 'Mobil veya baskılı bilet' }
-export const ticketLabel = (t: string | null | undefined) => (t ? TICKET_LABELS[t] ?? null : null)
+export const categoryLabel = (c: ExperienceCategory | null | undefined, t: ExperienceText) => (c ? t(`categories.${c}`) : null)
+export const productTypeLabel = (p: ExperienceProductType | null | undefined, t: ExperienceText) => (p ? t(`productTypes.${p}`) : null)
+export const difficultyLabel = (d: ExperienceDifficultyLevel | null | undefined, t: ExperienceText) => (d ? t(`difficulty.${d}`) : null)
+
+const TICKETS = ['mobile', 'printed', 'both'] as const
+export const ticketLabel = (type: string | null | undefined, t: ExperienceText) => {
+  const key = TICKETS.find(k => k === type)
+  return key ? t(`tickets.${key}`) : null
+}
+
+/** Kaptan panelinin önerdiği hazır değer ("İngilizce", "Yakıt") aktif dilde; kaptanın kendi yazdığı metin değişmez. */
+export function panelValue(text: string, t: ExperienceText, locale: Locale): string {
+  const key = `values.${slugifyDestination(text)}` as Parameters<ExperienceText>[0]
+  return locale !== 'tr' && /^values\.[a-z0-9-]+$/.test(key) && t.has(key) ? t(key) : text
+}
 
 /** 240 → "4 saat", 90 → "1 saat 30 dk", 2880 → "2 gün" */
-export function durationLabel(minutes: number): string {
-  if (!minutes || minutes <= 0) return 'Süre belirtilmedi'
-  if (minutes >= 1440 && minutes % 1440 === 0) return `${minutes / 1440} gün`
+export function durationLabel(minutes: number, t: ExperienceText): string {
+  if (!minutes || minutes <= 0) return t('duration.none')
+  if (minutes >= 1440 && minutes % 1440 === 0) return t('duration.days', { count: minutes / 1440 })
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  if (!h) return `${m} dk`
-  return m ? `${h} saat ${m} dk` : `${h} saat`
+  const rest = t('duration.minutes', { count: m })
+  if (!h) return rest
+  const hours = t('duration.hours', { count: h })
+  return m ? `${hours} ${rest}` : hours
 }
 
-export const priceUnitLabel = (t: ExperiencePricingType | null | undefined) => (t === 'PER_GROUP' ? 'grup başı' : 'kişi başı')
+export const priceUnitLabel = (type: ExperiencePricingType | null | undefined, t: ExperienceText) => t(type === 'PER_GROUP' ? 'unit.group' : 'unit.person')
 
-export const money = (amount: number, currency = 'TRY') => formatMoney(amount, currency)
+export const money = (amount: number, currency: string, locale: Locale) => formatMoney(amount, currency, locale)
 
 /** "24 saat önce ücretsiz iptal" — özel politikada kaptanın metni kullanılır. */
-export function cancellationTitle(policy: CancellationPolicyType, text?: string | null): string {
-  if (policy === 'CUSTOM') return text?.trim() ? 'Kaptanın iptal politikası' : CANCELLATION_POLICY_LABELS.CUSTOM
-  return CANCELLATION_POLICY_LABELS[policy]
+export function cancellationTitle(policy: CancellationPolicyType, text: string | null | undefined, t: ExperienceText): string {
+  return policy === 'CUSTOM' && text?.trim() ? t('cancellation.captain') : t(`cancellation.title.${policy}`)
 }
 
-export function cancellationText(policy: CancellationPolicyType, text?: string | null): string {
-  switch (policy) {
-    case 'FREE_24H':
-      return 'Deneyimin başlamasından 24 saat öncesine kadar ücretsiz iptal edebilirsin.'
-    case 'FREE_48H':
-      return 'Deneyimin başlamasından 48 saat öncesine kadar ücretsiz iptal edebilirsin.'
-    case 'NON_REFUNDABLE':
-      return 'Bu deneyimde iptal hâlinde ücret iadesi yapılmaz.'
-    default:
-      return text?.trim() || 'İptal koşulları için kaptana sorabilirsin.'
-  }
+export function cancellationText(policy: CancellationPolicyType, text: string | null | undefined, t: ExperienceText): string {
+  return (policy === 'CUSTOM' && text?.trim()) || t(`cancellation.text.${policy}`)
 }
 
 /** { daysBefore: 7, refundPercent: 100 } → "7 gün öncesine kadar" */
-export function tierWhen(daysBefore: number): string {
-  if (daysBefore <= 0) return 'Son 24 saat içinde'
-  if (daysBefore === 1) return '1 gün (24 saat) öncesine kadar'
-  return `${daysBefore} gün öncesine kadar`
+export function tierWhen(daysBefore: number, t: ExperienceText): string {
+  if (daysBefore <= 0) return t('cancellation.last24')
+  if (daysBefore === 1) return t('cancellation.oneDay')
+  return t('cancellation.days', { count: daysBefore })
 }
 
 export const isFreeCancellation = (p: CancellationPolicyType | null | undefined) => p === 'FREE_24H' || p === 'FREE_48H'
 
-export function joinTr(list: string[]): string {
+export function joinList(list: string[], t: ExperienceText): string {
   if (list.length <= 1) return list.join('')
-  return `${list.slice(0, -1).join(', ')} ve ${list[list.length - 1]}`
+  return `${list.slice(0, -1).join(', ')} ${t('and')} ${list[list.length - 1]}`
 }
 
 /** Buluşma noktasından kısa yer adı: "…, Bodrum" → "Bodrum" */
-export function placeOf(meetingPoint: string | null | undefined): string | null {
+export function placeOf(meetingPoint: string | null | undefined, locale: Locale): string | null {
   const parts = (meetingPoint ?? '').split(',').map(s => s.trim()).filter(Boolean)
-  return parts.length ? parts[parts.length - 1]! : null
+  return parts.length ? placeName(parts[parts.length - 1]!, locale) : null
 }
 
 /**
@@ -122,9 +124,9 @@ export function freeCancelUntil(exp: Pick<ExperienceDTO, 'cancellationPolicy' | 
 }
 
 /** "13 Aralık Cumartesi 16:30" (saat bilinmiyorsa yalnızca gün) */
-export function formatDayTime(d: Date, withTime: boolean): string {
-  const day = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })
-  return withTime ? `${day} ${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : day
+export function formatDayTime(d: Date, withTime: boolean, locale: Locale): string {
+  const day = d.toLocaleDateString(INTL_LOCALE[locale], { day: 'numeric', month: 'long', weekday: 'long' })
+  return withTime ? `${day} ${d.toLocaleTimeString(INTL_LOCALE[locale], { hour: '2-digit', minute: '2-digit' })}` : day
 }
 
 const toIso = (d: string | Date) => (typeof d === 'string' ? d : d.toISOString())
@@ -175,18 +177,18 @@ export interface Estimate {
 }
 
 /** Tahmini tutar: kişi başı fiyatta çocuk indirimi uygulanır, grup fiyatı sabittir. */
-export function estimate(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricingRules' | 'pricingType' | 'childDiscountPercent' | 'currency'>, party: Party, date: Date | null): Estimate {
+export function estimate(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricingRules' | 'pricingType' | 'childDiscountPercent' | 'currency'>, party: Party, date: Date | null, t: ExperienceText, locale: Locale): Estimate {
   const { price, season } = priceOn(exp, date)
-  if (exp.pricingType === 'PER_GROUP') return { price, season, total: price, lines: [{ label: 'Grup fiyatı', amount: price }] }
+  if (exp.pricingType === 'PER_GROUP') return { price, season, total: price, lines: [{ label: t('estimate.group'), amount: price }] }
   const childPrice = exp.childDiscountPercent ? price * (1 - exp.childDiscountPercent / 100) : price
   const lines = [
-    { label: `${party.adults} yetişkin × ${money(price, exp.currency)}`, amount: price * party.adults },
-    ...(party.children > 0 ? [{ label: `${party.children} çocuk × ${money(childPrice, exp.currency)}`, amount: childPrice * party.children }] : []),
+    { label: t('estimate.adults', { count: party.adults, price: money(price, exp.currency, locale) }), amount: price * party.adults },
+    ...(party.children > 0 ? [{ label: t('estimate.children', { count: party.children, price: money(childPrice, exp.currency, locale) }), amount: childPrice * party.children }] : []),
   ]
   return { price, season, total: lines.reduce((s, l) => s + l.amount, 0), lines }
 }
 
-/** Liste kartı ve filtreler için ortak model: tam deneyim (örnek) ya da liste öğesinden. */
+/** Liste kartı ve filtreler için ortak model: örnek deneyimden ya da liste öğesinden. */
 export interface ExperienceCard {
   id: string
   title: string
@@ -215,15 +217,16 @@ export interface ExperienceCard {
  * yer ya da kategori adı aranan metni içeriyorsa. Ana sayfadaki lokasyon sayıları da bunu kullanır,
  * böylece kartta yazan sayı tıklayınca listelenen deneyim sayısıyla aynı olur.
  */
-export function experienceMatchesText(e: ExperienceCard, query: string): boolean {
-  const nq = query.toLocaleLowerCase('tr').trim()
+export function experienceMatchesText(e: ExperienceCard, query: string, t: ExperienceText, locale: Locale): boolean {
+  const nq = foldText(query, locale)
   if (!nq) return true
-  return [e.title, e.shortDescription, e.place ?? '', categoryLabel(e.category) ?? ''].some(t => t.toLocaleLowerCase('tr').includes(nq))
+  return [e.title, e.shortDescription, e.place ?? '', categoryLabel(e.category, t) ?? ''].some(text => foldText(text, locale).includes(nq))
 }
 
 const uniq = <T,>(list: (T | null | undefined)[]) => [...new Set(list.filter((v): v is T => v != null))]
 
-export function cardFromDetail(e: ExperienceDTO): ExperienceCard {
+/** Örnek deneyimin kartı. */
+export function cardFromDetail(e: ExperienceDTO, locale: Locale): ExperienceCard {
   return {
     id: e.id,
     title: e.title,
@@ -237,17 +240,17 @@ export function cardFromDetail(e: ExperienceDTO): ExperienceCard {
     basePrice: fromPrice(e),
     currency: e.currency,
     pricingType: e.pricingType,
-    place: placeOf(e.meetingPoint),
+    place: placeOf(e.meetingPoint, locale),
     languages: e.languages,
     freeCancellation: isFreeCancellation(e.cancellationPolicy),
     pickup: e.pickupOffered,
     minAge: e.minAge,
-    sample: isSampleExperience(e.id),
+    sample: true,
   }
 }
 
 /** Herkese açık liste öğesi; API'nin eski sürümlerinde olmayan alanlar boş kalır. */
-export function cardFromListItem(e: PublicExperienceListItemDTO): ExperienceCard {
+export function cardFromListItem(e: PublicExperienceListItemDTO, locale: Locale): ExperienceCard {
   return {
     id: e.id,
     title: e.title,
@@ -261,7 +264,7 @@ export function cardFromListItem(e: PublicExperienceListItemDTO): ExperienceCard
     basePrice: e.basePrice,
     currency: e.currency,
     pricingType: e.pricingType ?? null,
-    place: placeOf(e.meetingPoint),
+    place: placeOf(e.meetingPoint, locale),
     languages: e.languages ?? [],
     freeCancellation: isFreeCancellation(e.cancellationPolicy),
     pickup: e.pickupOffered ?? false,

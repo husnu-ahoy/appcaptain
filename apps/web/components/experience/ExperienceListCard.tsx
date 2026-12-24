@@ -1,7 +1,8 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
+import Link from '@/i18n/Link'
 import { Check } from 'lucide-react'
-import { durationLabel, money, priceUnitLabel, type ExperienceCard } from '@/lib/experienceFormat'
+import { durationLabel, money, panelValue, priceUnitLabel, type ExperienceCard } from '@/lib/experienceFormat'
 
 /**
  * Deneyim kartı (GetYourGuide düzeni): üstte fotoğraf, altında kalın başlık,
@@ -9,12 +10,14 @@ import { durationLabel, money, priceUnitLabel, type ExperienceCard } from '@/lib
  * Tekne kartından (BoatListCard) bilerek farklıdır.
  */
 export default function ExperienceListCard({ exp, sizes, day = null }: { exp: ExperienceCard; sizes?: string; day?: string | null }) {
+  const t = useTranslations('experience')
+  const locale = useLocale()
   const href = `/deneyimler/${exp.id}${day ? `?tarih=${day}` : ''}`
   const meta = [
     exp.place,
-    durationLabel(exp.durationMinutes),
-    exp.languages.length ? exp.languages.slice(0, 2).join(', ') : null,
-    exp.pickup ? 'Otelden alınma' : null,
+    durationLabel(exp.durationMinutes, t),
+    exp.languages.length ? exp.languages.slice(0, 2).map(l => panelValue(l, t, locale)).join(', ') : null,
+    exp.pickup ? t('pickup.card') : null,
   ].filter(Boolean) as string[]
 
   return (
@@ -26,7 +29,7 @@ export default function ExperienceListCard({ exp, sizes, day = null }: { exp: Ex
           ) : (
             <span className="sh-xc-noimg" aria-hidden="true" />
           )}
-          {exp.sample && <span className="sh-xc-badge">Örnek deneyim</span>}
+          {exp.sample && <span className="sh-xc-badge">{t('sample')}</span>}
         </div>
 
         <div className="sh-xc-body">
@@ -41,21 +44,21 @@ export default function ExperienceListCard({ exp, sizes, day = null }: { exp: Ex
           </p>
           {exp.freeCancellation && (
             <p className="sh-xc-ok">
-              <Check size={15} strokeWidth={2.6} aria-hidden="true" /> Ücretsiz iptal
+              <Check size={15} strokeWidth={2.6} aria-hidden="true" /> {t('freeCancellation')}
             </p>
           )}
 
           <div className="sh-xc-foot">
             {exp.basePrice > 0 ? (
               <p className="sh-xc-price">
-                <small>Başlangıç fiyatı</small>
+                <small>{t('card.from')}</small>
                 <span className="sh-xc-amount">
-                  <b>{money(exp.basePrice, exp.currency)}</b> {priceUnitLabel(exp.pricingType)}
+                  <b>{money(exp.basePrice, exp.currency, locale)}</b> {priceUnitLabel(exp.pricingType, t)}
                 </span>
               </p>
             ) : (
               <p className="sh-xc-price">
-                <small>Fiyat için iletişime geç</small>
+                <small>{t('card.ask')}</small>
               </p>
             )}
           </div>

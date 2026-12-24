@@ -1,7 +1,8 @@
 'use client'
 
-import Link from 'next/link'
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import Link from '@/i18n/Link'
+import { useTranslations } from 'next-intl'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ArrowRight, Compass, RotateCcw, Sailboat, Sparkles, Square } from 'lucide-react'
 import { CHAT_LIMITS } from '@/lib/chat'
 import ChatMarkdown, { safeHref } from './ChatMarkdown'
@@ -20,26 +21,8 @@ import { useAhoyChat, WHATSAPP_URL } from './useAhoyChat'
 
 type Variant = 'home' | 'listing'
 
-const COPY: Record<Variant, { placeholder: string; short: string; examples: string[]; label: string }> = {
-  home: {
-    placeholder: 'Nereye, kaç kişi, ne zaman? AhoyBoat Asistan’a sor…',
-    short: 'AhoyBoat Asistan’a sor…',
-    examples: [
-      '8 kişilik bir tekne arıyorum',
-      'İstanbul’da gün batımı turu var mı?',
-      'Rezervasyonum nasıl kesinleşiyor?',
-      'Hafta sonu için gulet öner',
-      'İptal politikaları nasıl işliyor?',
-    ],
-    label: 'AhoyBoat Asistan',
-  },
-  listing: {
-    placeholder: 'Bu tekne hakkında AhoyBoat Asistan’a sor…',
-    short: 'Bu tekneyi asistana sor…',
-    examples: ['Fiyata neler dahil?', 'İptal koşulları neler?', 'Bu tekne önümüzdeki hafta sonu müsait mi?', 'Kaç kişi alıyor?', 'Ödemeyi ne zaman yaparım?'],
-    label: 'Bu tekne hakkında AhoyBoat Asistan',
-  },
-}
+/** Dil dosyasındaki örnek soru anahtarları (assistant.<sayfa>.examples). */
+const EXAMPLES = ['0', '1', '2', '3', '4'] as const
 
 /** Örnek soruları harf harf yazıp silen yer tutucu (ana sayfada hep, tekne sayfasında odakta). */
 function useTypewriter(active: boolean, examples: string[]): string {
@@ -92,7 +75,12 @@ function useTypewriter(active: boolean, examples: string[]): string {
 }
 
 export default function AhoyAssistant({ variant = 'home' }: { variant?: Variant }) {
-  const copy = COPY[variant]
+  const t = useTranslations('assistant')
+  const common = useTranslations('common')
+  const copy = useMemo(
+    () => ({ placeholder: t(`${variant}.placeholder`), short: t(`${variant}.short`), label: t(`${variant}.label`), examples: EXAMPLES.map(n => t(`${variant}.examples.${n}`)) }),
+    [t, variant],
+  )
   const chat = useAhoyChat()
   const { messages, input, setInput, busy, waiting } = chat
   const [focused, setFocused] = useState(false)
@@ -193,7 +181,7 @@ export default function AhoyAssistant({ variant = 'home' }: { variant?: Variant 
               }}
             >
               <RotateCcw size={14} strokeWidth={2.2} aria-hidden="true" />
-              Yeni sohbet
+              {t('newChat')}
             </button>
           </div>
           <div className="sh-ask-log" ref={logRef} onScroll={onScroll}>
@@ -212,7 +200,7 @@ export default function AhoyAssistant({ variant = 'home' }: { variant?: Variant 
                         ) : (
                           <span className="sh-chat-typing">
                             {m.status ? <span className="sh-chat-status-text">{m.status}</span> : null}
-                            <span className="sh-chat-dots" aria-label="Yanıt yazılıyor">
+                            <span className="sh-chat-dots" aria-label={t('typing')}>
                               <span />
                               <span />
                               <span />
@@ -260,10 +248,10 @@ export default function AhoyAssistant({ variant = 'home' }: { variant?: Variant 
                         <p>{m.error}</p>
                         <div className="sh-chat-error-actions">
                           <button type="button" onClick={() => chat.retry(m.id)} disabled={busy}>
-                            Tekrar dene
+                            {t('retry')}
                           </button>
                           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                            WhatsApp destek
+                            {common('whatsappSupport')}
                           </a>
                         </div>
                       </div>
@@ -283,7 +271,7 @@ export default function AhoyAssistant({ variant = 'home' }: { variant?: Variant 
       <form className="sh-ask-bar" onSubmit={onSubmit}>
         <Sparkles className="sh-ask-spark" size={22} strokeWidth={1.8} aria-hidden="true" />
         <label htmlFor="sh-ask-input" className="sh-chat-sr">
-          {copy.label}: sorunu yaz
+          {t('inputLabel', { label: copy.label })}
         </label>
         <textarea
           id="sh-ask-input"
@@ -303,11 +291,11 @@ export default function AhoyAssistant({ variant = 'home' }: { variant?: Variant 
           enterKeyHint="send"
         />
         {busy || waiting ? (
-          <button type="button" className="sh-ask-send is-active" onClick={chat.stop} aria-label="Yanıtı durdur" title="Durdur">
+          <button type="button" className="sh-ask-send is-active" onClick={chat.stop} aria-label={t('stopLabel')} title={t('stop')}>
             <Square size={15} strokeWidth={0} fill="currentColor" aria-hidden="true" />
           </button>
         ) : (
-          <button type="submit" className={`sh-ask-send${chat.canSend ? ' is-active' : ''}`} disabled={!chat.canSend} aria-label="Gönder" title="Gönder">
+          <button type="submit" className={`sh-ask-send${chat.canSend ? ' is-active' : ''}`} disabled={!chat.canSend} aria-label={t('send')} title={t('send')}>
             <ArrowRight size={22} strokeWidth={2.2} aria-hidden="true" />
           </button>
         )}
@@ -321,9 +309,9 @@ export default function AhoyAssistant({ variant = 'home' }: { variant?: Variant 
       {/* Sade görünüm: uyarı yalnızca sohbet başlayınca, çubuğun altında küçük. */}
       {started && (
         <p className="sh-ask-legal">
-          Yapay zekâ hata yapabilir; önemli bilgileri ilan sayfasından teyit et. Kart, şifre gibi bilgilerini paylaşma.{' '}
+          {t('legal')}{' '}
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-            Canlı destek
+            {t('liveSupport')}
           </a>
         </p>
       )}

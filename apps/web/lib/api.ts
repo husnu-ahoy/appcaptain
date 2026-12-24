@@ -222,6 +222,13 @@ export async function fetchAvailability(boatId: string): Promise<BlockedRange[]>
 }
 
 /** `turnstileToken`: components/sh/Turnstile anahtarı (API'de TURNSTILE_SECRET_KEY varsa zorunlu). */
+/** API'nin geri çevirdiği istek: açıklaması Türkçedir, öteki dilde `code` ile dil dosyasındaki karşılığı bulunur. */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly code: string | null) {
+    super(message);
+  }
+}
+
 export async function submitBooking(
   input: CreateBookingInput,
   turnstileToken?: string | null
@@ -232,8 +239,8 @@ export async function submitBooking(
     body: JSON.stringify(turnstileToken ? { ...input, turnstileToken } : input),
   });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error((err as { message?: string }).message ?? "Rezervasyon oluşturulamadı");
+    const err = (await res.json().catch(() => ({}))) as { message?: string; code?: string };
+    throw new ApiError(err.message ?? "", res.status, err.code ?? null);
   }
   const data = await res.json();
   return { bookingId: (data.booking as { id: string }).id };

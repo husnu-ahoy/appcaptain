@@ -59,6 +59,10 @@ export const BLOG_TEXT = {
     crumbs: 'Sayfa yolu',
     scrollBack: 'Önceki',
     scrollOn: 'Sonraki',
+    errorTitle: 'Bu sayfa şu an açılamadı',
+    errorText: 'Yazıya şu an ulaşamıyoruz. Birkaç dakika sonra yeniden dene.',
+    errorRetry: 'Yeniden dene',
+    errorHome: 'Deniz Rehberi ana sayfası',
   },
   en: {
     htmlLang: 'en',
@@ -114,6 +118,10 @@ export const BLOG_TEXT = {
     crumbs: 'Breadcrumb',
     scrollBack: 'Previous',
     scrollOn: 'Next',
+    errorTitle: 'This page could not be opened',
+    errorText: 'We cannot reach the article right now. Please try again in a few minutes.',
+    errorRetry: 'Try again',
+    errorHome: 'Sea Guide',
   },
 } as const satisfies Record<CmsLanguage, unknown>
 

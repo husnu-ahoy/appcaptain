@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import { Search } from 'lucide-react'
 import type { CmsLanguage } from '@ahoy/shared'
 import { fetchBlogCategories } from '@/lib/blog'

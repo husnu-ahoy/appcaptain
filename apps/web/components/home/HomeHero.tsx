@@ -1,8 +1,11 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@/i18n/Link'
+import { useLocale, useTranslations } from 'next-intl'
+import { INTL_LOCALE } from '@/i18n/config'
+import { useRouter } from '@/i18n/navigation'
+import { foldText } from '@/i18n/text'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowRight, CalendarDays, Headset, Lock, MapPin, Search, ShieldCheck, X } from 'lucide-react'
 import { cmsImageUrl, HOME_IMAGE_FILES, isCmsImageUrl, type HomeImageKey } from '@ahoy/shared'
@@ -31,14 +34,10 @@ const optimizedSet = (src: string, widths: number[]) => widths.map(w => `${optim
 const SLIDE_MS = 6500
 const SLIDES_AFTER_MS = 2500
 
-const fmtDate = (d: Date) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
-
 const TRUST_ICONS = [ShieldCheck, Lock, Headset]
 
-const PICKER_TITLE: Record<Sheet, string> = {
-  day: 'Gün seç',
-  place: 'Nereye?',
-}
+/** Pencere başlıkları: home.hero anahtarları. */
+const PICKER_TITLE = { day: 'pickDay', place: 'whereTo' } as const satisfies Record<Sheet, string>
 
 /**
  * Ana sayfa hero'su (tasarım: "Hero B · bilet fiyatına denize çık").
@@ -61,6 +60,10 @@ export default function HomeHero({
   /** Published destinations: a matching place opens its page (/tekne-kiralama/{slug}). */
   destinations?: Array<{ name: string; slug: string }>
 }) {
+  const t = useTranslations('home.hero')
+  const b = useTranslations('home.heroB')
+  const promo = useTranslations('home.promos')
+  const locale = useLocale()
   const router = useRouter()
   const cmsImage = useHomeImage()
   // Sanity'nin fotoğrafı açılmazsa hero sitedeki yedek dosyalara döner (HomeImage'daki kuralın aynısı).
@@ -133,8 +136,6 @@ export default function HomeHero({
     return () => window.clearTimeout(t)
   }, [moreSlides, slide, slideWait])
 
-  const active = HERO_TABS.find(t => t.key === tab) ?? HERO_TABS[0]
-
   useEffect(() => {
     const mq = window.matchMedia(MOBILE)
     const apply = () => setMobile(mq.matches)
@@ -165,9 +166,14 @@ export default function HomeHero({
     }
   }
 
+  const places = HERO_SUGGESTIONS.map(s => ({ city: s.city, label: t(`places.${s.key}.name`), sub: t(`places.${s.key}.sub`) }))
+
   const submit = () => {
     const qs = new URLSearchParams()
-    const place = location.trim()
+    // Türkçe dışında yer adı ilanlardaki yazılışıyla aranır ("Istanbul" → "İstanbul").
+    const typed = location.trim()
+    const known = locale === 'tr' ? undefined : places.find(p => foldText(p.label, locale) === foldText(typed, locale))
+    const place = known?.city ?? typed
     // A boat search for a published destination goes to its page; experiences keep the place filter.
     const destination = tab !== 'experience' ? destinationByName(destinations, place) : undefined
     if (place && !destination) qs.set('city', place)
@@ -183,10 +189,7 @@ export default function HomeHero({
     router.push(query ? `${path}?${query}` : path)
   }
 
-  const suggestions = HERO_SUGGESTIONS.filter(
-    s => !location || s.label.toLocaleLowerCase('tr').includes(location.toLocaleLowerCase('tr')),
-  )
-
+  const suggestions = places.filter(s => !location || foldText(s.label, locale).includes(foldText(location, locale)))
 
   /** Telefonda yer seçimi: pencerede arama kutusu ve öneriler. */
   const placeBody = (close: () => void): ReactNode => (
@@ -203,20 +206,20 @@ export default function HomeHero({
               submit()
             }
           }}
-          placeholder={active.place}
-          aria-label="Yer"
+          placeholder={t('placeExample')}
+          aria-label={t('place')}
           autoComplete="off"
           enterKeyHint="search"
         />
         {location && (
-          <button type="button" className="sh-hb-place-clear" onClick={() => setLocation('')} aria-label="Temizle">
+          <button type="button" className="sh-hb-place-clear" onClick={() => setLocation('')} aria-label={t('clear')}>
             <X size={16} strokeWidth={2.2} aria-hidden="true" />
           </button>
         )}
       </label>
-      <p className="sh-hb-place-title">{location ? 'Eşleşen yerler' : 'Popüler yerler'}</p>
+      <p className="sh-hb-place-title">{location ? t('matching') : t('popular')}</p>
       <div className="sh-hb-place-list">
-        {suggestions.length === 0 && <p className="sh-hb-note">Bu adla bir öneri yok; yazdığın yerle arayabilirsin.</p>}
+        {suggestions.length === 0 && <p className="sh-hb-note">{t('noSuggestion')}</p>}
         {suggestions.map(s => (
           <button
             key={s.label}
@@ -237,7 +240,7 @@ export default function HomeHero({
       </div>
       <div className="sh-hb-pick-foot">
         <button type="button" className="sh-btn sh-btn--navy" onClick={close}>
-          Tamam
+          {t('done')}
         </button>
       </div>
     </div>
@@ -274,25 +277,25 @@ export default function HomeHero({
   // data-hero-search: header bu kutu ekrandan çıkınca kompakt aramaya geçer (iki düzende de)
   const search = (
     <div className="sh-hb-search" data-hero-search>
-      <div className="sh-hb-tabs" role="tablist" aria-label="Arama türü">
-        {HERO_TABS.map(t => (
+      <div className="sh-hb-tabs" role="tablist" aria-label={t('searchType')}>
+        {HERO_TABS.map(key => (
           <button
-            key={t.key}
+            key={key}
             type="button"
             role="tab"
-            aria-selected={tab === t.key}
-            className={tab === t.key ? 'is-active' : undefined}
+            aria-selected={tab === key}
+            className={tab === key ? 'is-active' : undefined}
             onClick={() => {
-              setTab(t.key)
+              setTab(key)
               setField(null)
             }}
           >
-            {t.label}
+            {t(`tabs.${key}`)}
           </button>
         ))}
       </div>
 
-      <div className="sh-hb-bar" ref={barRef} role="search" aria-label={active.search}>
+      <div className="sh-hb-bar" ref={barRef} role="search" aria-label={t(`search.${tab}`)}>
         <div
           className={`sh-hb-field sh-hb-field--place${field === 'location' ? ' is-active' : ''}`}
           onClick={() => (mobile ? openSheet('place') : placeRef.current?.focus())}
@@ -300,7 +303,7 @@ export default function HomeHero({
           <MapPin className="sh-hb-ico" size={24} fill="currentColor" stroke="#fff" strokeWidth={1.6} aria-hidden="true" />
           <span className="sh-hb-text">
             <label className="sh-hb-label" htmlFor="sh-hb-place">
-              Yer
+              {t('place')}
             </label>
             <input
               id="sh-hb-place"
@@ -319,7 +322,7 @@ export default function HomeHero({
               onKeyDown={e => {
                 if (e.key === 'Enter') submit()
               }}
-              placeholder={active.place}
+              placeholder={t('placeExample')}
               autoComplete="off"
               enterKeyHint="search"
               readOnly={mobile}
@@ -347,16 +350,16 @@ export default function HomeHero({
           )}
         </div>
 
-        {dateField('day', 'Tarih', day ? fmtDate(day) : null, 'Gün seç')}
+        {dateField('day', t('date'), day ? day.toLocaleDateString(INTL_LOCALE[locale], { day: 'numeric', month: 'short' }) : null, t('pickDay'))}
 
-        <button type="button" className="sh-hb-go" onClick={() => submit()} aria-label={active.search}>
+        <button type="button" className="sh-hb-go" onClick={() => submit()} aria-label={t(`search.${tab}`)}>
           <Search size={22} strokeWidth={2.2} aria-hidden="true" />
-          <span>{active.search}</span>
+          <span>{t(`search.${tab}`)}</span>
         </button>
 
         {field && field !== 'location' && (
-          <div className="sh-pop sh-pop--center sh-hb-pop" role="dialog" aria-label={PICKER_TITLE[field]}>
-            <p className="sh-pop-title">{PICKER_TITLE[field]}</p>
+          <div className="sh-pop sh-pop--center sh-hb-pop" role="dialog" aria-label={t(PICKER_TITLE[field])}>
+            <p className="sh-pop-title">{t(PICKER_TITLE[field])}</p>
             {pickerBody(() => setField(null))}
           </div>
         )}
@@ -400,13 +403,13 @@ export default function HomeHero({
         )}
       </div>
       {moreSlides && (
-        <div className="sh-hc-dots" role="group" aria-label="Hero fotoğrafları">
+        <div className="sh-hc-dots" role="group" aria-label={t('photos')}>
           {HERO_C.slides.map((s, i) => (
             <button
               key={s.desktop}
               type="button"
               className={i === slide ? 'is-active' : undefined}
-              aria-label={`Fotoğraf ${i + 1} / ${HERO_C.slides.length}`}
+              aria-label={t('photo', { number: i + 1, total: HERO_C.slides.length })}
               aria-current={i === slide ? 'true' : undefined}
               onClick={() => showSlide(i)}
             >
@@ -422,9 +425,9 @@ export default function HomeHero({
         {/* Telefonda da fotoğraf bütün bloğun arkasındadır: başlık, arama kartı ve popüler rotalar fotoğrafın üstünde. */}
         <div className="sh-hc-copy">
           <h1 className="sh-hc-title">
-            <span className="l1">{HERO_C.title[0]}</span> <span className="l2">{HERO_C.title[1]}</span>
+            <span className="l1">{t('title1')}</span> <span className="l2">{t('title2')}</span>
           </h1>
-          <p className="sh-hc-lede">{HERO_C.lede}</p>
+          <p className="sh-hc-lede">{t('lede')}</p>
         </div>
 
         {search}
@@ -432,9 +435,9 @@ export default function HomeHero({
         <div
           className={`sh-hc-places${!mobile && field === 'location' && suggestions.length > 0 ? ' is-dim' : ''}`}
           role="group"
-          aria-label="Popüler rotalar"
+          aria-label={t('routes')}
         >
-          <span className="sh-hc-places-label">Popüler rotalar</span>
+          <span className="sh-hc-places-label">{t('routes')}</span>
           {HERO_C.places.map(place => (
             <button
               key={place}
@@ -465,22 +468,22 @@ export default function HomeHero({
       ) : (
         <div className="sh-container sh-hb">
           <div className="sh-hb-copy">
-            <p className="sh-hb-chip">{HERO.chip}</p>
+            <p className="sh-hb-chip">{b('chip')}</p>
             <h1 className="sh-hb-title">
-              <span className="l1">{HERO.title[0]}</span>
-              <span className="l2">{HERO.title[1]}</span>
+              <span className="l1">{b('title1')}</span>
+              <span className="l2">{b('title2')}</span>
             </h1>
-            <p className="sh-hb-lede">{HERO.lede}</p>
+            <p className="sh-hb-lede">{b('lede')}</p>
 
             {search}
 
             <ul className="sh-hb-trust">
-              {HERO.trust.map((text, i) => {
+              {HERO.trust.map((key, i) => {
                 const Icon = TRUST_ICONS[i] ?? ShieldCheck
                 return (
-                  <li key={text}>
+                  <li key={key}>
                     <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
-                    {text}
+                    {b(`trust.${key}`)}
                   </li>
                 )
               })}
@@ -488,26 +491,26 @@ export default function HomeHero({
           </div>
 
           <Link href={HERO.ticket.href} className="sh-hb-photo">
-            <Image src={HERO.ticket.img} alt="Denizde akşam yemeği servisi yapılan tur teknesi" fill priority sizes="(max-width: 1023px) 100vw, 485px" />
+            <Image src={HERO.ticket.img} alt={b('photoAlt')} fill priority sizes="(max-width: 1023px) 100vw, 485px" />
             <span className="sh-hb-ticket">
               <span className="sh-hb-ticket-main">
                 <span className="sh-hb-kicker">
-                  {HERO.ticket.label}
-                  {ticket.sample && <em>Örnek</em>}
+                  {b('ticketLabel')}
+                  {ticket.sample && <em>{b('sample')}</em>}
                 </span>
-                <span className="sh-hb-ticket-title">{HERO.ticket.title}</span>
+                <span className="sh-hb-ticket-title">{b('ticketTitle')}</span>
               </span>
               <span className="sh-hb-ticket-price">
                 {ticket.price ? (
                   <>
                     <b>{ticket.price}</b>
-                    <small>/ bilet</small>
+                    <small>{b('perTicket')}</small>
                   </>
                 ) : (
                   <>
-                    <b>Turlar</b>
+                    <b>{b('tours')}</b>
                     <small>
-                      göz at <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
+                      {b('look')} <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
                     </small>
                   </>
                 )}
@@ -519,15 +522,15 @@ export default function HomeHero({
 
       <div className="sh-container sh-promos">
         {PROMOS.map(p => (
-          <div key={p.cta} className="sh-promo">
+          <div key={p.key} className="sh-promo">
             <HomeImage place={p.image} alt="" fill sizes="(max-width: 860px) 84vw, 405px" />
             <p className="sh-promo-title">
-              {p.title[0]}
+              {promo(`${p.key}.line1`)}
               <br />
-              {p.title[1]}
+              {promo(`${p.key}.line2`)}
             </p>
             <Link href={p.href} className="sh-btn sh-btn--white">
-              {p.cta}
+              {promo(`${p.key}.cta`)}
             </Link>
           </div>
         ))}
@@ -536,7 +539,7 @@ export default function HomeHero({
       <DealBanner />
 
       {sheet && (
-        <PickerSheet title={PICKER_TITLE[sheet]} onClose={closeSheet}>
+        <PickerSheet title={t(PICKER_TITLE[sheet])} onClose={closeSheet}>
           {sheet === 'place' ? placeBody(closeSheet) : pickerBody(closeSheet)}
         </PickerSheet>
       )}

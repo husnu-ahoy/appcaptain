@@ -1,0 +1,3722 @@
+{
+  "common": {
+    "close": "Kapat",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "seeAll": "Tümünü gör",
+    "homeLabel": "AhoyBoat ana sayfa",
+    "whatsappSupport": "WhatsApp destek"
+  },
+  "meta": {
+    "title": "AhoyBoat — Tekne Kiralama ve Deniz Deneyimleri",
+    "description": "Dilediğin tekneyi kiralayarak kendi planını oluştur ya da senin için hazırlanan deniz deneyimlerine katıl. AhoyBoat ile denize bir adım daha yakın.",
+    "keywords": "tekne kiralama, yelkenli, yat kiralama, deniz deneyimi, bodrum, marmaris",
+    "ogDescription": "Tekne kiralamaları ve deniz deneyimleri, tek bir deniz ekosisteminde.",
+    "ogAlt": "AhoyBoat: Türkiye'de tekne kiralama",
+    "organization": "Türkiye'de tekne kiralama ve deniz deneyimleri pazaryeri: gulet, yelkenli, katamaran, motoryat ve RIB kiralamaları ile denizde turlar, dersler ve etkinlikler."
+  },
+  "nav": {
+    "label": "Ana navigasyon",
+    "boats": "Tekneler",
+    "experiences": "Deneyimler",
+    "why": "Neden AhoyBoat",
+    "invite": "Arkadaşını davet et",
+    "cashback": "Cashback Programı",
+    "giftCard": "Hediye kartı",
+    "about": "Hakkımızda",
+    "messages": "Mesajlar",
+    "bookings": "Rezervasyonlarım",
+    "wishlist": "İstek listesi",
+    "settings": "Profil ayarları",
+    "help": "Yardım ve iletişim",
+    "listYourBoat": "Tekneni kaydet",
+    "profileMenu": "Profil menüsü",
+    "signInOrUp": "Giriş yap ya da kayıt ol",
+    "menu": "Menü",
+    "profile": "Profil",
+    "signOut": "Çıkış yap",
+    "signIn": "Giriş yap",
+    "signUp": "Kayıt ol",
+    "guest": "Misafir",
+    "searchType": "Arama türü",
+    "boatRental": "Tekne kiralama",
+    "openSearch": "Arama formunu aç",
+    "whereShort": "Nereye?",
+    "whenShort": "Ne zaman?",
+    "where": "Nereye",
+    "when": "Ne zaman",
+    "addDate": "Tarih ekle",
+    "placeholderRental": "Liman veya bölge ara",
+    "placeholderExperience": "Deneyim veya bölge ara",
+    "searchBoats": "Tekne ara",
+    "searchExperiences": "Deneyim ara",
+    "search": "Ara",
+    "suggested": "Önerilen yerler"
+  },
+  "footer": {
+    "navLabel": "Alt menü",
+    "locations": "Popüler Lokasyonlar",
+    "rent": "Tekne Kirala",
+    "experiences": "Deneyimler",
+    "captainPanel": "Kaptan Paneli",
+    "about": "Hakkımızda",
+    "why": "Neden AhoyBoat?",
+    "careers": "Kariyer",
+    "press": "Basında Biz",
+    "contact": "İletişim",
+    "together": "Birlikte",
+    "boatOwners": "Tekne Sahipleri",
+    "affiliate": "Tanıtım Ortağı Ol",
+    "invite": "Arkadaşını Davet Et",
+    "cashback": "AhoyBoat Cashback",
+    "community": "Topluluk",
+    "seaGuide": "Deniz Rehberi",
+    "routeMap": "Rota Haritası",
+    "forum": "Denizci Forumu",
+    "reviews": "Misafir Yorumları",
+    "support": "Destek",
+    "helpCentre": "Yardım Merkezi",
+    "safety": "Güvenlik",
+    "cancellation": "İptal Politikası",
+    "callCentre": "Çağrı merkezi",
+    "whatsappLine": "WhatsApp Destek Hattı",
+    "privacy": "Gizlilik ve KVKK",
+    "terms": "Kullanım Koşulları",
+    "siteMap": "Site Haritası",
+    "cookies": "Çerez Tercihleri",
+    "language": "Türkçe (TR)"
+  },
+  "language": {
+    "label": "Dil",
+    "tr": "Türkçe",
+    "en": "English",
+    "suggestion": "View in English?",
+    "dismiss": "Dismiss"
+  },
+  "calendar": {
+    "months": {
+      "0": "Ocak",
+      "1": "Şubat",
+      "2": "Mart",
+      "3": "Nisan",
+      "4": "Mayıs",
+      "5": "Haziran",
+      "6": "Temmuz",
+      "7": "Ağustos",
+      "8": "Eylül",
+      "9": "Ekim",
+      "10": "Kasım",
+      "11": "Aralık"
+    },
+    "days": {
+      "0": "Pt",
+      "1": "Sa",
+      "2": "Ça",
+      "3": "Pe",
+      "4": "Cu",
+      "5": "Ct",
+      "6": "Pz"
+    },
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "clear": "Tarihleri temizle"
+  },
+  "turnstile": {
+    "failed": "Güvenlik doğrulaması yüklenemedi. Bağlantını kontrol edip sayfayı yenile; reklam engelleyici kullanıyorsan bu site için kapat.",
+    "nudge": "Göndermek için önce güvenlik doğrulamasını tamamla."
+  },
+  "notFound": {
+    "metaTitle": "Sayfa bulunamadı | AhoyBoat",
+    "eyebrow": "Sayfa bulunamadı",
+    "title1": "Bu koy haritada",
+    "title2": "yok.",
+    "lede": "Aradığın sayfa kaldırılmış ya da adresi değişmiş olabilir. Seni doğru yere götürelim.",
+    "home": "Ana sayfaya dön",
+    "boats": "Tekneleri keşfet",
+    "maybe": "Belki bunlar:",
+    "experiences": "Deneyimler",
+    "why": "Neden AhoyBoat",
+    "seaGuide": "Deniz Rehberi",
+    "cashback": "Cashback",
+    "chart": "Rotadan çıkmış bir tekneyi gösteren deniz haritası",
+    "north": "K",
+    "coordinates": "36°37′K · 29°06′D · rota bulunamadı"
+  },
+  "auth": {
+    "errors": {
+      "credentials": "E-posta veya şifre hatalı. Bu e-postayla hesabın yoksa “Kayıt ol” sekmesine geç.",
+      "code": "Kod hatalı ya da süresi dolmuş. Kodu kontrol et ya da yeni kod iste.",
+      "waitMinute": "Yeni kod istemek için bir dakika bekle.",
+      "registered": "Bu e-postayla zaten bir hesap var. “Giriş yap” sekmesine geç.",
+      "weakPassword": "Şifre yeterince güçlü değil. Daha uzun ya da farklı bir şifre dene.",
+      "rateLimit": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.",
+      "provider": "Bu giriş yöntemi şu an kullanılamıyor.",
+      "captcha": "Güvenlik doğrulaması geçmedi. Doğrulamayı tamamlayıp tekrar dene.",
+      "unconfirmed": "E-posta adresin henüz doğrulanmadı. Yeni bir kod iste.",
+      "passwordNotSaved": "E-postan doğrulandı ama şifren kaydedilemedi. Tekrar dene ya da sonra “Şifremi unuttum” ile yeni şifre belirle.",
+      "noSession": "Hesabın açıldı ama giriş yapılamadı. Pencereyi kapatıp e-posta ve şifrenle giriş yap.",
+      "passwordMissing": "Şifrende eksik olan: {list}."
+    },
+    "passwordRules": {
+      "length": "En az 8 karakter",
+      "upper": "Bir büyük harf",
+      "digit": "Bir rakam"
+    },
+    "passwordParts": {
+      "length": "en az 8 karakter",
+      "upper": "bir büyük harf",
+      "digit": "bir rakam",
+      "and": "ve"
+    },
+    "resetSent": "{email} adresine bir şifre sıfırlama bağlantısı gönderdik. Bağlantıya tıklayıp yeni şifreni belirleyebilirsin.",
+    "title": {
+      "reset": "Şifreni sıfırla",
+      "code": "E-postanı doğrula",
+      "signin": "Hesabına giriş yap",
+      "signup": "Yeni hesap oluştur"
+    },
+    "lede": {
+      "reset": "E-posta adresine bir sıfırlama bağlantısı gönderelim.",
+      "codeSent": "Adresine bir doğrulama kodu gönderdik. Hesabını açmak için kodu yaz.",
+      "code": "Hesabını açmak için e-postana gelen kodu yaz.",
+      "signinPassword": "Hesabının şifresini yaz.",
+      "signupPassword": "Yeni hesabın için bir şifre belirle.",
+      "signin": "Zaten üyeysen rezervasyonların, mesajların ve istek listen seni bekliyor.",
+      "signup": "İlk kez mi geliyorsun? Üyelik ücretsiz, birkaç adımda tamam."
+    },
+    "checkEmail": "E-postanı kontrol et",
+    "ok": "Tamam",
+    "tabs": "Giriş yap ya da kayıt ol",
+    "signIn": "Giriş yap",
+    "signUp": "Kayıt ol",
+    "back": "Geri",
+    "providerSignIn": "{provider} ile giriş yap",
+    "providerSignUp": "{provider} ile kayıt ol",
+    "or": "veya",
+    "email": "E-posta adresin",
+    "change": "Değiştir",
+    "yourPassword": "Şifren",
+    "newPassword": "Yeni şifre",
+    "password": "Şifre",
+    "hidePassword": "Şifreyi gizle",
+    "showPassword": "Şifreyi göster",
+    "codeTitle": "E-postandaki kod",
+    "codeLabel": "Doğrulama kodu",
+    "resend": "Yeni kod gönder",
+    "resendWait": "Yeni kod gönder ({seconds} sn)",
+    "codeHint": "Kod gelmediyse istenmeyen e-posta klasörüne bak. Bu adresle zaten hesabın varsa kod gelmez, giriş yapabilirsin.",
+    "forgot": "Şifremi unuttum",
+    "continue": "Devam et",
+    "savePassword": "Şifremi kaydet",
+    "verify": "Doğrula ve hesabını aç",
+    "sendReset": "Sıfırlama bağlantısı gönder",
+    "terms": "Devam ederek AhoyBoat Kullanım Koşulları’nı ve Gizlilik Politikası’nı kabul etmiş olursun.",
+    "bubble": "Ahoy! Bugün planın deniz mi?",
+    "perks": {
+      "cashback": "%10’a varan cashback",
+      "cashbackText": "Sonraki rezervasyonunda kullanman için",
+      "captains": "Doğrulanmış kaptanlar",
+      "captainsText": "Sigortalı tekneler ve 7/24 destek"
+    }
+  },
+  "assistant": {
+    "home": {
+      "placeholder": "Nereye, kaç kişi, ne zaman? AhoyBoat Asistan’a sor…",
+      "short": "AhoyBoat Asistan’a sor…",
+      "label": "AhoyBoat Asistan",
+      "examples": {
+        "0": "8 kişilik bir tekne arıyorum",
+        "1": "İstanbul’da gün batımı turu var mı?",
+        "2": "Rezervasyonum nasıl kesinleşiyor?",
+        "3": "Hafta sonu için gulet öner",
+        "4": "İptal politikaları nasıl işliyor?"
+      }
+    },
+    "listing": {
+      "placeholder": "Bu tekne hakkında AhoyBoat Asistan’a sor…",
+      "short": "Bu tekneyi asistana sor…",
+      "label": "Bu tekne hakkında AhoyBoat Asistan",
+      "examples": {
+        "0": "Fiyata neler dahil?",
+        "1": "İptal koşulları neler?",
+        "2": "Bu tekne önümüzdeki hafta sonu müsait mi?",
+        "3": "Kaç kişi alıyor?",
+        "4": "Ödemeyi ne zaman yaparım?"
+      }
+    },
+    "newChat": "Yeni sohbet",
+    "typing": "Yanıt yazılıyor",
+    "retry": "Tekrar dene",
+    "inputLabel": "{label}: sorunu yaz",
+    "stopLabel": "Yanıtı durdur",
+    "stop": "Durdur",
+    "send": "Gönder",
+    "legal": "Yapay zekâ hata yapabilir; önemli bilgileri ilan sayfasından teyit et. Kart, şifre gibi bilgilerini paylaşma.",
+    "liveSupport": "Canlı destek",
+    "answered": "AhoyBoat Asistan yanıtladı: {text}",
+    "checking": "Güvenlik doğrulaması yapılıyor…",
+    "retrying": "Yeniden deneniyor…",
+    "stopped": "Yanıt durduruldu.",
+    "errors": {
+      "empty": "Yanıt gelmedi. Tekrar dener misin?",
+      "cut": "Yanıt yarıda kesildi. Tekrar dener misin?",
+      "connection": "Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.",
+      "check": "Güvenlik doğrulaması tamamlanamadı. Tekrar dener misin?",
+      "disabled": "Asistan şu an kapalı. Sorunu WhatsApp destek hattımıza yazabilirsin.",
+      "busy": "Asistan şu an yanıt veremiyor. Biraz sonra tekrar dene ya da WhatsApp destek hattımıza yaz."
+    }
+  },
+  "home": {
+    "preview": "Önizleme: yayınlanmamış görselleri görüyorsun ·",
+    "leavePreview": "Önizlemeden çık",
+    "sections": {
+      "rentals": "Kiralama ve deneyimler",
+      "plan": "Seyahatini planla",
+      "searches": "Popüler aramalar"
+    },
+    "hero": {
+      "title1": "Bugün",
+      "title2": "planın deniz olsun.",
+      "lede": "Dilediğin tekneyi kiralayarak kendi planını oluştur veya senin için özenle hazırlanan deniz deneyimlerine katıl.",
+      "tabs": {
+        "rental": "Tekneler",
+        "experience": "Deneyimler"
+      },
+      "search": {
+        "rental": "Tekne ara",
+        "experience": "Deneyim ara"
+      },
+      "searchType": "Arama türü",
+      "place": "Yer",
+      "placeExample": "İstanbul",
+      "date": "Tarih",
+      "pickDay": "Gün seç",
+      "whereTo": "Nereye?",
+      "clear": "Temizle",
+      "matching": "Eşleşen yerler",
+      "popular": "Popüler yerler",
+      "noSuggestion": "Bu adla bir öneri yok; yazdığın yerle arayabilirsin.",
+      "done": "Tamam",
+      "photos": "Hero fotoğrafları",
+      "photo": "Fotoğraf {number} / {total}",
+      "routes": "Popüler rotalar",
+      "places": {
+        "istanbul": {
+          "name": "İstanbul",
+          "sub": "Boğaz, Haliç, Adalar"
+        },
+        "gocek": {
+          "name": "Göcek",
+          "sub": "Muğla, Türkiye"
+        },
+        "bodrum": {
+          "name": "Bodrum",
+          "sub": "Muğla, Türkiye"
+        },
+        "marmaris": {
+          "name": "Marmaris",
+          "sub": "Muğla, Türkiye"
+        },
+        "fethiye": {
+          "name": "Fethiye",
+          "sub": "Muğla, Türkiye"
+        },
+        "kas": {
+          "name": "Kaş",
+          "sub": "Antalya, Türkiye"
+        },
+        "cesme": {
+          "name": "Çeşme",
+          "sub": "İzmir, Türkiye"
+        }
+      }
+    },
+    "heroB": {
+      "chip": "Şimdi İstanbul'da: Boğaz, Haliç, Adalar",
+      "title1": "Bilet fiyatına",
+      "title2": "denize çık.",
+      "lede": "Gün batımı turuna bir biletle başla, sonra kendi tekneni saatlik kirala. Denizde herkesin bütçesine göre bir şey var.",
+      "trust": {
+        "checked": "Sahada kontrol edilmiş tekneler",
+        "payment": "Ödemen Ahoyboats'ta güvende",
+        "support": "7/24 destek"
+      },
+      "photoAlt": "Denizde akşam yemeği servisi yapılan tur teknesi",
+      "ticketLabel": "Deneyim",
+      "ticketTitle": "Gün batımı turu",
+      "sample": "Örnek",
+      "perTicket": "/ bilet",
+      "tours": "Turlar",
+      "look": "göz at"
+    },
+    "promos": {
+      "boats": {
+        "line1": "Karaya bir süre",
+        "line2": "veda et.",
+        "cta": "Tekneleri listele"
+      },
+      "experiences": {
+        "line1": "Sosyal hayatı",
+        "line2": "suya indirdik.",
+        "cta": "Deneyimleri keşfet"
+      },
+      "locations": {
+        "line1": "Aynı şehir,",
+        "line2": "farklı manzara.",
+        "cta": "Lokasyonlara göz at"
+      }
+    },
+    "deal": {
+      "label": "Kampanya",
+      "title": "Senin için derlediğimiz avantajlı tekne fırsatları",
+      "text": "Zaman daralıyor. Sen de indirimlerden hemen yararlanmak için 7 Ekim öncesine kadar rezervasyonunu oluştur.",
+      "cta": "Şimdi oluştur"
+    },
+    "boatTypes": {
+      "title": "Tekne türüne göre seç",
+      "subtitle": "Tekne tiplerini karşılaştır, seyahat planına uygun kiralama seçeneğini belirle.",
+      "cta": "Tekneleri gör",
+      "motoryacht": {
+        "title": "Motoryat",
+        "meta": "850 tekne mevcut",
+        "back": "Hızlı ve konforlu: kısa sürede koydan koya, geniş güneşlenme alanı ve kamaralarla.",
+        "fact1": "Hız ve konfor bir arada",
+        "fact2": "Günlük ve saatlik kiralama",
+        "fact3": "Kalabalık gruplara uygun"
+      },
+      "gulet": {
+        "title": "Gulet",
+        "meta": "400 tekne mevcut",
+        "back": "Geleneksel ahşap tekne: mavi yolculuğun klasiği, geniş güverte ve mürettebatlı seyir.",
+        "fact1": "Mürettebatlı mavi yolculuk",
+        "fact2": "Geniş güverte, çok kamara",
+        "fact3": "Haftalık kiralama"
+      },
+      "catamaran": {
+        "title": "Katamaran",
+        "meta": "275 tekne mevcut",
+        "back": "Çift gövde, az yalpa: sakin seyir, geniş yaşam alanı ve sığ koylara girebilme.",
+        "fact1": "Dengeli ve geniş",
+        "fact2": "Aileler için rahat",
+        "fact3": "Sığ koylara girebilir"
+      },
+      "sailboat": {
+        "title": "Yelkenli",
+        "meta": "380 tekne mevcut",
+        "back": "Rüzgârla seyir: sessiz, sportif ve ekonomik; denizi hissetmek isteyenlere.",
+        "fact1": "Rüzgârla sessiz seyir",
+        "fact2": "Sportif ve ekonomik",
+        "fact3": "Kaptanlı ya da kaptansız"
+      }
+    },
+    "experiences": {
+      "title": "Tercihlerine uygun deneyimler",
+      "subtitle": "Sevdiğin aktivitelerden yeni meraklarına, birbirinden farklı deniz deneyimlerini keşfet.",
+      "sunset": {
+        "title": "Gün batımı turu",
+        "desc": "Güneş köprünün ardında batarken sen güvertedesin."
+      },
+      "yoga": {
+        "title": "Yoga workshopu",
+        "desc": "Matını ser, nefesini Boğaz’ın ritmine bırak."
+      },
+      "proposal": {
+        "title": "Evlilik teklifi",
+        "desc": "Çiçekler hazır, tekne yalnızca ikinizin. Sorması senden."
+      },
+      "canoe": {
+        "title": "Kano dersi",
+        "desc": "Küreğini al, ekibinle aynı ritmi yakala."
+      }
+    },
+    "cashback": {
+      "title": "Rezervasyonlarına özel<br></br><hl>%10’a varan</hl> cashback avantajı",
+      "text": "Senin için avantajlı bir rezervasyon sistemi geliştirdik. İster bugün tasarruf et, ister bir sonraki rezervasyonun için daha fazlasını kazan.",
+      "cta": "Cashback’i keşfet"
+    },
+    "locations": {
+      "title": "Popüler Lokasyonlar",
+      "subtitle": "Deniz tutkunlarının tercihleriyle öne çıkan destinasyonlara göz at.",
+      "type": "Lokasyon türü",
+      "boats": "Tekneler",
+      "experiences": "Deneyimler",
+      "city": "İstanbul",
+      "boatCount": "{count, plural, other {tekne}}",
+      "experienceCount": "{count, plural, other {deneyim}}",
+      "all": "Tüm lokasyonlara göz at"
+    },
+    "plan": {
+      "title": "Bugün hangi AHOY’da buluşalım?",
+      "subtitle": "Sana yakın kalkış noktalarındaki tekne seçeneklerine göz at.",
+      "appLink": "Uygulamamız hakkında daha fazla bilgi al",
+      "boats": "Tekneleri gör",
+      "appLabel": "AhoyBoat uygulaması: çok yakında",
+      "appAlt": "AhoyBoat mobil uygulaması ve indirme QR kodu",
+      "appText": "Uygulamamız ile<br></br>çok daha fazla<br></br>plan yap",
+      "mapAlt": "İstanbul Boğazı haritası",
+      "openPlace": "{place} sayfasını aç",
+      "mapCredit": "© OpenStreetMap katkıda bulunanlar",
+      "steps": {
+        "ecosystem": {
+          "title": "Deniz Ekosistemi",
+          "text": "Denizle buluşmanın tek bir yolu yok. Bazen kendine, bazen sevdiklerine zaman ayırmak istersin. Aradığını bulman için ekosistemimizi gayretle geliştiriyoruz."
+        },
+        "host": {
+          "title": "Denizin Ev Sahibi",
+          "text": "Misafirperverliğin denizde de bir karşılığı vardır. Bizim için mesele yalnızca denize açılman değil, orada nasıl hissettiğin. Denizle her buluşmanda kendini evinde hissetmeni istiyoruz."
+        },
+        "everyone": {
+          "title": "Herkes İçin Bir Deniz",
+          "text": "Denizin bir ayrıcalık değil, hayatın bir parçası olduğuna inanıyoruz. Farklı zevklere, bütçelere ve beklentilere hitap eden seçeneklerle denizi herkes için erişilebilir kılıyoruz."
+        }
+      }
+    },
+    "discover": {
+      "title": "AhoyBoat ile<br></br>denize bir adım daha yakın.",
+      "text": "Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile rezervasyonunu gönül rahatlığıyla tamamla.",
+      "join": "Hemen aramıza katıl",
+      "why": "Neden AhoyBoat"
+    },
+    "trust": {
+      "title": "Deniz deneyiminizi<br></br>zahmetsiz hale getiriyoruz.",
+      "text": "<b>Güvenli Rezervasyon, Sorunsuz Deneyim —</b> Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile AhoyBoat’ta rezervasyonunu gönül rahatlığıyla tamamla.",
+      "captains": {
+        "title": "Onaylı Kaptanlar",
+        "text": "Tüm kaptanlarımız lisanslı, kimlik doğrulamalı ve deneyim geçmişleri kontrol edilmiş bireylerdir."
+      },
+      "insurance": {
+        "title": "Sigortalı Tekneler",
+        "text": "Platformumuzdaki tüm tekneler kapsamlı deniz sigortasına sahiptir. Olası durumlarda tam koruma altındasınız."
+      },
+      "support": {
+        "title": "7/24 Destek Hattı",
+        "text": "Denizde veya karada, gece veya gündüz, destek ekibimiz her an ulaşılabilir. Türkçe ve İngilizce hizmet."
+      },
+      "protection": {
+        "title": "Misafir Koruması",
+        "text": "Son dakika iptallerinde tam iade garantisi. Güvenli ödeme ve kişisel verilerin şifreli koruması."
+      }
+    },
+    "testimonials": {
+      "title": "Partnerlerimiz ne diyor?",
+      "subtitle": "Tekne sahipleri, charter şirketleri ve sektör liderlerinden gerçek görüşler.",
+      "all": "Partnerlerimizin tüm yorumlarını gör",
+      "read": "Hikayeyi Oku",
+      "page": "{number}. sayfa",
+      "ahmet": {
+        "role": "CEO",
+        "quote": "Rezervasyonlarımız düzenli; müşteri erişimi ve dijital altyapı gerçekten işimizi kolaylaştırdı.",
+        "stat": "%27",
+        "statText": "Tatil günlerinde daha hızlı rezervasyon ve randevu."
+      },
+      "selin": {
+        "role": "Görevli",
+        "quote": "Deneyim turlarımızı listeledikten sonra doluluk belirgin şekilde arttı; entegrasyon sorunsuzdu.",
+        "stat": "%50",
+        "statText": "Daha fazla doluluk oranı ve hızlı entegrasyon süreci."
+      }
+    },
+    "blog": {
+      "title": "Deniz Rehberi'nden son yazılar",
+      "subtitle": "Rota önerileri, kiralama ipuçları ve denizden hikâyeler.",
+      "all": "Tüm blog yazılarını keşfet"
+    },
+    "searches": {
+      "title": "Popüler aramalar",
+      "subtitle": "Popüler aramaları keşfet ve aradığın aktiviteyi bul.",
+      "category": "Arama kategorisi",
+      "tabs": {
+        "boat": "Tekne tipi",
+        "experience": "Deneyim tipi",
+        "destinations": "Popüler destinasyonlar",
+        "rental": "Kiralama türü",
+        "location": "Konuma göre"
+      },
+      "rentalTitle": "Popüler kiralama konumları",
+      "rentalSubtitle": "Popüler konumları keşfet ve aradığın lokasyona şimdi rezervasyon oluştur.",
+      "boat": {
+        "catamaran": {
+          "title": "Katamaran",
+          "sub": "850 tekne mevcut"
+        },
+        "speedboat": {
+          "title": "Sürat Teknesi",
+          "sub": "250 tekne mevcut"
+        },
+        "diving": {
+          "title": "Dalış Teknesi",
+          "sub": "120 tekne mevcut"
+        },
+        "gulet": {
+          "title": "Gulet",
+          "sub": "160 tekne mevcut"
+        },
+        "luxury": {
+          "title": "Lüks Yat",
+          "sub": "44 yat mevcut"
+        },
+        "offshore": {
+          "title": "Açık Deniz Yatı",
+          "sub": "62 yat mevcut"
+        },
+        "sailboat": {
+          "title": "Yelkenli",
+          "sub": "12 yelkenli mevcut"
+        },
+        "party": {
+          "title": "Parti Teknesi",
+          "sub": "67 tekne mevcut"
+        },
+        "aftCockpit": {
+          "title": "Kıç Kokpit Yelkenli",
+          "sub": "8 yelkenli mevcut"
+        },
+        "motorYacht": {
+          "title": "Motor Yat",
+          "sub": "14 yat mevcut"
+        },
+        "fishing": {
+          "title": "Balıkçı Teknesi",
+          "sub": "21 tekne mevcut"
+        },
+        "cabin": {
+          "title": "Kamarota Yat",
+          "sub": "55 yat mevcut"
+        }
+      },
+      "experience": {
+        "sunset": {
+          "title": "Gün Batımı Turu",
+          "sub": "52 deneyim mevcut"
+        },
+        "diving": {
+          "title": "Dalış Kursu",
+          "sub": "37 deneyim mevcut"
+        },
+        "island": {
+          "title": "Ada Turu",
+          "sub": "44 deneyim mevcut"
+        },
+        "fishing": {
+          "title": "Balıkçılık Dersi",
+          "sub": "24 deneyim mevcut"
+        },
+        "snorkel": {
+          "title": "Şnorkel Turu",
+          "sub": "31 deneyim mevcut"
+        },
+        "sailing": {
+          "title": "Yelken Eğitimi",
+          "sub": "18 deneyim mevcut"
+        },
+        "party": {
+          "title": "Tekne Partisi",
+          "sub": "26 deneyim mevcut"
+        },
+        "yoga": {
+          "title": "Yoga Turu",
+          "sub": "9 deneyim mevcut"
+        }
+      },
+      "rental": {
+        "captain": {
+          "title": "Kaptanlı Kiralama",
+          "sub": "Kaptan ve mürettebat dahil"
+        },
+        "bareboat": {
+          "title": "Kaptansız Kiralama",
+          "sub": "Bareboat, lisans gerekli"
+        },
+        "daily": {
+          "title": "Günlük Kiralama",
+          "sub": "Sabahtan akşama"
+        },
+        "weekly": {
+          "title": "Haftalık Kiralama",
+          "sub": "Mavi yolculuk"
+        },
+        "hourly": {
+          "title": "Saatlik Kiralama",
+          "sub": "Kısa turlar için"
+        },
+        "cabin": {
+          "title": "Kabin Kiralama",
+          "sub": "Kabin bazlı rezervasyon"
+        },
+        "event": {
+          "title": "Organizasyon",
+          "sub": "Doğum günü ve kutlamalar"
+        },
+        "corporate": {
+          "title": "Kurumsal Etkinlik",
+          "sub": "Şirket gezileri"
+        }
+      },
+      "cities": {
+        "istanbulSub": "Boğaz turları"
+      }
+    },
+    "newsletter": {
+      "badge": "DENİZ BÜLTENİ",
+      "title": "Yeni rotaları, ilham veren <br></br>içerikleri ve özel fırsatları <br></br>kaçırmayın.",
+      "text": "Özel fırsatlar, yeni rotalar ve deniz dünyasından haberler doğrudan gelen kutunuza gelsin.",
+      "placeholder": "E-posta adresinizi girin",
+      "email": "E-posta adresi",
+      "submit": "Abone ol",
+      "error": "Kayıt alınamadı. Lütfen biraz sonra tekrar dene.",
+      "done": "Teşekkürler! Deniz Bülteni’ne kaydınız alındı.",
+      "note": "Spam yok. İstediğiniz zaman çıkabilirsiniz. Gizliliğinize saygı duyuyoruz."
+    }
+  },
+  "boat": {
+    "untitled": "İsimsiz tekne",
+    "boat": "Tekne",
+    "captain": "Kaptan",
+    "sample": "Örnek ilan",
+    "boats": "{count} tekne",
+    "sampleNotice": "Bu bir örnek ilandır. Sitenin nasıl çalıştığını göstermek için eklendi; rezervasyon ve mesaj kabul etmez.",
+    "types": {
+      "sailboat": "Yelkenli",
+      "sailing_yacht": "Yelkenli",
+      "motoryacht": "Motoryat",
+      "motor_yacht": "Motoryat",
+      "motorboat": "Motorbot",
+      "catamaran": "Katamaran",
+      "gulet": "Gulet",
+      "speedboat": "Sürat Teknesi",
+      "speed_boat": "Sürat Teknesi",
+      "rib": "Şişme Bot",
+      "tour_boat": "Gezi Teknesi",
+      "luxury_yacht": "Lüks Yat",
+      "fishing_boat": "Balıkçı Teknesi",
+      "trawler": "Trawler"
+    },
+    "kinds": {
+      "tekne-kiralama": "Tekne",
+      "motoryat-kiralama": "Motoryat",
+      "gulet-kiralama": "Gulet",
+      "yelkenli-kiralama": "Yelkenli",
+      "katamaran-kiralama": "Katamaran",
+      "surat-teknesi-kiralama": "Sürat teknesi",
+      "sisme-bot-kiralama": "Şişme bot",
+      "gezi-teknesi-kiralama": "Gezi teknesi",
+      "motorbot-kiralama": "Motorbot",
+      "luks-yat-kiralama": "Lüks yat",
+      "balikci-teknesi-kiralama": "Balıkçı teknesi",
+      "trawler-kiralama": "Trawler"
+    },
+    "models": {
+      "hourly": "Saatlik kiralama",
+      "daily": "Günlük kiralama",
+      "overnight": "Konaklamalı kiralama",
+      "weekly_charter": "Haftalık kiralama",
+      "bareboat": "Kaptansız (bareboat)",
+      "captain_included": "Kaptanlı"
+    },
+    "modelsShort": {
+      "hourly": "Saatlik",
+      "daily": "Günlük",
+      "overnight": "Konaklamalı",
+      "weekly_charter": "Haftalık"
+    },
+    "units": {
+      "hourly": "saat",
+      "daily": "gün",
+      "overnight": "gece",
+      "weekly_charter": "hafta"
+    },
+    "duration": {
+      "hour": "{count, number} saat",
+      "day": "{count, number} gün",
+      "night": "{count, number} gece",
+      "week": "{count, number} hafta",
+      "hourPerDay": "{count, number} saat/gün"
+    },
+    "days": {
+      "0": "Pazartesi",
+      "1": "Salı",
+      "2": "Çarşamba",
+      "3": "Perşembe",
+      "4": "Cuma",
+      "5": "Cumartesi",
+      "6": "Pazar"
+    },
+    "values": {
+      "STEEL": "Çelik",
+      "FIBERGLASS": "Fiberglas",
+      "GRP": "Fiberglas",
+      "ALUMINIUM": "Alüminyum",
+      "ALUMINUM": "Alüminyum",
+      "WOOD": "Ahşap",
+      "CARBON": "Karbon",
+      "DIESEL": "Dizel",
+      "GASOLINE": "Benzin",
+      "PETROL": "Benzin",
+      "ELECTRIC": "Elektrik",
+      "HYBRID": "Hibrit",
+      "OUTBOARD": "Dıştan takma",
+      "INBOARD": "İçten takma",
+      "yes": "Evet",
+      "no": "Hayır",
+      "true": "Evet",
+      "false": "Hayır"
+    },
+    "stats": {
+      "capacity": "{count} kişi",
+      "number_of_cabins_for_customer_without_crew": "{count} kabin",
+      "total_toilets_just_for_customers": "{count} tuvalet",
+      "length_ft_m": "{count} m"
+    },
+    "specs": {
+      "year_of_manufacture": "Üretim Yılı",
+      "year_of_refit": "Son Yenileme/Refit Yılı",
+      "beam_width": "Genişlik (Beam)",
+      "draft": "Su Çekimi (Draft)",
+      "water_tank_capacity": "Su Tankı Kapasitesi",
+      "waste_tank_capacity": "Atık Su Tankı Kapasitesi",
+      "hull_material": "Gövde Malzemesi",
+      "number_of_engines": "Motor Sayısı",
+      "total_engine_power_hp": "Toplam Motor Gücü (HP)",
+      "fuel_tank_capacity": "Yakıt Tankı Kapasitesi",
+      "fuel_consumption": "Yakıt Tüketimi",
+      "engine_type_brand": "Motor Markası",
+      "fuel_type": "Yakıt Tipi",
+      "number_of_crew_members": "Toplam Mürettebat Sayısı",
+      "max_speed": "Maksimum Hız",
+      "master_cabin": "Ana Kabin (Master Cabin)",
+      "single_cabin": "Tek Kişilik Kabin",
+      "double_cabin": "Çift Kişilik Kabin",
+      "double_cabin_bunk_beds": "Çift Kişilik Kabin (Ranza)",
+      "beds_in_saloon": "Salonda Yatak",
+      "maximum_sleeps_berths": "Maksimum Yatak Kapasitesi",
+      "shared_bathrooms": "Paylaşımlı Banyo Sayısı",
+      "electric_toilets": "Elektrikli Tuvalet Sayısı",
+      "crew_members_included_in_the_price": "Fiyata Dahil Mürettebat Sayısı",
+      "boat_type": "Tekne tipi",
+      "manufacturer_brand": "Marka",
+      "model": "Model"
+    },
+    "specGroups": {
+      "boat": "Tekne",
+      "engine": "Motor ve yakıt",
+      "tanks": "Su ve atık tankı",
+      "cabins": "Kabinler ve yataklar",
+      "bathrooms": "Banyolar",
+      "crew": "Mürettebat",
+      "other": "Diğer"
+    },
+    "amenityGroups": {
+      "kitchen_equipment": "Mutfak",
+      "interior_equipment": "İç mekân",
+      "deck": "Güverte",
+      "navigation": "Navigasyon",
+      "entertainment": "Eğlence",
+      "security": "Güvenlik",
+      "safety": "Güvenlik",
+      "other_amenities": "Diğer"
+    },
+    "amenities": {
+      "air_conditioning": "Klima",
+      "bbq": "Barbekü",
+      "coffee_machine": "Kahve makinesi",
+      "cooker": "Ocak",
+      "dishwasher": "Bulaşık makinesi",
+      "freezer": "Dondurucu",
+      "fridge": "Buzdolabı",
+      "heating_isinma_webasto": "Isıtma (Webasto)",
+      "ice_maker": "Buz makinesi",
+      "kitchen_utensils": "Mutfak gereçleri",
+      "microwave": "Mikrodalga",
+      "outside_shower": "Dış duş",
+      "oven": "Fırın",
+      "shower": "Duş",
+      "towels": "Havlular",
+      "usb_socket": "USB priz",
+      "wi_fi": "Wi-Fi",
+      "fans": "Vantilatör",
+      "water_maker": "Su yapıcı",
+      "audio_system_hoparlor": "Ses sistemi",
+      "sprayhood": "Sprayhood",
+      "lazy_bag": "Lazy bag",
+      "hair_dryer": "Saç kurutma makinesi",
+      "cockpit_cushion": "Kokpit minderi",
+      "teak_cockpit": "Tik kokpit",
+      "cockpit_table": "Kokpit masası",
+      "usb_aux_connection": "USB/AUX bağlantısı",
+      "usb_mp3": "USB MP3 çalar",
+      "bar": "Bar",
+      "tv": "Televizyon",
+      "autopilot": "Otopilot",
+      "bimini": "Bimini (güneşlik)",
+      "bow_thruster": "Baş pervanesi",
+      "dinghy": "Bot (dinghy)",
+      "dinghy_s_motor": "Bot motoru",
+      "electric_winches": "Elektrikli vinçler",
+      "flybridge": "Flybridge",
+      "generator": "Jeneratör",
+      "inverter": "İnverter",
+      "outside_gps_plotter": "Dış GPS plotter",
+      "radar": "Radar",
+      "solar_panels": "Güneş panelleri",
+      "teak_deck": "Tik güverte",
+      "220v_power_outlet": "220V priz",
+      "gps": "GPS",
+      "sun_deck": "Güneşlenme güvertesi",
+      "vhf": "VHF telsiz",
+      "depth_sounder": "İskandil",
+      "bathing_ladder": "Yüzme merdiveni",
+      "guides_and_maps": "Rehber ve haritalar",
+      "hot_water": "Sıcak su",
+      "swim_platform": "Yüzme platformu",
+      "life_jackets": "Can yelekleri",
+      "life_belts": "Can simidi",
+      "safety_lines": "Emniyet halatları",
+      "life_raft": "Can salı",
+      "signal_flags": "İşaret bayrakları",
+      "epirb_emergency_position_indicating_radio_beacons": "EPIRB acil durum vericisi",
+      "outdoor_speakers": "Dış mekân hoparlörü",
+      "guest_wc": "WC",
+      "kitchen": "Mutfak",
+      "indoor_seating": "Kapalı oturma alanı",
+      "emergency_tiller": "Acil durum yekesi",
+      "distress_flares": "Tehlike işaret fişeği",
+      "fire_extinguisher": "Yangın söndürücü",
+      "flashlight": "Cep feneri",
+      "first_aid_kit": "İlk yardım çantası"
+    },
+    "docs": {
+      "certificate_of_insurance": "Sigorta poliçesi",
+      "certificate_of_ownership": "Tekne ruhsatı",
+      "certificate_of_registry": "Tescil belgesi",
+      "captain_license": "Kaptan ehliyeti"
+    },
+    "docsIstanbul": {
+      "certificate_of_insurance": "Yolcu sigortası",
+      "certificate_of_ownership": "Denize elverişlilik belgesi"
+    },
+    "deposit": {
+      "percent_20": "%20 ön ödeme",
+      "percent_50": "%50 ön ödeme",
+      "full": "Tam ödeme"
+    },
+    "cancellation": {
+      "flexible": "Esnek iptal",
+      "moderate": "Orta iptal",
+      "strict": "Katı iptal"
+    },
+    "cancellationShort": {
+      "flexible": "Esnek",
+      "moderate": "Orta",
+      "strict": "Katı"
+    },
+    "cancellationText": "Turdan {days} gün öncesine kadar ücretsiz iptal, tam iade. {days} günden az kaldığında iade yapılmaz.",
+    "approval": {
+      "instant": "Anında rezervasyon",
+      "request": "Onay gerekli"
+    },
+    "fees": {
+      "mooring_fees_included": "Liman ücreti",
+      "final_cleaning_included": "Final temizliği",
+      "transit_log_included": "Transit log",
+      "included": "Fiyata dahil",
+      "notIncluded": "Fiyata dahil değil"
+    },
+    "schedule": {
+      "overnight": "Konaklamalı / haftalık kiralama",
+      "daily": "Günlük kiralama"
+    },
+    "house": {
+      "food": "Dışarıdan yiyecek ve içecek",
+      "alcohol": "Alkol",
+      "smoking": "Sigara yalnızca açık alanda",
+      "pets": "Evcil hayvan"
+    },
+    "petNotes": {
+      "free": "ücretsiz",
+      "paid": "ek ücretle",
+      "fee": "ek ücret: {fee}"
+    },
+    "card": {
+      "guests": "{count} misafir",
+      "cabins": "{count} kabin",
+      "berths": "{count} yatak",
+      "crewed": "Mürettebatlı",
+      "addFavorite": "Favorilerime ekle",
+      "removeFavorite": "Favorilerimden çıkar",
+      "previousPhoto": "Önceki fotoğraf",
+      "nextPhoto": "Sonraki fotoğraf",
+      "new": "Yeni",
+      "price": "En düşük <b>{price}</b> / {unit}",
+      "noPrice": "Fiyat için iletişime geçin",
+      "cashback": "%10’a varan cashback",
+      "cashbackSignIn": "Cashback için giriş yap",
+      "signInReason": "Favorilerini kaydetmek ve %10’a varan cashback kazanmak için giriş yap."
+    },
+    "offerNames": {
+      "klasik-yemek-menu": "Klasik Yemek Menü",
+      "luks-balik-menu": "Lüks Balık Menü",
+      "luks-iftar-menu": "Lüks İftar Menü",
+      "serpme-kahvalti": "Serpme Kahvaltı",
+      "klasik-kokteyl-menu": "Klasik Kokteyl Menü",
+      "karisik-izgara-menu": "Karışık Izgara Menü",
+      "mevsim-baligi-izgara-menu": "Mevsim Balığı Izgara Menü",
+      "tavuk-izgara-menu": "Tavuk Izgara Menü",
+      "dana-antrikot-menu": "Dana Antrikot Menü",
+      "kokteyl-menu": "Kokteyl Menü",
+      "ekonomik-kokteyl-menu": "Ekonomik Kokteyl Menü",
+      "luks-kokteyl-menu": "Lüks Kokteyl Menü",
+      "luks-evlilik-teklifi-paketi": "Lüks Evlilik Teklifi Paketi",
+      "klasik-evlilik-teklifi-paketi": "Klasik Evlilik Teklifi Paketi",
+      "ekonomik-evlilik-teklifi-paketi": "Ekonomik Evlilik Teklifi Paketi",
+      "bekarliga-veda-susleme-paketi": "Bekarlığa Veda Süsleme Paketi",
+      "ozel-dj": "Özel DJ",
+      "barbeku": "Barbekü",
+      "rehber": "Rehber",
+      "4-6-kisilik-pasta": "4-6 Kişilik Pasta",
+      "8-12-kisilik-pasta": "8-12 Kişilik Pasta",
+      "dogum-gunu-pastasi": "Doğum Günü Pastası",
+      "dugun-pastasi": "Düğün Pastası",
+      "masa-susleme": "Masa Süsleme",
+      "balon-susleme": "Balon Süsleme",
+      "balon-ve-masa-susleme": "Balon ve Masa Süsleme",
+      "gul-buketi": "Gül Buketi",
+      "karisik-kir-cicegi-buketi": "Karışık Kır Çiçeği Buketi",
+      "servis-hizmeti": "Servis Hizmeti",
+      "servis-elemani": "Servis Elemanı",
+      "fasil-ekibi": "Fasıl Ekibi",
+      "kemanci": "Kemancı",
+      "bogazda-lazer-gosterisi": "Boğazda Lazer Gösterisi",
+      "volkanli-karsilama-seremonisi": "Volkanlı Karşılama Seremonisi",
+      "fotograf-ve-video-cekimi": "Fotoğraf ve Video Çekimi"
+    }
+  },
+  "share": {
+    "heading": "Bu ilanı paylaş",
+    "email": "E-posta",
+    "copy": "Bağlantıyı kopyala",
+    "copied": "Bağlantı kopyalandı",
+    "more": "Daha fazla seçenek"
+  },
+  "filters": {
+    "decrease": "{label} azalt",
+    "increase": "{label} arttır",
+    "all": "Tümü",
+    "atLeast": "En az",
+    "atMost": "En çok",
+    "minimum": "Minimum",
+    "maximum": "Maksimum"
+  },
+  "trip": {
+    "title": "Tarih ve misafir seç",
+    "titleHourly": "Gün, saat ve misafir seç",
+    "guest": "Misafir",
+    "maxGuests": "En fazla {count} kişi",
+    "decrease": "Azalt",
+    "increase": "Arttır",
+    "errorDay": "Lütfen bir gün seç.",
+    "errorDates": "Lütfen giriş ve çıkış tarihlerini seç.",
+    "errorTimes": "Lütfen başlangıç ve bitiş saatini seç.",
+    "chooseEnd": "çıkış seçin",
+    "chooseDay": "Gün seçin",
+    "chooseStart": "Giriş tarihini seç",
+    "minTour": "Bu teknede en kısa tur {count} saat.",
+    "start": "Başlangıç",
+    "end": "Bitiş",
+    "startTime": "Başlangıç saati",
+    "endTime": "Bitiş saati",
+    "chooseTime": "Saat seçin"
+  },
+  "rental": {
+    "meta": {
+      "title": "Tekne Kiralama — AhoyBoat",
+      "areaTitle": "{place} tekne kiralama — AhoyBoat",
+      "description": "Kendi planını oluştur: yelkenli, motoryat, gulet ve katamaranları fiyat, süre ve koşullarıyla karşılaştır, tekne kiralama talebini kolayca gönder.",
+      "kindTitle": "{type} Kiralama — AhoyBoat",
+      "kindDescription": "Türkiye’de kiralık {type}: ilanları fotoğrafları, fiyatları ve koşullarıyla karşılaştır, kendi planını oluşturup rezervasyon talebini gönder.",
+      "kindPlaceTitle": "{place} {type} Kiralama | AhoyBoat",
+      "kindPlaceDescription": "{where} kiralık {type}: ilanları fotoğrafları, fiyatları ve koşullarıyla karşılaştır, kendi planını oluşturup rezervasyon talebini gönder.",
+      "placeTitle": "{place} Tekne Kiralama | AhoyBoat",
+      "placeDescription": "{place} çevresinden kalkan tekneleri karşılaştır, doğrulanmış kaptanlarla güvenle kirala.",
+      "notFound": "Sayfa bulunamadı — AhoyBoat"
+    },
+    "home": "Ana sayfa",
+    "boatRental": "Tekne kiralama",
+    "kindRental": "{type} kiralama",
+    "kindRentalIn": "{type} kiralama {place}",
+    "placeKind": "{place} {type} kiralama",
+    "title": "{type} Kiralama",
+    "placeTitle": "{place} {type} Kiralama",
+    "mapArea": "Haritadaki alan",
+    "sorts": {
+      "recommended": "Önerilen",
+      "price-asc": "Fiyat: Düşükten yükseğe",
+      "price-desc": "Fiyat: Yüksekten düşüğe",
+      "capacity": "Kapasite: En geniş",
+      "newest": "Model yılı: En yeni"
+    },
+    "searchError": "Bu bölgedeki tekneler şu an yüklenemedi. Biraz sonra tekrar dene.",
+    "available": "{count} tekne mevcut",
+    "samples": "{count} örnek ilan",
+    "none": "Uygun tekne yok",
+    "availableLine": "<b>{line}</b> mevcut.",
+    "from": "{date} itibarıyla",
+    "guests": "{count}+ kişi",
+    "instant": "Anında rezervasyon",
+    "flexible": "Esnek iptal",
+    "pets": "Evcil hayvan dostu",
+    "winter": "Kışa uygun",
+    "topRated": "En iyi puanlı",
+    "refShort": "İlan numarasının en az 6 karakterini yaz.",
+    "refMany": "Birden fazla ilan eşleşti; numaranın tamamını yaz.",
+    "refNone": "Bu numarayla yayında bir ilan bulunamadı.",
+    "searching": "Aranıyor…",
+    "searchLabel": "Tekne ara",
+    "chooseLocation": "Lokasyon seç",
+    "chooseDate": "Tarih seç",
+    "showBoats": "Tekneleri göster",
+    "changeType": "{title}: tekne tipini değiştir",
+    "clearFilters": "Filtreleri temizle",
+    "allOf": "Tüm {place}",
+    "placesInside": "Bölgedeki yerler:",
+    "placesNearby": "Yakın yerler:",
+    "boatPlaces": "Teknelerin bulunduğu yerler",
+    "allLocations": "Tüm lokasyonlar",
+    "clearDate": "Tarihi temizle",
+    "ok": "Tamam",
+    "boatType": "Tekne tipi",
+    "allBoats": "Tüm tekneler",
+    "filters": "Filtreler",
+    "clear": "Temizle",
+    "results": "Tekneler",
+    "noteDates": "Seçtiğin tarihler ilan sayfasında hazır gelir; müsaitliği orada görürsün.",
+    "notePrices": "Fiyatlar seçilen kiralama türünün başlangıç fiyatıdır.",
+    "hideMap": "Haritayı gizle",
+    "showMap": "Haritada göster",
+    "remove": "Kaldır",
+    "clearAll": "Tümünü temizle",
+    "list": "Liste",
+    "map": "Harita",
+    "searchingArea": "Bu bölgedeki tekneler aranıyor…",
+    "emptyPlace": "{place} için uygun tekne bulunamadı",
+    "empty": "Uygun tekne bulunamadı",
+    "emptyArea": "Bu bölgeden kalkan tekne henüz yok. Haritayı uzaklaştırıp \"Bu alanda ara\"ya basabilir ya da başka bir yer arayabilirsin.",
+    "emptyFilters": "Filtreleri gevşetmeyi ya da yakındaki lokasyonlara göz atmayı deneyebilirsin.",
+    "backToAll": "Tüm teknelere dön",
+    "showCount": "{count} tekneyi göster",
+    "panel": {
+      "guests": "Kişi sayısı",
+      "location": "Lokasyon",
+      "typeCount": "{type}, {count} tekne",
+      "typeTitle": "{type} · {count} tekne",
+      "price": "Başlangıç fiyatı",
+      "instantHint": "Kaptanın onayını beklemeden rezervasyon yap",
+      "flexibleHint": "Esnek iptal politikası olan tekneler",
+      "petsHint": "Evcil hayvanını kabul eden tekneler",
+      "winter": "Kışa uygun tekneler",
+      "winterHint": "Isıtması (Webasto) olan, soğukta da rahat tekneler",
+      "topRated": "En iyi puanlı ilanlar",
+      "topRatedHint": "Misafir puanı 4,5 ve üzeri olan tekneler",
+      "amenities": "İmkanlar",
+      "less": "Daha az göster",
+      "more": "Devamını gör ({count} imkan daha)",
+      "length": "Tekne boyu",
+      "power": "Motor gücü",
+      "ref": "İlan no ile ara",
+      "refPlaceholder": "Örn. UV2EBGEL",
+      "refLabel": "İlan numarası",
+      "search": "Ara",
+      "refHint": "İlan numarası, ilan sayfasında başlığın altında yazar.",
+      "help": "Yardıma mı ihtiyacın var?",
+      "helpText": "Planına uygun tekneyi birlikte bulalım.",
+      "phone": "Çağrı merkezi",
+      "whatsapp": "WhatsApp destek hattı",
+      "email": "E-posta"
+    },
+    "mapView": {
+      "off": "Harita şu an yüklenemiyor. Sonuçlar listede.",
+      "searchHere": "Bu alanda ara",
+      "from": "{price}'den"
+    },
+    "placeSearch": {
+      "placeholder": "Nereden kalkmak istersin? Bebek, Çeşme, Göcek…",
+      "label": "Konum",
+      "resolving": "Konum aranıyor",
+      "clear": "Konumu temizle",
+      "none": "Bu adla bir yer bulunamadı.",
+      "error": "Yer araması şu an yanıt vermiyor. Haritaya tıklayarak da seçebilirsin."
+    },
+    "place": {
+      "about": "{place} hakkında",
+      "soon": "Yakında",
+      "readMore": "Devamını oku",
+      "faq": "Sıkça sorulan sorular",
+      "inside": "{place} bölgesinde",
+      "nearby": "Yakındaki destinasyonlar",
+      "options": "{place} kiralama seçenekleri",
+      "others": "{where} diğer seçenekler",
+      "allTypes": "Tüm tekne tipleri",
+      "previewDraft": "Önizleme: bu sayfa henüz taslak. Bağlantı bir saat geçerli; arama motorları bu görünümü görmez.",
+      "previewLive": "Önizleme: bu sayfa yayında. Bağlantı bir saat geçerli; arama motorları bu görünümü görmez."
+    }
+  },
+  "listing": {
+    "meta": {
+      "notFound": "İlan bulunamadı — AhoyBoat",
+      "title": "{name} · {rental} — AhoyBoat",
+      "titleOnly": "{rental} — AhoyBoat",
+      "description": "{name}: {rental}. Fotoğrafları, fiyatları ve koşulları incele, tarihini seç ve kaptana rezervasyon talebini gönder."
+    },
+    "sections": {
+      "photos": "Fotoğraflar",
+      "amenities": "İmkanlar",
+      "services": "Hizmetler",
+      "specs": "Özellikler",
+      "availability": "Müsaitlik",
+      "location": "Konum",
+      "info": "Bilinmesi gerekenler"
+    },
+    "ref": "İlan no: <b>{ref}</b>",
+    "share": "Paylaş",
+    "saved": "Favorilerimde",
+    "newListing": "Yeni ilan",
+    "refit": "{year} ({refit} yenileme)",
+    "toast": {
+      "added": "Favorilerine eklendi",
+      "removed": "Favorilerinden çıkarıldı",
+      "error": "Bir sorun oluştu, lütfen tekrar dene",
+      "preview": "Bu bir önizleme, bu düğme yayında çalışır",
+      "link": "Favoriler"
+    },
+    "host": {
+      "section": "İlan sahibi",
+      "name": "İlan sahibi: {name}",
+      "message": "Kaptana mesaj gönder",
+      "justJoined": "AhoyBoat’a yeni katıldı",
+      "months": "{count} aydır ilan sahibi",
+      "years": "{count} yıldır ilan sahibi"
+    },
+    "assistant": "AhoyBoat Asistan",
+    "highlights": {
+      "crew": "Mürettebatlı kiralama",
+      "crewText": "Teknede {count} kişilik profesyonel mürettebat bulunur.",
+      "instantText": "Talebin kaptan onayı beklemeden kesinleşir.",
+      "request": "Kaptan onaylı rezervasyon",
+      "requestText": "Kaptan talebini genellikle birkaç saat içinde yanıtlar.",
+      "cancellationText": "Bu teknede kaptanın belirlediği iptal politikası geçerlidir.",
+      "docs": "Belgeli tekne",
+      "docsText": "{docs} AhoyBoat’a yüklendi."
+    },
+    "services": {
+      "title": "Sunulan hizmetler ve ekstralar",
+      "crew": "Mürettebat ({count} kişi)",
+      "crewSome": "{count} kişi fiyata dahil",
+      "paidSeparately": "Ayrıca ödenir",
+      "paidSeparatelyFee": "Ayrıca ödenir · {fee}",
+      "fuel": "Yakıt",
+      "fuelAsk": "Kaptanla netleştirilir",
+      "serviceFee": "Servis ücreti",
+      "yes": "Var",
+      "no": "Yok",
+      "paid": "Ücretli",
+      "paidPrice": "Ücretli · {price}",
+      "other": "Ek hizmetler",
+      "showAll": "{count} hizmetin tümünü göster"
+    },
+    "extraUnits": {
+      "PER_BOOKING": "rezervasyon başı",
+      "PER_PERSON": "kişi başı",
+      "PER_DAY": "gün başı",
+      "PER_HOUR": "saat başı"
+    },
+    "terms": {
+      "title": "Ücret ve koşullar",
+      "hourPrices": "Süreye özel fiyatlar",
+      "hourPrice": "{hours} saat {price}",
+      "hourPricesLong": "{list}. Daha uzun turlarda 7 saat fiyatına ek saatler saatlik fiyattan eklenir.",
+      "hourPricesText": "{list}. Diğer sürelerde saatlik fiyat geçerlidir.",
+      "minDuration": "Minimum kiralama: {duration}",
+      "minDurationText": "Bu tekne en az {duration} için kiralanabilir.",
+      "weeklyDay": "Haftalık teslim günü: {day}",
+      "weeklyDayText": "Haftalık kiralamalarda giriş ve çıkış {day} günü yapılır.",
+      "fuelAsk": "Yakıt: kaptanla netleştirilir",
+      "fuelAskText": "Yakıt ücreti rotaya ve seyir süresine göre kaptanla birlikte belirlenir.",
+      "fuelIncluded": "Yakıt fiyata dahil",
+      "fuelIncludedText": "Yakıt için ayrıca ödeme yapılmaz.",
+      "fuelNote": "Yakıt: {note}",
+      "fuelNoteText": "Yakıt ücreti kullanıma göre hesaplanır.",
+      "ac": "Klima kullanımı: {usage}",
+      "acText": "Kaptanın belirlediği günlük klima kullanım süresidir.",
+      "payment": "Ödeme",
+      "paymentDeposit": "Ödeme: {deposit}",
+      "paymentText": "Kaptan talebini onayladıktan sonra ödeme alınır; o zamana kadar ödeme yapmazsın.",
+      "paymentDepositText": "Kaptan talebini onayladıktan sonra {deposit} alınır; o zamana kadar ödeme yapmazsın.",
+      "cancellation": "İptal politikası: {policy}",
+      "cancellationText": "Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana sorabilirsin.",
+      "ask": "Ek açıklamaya mı ihtiyacın var? <u>Ayrıntılar için kaptana mesaj gönder.</u>"
+    },
+    "rules": {
+      "title": "Tekne kuralları",
+      "petsYes": "Kabul ediliyor",
+      "petsYesNote": "Kabul ediliyor ({note})",
+      "petsNo": "Kabul edilmiyor",
+      "smoking": "Sigara",
+      "smokingText": "Yalnızca açık alanda içilebilir",
+      "allowed": "Serbest",
+      "notAllowed": "İzin verilmiyor",
+      "note": "<b>Kaptanın notu:</b> {note}"
+    },
+    "about": {
+      "title": "Tekne hakkında",
+      "less": "Daha az göster",
+      "more": "Daha fazla göster"
+    },
+    "amenities": {
+      "title": "İmkanlar",
+      "paid": "Ücretli",
+      "missing": "Yok: ",
+      "showAll": "{count} imkanın tümünü göster",
+      "missingTitle": "Mevcut olmayan imkanlar",
+      "safety": "Kaptan bu ekipmanı belirtmedi. Sorun varsa kaptana mesaj gönderebilirsin."
+    },
+    "specs": {
+      "title": "İlan özellikleri",
+      "showAll": "+{count} özelliğin tümünü göster"
+    },
+    "availability": {
+      "hourly": "{date} · saatleri rezervasyon kartından seçebilirsin",
+      "chooseEnd": "Şimdi çıkış tarihini seç",
+      "chooseStart": "Giriş tarihini seçerek müsaitliği ve tahmini fiyatı gör.",
+      "min": "Bu tekne en az <b>{duration}</b> kiralanabilir.",
+      "weekly": "Haftalık kiralamalarda teslim günü <b>{day}</b>."
+    },
+    "sample": {
+      "browse": "Teknelere göz at",
+      "owner": "Teknen mi var? <a>İlanını ücretsiz ver</a>"
+    },
+    "location": {
+      "title": "Nereden bineceksin?",
+      "alt": "{title} konumu",
+      "directions": "Yol tarifi al"
+    },
+    "schedule": {
+      "title": "Giriş ve çıkış saatleri",
+      "in": "Giriş: {time}",
+      "out": "Çıkış: {time}",
+      "note": "Kaptandan not"
+    },
+    "similar": {
+      "title": "Benzer tekneler",
+      "all": "Tüm tekneleri gör"
+    },
+    "signIn": {
+      "message": "{name} kaptana mesaj göndermek için giriş yap ya da ücretsiz hesap oluştur.",
+      "favorite": "Favorilerine eklemek için giriş yap ya da ücretsiz hesap oluştur."
+    },
+    "gallery": {
+      "empty": "Bu ilan için henüz fotoğraf eklenmemiş.",
+      "photo": "Fotoğraf {number}",
+      "all": "Tüm fotoğrafları göster",
+      "label": "Fotoğraf galerisi"
+    },
+    "faqTitle": "Sıkça sorulan sorular",
+    "faqMore": "Farklı soruların mı var?",
+    "cashback": "<b>%10’a varan</b> cashback avantajını sonraki rezervasyonunda kullan.",
+    "booking": {
+      "label": "Rezervasyon",
+      "group": "{count} kişiye kadar grup fiyatı",
+      "starting": "Başlangıç fiyatı",
+      "noPrice": "Fiyat için iletişime geç",
+      "type": "Kiralama türü",
+      "min": "En az {duration}",
+      "chooseDates": "Tarih seçin",
+      "date": "Tarih",
+      "checkIn": "Giriş",
+      "checkOut": "Çıkış",
+      "addDate": "Tarih ekleyin",
+      "guestCount": "Misafir sayısı",
+      "guests": "{count} kişi",
+      "fewer": "Misafir azalt",
+      "more": "Misafir arttır",
+      "book": "Rezervasyon yap",
+      "check": "Müsaitliği kontrol et",
+      "noPayment": "Henüz bir ödeme yapmayacaksın.",
+      "total": "Tahmini toplam",
+      "tabs": "İlan bölümleri",
+      "chooseForTotal": "Tahmini toplam için tarih seç",
+      "chooseDate": "Tarih seç",
+      "continue": "Devam et"
+    },
+    "message": {
+      "prompts": {
+        "available": "Seçtiğim tarihlerde müsait misiniz?",
+        "included": "Fiyata neler dahil?",
+        "route": "Nasıl bir rota önerirsiniz?",
+        "pets": "Evcil hayvan kabul ediyor musunuz?"
+      },
+      "error": "Mesaj gönderilemedi, lütfen tekrar dene.",
+      "sent": "Mesajın {name} kaptana iletildi",
+      "sentText": "Kaptan yanıt verdiğinde konuşmayı Mesajlar sayfasından takip edebilirsin.",
+      "goMessages": "Mesajlara git",
+      "title": "{name} kaptana mesaj gönder",
+      "quick": "Hızlı soru ekle",
+      "field": "Mesajın",
+      "placeholder": "Merhaba {name}, teknen hakkında bilgi almak istiyorum…",
+      "safe": "Güvenliğin için iletişimi ve ödemeyi her zaman AhoyBoat üzerinden yap.",
+      "send": "Mesajı gönder"
+    },
+    "links": {
+      "near": "{place} yakınındaki tekne kiralama noktaları",
+      "nearby": "Yakındaki tekne kiralama noktaları",
+      "types": "{where} tekne tipleri ve kiralama seçenekleri"
+    }
+  },
+  "listingFaq": {
+    "request": "Tarihini seçip rezervasyon talebini gönderirsin; bu adımda ödeme alınmaz, kart bilgisi de istenmez.",
+    "approval": {
+      "instant": "Bu ilanda anında onay var: talebin hemen onaylanır ve ödeme adımına geçersin.",
+      "request": "Kaptan talebini onayladığında ödeme adımına geçersin."
+    },
+    "fuel": {
+      "ask": "Yakıt ücreti rotana göre değişir; tutarı kaptanla netleştirirsin.",
+      "included": "Bu ilanda yakıt fiyata dahil.",
+      "note": "Yakıt fiyata dahil değil; kaptanın belirttiği tüketim: {note}.",
+      "unknown": "Yakıtın fiyata dahil olup olmadığı ilanın Ücret ve koşullar bölümünde yazar."
+    },
+    "cancellation": {
+      "text": "Bu ilanda “{policy}” koşulu geçerli: {text}",
+      "label": "Bu ilanda “{policy}” koşulu geçerli; ayrıntılar ilanın Ücret ve koşullar bölümünde yazar.",
+      "unknown": "İptal koşulunu kaptan belirler ve ilanın Ücret ve koşullar bölümünde yazar."
+    },
+    "shores": {
+      "bosphorus_europe": "Boğaz · Avrupa yakası",
+      "bosphorus_asia": "Boğaz · Anadolu yakası",
+      "golden_horn": "Haliç",
+      "marmara": "Marmara kıyısı"
+    },
+    "methods": {
+      "cash": "nakit",
+      "transfer": "havale / eft",
+      "card": "kredi kartı"
+    },
+    "conditions": {
+      "outside_food": {
+        "yes": "Dışarıdan yiyecek ve içecek getirilebilir.",
+        "paid": "Dışarıdan yiyecek ve içecek servis ücretiyle getirilebilir.",
+        "no": "Dışarıdan yiyecek ve içecek getirilemez."
+      },
+      "alcohol": {
+        "yes": "Alkol tüketilebilir.",
+        "no": "Alkol tüketilmez."
+      },
+      "outside_alcohol": {
+        "yes": "Dışarıdan alkol getirilebilir.",
+        "paid": "Dışarıdan alkol servis ücretiyle getirilebilir.",
+        "no": "Dışarıdan alkol getirilemez."
+      },
+      "barbecue": {
+        "yes": "Mangal yapılabilir.",
+        "paid": "Mangal ücret karşılığı yapılabilir.",
+        "no": "Mangal yapılamaz."
+      }
+    },
+    "istanbul": {
+      "minHours": {
+        "q": "Boğaz turu için tekneyi en az kaç saat kiralayabilirim?",
+        "known": "Bu teknede en kısa kiralama {hours} saat.",
+        "special": "Bu teknede en kısa kiralama {hours} saat; yılbaşı, bayram gibi özel günlerde {special} saat.",
+        "text": "Bu teknede en kısa kiralama: {duration}.",
+        "unknown": "İstanbul’daki tekneler saatlik kiralanır; en kısa süreyi kaptan belirler ve ilanın Ücret ve koşullar bölümünde yazar.",
+        "typical": "Ortaköy, Bebek, Rumeli Hisarı ve Kız Kulesi önünden geçen klasik bir Boğaz turu genelde 2 saat sürer; yemekli bir akşam ya da gün batımı turu için 3–4 saat ayırmak daha rahattır."
+      },
+      "boarding": {
+        "q": "Tekneye nereden biniyoruz?",
+        "harbour": "Tekne {name} iskelesinden kalkar ({shore}).",
+        "place": "Tekne {place} çevresinden kalkar; yeri ilanın Konum bölümünde haritada görebilirsin.",
+        "unknown": "Kalkış yeri ilanın Konum bölümünde haritada gösterilir.",
+        "exact": "Kesin biniş noktasını ve saatini kaptan, talebini onayladıktan sonra mesajla iletir. Başka bir iskeleden binmek istersen kaptana sorabilirsin."
+      },
+      "route": {
+        "q": "Boğaz’da hangi rotayı izleyeceğiz?",
+        "a": "Rotayı süreye ve havaya göre kaptanla birlikte belirlersin. Kısa turlarda iki yakadaki yalılar, Ortaköy Camii, Rumeli Hisarı ve Kız Kulesi önü gezilir; daha uzun turlarda Boğaz’ın Karadeniz’e açılan ağzına ya da Adalar’a kadar gidilebilir. Görmek istediğin yerleri rezervasyon talebindeki nota yazabilirsin."
+      },
+      "hours": {
+        "q": "Turu günün hangi saatlerinde yapabilirim?",
+        "known": "Bu tekne {start}–{end} saatleri arasında çalışır; turun başlangıç ve bitiş saatini rezervasyon sırasında sen seçersin.",
+        "unknown": "Saatlik kiralamada turun başlangıç ve bitiş saatini rezervasyon sırasında sen seçersin.",
+        "best": "Yaz akşamları gün batımı ve akşam yemeği turları için en güzel zamandır; kış aylarında gündüz turları daha rahat geçer."
+      },
+      "people": {
+        "q": "Kaç kişi binebiliriz? Çocuklar da sayıya dahil mi?",
+        "known": "Bu tekne en fazla {count} misafir alır.",
+        "dining": "Bu tekne en fazla {count} misafir alır; masada en fazla {dining} kişi yemek yiyebilir.",
+        "unknown": "Teknenin alabileceği en fazla misafir sayısı ilanın üst kısmında yazar.",
+        "children": "Bebekler ve çocuklar da kişi sayısına dahildir; güvenlik nedeniyle teknenin kapasitesi aşılamaz."
+      },
+      "events": {
+        "q": "Doğum günü ya da evlilik teklifi gibi bir organizasyon yapabilir miyim?",
+        "packages": "{count, plural, one {Kaptanın hazırladığı paket} other {Kaptanın hazırladığı paketler}} rezervasyon sırasında seçilebilir.",
+        "text": "Süsleme, pasta, müzik ya da fotoğrafçı gibi isteklerini kaptana mesajla iletebilirsin; ücretli hizmetlerin tutarını kaptan bildirir."
+      },
+      "food": {
+        "q": "Yiyecek ve içecek getirebilir miyim?",
+        "unknown": "Yiyecek, içecek ve alkol kuralları ilanın Tekne kuralları bölümünde yazar.",
+        "menus": "{count, plural, one {Kaptanın sunduğu menü} other {Kaptanın sunduğu menüler}} rezervasyon sırasında seçilebilir; tutarı toplam fiyata eklenir."
+      },
+      "included": {
+        "q": "Fiyata neler dahil?",
+        "where": "Fiyata dahil olanlar ve ekstralar ilanın Ücret ve koşullar bölümünde tek tek yazar.",
+        "feeYes": "Bu teknede ayrıca servis ücreti alınır.",
+        "feeNo": "Bu teknede servis ücreti alınmaz.",
+        "offers": "Menüler, paketler ve ek hizmetler ayrıca ücretlendirilir; seçtiklerin rezervasyon özetinde toplam tutara eklenir."
+      },
+      "payment": {
+        "q": "Ödemeyi nasıl ve ne zaman yapıyorum?",
+        "split": "Bu ilanda tutarın %20’si onaydan sonra AhoyBoat üzerinden, kalan %80’i teknede kaptana ödenir.",
+        "splitMethods": "Bu ilanda tutarın %20’si onaydan sonra AhoyBoat üzerinden, kalan %80’i teknede kaptana ödenir ({methods}).",
+        "full": "Bu ilanda tutarın tamamı onaydan sonra AhoyBoat üzerinden ödenir; teknede ödeme yapılmaz."
+      },
+      "cancel": {
+        "q": "Rezervasyonu iptal edersem ya da hava bozarsa ne olur?",
+        "weather": "Rüzgâr ya da yağmur yüzünden tur yapılamazsa kaptanla yeni bir gün ya da saat belirleyebilirsin; anlaşamazsanız AhoyBoat destek ekibine yazabilirsin."
+      },
+      "extend": {
+        "q": "Teknedeyken süreyi uzatabilir miyim?",
+        "a": "Teknenin sonraki saatleri boşsa kaptanla anlaşarak süreyi uzatabilirsin. Ek sürenin ücretini kaptanla netleştirirsin."
+      },
+      "talk": {
+        "q": "Rezervasyondan önce kaptanla konuşabilir miyim?",
+        "a": "Evet. Giriş yaptıktan sonra “Kaptana mesaj gönder” ile rotanı, biniş noktasını ya da özel isteklerini sorabilirsin; yanıtlar Mesajlarım bölümüne gelir."
+      }
+    },
+    "coastal": {
+      "type": {
+        "q": "Günlük tur mu, konaklamalı kiralama mı seçmeliyim?",
+        "text": "Günlük turda sabah limandan çıkar, koylarda yüzerek günü denizde geçirir, akşamüstü dönersin. Konaklamalı kiralamada geceleri teknede, sakin bir koyda ya da limanda geçirirsin.",
+        "options": "Bu teknenin seçenekleri: {list}."
+      },
+      "transit": {
+        "q": "Transit log nedir, fiyata dahil mi?",
+        "text": "Transit log, teknenin seyir bilgilerinin ve teknedeki kişilerin liman başkanlığına bildirildiği resmi seyir belgesidir. Kiralamalarda çoğunlukla kiralama başına bir kez ödenen bir masraf olarak karşına çıkar.",
+        "included": "Bu ilanda transit log fiyata dahil.",
+        "notIncluded": "Bu ilanda transit log fiyata dahil değil; tutarını kaptanla netleştirirsin.",
+        "unknown": "Bu ilanda fiyata dahil olup olmadığı Ücret ve koşullar bölümünde yazar."
+      },
+      "times": {
+        "q": "Konaklamalı kiralamada biniş ve ayrılış saatleri nedir?",
+        "in": "Kaptanın notu: biniş {in}.",
+        "inOut": "Kaptanın notu: biniş {in}; ayrılış {out}.",
+        "weekly": "Haftalık kiralamalarda teslim günü: {day}.",
+        "text": "Biniş genellikle öğleden sonra, ayrılış son gün sabah olur; kesin saatleri kaptan, talebini onayladıktan sonra iletir."
+      },
+      "sleep": {
+        "q": "Kaç kişi konaklayabilir? Gündüz kapasitesiyle aynı mı?",
+        "day": "Bu tekne gündüz en fazla {count} misafir alır.",
+        "night": "Gece en fazla {count} kişi konaklayabilir.",
+        "nightCabins": "Gece {cabins} kabinde en fazla {count} kişi konaklayabilir.",
+        "cabins": "Teknede misafirlere ayrılmış {cabins} kabin var.",
+        "text": "Konaklama kapasitesi gündüz kapasitesinden düşük olabilir; kabin ve yatak sayıları ilanın teknik özelliklerinde yazar."
+      },
+      "children": {
+        "q": "Çocuklar kapasiteye dahil mi?",
+        "a": "Evet. Bebekler ve çocuklar da hem gündüz hem gece kapasitesine dahildir; güvenlik nedeniyle teknenin kapasitesi aşılamaz. Çocuk can yeleği gibi ihtiyaçlarını kaptana önceden yazman iyi olur."
+      },
+      "fuel": {
+        "q": "Yakıt fiyata dahil mi?",
+        "text": "Yakıt tüketimi motorla seyredilen süreye ve rotaya göre değişir; uzun rotalarda kaptanla önceden konuşmak iyi olur."
+      },
+      "route": {
+        "q": "Rotamı nasıl planlayabilirim?",
+        "from": "Rotayı bölgeyi ve rüzgârı iyi bilen kaptanla birlikte belirlersin. {place} çıkışlı günlük turlarda yakındaki koylar gezilir; daha uzun kiralamalarda duraklar süreye göre artar.",
+        "fromHarbour": "Rotayı bölgeyi ve rüzgârı iyi bilen kaptanla birlikte belirlersin. Kalkış limanından günlük turlarda yakındaki koylar gezilir; daha uzun kiralamalarda duraklar süreye göre artar.",
+        "note": "Görmek istediğin koyları rezervasyon talebindeki nota yazabilirsin."
+      },
+      "min": {
+        "q": "Minimum kiralama süresi nedir?",
+        "unknown": "Kaptanın belirlediği en kısa süre ilanın Ücret ve koşullar bölümünde yazar.",
+        "text": "Günlük turlar tek gün için kiralanır; konaklamalı kiralamada en kısa süre tekneye göre değişir."
+      },
+      "crew": {
+        "q": "Teknede kaptan ve mürettebat var mı?",
+        "count": "Bu teknede {count} kişilik mürettebat görev yapar.",
+        "text": "Kaptanlı kiralamada tekneyi kaptan kullanır, sen günün tadını çıkarırsın.",
+        "bareboat": "Bu tekne kaptansız da kiralanabilir; bunun için geçerli bir kaptanlık belgesi gerekir."
+      },
+      "payment": {
+        "q": "Rezervasyon ödemesini nasıl yapabilirim?",
+        "deposit": "Bu ilanda onaydan sonra %{percent} ön ödeme yaparsın, kalanını kaptanın belirttiği zamanda ödersin; dilersen tamamını onaydan sonra ödeyebilirsin.",
+        "full": "Bu ilanda tutarın tamamı onaydan sonra ödenir."
+      },
+      "extras": {
+        "q": "Ek hizmetler ve ekstralar için nasıl ödeme yaparım?",
+        "list": "İlandaki ekstraların (ör. {list}) fiyatları Ücret ve koşullar bölümünde yazar.",
+        "unknown": "Teknenin sunduğu ekstralar ilanın Ücret ve koşullar bölümünde yazar.",
+        "text": "İstediğin ekstraları rezervasyon talebindeki nota yazabilir ya da kaptana mesajla iletebilirsin; ödemesini kaptanla netleştirirsin."
+      },
+      "cancelWeather": "Rüzgâr ya da deniz seyre uygun değilse kaptan güvenliği esas alır; rotayı değiştirebilir ya da tarihi kaydırmayı önerebilir. Anlaşamazsanız AhoyBoat destek ekibine yazabilirsin."
+    }
+  },
+  "checkout": {
+    "meta": {
+      "title": "Rezervasyonu tamamla — AhoyBoat"
+    },
+    "title": "Rezervasyon talebi",
+    "stepsLabel": "Rezervasyon adımları",
+    "steps": {
+      "extras": {
+        "label": "Ekstralar",
+        "title": "Turuna ekstra ekle"
+      },
+      "info": {
+        "label": "Bilgiler",
+        "title": "Bilgilerini yaz"
+      },
+      "pay": {
+        "label": "Ödeme ve onay",
+        "title": "Ödeme şeklini seç ve onayla"
+      }
+    },
+    "backToListing": "İlana dön",
+    "back": "Geri",
+    "continue": "Devam et",
+    "send": "Rezervasyon talebi gönder",
+    "sending": "Gönderiliyor…",
+    "save": "Kaydet",
+    "guests": "{count} misafir",
+    "errors": {
+      "trip": "Devam etmek için tarih seç.",
+      "name": "Ad soyad en az 2 karakter olmalı.",
+      "email": "Geçerli bir e-posta adresi gir.",
+      "phone": "Geçerli bir telefon numarası gir.",
+      "agree": "Devam etmek için koşulları kabul etmelisin.",
+      "network": "Bağlantı hatası oluştu. Lütfen tekrar dene.",
+      "failed": "Rezervasyon oluşturulamadı",
+      "taken": "Bu tarihler için zaten bir rezervasyon var. Başka bir tarih seç.",
+      "openRequests": "Bekleyen taleplerin var. Kaptan yanıtlayana kadar yeni talep gönderemezsin.",
+      "capacity": "Misafir sayısı bu teknenin kapasitesini aşıyor.",
+      "rentalType": "Bu tekne seçtiğin kiralama türünü sunmuyor.",
+      "rateLimit": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene."
+    },
+    "summary": {
+      "title": "Rezervasyon özeti",
+      "dateTime": "Tarih ve saat",
+      "dates": "Tarihler",
+      "noDate": "Tarih seçilmedi",
+      "changeDate": "Tarihi değiştir",
+      "chooseDate": "Tarih seç",
+      "change": "Değiştir",
+      "guests": "Misafirler",
+      "changeGuests": "Misafir sayısını değiştir",
+      "extras": "{count} ekstra",
+      "breakdown": "Fiyat dökümü",
+      "total": "Toplam ({currency})",
+      "totalRich": "Toplam <u>{currency}</u>",
+      "today": "Bugün ödenecek",
+      "serviceFee": "Servis ücreti",
+      "separately": "Ayrıca ödenir",
+      "afterApproval": "Kaptan onayından sonra (%{percent} ön ödeme)",
+      "onBoard": "Teknede kaptana",
+      "rest": "Kalan tutar",
+      "note": "Kesin tutar kaptan onayında netleşir. Ekstralar ve yakıt ayrıca belirtilir."
+    },
+    "extras": {
+      "intro": "İstersen turuna menü, paket ya da ekstra hizmet ekle. Kesin tutarı kaptan onayda yazar.",
+      "none": "Bu teknede önceden seçilecek ekstra yok. Özel bir isteğin varsa sonraki adımda kaptana yazabilirsin.",
+      "menus": "Yemek menüleri",
+      "packages": "Paketler",
+      "extras": "Ekstra hizmetler",
+      "more": "İçeriği gör",
+      "moreOf": "{name}: içeriği gör",
+      "units": {
+        "person": "kişi başı",
+        "booking": "rezervasyon başı",
+        "hour": "saat başı"
+      }
+    },
+    "info": {
+      "contact": "İletişim bilgilerin",
+      "login": "Hesabın var mı? <b>Giriş yap</b> — bilgilerin otomatik dolsun, rezervasyonunu takip et.",
+      "name": "Ad soyad",
+      "namePlaceholder": "Kimlikteki gibi",
+      "email": "E-posta",
+      "emailPlaceholder": "ornek@eposta.com",
+      "phone": "Telefon (isteğe bağlı)",
+      "phonePlaceholder": "+90 5xx xxx xx xx",
+      "messageTitle": "Kaptana mesajın (isteğe bağlı)",
+      "messageHint": "Kaptanın teknesi ve rotan hakkında bilmesi gerekenleri paylaş.",
+      "message": "Kaptana mesajın",
+      "messagePlaceholder": "Merhaba {name}! Rota tercihim, kutlama ya da özel isteklerim…"
+    },
+    "pay": {
+      "when": "Ne zaman ödeyeceksin?",
+      "whenLabel": "Ödeme zamanı",
+      "full": "Onaydan sonra {amount} öde",
+      "fullNoAmount": "Onaydan sonra tamamını öde",
+      "fullText": "Kaptan talebini onayladığında tutarın tamamını ödersin.",
+      "fullTextIstanbul": "Kaptan talebini onayladığında tutarın tamamını AhoyBoat üzerinden ödersin. Teknede ödeme yapılmaz.",
+      "split": "Bir kısmını onaydan sonra, kalanını daha sonra öde",
+      "splitIstanbul": "%{percent} şimdi ayır, %{rest} teknede öde",
+      "splitText": "Onaydan sonra {amount} (%{percent}), kalan {rest} kaptanın belirttiği zamanda ödenir. Ek ücret alınmaz.",
+      "splitTextNoAmount": "Onaydan sonra %{percent} ön ödeme, kalanı daha sonra. Ek ücret alınmaz.",
+      "splitTextIstanbul": "Onaydan sonra {amount} AhoyBoat üzerinden, kalan {rest} teknede kaptana ödenir.",
+      "splitTextIstanbulNoAmount": "Onaydan sonra %{percent} AhoyBoat üzerinden, kalan %{rest} teknede kaptana ödenir.",
+      "how": "Nasıl ödeyeceksin?",
+      "howLabel": "Ödeme yöntemi",
+      "card": {
+        "title": "Kredi veya banka kartı",
+        "text": "Kaptan onayından sonra kartınla ödersin.",
+        "done": "Onaydan sonra kartınla ödemeni tamamlarsın."
+      },
+      "transfer": {
+        "title": "Havale / EFT",
+        "text": "Kaptan onayından sonra banka havalesiyle ödersin.",
+        "done": "Onaydan sonra havale veya EFT ile ödemeni tamamlarsın."
+      },
+      "reassure": "Bugün hiçbir ödeme yapmazsın, kart bilgilerin de istenmez. Kaptan onayladığında ödeme adımı için seninle iletişime geçilir.",
+      "agree": "Rezervasyon şartlarını, iptal politikasını ve tekne kurallarını okudum, kabul ediyorum."
+    },
+    "rules": {
+      "title": "Tekne kuralları",
+      "cancellation": "{policy}: {text}",
+      "cancellationOnly": "{policy} politikası geçerlidir.",
+      "schedule": "Giriş {in}, çıkış {out}.",
+      "petsYes": "Evcil hayvan kabul ediliyor.",
+      "petsNote": "Evcil hayvan kabul ediliyor ({note}).",
+      "petsNo": "Evcil hayvan kabul edilmiyor.",
+      "allowed": "{rule} serbest.",
+      "notAllowed": "{rule} izinli değil."
+    },
+    "notes": {
+      "cashback": "Bu rezervasyonda %10’a varan cashback avantajı var.",
+      "noCharge": "Kaptan onaylamadan ödeme alınmaz. <a>Nasıl çalışır?</a>"
+    },
+    "done": {
+      "title": "Talebin {name} kaptana iletildi",
+      "text": "Kaptan onayladığında <b>{email}</b> üzerinden seninle iletişime geçilecek. Bu aşamada senden ücret alınmadı.",
+      "sent": "Talep gönderildi",
+      "approval": "Kaptan onayı",
+      "approvalText": "Kaptan talebini onayladığında sana e-postayla haber verilir.",
+      "payment": "Ödeme",
+      "sail": "Denize açıl",
+      "sailText": "Giriş saatinde marinada kaptanınla buluş.",
+      "toBookings": "Rezervasyonlarıma git",
+      "toBoats": "Diğer teknelere göz at"
+    }
+  },
+  "offers": {
+    "items": {
+      "hos-geldin-kokteyli": "Hoş geldin kokteyli",
+      "cips": "Cips",
+      "karisik-cerez": "Karışık çerez",
+      "krudite": "Krudite",
+      "ordovr-tabagi": "Ordövr tabağı",
+      "kisir": "Kısır",
+      "patates-salatasi": "Patates salatası",
+      "acili-ezme": "Acılı ezme",
+      "saksuka": "Şakşuka",
+      "havuc-tarator": "Havuç tarator",
+      "haydari": "Haydari",
+      "domates-sogus": "Domates söğüş",
+      "salatalik-sogus": "Salatalık söğüş",
+      "ana-yemek": "Ana yemek",
+      "tereyagli-pilav-esliginde-tavuk-izgara-kofte-izgara-ya-da-mevsim-baligi-izgara": "Tereyağlı pilav eşliğinde tavuk ızgara, köfte ızgara ya da mevsim balığı ızgara",
+      "icecek": "İçecek",
+      "sinirsiz-alkolsuz-icecek": "Sınırsız alkolsüz içecek",
+      "mezeler": "Mezeler",
+      "suzme-yogurt": "Süzme yoğurt",
+      "humus": "Humus",
+      "ara-sicaklar": "Ara sıcaklar",
+      "sigara-boregi": "Sigara böreği",
+      "patates-kizartmasi": "Patates kızartması",
+      "salata": "Salata",
+      "mevsim-salatasi": "Mevsim salatası",
+      "levrek-izgara": "Levrek ızgara",
+      "tatli": "Tatlı",
+      "meyve-tabagi": "Meyve tabağı",
+      "alkolsuz-icecekler": "Alkolsüz içecekler",
+      "iftariyelikler": "İftariyelikler",
+      "ekmek-ve-pide-cesitleri": "Ekmek ve pide çeşitleri",
+      "beyaz-peynir": "Beyaz peynir",
+      "burgu-peynir": "Burgu peynir",
+      "pastirma": "Pastırma",
+      "hurma": "Hurma",
+      "corba": "Çorba",
+      "suzme-mercimek-corbasi-ya-da-dugun-corbasi": "Süzme mercimek çorbası ya da düğün çorbası",
+      "ara-sicak": "Ara sıcak",
+      "pastirmali-pacanga-boregi": "Pastırmalı paçanga böreği",
+      "zeytinyagli-yaprak-sarma": "Zeytinyağlı yaprak sarma",
+      "mevsim-salatasi-kisi-basi": "Mevsim salatası (kişi başı)",
+      "hunkar-begendi-ya-da-coban-kavurma": "Hünkar beğendi ya da çoban kavurma",
+      "mevsim-meyveleri-ya-da-turk-tatlilari": "Mevsim meyveleri ya da Türk tatlıları",
+      "sinirsiz-cay-ve-mesrubat": "Sınırsız çay ve meşrubat",
+      "kokteyl": "Kokteyl",
+      "kuruyemis": "Kuruyemiş",
+      "mitite-kofte": "Mitite köfte",
+      "nugget": "Nugget",
+      "meyve-tabagi-masalara-serpme": "Meyve tabağı (masalara serpme)",
+      "karisik-izgara-tavuk-ve-kofte": "Karışık ızgara (tavuk ve köfte)",
+      "mevsim-baligi-izgara": "Mevsim balığı ızgara",
+      "tavuk-izgara": "Tavuk ızgara",
+      "dana-antrikot": "Dana antrikot",
+      "cerez": "Çerez",
+      "paket-icerigi": "Paket içeriği",
+      "bogaz-da-lazer-gosterisi-volkanlar-esliginde": "Boğaz'da lazer gösterisi (volkanlar eşliğinde)",
+      "masa-ve-balon-susleme": "Masa ve balon süsleme",
+      "fotograf-ve-video-cekimi-en-fazla-2-saat": "Fotoğraf ve video çekimi (en fazla 2 saat)",
+      "volkanli-karsilama-seremonisi": "Volkanlı karşılama seremonisi",
+      "gul-buketi": "Gül buketi",
+      "bride-to-be-balonlari": "Bride To Be balonları"
+    },
+    "notes": {
+      "klasik-yemek-menu": "Ana yemek seçimini rezervasyondan sonra kaptana bildirirsin. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "luks-balik-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "luks-iftar-menu": "Ana yemek seçimini rezervasyondan sonra kaptana bildirirsin. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "serpme-kahvalti": "Kahvaltının içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "klasik-kokteyl-menu": "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "karisik-izgara-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "mevsim-baligi-izgara-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "tavuk-izgara-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "dana-antrikot-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "kokteyl-menu": "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "ekonomik-kokteyl-menu": "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "luks-kokteyl-menu": "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "luks-evlilik-teklifi-paketi": "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.",
+      "klasik-evlilik-teklifi-paketi": "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.",
+      "ekonomik-evlilik-teklifi-paketi": "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.",
+      "bekarliga-veda-susleme-paketi": "Süslemenin ayrıntılarını rezervasyondan sonra kaptanla konuşursun. Farklı bir süsleme istersen ücreti ayrıca belirlenir."
+    }
+  },
+  "bookings": {
+    "metaTitle": "Rezervasyonlarım | AhoyBoat",
+    "title": "Rezervasyonlarım",
+    "signIn": "Rezervasyon taleplerini ve onaylanan rezervasyonlarını görmek için giriş yap.",
+    "loading": "Rezervasyonlar yükleniyor",
+    "emptyTitle": "Henüz rezervasyonun yok",
+    "emptyText": "Bir tekne seçip tarihlerini belirlediğinde talebin burada görünür; kaptanın yanıtını da buradan takip edersin.",
+    "explore": "Tekneleri keşfet",
+    "upcoming": "Yaklaşan",
+    "noUpcoming": "Yaklaşan bir rezervasyonun yok",
+    "noUpcomingText": "Bir sonraki planın deniz olsun; teknelere göz at.",
+    "past": "Geçmiş",
+    "ended": "İptal edilen ve onaylanmayan",
+    "guests": "{count} misafir",
+    "total": "Toplam {amount}",
+    "pricePending": "Ücret, kaptan onayladığında netleşir",
+    "captainNote": "Kaptanın notu: “{note}”",
+    "messages": "Mesajlar",
+    "viewListing": "İlanı gör",
+    "unanswered": "Yanıtlanmadı",
+    "unknown": "Durum bilinmiyor",
+    "types": {
+      "HOURLY": "Saatlik",
+      "DAILY": "Günlük",
+      "WEEKLY": "Haftalık",
+      "STAY": "Konaklamalı"
+    },
+    "status": {
+      "PENDING": {
+        "label": "Onay bekliyor",
+        "title": "Kaptanın yanıtı bekleniyor",
+        "text": "Talebin kaptana iletildi. Kaptan onayladığında ödeme adımı için seninle iletişime geçilir."
+      },
+      "APPROVED": {
+        "label": "Onaylandı",
+        "title": "Talebin onaylandı",
+        "text": "Kaptan tarihlerini onayladı. Ödeme adımı için seninle iletişime geçilecek."
+      },
+      "REJECTED": {
+        "label": "Onaylanmadı",
+        "title": "Talebin onaylanmadı",
+        "text": "Kaptan bu tarihler için talebini kabul edemedi. Farklı tarihler ya da benzer tekneler için yeniden talep gönderebilirsin."
+      },
+      "CANCELLED": {
+        "label": "İptal edildi",
+        "title": "Rezervasyon iptal edildi",
+        "text": "Bu rezervasyon iptal edildi."
+      },
+      "COMPLETED": {
+        "label": "Tamamlandı",
+        "title": "Yolculuk tamamlandı",
+        "text": "Bu rezervasyon tamamlandı."
+      }
+    }
+  },
+  "inbox": {
+    "metaTitle": "Mesajlar | AhoyBoat",
+    "title": "Mesajlar",
+    "signIn": "Kaptanlarla yazışmalarını ve rezervasyon taleplerini görmek için giriş yap.",
+    "emptyTitle": "Henüz mesajın yok",
+    "emptyText": "İlan sayfasındaki “Kaptana mesaj gönder” ile soru sorduğunda ya da rezervasyon talebi gönderdiğinde yazışmaların burada görünür.",
+    "explore": "Tekneleri keşfet",
+    "filters": {
+      "all": "Tümü",
+      "booking": "Rezervasyonlar",
+      "inquiry": "Sorular"
+    },
+    "list": "Konuşmalar",
+    "filter": "Konuşmaları süz",
+    "loadError": "Mesajların yüklenemedi.",
+    "retry": "Tekrar dene",
+    "noneInFilter": "Bu filtrede konuşma yok.",
+    "requestSent": "Rezervasyon talebi gönderildi",
+    "newConversation": "Yeni konuşma",
+    "question": "Soru",
+    "questionIn": "Soru · {city}",
+    "thread": "Konuşma",
+    "pickTitle": "Bir konuşma seç",
+    "pickText": "Kaptanlarla yazışmaların ve rezervasyon taleplerinin ayrıntıları burada açılır.",
+    "details": "Konuşma detayları",
+    "openError": "Konuşma açılamadı. Sayfayı yenileyip tekrar dene.",
+    "sendError": "Mesaj gönderilemedi. Lütfen tekrar dene.",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "captain": "Kaptan: {name}",
+    "beforeBooking": "Rezervasyon öncesi soru",
+    "back": "Konuşmalara dön",
+    "hideDetails": "Detayları gizle",
+    "showDetails": "Detayları göster",
+    "detailsButton": "Detaylar",
+    "loading": "Yükleniyor…",
+    "noMessages": "Henüz mesaj yok. Kaptana sorunu yazarak konuşmayı başlatabilirsin.",
+    "awaiting": "Mesajın kaptana iletildi. Yanıt geldiğinde burada görünecek.",
+    "write": "Mesaj yaz",
+    "send": "Gönder",
+    "left": "{count} karakter kaldı",
+    "panel": {
+      "back": "Konuşmaya dön",
+      "title": "Detaylar",
+      "close": "Detayları kapat",
+      "offline": "Bu ilan şu an yayında değil.",
+      "viewListing": "İlanı görüntüle",
+      "similar": "Benzer tekneleri gör",
+      "noRequest": "Henüz rezervasyon talebin yok",
+      "noRequestText": "Tarihlerini seçip talep gönderdiğinde kaptanın yanıtı ve rezervasyon bilgilerin burada görünür.",
+      "chooseDate": "Tarih seç",
+      "booking": "Rezervasyon bilgilerin",
+      "date": "Tarih",
+      "time": "Saat",
+      "start": "Başlangıç",
+      "end": "Bitiş",
+      "guest": "Misafir",
+      "guests": "{count} kişi",
+      "rental": "Kiralama",
+      "requested": "Talep tarihi",
+      "price": "Ücret",
+      "total": "Toplam",
+      "pricePending": "Toplam ücret, kaptan talebini onayladığında netleşir.",
+      "priceAsk": "Ücret bilgisi için kaptana bu konuşmadan yazabilirsin.",
+      "cancellation": "İptal politikası",
+      "cancellationText": "<b>{policy}.</b> Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana bu konuşmadan sorabilirsin.",
+      "help": "Yardıma mı ihtiyacın var?",
+      "whatsapp": "WhatsApp destek hattı",
+      "phone": "Çağrı merkezi",
+      "previousPhoto": "Önceki fotoğraf",
+      "nextPhoto": "Sonraki fotoğraf"
+    }
+  },
+  "account": {
+    "signIn": "Giriş yap",
+    "loading": "Yükleniyor",
+    "title": "Hesap ayarları",
+    "gate": "Kişisel bilgilerini ve hesap ayarlarını yönetmek için giriş yap.",
+    "metaTitle": "Hesap ayarları | AhoyBoat",
+    "guest": "Misafir",
+    "memberSince": "{date} beri üye",
+    "signOut": "Çıkış yap",
+    "cancel": "Vazgeç",
+    "edit": "Düzenle",
+    "add": "Ekle",
+    "unset": "Eklenmedi",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "sending": "Gönderiliyor…",
+    "and": "ve",
+    "errors": {
+      "samePassword": "Yeni şifren eskisinden farklı olmalı.",
+      "shortPassword": "Şifre çok kısa. Daha uzun bir şifre seç.",
+      "weakPassword": "Bu şifre kolay tahmin edilebilir. Daha güçlü bir şifre seç.",
+      "reauth": "Güvenliğin için kimliğini yeniden doğrulaman gerekiyor. E-postana bir şifre sıfırlama bağlantısı gönderebiliriz.",
+      "rateLimit": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.",
+      "captcha": "Güvenlik doğrulaması geçmedi. Doğrulamayı tamamlayıp tekrar dene.",
+      "session": "Oturumunun süresi dolmuş. Lütfen yeniden giriş yap.",
+      "network": "Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.",
+      "failed": "Değişiklik kaydedilemedi. Lütfen tekrar dene."
+    },
+    "personal": {
+      "metaTitle": "Kişisel bilgiler | AhoyBoat",
+      "title": "Kişisel bilgiler",
+      "name": "Ad soyad",
+      "nameText": "Kimliğindeki gibi yaz. Kaptanla yazışmalarında bu ad görünür, rezervasyon formuna da otomatik eklenir.",
+      "nameSaved": "Adın güncellendi",
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "nameMissing": "Adını yaz.",
+      "email": "E-posta adresi",
+      "emailHint": "Rezervasyonların ve mesajların bu adrese bağlı olduğu için e-posta adresi buradan değiştirilemez. Değiştirmen gerekirse <a>WhatsApp destek hattımıza</a> yaz.",
+      "phone": "Telefon numarası",
+      "phoneText": "Rezervasyon talebi gönderirken forma otomatik eklenir; kaptan talebinle ilgili sana bu numaradan ulaşabilir.",
+      "phoneRemoved": "Telefon numaran kaldırıldı",
+      "phoneSaved": "Telefon numaran kaydedildi",
+      "phoneInvalid": "Geçerli bir telefon numarası yaz.",
+      "dial": "Ülke kodu",
+      "removePhone": "Numarayı kaldır",
+      "whyTitle": "Bu bilgiler ne işe yarar?",
+      "whyText": "Rezervasyon formunu senin yerine doldururuz. Böylece talep gönderirken bilgilerini tekrar yazmazsın.",
+      "seesTitle": "Kaptan neyi görür?",
+      "seesText": "Kaptana mesaj yazdığında adını ve e-posta adresini görür. Rezervasyon talebi gönderdiğinde telefon numaran da o teknenin kaptanıyla paylaşılır."
+    },
+    "countries": {
+      "TR": "Türkiye",
+      "DE": "Almanya",
+      "GB": "Birleşik Krallık",
+      "NL": "Hollanda",
+      "FR": "Fransa",
+      "IT": "İtalya",
+      "CH": "İsviçre",
+      "AT": "Avusturya",
+      "BE": "Belçika",
+      "SE": "İsveç",
+      "GR": "Yunanistan",
+      "RU": "Rusya",
+      "UA": "Ukrayna",
+      "AE": "Birleşik Arap Emirlikleri",
+      "US": "ABD / Kanada"
+    },
+    "security": {
+      "metaTitle": "Giriş ve güvenlik | AhoyBoat",
+      "title": "Giriş ve güvenlik",
+      "saved": "Şifren güncellendi",
+      "recoveryTitle": "Yeni şifreni belirle",
+      "recoveryText": "Şifre sıfırlama bağlantısıyla giriş yaptın. Hesabını güvene almak için şimdi yeni bir şifre seç.",
+      "signInGroup": "Giriş",
+      "password": "Şifre",
+      "passwordHint": "Hesabına e-posta adresin ve şifrenle giriş yaparsın.",
+      "socialHint": "Hesabına {list} ile giriş yapıyorsun. İstersen e-postanla giriş yapabilmek için bir şifre de belirleyebilirsin.",
+      "update": "Güncelle",
+      "set": "Şifre belirle",
+      "passwordText": "En az {count} karakter. Başka sitelerde kullanmadığın bir şifre seç.",
+      "linked": "Bağlı hesaplar",
+      "linkedHint": "Bu hesaplarla da giriş yapabilirsin.",
+      "sessions": "Oturumlar",
+      "signOutAll": "Tüm cihazlardan çıkış yap",
+      "signOutAllHint": "Hesabının açık olduğu tüm tarayıcı ve cihazlardaki oturumları kapatır.",
+      "signOutAllText": "Bu cihaz dahil, hesabının açık olduğu her yerden çıkış yapacaksın. Devam etmek istiyor musun?",
+      "signingOut": "Çıkış yapılıyor…",
+      "account": "Hesap",
+      "close": "Hesabını kapat",
+      "closeHint": "Hesabını ve kişisel verilerini sildirmek istersen <a>WhatsApp destek hattımıza</a> yaz.",
+      "tooShort": "Şifren en az {count} karakter olmalı.",
+      "mismatch": "Şifreler birbiriyle aynı değil.",
+      "resetSent": "{email} adresine bir şifre sıfırlama bağlantısı gönderdik. Bağlantıya tıkladığında yeni şifreni buradan belirleyebilirsin.",
+      "newPassword": "Yeni şifre",
+      "repeat": "Yeni şifre (tekrar)",
+      "hide": "Şifreyi gizle",
+      "show": "Şifreyi göster",
+      "sendReset": "Sıfırlama bağlantısı gönder",
+      "updatePassword": "Şifreyi güncelle"
+    },
+    "notifications": {
+      "metaTitle": "Bildirimler | AhoyBoat",
+      "title": "Bildirimler",
+      "on": "İznin kaydedildi",
+      "off": "İznin geri alındı",
+      "group": "Kampanyalar ve fırsatlar",
+      "text": "Yeni deneyimlerden, tekne fırsatlarından ve kampanyalardan haberdar olmak istersen izin ver. İznini istediğin zaman buradan geri alabilirsin.",
+      "email": "E-posta",
+      "sms": "SMS",
+      "smsHint": "SMS için önce <a>telefon numaranı ekle</a>.",
+      "changed": "Son değişiklik: {date}"
+    }
+  },
+  "favorites": {
+    "metaTitle": "Favoriler | AhoyBoat",
+    "title": "Favoriler",
+    "signIn": "Beğendiğin tekneleri kaydetmek ve her cihazdan görmek için giriş yap.",
+    "count": "{count} tekne kaydettin",
+    "loading": "Favoriler yükleniyor",
+    "goneTitle": "Kaydettiğin tekneler şu an görüntülenemiyor",
+    "goneText": "İlanlar yayından kaldırılmış olabilir. Benzer teknelere göz atıp yenilerini favorilerine ekleyebilirsin.",
+    "emptyTitle": "Henüz favori teknen yok",
+    "emptyText": "Beğendiğin teknelerde kalbe dokun; hepsini burada, her cihazından görürsün.",
+    "explore": "Tekneleri keşfet",
+    "hidden": "{count} favori teknen şu an yayında olmadığı için listede görünmüyor."
+  },
+  "experience": {
+    "metaTitle": "Deneyimler — AhoyBoat",
+    "metaDescription": "Denizde sosyal hayat: tekne turları, gün batımı, dalış, su sporları, dersler ve atölyeler. Sana uygun deniz deneyimini seç.",
+    "groupMetaTitle": "{name} — AhoyBoat deneyimleri",
+    "notFoundTitle": "Deneyim bulunamadı — AhoyBoat",
+    "title": "Deneyimler",
+    "experience": "Deneyim",
+    "crumbs": "Sayfa yolu",
+    "home": "Ana sayfa",
+    "sample": "Örnek deneyim",
+    "and": "ve",
+    "freeCancellation": "Ücretsiz iptal",
+    "all": {
+      "label": "Tüm deneyimler",
+      "desc": "Turlardan atölyelere, denizde sosyal hayatın bütün halleri bir arada."
+    },
+    "types": {
+      "gunluk-turlar": {
+        "label": "Günlük tekne turları",
+        "desc": "Günü karada değil güvertede geçirdiğin tekne turları."
+      },
+      "gun-batimi": {
+        "label": "Gün batımı turları",
+        "desc": "Günü güvertede kapattığın akşam turları."
+      },
+      "dalis-snorkel": {
+        "label": "Dalış ve şnorkel",
+        "desc": "Şnorkel turları ve rehber eşliğinde dalışlar."
+      },
+      "su-sporlari": {
+        "label": "Su sporları",
+        "desc": "Jet ski, SUP ve kano gibi suyun üstünde hareketli aktiviteler."
+      },
+      "balik-turlari": {
+        "label": "Balık turları",
+        "desc": "Oltanı alıp kaptanla açıldığın balıkçılık deneyimleri."
+      },
+      "ozel-deneyimler": {
+        "label": "Özel tekne deneyimleri",
+        "desc": "Tekneyi yalnızca sana ve grubuna ayıran özel programlar."
+      },
+      "dersler": {
+        "label": "Dersler ve atölyeler",
+        "desc": "Yelken, dalış ya da balıkçılık: yeni bir merakın ilk dersi."
+      },
+      "diger": {
+        "label": "Diğer deneyimler",
+        "desc": "Bu türlerin dışında kalan deniz deneyimleri."
+      }
+    },
+    "groups": {
+      "ozel-tekne": {
+        "label": "Özel tekne",
+        "desc": "Tekneyi yalnızca sana ve grubuna ayıran, kaptanlı özel programlar."
+      },
+      "geziler": {
+        "label": "Geziler",
+        "desc": "Günübirlik tekne turları, gün batımı ve balık turları."
+      },
+      "aktiviteler": {
+        "label": "Aktiviteler",
+        "desc": "Dalış, şnorkel, su sporları, dersler ve atölyeler."
+      }
+    },
+    "categories": {
+      "BOAT_TOUR": "Tekne Turu",
+      "WATER_SPORTS": "Su Sporları",
+      "FISHING": "Balıkçılık",
+      "DIVING_SNORKELING": "Dalış / Şnorkel",
+      "SUNSET_CRUISE": "Gün Batımı Turu",
+      "PRIVATE_CHARTER_EXPERIENCE": "Özel Charter Deneyimi",
+      "WORKSHOP_CLASS": "Atölye / Ders",
+      "OTHER": "Diğer"
+    },
+    "productTypes": {
+      "TOUR": "Tur",
+      "ACTIVITY": "Aktivite",
+      "TRANSFER": "Transfer",
+      "TICKET": "Bilet"
+    },
+    "difficulty": {
+      "EASY": "Kolay",
+      "MEDIUM": "Orta",
+      "HARD": "Zor",
+      "EXPERT": "Uzman"
+    },
+    "tickets": {
+      "mobile": "Mobil bilet",
+      "printed": "Baskılı bilet",
+      "both": "Mobil veya baskılı bilet"
+    },
+    "duration": {
+      "none": "Süre belirtilmedi",
+      "days": "{count} gün",
+      "hours": "{count} saat",
+      "minutes": "{count} dk"
+    },
+    "unit": {
+      "person": "kişi başı",
+      "group": "grup başı"
+    },
+    "cancellation": {
+      "title": {
+        "FREE_24H": "24 saat önce ücretsiz iptal",
+        "FREE_48H": "48 saat önce ücretsiz iptal",
+        "NON_REFUNDABLE": "İade yok",
+        "CUSTOM": "Özel politika"
+      },
+      "captain": "Kaptanın iptal politikası",
+      "text": {
+        "FREE_24H": "Deneyimin başlamasından 24 saat öncesine kadar ücretsiz iptal edebilirsin.",
+        "FREE_48H": "Deneyimin başlamasından 48 saat öncesine kadar ücretsiz iptal edebilirsin.",
+        "NON_REFUNDABLE": "Bu deneyimde iptal hâlinde ücret iadesi yapılmaz.",
+        "CUSTOM": "İptal koşulları için kaptana sorabilirsin."
+      },
+      "last24": "Son 24 saat içinde",
+      "oneDay": "1 gün (24 saat) öncesine kadar",
+      "days": "{count} gün öncesine kadar"
+    },
+    "pickup": {
+      "card": "Otelden alınma",
+      "fee": "ek ücret {amount}",
+      "free": "ücretsiz"
+    },
+    "estimate": {
+      "group": "Grup fiyatı",
+      "adults": "{count} yetişkin × {price}",
+      "children": "{count} çocuk × {price}"
+    },
+    "card": {
+      "from": "Başlangıç fiyatı",
+      "ask": "Fiyat için iletişime geç"
+    },
+    "guarantee": {
+      "word": "güvende",
+      "label": "ahoy! güvende",
+      "title": "Denize gönül rahatlığıyla açıl.",
+      "text": "Doğrulanmış kaptanlar, sigortalı tekneler ve 7/24 destekle rezervasyonun baştan sona güvende. <a>Neden AhoyBoat?</a>"
+    },
+    "gallery": {
+      "empty": "Bu deneyim için henüz fotoğraf eklenmemiş.",
+      "enlarge": "Fotoğrafı büyüt ({index} / {count})",
+      "all": "Tümünü görüntüle",
+      "label": "Fotoğraf galerisi",
+      "previous": "Önceki fotoğraf",
+      "next": "Sonraki fotoğraf",
+      "photo": "{title} — fotoğraf {index}"
+    },
+    "list": {
+      "headings": "Deneyim başlıkları",
+      "count": "{count} deneyim",
+      "none": "Henüz yok",
+      "emptyTitle": "Bu başlıkta henüz deneyim yok",
+      "emptyText": "{desc} Bu başlıkta yeni bir deneyim yayına alındığında burada göreceksin.",
+      "showAll": "Tüm deneyimleri gör",
+      "previousFilters": "Önceki filtreler",
+      "nextFilters": "Sonraki filtreler",
+      "chips": "Türler ve filtreler",
+      "filters": "Filtreler",
+      "remove": "Kaldır",
+      "guests": "{count}+ kişi",
+      "resultsFor": "“{query}” için <b>{count}</b> sonuç",
+      "results": "<b>{count}</b> sonuç: {scope}",
+      "sortBy": "Sırala: <b>{sort}</b>",
+      "sort": "Sıralama",
+      "sorts": {
+        "recommended": "Önerilen",
+        "price-asc": "Fiyat: Düşükten yükseğe",
+        "price-desc": "Fiyat: Yüksekten düşüğe",
+        "duration": "Süre: Kısadan uzuna"
+      },
+      "durations": {
+        "all": "Tüm süreler",
+        "short": "3 saate kadar",
+        "half": "3–6 saat",
+        "long": "6 saatten uzun"
+      },
+      "noMatchQuery": "“{query}” için uygun deneyim bulunamadı",
+      "noMatch": "Seçtiğin filtrelere uygun deneyim yok",
+      "noMatchText": "Filtreleri gevşetmeyi ya da farklı bir arama yapmayı deneyebilirsin.",
+      "clearFilters": "Filtreleri temizle",
+      "captain": "<b>Denizde bir deneyim mi düzenliyorsun?</b> Turunu, atölyeni ya da etkinliğini Kaptan Paneli’nden ekle; onaylanınca burada listelenir.",
+      "captainLink": "Kaptan Paneli’ne git",
+      "duration": "Süre",
+      "price": "Fiyat aralığı",
+      "people": "Kişi sayısı",
+      "freeHint": "24 ya da 48 saat öncesine kadar ücretsiz iptal",
+      "clear": "Temizle",
+      "show": "{count} deneyimi göster"
+    },
+    "booking": {
+      "label": "Rezervasyon",
+      "seasonPrice": "{season} fiyatı",
+      "dayPrice": "Seçtiğin gün için fiyat",
+      "from": "Başlangıç fiyatı",
+      "people": "{count} kişi",
+      "adultsX": "Yetişkin x {adults}",
+      "partyX": "Yetişkin x {adults}, Çocuk x {children}",
+      "adults": "{adults} yetişkin",
+      "party": "{adults} yetişkin, {children} çocuk",
+      "participants": "Katılımcı sayısı",
+      "adult": "Yetişkin",
+      "child": "Çocuk",
+      "peopleCount": "Kişi sayısı",
+      "decrease": "{label} azalt",
+      "increase": "{label} arttır",
+      "age": "{age} yaş ve üzeri",
+      "childDiscount": "%{percent} indirimli",
+      "max": "En fazla {max} kişi.",
+      "maxMin": "En fazla {max} kişi · en az {min} kişiyle yapılır.",
+      "done": "Tamam",
+      "chooseDate": "Tarih seçin",
+      "date": "Katılım tarihi",
+      "needDate": "Uygunluğu görmek için önce bir tarih seç.",
+      "chooseLanguage": "Dil seçin",
+      "language": "Rehberlik dili",
+      "check": "Uygunluk durumu",
+      "freeText": "Deneyimden {hours} saat öncesine kadar ücretsiz iptal edebilirsin.",
+      "requestFirst": "Önce talep, sonra ödeme",
+      "requestFirstText": "Talebini gönderirken hiçbir ücret ödemezsin."
+    },
+    "detail": {
+      "sampleNote": "Bu bir <b>örnek deneyim</b>: kaptanların Kaptan Paneli’nden eklediği deneyimlerin nasıl görüneceğini gösterir, rezervasyona kapalıdır.",
+      "new": "Yeni deneyim",
+      "share": "Paylaş",
+      "shareHeading": "Bu ilanı paylaş",
+      "duration": "Süre: {duration}",
+      "startTimes": "Başlangıç saati: {times}",
+      "startAsk": "Başlangıç saatini talebinde netleştirirsin.",
+      "pickup": "Otelden alınma mevcut",
+      "pickupAreas": "Belirli bölgelerdeki oteller",
+      "smallGroup": "Küçük grup",
+      "groupSize": "Grup büyüklüğü",
+      "range": "{min}–{max} kişi",
+      "upTo": "En fazla {count} kişi",
+      "age": "{age} yaş ve üzeri katılımcılar",
+      "level": "Zorluk seviyesi: {level}",
+      "toBring": "Yanına al",
+      "notAllowed": "İzin verilmeyenler",
+      "know": "Bilmen gerekenler",
+      "upToGroup": "{price} (en fazla {count} kişi)",
+      "childDiscount": "Çocuklara %{percent} indirim",
+      "pickupFee": "Otelden alınma: {amount} ek ücret",
+      "pickupFree": "Otelden alınma: ücretsiz",
+      "meetingPoint": "Buluşma noktası",
+      "pickupStep": "Otelden alınma (isteğe bağlı)",
+      "takes": "{duration} sürer",
+      "returnTime": "Tahmini dönüş",
+      "end": "Bitiş",
+      "sameEnd": "Başlangıç noktasında sona erer",
+      "highlights": "Öne çıkanlar",
+      "description": "Tam açıklama",
+      "less": "Daha az göster",
+      "more": "Daha fazlasını gör",
+      "video": "Tanıtım videosunu izle",
+      "includes": "Dahil olanlar",
+      "included": "Dahil",
+      "notIncluded": "Dahil değil",
+      "who": "Kimler katılabilir?",
+      "important": "Önemli bilgiler",
+      "prices": "Fiyatlar",
+      "cancellation": "İptal politikası",
+      "refundTable": "İade tablosu",
+      "cancelTime": "İptal zamanı",
+      "refund": "İade",
+      "percent": "%{percent}",
+      "noRefund": "İade yok",
+      "bookingInfo": "Rezervasyon bilgileri",
+      "required": "Zorunlu",
+      "optional": "İsteğe bağlı",
+      "options": "Seçenekler: {list}",
+      "ticket": "Bilet: {ticket}",
+      "route": "Buluşma ve güzergah",
+      "map": "{title} buluşma noktası haritası",
+      "directions": "Yol tarifi al",
+      "similar": "Bunları da beğenebilirsin",
+      "previous": "Önceki deneyimler",
+      "next": "Sonraki deneyimler",
+      "seeChoice": "Seçimini gör"
+    },
+    "availability": {
+      "title": "Seçimin",
+      "change": "Değiştir",
+      "guide": "Rehber: {language}",
+      "meeting": "Buluşma: {place}",
+      "startTime": "Başlangıç saati",
+      "pickup": "Otelden alınma istiyorum",
+      "pickupAsk": "Hizmet bölgelerini talebinde sorabilirsin",
+      "until": "{date} tarihine kadar ücretsiz iptal",
+      "late": "Seçtiğin gün için ücretsiz iptal süresi geçmiş olur.",
+      "total": "Tahmini toplam",
+      "season": "{season} fiyatı uygulanır.",
+      "pickupNote": "Otelden alınma ücreti ({amount}) bu tutara dahil değildir.",
+      "min": "Bu deneyim en az {count} kişiyle yapılır.",
+      "send": "WhatsApp ile talep gönder",
+      "sampleNote": "Bu örnek deneyim rezervasyona kapalıdır; kaptanların eklediği deneyimlerde talep buradan gönderilir.",
+      "note": "Talepler şimdilik WhatsApp destek hattımız üzerinden alınıyor. Henüz bir ödeme yapmazsın.",
+      "fields": "Talebinde şu bilgiler de istenecek",
+      "message": {
+        "intro": "Merhaba, “{title}” deneyimi için rezervasyon talebi göndermek istiyorum.",
+        "date": "Tarih: {date}",
+        "people": "Kişi: {who}",
+        "language": "Dil: {language}",
+        "pickupYes": "Otelden alınma: İstiyorum",
+        "pickupNo": "Otelden alınma: İstemiyorum",
+        "total": "Tahmini toplam: {amount}"
+      }
+    },
+    "values": {
+      "turkce": "Türkçe",
+      "ingilizce": "İngilizce",
+      "almanca": "Almanca",
+      "rusca": "Rusça",
+      "fransizca": "Fransızca",
+      "ispanyolca": "İspanyolca",
+      "italyanca": "İtalyanca",
+      "arapca": "Arapça",
+      "felemenkce": "Felemenkçe",
+      "tekerlekli-sandalye-erisimi": "Tekerlekli sandalye erişimi",
+      "isitme-engelli-uyumlu": "İşitme engelli uyumlu",
+      "gorme-engelli-uyumlu": "Görme engelli uyumlu",
+      "bebek-arabasi-uygun": "Bebek arabası uygun",
+      "yasli-hareket-kisitli-uyumlu": "Yaşlı/hareket kısıtlı uyumlu",
+      "kaptan": "Kaptan",
+      "yakit": "Yakıt",
+      "ekipman": "Ekipman",
+      "sigorta": "Sigorta",
+      "atistirmalik": "Atıştırmalık",
+      "su": "Su",
+      "ulasim": "Ulaşım",
+      "ogle-yemegi": "Öğle yemeği",
+      "kisisel-harcamalar": "Kişisel harcamalar",
+      "bahsis": "Bahşiş",
+      "gunes-kremi": "Güneş kremi",
+      "havlu": "Havlu",
+      "yuzme-kiyafeti": "Yüzme kıyafeti",
+      "fotograf-makinesi": "Fotoğraf makinesi",
+      "evcil-hayvan": "Evcil hayvan",
+      "cam-sise": "Cam şişe",
+      "sigara-ic-mekanda": "Sigara (iç mekanda)",
+      "alkol": "Alkol"
+    }
+  },
+  "cashback": {
+    "metaTitle": "AhoyBoat Cashback — %4 indirim ya da %10 cashback",
+    "metaDescription": "Tekne kiralamalarında ve deneyimlerde seçim senin: anında %4 indirim ya da sonraki rezervasyonunda kullanabileceğin %10 cashback.",
+    "perks": {
+      "noExtraFee": {
+        "title": "Ek ücret yok",
+        "text": "Fazladan bir şey ödemezsin."
+      },
+      "noApplicationNeeded": {
+        "title": "Başvuru gerekmez",
+        "text": "Kendiliğinden hesaplanır."
+      },
+      "bothIncluded": {
+        "title": "İkisi de dahil",
+        "text": "Tekneler ve deneyimler."
+      }
+    },
+    "promos": {
+      "sameCity": {
+        "title1": "Aynı şehir,",
+        "title2": "bir avantaj daha.",
+        "cta": "İstanbul tekneleri"
+      },
+      "rentBoat": {
+        "title1": "Tekneni kirala,",
+        "title2": "avantajını seç.",
+        "cta": "Tekneleri keşfet"
+      },
+      "experiences": {
+        "title1": "Deneyimler de",
+        "title2": "sisteme dahil.",
+        "cta": "Deneyimlere bak"
+      }
+    },
+    "steps": {
+      "chooseBoatExperience": {
+        "title": "Tekneni ya da deneyimini seç",
+        "text": "Rezervasyonunu AhoyBoat üzerinden yap. Tekne kiralamaları da deneyimler de sisteme dahildir."
+      },
+      "pickBenefit": {
+        "title": "Avantajını belirle",
+        "text": "Bugün daha az ödemek istersen anında %4 indirimi, bir sonrakine biriktirmek istersen %10 cashback’i tercih et."
+      },
+      "useNextBooking": {
+        "title": "Sonraki rezervasyonunda kullan",
+        "text": "Cashback’i seçtiysen tutar, ödemen tamamlanıp iptal süresi geçtikten sonra bakiyene eklenir."
+      }
+    },
+    "terms": {
+      "noExtraFee": {
+        "title": "Ek ücret yok",
+        "text": "İndirim ya da cashback için fazladan bir şey ödemezsin."
+      },
+      "noApplicationNeeded": {
+        "title": "Başvuru gerekmez",
+        "text": "Uygun rezervasyonlarda kendiliğinden hesaplanır."
+      },
+      "completedBookings": {
+        "title": "Tamamlananlarda geçerli",
+        "text": "Yalnızca geçerli ve tamamlanmış rezervasyonlar için."
+      },
+      "ratesMayChange": {
+        "title": "Oranlar değişebilir",
+        "text": "Kampanya dönemine ve iş ortağına göre güncellenebilir."
+      }
+    },
+    "faq": {
+      "whenCashbackCredited": {
+        "q": "Cashback ne zaman tanımlanır?",
+        "a": "Rezervasyonunun ödemesi tamamlandıktan ve iptal süresi geçtikten sonra, uygun rezervasyonlarda bakiyene eklenir."
+      },
+      "whatRatesDoThey": {
+        "q": "Oranlar nedir, değişir mi?",
+        "a": "Mevcut sistemde anında indirim %4, sonraki rezervasyonda kullanılabilecek cashback %10’dur. Oranlar kampanya dönemine göre güncellenebilir; geçerli koşulları rezervasyon sırasında görürsün."
+      },
+      "whatHappensIfI": {
+        "q": "İptal veya değişiklikte ne olur?",
+        "a": "İptal ve kısmi iade kuralları iş ortağının iptal politikasına göre değişir; cashback yalnızca geçerli ve tamamlanmış rezervasyonlar için hesaplanır."
+      },
+      "shouldIChooseDiscount": {
+        "q": "İndirimi mi, cashback’i mi seçmeliyim?",
+        "a": "Bugün daha az ödemek istiyorsan %4 indirim, yakında yeniden denize açılmayı düşünüyorsan %10 cashback daha uygun olabilir. Cashback bakiyeni bir sonraki uygun tekne ya da deneyim rezervasyonunda kullanırsın."
+      }
+    },
+    "discountToday": "İster bugün indirim,",
+    "cashbackNextTime": "ister sonrakine cashback.",
+    "chooseBookingBenefitInstant": "Rezervasyon avantajını sen seç: anında %4 indirim ya da bir sonraki rezervasyonunda kullanabileceğin %10 cashback.",
+    "searchBoats": "Tekne ara",
+    "howMuchWouldI": "Ne kadar kazanırım?",
+    "boatsExperiencesSameChoice": "<b>Teknelerde de deneyimlerde de</b>İkisinde de aynı seçim.",
+    "cashbackDetails": "Cashback ayrıntıları",
+    "whichOneSuits": "Hangisi sana uygun?",
+    "moveBookingAmountSee": "Rezervasyon tutarını kaydır, iki seçeneğin karşılığını yan yana gör.",
+    "chooseBenefitThreeSteps": "Üç adımda <b>avantajını seç</b>",
+    "choosePickBenefitSave": "Seç, avantajını belirle, dilersen bir sonrakine sakla.",
+    "whereCanUse": "Nerede kullanabilirsin?",
+    "todaysPlanTomorrowsBenefit": "Bugünün planı, yarının avantajı",
+    "rentBoatJoinExperience": "İster tekneni kirala ister bir deneyime katıl; avantajın hangi biçimde olacağına sen karar ver.",
+    "exploreBoats": "Tekneleri keşfet",
+    "ahoyboatCashbackRatesTerms": "AhoyBoat Cashback oranları ve koşulları kampanya dönemlerine göre değişebilir. Kesin kurallar rezervasyon sırasında ve hesap sözleşmende yer alır.",
+    "bookingAmount": "Rezervasyon tutarı",
+    "today": "Bugün",
+    "n4DiscountTakenStraight": "%4 indirim, ödeyeceğin tutardan hemen düşer.",
+    "n": "ya da",
+    "nextBooking": "Sonraki rezervasyonunda",
+    "n10CashbackUseNext": "%10 cashback, bir sonraki uygun rezervasyonunda kullanırsın.",
+    "thisSampleCalculationExact": "Örnek bir hesaplamadır. Kesin oran ve koşullar rezervasyon sırasında ve hesap sözleşmende yer alır.",
+    "options": {
+      "instantDiscount": {
+        "title": "Anında indirim",
+        "label": "Bugün ödeyeceğin tutar"
+      },
+      "cashback": {
+        "title": "Cashback",
+        "label": "Sonraki rezervasyonun için"
+      }
+    },
+    "benefitChoiceSampleView": "Avantaj seçimi, örnek görünüm",
+    "sampleView": "Örnek görünüm",
+    "chooseBenefit": "Avantajını seç",
+    "phoneTrip": "Tekne kiralama"
+  },
+  "invite": {
+    "metaTitle": "Arkadaşını davet et | AhoyBoat",
+    "metaDescription": "Davet kodunu ve bağlantını arkadaşlarınla paylaş; bir sonraki buluşmanız denizde olsun.",
+    "steps": {
+      "sendLink": {
+        "title": "Bağlantını gönder",
+        "text": "Davet bağlantını ya da kodunu WhatsApp, mesaj veya e-postayla arkadaşına ilet."
+      },
+      "friendSignsUp": {
+        "title": "Arkadaşın üye olsun",
+        "text": "Bağlantıyla gelip üye olduğunda davetin hesabına kaydedilir; ek bir şey yapması gerekmez."
+      },
+      "chooseWhereMeet": {
+        "title": "Buluşma yerini siz seçin",
+        "text": "Tekneye ya da deneyime birlikte karar verin; rezervasyonunuzu AhoyBoat üzerinden yapın."
+      }
+    },
+    "faq": {
+      "thereRewardInvitingSomeone": {
+        "q": "Davet etmenin bir ödülü var mı?",
+        "a": "Şu an davete bağlı bir ödül yok. Davetler hesaplara kaydediliyor; bir davet programı başlatırsak burada duyuracağız."
+      },
+      "whereDoesMyInvite": {
+        "q": "Davet kodum nereden geliyor?",
+        "a": "Kod hesabına özel ve sabittir; her girişte aynı kodu görürsün. Değiştirmen ya da yenilemen gerekmez."
+      },
+      "canMyFriendUse": {
+        "q": "Arkadaşım bağlantı yerine kodu kullanabilir mi?",
+        "a": "Evet. Bu sayfaya gelip kodu yazması yeterli; sonra üye olduğunda davetin hesabına kaydedilir."
+      },
+      "canIInviteSomeone": {
+        "q": "Zaten üye olan birini davet edebilir miyim?",
+        "a": "Davet yalnızca yeni açılan hesaplara kaydedilir. Zaten üye olan arkadaşınla yine de tekne seçip birlikte rezervasyon yapabilirsiniz."
+      }
+    },
+    "inviteFriendAhoyboat": "Arkadaşını AhoyBoat’a davet et",
+    "letNextGetTogether": "Bir sonraki buluşmanız denizde olsun. Bağlantını gönder; arkadaşların üye olduğunda davetin hesaplarına kaydedilir.",
+    "inviteCodeLink": "Davet kodu ve bağlantısı",
+    "howDoesWork": "Nasıl işler?",
+    "doHaveQuestion": "Aklına takılan bir şey mi var?",
+    "inviteCodeHas6": "Davet kodu 6 karakterden oluşur; harf ve rakamları kontrol et.",
+    "loading": "Yükleniyor",
+    "friendInvitedAhoyboat": "Bir arkadaşın seni AhoyBoat’a davet etti",
+    "inviteCode": "Davet kodu",
+    "whenSignUpThis": "Üye olduğunda bu davet hesabına kaydedilir; favorilerini, mesajlarını ve rezervasyonlarını tek yerden takip edersin.",
+    "signUp": "Üye ol",
+    "exploreBoats": "Tekneleri keşfet",
+    "signUpSaveInvite": "Davetinin hesabına kaydedilmesi için üye ol.",
+    "signSeeInviteCode": "Davet kodunu görmek için giriş yap",
+    "everyMemberHasTheir": "Her üyenin kendine ait bir davet kodu ve bağlantısı var. Giriş yap ya da ücretsiz üye ol; kodun hemen hazır.",
+    "sign": "Giriş yap",
+    "n": "veya",
+    "ifFriendGaveInvite": "Bir arkadaşından davet kodu aldıysan buraya yaz",
+    "eGK7m2qx": "ÖRN. K7M2QX",
+    "apply": "Uygula",
+    "signSeeInviteCode2": "Davet kodunu görmek için giriş yap.",
+    "inviteCode2": "Davet kodun",
+    "copied": "Kopyalandı",
+    "copy": "Kopyala",
+    "inviteLink": "Davet bağlantın",
+    "inviteSavedAccountsFriends": "Bağlantınla üye olan arkadaşlarının hesabına davetin kaydedilir.",
+    "shareLink": "Bağlantını paylaş",
+    "inviteFriend": "Arkadaşını davet et",
+    "boatRentalSeaExperiences": "Tekne kiralama ve deniz deneyimleri"
+  },
+  "about": {
+    "metaTitle": "Hakkımızda — AhoyBoat",
+    "metaDescription": "AhoyBoat neden var? Denizi hayatın bir parçası olarak görüyor, tekne kiralamayı ve deniz deneyimlerini misafirperver bir ekosistemde bir araya getiriyoruz.",
+    "steps": {
+      "weChangingPerceptions": {
+        "title": "Algıyı değiştiriyoruz",
+        "text": "Denize açılmak için tekne sahibi olman ya da tatile çıkman gerekmiyor."
+      },
+      "weAddingMoreChoice": {
+        "title": "Seçenekleri çoğaltıyoruz",
+        "text": "Farklı zevklere, bütçelere ve beklentilere yer açıyoruz."
+      },
+      "weReducingUncertainty": {
+        "title": "Belirsizliği azaltıyoruz",
+        "text": "Fiyat ve koşullar, karar vermeden önce önünde olsun istiyoruz."
+      },
+      "wePutGuestFirst": {
+        "title": "Misafiri öne koyuyoruz",
+        "text": "Denizde nasıl hissettiğin, bizim için en az rota kadar önemli."
+      }
+    },
+    "proofs": {
+      "roomQuestions": {
+        "title": "Sorularına yer var",
+        "text": "Aklına takılanı rezervasyondan önce kaptana sorabilirsin."
+      },
+      "weDoNotLeave": {
+        "title": "Yalnız bırakmıyoruz",
+        "text": "Bir sorun olduğunda destek ekibimize ulaşabilirsin."
+      }
+    },
+    "reasons": {
+      "seaEveryone": {
+        "title": "Deniz herkes için",
+        "text": "Deneyimli bir denizci de olsan ilk kez de açılsan burada yerin var."
+      },
+      "hospitalitySea": {
+        "title": "Denizde misafirperverlik",
+        "text": "Özenle karşılandığın, rahat ettiğin bir gün geçirmeni önemsiyoruz."
+      },
+      "oneEcosystem": {
+        "title": "Tek bir ekosistem",
+        "text": "Tekne kiralamaları, turlar, atölyeler ve sosyal etkinlikler bir arada."
+      },
+      "partEverydayLife": {
+        "title": "Gündelik hayatın içinde",
+        "text": "Deniz yalnızca yaz tatili değil; bir iş çıkışı ya da hafta sonu buluşması da olabilir."
+      },
+      "trustTransparency": {
+        "title": "Güven ve şeffaflık",
+        "text": "İlanları yayından önce inceliyor, koşulların açıkça yazılmasını istiyoruz."
+      },
+      "respectSea": {
+        "title": "Denize saygı",
+        "text": "Kıyıları ve deniz yaşamını gözeten bir denizcilik kültürünü destekliyoruz."
+      }
+    },
+    "captainTools": {
+      "createListing": {
+        "title": "İlanını oluştur",
+        "text": "Tekneni ya da düzenlediğin deneyimi adım adım tanıt."
+      },
+      "calendarPrice": {
+        "title": "Takvim ve fiyat",
+        "text": "Müsait olmadığın günleri kapat, fiyatlarını güncelle."
+      },
+      "requestsMessages": {
+        "title": "Talepler ve mesajlar",
+        "text": "Rezervasyon taleplerini ve misafir sorularını tek yerden yanıtla."
+      },
+      "discounts": {
+        "title": "İndirimler",
+        "text": "Tekne ve deneyimlere tarih ve saat bazlı indirim tanımla."
+      }
+    },
+    "faq": {
+      "whatAhoyboat": {
+        "q": "AhoyBoat nedir?",
+        "a": "Tekne kiralamalarını ve denizde gerçekleşen farklı deneyimleri bir araya getiren dijital bir deniz ekosistemi. Misafirleri kaptanlar, tekne sahipleri ve deneyim organizatörleriyle buluşturuyoruz."
+      },
+      "whatDoesSeaHospitality": {
+        "q": "Sea Hospitality ne demek?",
+        "a": "Denizde misafirperverlik. Seni yalnızca bir tekneye ulaştırmayı değil; ne bekleyeceğini bildiğin, sorularına yanıt bulduğun ve kendini rahat hissettiğin bir gün geçirmeni önemsiyoruz."
+      },
+      "howCaptainsBoatsVerified": {
+        "q": "Kaptanlar ve tekneler nasıl doğrulanıyor?",
+        "a": "Kaptanlar ilan yayınlanmadan önce ruhsat ve sigorta gibi tekne belgelerini AhoyBoat’a yükler. İlanlar ekibimiz tarafından incelendikten sonra yayına alınır."
+      },
+      "whatCanIDo": {
+        "q": "AhoyBoat’ta neler yapabilirim?",
+        "a": "İki yol var: Bir tekne kiralayıp kendi planını oluşturabilir ya da önceden hazırlanmış bir deneyime katılabilirsin. Hangisinin sana uyduğuna o günkü isteğin karar versin."
+      },
+      "doINeedKnow": {
+        "q": "Denizcilik bilmem gerekiyor mu?",
+        "a": "Hayır. Kaptanlı teknelerde seyir kaptanın işi. Denizle yeni tanışıyorsan Deniz Rehberi’ndeki yazılarla başlayabilir, aklına takılanı kaptana sorabilirsin."
+      },
+      "iHaveBoatRun": {
+        "q": "Teknem ya da düzenlediğim bir deneyim var. Nasıl katılırım?",
+        "a": "Kaptan Paneli’nde ücretsiz hesabını açıp ilanını oluşturabilirsin. İlanın, ekibimiz inceledikten sonra yayına girer."
+      }
+    },
+    "twoMastedGuletAnchor": "Ufka uzanan durgun mavi denizde demirli iki direkli bir gulet",
+    "bringing": "Denizle aradaki",
+    "closerSea": "mesafeyi kısaltıyoruz.",
+    "headingOutSeaStill": "Denize açılmak çoğu insana hâlâ uzak görünüyor. AhoyBoat bu algıyı değiştirmek, denizi gündelik hayatın doğal bir parçası yapmak için var.",
+    "whatDoWeWant": "Neyi değiştirmek istiyoruz?",
+    "seaHospitalityHospitalitySea": "Sea Hospitality: denizde misafirperverlik",
+    "goodHostThinksAbout": "İyi bir ev sahibi, misafirini daha kapıya gelmeden düşünür.",
+    "weTryDoSame": "Biz de öyle yapmaya çalışıyoruz: tekneni seçerken, yola çıkarken ve karaya döndüğünde kendini evinde hisset istiyoruz.",
+    "searchBoats": "Tekne ara",
+    "momentsFromSea": "Denizden kareler",
+    "motorboatSpeedingAlongBosphorus": "Boğaz’da hızla ilerleyen bir motorlu tekne",
+    "friendsSittingBowSailboat": "Yelkenlinin pruvasında oturup kıyıyı izleyen arkadaşlar",
+    "deckSailboatSunsetGuests": "Gün batımında bir yelkenlinin güvertesi ve pruvada oturan misafirler",
+    "whatDoWeBelieve": "Neye inanıyoruz?",
+    "weHostsTogether": "Ev sahipliğini<br></br>birlikte yapıyoruz",
+    "captainsBoatOwnersExperience": "Kaptanlar, tekne sahipleri ve deneyim organizatörleri bu ekosistemin diğer yarısı. İşlerini tek yerden yönetebilmeleri için Kaptan Paneli’ni geliştiriyoruz.",
+    "listBoat": "Tekneni listele",
+    "captainPanel": "Kaptan Paneli",
+    "frequentlyAskedQuestions": "Sık sorulan sorular",
+    "doHaveAnotherQuestion": "Başka bir sorun mu var?",
+    "writeWhatsapp": "WhatsApp’tan yaz",
+    "ahoyboatPhoneSearchingBoat": "AhoyBoat telefonda: ana sayfada tekne aranıyor, İstanbul’daki tekneler listeleniyor ve bir teknenin ilan sayfası açılıyor"
+  },
+  "why": {
+    "metaTitle": "Neden AhoyBoat? — Tekne kiralama ve deniz deneyimleri",
+    "metaDescription": "İncelenmiş ilanlar, baştan belli koşullar, kişiselleştirilebilir rezervasyon ve indirim ya da cashback seçeneği: AhoyBoat’u tercih etmen için somut nedenler.",
+    "facts": {
+      "respectSea": {
+        "lead": "Denize saygı",
+        "text": "kıyıları ve deniz yaşamını gözeten bir yaklaşım."
+      },
+      "differentBoats": {
+        "lead": "Farklı tekneler",
+        "text": "motoryat, yelkenli, gulet ve katamaran."
+      },
+      "n10Cashback": {
+        "lead": "%10 cashback",
+        "text": "ya da anında %4 indirim."
+      },
+      "n247Support": {
+        "lead": "7/24 destek",
+        "text": "telefon ve WhatsApp ile."
+      }
+    },
+    "values": {
+      "reviewedListings": {
+        "title": "İncelenmiş ilanlar",
+        "text": "Kaptanlar tekne belgelerini yükler; ilanlar ekibimiz inceledikten sonra yayına girer."
+      },
+      "termsClearFromStart": {
+        "title": "Baştan belli koşullar",
+        "text": "Fiyata dahil olanları, tekne kurallarını ve iptal politikasını talep göndermeden önce görürsün."
+      },
+      "boatsExperiences": {
+        "title": "Tekne de var, deneyim de",
+        "text": "İster tekneni kirala ister hazır bir tura, atölyeye ya da etkinliğe katıl."
+      },
+      "directContactCaptain": {
+        "title": "Kaptanla doğrudan iletişim",
+        "text": "Sorunu rezervasyondan önce kaptana yazar, yanıtı Mesajlar sayfandan takip edersin."
+      }
+    },
+    "colourfulSailboatsAroundSmall": "Ormanlı dağların önünde, küçük bir adanın çevresinde seyreden rengârenk yelkenliler",
+    "easyChoose": "Seçmesi kolay,",
+    "clearTerms": "koşulları açık.",
+    "compareDifferentBoatsExperiences": "Farklı tekne ve deneyim seçeneklerini karşılaştır, planını kendine göre düzenle, rezervasyonunu ne bekleyeceğini bilerek yap.",
+    "whatDoWeDo": "Neyi farklı yapıyoruz?",
+    "fourReasonsChooseAhoyboat": "AhoyBoat’u seçmen için dört neden",
+    "concreteDifferencesThatMake": "Aramaya başladığın andan rezervasyonuna kadar işini kolaylaştıran somut farklar.",
+    "woodenGuletSailingHorizon": "Açık denizde, ufukta seyreden ahşap bir gulet",
+    "bookingsCanTailor": "Kişiselleştirilebilir rezervasyon",
+    "makePlan": "Planı sen yaparsın",
+    "chooseDateDurationNumber": "Tarihini, süreni ve kişi sayını seç. Teknede sunuluyorsa menü, paket ve ek hizmetleri rezervasyonuna ekle; gün senin istediğin gibi şekillensin.",
+    "paymentBenefitsHighlights": "Ödeme, avantajlar ve öne çıkanlar",
+    "sendingBookingRequestFree": "Rezervasyon talebi göndermek ücretsizdir. Tekne kiralarken ödeme, kaptan talebini onayladıktan sonra alınır. “Anında rezervasyon” etiketli teknelerde onay beklemezsin.",
+    "alsoChooseBenefit4": "Avantajını da sen seçersin: ister bugünkü rezervasyonunda %4 indirim, ister bir sonrakinde kullanmak üzere %10 cashback. Tekne kiralamaları da deneyimler de sisteme dahildir.",
+    "ahoyboatTeam": "— AhoyBoat ekibi",
+    "highlights": "Öne çıkanlar",
+    "twoShoresSea": "Denizin iki yakası",
+    "guests": "Misafirler için",
+    "findBoatThatSuits": "Sana uyan tekneyi bul.",
+    "compareAskCaptainSend": "Karşılaştır, kaptana sor, talebini gönder.",
+    "exploreBoats": "Tekneleri keşfet",
+    "captains": "Kaptanlar için",
+    "listBoatRunWork": "Tekneni listele, işini tek yerden yönet.",
+    "listingsCalendarRequestsMessages": "İlan, takvim, talep ve mesajlar aynı panelde.",
+    "goCaptainPanel": "Kaptan paneline git",
+    "whereWouldLikeStart": "Nereden başlamak istersin?",
+    "seeBoats": "Tekneleri gör",
+    "also": "Ayrıca:",
+    "seeAllBoats": "Tüm tekneleri gör",
+    "getTouch": "Bize ulaş",
+    "ifThereAnythingWant": "Karar vermeden önce sormak istediğin bir şey varsa ekibimiz yardımcı olur.",
+    "callCentre": "Çağrı merkezi",
+    "whatsappSupportLine": "WhatsApp destek hattı",
+    "captainCreateListing": "Kaptan mısın? <b>İlanını oluştur</b>",
+    "ahoyboatComHomePage": "ahoyboat.com ana sayfası, telefondan görünüm"
+  },
+  "giftCard": {
+    "metaTitle": "Hediye kartı — AhoyBoat",
+    "metaDescription": "Sevdiğin birine denizde geçireceği bir gün hediye et. Tutarı seç, mesajını yaz; ödeme adımını ve kart kodunu AhoyBoat ekibi e-postayla iletir.",
+    "benefits": {
+      "boatExperience": {
+        "title": "Tekne ya da deneyim",
+        "text": "Kart AhoyBoat’taki tekne kiralamalarında ve deniz deneyimlerinde geçerli. Nasıl kullanacağına kartı alan karar verir."
+      },
+      "personalMessage": {
+        "title": "Kişisel mesajınla",
+        "text": "Yazdığın mesaj kartla birlikte iletilir. Alıcının e-postasını yazmazsan kart kodunu sana göndeririz, sen verirsin."
+      },
+      "recipientChoosesDate": {
+        "title": "Tarihi alıcı seçer",
+        "text": "Doğum günü, yıl dönümü ya da sadece bir teşekkür: kart elindeyken uygun günü kendisi belirler."
+      }
+    },
+    "faq": {
+      "howDoIPay": {
+        "q": "Ödemeyi nasıl yapacağım?",
+        "a": "Şu an siteden ödeme alınmıyor. Talebini gönderdikten sonra AhoyBoat ekibi ödeme adımını e-postayla iletir; ödeme tamamlanmadan kart kodu oluşturulmaz."
+      },
+      "whoReceivesCardCode": {
+        "q": "Kart kodu kime ve ne zaman gönderilir?",
+        "a": "Ödeme tamamlandıktan sonra gönderilir. Alıcının e-postasını yazdıysan ona, yazmadıysan sana iletilir."
+      },
+      "whichAmountsCanI": {
+        "q": "Hangi tutarları seçebilirim?",
+        "a": "500, 1.000, 1.500, 2.000 ya da 2.500 TL’yi seçebilir veya 250 TL ile 50.000 TL arasında istediğin tutarı yazabilirsin."
+      },
+      "doIHaveChoose": {
+        "q": "Belirli bir tekne ya da deneyim seçmem gerekiyor mu?",
+        "a": "Hayır. Kart bir tutar taşır; tekneyi, rotayı ve günü kartı alan kişi kendisi seçer."
+      },
+      "howDoIUse": {
+        "q": "Kartı nasıl kullanırım?",
+        "a": "Kartın nasıl kullanılacağı ve geçerlilik koşulları kart koduyla birlikte e-postada yazar. Sorunda destek ekibimize yazabilirsin."
+      }
+    },
+    "giveAhoyboatGiftCard": "Bir AhoyBoat hediye kartı hediye et",
+    "givePeopleLoveSome": "Sevdiklerine zaman hediye et: bir tekne mi, bir deneyim mi, hangi gün mü? Kararı onlar versin.",
+    "giftCardRequest": "Hediye kartı talebi",
+    "thoughtfulGiftFewSteps": "Düşünülmüş bir hediye, birkaç adımda",
+    "doHaveQuestion": "Aklına takılan bir şey mi var?",
+    "amountMustBeBetween": "Tutar {MIN} ile {MAX} arasında olmalı.",
+    "chooseEnterAmount": "Bir tutar seç ya da yaz.",
+    "enterRecipientsName": "Alıcının adını yaz.",
+    "checkRecipientsEmailAddress": "Alıcının e-posta adresini kontrol et.",
+    "enterName": "Adını yaz.",
+    "checkEmailAddressWe": "E-posta adresini kontrol et; ödeme bilgilerini buraya göndereceğiz.",
+    "requestCouldNotBe": "Talebin gönderilemedi. Lütfen biraz sonra tekrar dene.",
+    "weHaveReceivedRequest": "Talebin bize ulaştı",
+    "noCardCodeCreated": "Ödeme tamamlanmadan kart kodu oluşturulmaz. Siteden herhangi bir ödeme alınmadı.",
+    "requestAnotherCard": "Yeni bir kart iste",
+    "whichDesignDoLike": "Hangi tasarımı beğendin?",
+    "chooseGiftCardAmount": "Hediye kartının tutarını seç:",
+    "n": "veya",
+    "chooseOwnAmount": "TUTARI SEN BELİRLE…",
+    "enterAnotherAmountTl": "Başka bir tutar yaz (TL)",
+    "whoGift": "Kime hediye ediyorsun?",
+    "recipientsName": "Alıcının adı",
+    "recipientsEmailOptional": "Alıcının e-postası (isteğe bağlı)",
+    "ifLeaveRecipientsEmail": "Alıcının e-postasını boş bırakırsan kart kodunu sana göndeririz; dilediğin gibi iletirsin.",
+    "addPersonalMessageOptional": "Kişisel bir mesaj ekle (isteğe bağlı)",
+    "details": "Senin bilgilerin",
+    "name": "Adın",
+    "email": "E-postan",
+    "phoneOptional": "Telefon (isteğe bağlı)",
+    "preview": "Ön izleme",
+    "sendRequest": "Talep gönder",
+    "noPaymentTakenSite": "Şu an siteden ödeme alınmıyor. Talebinden sonra ödeme adımını ve kart kodunu AhoyBoat ekibi e-postayla iletir.",
+    "close": "Kapat",
+    "ahoyboatGiftCard": "AhoyBoat Hediye Kartı",
+    "daySeaWaiting": "Denizde geçecek bir gün senin için hazır",
+    "thisCardValidBoat": "Bu kart AhoyBoat’taki <b>tekne kiralamalarında ve deniz deneyimlerinde</b> geçerlidir.",
+    "cardCodeTermsUse": "Kart kodu ve kullanım koşulları ödeme tamamlandığında e-postayla iletilir. İyi seyirler!",
+    "cardValue": "Kart değeri",
+    "codeCreatedAfterPayment": "Kod ödemeden sonra oluşturulur.",
+    "lovelySurprise": "{to}, güzel bir sürpriz!",
+    "lovelySurprise2": "Güzel bir sürpriz!",
+    "canBookAnyBoat": "AhoyBoat’ta dilediğin tekne ya da deniz deneyimi için rezervasyon yapabilirsin.",
+    "designs": {
+      "koylar": "Koylar",
+      "gun-batimi": "Gün batımı",
+      "bogaz": "Boğaz",
+      "turkuaz": "AhoyBoat turkuaz"
+    },
+    "done": "{amount} tutarındaki hediye kartı talebini aldık{reference}. Ödeme adımını ve kart kodunu <strong>{email}</strong> adresine e-postayla ileteceğiz.",
+    "doneReference": " (talep no {reference})"
+  },
+  "contact": {
+    "metaTitle": "İletişim — AhoyBoat",
+    "metaDescription": "AhoyBoat destek ekibine telefon, WhatsApp ya da e-postayla ulaş; rezervasyon, ödeme ve tekne sorularında yardımcı olalım.",
+    "channels": {
+      "callCentre": {
+        "title": "Çağrı merkezi",
+        "text": "Rezervasyon ve ödeme sorularında en hızlı yol."
+      },
+      "ifPreferWriteCan": {
+        "text": "Yazışarak ilerlemek istersen; fotoğraf ve belge de gönderebilirsin."
+      },
+      "email": {
+        "title": "E-posta",
+        "text": "Ayrıntılı konular ve yazılı kayıt istediğin durumlar için."
+      }
+    },
+    "topics": {
+      "myBookings": {
+        "title": "Rezervasyonlarım",
+        "text": "Taleplerinin durumu, tarih ve kişi sayısı değişiklikleri."
+      },
+      "cashbackProgramme": {
+        "title": "Cashback programı",
+        "text": "İndirim ya da cashback seçeneği, oranlar ve kullanım."
+      },
+      "giftCard": {
+        "title": "Hediye kartı",
+        "text": "Tutarlar, talep süreci ve kart kodunun iletilmesi.",
+        "label": "Hediye kartı"
+      },
+      "iWantListMy": {
+        "title": "Teknemi listelemek istiyorum",
+        "text": "Kaptan paneli, ilan oluşturma ve onay süreci."
+      },
+      "privacyDataProtection": {
+        "title": "Gizlilik ve KVKK",
+        "text": "Verilerinin nasıl işlendiği ve hakların."
+      },
+      "booking": {
+        "label": "Rezervasyon"
+      },
+      "paymentRefund": {
+        "label": "Ödeme ve iade"
+      },
+      "boatOwnerCaptain": {
+        "label": "Tekne sahibi / kaptan"
+      },
+      "other": {
+        "label": "Diğer"
+      }
+    },
+    "helloHowCanWe": "Merhaba, nasıl yardımcı olabiliriz?",
+    "bookingPaymentBoatExperience": "Rezervasyon, ödeme, tekne, deneyim ya da başka bir konu: sana uyan kanalı seç, birlikte bakalım.",
+    "contactChannels": "İletişim kanalları",
+    "writeUs": "Bize yaz",
+    "messageReachesOurSupport": "Mesajın destek ekibimize bir talep olarak düşer; e-postanla sana döneriz.",
+    "ifAboutBookingBoat": "Rezervasyonla ilgiliyse tekne adı ve tarih",
+    "ifAboutPaymentTransaction": "Ödemeyle ilgiliyse işlem tarihi ve tutar",
+    "ifCaptainNameListing": "Kaptansan ilanının adı",
+    "frequentlyVisitedTopics": "Sık ziyaret edilen konular",
+    "emergencySeaCall112": "Denizde acil bir durumda önce <b>112</b>’yi ara; sonra bize haber ver.",
+    "enterName": "Adını yaz.",
+    "checkEmailAddressWe": "E-posta adresini kontrol et; sana buradan döneceğiz.",
+    "chooseTopic": "Bir konu seç.",
+    "writeMessageLittleMore": "Mesajını biraz daha ayrıntılı yaz (en az 10 karakter).",
+    "messageCouldNotBe": "Mesajın gönderilemedi. Lütfen biraz sonra tekrar dene.",
+    "weHaveReceivedMessage": "Mesajın bize ulaştı",
+    "weWillReplyAs": "<strong>{email}</strong> adresine en kısa sürede dönüş yapacağız.",
+    "requestNumber": "Talep numaran {reference}.",
+    "writeNewMessage": "Yeni mesaj yaz",
+    "fullName": "Ad soyad",
+    "email": "E-posta",
+    "phoneOptional": "Telefon <em>(isteğe bağlı)</em>",
+    "topic": "Konu",
+    "choose": "Seç",
+    "message": "Mesajın",
+    "ifAboutBookingInclude": "Rezervasyonla ilgiliyse tekne adını ve tarihi de yazarsan daha hızlı yardımcı oluruz.",
+    "receiveReplyByEmail": "Yanıtı e-postanla alırsın. Talebin ekibimizin önüne bir destek kaydı olarak düşer; telefon numaranı yazarsan gerekirse seni ararız.",
+    "send": "Gönder"
+  },
+  "appPage": {
+    "metaTitle": "AhoyBoat uygulaması — Çok yakında",
+    "metaDescription": "AhoyBoat mobil uygulaması iPhone ve Android için hazırlanıyor: tekneler, deneyimler, mesajların ve cashback bakiyen tek uygulamada.",
+    "comingSoon": "Çok yakında",
+    "todayMakeSeaPlan": "Bugün planın<b>deniz olsun.</b>",
+    "boats": "Tekneler",
+    "experiences": "Deneyimler",
+    "place": "Yer",
+    "chooseDay": "Gün seç",
+    "date": "Tarih",
+    "searchBoats": "Tekne ara",
+    "boatOptions": "Tekne seçenekleri",
+    "motorYacht": "Motoryat",
+    "gulet": "Gulet",
+    "motorYachtIstanbul": "Motoryat · İstanbul",
+    "privateBoatCaptainBosphorus": "Boğaz’da kaptanlı özel tekne",
+    "captain": "Kaptanlı",
+    "instantApproval": "Anında onay",
+    "saturday": "Cumartesi",
+    "n6People": "6 kişi",
+    "guests": "Misafir",
+    "up10Cashback": "%10’a varan cashback",
+    "bookNow": "Rezervasyon yap",
+    "seaEcosystemComingPocket": "Deniz ekosistemi<span>cebine geliyor.</span>",
+    "ahoyboatAppItsWay": "AhoyBoat uygulaması iPhone ve Android için hazırlanıyor. Tekneni kiralamak, bir deneyime katılmak ve kaptanınla yazışmak için tek bir uygulama yetecek.",
+    "untilAppArrivesFind": "Uygulama gelene kadar web sitemizdeyiz: <link>Tekneleri keşfet</link>",
+    "continueWeb": "Web’den devam et",
+    "noNeedWait": "Beklemene gerek yok.",
+    "boatsExperiencesAlreadyOur": "Tekneler ve deneyimler şimdiden web sitemizde. Bugünün planını buradan yapabilirsin.",
+    "exploreBoats": "Tekneleri keşfet",
+    "browseExperiences": "Deneyimlere göz at",
+    "signUpCouldNot": "Kayıt alınamadı. Lütfen biraz sonra tekrar dene.",
+    "thankWeWillLet": "Teşekkürler, haber vereceğiz.",
+    "letUsTellWhen": "Uygulama çıkınca haber verelim",
+    "whenAppPublishedApp": "Uygulama App Store ve Google Play’de yayınlandığında e-postanla ilk sen öğreneceksin.",
+    "leaveEmailAddressWe": "E-posta adresini bırak; uygulama yayınlanınca tek bir e-postayla haber verelim. Spam yok.",
+    "emailAddress": "E-posta adresin",
+    "notifyMe": "Haber ver"
+  },
+  "affiliate": {
+    "metaTitle": "Tanıtım Ortaklığı — AhoyBoat",
+    "metaDescription": "İçerik üreticileri, blog yazarları ve şirketler için AhoyBoat tanıtım ortaklığı. Ücretsiz kaydol, denizi takipçilerinle paylaş, birlikte kazanalım.",
+    "audience": {
+      "contentCreators": {
+        "title": "İçerik üreticileri",
+        "text": "Instagram, YouTube ya da TikTok’ta gezi, şehir ve deniz paylaşıyorsan."
+      },
+      "blogsWebsites": {
+        "title": "Blog ve siteler",
+        "text": "Yazılarında rota, tatil ya da İstanbul önerileri veriyorsan."
+      },
+      "companies": {
+        "title": "Şirketler",
+        "text": "Misafirlerine, çalışanlarına ya da topluluğuna denizi önermek istiyorsan."
+      }
+    },
+    "steps": {
+      "signUp": {
+        "title": "Kaydol",
+        "text": "Formu doldur, kanalının adresini ekle."
+      },
+      "letUsTalkAbout": {
+        "title": "Koşulları konuşalım",
+        "text": "Ekibimiz kanalına bakar; oranı, takip yöntemini ve ödeme günlerini yazılı iletir."
+      },
+      "tellOwnWords": {
+        "title": "Kendi dilinle anlat",
+        "text": "Beğendiğin tekneyi, deneyimi ya da rotayı takipçilerinle paylaş."
+      },
+      "letUsEarnTogether": {
+        "title": "Birlikte kazanalım",
+        "text": "Kazancın, baştan anlaştığımız koşullara göre hesaplanır."
+      }
+    },
+    "share": {
+      "afternoon": {
+        "title1": "Boğaz’da",
+        "title2": "bir öğleden sonra",
+        "cta": "Tekneler"
+      },
+      "new": {
+        "title1": "Yeni bir",
+        "title2": "deneyim",
+        "cta": "Deneyimler"
+      },
+      "newRoute": {
+        "title1": "Haritada",
+        "title2": "yeni bir rota",
+        "cta": "Rotalar"
+      }
+    },
+    "faq": {
+      "whoCanBecomeAffiliate": {
+        "q": "Kimler tanıtım ortağı olabilir?",
+        "a": "İçerik üreticileri, blog ve site sahipleri, şirketler. Belirli bir takipçi sayısı şartı koymuyoruz; kanalının konusuna ve diline bakarız."
+      },
+      "howMuchDoI": {
+        "q": "Ne kadar kazanırım?",
+        "a": "Oran ve ödeme koşulları kanalına ve birlikte çalışma biçimimize göre belirlenir. Kaydından sonra ekibimiz bunları sana yazılı olarak iletir."
+      },
+      "doICommitAnything": {
+        "q": "Kaydolunca bir yükümlülük altına girer miyim?",
+        "a": "Hayır. Kayıt ücretsizdir ve bağlayıcı değildir. Koşulları gördükten sonra devam edip etmeyeceğine sen karar verirsin."
+      },
+      "doIHaveSay": {
+        "q": "Paylaşımlarımda iş birliği olduğunu belirtmeli miyim?",
+        "a": "Evet. Tanıtım içeren paylaşımlarında bunu takipçilerinin göreceği biçimde açıkça belirtmen gerekir."
+      }
+    },
+    "shareSeaLetUs": "Denizi anlat, <b>birlikte kazanalım.</b>",
+    "introduceAhoyboatFollowersReaders": "AhoyBoat’ı takipçilerinle, okurlarınla ya da misafirlerinle buluştur. Kaydol, koşulları birlikte belirleyelim.",
+    "ifHaveAudienceThat": "Denizi seven <b>bir kitlen varsa</b>",
+    "howDoWeWork": "Nasıl <b>ilerliyoruz?</b>",
+    "therePlentyShare": "Paylaşacak <b>çok şey var</b>",
+    "takeStorySea": "Hikâyeni denize taşı",
+    "signingUpFreeTell": "Kayıt ücretsiz. Kanalını tanıt, gerisini birlikte konuşalım.",
+    "signUp": "Kaydol",
+    "channels": {
+      "blogWebsite": {
+        "label": "Blog ya da site"
+      },
+      "company": {
+        "label": "Şirket"
+      },
+      "other": {
+        "label": "Diğer"
+      }
+    },
+    "enterName": "Adını yaz.",
+    "checkEmailAddressWe": "E-posta adresini kontrol et; sana buradan döneceğiz.",
+    "chooseWhereShareContent": "Nerede paylaşım yaptığını seç.",
+    "enterAddressProfileWebsite": "Profilinin ya da sitenin adresini yaz.",
+    "signUpCouldNot": "Kaydın gönderilemedi. Lütfen biraz sonra tekrar dene.",
+    "ahoyWeHaveReceived": "Ahoy! Kaydın bize ulaştı",
+    "ourTeamWillLook": "Ekibimiz kanalına bakıp çalışma koşullarını <strong>{email}</strong> adresine yazacak.",
+    "signUpNumber": "Kayıt numaran {reference}.",
+    "freeCommitNothingBefore": "Ücretsiz. Koşulları görmeden hiçbir şeye söz vermiş olmazsın.",
+    "fullName": "Ad soyad",
+    "email": "E-posta",
+    "whereDoShareContent": "Nerede paylaşıyorsun?",
+    "profileWebsiteAddress": "Profil ya da site adresi",
+    "usernameYourwebsiteCom": "@kullaniciadi ya da siteadresi.com",
+    "tellUsAboutYourself": "Kendinden bahset <em>(isteğe bağlı)</em>",
+    "becomeAffiliate": "Tanıtım ortağı ol",
+    "weUseDetailsOnly": "Bilgilerini yalnızca başvurunu değerlendirmek için kullanırız. <link>Gizlilik ve KVKK</link>"
+  },
+  "partner": {
+    "metaTitle": "Tekneni AhoyBoat’ta listele — AhoyBoat Partner",
+    "metaDescription": "Tekne sahipleri, kaptanlar ve deneyim organizatörleri için AhoyBoat: ilanını oluştur, yeni misafirlere ulaş; takvim, talep ve mesajlarını tek panelden yönet.",
+    "pillars": {
+      "reachNewGuests": {
+        "title": "Yeni misafirlere ulaş",
+        "text": "İlanın, denize açılmak isteyen misafirlerin arama sonuçlarında yer alır."
+      },
+      "runWorkFromOne": {
+        "title": "İşini tek yerden yönet",
+        "text": "Takvim, talepler ve mesajlar aynı panelde; müsaitliğini bir kez güncellemen yeterli."
+      },
+      "getStartedEasily": {
+        "title": "Kolayca başla",
+        "text": "Ücretsiz hesabını aç, ilanını adım adım oluştur; ekibimiz inceleyip yayına alsın."
+      }
+    },
+    "stats": {
+      "boatTypesCanList": {
+        "text": "tekne tipi listeleyebilirsin: yelkenli, motoryat, gulet ve katamaran."
+      },
+      "cancellationPoliciesChooseFrom": {
+        "text": "iptal politikası arasından seçersin: esnek, orta ya da katı."
+      },
+      "openAccountCaptainPanel": {
+        "text": "kaptan panelinde hesap açma ücreti."
+      }
+    },
+    "kinds": {
+      "boat": {
+        "title": "Tekne",
+        "text": "Yelkenli, motoryat, gulet ya da katamaranını saatlik, günlük ya da gecelik kiralamaya aç.",
+        "cta": "Tekne ilanı oluştur"
+      },
+      "experience": {
+        "title": "Deneyim",
+        "text": "Tur, atölye, dalış ya da sosyal etkinlik: düzenlediğin deneyimleri aynı hesaptan ayrı ilan olarak yayınla.",
+        "cta": "Deneyim ilanı oluştur"
+      }
+    },
+    "faq": {
+      "whatDoINeed": {
+        "q": "AhoyBoat’ta ilan vermek için neler gerekiyor?",
+        "a": "Kaptan panelinde hesabını oluşturman, tekneni fotoğrafları ve bilgileriyle tanıtman ve ruhsat, sigorta gibi belgelerini yüklemen yeterli. İlanın ekibimiz tarafından incelendikten sonra yayına alınır."
+      },
+      "whichBoatsCanI": {
+        "q": "Hangi tekneleri listeleyebilirim?",
+        "a": "Şu an yelkenli, motoryat, gulet ve katamaran ilanı oluşturabilirsin. Tur ve deneyimlerini de ayrı ilan olarak yayınlayabilirsin."
+      },
+      "whoSetsPrices": {
+        "q": "Fiyatları kim belirliyor?",
+        "a": "Sen. Saatlik, günlük ve gecelik gibi kiralama seçeneklerinden sana uyanları seçip fiyatlarını belirlersin; dilediğin zaman panelden güncelleyebilirsin."
+      },
+      "howDoBookingRequests": {
+        "q": "Rezervasyon talepleri bana nasıl ulaşıyor?",
+        "a": "Misafir tarih ve kişi sayısını seçip talep gönderir; talep kaptan panelindeki Rezervasyonlar ekranına düşer. Talebi onaylayabilir ya da istersen gerekçesini yazarak reddedebilirsin."
+      },
+      "howDoIClose": {
+        "q": "Müsait olmadığım günleri nasıl kapatırım?",
+        "a": "Takvim ekranından tarih aralığı seçip blokaj eklersin. Kapalı tarihler ilanında seçilemez, misafirler bu günler için talep gönderemez."
+      },
+      "doIChooseCancellation": {
+        "q": "İptal politikasını ben mi seçiyorum?",
+        "a": "Evet. Esnek, orta ve katı iptal politikalarından birini seçersin; seçtiğin politika ilanında misafirlere açıkça gösterilir."
+      }
+    },
+    "letUsGrowBusiness": "Denizdeki işini<br></br>birlikte büyütelim.",
+    "introduceBoatsExperiencesNew": "Teknelerini ve deneyimlerini AhoyBoat’ta yeni misafirlerle buluştur; takvimini, rezervasyon taleplerini ve mesajlarını tek panelden yönet.",
+    "freeAccount": "Ücretsiz hesap",
+    "openingAccountCaptainPanel": "Kaptan panelinde hesap açmak ücretsizdir.",
+    "price": "Fiyat sende",
+    "setPricesRules": "Fiyatlarını ve kurallarını sen belirlersin.",
+    "addBoat": "Tekneni ekle",
+    "howDoesWork": "Nasıl çalışır?",
+    "hostGuestsLetUs": "Misafirini sen ağırla.<br></br>Düzeni birlikte kuralım.",
+    "meetRightGuests": "Doğru misafirle<br></br>buluş",
+    "ahoyboatGuestsSearchBy": "Misafirler AhoyBoat’ta lokasyona, tekne tipine ve kişi sayısına göre arama yapar; ilanın bu aramalarda karşılarına çıkar.",
+    "appearSearchesAreaWhere": "Teknenin bulunduğu bölgedeki aramalarda yer al",
+    "seeBoats": "Tekneleri gör",
+    "offerHourlyDailyNightly": "Saatlik, günlük ya da gecelik kiralama seçenekleri sun",
+    "publishToursWorkshopsEvents": "Tur, atölye ve etkinliklerini de ayrı ilan olarak yayınla",
+    "seeExperiences": "Deneyimleri gör",
+    "popularRoutes": "Popüler rotalar",
+    "bookingsScreenAhoyboatCaptain": "AhoyBoat kaptan panelinde Rezervasyonlar ekranı: bekleyen talepler ve Onayla, Reddet butonları",
+    "everythingOnePanel": "Her şey<br></br>tek panelde",
+    "doNotNeedSeparate": "Rezervasyon talepleri, takvim ve misafir mesajları için ayrı ayrı araçlara ihtiyaç duymazsın.",
+    "approveDeclineRequestsFollow": "Talepleri onayla ya da reddet, durumlarını tek listede takip et",
+    "closeDatesNotAvailable": "Müsait olmadığın tarihleri takvimden kapat",
+    "messageGuestsSeeEarnings": "Misafirlerinle mesajlaş, kazançlarını ve ödeme durumlarını gör",
+    "setDiscountsDatesChoose": "Seçtiğin tarihler için indirim tanımla",
+    "goCaptainPanel": "Kaptan paneline git",
+    "liveFourSteps": "Dört adımda yayındasın",
+    "everyStepCaptainPanel": "Hesabını açmandan ilk talebini yanıtlamana kadar bütün adımlar Kaptan Paneli’nde.",
+    "knowSeaWeKnow": "Sen denizi bilirsin.<br></br>Biz teknolojiyi.",
+    "whatWouldLikeList": "Ne listelemek istersin?",
+    "manageBoatsExperiencesFrom": "Teknelerini ve deneyimlerini aynı hesaptan yönetirsin.",
+    "weHereWhenGet": "Takıldığın yerde<br></br>yanındayız.",
+    "ourTeamHereAnything": "İlanını oluştururken, belgelerini yüklerken ya da ilk talebini yanıtlarken aklına takılan her şey için ekibimiz burada. Çağrı merkezimizi ara ya da WhatsApp’tan yaz.",
+    "callCentre": "Çağrı merkezi",
+    "whatsappSupportLine": "WhatsApp destek hattı",
+    "frequentlyAskedQuestions": "Sık sorulan sorular",
+    "whatPeopleWantKnow": "İlan, fiyat ve rezervasyon süreci hakkında merak edilenler.",
+    "joinAhoyboatEcosystem": "AhoyBoat ekosistemine katıl",
+    "openingAccountFreeCreate": "Hesap açmak ücretsiz. İlanını birkaç adımda oluştur; ekibimiz inceleyip yayına alsın.",
+    "openFreeAccount": "Ücretsiz hesabını oluştur",
+    "alreadyHaveAccountSign": "Zaten hesabın var mı? Giriş yap",
+    "links": {
+      "howWorks": {
+        "label": "Nasıl çalışır"
+      },
+      "captainPanel": {
+        "label": "Kaptan paneli"
+      },
+      "questions": {
+        "label": "Sorular"
+      }
+    },
+    "pageSections": "Sayfa bölümleri",
+    "sign": "Giriş yap",
+    "steps": {
+      "createAccount": {
+        "tab": "Hesabını oluştur",
+        "title": "Hesabını oluştur",
+        "text": "Kaptan panelinde adın, e-postan ve bir şifreyle birkaç dakikada ücretsiz hesap açarsın. Ardından iletişim bilgilerini tamamlayıp ilk ilanına geçersin.",
+        "alt": "Kaptan panelinde “AhoyBoat kaptanı ol” kayıt formu"
+      },
+      "presentBoat": {
+        "tab": "Tekneni tanıt",
+        "title": "Tekneni tanıt",
+        "text": "İlan sihirbazı seni adım adım yönlendirir: kiralama modeli, tekne tipi, donanımlar, konum, fotoğraflar ve fiyatlar. Bilgilerin her adımda kaydedilir; istediğin zaman kaldığın yerden devam edersin.",
+        "alt": "İlan sihirbazının dört aşaması: tekne bilgileri, donanımlar, fotoğraf ve fiyatlar, belgeler"
+      },
+      "uploadDocuments": {
+        "tab": "Belgelerini yükle",
+        "title": "Belgelerini yükle",
+        "text": "Ruhsat ve sigorta gibi belgeleri yükleyip ilanını incelemeye gönderirsin. Ekibimiz kontrol eder; onaylandığında ilanın yayına girer, durumunu Teknelerim ekranında görürsün.",
+        "alt": "Teknelerim ekranında “İncelemede” ve “Yayında” durumundaki iki ilan"
+      },
+      "answerRequests": {
+        "tab": "Talepleri yanıtla",
+        "title": "Talepleri yanıtla",
+        "text": "Misafir talebi Rezervasyonlar ekranına düşer; tarihleri, kişi sayısını ve fiyatı görüp tek tıkla onaylar ya da reddedersin. Misafirlerinle mesajlaşır, takvimini güncel tutarsın.",
+        "alt": "Rezervasyonlar ekranında bekleyen bir talep ve Onayla, Reddet butonları"
+      }
+    },
+    "steps2": "Adımlar",
+    "step": "Adım {active} / {count}"
+  },
+  "owners": {
+    "metaTitle": "Tekne Sahipleri — Tekneni AhoyBoat’ta listele",
+    "metaDescription": "Tekneni AhoyBoat’ta ücretsiz hesapla listele. Fiyatını ve takvimini sen belirle, rezervasyon taleplerini ve misafir mesajlarını tek panelden yönet.",
+    "reasons": {
+      "showUpRightSearch": {
+        "title": "Doğru aramada karşısına çık",
+        "text": "Misafirler lokasyona, tekne tipine ve kişi sayısına göre arar. İlanın uygun aramalarda yer alır."
+      },
+      "setPrice": {
+        "title": "Fiyatı sen belirle",
+        "text": "Fiyatlarını dilediğin zaman güncelle, seçtiğin tarihlere indirim tanımla."
+      },
+      "haveFinalSay": {
+        "title": "Son söz sende",
+        "text": "Her talebi tarihi ve kişi sayısıyla görür, sana uyuyorsa onaylarsın."
+      },
+      "keepCalendarUpDate": {
+        "title": "Takvimin güncel kalsın",
+        "text": "Müsait olmadığın günleri kapat; o günler için talep gelmez."
+      },
+      "talkGuests": {
+        "title": "Misafirinle konuş",
+        "text": "Sorular, buluşma yeri ve son ayrıntılar panelindeki Mesajlar ekranında."
+      },
+      "addExperiencesToo": {
+        "title": "Deneyimlerini de ekle",
+        "text": "Tur, atölye ya da gün batımı gezisi. Aynı hesaptan ayrı ilan olarak yayınla."
+      }
+    },
+    "boats": {
+      "gulet": {
+        "name": "Gulet"
+      },
+      "sailboat": {
+        "name": "Yelkenli"
+      },
+      "catamaran": {
+        "name": "Katamaran"
+      },
+      "motorYacht": {
+        "name": "Motoryat"
+      },
+      "tourBoat": {
+        "name": "Gezi teknesi"
+      },
+      "rib": {
+        "name": "Şişme bot"
+      }
+    },
+    "steps": {
+      "openAccount": {
+        "title": "Hesabını aç",
+        "text": "Kaptan Paneli’nde ücretsiz hesabını oluştur."
+      },
+      "presentBoat": {
+        "title": "Tekneni tanıt",
+        "text": "Bölgeni seç; bilgilerini, fotoğraflarını ve fiyatlarını ekle."
+      },
+      "uploadDocuments": {
+        "title": "Belgelerini yükle",
+        "text": "Ruhsat ve sigorta gibi belgelerini ekle, ilanını incelemeye gönder."
+      },
+      "welcomeGuests": {
+        "title": "Misafirini karşıla",
+        "text": "Ekibimiz onayladığında ilanın yayına girer, talepler paneline düşer."
+      }
+    },
+    "faq": {
+      "doesCostAnythingOpen": {
+        "q": "Hesap açmak ücretli mi?",
+        "a": "Hayır, Kaptan Paneli’nde hesap açmak ücretsizdir. Komisyon, ödemeler ve sözleşmeyle ilgili koşulları destek ekibimizden öğrenebilirsin."
+      },
+      "whenDoesMyListing": {
+        "q": "İlanım ne zaman yayına girer?",
+        "a": "Ekibimiz bilgilerini, fotoğraflarını ve belgelerini inceler. İnceleme ortalama 24–48 saat sürer; bu sırada ilanını düzenlemeye devam edebilirsin."
+      },
+      "whichDocumentsDoI": {
+        "q": "Hangi belgeler gerekiyor?",
+        "a": "Teknenin ruhsatı ve sigortası gibi belgeler istenir. Hangilerini yükleyeceğini ilanını hazırlarken panelde görürsün."
+      },
+      "canIDeclineRequest": {
+        "q": "Bir talebi reddedebilir miyim?",
+        "a": "Evet. Her talebi onaylayabilir ya da reddedebilirsin; reddederken istersen gerekçeni yazarsın."
+      },
+      "whoDecidesCancellationPolicy": {
+        "q": "İptal politikasını kim belirliyor?",
+        "a": "Sen. Esnek, orta ve katı politikalardan birini seçersin; seçimin ilanında misafirlere gösterilir."
+      },
+      "canIAddMore": {
+        "q": "Birden fazla tekne ekleyebilir miyim?",
+        "a": "Evet. Tüm teknelerini ve deneyimlerini aynı hesapta, ayrı ilanlar olarak yönetirsin."
+      }
+    },
+    "boatReadyGuestsNext": "Teknen hazırsa, <b>sıra misafirinde.</b>",
+    "listBoatAhoyboatManage": "Tekneni AhoyBoat’ta listele; takvimini, taleplerini ve mesajlarını tek panelden yönet. Fiyat da son söz de sende.",
+    "addBoat": "Tekneni ekle",
+    "howDoesWork": "Nasıl işliyor?",
+    "alreadyHaveAccountSign": "Zaten hesabın var mı? <a>Giriş yap</a>",
+    "ahoyboatBoatOwners": "Tekne sahipleri için AhoyBoat",
+    "knowSeaLetUs": "Sen denizi bilirsin. <b>Gerisini kolaylaştıralım.</b>",
+    "whichBoatsCanList": "Hangi tekneyi <b>listeleyebilirsin?</b>",
+    "datesDecisionsHands": "Tarih de karar da <b>senin elinde.</b>",
+    "approveRequestCloseBusy": "Talebi onayla, dolu günlerini kapat. Kaptan Paneli’nde işler bu kadar sade.",
+    "openFreeAccount": "Ücretsiz hesap aç",
+    "outSeaFourSteps": "Dört adımda <b>denize açıl</b>",
+    "weHereWhenGet": "Takıldığın yerde yanındayız",
+    "askAnythingUnsureAbout": "İlanını hazırlarken ya da ilk talebini yanıtlarken aklına takılanı sor.",
+    "writeUs": "Bize yaz",
+    "helpCentre": "Yardım Merkezi",
+    "introduceBoatAhoyboat": "Tekneni AhoyBoat’la tanıştır",
+    "openingAccountFreeStart": "Hesap açmak ücretsiz. İlanına bugün başla, dilediğinde kaldığın yerden devam et.",
+    "days1": "Pzt",
+    "days2": "Sal",
+    "days3": "Çar",
+    "days4": "Per",
+    "days5": "Cum",
+    "days6": "Cmt",
+    "days7": "Paz",
+    "captainPanelSampleView": "Kaptan Paneli, örnek görünüm",
+    "sampleViewTapTry": "Örnek görünüm, dokunup dene",
+    "bookingRequest": "Rezervasyon talebi",
+    "awaitingReply": "Yanıtını bekliyor",
+    "approved": "Onaylandı",
+    "declined": "Reddedildi",
+    "saturday11July": "11 Temmuz Cumartesi",
+    "n6Guests": "6 misafir",
+    "approve": "Onayla",
+    "decline": "Reddet",
+    "startAgain": "Başa al",
+    "calendar": "Takvim",
+    "july": "Temmuz",
+    "open": "Açık",
+    "closed": "Kapalı",
+    "booked": "Dolu",
+    "demo": {
+      "dayBooked": "{d} Temmuz, dolu",
+      "dayClosed": "{d} Temmuz, kapalı",
+      "dayOpen": "{d} Temmuz, açık"
+    }
+  },
+  "ownerProfiles": {
+    "metaTitle": "Tekne Sahibi Profilleri — AhoyBoat",
+    "metaDescription": "Tekne sahiplerinin profillerini, filolarını ve rotalarını ülkeye ve şehre göre incele, karşılaştır.",
+    "sampleProfile": "Örnek profil",
+    "viewProfile": "Profili incele",
+    "searchNameCityRoute": "İsim, şehir ya da rota ara",
+    "searchBoatOwners": "Tekne sahibi ara",
+    "clearSearch": "Aramayı temizle",
+    "boatOwnerProfiles": "Tekne Sahibi Profilleri",
+    "otherSampleProfilesAvailable": "<b>{count} örnek profil</b> mevcut.",
+    "noResults": "Sonuç yok",
+    "filterByCountry": "Ülkeye göre süz",
+    "all": "Tümü",
+    "noBoatOwnerMatches": "Aramana uygun tekne sahibi bulunamadı",
+    "tryChoosingAnotherCountry": "Farklı bir ülke seçmeyi ya da aramayı temizlemeyi dene.",
+    "clearFilters": "Filtreleri temizle",
+    "boatOwners": "Tekne sahipleri için",
+    "doHaveBoatToo": "Senin de teknen mi var?",
+    "joinAhoyboatEcosystemList": "AhoyBoat ekosistemine katıl; teknelerini listele, rezervasyon taleplerini tek panelden yönet.",
+    "addBoat": "Tekneni ekle",
+    "boatOwnerNotFound": "Tekne sahibi bulunamadı — AhoyBoat",
+    "fleet": "Filo",
+    "offers": "Kampanyalar",
+    "luggage": "Bagaj",
+    "allBoatOwners": "Tüm tekne sahipleri",
+    "popularRoutes": "Popüler rotalar",
+    "seeBoats": "Tekneleri gör",
+    "searchBoats": "Tekne ara",
+    "boatsAhoyboat": "AhoyBoat’taki tekneler",
+    "checkAvailabilityChooseBoat": "Müsaitliğe bak, sana uygun tekneyi seç ve rezervasyon talebini gönder.",
+    "otherBoatOwners": "Diğer tekne sahipleri",
+    "ownerTitle": "{name} — Tekne Sahipleri | AhoyBoat",
+    "ownerDescription": "{name} ({city}, {country}) için rotaları, filo bilgilerini ve kampanyaları incele.",
+    "cityBoats": "{city} teknelerini gör",
+    "boatsFrom": "{city} çıkışlı tekneler"
+  },
+  "captains": {
+    "metaTitle": "Onaylı Kaptanlar — AhoyBoat",
+    "metaDescription": "AhoyBoat kaptanlarını tanı: deneyimleri, uzmanlıkları, tekneleri ve misafir yorumları tek yerde.",
+    "approvedCaptains": "Onaylı kaptanlar",
+    "getKnowHostSea": "Denizdeki ev sahibini<span>tanıyarak seç.</span>",
+    "goodDayStartsGood": "İyi bir gün, iyi bir ev sahibiyle başlar. Kaptanların deneyimine, teknelerine ve konuştuğu dillere bak; kiminle açılacağına sen karar ver.",
+    "boatRental": "Tekne kiralama",
+    "haveMetCaptainNow": "Kaptanını tanıdın, sıra teknede",
+    "exploreBoats": "Tekneleri keşfet",
+    "sorts": {
+      "highestRated": {
+        "label": "En yüksek puan"
+      },
+      "mostReviewed": {
+        "label": "En çok yorum"
+      },
+      "mostExperienced": {
+        "label": "En deneyimli"
+      }
+    },
+    "captains": "Kaptanlar",
+    "filterByArea": "Bölgeye göre süz",
+    "sort": "Sırala",
+    "superCaptain": "Süper Kaptan",
+    "rating": "Puan",
+    "experience": "Deneyim",
+    "noCaptainsThisArea": "Bu bölgede henüz kaptan yok.",
+    "captainNotFoundAhoyboat": "Kaptan bulunamadı — AhoyBoat",
+    "breadcrumb": "Sayfa yolu",
+    "home": "Ana sayfa",
+    "experience2": "deneyim",
+    "trips": "sefer",
+    "readReviews": "Yorumları oku",
+    "about": "Hakkında",
+    "certificates": "Belgeler",
+    "specialities": "Uzmanlık",
+    "languages": "Diller",
+    "boats": "Tekneleri",
+    "perNight": "gecelik",
+    "guestReviews": "Misafir yorumları",
+    "otherCaptains": "Diğer kaptanlar",
+    "allCaptains": "Tüm kaptanlar",
+    "regions": {
+      "all": "Tümü",
+      "aegean": "Ege",
+      "mediterranean": "Akdeniz"
+    },
+    "reviews": "{count, number} yorum",
+    "years": "{count} yıl",
+    "tripCount": "{count, number}+ sefer",
+    "ratings": "{count, number} değerlendirme",
+    "people": "{count} kişi",
+    "captainOf": "Kaptan · {port}, {region}",
+    "searchIn": "{place} tekne ara",
+    "allBoatsIn": "{place}ki tüm tekneler",
+    "profileTitle": "{name} — Kaptan Profili | AhoyBoat",
+    "profileDescription": "{name} · {title} · {port}. Deneyimi, tekneleri ve misafir yorumları."
+  },
+  "help": {
+    "ahoyboatHelpCentre": "{title} — AhoyBoat Yardım Merkezi",
+    "helpCentre": "Yardım Merkezi",
+    "captain": "Kaptan",
+    "guest": "Misafir",
+    "relatedTopics": "İlgili konular",
+    "metaTitle": "Yardım Merkezi — AhoyBoat",
+    "metaDescription": "Tekne kiralama, deneyimler, ödeme, iptal ve hesap işlemleri hakkında kısa ve açık yanıtlar.",
+    "ahoyWhereStuck": "Ahoy! Nerede takıldın?",
+    "more": "Daha fazlası",
+    "safety": "Güvenlik",
+    "howDoWeReview": "İlanları nasıl inceliyoruz, denizde nelere dikkat etmelisin?",
+    "cashbackProgramme": "Cashback programı",
+    "howDo4Discount": "%4 indirim ve %10 cashback seçeneği nasıl çalışır?",
+    "couldntFindWhatWere": "Aradığını bulamadın mı?",
+    "writeOurTeamLet": "Ekibimize yaz, birlikte çözelim.",
+    "writeWhatsapp": "WhatsApp’tan yaz",
+    "allWaysContactUs": "Tüm iletişim yolları",
+    "call": "ya da ara: <a>{display}</a>",
+    "paymentCancellationBooking": "Ödeme, iptal, takvim…",
+    "searchHelpArticles": "Yardım makalelerinde ara",
+    "search": "Ara",
+    "otherResults": "{count} sonuç",
+    "noResults": "Sonuç yok",
+    "thereNoArticleAbout": "Bununla ilgili bir makale yok. <link>Bize yaz</link>, birlikte bakalım.",
+    "tabs": {
+      "guest": {
+        "label": "Misafir",
+        "guides": {
+          "iAmRentingBoat": {
+            "label": "İlk kez tekne kiralıyorum"
+          },
+          "howDoesPaymentWork": {
+            "label": "Ödeme nasıl işler?"
+          },
+          "goingOutSeaSafely": {
+            "label": "Güvenle denize çıkmak"
+          }
+        }
+      },
+      "captainBoatOwner": {
+        "label": "Kaptan ve tekne sahibi",
+        "guides": {
+          "iAmCreatingMy": {
+            "label": "İlk ilanımı veriyorum"
+          },
+          "managingRequests": {
+            "label": "Talepleri yönetmek"
+          },
+          "calendarPrices": {
+            "label": "Takvim ve fiyatlar"
+          }
+        }
+      }
+    },
+    "whoHelp": "Kim için yardım?",
+    "listingRequestsPanel": "İlanın ve taleplerin panelde",
+    "manageCalendarPricesGuest": "Takvimini, fiyatlarını ve misafir mesajlarını Kaptan Paneli’nden yönet.",
+    "goCaptainPanel": "Kaptan Paneli’ne git",
+    "aboutBooking": "Bir rezervasyonla mı ilgili?",
+    "seeStatusRequestsWrite": "Taleplerinin durumunu gör ya da doğrudan kaptanına yaz.",
+    "myBookings": "Rezervasyonlarım",
+    "doHaveBooking": "Rezervasyonun mu var?",
+    "signSeeRequestsWrite": "Giriş yap; taleplerini gör ve kaptanına yaz.",
+    "signSignUp": "Giriş yap ya da üye ol",
+    "startHere": "Buradan başla",
+    "frequentlyAsked": "Sık sorulanlar",
+    "allTopics": "Tüm konular",
+    "signSeeBookingsWrite": "Rezervasyonlarını görmek ve kaptanına yazmak için giriş yap."
+  },
+  "routes": {
+    "routeMapAhoyboat": "{title} Rotası ve Haritası — AhoyBoat",
+    "helloIWouldLike": "Merhaba, \"{title}\" rotası için bilgi almak istiyorum.",
+    "allRoutes": "Tüm rotalar",
+    "departure": "Kalkış",
+    "duration": "Süre",
+    "distance": "Mesafe",
+    "aboutNauticalMiles": "Yaklaşık {miles} deniz mili",
+    "stops": "Duraklar",
+    "otherStops": "{count} durak",
+    "nearestAirport": "Yakın havalimanı",
+    "stopsRoute": "Rotanın durakları",
+    "wouldLikeAddThis": "Bu rotayı planına katmak ister misin?",
+    "routeSuggestionRentalLength": "{tip} Rota bir öneridir. Kiralama süresi ilana göre değişir; seyirde son kararı hava durumuna göre kaptan verir.",
+    "askWhatsapp": "WhatsApp’tan sor",
+    "otherRoutes": "Diğer rotalar",
+    "otherStops2": "{duration}, {count} durak",
+    "metaTitle": "Rota Haritaları: Durak Durak Tekne Rotaları — AhoyBoat",
+    "metaDescription": "İstanbul, Göcek, Fethiye, Bodrum, Marmaris ve Kekova için haritalı tekne rotaları: duraklar, süre ve yaklaşık mesafe.",
+    "routeMaps": "Rota Haritaları",
+    "ifDoNotKnow": "Nereden başlayacağını bilmiyorsan haritaya bak, durakları incele, fikir al. Rotalar öneridir; süre ve kalkış seçenekleri teknelerin ilanlarında yazar.",
+    "previousPhoto": "Önceki fotoğraf",
+    "nextPhoto": "Sonraki fotoğraf",
+    "nauticalMiles": "~{miles} deniz mili",
+    "otherMoreStops": "{more} durak daha",
+    "viewRoute": "Rotayı incele",
+    "viewRoute2": "{title} rotasını incele",
+    "lineDistancesApproximateNot": "Çizgi ve mesafeler yaklaşıktır, seyir için kullanılmaz.",
+    "day": "{day}. gün",
+    "day2": "{days}. gün",
+    "backWhereStarted": "Başladığın yere dönüş.",
+    "durations": {
+      "dayTrip": {
+        "label": "Günübirlik"
+      },
+      "n24Days": {
+        "label": "2–4 gün"
+      },
+      "n1Week": {
+        "label": "1 hafta"
+      }
+    },
+    "sorts": {
+      "recommended": {
+        "label": "Önerilen"
+      },
+      "shortestFirst": {
+        "label": "Kısadan uzuna"
+      },
+      "longestFirst": {
+        "label": "Uzundan kısaya"
+      }
+    },
+    "all": "Hepsi",
+    "filterRoutes": "Rotaları süz",
+    "area": "Bölge",
+    "interest": "İlgi alanı",
+    "sort": "Sırala",
+    "otherRoutes2": "{count} rota",
+    "noResults": "Sonuç yok",
+    "noRouteMatchesThese": "Bu seçimlere uyan bir rota yok",
+    "tryAnotherAreaDuration": "Başka bir bölge ya da süre dene.",
+    "clearFilters": "Filtreleri temizle",
+    "stop": "{i}. durak: {name}",
+    "openstreetmapContributors": "© OpenStreetMap katkıda bulunanlar",
+    "leg": "Sıradaki durağa {miles} deniz mili",
+    "placeBoats": "{place} teknelerini gör"
+  },
+  "locations": {
+    "metaTitle": "Popüler Lokasyonlar: Tekne Kiralama Bölgeleri — AhoyBoat",
+    "metaDescription": "Boğaz’ın iki yakası, Haliç, Marmara kıyısı, Ege ve Akdeniz. Tekne kiralayabileceğin yerleri bölge bölge gör, sana yakın olanı seç.",
+    "istanbulActions": {
+      "boats": {
+        "label": "Tekneler"
+      },
+      "experiences": {
+        "label": "Deneyimler"
+      }
+    },
+    "coastActions": {
+      "boats": {
+        "label": "Tekneler"
+      },
+      "routes": {
+        "label": "Rotalar"
+      }
+    },
+    "regions": {
+      "bosphorusEuropeanSide": {
+        "title": "Boğaz, Avrupa yakası",
+        "text": "Kabataş’tan Sarıyer’e"
+      },
+      "bosphorusAsianSide": {
+        "title": "Boğaz, Anadolu yakası",
+        "text": "Harem’den Beykoz’a"
+      },
+      "goldenHorn": {
+        "title": "Haliç",
+        "text": "Eminönü ve Karaköy’den Eyüpsultan’a"
+      },
+      "marmaraCoast": {
+        "title": "Marmara kıyısı",
+        "text": "Kadıköy’den Kartal’a, batıda Büyükçekmece"
+      },
+      "aegean": {
+        "title": "Ege",
+        "text": "Çeşme’den Marmaris’e"
+      },
+      "mediterranean": {
+        "title": "Akdeniz",
+        "text": "Göcek’ten Kemer’e"
+      }
+    },
+    "popularLocations": "Popüler Lokasyonlar",
+    "fewHoursBosphorusWeekend": "Boğaz’da birkaç saat ya da Göcek’te bir hafta sonu. Nereden denize açılmak istediğini seç.",
+    "allLocationsByArea": "Bölgelere göre tüm lokasyonlar",
+    "findAreaFirstThen": "Önce bölgeni bul, sonra sana en yakın kalkış noktasını seç.",
+    "otherLocations": "Diğer lokasyonlar",
+    "boats": "{count, number} tekne"
+  },
+  "siteMap": {
+    "metaTitle": "Site haritası — AhoyBoat",
+    "metaDescription": "AhoyBoat sitesindeki tüm sayfalar: tekne kiralama, deneyimler, bölgeler, deniz rehberi, kaptanlar ve hesap sayfaları.",
+    "sample": "Örnek",
+    "explore": "Keşfet",
+    "home": "Ana sayfa",
+    "boatRental": "Tekne kiralama",
+    "blueCruise": "Mavi yolculuk",
+    "experiences": "Deneyimler",
+    "popularLocations": "Popüler lokasyonlar",
+    "routeMaps": "Rota haritaları",
+    "boatRentalByArea": "Bölgelere göre tekne kiralama",
+    "boats": "Tekneler",
+    "allPublishedBoatListings": "Yayındaki tüm tekne ilanları",
+    "untitledBoat": "İsimsiz tekne",
+    "allExperiences": "Tüm deneyimler",
+    "whyAhoyboat": "Neden AhoyBoat",
+    "aboutUs": "Hakkımızda",
+    "contact": "İletişim",
+    "helpCentre": "Yardım Merkezi",
+    "careers": "Kariyer",
+    "affiliateProgramme": "Tanıtım ortaklığı",
+    "cashbackProgramme": "Cashback programı",
+    "giftCard": "Hediye kartı",
+    "inviteFriend": "Arkadaşını davet et",
+    "siteMap": "Site haritası",
+    "privacyPolicyDataProtection": "Gizlilik politikası ve KVKK",
+    "communitySeaGuide": "Topluluk ve deniz rehberi",
+    "sailorsForum": "Denizci forumu",
+    "seaGuide": "Deniz Rehberi",
+    "category": "Kategori",
+    "captains": "Kaptanlar",
+    "allCaptains": "Tüm kaptanlar",
+    "boatOwners": "Tekne sahipleri",
+    "ahoyboatBoatOwners": "Tekne sahipleri için AhoyBoat",
+    "boatOwnerProfiles": "Tekne sahibi profilleri",
+    "listBoatAhoyboat": "Teknesini AhoyBoat’ta listele",
+    "createCaptainAccount": "Kaptan hesabı oluştur",
+    "captainPanel": "Kaptan Paneli",
+    "myAccount": "Hesabım",
+    "afterSign": "Giriş yaptıktan sonra",
+    "wishlist": "Favoriler",
+    "messages": "Mesajlar",
+    "myBookings": "Rezervasyonlarım",
+    "personalDetails": "Kişisel bilgiler",
+    "signSecurity": "Giriş ve güvenlik",
+    "notifications": "Bildirimler",
+    "everyPageAhoyboatOne": "AhoyBoat’taki her sayfa<span>tek yerde.</span>",
+    "sections": "Bölümler",
+    "otherPages": "{count} sayfa",
+    "opensNewTab": "(yeni sekmede açılır)",
+    "haydarpasaPhotoAllieCaulfield": "Haydarpaşa fotoğrafı: <a>Allie_Caulfield</a>, <a2>CC BY 2.0</a2> (kırpıldı, renkleri düzenlendi)",
+    "rentalIn": "{place} tekne kiralama",
+    "boatCount": "{count} tekne"
+  },
+  "privacy": {
+    "metaTitle": "Gizlilik Politikası — AhoyBoat",
+    "metaDescription": "AhoyBoat’un hangi kişisel verileri hangi amaçla topladığı, kimlerle paylaştığı, ne kadar sakladığı ve KVKK ile GDPR kapsamındaki hakların.",
+    "updated": "Son güncelleme: {date}",
+    "otherLanguage": "English summary below",
+    "backHome": "← Ana sayfaya dön"
+  }
+}

@@ -1,6 +1,8 @@
 'use client'
 
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
+import { INTL_LOCALE, type Locale } from '@/i18n/config'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, ArrowUp, Loader2, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import type { GuestConversationDTO, GuestMessageDTO } from '@ahoy/shared'
@@ -14,24 +16,23 @@ const MAX_LEN = 2000
 const GROUP_GAP_MS = 5 * 60_000
 
 type Item =
-  | { kind: 'day'; key: string; label: string }
+  | { kind: 'day'; key: string; at: Date }
   | { kind: 'msg'; key: string; m: GuestMessageDTO; first: boolean; last: boolean }
 
-function dayLabel(d: Date): string {
+/** "Bugün", "Dün" ya da günün tarihi. */
+function dayLabel(d: Date, t: ReturnType<typeof useTranslations<'inbox'>>, locale: Locale): string {
   const today = new Date()
   const yesterday = new Date()
   yesterday.setDate(today.getDate() - 1)
-  if (d.toDateString() === today.toDateString()) return 'Bugün'
-  if (d.toDateString() === yesterday.toDateString()) return 'Dün'
-  return d.toLocaleDateString('tr-TR', {
+  if (d.toDateString() === today.toDateString()) return t('today')
+  if (d.toDateString() === yesterday.toDateString()) return t('yesterday')
+  return d.toLocaleDateString(INTL_LOCALE[locale], {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     ...(d.getFullYear() === today.getFullYear() ? {} : { year: 'numeric' }),
   })
 }
-
-const clock = (iso: string) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
 
 /** Gün ayraçları ve aynı kişiden art arda gelen mesaj grupları. */
 function buildItems(messages: GuestMessageDTO[]): Item[] {
@@ -41,7 +42,7 @@ function buildItems(messages: GuestMessageDTO[]): Item[] {
     const at = new Date(m.createdAt)
     const day = at.toDateString()
     if (day !== lastDay) {
-      items.push({ kind: 'day', key: `d-${day}`, label: dayLabel(at) })
+      items.push({ kind: 'day', key: `d-${day}`, at })
       lastDay = day
     }
     const prev = messages[i - 1]
@@ -79,6 +80,9 @@ export default function InboxThread({
   onBack,
   onActivity,
 }: Props) {
+  const t = useTranslations('inbox')
+  const bookingsT = useTranslations('bookings')
+  const locale = useLocale()
   const [data, setData] = useState<{ conversation: GuestConversationDTO; messages: GuestMessageDTO[] } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [text, setText] = useState('')
@@ -92,14 +96,15 @@ export default function InboxThread({
       setData(await fetchConversation(conversationId))
       setError(null)
     } catch (e) {
-      setError(e instanceof Error && e.message !== 'AUTH' ? e.message : 'Konuşma açılamadı. Sayfayı yenileyip tekrar dene.')
+      // API'nin açıklaması Türkçedir; öteki dilde genel mesaj gösterilir.
+      setError(locale === 'tr' && e instanceof Error && e.message !== 'AUTH' ? e.message : t('openError'))
     }
-  }, [conversationId])
+  }, [conversationId, locale, t])
 
   useEffect(() => {
     void load()
-    const t = window.setInterval(() => void load(), POLL_MS)
-    return () => window.clearInterval(t)
+    const timer = window.setInterval(() => void load(), POLL_MS)
+    return () => window.clearInterval(timer)
   }, [load])
 
   const messages = data?.messages
@@ -130,7 +135,7 @@ export default function InboxThread({
       setData(d => (d ? { ...d, messages: [...d.messages, msg] } : d))
       onActivity()
     } catch (e) {
-      setSendError(e instanceof Error && e.message !== 'AUTH' ? e.message : 'Mesaj gönderilemedi. Lütfen tekrar dene.')
+      setSendError(locale === 'tr' && e instanceof Error && e.message !== 'AUTH' ? e.message : t('sendError'))
     } finally {
       setSending(false)
     }
@@ -146,12 +151,12 @@ export default function InboxThread({
 
   const conv = conversation ?? data?.conversation ?? null
   const ref = conv?.booking ?? null
-  const status = ref ? bookingStatus(ref.status) : null
+  const status = ref ? bookingStatus(ref.status, bookingsT) : null
   const owner = boat?.owner ?? null
-  const title = conv?.boat?.name ?? boat?.model.title ?? 'Konuşma'
+  const title = conv?.boat?.name ?? boat?.model.title ?? t('thread')
   const subtitle = [
-    owner?.name ? `Kaptan: ${owner.name}` : null,
-    status && ref ? `${status.label} · ${formatRangeShort(ref.startDate, ref.endDate)}` : 'Rezervasyon öncesi soru',
+    owner?.name ? t('captain', { name: owner.name }) : null,
+    status && ref ? `${status.label} · ${formatRangeShort(ref.startDate, ref.endDate, locale)}` : t('beforeBooking'),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -160,7 +165,7 @@ export default function InboxThread({
   return (
     <div className="sh-ibt">
       <header className="sh-ibt-head">
-        <button type="button" className="sh-ib-icon sh-ibt-back" onClick={onBack} aria-label="Konuşmalara dön">
+        <button type="button" className="sh-ib-icon sh-ibt-back" onClick={onBack} aria-label={t('back')}>
           <ArrowLeft size={20} />
         </button>
         <span className="sh-ibt-ava" aria-hidden="true">
@@ -183,10 +188,10 @@ export default function InboxThread({
           className={`sh-ibt-details${detailsOpen ? ' is-on' : ''}`}
           onClick={onToggleDetails}
           aria-pressed={detailsOpen}
-          aria-label={detailsOpen ? 'Detayları gizle' : 'Detayları göster'}
+          aria-label={t(detailsOpen ? 'hideDetails' : 'showDetails')}
         >
           {detailsOpen ? <PanelRightClose size={18} strokeWidth={1.8} aria-hidden="true" /> : <PanelRightOpen size={18} strokeWidth={1.8} aria-hidden="true" />}
-          <span>Detaylar</span>
+          <span>{t('detailsButton')}</span>
         </button>
       </header>
 
@@ -195,17 +200,17 @@ export default function InboxThread({
           {error && !data && <p className="sh-ib-alert">{error}</p>}
           {!data && !error && (
             <p className="sh-ibt-loading">
-              <Loader2 size={18} className="sh-auth-spin" aria-hidden="true" /> Yükleniyor…
+              <Loader2 size={18} className="sh-auth-spin" aria-hidden="true" /> {t('loading')}
             </p>
           )}
           {data && data.messages.length === 0 && (
-            <p className="sh-ibt-sys">Henüz mesaj yok. Kaptana sorunu yazarak konuşmayı başlatabilirsin.</p>
+            <p className="sh-ibt-sys">{t('noMessages')}</p>
           )}
           {items.map(it => {
             if (it.kind === 'day') {
               return (
                 <div key={it.key} className="sh-ibt-day">
-                  <span>{it.label}</span>
+                  <span>{dayLabel(it.at, t, locale)}</span>
                 </div>
               )
             }
@@ -224,12 +229,12 @@ export default function InboxThread({
                 <div className="sh-ibt-msg-body">
                   {!mine && it.first && <span className="sh-ibt-msg-name">{m.senderName}</span>}
                   <p className="sh-ibt-bubble">{m.content}</p>
-                  {it.last && <time dateTime={m.createdAt}>{clock(m.createdAt)}</time>}
+                  {it.last && <time dateTime={m.createdAt}>{new Date(m.createdAt).toLocaleTimeString(INTL_LOCALE[locale], { hour: '2-digit', minute: '2-digit' })}</time>}
                 </div>
               </div>
             )
           })}
-          {awaitingReply && <p className="sh-ibt-sys">Mesajın kaptana iletildi. Yanıt geldiğinde burada görünecek.</p>}
+          {awaitingReply && <p className="sh-ibt-sys">{t('awaiting')}</p>}
         </div>
       </div>
 
@@ -255,14 +260,14 @@ export default function InboxThread({
             }}
             onKeyDown={onKeyDown}
             rows={1}
-            placeholder="Mesaj yaz"
-            aria-label="Mesaj yaz"
+            placeholder={t('write')}
+            aria-label={t('write')}
           />
-          <button type="submit" className="sh-ibt-send" disabled={!text.trim() || sending} aria-label="Gönder">
+          <button type="submit" className="sh-ibt-send" disabled={!text.trim() || sending} aria-label={t('send')}>
             {sending ? <Loader2 size={18} className="sh-auth-spin" /> : <ArrowUp size={19} strokeWidth={2.4} />}
           </button>
         </div>
-        {text.length > MAX_LEN - 200 && <small className="sh-ibt-count">{MAX_LEN - text.length} karakter kaldı</small>}
+        {text.length > MAX_LEN - 200 && <small className="sh-ibt-count">{t('left', { count: MAX_LEN - text.length })}</small>}
       </form>
     </div>
   )

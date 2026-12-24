@@ -1,22 +1,16 @@
-// Ana sayfa içerikleri — Figma tasarımındaki metin ve görseller.
+// Ana sayfa içerikleri: sıra, görsel ve adresler. Metinler messages/tr.json ve en.json → `home`; buradaki `key` oradaki anahtardır.
+// Yer adları (Bodrum, Bebek…) her dilde aynıdır ve aramada da kullanılır, bu yüzden burada durur.
 // Görseller Sanity'den gelir ("Ana sayfa görselleri"); burada yalnız yerlerinin adı yazar. Yer → sitedeki yedek dosya:
 // packages/shared/src/home-images.ts. Aşağıdaki fotoğraf kaynakları o yedek dosyalar içindir.
 
-/** Hero (tasarım "Hero B · bilet fiyatına denize çık"): metinler ve sekmeler. */
+/** Hero (tasarım "Hero B · bilet fiyatına denize çık"); metinler: home.heroB. Fiyat: en ucuz kişi başı gün batımı turu (lib/experienceFormat). */
 export const HERO = {
-  chip: "Şimdi İstanbul'da: Boğaz, Haliç, Adalar",
-  title: ['Bilet fiyatına', 'denize çık.'],
-  lede: 'Gün batımı turuna bir biletle başla, sonra kendi tekneni saatlik kirala. Denizde herkesin bütçesine göre bir şey var.',
-  trust: ['Sahada kontrol edilmiş tekneler', "Ödemen Ahoyboats'ta güvende", '7/24 destek'],
-  /** Fotoğraf kartı: en ucuz kişi başı gün batımı turunun fiyatı (lib/experienceFormat). */
-  ticket: { label: 'Deneyim', title: 'Gün batımı turu', href: '/deneyimler?tur=gun-batimi', img: '/home/auth-boat.webp' },
+  trust: ['checked', 'payment', 'support'],
+  ticket: { href: '/deneyimler?tur=gun-batimi', img: '/home/auth-boat.webp' },
 } as const
 
 /** Hero C (deneme): tam genişlik koy fotoğrafı, üstünde aynı sekmeli arama ve popüler rotalar. */
 export const HERO_C = {
-  chip: 'Ege ve Akdeniz kıyılarında',
-  title: ['Bugün', 'planın deniz olsun.'],
-  lede: 'Dilediğin tekneyi kiralayarak kendi planını oluştur veya senin için özenle hazırlanan deniz deneyimlerine katıl.',
   /**
    * Arka planda sırayla değişen fotoğraflar (2880 px, 1440 px retina ekranı karşılar).
    * İlki sayfayla yüklenir; diğerleri sonradan. pos: masaüstü kadrajı. Telefonda (≤860 px) her slaytın kendi
@@ -33,43 +27,35 @@ export const HERO_C = {
   ],
   /** Yalnız İstanbul (Hüsnü, 12-23); hepsi panelde yayında olan lokasyonlar; basınca arama kutusuna yazılır. */
   places: ['Ortaköy', 'Bebek', 'Üsküdar', 'Kadıköy', 'Sarıyer', 'Beykoz'],
-  trust: ['Doğrulanmış kaptanlar', 'Kaptan onaylamadan ödeme yok', '7/24 destek'],
 } as const
 
-export const HERO_TABS = [
-  { key: 'rental', label: 'Tekneler', search: 'Tekne ara', place: 'İstanbul' },
-  { key: 'experience', label: 'Deneyimler', search: 'Deneyim ara', place: 'İstanbul' },
-] as const
+export const HERO_TABS = ['rental', 'experience'] as const
 
-export type HeroTab = (typeof HERO_TABS)[number]['key']
+export type HeroTab = (typeof HERO_TABS)[number]
 
+/** city: aramaya giden ad (ilanlardaki yazılışıyla). */
 export const HERO_SUGGESTIONS = [
-  { label: 'İstanbul', sub: 'Boğaz, Haliç, Adalar' },
-  { label: 'Göcek', sub: 'Muğla, Türkiye' },
-  { label: 'Bodrum', sub: 'Muğla, Türkiye' },
-  { label: 'Marmaris', sub: 'Muğla, Türkiye' },
-  { label: 'Fethiye', sub: 'Muğla, Türkiye' },
-  { label: 'Kaş', sub: 'Antalya, Türkiye' },
-  { label: 'Çeşme', sub: 'İzmir, Türkiye' },
-]
+  { key: 'istanbul', city: 'İstanbul' },
+  { key: 'gocek', city: 'Göcek' },
+  { key: 'bodrum', city: 'Bodrum' },
+  { key: 'marmaris', city: 'Marmaris' },
+  { key: 'fethiye', city: 'Fethiye' },
+  { key: 'kas', city: 'Kaş' },
+  { key: 'cesme', city: 'Çeşme' },
+] as const
 
 export const PROMOS = [
   // Fotoğraflar (Pexels Lisansı, 1600 px): 17580433 Antalya'da koyda demirli yelkenli (drone, 90° çevrildi),
   // 32591534 Kelebekler Vadisi'nde tur teknesi ve yüzenler.
-  { image: 'promoBoats', title: ['Karaya bir süre', 'veda et.'], cta: 'Tekneleri listele', href: '/tekne-kiralama' },
+  { image: 'promoBoats', key: 'boats', href: '/tekne-kiralama' },
   // Pexels 5046354: yelkenlide kutlama yapan arkadaş grubu (Pexels lisansı) — 12-18, önceki Kelebekler Vadisi görseli yerine
-  { image: 'promoExperiences', title: ['Sosyal hayatı', 'suya indirdik.'], cta: 'Deneyimleri keşfet', href: '/deneyimler' },
+  { image: 'promoExperiences', key: 'experiences', href: '/deneyimler' },
   // Hüsnü'nün gönderdiği fotoğraf (12-22): teknenin pruvasından Boğaz köprüsü — önceki Göcek koyları görseli yerine
-  { image: 'promoLocations', title: ['Aynı şehir,', 'farklı manzara.'], cta: 'Lokasyonlara göz at', href: '/#lokasyonlar' },
+  { image: 'promoLocations', key: 'locations', href: '/#lokasyonlar' },
 ] as const
 
-/** Kampanya bandı (tanıtım kartlarının altında). Oran ve tarih yürürlükteki kampanyayla aynı olmalı. */
-export const DEAL = {
-  title: 'Senin için derlediğimiz avantajlı tekne fırsatları',
-  text: 'Zaman daralıyor. Sen de indirimlerden hemen yararlanmak için 7 Ekim öncesine kadar rezervasyonunu oluştur.',
-  cta: 'Şimdi oluştur',
-  href: '/tekne-kiralama',
-}
+/** Kampanya bandı (tanıtım kartlarının altında). Metin: home.deal; tarih yürürlükteki kampanyayla aynı olmalı. */
+export const DEAL_HREF = '/tekne-kiralama'
 
 /**
  * Ana sayfa "Tekne seçenekleri" kartları. Fotoğraflar tek tip: her tekne aynı turkuaz su zemininde, yukarıdan
@@ -77,34 +63,18 @@ export const DEAL = {
  * 13680386, gulet 33196774, katamaran 4784477, yelkenli 4600769 — zemin Pexels 4783700 (Pexels lisansı).
  */
 export const BOAT_TYPES = [
-  {
-    key: 'motoryacht', image: 'typeMotoryacht', title: 'Motoryat', meta: '850 tekne mevcut', href: '/tekne-kiralama?type=motoryacht',
-    back: 'Hızlı ve konforlu: kısa sürede koydan koya, geniş güneşlenme alanı ve kamaralarla.',
-    facts: ['Hız ve konfor bir arada', 'Günlük ve saatlik kiralama', 'Kalabalık gruplara uygun'],
-  },
-  {
-    key: 'gulet', image: 'typeGulet', title: 'Gulet', meta: '400 tekne mevcut', href: '/tekne-kiralama?type=gulet',
-    back: 'Geleneksel ahşap tekne: mavi yolculuğun klasiği, geniş güverte ve mürettebatlı seyir.',
-    facts: ['Mürettebatlı mavi yolculuk', 'Geniş güverte, çok kamara', 'Haftalık kiralama'],
-  },
-  {
-    key: 'catamaran', image: 'typeCatamaran', title: 'Katamaran', meta: '275 tekne mevcut', href: '/tekne-kiralama?type=catamaran',
-    back: 'Çift gövde, az yalpa: sakin seyir, geniş yaşam alanı ve sığ koylara girebilme.',
-    facts: ['Dengeli ve geniş', 'Aileler için rahat', 'Sığ koylara girebilir'],
-  },
-  {
-    key: 'sailboat', image: 'typeSailboat', title: 'Yelkenli', meta: '380 tekne mevcut', href: '/tekne-kiralama?type=sailboat',
-    back: 'Rüzgârla seyir: sessiz, sportif ve ekonomik; denizi hissetmek isteyenlere.',
-    facts: ['Rüzgârla sessiz seyir', 'Sportif ve ekonomik', 'Kaptanlı ya da kaptansız'],
-  },
+  { key: 'motoryacht', image: 'typeMotoryacht', href: '/tekne-kiralama?type=motoryacht' },
+  { key: 'gulet', image: 'typeGulet', href: '/tekne-kiralama?type=gulet' },
+  { key: 'catamaran', image: 'typeCatamaran', href: '/tekne-kiralama?type=catamaran' },
+  { key: 'sailboat', image: 'typeSailboat', href: '/tekne-kiralama?type=sailboat' },
 ] as const
 
 /** Fotoğraflar kullanıcıdan (2026-12-22). Kartlar aynı deneyimin örnek sayfasına gider (lib/content/sampleExperiences). */
 export const EXPERIENCES = [
-  { image: 'experienceSunset', title: 'Gün batımı turu', desc: 'Güneş köprünün ardında batarken sen güvertedesin.', href: '/deneyimler/ornek-bogaz-gun-batimi' },
-  { image: 'experienceYoga', title: 'Yoga workshopu', desc: 'Matını ser, nefesini Boğaz’ın ritmine bırak.', href: '/deneyimler/ornek-bogaz-yoga' },
-  { image: 'experienceProposal', title: 'Evlilik teklifi', desc: 'Çiçekler hazır, tekne yalnızca ikinizin. Sorması senden.', href: '/deneyimler/ornek-bogaz-evlilik-teklifi' },
-  { image: 'experienceCanoe', title: 'Kano dersi', desc: 'Küreğini al, ekibinle aynı ritmi yakala.', href: '/deneyimler/ornek-izmir-kano' },
+  { key: 'sunset', image: 'experienceSunset', href: '/deneyimler/ornek-bogaz-gun-batimi' },
+  { key: 'yoga', image: 'experienceYoga', href: '/deneyimler/ornek-bogaz-yoga' },
+  { key: 'proposal', image: 'experienceProposal', href: '/deneyimler/ornek-bogaz-evlilik-teklifi' },
+  { key: 'canoe', image: 'experienceCanoe', href: '/deneyimler/ornek-izmir-kano' },
 ] as const
 
 export interface HomeLocation {
@@ -131,20 +101,7 @@ export const LOCATIONS: HomeLocation[] = [
   { slug: 'kas', name: 'Kaş', region: 'Antalya, Türkiye', img: '/home/loc-kas.webp', thumbs: ['/home/loc-kas-t1.webp', '/home/loc-kas-t2.webp'], rentals: 212, experiences: 44 },
 ]
 
-export const PLAN_STEPS = [
-  {
-    title: 'Deniz Ekosistemi',
-    desc: 'Denizle buluşmanın tek bir yolu yok. Bazen kendine, bazen sevdiklerine zaman ayırmak istersin. Aradığını bulman için ekosistemimizi gayretle geliştiriyoruz.',
-  },
-  {
-    title: 'Denizin Ev Sahibi',
-    desc: 'Misafirperverliğin denizde de bir karşılığı vardır. Bizim için mesele yalnızca denize açılman değil, orada nasıl hissettiğin. Denizle her buluşmanda kendini evinde hissetmeni istiyoruz.',
-  },
-  {
-    title: 'Herkes İçin Bir Deniz',
-    desc: 'Denizin bir ayrıcalık değil, hayatın bir parçası olduğuna inanıyoruz. Farklı zevklere, bütçelere ve beklentilere hitap eden seçeneklerle denizi herkes için erişilebilir kılıyoruz.',
-  },
-]
+export const PLAN_STEPS = ['ecosystem', 'host', 'everyone'] as const
 
 /** Kayan şerit (/hakkimizda ve /neden-ahoy fotoğraf bandı; ana sayfada yerini güven maddeleri aldı). */
 export const MARQUEE = [
@@ -156,107 +113,46 @@ export const MARQUEE = [
 ] as const
 
 export const TRUST_FEATURES = [
-  {
-    icon: 'shield',
-    title: 'Onaylı Kaptanlar',
-    desc: 'Tüm kaptanlarımız lisanslı, kimlik doğrulamalı ve deneyim geçmişleri kontrol edilmiş bireylerdir.',
-  },
-  {
-    icon: 'ship',
-    title: 'Sigortalı Tekneler',
-    desc: 'Platformumuzdaki tüm tekneler kapsamlı deniz sigortasına sahiptir. Olası durumlarda tam koruma altındasınız.',
-  },
-  {
-    icon: 'headset',
-    title: '7/24 Destek Hattı',
-    desc: 'Denizde veya karada, gece veya gündüz, destek ekibimiz her an ulaşılabilir. Türkçe ve İngilizce hizmet.',
-  },
-  {
-    icon: 'user',
-    title: 'Misafir Koruması',
-    desc: 'Son dakika iptallerinde tam iade garantisi. Güvenli ödeme ve kişisel verilerin şifreli koruması.',
-  },
+  { key: 'captains', icon: 'shield' },
+  { key: 'insurance', icon: 'ship' },
+  { key: 'support', icon: 'headset' },
+  { key: 'protection', icon: 'user' },
 ] as const
 
 export const TESTIMONIALS = [
-  {
-    name: 'Ahmet Yıldız',
-    role: 'CEO',
-    company: 'Mavi Rüzgar Yatçılık',
-    avatar: 'testimonialAhmet',
-    quote: 'Rezervasyonlarımız düzenli; müşteri erişimi ve dijital altyapı gerçekten işimizi kolaylaştırdı.',
-    stat: '%27',
-    statDesc: 'Tatil günlerinde daha hızlı rezervasyon ve randevu.',
-    tone: 'blue',
-  },
-  {
-    name: 'Selin Çelik',
-    role: 'Görevli',
-    company: 'Ege Deniz Akademisi',
-    avatar: 'testimonialSelin',
-    quote: 'Deneyim turlarımızı listeledikten sonra doluluk belirgin şekilde arttı; entegrasyon sorunsuzdu.',
-    stat: '%50',
-    statDesc: 'Daha fazla doluluk oranı ve hızlı entegrasyon süreci.',
-    tone: 'green',
-  },
+  { key: 'ahmet', name: 'Ahmet Yıldız', company: 'Mavi Rüzgar Yatçılık', avatar: 'testimonialAhmet', tone: 'blue' },
+  { key: 'selin', name: 'Selin Çelik', company: 'Ege Deniz Akademisi', avatar: 'testimonialSelin', tone: 'green' },
 ] as const
 
-export type LinkItem = { title: string; sub: string; href: string }
-
-const boat = (title: string, sub: string): LinkItem => ({ title, sub, href: '/tekne-kiralama' })
+/** Popüler aramalar: metinler home.searches.<sekme>.<key>. */
+export const BOAT_SEARCHES = ['catamaran', 'speedboat', 'diving', 'gulet', 'luxury', 'offshore', 'sailboat', 'party', 'aftCockpit', 'motorYacht', 'fishing', 'cabin'] as const
 /** tur: /deneyimler sayfasındaki deneyim türü sekmesi (lib/content/experienceTypes) */
-const exp = (title: string, sub: string, tur?: string): LinkItem => ({ title, sub, href: tur ? `/deneyimler?tur=${tur}` : '/deneyimler' })
-const city = (title: string, sub: string): LinkItem => ({ title, sub, href: `/tekne-kiralama?city=${encodeURIComponent(title)}` })
+export const EXPERIENCE_SEARCHES = [
+  { key: 'sunset', tur: 'gun-batimi' },
+  { key: 'diving', tur: 'dalis-snorkel' },
+  { key: 'island', tur: 'gunluk-turlar' },
+  { key: 'fishing', tur: 'balik-turlari' },
+  { key: 'snorkel', tur: 'dalis-snorkel' },
+  { key: 'sailing', tur: 'dersler' },
+  { key: 'party', tur: 'ozel-deneyimler' },
+  { key: 'yoga', tur: null },
+] as const
+export const RENTAL_SEARCHES = ['captain', 'bareboat', 'daily', 'weekly', 'hourly', 'cabin', 'event', 'corporate'] as const
 
-export const POPULAR_SEARCH_TABS: { key: string; label: string; items: LinkItem[] }[] = [
-  {
-    key: 'boat',
-    label: 'Tekne tipi',
-    items: [
-      boat('Katamaran', '850 tekne mevcut'), boat('Sürat Teknesi', '250 tekne mevcut'), boat('Dalış Teknesi', '120 tekne mevcut'), boat('Gulet', '160 tekne mevcut'),
-      boat('Lüks Yat', '44 yat mevcut'), boat('Açık Deniz Yatı', '62 yat mevcut'), boat('Yelkenli', '12 yelkenli mevcut'), boat('Parti Teknesi', '67 tekne mevcut'),
-      boat('Kıç Kokpit Yelkenli', '8 yelkenli mevcut'), boat('Motor Yat', '14 yat mevcut'), boat('Balıkçı Teknesi', '21 tekne mevcut'), boat('Kamarota Yat', '55 yat mevcut'),
-    ],
-  },
-  {
-    key: 'experience',
-    label: 'Deneyim tipi',
-    items: [
-      exp('Gün Batımı Turu', '52 deneyim mevcut', 'gun-batimi'), exp('Dalış Kursu', '37 deneyim mevcut', 'dalis-snorkel'), exp('Ada Turu', '44 deneyim mevcut', 'gunluk-turlar'), exp('Balıkçılık Dersi', '24 deneyim mevcut', 'balik-turlari'),
-      exp('Şnorkel Turu', '31 deneyim mevcut', 'dalis-snorkel'), exp('Yelken Eğitimi', '18 deneyim mevcut', 'dersler'), exp('Tekne Partisi', '26 deneyim mevcut', 'ozel-deneyimler'), exp('Yoga Turu', '9 deneyim mevcut'),
-    ],
-  },
-  {
-    key: 'destinations',
-    label: 'Popüler destinasyonlar',
-    items: [
-      city('Göcek', 'Muğla'), city('Bodrum', 'Muğla'), city('Marmaris', 'Muğla'), city('Fethiye', 'Muğla'),
-      city('Kaş', 'Antalya'), city('Kemer', 'Antalya'), city('Çeşme', 'İzmir'), city('Datça', 'Muğla'),
-    ],
-  },
-  {
-    key: 'rental',
-    label: 'Kiralama türü',
-    items: [
-      boat('Kaptanlı Kiralama', 'Kaptan ve mürettebat dahil'), boat('Kaptansız Kiralama', 'Bareboat, lisans gerekli'), boat('Günlük Kiralama', 'Sabahtan akşama'), boat('Haftalık Kiralama', 'Mavi yolculuk'),
-      boat('Saatlik Kiralama', 'Kısa turlar için'), boat('Kabin Kiralama', 'Kabin bazlı rezervasyon'), boat('Organizasyon', 'Doğum günü ve kutlamalar'), boat('Kurumsal Etkinlik', 'Şirket gezileri'),
-    ],
-  },
-  {
-    key: 'location',
-    label: 'Konuma göre',
-    items: [
-      city('Muğla', 'Bodrum, Marmaris, Göcek'), city('Antalya', 'Kaş, Kemer, Aksu'), city('İzmir', 'Çeşme, Urla'), city('Aydın', 'Kuşadası, Didim'),
-      city('Balıkesir', 'Ayvalık'), city('Çanakkale', 'Bozcaada, Gökçeada'), city('İstanbul', 'Boğaz turları'), city('Mersin', 'Kızkalesi'),
-    ],
-  },
-]
-
-export const POPULAR_RENTAL_LOCATIONS: LinkItem[] = [
-  city('Bodrum', 'Göcek'), city('Marmaris', 'Datça'), city('Göcek', 'Kaş'), city('Bozcaada', 'Çanakkale'),
-  city('Kaş', 'Antalya'), city('Fethiye', 'Marmaris'), city('Bodrum', 'Marmaris'), city('Gökçeada', 'Çanakkale'),
-  city('İzmir', 'Çeşme'), city('Datça', 'Bodrum'), city('Didim', 'Kuşadası'), city('Ayvalık', 'Midilli'),
-]
+/** [şehir, altındaki yer adları]; şehir hem yazılır hem aranır. */
+export const DESTINATION_SEARCHES = [
+  ['Göcek', 'Muğla'], ['Bodrum', 'Muğla'], ['Marmaris', 'Muğla'], ['Fethiye', 'Muğla'],
+  ['Kaş', 'Antalya'], ['Kemer', 'Antalya'], ['Çeşme', 'İzmir'], ['Datça', 'Muğla'],
+] as const
+export const LOCATION_SEARCHES = [
+  ['Muğla', 'Bodrum, Marmaris, Göcek'], ['Antalya', 'Kaş, Kemer, Aksu'], ['İzmir', 'Çeşme, Urla'], ['Aydın', 'Kuşadası, Didim'],
+  ['Balıkesir', 'Ayvalık'], ['Çanakkale', 'Bozcaada, Gökçeada'], ['İstanbul', null], ['Mersin', 'Kızkalesi'],
+] as const
+export const POPULAR_RENTAL_LOCATIONS = [
+  ['Bodrum', 'Göcek'], ['Marmaris', 'Datça'], ['Göcek', 'Kaş'], ['Bozcaada', 'Çanakkale'],
+  ['Kaş', 'Antalya'], ['Fethiye', 'Marmaris'], ['Bodrum', 'Marmaris'], ['Gökçeada', 'Çanakkale'],
+  ['İzmir', 'Çeşme'], ['Datça', 'Bodrum'], ['Didim', 'Kuşadası'], ['Ayvalık', 'Midilli'],
+] as const
 
 /**
  * Ana sayfa haritasındaki Boğaz durakları: yönetim panelindeki İstanbul lokasyonlarından seçilenler

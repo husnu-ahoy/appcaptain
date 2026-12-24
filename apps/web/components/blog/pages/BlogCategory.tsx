@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import { notFound } from 'next/navigation'
 import type { CmsLanguage } from '@ahoy/shared'
 import BlogLanguage from '@/components/blog/BlogLanguage'

@@ -1,10 +1,11 @@
 'use client'
 
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CalendarDays, Check, ChevronDown, CircleCheck, Languages, Minus, Plus, User } from 'lucide-react'
 import type { ExperienceDTO } from '@ahoy/shared'
 import RangeCalendar from '@/components/sh/RangeCalendar'
-import { estimate, formatDayTime, fromPrice, isFreeCancellation, money, priceUnitLabel, type Party } from '@/lib/experienceFormat'
+import { estimate, formatDayTime, fromPrice, isFreeCancellation, money, panelValue, priceUnitLabel, type ExperienceText, type Party } from '@/lib/experienceFormat'
 
 type Pop = 'party' | 'date' | 'lang' | null
 
@@ -19,15 +20,15 @@ export interface BookingState {
 }
 
 /** "Yetişkin x 2, Çocuk x 1" — grup fiyatında yalnızca toplam kişi. */
-export function partyLabel(exp: ExperienceDTO, p: Party): string {
-  if (exp.pricingType === 'PER_GROUP') return `${p.adults + p.children} kişi`
-  return p.children > 0 ? `Yetişkin x ${p.adults}, Çocuk x ${p.children}` : `Yetişkin x ${p.adults}`
+export function partyLabel(exp: ExperienceDTO, p: Party, t: ExperienceText): string {
+  if (exp.pricingType === 'PER_GROUP') return t('booking.people', { count: p.adults + p.children })
+  return p.children > 0 ? t('booking.partyX', { adults: p.adults, children: p.children }) : t('booking.adultsX', { adults: p.adults })
 }
 
 /** "2 yetişkin, 1 çocuk" */
-export function partyText(exp: ExperienceDTO, p: Party): string {
-  if (exp.pricingType === 'PER_GROUP') return `${p.adults + p.children} kişi`
-  return p.children > 0 ? `${p.adults} yetişkin, ${p.children} çocuk` : `${p.adults} yetişkin`
+export function partyText(exp: ExperienceDTO, p: Party, t: ExperienceText): string {
+  if (exp.pricingType === 'PER_GROUP') return t('booking.people', { count: p.adults + p.children })
+  return p.children > 0 ? t('booking.party', { adults: p.adults, children: p.children }) : t('booking.adults', { adults: p.adults })
 }
 
 function Stepper({
@@ -45,6 +46,7 @@ function Stepper({
   canAdd: boolean
   onChange: (v: number) => void
 }) {
+  const t = useTranslations('experience.booking')
   return (
     <div className="sh-xb-row">
       <span>
@@ -52,11 +54,11 @@ function Stepper({
         {hint && <small>{hint}</small>}
       </span>
       <div className="sh-stepper sh-stepper--sm">
-        <button type="button" aria-label={`${label} azalt`} disabled={value <= min} onClick={() => onChange(value - 1)}>
+        <button type="button" aria-label={t('decrease', { label })} disabled={value <= min} onClick={() => onChange(value - 1)}>
           <Minus size={15} />
         </button>
         <output aria-live="polite">{value}</output>
-        <button type="button" aria-label={`${label} arttır`} disabled={!canAdd} onClick={() => onChange(value + 1)}>
+        <button type="button" aria-label={t('increase', { label })} disabled={!canAdd} onClick={() => onChange(value + 1)}>
           <Plus size={15} />
         </button>
       </div>
@@ -80,6 +82,8 @@ export default function ExperienceBookingCard({
   state: BookingState
   onCheck: () => void
 }) {
+  const t = useTranslations('experience')
+  const locale = useLocale()
   const { party, setParty, date, setDate, language, setLanguage } = state
   const [pop, setPop] = useState<Pop>(null)
   const [needDate, setNeedDate] = useState(false)
@@ -104,7 +108,7 @@ export default function ExperienceBookingCard({
   const childAllowed = perPerson && !!exp.childDiscountPercent
   const max = exp.maxParticipants || 20
   const total = party.adults + party.children
-  const est = estimate(exp, party, date)
+  const est = estimate(exp, party, date, t, locale)
   const price = date ? est.price : fromPrice(exp)
   const toggle = (p: Exclude<Pop, null>) => setPop(cur => (cur === p ? null : p))
   const free = isFreeCancellation(exp.cancellationPolicy)
@@ -120,11 +124,11 @@ export default function ExperienceBookingCard({
   }
 
   return (
-    <aside className={`sh-xb sh-xb--${variant}`} aria-label="Rezervasyon" id={variant === 'inline' ? 'rezervasyon' : undefined}>
+    <aside className={`sh-xb sh-xb--${variant}`} aria-label={t('booking.label')} id={variant === 'inline' ? 'rezervasyon' : undefined}>
       <div className="sh-xb-price">
-        <small>{date ? (est.season ? `${est.season} fiyatı` : 'Seçtiğin gün için fiyat') : 'Başlangıç fiyatı'}</small>
+        <small>{date ? (est.season ? t('booking.seasonPrice', { season: est.season }) : t('booking.dayPrice')) : t('booking.from')}</small>
         <p>
-          <b>{money(price, exp.currency)}</b> <span>{priceUnitLabel(exp.pricingType)}</span>
+          <b>{money(price, exp.currency, locale)}</b> <span>{priceUnitLabel(exp.pricingType, t)}</span>
         </p>
       </div>
 
@@ -139,14 +143,14 @@ export default function ExperienceBookingCard({
             onClick={() => toggle('party')}
           >
             <User size={20} strokeWidth={1.8} aria-hidden="true" />
-            <span>{partyLabel(exp, party)}</span>
+            <span>{partyLabel(exp, party, t)}</span>
             <ChevronDown size={18} strokeWidth={2.4} className="sh-xb-caret" aria-hidden="true" />
           </button>
           {pop === 'party' && (
-            <div className="sh-xb-pop" id={`${uid}-party`} role="group" aria-label="Katılımcı sayısı">
+            <div className="sh-xb-pop" id={`${uid}-party`} role="group" aria-label={t('booking.participants')}>
               <Stepper
-                label={perPerson ? 'Yetişkin' : 'Kişi sayısı'}
-                hint={!childAllowed && exp.minAge ? `${exp.minAge} yaş ve üzeri` : undefined}
+                label={t(perPerson ? 'booking.adult' : 'booking.peopleCount')}
+                hint={!childAllowed && exp.minAge ? t('booking.age', { age: exp.minAge }) : undefined}
                 value={party.adults}
                 min={1}
                 canAdd={total < max}
@@ -154,8 +158,8 @@ export default function ExperienceBookingCard({
               />
               {childAllowed && (
                 <Stepper
-                  label="Çocuk"
-                  hint={`%${exp.childDiscountPercent} indirimli${exp.minAge ? ` · ${exp.minAge} yaş ve üzeri` : ''}`}
+                  label={t('booking.child')}
+                  hint={[t('booking.childDiscount', { percent: exp.childDiscountPercent ?? 0 }), exp.minAge ? t('booking.age', { age: exp.minAge }) : null].filter(Boolean).join(' · ')}
                   value={party.children}
                   min={0}
                   canAdd={total < max}
@@ -163,10 +167,10 @@ export default function ExperienceBookingCard({
                 />
               )}
               <p className="sh-xb-pop-note">
-                En fazla {max} kişi{exp.minParticipants > 1 ? ` · en az ${exp.minParticipants} kişiyle yapılır` : ''}.
+                {exp.minParticipants > 1 ? t('booking.maxMin', { max, min: exp.minParticipants }) : t('booking.max', { max })}
               </p>
               <button type="button" className="sh-xb-done" onClick={() => setPop(null)}>
-                Tamam
+                {t('booking.done')}
               </button>
             </div>
           )}
@@ -182,11 +186,11 @@ export default function ExperienceBookingCard({
             onClick={() => toggle('date')}
           >
             <CalendarDays size={20} strokeWidth={1.8} aria-hidden="true" />
-            <span className={date ? undefined : 'is-empty'}>{date ? formatDayTime(date, false) : 'Tarih seçin'}</span>
+            <span className={date ? undefined : 'is-empty'}>{date ? formatDayTime(date, false, locale) : t('booking.chooseDate')}</span>
             <ChevronDown size={18} strokeWidth={2.4} className="sh-xb-caret" aria-hidden="true" />
           </button>
           {pop === 'date' && (
-            <div className="sh-xb-pop sh-xb-pop--cal" id={`${uid}-date`} role="group" aria-label="Katılım tarihi">
+            <div className="sh-xb-pop sh-xb-pop--cal" id={`${uid}-date`} role="group" aria-label={t('booking.date')}>
               <RangeCalendar
                 single
                 value={{ start: date, end: date }}
@@ -200,7 +204,7 @@ export default function ExperienceBookingCard({
               />
             </div>
           )}
-          {needDate && !date && pop !== 'date' && <p className="sh-xb-hint">Uygunluğu görmek için önce bir tarih seç.</p>}
+          {needDate && !date && pop !== 'date' && <p className="sh-xb-hint">{t('booking.needDate')}</p>}
         </div>
 
         {/* dil */}
@@ -215,11 +219,11 @@ export default function ExperienceBookingCard({
               onClick={() => toggle('lang')}
             >
               <Languages size={20} strokeWidth={1.8} aria-hidden="true" />
-              <span>{language ?? 'Dil seçin'}</span>
+              <span>{language ? panelValue(language, t, locale) : t('booking.chooseLanguage')}</span>
               <ChevronDown size={18} strokeWidth={2.4} className="sh-xb-caret" aria-hidden="true" />
             </button>
             {pop === 'lang' && (
-              <ul className="sh-xb-pop sh-xb-pop--list" id={`${uid}-lang`} role="listbox" aria-label="Rehberlik dili">
+              <ul className="sh-xb-pop sh-xb-pop--list" id={`${uid}-lang`} role="listbox" aria-label={t('booking.language')}>
                 {exp.languages.map(l => (
                   <li key={l}>
                     <button
@@ -231,7 +235,7 @@ export default function ExperienceBookingCard({
                         setPop(null)
                       }}
                     >
-                      {l}
+                      {panelValue(l, t, locale)}
                       {l === language && <Check size={16} strokeWidth={2.6} aria-hidden="true" />}
                     </button>
                   </li>
@@ -243,14 +247,14 @@ export default function ExperienceBookingCard({
           <div className="sh-xb-field">
             <p className="sh-xb-select sh-xb-select--static">
               <Languages size={20} strokeWidth={1.8} aria-hidden="true" />
-              <span>{exp.languages[0]}</span>
+              <span>{panelValue(exp.languages[0] ?? '', t, locale)}</span>
             </p>
           </div>
         ) : null}
       </div>
 
       <button type="button" className="sh-xb-cta" onClick={check}>
-        Uygunluk durumu
+        {t('booking.check')}
       </button>
 
       <ul className="sh-xb-perks">
@@ -258,16 +262,16 @@ export default function ExperienceBookingCard({
           <li>
             <CircleCheck size={22} strokeWidth={1.8} aria-hidden="true" />
             <div>
-              <b>Ücretsiz iptal</b>
-              <p>Deneyimden {exp.cancellationPolicy === 'FREE_48H' ? '48' : '24'} saat öncesine kadar ücretsiz iptal edebilirsin.</p>
+              <b>{t('freeCancellation')}</b>
+              <p>{t('booking.freeText', { hours: exp.cancellationPolicy === 'FREE_48H' ? 48 : 24 })}</p>
             </div>
           </li>
         )}
         <li>
           <CircleCheck size={22} strokeWidth={1.8} aria-hidden="true" />
           <div>
-            <b>Önce talep, sonra ödeme</b>
-            <p>Talebini gönderirken hiçbir ücret ödemezsin.</p>
+            <b>{t('booking.requestFirst')}</b>
+            <p>{t('booking.requestFirstText')}</p>
           </div>
         </li>
       </ul>

@@ -1,8 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import Link from '@/i18n/Link'
+import { usePathname, useRouter } from '@/i18n/navigation'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
@@ -31,6 +32,9 @@ import {
   UserPlus,
   type LucideIcon,
 } from 'lucide-react'
+import LanguageSwitcher from '@/components/language/LanguageSwitcher'
+import { INTL_LOCALE, SHOW_LANGUAGE_SWITCHER, type Locale } from '@/i18n/config'
+import { foldText } from '@/i18n/text'
 import { Logo } from '@/components/home/Logo'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 import { applyPendingInvite } from '@/lib/invite'
@@ -38,8 +42,8 @@ import { displayName, initials } from '@/lib/account'
 import { kindBySlug } from '@/lib/listingUrl'
 
 
-function fmtShort(d: Date) {
-  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+function fmtShort(d: Date, locale: Locale) {
+  return d.toLocaleDateString(INTL_LOCALE[locale], { day: 'numeric', month: 'short' })
 }
 
 interface LocationSuggestion {
@@ -61,16 +65,16 @@ const isBoatPath = (p: string) =>
 const isExperiencePath = (p: string) => p.startsWith('/deneyimler')
 
 /** Masaüstü header'ın ortasındaki sayfa bağlantıları (sayfa en üstteyken). */
-const NAV_LINKS: { href: string; label: string; match: (path: string) => boolean }[] = [
-  { href: '/tekne-kiralama', label: 'Tekneler', match: isBoatPath },
-  { href: '/deneyimler', label: 'Deneyimler', match: isExperiencePath },
-  { href: '/neden-ahoy', label: 'Neden AhoyBoat', match: p => p.startsWith('/neden-ahoy') },
+const NAV_LINKS: { href: string; label: 'boats' | 'experiences' | 'why'; match: (path: string) => boolean }[] = [
+  { href: '/tekne-kiralama', label: 'boats', match: isBoatPath },
+  { href: '/deneyimler', label: 'experiences', match: isExperiencePath },
+  { href: '/neden-ahoy', label: 'why', match: p => p.startsWith('/neden-ahoy') },
 ]
 
 /** Telefonda header'daki bağlantılar gizli: Tekneler ve Deneyimler menüde (sahibin isteği, 12-21). */
-const PHONE_NAV_LINKS: { href: string; label: string; icon: LucideIcon; match: (path: string) => boolean }[] = [
-  { href: '/tekne-kiralama', label: 'Tekneler', icon: Sailboat, match: isBoatPath },
-  { href: '/deneyimler', label: 'Deneyimler', icon: Compass, match: isExperiencePath },
+const PHONE_NAV_LINKS: { href: string; label: 'boats' | 'experiences'; icon: LucideIcon; match: (path: string) => boolean }[] = [
+  { href: '/tekne-kiralama', label: 'boats', icon: Sailboat, match: isBoatPath },
+  { href: '/deneyimler', label: 'experiences', icon: Compass, match: isExperiencePath },
 ]
 
 /**
@@ -78,18 +82,18 @@ const PHONE_NAV_LINKS: { href: string; label: string; icon: LucideIcon; match: (
  * Kaptan Paneli menüde yok (sahibin isteği, 12-20); Tekneler ve Deneyimler yalnız telefonda var (12-21).
  */
 const USER_MENU_LINKS = [
-  { href: '/davet', label: 'Arkadaşını davet et', icon: Handshake },
-  { href: '/cashback', label: 'Cashback Programı', icon: BadgePercent },
-  { href: '/hediye-karti', label: 'Hediye kartı', icon: Gift },
-  { href: '/hakkimizda', label: 'Hakkımızda', icon: Info },
-]
+  { href: '/davet', label: 'invite', icon: Handshake },
+  { href: '/cashback', label: 'cashback', icon: BadgePercent },
+  { href: '/hediye-karti', label: 'giftCard', icon: Gift },
+  { href: '/hakkimizda', label: 'about', icon: Info },
+] as const
 /** Profil menüsü (yalnız giriş yapmışken): hamburgerin yanındaki yuvarlak düğme (sahibin isteği, 12-23). */
 const PROFILE_LINKS = [
-  { href: '/mesajlarim', label: 'Mesajlar', icon: MessageSquare },
-  { href: '/rezervasyonlarim', label: 'Rezervasyonlarım', icon: Luggage },
-  { href: '/favorilerim', label: 'İstek listesi', icon: Heart },
-  { href: '/hesabim', label: 'Profil ayarları', icon: Settings },
-]
+  { href: '/mesajlarim', label: 'messages', icon: MessageSquare },
+  { href: '/rezervasyonlarim', label: 'bookings', icon: Luggage },
+  { href: '/favorilerim', label: 'wishlist', icon: Heart },
+  { href: '/hesabim', label: 'settings', icon: Settings },
+] as const
 
 /** Menü satırının içi: solda ikon, yazı, istenirse sağda ok. */
 function MenuRow({ icon: Icon, label, chevron = false }: { icon: LucideIcon; label: string; chevron?: boolean }) {
@@ -116,8 +120,11 @@ interface NavProps {
 }
 
 export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGGESTIONS }: NavProps) {
+  const t = useTranslations('nav')
+  const common = useTranslations('common')
+  const locale = useLocale()
   const router = useRouter()
-  const pathname = usePathname() ?? '/'
+  const pathname = usePathname()
   // Kapsül başlık (.sh-nav--home) artık her sayfada: sahibin isteği (2026-12-21, "ana sayfadaki header'ı
   // diğer tüm sayfalarda da kullanalım"). Sınıf adı eski kaldı; yalnız ana sayfaya özel bir şey yok.
   const [openMenu, setOpenMenu] = useState<'profile' | 'more' | null>(null)
@@ -222,9 +229,9 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
   }
 
   const suggestions = locationSuggestions.filter(
-    s => !location || s.label.toLocaleLowerCase('tr').includes(location.toLocaleLowerCase('tr')),
+    s => !location || foldText(s.label, locale).includes(foldText(location, locale)),
   )
-  const dateText = range.start ? `${fmtShort(range.start)} — ${range.end ? fmtShort(range.end) : '?'}` : null
+  const dateText = range.start ? `${fmtShort(range.start, locale)} — ${range.end ? fmtShort(range.end, locale) : '?'}` : null
 
   return (
     <>
@@ -233,12 +240,12 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
         ref={navRef}
         className={`sh-nav sh-nav--home${compact ? ' sh-nav--compact' : ''}${searchOpen ? ' sh-nav--open' : ''}`}
         role="navigation"
-        aria-label="Ana navigasyon"
+        aria-label={t('label')}
       >
         <div className="sh-container sh-nav-inner">
           {/* Logo */}
           <div className="sh-nav-left">
-            <Link href="/" className="sh-nav-logo" aria-label="AhoyBoat ana sayfa">
+            <Link href="/" className="sh-nav-logo" aria-label={common('homeLabel')}>
               {logoUrl ? (
                 <Image src={logoUrl} alt="AhoyBoat" width={220} height={44} className="nav-logo-mark" unoptimized priority />
               ) : (
@@ -250,11 +257,11 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
           {/* Orta: sayfa bağlantıları ↔ kompakt arama ↔ (açıkken) arama türü sekmeleri */}
           <div className="sh-nav-center">
             {searchOpen ? (
-              <div className="sh-nav-modes" role="tablist" aria-label="Arama türü">
+              <div className="sh-nav-modes" role="tablist" aria-label={t('searchType')}>
                 {(
                   [
-                    ['rental', 'Tekne kiralama'],
-                    ['experience', 'Deneyimler'],
+                    ['rental', t('boatRental')],
+                    ['experience', t('experiences')],
                   ] as const
                 ).map(([key, label]) => (
                   <button key={key} type="button" role="tab" aria-selected={mode === key} className={mode === key ? 'is-active' : undefined} onClick={() => setMode(key)}>
@@ -267,7 +274,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                 <div className="sh-nav-links" aria-hidden={compact}>
                   {NAV_LINKS.map(l => (
                     <Link key={l.label} href={l.href} className={l.match(pathname) ? 'is-active' : undefined} tabIndex={compact ? -1 : undefined}>
-                      {l.label}
+                      {t(l.label)}
                     </Link>
                   ))}
                 </div>
@@ -275,18 +282,18 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                   type="button"
                   className="sh-search-pill"
                   onClick={() => openSearch('location')}
-                  aria-label="Arama formunu aç"
+                  aria-label={t('openSearch')}
                   aria-hidden={!compact}
                   tabIndex={compact ? undefined : -1}
                 >
                   <span className="sh-sp-field">
                     <MapPin size={18} fill="currentColor" stroke="#fff" strokeWidth={1.5} aria-hidden="true" />
-                    {location || 'Nereye?'}
+                    {location || t('whereShort')}
                   </span>
                   <span className="sh-sp-div" aria-hidden="true" />
                   <span className="sh-sp-field">
                     <CalendarDays size={18} aria-hidden="true" />
-                    {range.start && range.end ? `${fmtShort(range.start)} – ${fmtShort(range.end)}` : 'Ne zaman?'}
+                    {range.start && range.end ? `${fmtShort(range.start, locale)} – ${fmtShort(range.end, locale)}` : t('whenShort')}
                   </span>
                   <span className="sh-sp-btn" aria-hidden="true">
                     <Search size={20} strokeWidth={2} />
@@ -299,7 +306,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
           {/* Sağ: Tekneni kaydet (kaptan paneline gider; telefonda gizli, 12-24) + profil + menü */}
           <div className="sh-nav-right">
             <a href={CAPTAIN_APP_URL} className="sh-btn sh-captain-btn">
-              Tekneni kaydet
+              {t('listYourBoat')}
             </a>
 
             <div className="nav-user-wrap" ref={userMenuRef}>
@@ -310,9 +317,9 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                 onClick={() => setOpenMenu(m => (m === 'profile' ? null : 'profile'))}
                 aria-haspopup="true"
                 aria-expanded={openMenu === 'profile'}
-                aria-label={user ? 'Profil menüsü' : 'Giriş yap ya da kayıt ol'}
+                aria-label={user ? t('profileMenu') : t('signInOrUp')}
               >
-                {user ? initials(user) : <CircleUserRound size={22} strokeWidth={1.8} aria-hidden="true" />}
+                {user ? initials(user, locale) : <CircleUserRound size={22} strokeWidth={1.8} aria-hidden="true" />}
               </button>
               <button
                 type="button"
@@ -320,21 +327,21 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                 onClick={() => setOpenMenu(m => (m === 'more' ? null : 'more'))}
                 aria-haspopup="true"
                 aria-expanded={openMenu === 'more'}
-                aria-label="Menü"
+                aria-label={t('menu')}
               >
                 <Menu size={20} strokeWidth={2} aria-hidden="true" />
               </button>
 
               {openMenu === 'profile' && (
-                <div className="nav-user-dropdown" role="menu" aria-label="Profil">
+                <div className="nav-user-dropdown" role="menu" aria-label={t('profile')}>
                   {user ? (
                     <>
                       <div className="nav-ud-me" role="none">
                         <span className="nav-ud-me-ava" aria-hidden="true">
-                          {initials(user)}
+                          {initials(user, locale)}
                         </span>
                         <span>
-                          <b>{displayName(user)}</b>
+                          <b>{displayName(user, t('guest'))}</b>
                           {user.email && <small>{user.email}</small>}
                         </span>
                       </div>
@@ -342,7 +349,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                       <div className="nav-ud-section">
                         {PROFILE_LINKS.map(({ href, label, icon }) => (
                           <Link key={href} href={href} className={`nav-ud-item${pathname === href ? ' is-current' : ''}`} role="menuitem" onClick={closeMenu}>
-                            <MenuRow icon={icon} label={label} chevron />
+                            <MenuRow icon={icon} label={t(label)} chevron />
                           </Link>
                         ))}
                       </div>
@@ -357,7 +364,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                             void supabase.auth.signOut()
                           }}
                         >
-                          <MenuRow icon={LogOut} label="Çıkış yap" />
+                          <MenuRow icon={LogOut} label={t('signOut')} />
                         </button>
                       </div>
                     </>
@@ -365,8 +372,8 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                     <div className="nav-ud-section">
                       {(
                         [
-                          ['signin', 'Giriş yap', LogIn],
-                          ['signup', 'Kayıt ol', UserPlus],
+                          ['signin', t('signIn'), LogIn],
+                          ['signup', t('signUp'), UserPlus],
                         ] as const
                       ).map(([mode, label, icon]) => (
                         <button
@@ -388,12 +395,12 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
               )}
 
               {openMenu === 'more' && (
-                <div className="nav-user-dropdown" role="menu" aria-label="Menü">
+                <div className="nav-user-dropdown" role="menu" aria-label={t('menu')}>
                   {/* nav-ud-phone yalnız telefonda görünür (ahoy.css): orada başlıktaki bağlantılar gizli. */}
                   <div className="nav-ud-section nav-ud-phone">
                     {PHONE_NAV_LINKS.map(({ href, label, icon, match }) => (
                       <Link key={href} href={href} className={`nav-ud-item${match(pathname) ? ' is-current' : ''}`} role="menuitem" onClick={closeMenu}>
-                        <MenuRow icon={icon} label={label} chevron />
+                        <MenuRow icon={icon} label={t(label)} chevron />
                       </Link>
                     ))}
                   </div>
@@ -401,16 +408,22 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                   <div className="nav-ud-section">
                     {USER_MENU_LINKS.map(({ href, label, icon }) => (
                       <Link key={href} href={href} className={`nav-ud-item${pathname === href ? ' is-current' : ''}`} role="menuitem" onClick={closeMenu}>
-                        <MenuRow icon={icon} label={label} chevron />
+                        <MenuRow icon={icon} label={t(label)} chevron />
                       </Link>
                     ))}
                   </div>
                   <div className="nav-ud-divider" aria-hidden="true" />
                   <div className="nav-ud-section">
                     <Link href="/iletisim" className="nav-ud-item" role="menuitem" onClick={closeMenu}>
-                      <MenuRow icon={LifeBuoy} label="Yardım ve iletişim" />
+                      <MenuRow icon={LifeBuoy} label={t('help')} />
                     </Link>
                   </div>
+                  {SHOW_LANGUAGE_SWITCHER && (
+                    <>
+                      <div className="nav-ud-divider" aria-hidden="true" />
+                      <LanguageSwitcher className="sh-lang--menu" />
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -428,28 +441,28 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                 }}
               >
                 <label className={`sh-nsf sh-nsf--loc${field === 'location' ? ' is-active' : ''}`} onClick={() => setField('location')}>
-                  <span className="sh-nsf-label">Nereye</span>
+                  <span className="sh-nsf-label">{t('where')}</span>
                   <input
                     ref={locationInputRef}
                     value={location}
                     onChange={e => setLocation(e.target.value)}
                     onFocus={() => setField('location')}
-                    placeholder={mode === 'rental' ? 'Liman veya bölge ara' : 'Deneyim veya bölge ara'}
-                    aria-label="Nereye"
+                    placeholder={mode === 'rental' ? t('placeholderRental') : t('placeholderExperience')}
+                    aria-label={t('where')}
                   />
                 </label>
                 <button type="button" className={`sh-nsf${field === 'date' ? ' is-active' : ''}`} onClick={() => setField(f => (f === 'date' ? null : 'date'))}>
-                  <span className="sh-nsf-label">Ne zaman</span>
-                  <span className={`sh-nsf-value${dateText ? '' : ' is-empty'}`}>{dateText ?? 'Tarih ekle'}</span>
+                  <span className="sh-nsf-label">{t('when')}</span>
+                  <span className={`sh-nsf-value${dateText ? '' : ' is-empty'}`}>{dateText ?? t('addDate')}</span>
                 </button>
-                <button type="submit" className="sh-nsb-go" aria-label={mode === 'rental' ? 'Tekne ara' : 'Deneyim ara'}>
+                <button type="submit" className="sh-nsb-go" aria-label={mode === 'rental' ? t('searchBoats') : t('searchExperiences')}>
                   <Search size={20} strokeWidth={2.4} aria-hidden="true" />
-                  <span>Ara</span>
+                  <span>{t('search')}</span>
                 </button>
 
                 {field === 'location' && suggestions.length > 0 && (
                   <div className="sh-pop sh-pop-list sh-nsb-pop sh-nsb-pop--loc">
-                    <p className="sh-nsb-pop-title">Önerilen yerler</p>
+                    <p className="sh-nsb-pop-title">{t('suggested')}</p>
                     {suggestions.map(s => (
                       <button
                         key={s.label}

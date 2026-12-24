@@ -1,11 +1,13 @@
 'use client'
 
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Gift, Loader2, MailCheck, ShieldCheck, X } from 'lucide-react'
 import { IconBrandAppleFilled } from '@tabler/icons-react'
-import { PASSWORD_RULES, passwordSchema } from '@ahoy/shared'
+import { PASSWORD_RULES } from '@ahoy/shared'
+import { localizePath } from '@/i18n/routes'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { createDetachedClient, supabase } from '@/lib/supabase'
 import { pendingInvite } from '@/lib/invite'
@@ -52,20 +54,37 @@ async function loadProviders(): Promise<Provider[]> {
   return providersCache
 }
 
-function trError(message: string): string {
+type AuthErrorKey = 'credentials' | 'code' | 'waitMinute' | 'registered' | 'weakPassword' | 'rateLimit' | 'provider' | 'captcha'
+
+/** Supabase'in İngilizce hata metni → dil dosyasındaki `auth.errors` anahtarı; tanınmıyorsa null. */
+function errorKey(message: string): AuthErrorKey | null {
   const m = message.toLowerCase()
-  if (m.includes('invalid login credentials')) return 'E-posta veya şifre hatalı. Bu e-postayla hesabın yoksa “Kayıt ol” sekmesine geç.'
-  if (m.includes('token has expired') || m.includes('otp')) return 'Kod hatalı ya da süresi dolmuş. Kodu kontrol et ya da yeni kod iste.'
-  if (m.includes('for security purposes')) return 'Yeni kod istemek için bir dakika bekle.'
-  if (m.includes('already registered')) return 'Bu e-postayla zaten bir hesap var. “Giriş yap” sekmesine geç.'
-  if (m.includes('password should')) return 'Şifre yeterince güçlü değil. Daha uzun ya da farklı bir şifre dene.'
-  if (m.includes('rate limit') || m.includes('too many')) return 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.'
-  if (m.includes('provider is not enabled')) return 'Bu giriş yöntemi şu an kullanılamıyor.'
-  if (m.includes('captcha')) return 'Güvenlik doğrulaması geçmedi. Doğrulamayı tamamlayıp tekrar dene.'
-  return message
+  if (m.includes('invalid login credentials')) return 'credentials'
+  if (m.includes('token has expired') || m.includes('otp')) return 'code'
+  if (m.includes('for security purposes')) return 'waitMinute'
+  if (m.includes('already registered')) return 'registered'
+  if (m.includes('password should')) return 'weakPassword'
+  if (m.includes('rate limit') || m.includes('too many')) return 'rateLimit'
+  if (m.includes('provider is not enabled')) return 'provider'
+  if (m.includes('captcha')) return 'captcha'
+  return null
 }
 
 export default function AuthModal({ initialMode = 'signin', reason, onClose, onSuccess }: Props) {
+  const t = useTranslations('auth')
+  const common = useTranslations('common')
+  const locale = useLocale()
+  const errorText = (message: string) => {
+    const key = errorKey(message)
+    return key ? t(`errors.${key}`) : message
+  }
+  /** Eksik kuralların hepsi tek cümlede: "Şifrende eksik olan: en az 8 karakter ve bir rakam." */
+  const passwordProblem = (value: string): string | null => {
+    const missing = PASSWORD_RULES.filter(rule => !rule.test(value)).map(rule => t(`passwordParts.${rule.id}`))
+    const last = missing.pop()
+    if (!last) return null
+    return t('errors.passwordMissing', { list: missing.length > 0 ? `${missing.join(', ')} ${t('passwordParts.and')} ${last}` : last })
+  }
   const [mode, setMode] = useState<Mode>(initialMode)
   const [step, setStep] = useState<Step>('email')
   const [email, setEmail] = useState('')
@@ -109,7 +128,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     setCode('')
     setCodeSent(justSent)
     setWait(justSent ? RESEND_WAIT : 0)
-    setError(justSent ? null : 'E-posta adresin henüz doğrulanmadı. Yeni bir kod iste.')
+    setError(justSent ? null : t('errors.unconfirmed'))
   }
 
   const go = (next: Step) => {
@@ -143,7 +162,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
         if (err) {
           setLoading(false)
           setCode('')
-          return setError(trError(err.message))
+          return setError(errorText(err.message))
         }
         setVerified(true)
       }
@@ -152,21 +171,21 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
       const { error: pwErr } = await client.auth.updateUser({ password })
       if (pwErr && pwErr.code !== 'same_password') {
         setLoading(false)
-        return setError('E-postan doğrulandı ama şifren kaydedilemedi. Tekrar dene ya da sonra “Şifremi unuttum” ile yeni şifre belirle.')
+        return setError(t('errors.passwordNotSaved'))
       }
       // Her şey tamam: oturum ancak şimdi siteye verilir.
       const { data } = await client.auth.getSession()
       const { error: sessionErr } = data.session ? await supabase.auth.setSession(data.session) : { error: new Error('no session') }
       setLoading(false)
-      if (sessionErr) return setError('Hesabın açıldı ama giriş yapılamadı. Pencereyi kapatıp e-posta ve şifrenle giriş yap.')
+      if (sessionErr) return setError(t('errors.noSession'))
       onSuccess?.()
       onClose()
       return
     }
 
     if (step === 'signup') {
-      const strong = passwordSchema.safeParse(password)
-      if (!strong.success) return setError(strong.error.issues[0]!.message)
+      const problem = passwordProblem(password)
+      if (problem) return setError(problem)
     }
 
     if (!captcha.check()) return
@@ -174,13 +193,13 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     setLoading(true)
     if (step === 'reset') {
       const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/hesabim`,
+        redirectTo: window.location.origin + localizePath('/hesabim', locale),
         captchaToken,
       })
       setLoading(false)
       captcha.reset() // anahtar tek kullanımlık
-      if (err) return setError(trError(err.message))
-      setSent(`${email} adresine bir şifre sıfırlama bağlantısı gönderdik. Bağlantıya tıklayıp yeni şifreni belirleyebilirsin.`)
+      if (err) return setError(errorText(err.message))
+      setSent(t('resetSent', { email }))
       return
     }
 
@@ -198,7 +217,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
       })
       setLoading(false)
       captcha.reset()
-      if (err) return setError(trError(err.message))
+      if (err) return setError(errorText(err.message))
       goCode(true)
       return
     }
@@ -208,7 +227,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     captcha.reset()
     // Şifre doğru, e-posta doğrulanmamış: kayıt yarım kalmış, kod adımından sürer.
     if (err?.code === 'email_not_confirmed') return goCode(false)
-    if (err) return setError(trError(err.message))
+    if (err) return setError(errorText(err.message))
     onSuccess?.()
     onClose()
   }
@@ -224,35 +243,35 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     })
     setLoading(false)
     captcha.reset()
-    if (err) return setError(trError(err.message))
+    if (err) return setError(errorText(err.message))
     goCode(true)
   }
 
   async function oauth(provider: Provider) {
     setError(null)
     const { error: err } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.href } })
-    if (err) setError(trError(err.message))
+    if (err) setError(errorText(err.message))
   }
 
   if (!mounted) return null
 
-  const title = step === 'reset' ? 'Şifreni sıfırla' : step === 'code' ? 'E-postanı doğrula' : mode === 'signin' ? 'Hesabına giriş yap' : 'Yeni hesap oluştur'
+  const title = t(`title.${step === 'reset' || step === 'code' ? step : mode}`)
   const lede =
     step === 'reset'
-      ? 'E-posta adresine bir sıfırlama bağlantısı gönderelim.'
+      ? t('lede.reset')
       : step === 'code'
         ? codeSent
-          ? 'Adresine bir doğrulama kodu gönderdik. Hesabını açmak için kodu yaz.'
-          : 'Hesabını açmak için e-postana gelen kodu yaz.'
+          ? t('lede.codeSent')
+          : t('lede.code')
       : step === 'signin'
-        ? 'Hesabının şifresini yaz.'
+        ? t('lede.signinPassword')
         : step === 'signup'
-          ? 'Yeni hesabın için bir şifre belirle.'
+          ? t('lede.signupPassword')
           : reason && mode === initialMode
             ? reason
             : mode === 'signin'
-              ? 'Zaten üyeysen rezervasyonların, mesajların ve istek listen seni bekliyor.'
-              : 'İlk kez mi geliyorsun? Üyelik ücretsiz, birkaç adımda tamam.'
+              ? t('lede.signin')
+              : t('lede.signup')
 
   return createPortal(
     <div
@@ -262,7 +281,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     >
       <div className="sh-auth" role="dialog" aria-modal="true" aria-labelledby="auth-title" onClick={e => e.stopPropagation()}>
         <div className="sh-auth-main">
-          <button type="button" className="sh-auth-x" onClick={onClose} aria-label="Kapat">
+          <button type="button" className="sh-auth-x" onClick={onClose} aria-label={common('close')}>
             <X size={18} />
           </button>
 
@@ -271,20 +290,20 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
               <span className="sh-auth-sent-ico">
                 <MailCheck size={30} strokeWidth={1.7} aria-hidden="true" />
               </span>
-              <h2 id="auth-title">E-postanı kontrol et</h2>
+              <h2 id="auth-title">{t('checkEmail')}</h2>
               <p>{sent}</p>
               <button type="button" className="sh-auth-submit" onClick={onClose}>
-                Tamam
+                {t('ok')}
               </button>
             </div>
           ) : (
             <>
               {step !== 'reset' && step !== 'code' && (
-                <div className="sh-auth-tabs" role="tablist" aria-label="Giriş yap ya da kayıt ol">
+                <div className="sh-auth-tabs" role="tablist" aria-label={t('tabs')}>
                   {(
                     [
-                      ['signin', 'Giriş yap'],
-                      ['signup', 'Kayıt ol'],
+                      ['signin', t('signIn')],
+                      ['signup', t('signUp')],
                     ] as const
                   ).map(([key, label]) => (
                     <button
@@ -302,7 +321,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
               )}
               {step !== 'email' && (
                 <button type="button" className="sh-auth-back" onClick={() => go(step === 'reset' ? 'signin' : 'email')} disabled={loading || verified}>
-                  <ArrowLeft size={18} aria-hidden="true" /> Geri
+                  <ArrowLeft size={18} aria-hidden="true" /> {t('back')}
                 </button>
               )}
               <h2 id="auth-title">{title}</h2>
@@ -314,12 +333,12 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                     {providers.map(p => (
                       <button key={p} type="button" className="sh-auth-soc" onClick={() => oauth(p)}>
                         <ProviderIcon provider={p} />
-                        {PROVIDER_LABEL[p]} ile {mode === 'signin' ? 'giriş yap' : 'kayıt ol'}
+                        {t(mode === 'signin' ? 'providerSignIn' : 'providerSignUp', { provider: PROVIDER_LABEL[p] })}
                       </button>
                     ))}
                   </div>
                   <p className="sh-auth-or">
-                    <span>veya</span>
+                    <span>{t('or')}</span>
                   </p>
                 </>
               )}
@@ -332,8 +351,8 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                     required
                     autoFocus
                     autoComplete="email"
-                    placeholder="E-posta adresin"
-                    aria-label="E-posta adresin"
+                    placeholder={t('email')}
+                    aria-label={t('email')}
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                   />
@@ -341,7 +360,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                   <p className="sh-auth-email">
                     <span>{email}</span>
                     <button type="button" onClick={() => go('email')} disabled={loading || verified}>
-                      Değiştir
+                      {t('change')}
                     </button>
                   </p>
                 )}
@@ -354,12 +373,12 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                       required
                       autoFocus
                       autoComplete={step === 'signin' ? 'current-password' : 'new-password'}
-                      placeholder={step === 'signin' ? 'Şifren' : 'Yeni şifre'}
-                      aria-label="Şifre"
+                      placeholder={step === 'signin' ? t('yourPassword') : t('newPassword')}
+                      aria-label={t('password')}
                       value={password}
                       onChange={e => setPassword(e.target.value)}
                     />
-                    <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Şifreyi gizle' : 'Şifreyi göster'}>
+                    <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? t('hidePassword') : t('showPassword')}>
                       {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
@@ -369,7 +388,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                   <p className="sh-auth-hint">
                     {PASSWORD_RULES.map(rule => (
                       <span key={rule.id} className={rule.test(password) ? 'is-ok' : undefined}>
-                        {rule.label}
+                        {t(`passwordRules.${rule.id}`)}
                       </span>
                     ))}
                   </p>
@@ -384,24 +403,24 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                       required
                       autoFocus
                       pattern="[0-9]{6,10}"
-                      title="E-postandaki kod"
+                      title={t('codeTitle')}
                       placeholder="000000"
-                      aria-label="Doğrulama kodu"
+                      aria-label={t('codeLabel')}
                       value={code}
                       onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     />
                     <button type="button" className="sh-auth-link sh-auth-forgot" onClick={() => void resendCode()} disabled={wait > 0 || loading}>
-                      {wait > 0 ? `Yeni kod gönder (${wait} sn)` : 'Yeni kod gönder'}
+                      {wait > 0 ? t('resendWait', { seconds: wait }) : t('resend')}
                     </button>
                     <p className="sh-auth-hint">
-                      Kod gelmediyse istenmeyen e-posta klasörüne bak. Bu adresle zaten hesabın varsa kod gelmez, giriş yapabilirsin.
+                      {t('codeHint')}
                     </p>
                   </>
                 )}
 
                 {step === 'signin' && (
                   <button type="button" className="sh-auth-link sh-auth-forgot" onClick={() => go('reset')}>
-                    Şifremi unuttum
+                    {t('forgot')}
                   </button>
                 )}
 
@@ -414,21 +433,21 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                     <Loader2 size={18} className="sh-auth-spin" aria-hidden="true" />
                   ) : step === 'email' ? (
                     <>
-                      Devam et <ArrowRight size={18} aria-hidden="true" />
+                      {t('continue')} <ArrowRight size={18} aria-hidden="true" />
                     </>
                   ) : step === 'signin' ? (
-                    'Giriş yap'
+                    t('signIn')
                   ) : step === 'signup' ? (
-                    'Kayıt ol'
+                    t('signUp')
                   ) : step === 'code' ? (
-                    verified ? 'Şifremi kaydet' : 'Doğrula ve hesabını aç'
+                    verified ? t('savePassword') : t('verify')
                   ) : (
-                    'Sıfırlama bağlantısı gönder'
+                    t('sendReset')
                   )}
                 </button>
               </form>
 
-              <p className="sh-auth-terms">Devam ederek AhoyBoat Kullanım Koşulları’nı ve Gizlilik Politikası’nı kabul etmiş olursun.</p>
+              <p className="sh-auth-terms">{t('terms')}</p>
             </>
           )}
         </div>
@@ -438,21 +457,21 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
           <Image src="/home/hero-m-deneyim.webp" alt="" fill sizes="460px" />
           <div className="sh-auth-mascot">
             <DolphinMascot className="sh-auth-mascot-art" />
-            <p className="sh-auth-bubble">Ahoy! Bugün planın deniz mi?</p>
+            <p className="sh-auth-bubble">{t('bubble')}</p>
           </div>
           <div className="sh-auth-perks">
             <p>
               <Gift size={20} strokeWidth={1.8} />
               <span>
-                <b>%10’a varan cashback</b>
-                <small>Sonraki rezervasyonunda kullanman için</small>
+                <b>{t('perks.cashback')}</b>
+                <small>{t('perks.cashbackText')}</small>
               </span>
             </p>
             <p>
               <ShieldCheck size={20} strokeWidth={1.8} />
               <span>
-                <b>Doğrulanmış kaptanlar</b>
-                <small>Sigortalı tekneler ve 7/24 destek</small>
+                <b>{t('perks.captains')}</b>
+                <small>{t('perks.captainsText')}</small>
               </span>
             </p>
           </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRight, Minus, Plus, X } from 'lucide-react'
@@ -36,8 +37,12 @@ export function tripIsComplete(v: TripValue, hours: HourRules | null): boolean {
   return true
 }
 
-export default function TripPickerModal({ open, title = 'Tarih ve misafir seç', initial, hours, maxGuests, blocked, confirmLabel, footerNote, onClose, onConfirm }: Props) {
+export default function TripPickerModal({ open, title, initial, hours, maxGuests, blocked, confirmLabel, footerNote, onClose, onConfirm }: Props) {
+  const t = useTranslations('trip')
+  const common = useTranslations('common')
+  const locale = useLocale()
   const hourly = !!hours
+  const heading = title ?? t(hourly ? 'titleHourly' : 'title')
   const [v, setV] = useState<TripValue>(initial)
   const [error, setError] = useState('')
 
@@ -64,25 +69,25 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seç',
   if (!open) return null
 
   const confirm = () => {
-    if (!v.range.start || !v.range.end) return setError(hourly ? 'Lütfen bir gün seç.' : 'Lütfen giriş ve çıkış tarihlerini seç.')
-    if (!tripIsComplete(v, hours)) return setError('Lütfen başlangıç ve bitiş saatini seç.')
+    if (!v.range.start || !v.range.end) return setError(t(hourly ? 'errorDay' : 'errorDates'))
+    if (!tripIsComplete(v, hours)) return setError(t('errorTimes'))
     onConfirm(v)
   }
 
   const summary = v.range.start
     ? hourly
-      ? `${formatDayMonth(v.range.start)}${v.startTime && v.endTime ? ` · ${v.startTime}–${v.endTime}` : ''}`
-      : `${formatDayMonth(v.range.start)} — ${v.range.end ? formatDayMonth(v.range.end) : 'çıkış seçin'}`
+      ? `${formatDayMonth(v.range.start, locale)}${v.startTime && v.endTime ? ` · ${v.startTime}–${v.endTime}` : ''}`
+      : `${formatDayMonth(v.range.start, locale)} — ${v.range.end ? formatDayMonth(v.range.end, locale) : t('chooseEnd')}`
     : hourly
-      ? 'Gün seçin'
-      : 'Giriş tarihini seç'
+      ? t('chooseDay')
+      : t('chooseStart')
 
   return createPortal(
     <div className="sh-modal-overlay" onClick={onClose}>
-      <div className="sh-modal sh-trip" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
+      <div className="sh-modal sh-trip" role="dialog" aria-modal="true" aria-label={heading} onClick={e => e.stopPropagation()}>
         <header className="sh-trip-head">
-          <h2>{title}</h2>
-          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label="Kapat">
+          <h2>{heading}</h2>
+          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label={common('close')}>
             <X size={20} />
           </button>
         </header>
@@ -90,17 +95,17 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seç',
         <div className="sh-modal-body">
           <div className="sh-trip-row">
             <span>
-              <b>Misafir</b>
-              <small>En fazla {maxGuests} kişi</small>
+              <b>{t('guest')}</b>
+              <small>{t('maxGuests', { count: maxGuests })}</small>
             </span>
             <div className="sh-stepper sh-stepper--sm">
-              <button type="button" aria-label="Azalt" disabled={v.guests <= 1} onClick={() => setV(s => ({ ...s, guests: s.guests - 1 }))}>
+              <button type="button" aria-label={t('decrease')} disabled={v.guests <= 1} onClick={() => setV(s => ({ ...s, guests: s.guests - 1 }))}>
                 <Minus size={15} />
               </button>
               <span>
                 <b>{v.guests}</b>
               </span>
-              <button type="button" aria-label="Arttır" disabled={v.guests >= maxGuests} onClick={() => setV(s => ({ ...s, guests: s.guests + 1 }))}>
+              <button type="button" aria-label={t('increase')} disabled={v.guests >= maxGuests} onClick={() => setV(s => ({ ...s, guests: s.guests + 1 }))}>
                 <Plus size={15} />
               </button>
             </div>
@@ -112,7 +117,7 @@ export default function TripPickerModal({ open, title = 'Tarih ve misafir seç',
           {hours && (
             <>
               <TimeRangeField inline hours={hours} startTime={v.startTime} endTime={v.endTime} onChange={times => setV(s => ({ ...s, ...times }))} />
-              {hours.minHours && <p className="sh-trip-min">Bu teknede en kısa tur {hours.minHours} saat.</p>}
+              {hours.minHours && <p className="sh-trip-min">{t('minTour', { count: hours.minHours })}</p>}
             </>
           )}
 

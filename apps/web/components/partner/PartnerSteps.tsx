@@ -1,57 +1,60 @@
 'use client'
 
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
+import type { Translate } from '@/i18n/messages'
 import { useState, type KeyboardEvent } from 'react'
 
 /** Görseller kaptan panelinin gerçek ekranlarıdır (örnek verilerle). */
-const STEPS = [
+const steps = (t: Translate<'partner'>) => [
   {
-    tab: 'Hesabını oluştur',
-    title: 'Hesabını oluştur',
-    text: 'Kaptan panelinde adın, e-postan ve bir şifreyle birkaç dakikada ücretsiz hesap açarsın. Ardından iletişim bilgilerini tamamlayıp ilk ilanına geçersin.',
+    tab: t('steps.createAccount.tab'),
+    title: t('steps.createAccount.title'),
+    text: t('steps.createAccount.text'),
     img: '/partner/step-signup.webp',
-    alt: 'Kaptan panelinde “AhoyBoat kaptanı ol” kayıt formu',
+    alt: t('steps.createAccount.alt'),
   },
   {
-    tab: 'Tekneni tanıt',
-    title: 'Tekneni tanıt',
-    text: 'İlan sihirbazı seni adım adım yönlendirir: kiralama modeli, tekne tipi, donanımlar, konum, fotoğraflar ve fiyatlar. Bilgilerin her adımda kaydedilir; istediğin zaman kaldığın yerden devam edersin.',
+    tab: t('steps.presentBoat.tab'),
+    title: t('steps.presentBoat.title'),
+    text: t('steps.presentBoat.text'),
     img: '/partner/step-wizard.webp',
-    alt: 'İlan sihirbazının dört aşaması: tekne bilgileri, donanımlar, fotoğraf ve fiyatlar, belgeler',
+    alt: t('steps.presentBoat.alt'),
   },
   {
-    tab: 'Belgelerini yükle',
-    title: 'Belgelerini yükle',
-    text: 'Ruhsat ve sigorta gibi belgeleri yükleyip ilanını incelemeye gönderirsin. Ekibimiz kontrol eder; onaylandığında ilanın yayına girer, durumunu Teknelerim ekranında görürsün.',
+    tab: t('steps.uploadDocuments.tab'),
+    title: t('steps.uploadDocuments.title'),
+    text: t('steps.uploadDocuments.text'),
     img: '/partner/step-review.webp',
-    alt: 'Teknelerim ekranında “İncelemede” ve “Yayında” durumundaki iki ilan',
+    alt: t('steps.uploadDocuments.alt'),
   },
   {
-    tab: 'Talepleri yanıtla',
-    title: 'Talepleri yanıtla',
-    text: 'Misafir talebi Rezervasyonlar ekranına düşer; tarihleri, kişi sayısını ve fiyatı görüp tek tıkla onaylar ya da reddedersin. Misafirlerinle mesajlaşır, takvimini güncel tutarsın.',
+    tab: t('steps.answerRequests.tab'),
+    title: t('steps.answerRequests.title'),
+    text: t('steps.answerRequests.text'),
     img: '/partner/step-requests.webp',
-    alt: 'Rezervasyonlar ekranında bekleyen bir talep ve Onayla, Reddet butonları',
+    alt: t('steps.answerRequests.alt'),
   },
 ]
 
 /** "Nasıl çalışır?" — sekmeli kart (Bókun'daki sağlayıcı sekmeleri gibi), Ahoy renkleriyle. */
 export default function PartnerSteps() {
+  const t = useTranslations('partner')
   const [active, setActive] = useState(0)
-  const step = STEPS[active]!
+  const step = steps(t)[active]!
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     e.preventDefault()
-    const next = (active + (e.key === 'ArrowRight' ? 1 : STEPS.length - 1)) % STEPS.length
+    const next = (active + (e.key === 'ArrowRight' ? 1 : steps(t).length - 1)) % steps(t).length
     setActive(next)
     document.getElementById(`pt-step-tab-${next}`)?.focus()
   }
 
   return (
     <div className="sh-pt-tabs">
-      <div className="sh-pt-tabbar" role="tablist" aria-label="Adımlar" onKeyDown={onKey}>
-        {STEPS.map((s, i) => (
+      <div className="sh-pt-tabbar" role="tablist" aria-label={t('steps2')} onKeyDown={onKey}>
+        {steps(t).map((s, i) => (
           <button
             key={s.tab}
             id={`pt-step-tab-${i}`}
@@ -71,14 +74,14 @@ export default function PartnerSteps() {
       <div className="sh-pt-tabpanel" id="pt-step-panel" role="tabpanel" aria-labelledby={`pt-step-tab-${active}`}>
         <div className="sh-pt-tabcopy" key={active}>
           <p className="sh-pt-tabcount">
-            Adım {active + 1} / {STEPS.length}
+            {t('step', { active: active + 1, count: steps(t).length })}
           </p>
           <h3>{step.title}</h3>
           <p>{step.text}</p>
         </div>
         {/* dört görsel üst üste; seçili olan görünür — sekme değişince yeniden yükleme beklenmez */}
         <div className="sh-pt-tabshot">
-          {STEPS.map((s, i) => (
+          {steps(t).map((s, i) => (
             <Image
               key={s.img}
               src={s.img}

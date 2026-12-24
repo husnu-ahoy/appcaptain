@@ -1,0 +1,190 @@
+{
+  "topics": {
+    "booking": "Booking",
+    "payment": "Payment and price",
+    "safety": "Cancellation and safety",
+    "account": "My account"
+  },
+  "articles": {
+    "tekne-kiralama-nasil-isler": {
+      "title": "How does boat rental work?",
+      "summary": "Four steps from finding your boat to heading out to sea.",
+      "body": [
+        {
+          "steps": [
+            "Find your boat: filter by location, boat type, rental type and budget.",
+            "Ask the captain: write any question with “Message the captain” on the listing.",
+            "Send your request: choose your date and number of people. You do not pay at this stage.",
+            "Head out to sea: your booking is confirmed once the captain approves it."
+          ]
+        },
+        "Rental length depends on the listing. Each listing shows its own options and prices."
+      ],
+      "links": [
+        "See boats"
+      ]
+    },
+    "rezervasyonum-ne-zaman-kesinlesir": {
+      "title": "When is my booking confirmed?",
+      "summary": "When the captain approves your request. With some boats you do not have to wait.",
+      "body": [
+        "Your request goes to the captain first. Your booking is confirmed when the captain approves it.",
+        "Boats labelled “Instant booking” do not wait for captain approval; the booking is confirmed straight away.",
+        "You can follow the status of your request on the My bookings page."
+      ],
+      "links": [
+        "My bookings"
+      ]
+    },
+    "kaptan-talebimi-onaylamazsa": {
+      "title": "What happens if the captain does not approve my request?",
+      "summary": "No payment is taken; you can choose another date or boat.",
+      "body": [
+        "Payment is only taken after approval, so you are not charged for a request that is not approved.",
+        "Requests that are not approved appear under a separate heading on the My bookings page. You can message the captain to ask for a suitable date, or send a request to another boat."
+      ],
+      "links": [
+        "See other boats"
+      ]
+    },
+    "rezervasyonumu-degistirmek-istiyorum": {
+      "title": "How do I change the date or the number of people?",
+      "summary": "Write to your captain about the change first; our support team can help too.",
+      "body": [
+        "For now you cannot change the date and number of people yourself on the site. Write to your captain from the Messages page; they will confirm whether the new date is available and the price.",
+        "If you cannot reach the captain, write to our support team. Including the boat name and your date speeds things up."
+      ],
+      "links": [
+        "Messages",
+        "Write to the support team"
+      ]
+    },
+    "kaptana-nasil-soru-sorarim": {
+      "title": "Can I ask the captain a question before booking?",
+      "summary": "Yes, with the message button on the listing page.",
+      "body": [
+        "Tap “Message the captain” on the listing page and write your question. You need to sign in to send a message.",
+        "Replies arrive on the Messages page."
+      ],
+      "links": [
+        "Messages"
+      ]
+    },
+    "deneyim-nasil-ayirtilir": {
+      "title": "How do I send a request for an experience?",
+      "summary": "Requests for tours, diving and lessons are taken over WhatsApp.",
+      "body": [
+        "The “Send a request on WhatsApp” button on the experience page opens a ready-made message. You do not pay at this stage.",
+        "Listings labelled “Sample experience” are examples only and cannot be booked.",
+        "The cancellation terms are on each experience’s own page."
+      ],
+      "links": [
+        "See experiences"
+      ]
+    },
+    "odeme-ne-zaman-alinir": {
+      "title": "When and how is payment taken?",
+      "summary": "Not when you send a request, but after your booking is approved.",
+      "body": [
+        "You are not asked for card details when you send a request. Once your booking is approved, we contact you about the payment step.",
+        {
+          "list": [
+            "If the listing asks for a deposit, you pay the deposit first and the rest later.",
+            "If you prefer, you can also pay the full amount after approval.",
+            "You choose card or bank transfer in the request form."
+          ]
+        }
+      ]
+    },
+    "fiyata-neler-dahil": {
+      "title": "What is included in the price?",
+      "summary": "It varies from boat to boat; what is included is on the listing.",
+      "body": [
+        "Captains set the prices. You can see whether items such as fuel, harbour fees or final cleaning are included in the “Price and terms” section of the listing.",
+        "The total you see on the site is an estimate. The captain sets the final amount when approving."
+      ]
+    },
+    "cashback-nasil-calisir": {
+      "title": "How does cashback work?",
+      "summary": "An instant 4% discount or 10% cashback for your next booking.",
+      "body": [
+        "There are two options at the moment: an instant 4% discount, or 10% cashback to use on your next booking. Both boat rentals and experiences are included. Rates may change depending on the campaign period.",
+        "Cashback is calculated after your payment is completed and the cancellation period has passed. You use your balance as a discount on your next eligible booking."
+      ],
+      "links": [
+        "Cashback programme"
+      ]
+    },
+    "hediye-karti-nasil-alinir": {
+      "title": "How do I get a gift card?",
+      "summary": "Choose the design and the amount and send your request; our team takes care of the rest.",
+      "body": [
+        {
+          "steps": [
+            "Choose the card design and the amount, and add a message if you like.",
+            "Send your request. No payment is taken on the site at the moment; our team sends you the payment step by email.",
+            "Once payment is completed, the card code is sent to the recipient, or to you if you did not enter their email address."
+          ]
+        }
+      ],
+      "links": [
+        "Gift card"
+      ]
+    },
+    "iptal-politikasi": {
+      "title": "What happens if I cancel my booking?",
+      "summary": "The boat’s cancellation policy applies: flexible, moderate or strict.",
+      "body": [
+        "The captain chooses the cancellation policy for each boat, and it is shown on the listing page. We recommend asking the captain about the terms before you send a request.",
+        "To cancel, message your captain or contact our support team. Remember to include the boat name and your date."
+      ],
+      "links": [
+        "Messages",
+        "Write to the support team"
+      ]
+    },
+    "guvenlik": {
+      "title": "Going out to sea safely",
+      "summary": "How do we review listings, and what should you look out for?",
+      "body": [
+        "Captains upload boat documents such as the registration and insurance to AhoyBoat. Listings go live after our team has reviewed them.",
+        {
+          "list": [
+            "Keep your conversations in AhoyBoat messages.",
+            "Do not share card details, passwords or your ID number in messages.",
+            "Ask the captain where the life jackets are and follow their instructions.",
+            "In an emergency at sea, call 112 first, then let us know."
+          ]
+        }
+      ]
+    },
+    "giris-yapamiyorum": {
+      "title": "I cannot sign in to my account",
+      "summary": "You can reset your password from the sign-in window.",
+      "body": [
+        {
+          "steps": [
+            "Enter your email in the sign-in window and continue.",
+            "Tap “Forgot password”.",
+            "Set your new password with the link we email you. If you cannot see it, check your spam folder too."
+          ]
+        },
+        "If you signed up with Google, sign in with Google instead of a password."
+      ],
+      "links": [
+        "Still cannot sign in? Write to us"
+      ]
+    },
+    "hesap-bilgilerimi-degistirmek": {
+      "title": "How do I change my account details?",
+      "summary": "Your details, password and notifications are on the My account page.",
+      "body": [
+        "You can edit your personal details, password and notification preferences on the My account page.",
+        "Your email address is linked to your bookings and messages, so it cannot be changed here. If you need to change it, write to our support team."
+      ],
+      "links": [
+        "My account"
+      ]
+    }
+  }
+}

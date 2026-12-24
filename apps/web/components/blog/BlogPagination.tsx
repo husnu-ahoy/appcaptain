@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { BLOG_TEXT, type BlogText } from '@/lib/blogText'
 

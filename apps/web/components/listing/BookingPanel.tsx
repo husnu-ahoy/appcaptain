@@ -1,6 +1,7 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Minus, Plus } from 'lucide-react'
@@ -8,8 +9,8 @@ import { CircleCheck, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, typ
 import { istanbulHourPriceList, istanbulServiceFee, type SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
-import { checkoutHref, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid } from '@/lib/bookingPrice'
-import { formatDayMonth, formatMoney, listingModelLabel, priceUnit } from '@/lib/boatFormat'
+import { checkoutHref, durationLabel, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid } from '@/lib/bookingPrice'
+import { formatDayMonth, formatMoney as money, listingModelLabel, priceUnit, boatText } from '@/lib/boatFormat'
 import { listingPathOfDetail } from '@/lib/listingUrl'
 import TimeRangeField from './TimeRangeField'
 import TripPickerModal, { tripIsComplete, type TripValue } from './TripPickerModal'
@@ -77,6 +78,7 @@ interface Props {
   /** Kaptanın girdiği kapasite; fiyatın yanında "N kişiye kadar grup fiyatı" (yoksa yazılmaz). */
   capacity?: number | null
   approvalLabel: string | null
+  instant: boolean
   cancellationLabel: string | null
   minDuration: string | null
   /** Panel önizlemesinde rezervasyon adımına geçilmez; yerine bu çağrılır. */
@@ -86,7 +88,13 @@ interface Props {
 /** Üst çubuğun yüksekliği; sekmeye tıklanınca bölüm bu kadar aşağıda durur. */
 const BAR_OFFSET = 78
 
-export default function BookingPanel({ boat, booking, sections, maxGuests, capacity = null, approvalLabel, cancellationLabel, minDuration, onPreview }: Props) {
+export default function BookingPanel({ boat, booking, sections, maxGuests, capacity = null, approvalLabel, instant, cancellationLabel, minDuration, onPreview }: Props) {
+  const t = useTranslations('listing.booking')
+  const boatT = useTranslations('boat')
+  const listing = useTranslations('listing')
+  const trips = useTranslations('trip')
+  const locale = useLocale()
+  const formatMoney = (amount: number, currency: string) => money(amount, currency, locale)
   const router = useRouter()
   const { prices, price, hourly, hours, trip, setTrip, blocked, selectModel } = booking
 
@@ -134,7 +142,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     return () => document.removeEventListener('mousedown', onDown)
   }, [])
 
-  const unit = priceUnit(price?.listingModelKey)
+  const unit = priceUnit(price?.listingModelKey, boatT)
   const rules = boat.structuredRules as Record<string, unknown> | null
   const hourPrices = useMemo(() => hourPricesOf(rules), [rules])
   const packages = useMemo(() => (hourly ? istanbulHourPriceList(rules) : []), [hourly, rules])
@@ -148,9 +156,9 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
   const tripText = (v: TripValue) =>
     v.range.start
       ? hourly
-        ? `${formatDayMonth(v.range.start)}${v.startTime && v.endTime ? ` · ${v.startTime}–${v.endTime}` : ''}`
-        : `${formatDayMonth(v.range.start)} — ${v.range.end ? formatDayMonth(v.range.end) : '?'}`
-      : 'Tarih seçin'
+        ? `${formatDayMonth(v.range.start, locale)}${v.startTime && v.endTime ? ` · ${v.startTime}–${v.endTime}` : ''}`
+        : `${formatDayMonth(v.range.start, locale)} — ${v.range.end ? formatDayMonth(v.range.end, locale) : '?'}`
+      : t('chooseDates')
 
   const goCheckout = (v: TripValue) => {
     if (onPreview) return onPreview()
@@ -181,35 +189,35 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     </p>
   ) : (
     <p className="sh-bk-price">
-      <span>Fiyat için iletişime geç</span>
+      <span>{t('noPrice')}</span>
     </p>
   )
 
   const facts: { icon: AhoyIcon; text: string }[] = [
     price && {
       icon: price.listingModelKey === 'hourly' || price.listingModelKey === 'daily' ? Sun : Moon,
-      text: listingModelLabel(price.listingModelKey, price.listingModelLabel),
+      text: listingModelLabel(price.listingModelKey, boatT, price.listingModelLabel),
     },
-    minDuration && { icon: Hourglass, text: `En az ${minDuration}` },
-    approvalLabel && { icon: approvalLabel === 'Anında rezervasyon' ? Zap : ShieldCheck, text: approvalLabel },
+    minDuration && { icon: Hourglass, text: t('min', { duration: minDuration }) },
+    approvalLabel && { icon: instant ? Zap : ShieldCheck, text: approvalLabel },
     cancellationLabel && { icon: CircleCheck, text: cancellationLabel },
   ].filter(Boolean) as { icon: AhoyIcon; text: string }[]
 
   return (
     <>
       {/* ---------- masaüstü kart ---------- */}
-      <aside className="sh-bk-card" aria-label="Rezervasyon" ref={cardRef}>
+      <aside className="sh-bk-card" aria-label={t('label')} ref={cardRef}>
         <div className="sh-bk-head">
           {priceLine}
-          {price && capacity && <span className="sh-bk-group">{capacity} kişiye kadar grup fiyatı</span>}
+          {price && capacity && <span className="sh-bk-group">{t('group', { count: capacity })}</span>}
         </div>
-        <p className="sh-bk-sub">Başlangıç fiyatı</p>
+        <p className="sh-bk-sub">{t('starting')}</p>
 
         {packages.length > 0 && price && (
-          <ul className="sh-bk-hours" aria-label="Süreye özel fiyatlar">
+          <ul className="sh-bk-hours" aria-label={listing('terms.hourPrices')}>
             {packages.map(p => (
               <li key={p.hours}>
-                <span>{p.hours} saat</span>
+                <span>{boatT('duration.hour', { count: p.hours })}</span>
                 <b>{formatMoney(p.price, price.currency)}</b>
               </li>
             ))}
@@ -217,7 +225,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
         )}
 
         {prices.length > 1 && (
-          <div className="sh-toggle sh-bk-models" role="tablist" aria-label="Kiralama türü">
+          <div className="sh-toggle sh-bk-models" role="tablist" aria-label={t('type')}>
             {prices.map(p => (
               <button
                 key={p.listingModelKey}
@@ -226,7 +234,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
                 aria-selected={p.listingModelKey === price?.listingModelKey}
                 onClick={() => selectModel(p.listingModelKey)}
               >
-                {listingModelLabel(p.listingModelKey, p.listingModelLabel).replace(' kiralama', '')}
+                {boatText(boatT, `modelsShort.${p.listingModelKey}`) ?? listingModelLabel(p.listingModelKey, boatT, p.listingModelLabel)}
               </button>
             ))}
           </div>
@@ -247,18 +255,18 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
           <button type="button" className={`sh-bk-dates${hourly ? ' sh-bk-dates--one' : ''}`} onClick={() => setCalOpen(o => !o)} aria-expanded={calOpen}>
             {hourly ? (
               <span>
-                <small>Tarih</small>
-                <b className={trip.range.start ? '' : 'is-empty'}>{trip.range.start ? formatDayMonth(trip.range.start) : 'Gün seçin'}</b>
+                <small>{t('date')}</small>
+                <b className={trip.range.start ? '' : 'is-empty'}>{trip.range.start ? formatDayMonth(trip.range.start, locale) : trips('chooseDay')}</b>
               </span>
             ) : (
               <>
                 <span>
-                  <small>Giriş</small>
-                  <b className={trip.range.start ? '' : 'is-empty'}>{trip.range.start ? formatDayMonth(trip.range.start) : 'Tarih ekleyin'}</b>
+                  <small>{t('checkIn')}</small>
+                  <b className={trip.range.start ? '' : 'is-empty'}>{trip.range.start ? formatDayMonth(trip.range.start, locale) : t('addDate')}</b>
                 </span>
                 <span>
-                  <small>Çıkış</small>
-                  <b className={trip.range.end ? '' : 'is-empty'}>{trip.range.end ? formatDayMonth(trip.range.end) : 'Tarih ekleyin'}</b>
+                  <small>{t('checkOut')}</small>
+                  <b className={trip.range.end ? '' : 'is-empty'}>{trip.range.end ? formatDayMonth(trip.range.end, locale) : t('addDate')}</b>
                 </span>
               </>
             )}
@@ -285,16 +293,16 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
               onOpen={() => setCalOpen(false)}
             />
           )}
-          <div className="sh-bk-guests" role="group" aria-label="Misafir sayısı">
+          <div className="sh-bk-guests" role="group" aria-label={t('guestCount')}>
             <span>
-              <small>Misafir</small>
-              <b aria-live="polite">{trip.guests} kişi</b>
+              <small>{trips('guest')}</small>
+              <b aria-live="polite">{t('guests', { count: trip.guests })}</b>
             </span>
             <div className="sh-stepper sh-stepper--sm">
-              <button type="button" aria-label="Misafir azalt" disabled={trip.guests <= 1} onClick={() => setTrip(t => ({ ...t, guests: t.guests - 1 }))}>
+              <button type="button" aria-label={t('fewer')} disabled={trip.guests <= 1} onClick={() => setTrip(t => ({ ...t, guests: t.guests - 1 }))}>
                 <Minus size={15} />
               </button>
-              <button type="button" aria-label="Misafir arttır" disabled={trip.guests >= maxGuests} onClick={() => setTrip(t => ({ ...t, guests: t.guests + 1 }))}>
+              <button type="button" aria-label={t('more')} disabled={trip.guests >= maxGuests} onClick={() => setTrip(t => ({ ...t, guests: t.guests + 1 }))}>
                 <Plus size={15} />
               </button>
             </div>
@@ -302,27 +310,27 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
         </div>
 
         <button type="button" className="sh-btn sh-btn--navy sh-bk-cta" onClick={reserve}>
-          {ready ? 'Rezervasyon yap' : 'Müsaitliği kontrol et'}
+          {t(ready ? 'book' : 'check')}
         </button>
-        <p className="sh-bk-note">Henüz bir ödeme yapmayacaksın.</p>
+        <p className="sh-bk-note">{t('noPayment')}</p>
 
         {estimate && price && (
           <dl className="sh-bk-sum">
             <div>
               <dt>
                 {estimate.unitPrice != null ? `${formatMoney(estimate.unitPrice, price.currency)} × ` : ''}
-                {estimate.label}
+                {durationLabel(estimate, boatT)}
               </dt>
               <dd>{formatMoney(estimate.total, price.currency)}</dd>
             </div>
             {fee && (
               <div>
-                <dt>Servis ücreti</dt>
-                <dd>Ayrıca ödenir</dd>
+                <dt>{listing('services.serviceFee')}</dt>
+                <dd>{listing('services.paidSeparately')}</dd>
               </div>
             )}
             <div className="sh-bk-total">
-              <dt>Tahmini toplam</dt>
+              <dt>{t('total')}</dt>
               <dd>{formatMoney(estimate.total, price.currency)}</dd>
             </div>
           </dl>
@@ -334,7 +342,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
         createPortal(
           <div className={`sh-bk-top${topBar ? ' is-visible' : ''}`} aria-hidden={!topBar}>
             <div className="sh-container sh-bk-top-inner">
-              <nav className="sh-bk-tabs" aria-label="İlan bölümleri">
+              <nav className="sh-bk-tabs" aria-label={t('tabs')}>
                 {sections.map(s => (
                   <a
                     key={s.id}
@@ -353,10 +361,10 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
               <div className={`sh-bk-top-cta${cardGone ? ' is-visible' : ''}`} aria-hidden={!cardGone}>
                 <span>
                   {priceLine}
-                  <small>{ready ? tripText(trip) : 'Tahmini toplam için tarih seç'}</small>
+                  <small>{ready ? tripText(trip) : t('chooseForTotal')}</small>
                 </span>
                 <button type="button" className="sh-btn sh-btn--navy" onClick={reserve} tabIndex={topBar && cardGone ? 0 : -1}>
-                  {ready ? 'Rezervasyon yap' : 'Müsaitliği kontrol et'}
+                  {t(ready ? 'book' : 'check')}
                 </button>
               </div>
             </div>
@@ -366,7 +374,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
 
       {/* ---------- mobil alt çubuk: sol blok (fiyat + tarih) da tarih seçiciyi açar ---------- */}
       <div className="sh-bk-bar">
-        <button type="button" className="sh-bk-bar-info" onClick={() => setModal(true)} aria-label="Tarih seç">
+        <button type="button" className="sh-bk-bar-info" onClick={() => setModal(true)} aria-label={t('chooseDate')}>
           <span className="sh-bk-price">
             {price ? (
               <>
@@ -374,29 +382,29 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
                 <span> / {unit}</span>
               </>
             ) : (
-              <span>Fiyat için iletişime geç</span>
+              <span>{t('noPrice')}</span>
             )}
           </span>
-          <span className="sh-bk-bar-dates">{ready ? tripText(trip) : 'Tarih seç'}</span>
+          <span className="sh-bk-bar-dates">{ready ? tripText(trip) : t('chooseDate')}</span>
         </button>
         <button type="button" className="sh-btn sh-btn--navy" onClick={() => setModal(true)}>
-          Rezervasyon yap
+          {t('book')}
         </button>
       </div>
 
       <TripPickerModal
         open={modal}
-        title={hourly ? 'Gün, saat ve misafir seç' : 'Tarih ve misafir seç'}
+        title={trips(hourly ? 'titleHourly' : 'title')}
         initial={trip}
         hours={hours}
         maxGuests={maxGuests}
         blocked={blocked}
-        confirmLabel="Devam et"
+        confirmLabel={t('continue')}
         footerNote={v => {
           const e = estimatePrice(price, v.range.start, v.range.end, v.startTime, v.endTime, boat.dayPrices, hourPrices)
           return e && price ? (
             <>
-              <b>{formatMoney(e.total, price.currency)}</b> · {e.label}
+              <b>{formatMoney(e.total, price.currency)}</b> · {durationLabel(e, boatT)}
             </>
           ) : (
             tripText(v)

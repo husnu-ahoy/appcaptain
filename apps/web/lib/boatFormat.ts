@@ -1,20 +1,21 @@
+import type { useTranslations } from 'next-intl'
+import { FUEL_EXCLUDED_NOTE, FUEL_INCLUDED_NOTE, WEEKDAY_OPTIONS, slugifyDestination } from '@ahoy/shared'
+import { INTL_LOCALE, type Locale } from '@/i18n/config'
+
 // Tekne listesi ve ilan detayı için ortak biçimlendirme yardımcıları.
 
-const BOAT_TYPE_TR: Record<string, string> = {
-  sailboat: 'Yelkenli',
-  sailing_yacht: 'Yelkenli',
-  motoryacht: 'Motoryat',
-  motor_yacht: 'Motoryat',
-  motorboat: 'Motorbot',
-  catamaran: 'Katamaran',
-  gulet: 'Gulet',
-  speedboat: 'Sürat Teknesi',
-  speed_boat: 'Sürat Teknesi',
-  rib: 'Şişme Bot',
-  tour_boat: 'Gezi Teknesi',
-  luxury_yacht: 'Lüks Yat',
-  fishing_boat: 'Balıkçı Teknesi',
-  trawler: 'Trawler',
+/** Dil dosyasının "boat" bölümü: useTranslations('boat') ya da getTranslations('boat'). */
+export type BoatText = ReturnType<typeof useTranslations<'boat'>>
+
+/** Veritabanındaki anahtarın dil dosyasındaki karşılığı ("types.gulet"); yoksa null. */
+export function boatText(t: BoatText, path: string, values?: Record<string, string | number>): string | null {
+  const key = path as Parameters<BoatText>[0]
+  return t.has(key) ? (t as (k: string, v?: Record<string, string | number>) => string)(key, values) : null
+}
+
+/** Hazır listeden seçilen İstanbul menüsü, paketi ya da ekstrası aktif dilde; kaptanın kendi yazdığı ad değişmez. */
+export function offerName(name: string, t: BoatText, locale: Locale): string {
+  return (locale === 'tr' ? null : boatText(t, `offerNames.${slugifyDestination(name)}`)) ?? name
 }
 
 /** İlan no: kimliğin son 8 karakteri, büyük harf (API'nin e-postalarındaki referansla aynı biçim). */
@@ -22,44 +23,31 @@ export function listingRef(id: string): string {
   return id.slice(-8).toUpperCase()
 }
 
-export function boatTypeLabel(type: { key: string; label: string } | null | undefined): string | null {
+export function boatTypeLabel(type: { key: string; label: string } | null | undefined, t: BoatText): string | null {
   if (!type) return null
-  return BOAT_TYPE_TR[type.key] ?? type.label
+  return boatText(t, `types.${type.key}`) ?? type.label
 }
 
-const LISTING_MODEL_TR: Record<string, string> = {
-  hourly: 'Saatlik kiralama',
-  daily: 'Günlük kiralama',
-  overnight: 'Konaklamalı kiralama',
-  weekly_charter: 'Haftalık kiralama',
-  bareboat: 'Kaptansız (bareboat)',
-  captain_included: 'Kaptanlı',
+export function listingModelLabel(key: string, t: BoatText, fallback?: string): string {
+  return boatText(t, `models.${key}`) ?? fallback ?? key
 }
 
-export function listingModelLabel(key: string, fallback?: string): string {
-  return LISTING_MODEL_TR[key] ?? fallback ?? key
+export function priceUnit(listingModelKey: string | null | undefined, t: BoatText): string {
+  return boatText(t, `units.${listingModelKey}`) ?? t('units.daily')
 }
 
-const PRICE_UNIT: Record<string, string> = {
-  hourly: 'saat',
-  daily: 'gün',
-  overnight: 'gece',
-  weekly_charter: 'hafta',
-}
-
-export function priceUnit(listingModelKey?: string | null): string {
-  return (listingModelKey && PRICE_UNIT[listingModelKey]) || 'gün'
-}
-
-export function formatMoney(amount: number, currency = 'TRY'): string {
+/** Yazılış dile göre değişir, para birimi değişmez (kur çevrilmez). */
+export function formatMoney(amount: number, currency = 'TRY', locale: Locale = 'tr'): string {
   try {
-    return new Intl.NumberFormat('tr-TR', {
+    return new Intl.NumberFormat(INTL_LOCALE[locale], {
       style: 'currency',
       currency,
       maximumFractionDigits: 0,
+      // "TRY 4,500" değil "₺4,500": simge her dilde aynıdır.
+      currencyDisplay: 'narrowSymbol',
     }).format(amount)
   } catch {
-    return `${amount.toLocaleString('tr-TR')} ${currency}`
+    return `${amount.toLocaleString(INTL_LOCALE[locale])} ${currency}`
   }
 }
 
@@ -75,12 +63,12 @@ export function toISODate(d: Date): string {
   return `${y}-${m}-${day}`
 }
 
-export function formatDayMonth(d: Date): string {
-  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+export function formatDayMonth(d: Date, locale: Locale = 'tr'): string {
+  return d.toLocaleDateString(INTL_LOCALE[locale], { day: 'numeric', month: 'short' })
 }
 
-export function formatLongDate(d: Date): string {
-  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+export function formatLongDate(d: Date, locale: Locale = 'tr'): string {
+  return d.toLocaleDateString(INTL_LOCALE[locale], { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 /** Türkçe büyük/küçük harf dönüşümünden kalan birleşik noktayı ("i̇") temizler. */
@@ -88,28 +76,22 @@ export function cleanText(s: string): string {
   return s.replace(/i\u0307/g, 'i').replace(/I\u0307/g, 'İ')
 }
 
-const VALUE_TR: Record<string, string> = {
-  STEEL: 'Çelik',
-  FIBERGLASS: 'Fiberglas',
-  GRP: 'Fiberglas',
-  ALUMINIUM: 'Alüminyum',
-  ALUMINUM: 'Alüminyum',
-  WOOD: 'Ahşap',
-  CARBON: 'Karbon',
-  DIESEL: 'Dizel',
-  GASOLINE: 'Benzin',
-  PETROL: 'Benzin',
-  ELECTRIC: 'Elektrik',
-  HYBRID: 'Hibrit',
-  OUTBOARD: 'Dıştan takma',
-  INBOARD: 'İçten takma',
-  yes: 'Evet',
-  no: 'Hayır',
-  true: 'Evet',
-  false: 'Hayır',
+/** Teknik özelliklerde gelen ham enum değerlerini okunur hale getirir. */
+export function prettyValue(v: string, t: BoatText): string {
+  return (/^\w+$/.test(v) ? boatText(t, `values.${v}`) : null) ?? cleanText(v)
 }
 
-/** Teknik özelliklerde gelen ham enum değerlerini okunur hale getirir. */
-export function prettyValue(v: string): string {
-  return VALUE_TR[v] ?? cleanText(v)
+const DURATION_KEYS = { saat: 'duration.hour', gün: 'duration.day', gece: 'duration.night', 'saat/gün': 'duration.hourPerDay' } as const
+
+/**
+ * Kaptan panelinin listelerinden seçilip Türkçe kaydedilen değerler ("4 saat", "Cumartesi", "Fiyata dahil")
+ * aktif dilde yazılır; kaptanın kendi yazdığı metin olduğu gibi kalır.
+ */
+export function ruleValue(v: string, t: BoatText): string {
+  if (v === FUEL_INCLUDED_NOTE) return t('fees.included')
+  if (v === FUEL_EXCLUDED_NOTE) return t('fees.notIncluded')
+  const day = (WEEKDAY_OPTIONS as readonly string[]).indexOf(v)
+  if (day >= 0) return boatText(t, `days.${day}`) ?? v
+  const duration = /^([1-9]\d{0,2}) (saat\/gün|saat|gün|gece)$/.exec(v)
+  return duration ? t(DURATION_KEYS[duration[2] as keyof typeof DURATION_KEYS], { count: Number(duration[1]) }) : v
 }

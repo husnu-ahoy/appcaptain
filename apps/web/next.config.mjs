@@ -1,3 +1,4 @@
+import createNextIntlPlugin from "next-intl/plugin";
 import { contentSecurityPolicy } from "../../packages/config/csp.mjs";
 import { PREVIEW_PATH, previewPanelOrigins } from "../../packages/config/preview.mjs";
 
@@ -52,6 +53,11 @@ const nextConfig = {
       { source: "/charter-firmalari/:slug", destination: "/tekne-sahipleri/:slug", permanent: true },
     ];
   },
+  // Uzantılı bozuk adres (ör. /yok.txt) dil katmanına (middleware) uğramaz ve app/[locale]'e "dil" gibi düşerdi:
+  // Türkçe 404. Gerçek dosyalar ve robots.txt, sitemap.xml gibi adresler bundan önce eşleşir.
+  async rewrites() {
+    return { beforeFiles: [], afterFiles: [{ source: "/:file([^/]+\\.[a-zA-Z0-9]+)", destination: "/tr/bulunamadi" }], fallback: [] };
+  },
   async headers() {
     return [
       { source: `/((?!${PREVIEW_PATH.slice(1)}$).*)`, headers: securityHeaders() },
@@ -72,4 +78,4 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin("./i18n/request.ts")(nextConfig);

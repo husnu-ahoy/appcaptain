@@ -1,0 +1,279 @@
+{
+  "captains": {
+    "mehmet-yilmaz": {
+      "name": "Captain Mehmet Yılmaz",
+      "title": "Sailboat & gulet specialist",
+      "languages": [
+        "Turkish",
+        "English"
+      ],
+      "specialties": [
+        "Sailboat",
+        "Gulet",
+        "Family tours",
+        "Sunset routes"
+      ],
+      "bio": "I have been a captain in the Aegean and the Greek islands for 18 years. I like showing my guests hidden bays, the freshest fish and safe places to anchor. We plan the route together according to the weather.",
+      "license": "International Yacht Captain (Y1) · First aid certified",
+      "boatTypes": [
+        "Sailboat",
+        "Gulet"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "7 nights Bodrum — Datça",
+          "text": "Captain Mehmet knows both the sea and the area very well. He chose safe bays for our children, and his harbour suggestions for dinner were great."
+        },
+        {
+          "tripLabel": "5-night blue cruise",
+          "text": "Professional, calm and flexible with the route. Best hidden bays we have seen in the Aegean."
+        },
+        {
+          "tripLabel": "3-night sunset tour",
+          "text": "It was our first time on a sailboat and he explained every step. The boat was spotless and communication was very quick."
+        }
+      ]
+    },
+    "elif-kara": {
+      "name": "Captain Elif Kara",
+      "title": "Catamaran & family trips",
+      "languages": [
+        "Turkish",
+        "English",
+        "German"
+      ],
+      "specialties": [
+        "Catamaran",
+        "Families with children",
+        "Diving stops"
+      ],
+      "bio": "I am a catamaran captain in the gulfs of Göcek and Fethiye. Wide decks are ideal for families and groups going out to sea for the first time. I include diving and snorkelling stops in the route.",
+      "license": "Yacht Captain · Commercial seafarer certificate",
+      "boatTypes": [
+        "Catamaran",
+        "Catamaran"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "10 days Göcek",
+          "text": "Perfekt für Familien mit Kindern. Ruhige Ankerplätze und sehr geduldige Einweisung."
+        },
+        {
+          "tripLabel": "4 nights Fethiye",
+          "text": "The comfort of the catamaran and Captain Elif’s route suggestions were perfect. We will book again."
+        }
+      ]
+    },
+    "onur-demir": {
+      "name": "Captain Onur Demir",
+      "title": "Motor yacht & private charter",
+      "languages": [
+        "Turkish",
+        "English",
+        "Russian"
+      ],
+      "specialties": [
+        "Motor yacht",
+        "VIP service",
+        "Night harbours"
+      ],
+      "bio": "I specialise in motor yacht tours from Marmaris and Fethiye. I manage crew coordination, private dining and transfers myself.",
+      "license": "Coastal Safety · Y2 captain certificate",
+      "boatTypes": [
+        "Motor yacht"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "3 nights Marmaris",
+          "text": "A comfortable and trouble-free weekend. Captain Onur had planned every detail in advance."
+        },
+        {
+          "tripLabel": "2-night private tour",
+          "text": "The boat was very comfortable. The route was cut short by the weather, but the captain kept us informed throughout."
+        }
+      ]
+    },
+    "zeynep-arslan": {
+      "name": "Captain Zeynep Arslan",
+      "title": "Sailing lessons & bareboat support",
+      "languages": [
+        "Turkish",
+        "English"
+      ],
+      "specialties": [
+        "Sailboat",
+        "Lessons",
+        "Kekova",
+        "Diving"
+      ],
+      "bio": "I captain sailboats and give beginners safe sea training around Kaş and Kekova. I offer briefings and route support to guests who rent a bareboat.",
+      "license": "Sailing coach · Y1 captain",
+      "boatTypes": [
+        "Sailboat",
+        "Sailboat"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "Kekova 5 days",
+          "text": "One of the best captains for the Kekova route. Patient explanations and great photo stops."
+        }
+      ]
+    },
+    "hakan-ceylan": {
+      "name": "Captain Hakan Ceylan",
+      "title": "Gulet & blue cruise",
+      "languages": [
+        "Turkish"
+      ],
+      "specialties": [
+        "Gulet",
+        "Blue cruise",
+        "Local cuisine"
+      ],
+      "bio": "I know the classic blue cruise routes from Fethiye and Göcek well. I work closely with the cook and crew and make guests feel at home.",
+      "license": "Gulet captain · 22 years of commercial experience",
+      "boatTypes": [
+        "Gulet",
+        "Gulet"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "8-night blue cruise",
+          "text": "We got the full gulet experience. The food, the bays, the conversation: everything was perfect."
+        },
+        {
+          "tripLabel": "6 nights Göcek",
+          "text": "Authentic Turkish coast experience. Highly recommend Captain Hakan."
+        }
+      ]
+    },
+    "seda-nur": {
+      "name": "Captain Seda Nur",
+      "title": "Speedboat & day trips",
+      "languages": [
+        "Turkish",
+        "English"
+      ],
+      "specialties": [
+        "Speedboat",
+        "Day trips",
+        "Chios"
+      ],
+      "bio": "I run day and weekend tours from Çeşme and Alaçatı. Ideal routes for groups who like fast boats, with safe driving as my priority.",
+      "license": "Amateur seafarer · Coastal facility management",
+      "boatTypes": [
+        "Speedboat"
+      ],
+      "reviews": [
+        {
+          "tripLabel": "Day trip to Chios",
+          "text": "A very fun and safe day. Captain Seda had thought of every detail."
+        }
+      ]
+    }
+  },
+  "countries": {
+    "tr": "Türkiye",
+    "gr": "Greece",
+    "it": "Italy",
+    "hr": "Croatia",
+    "es": "Spain",
+    "fr": "France",
+    "me": "Montenegro",
+    "ae": "UAE"
+  },
+  "owners": {
+    "blue-horizon-charter": {
+      "summary": "With Blue Horizon Charter you can compare gulet, motor yacht and sailboat options in one place.",
+      "luggagePolicy": "Standard bookings allow one medium suitcase and one personal bag per person.",
+      "routes": [
+        {
+          "from": "Bodrum",
+          "to": "Datça"
+        },
+        {
+          "from": "Marmaris",
+          "to": "Bozburun"
+        }
+      ],
+      "discounts": [
+        "10% off early bookings",
+        "An extra 5% off rentals of 7 nights or more"
+      ],
+      "fleetHighlights": [
+        "Motor yachts of 12–24 metres",
+        "With captain and bareboat options",
+        "Family-friendly boats"
+      ]
+    },
+    "mavi-rota-yachting": {
+      "summary": "Mavi Rota Yachting offers a quick approval process, especially for short weekend charter packages.",
+      "luggagePolicy": "Extra sports gear (paddle board, dive bag) is accepted on suitable boat types if you let them know in advance.",
+      "routes": [
+        {
+          "from": "Göcek",
+          "to": "12 Islands"
+        },
+        {
+          "from": "Fethiye",
+          "to": "Ölüdeniz"
+        }
+      ],
+      "discounts": [
+        "Special price for weekday departures",
+        "Loyalty discount on repeat bookings"
+      ],
+      "fleetHighlights": [
+        "New-model catamarans",
+        "Packages with water toys included",
+        "Specialists in routes from Göcek"
+      ]
+    },
+    "aegean-sky-boats": {
+      "summary": "Aegean Sky Boats stands out for its high service level and flexible check-in options around the Cyclades.",
+      "luggagePolicy": "Luggage limits depend on the length of the trip; details for each boat are shown when you book online.",
+      "routes": [
+        {
+          "from": "Mykonos",
+          "to": "Naxos"
+        },
+        {
+          "from": "Santorini",
+          "to": "Ios"
+        }
+      ],
+      "discounts": [
+        "Matching discount on return routes",
+        "Special offer for group bookings"
+      ],
+      "fleetHighlights": [
+        "Experienced skipper team",
+        "Quick check-in documents",
+        "Route packages focused on the Cyclades"
+      ]
+    },
+    "cyclades-charter-co": {
+      "summary": "Cyclades Charter Co. is an operator that stands out for private trips planned around seasonal events.",
+      "luggagePolicy": "Luggage capacity depends on the number of cabins; the support team approves extra luggage in advance.",
+      "routes": [
+        {
+          "from": "Paros",
+          "to": "Milos"
+        },
+        {
+          "from": "Athens",
+          "to": "Hydra"
+        }
+      ],
+      "discounts": [
+        "Free date change on early bookings",
+        "Fuel package during campaign periods"
+      ],
+      "fleetHighlights": [
+        "Event charter options",
+        "Wide route network",
+        "Seasonal price campaigns"
+      ]
+    }
+  }
+}

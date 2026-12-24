@@ -1,6 +1,17 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { Component, type ReactNode } from 'react'
+
+/** Shown in the map's place when Google's script cannot load. */
+export function MapOff() {
+  const t = useTranslations('rental.mapView')
+  return (
+    <div className="sh-map sh-map--off" role="status">
+      <p>{t('off')}</p>
+    </div>
+  )
+}
 
 /**
  * Keeps a failing map inside its box: the list, filters and the rest of the page
@@ -20,11 +31,7 @@ export default class MapErrorBoundary extends Component<{ children: ReactNode; f
   render() {
     if (this.state.failed) {
       if (this.props.fallback !== undefined) return this.props.fallback
-      return (
-        <div className="sh-map sh-map--off" role="status">
-          <p>Harita şu an yüklenemiyor. Sonuçlar listede.</p>
-        </div>
-      )
+      return <MapOff />
     }
     return this.props.children
   }

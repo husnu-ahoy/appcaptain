@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
@@ -92,6 +93,8 @@ function TurnstileWidget({
   onBroken: () => void
   nudge: boolean
 }) {
+  const t = useTranslations('turnstile')
+  const locale = useLocale()
   const box = useRef<HTMLDivElement>(null)
   const report = useRef(onToken)
   const broken = useRef(onBroken)
@@ -113,7 +116,7 @@ function TurnstileWidget({
           sitekey: SITE_KEY,
           action,
           theme: 'light',
-          language: 'tr',
+          language: locale,
           // flexible: kapsayıcı kadar geniş ama en az 300px; daha dar ekranlarda compact (150×140)
           size: el.clientWidth >= 300 ? 'flexible' : 'compact',
           appearance,
@@ -138,19 +141,19 @@ function TurnstileWidget({
       if (widgetId !== undefined) window.turnstile?.remove(widgetId)
       report.current(null)
     }
-  }, [action, appearance])
+  }, [action, appearance, locale])
 
   return (
     <div className={`sh-turnstile${appearance === 'interaction-only' ? ' sh-turnstile--quiet' : ''}`}>
       <div ref={box} className="sh-turnstile-box" hidden={failed} />
       {failed ? (
         <p className="sh-turnstile-note" role="alert">
-          Güvenlik doğrulaması yüklenemedi. Bağlantını kontrol edip sayfayı yenile; reklam engelleyici kullanıyorsan bu site için kapat.
+          {t('failed')}
         </p>
       ) : (
         nudge && (
           <p className="sh-turnstile-note" role="alert">
-            Göndermek için önce güvenlik doğrulamasını tamamla.
+            {t('nudge')}
           </p>
         )
       )}

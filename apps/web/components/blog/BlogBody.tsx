@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import type { ReactNode } from 'react'
 import { SITE_URL } from '@/lib/siteLinks'
 import { isCmsImageUrl, type BlogBlock, type BlogInline } from '@ahoy/shared'

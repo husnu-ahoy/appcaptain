@@ -1,7 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -20,13 +21,12 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import {
-  ISTANBUL_OFFER_UNIT_LABELS,
   istanbulBookableOffers,
   istanbulOfferContent,
   istanbulServiceFee,
   isIstanbulBoat,
   readIstanbulProfile,
-  toBoatDetailViewModel,
+  slugifyDestination,
   type IstanbulOffer,
   type IstanbulOfferKind,
   type SerializedBoatDTO,
@@ -34,12 +34,14 @@ import {
 import AuthModal from '@/components/auth/AuthModal'
 import HostAvatar from '@/components/listing/HostAvatar'
 import TripPickerModal, { tripIsComplete, type TripValue } from '@/components/listing/TripPickerModal'
-import { buildRules } from '@/components/listing/listingRules'
+import { buildRules, type HouseRule } from '@/components/listing/listingRules'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { useTurnstile } from '@/components/sh/Turnstile'
-import { fetchAvailability, submitBooking, type BlockedRange } from '@/lib/api'
-import { checkoutHref, depositRatio, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
-import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, toISODate } from '@/lib/boatFormat'
+import { ApiError, fetchAvailability, submitBooking, type BlockedRange } from '@/lib/api'
+import { boatView } from '@/lib/boatView'
+import { checkoutHref, depositRatio, durationLabel, estimatePrice, hourPricesOf, hourRulesOf, hoursAreValid, minutesOf, parseCheckoutParams } from '@/lib/bookingPrice'
+import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, offerName, toISODate } from '@/lib/boatFormat'
+import { paymentNote } from '@/lib/captainNote'
 import { listingPathOfDetail } from '@/lib/listingUrl'
 import { toRentalType } from '@/lib/pricing'
 import { supabase } from '@/lib/supabase'
@@ -47,23 +49,27 @@ import { supabase } from '@/lib/supabase'
 type PayMethod = 'card' | 'transfer'
 type PayWhen = 'full' | 'split'
 
-const PAY_OPTIONS: { key: PayMethod; icon: typeof CreditCard; title: string; desc: string; how: string }[] = [
-  { key: 'card', icon: CreditCard, title: 'Kredi veya banka kartı', desc: 'Kaptan onayından sonra kartınla ödersin.', how: 'kartınla' },
-  { key: 'transfer', icon: Building2, title: 'Havale / EFT', desc: 'Kaptan onayından sonra banka havalesiyle ödersin.', how: 'havale veya EFT ile' },
+/** Adları ve açıklamaları dil dosyasında (checkout.pay). */
+const PAY_OPTIONS: { key: PayMethod; icon: typeof CreditCard }[] = [
+  { key: 'card', icon: CreditCard },
+  { key: 'transfer', icon: Building2 },
 ]
 
 /** Üç adım (12-22): üstte numaralı çizgi, adım başına tek ekran, özet hep sağda. */
-const STEPS = [
-  { label: 'Ekstralar', title: 'Turuna ekstra ekle' },
-  { label: 'Bilgiler', title: 'Bilgilerini yaz' },
-  { label: 'Ödeme ve onay', title: 'Ödeme şeklini seç ve onayla' },
-] as const
+const STEPS = ['extras', 'info', 'pay'] as const
 const LAST = STEPS.length
-const OFFER_GROUPS: { kind: IstanbulOfferKind; title: string }[] = [
-  { kind: 'menus', title: 'Yemek menüleri' },
-  { kind: 'packages', title: 'Paketler' },
-  { kind: 'extras', title: 'Ekstra hizmetler' },
-]
+const OFFER_GROUPS: IstanbulOfferKind[] = ['menus', 'packages', 'extras']
+
+type CheckoutText = ReturnType<typeof useTranslations<'checkout'>>
+
+/** API'nin hata kodu → dil dosyasındaki açıklama (checkout.errors). */
+const API_ERRORS = {
+  CONFLICT: 'taken',
+  TOO_MANY_OPEN_REQUESTS: 'openRequests',
+  OVER_CAPACITY: 'capacity',
+  RENTAL_TYPE_NOT_OFFERED: 'rentalType',
+  RATE_LIMITED: 'rateLimit',
+} as const
 
 interface Props {
   boat: SerializedBoatDTO
@@ -71,7 +77,11 @@ interface Props {
 }
 
 export default function CheckoutClient({ boat, search }: Props) {
-  const model = useMemo(() => toBoatDetailViewModel(boat), [boat])
+  const t = useTranslations('checkout')
+  const boatT = useTranslations('boat')
+  const offersT = useTranslations('offers')
+  const locale = useLocale()
+  const model = useMemo(() => boatView(boat, boatT), [boat, boatT])
   const initial = useMemo(() => parseCheckoutParams(search), [search])
 
   const prices = boat.pricing.filter(p => p.price > 0)
@@ -162,6 +172,8 @@ export default function CheckoutClient({ boat, search }: Props) {
   const depositKey = rulesMap?.deposit_type_payment_before
   const ratio = depositRatio(depositKey)
   const canSplit = !!ratio && ratio < 1
+  const percent = Math.round((ratio ?? 1) * 100)
+  const restPercent = Math.round((1 - (ratio ?? 1)) * 100)
   // İstanbul'da misafir yalnız kaptanın seçtiği yolu görür: %20 + %80 teknede ya da tamamı.
   const fixedPay: PayWhen | null = istanbul ? (depositKey === 'full' ? 'full' : canSplit ? 'split' : null) : null
   useEffect(() => {
@@ -175,36 +187,33 @@ export default function CheckoutClient({ boat, search }: Props) {
   // Servis ücreti (İstanbul): yalnız var / yok bilinir, toplama girmez.
   const serviceFee = useMemo(() => istanbulServiceFee(rulesMap), [rulesMap])
   const totalAmount = estimate ? estimate.total + extrasTotal : null
-  const rules = useMemo(
-    () => buildRules(boat.structuredRules as Record<string, unknown> | null, model.contactForFuelCost, model.fuelCostNote),
-    [boat.structuredRules, model.contactForFuelCost, model.fuelCostNote],
-  )
+  const rules = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT), [boat.structuredRules, boatT])
   const cover = model.gallery[0]?.url ?? null
-  const type = boatTypeLabel(boat.boatType) ?? model.boatTypeLabel
+  const type = boatTypeLabel(boat.boatType, boatT) ?? model.boatTypeLabel
   const owner = boat.owner ?? null
-  const hostName = owner?.name ?? 'Kaptan'
-  const money = (n: number) => (price ? formatMoney(n, price.currency) : '—')
+  const hostName = owner?.name ?? boatT('captain')
+  const money = (n: number) => (price ? formatMoney(n, price.currency, locale) : '—')
 
   const dateText = trip.range.start
     ? hourly
-      ? `${formatLongDate(trip.range.start)}${trip.startTime && trip.endTime ? `, ${trip.startTime}–${trip.endTime}` : ''}`
+      ? `${formatLongDate(trip.range.start, locale)}${trip.startTime && trip.endTime ? `, ${trip.startTime}–${trip.endTime}` : ''}`
       : trip.range.end
-        ? `${formatDayMonth(trip.range.start)} – ${formatDayMonth(trip.range.end)} ${trip.range.end.getFullYear()}`
-        : formatLongDate(trip.range.start)
-    : 'Tarih seçilmedi'
+        ? `${formatDayMonth(trip.range.start, locale)} – ${formatDayMonth(trip.range.end, locale)} ${trip.range.end.getFullYear()}`
+        : formatLongDate(trip.range.start, locale)
+    : t('summary.noDate')
 
   /* ---------- doğrulama + adım geçişi ---------- */
   const clearError = (key: string) => setErrors(({ [key]: _omit, ...rest }) => rest)
 
   const validateStep = (n: number) => {
     const e: Record<string, string> = {}
-    if (n === 1 && !ready) e.trip = 'Devam etmek için tarih seç.'
+    if (n === 1 && !ready) e.trip = t('errors.trip')
     if (n === 2) {
-      if (form.name.trim().length < 2) e.name = 'Ad soyad en az 2 karakter olmalı.'
-      if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = 'Geçerli bir e-posta adresi gir.'
-      if (form.phone.trim() && form.phone.replace(/\D/g, '').length < 10) e.phone = 'Geçerli bir telefon numarası gir.'
+      if (form.name.trim().length < 2) e.name = t('errors.name')
+      if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = t('errors.email')
+      if (form.phone.trim() && form.phone.replace(/\D/g, '').length < 10) e.phone = t('errors.phone')
     }
-    if (n === LAST && !agree) e.agree = 'Devam etmek için koşulları kabul etmelisin.'
+    if (n === LAST && !agree) e.agree = t('errors.agree')
     setErrors(e)
     if (e.trip) setPickerOpen(true)
     return Object.keys(e).length === 0
@@ -239,16 +248,7 @@ export default function CheckoutClient({ boat, search }: Props) {
     setSubmitError('')
     if (!trip.range.start || !trip.range.end) return
     setSubmitting(true)
-    const payLines = [
-      `Ödeme zamanı: ${
-        payWhen === 'split' && canSplit
-          ? istanbul
-            ? `%${Math.round(ratio! * 100)} onaydan sonra, %${Math.round((1 - ratio!) * 100)} teknede`
-            : `Ön ödeme (%${Math.round(ratio! * 100)}) + kalan`
-          : 'Tamamı onaydan sonra'
-      }`,
-      `Ödeme yöntemi: ${PAY_OPTIONS.find(o => o.key === pay)!.title}`,
-    ]
+    const split = payWhen === 'split' && canSplit ? { now: percent, rest: restPercent } : null
     try {
       await submitBooking({
         boatId: boat.id,
@@ -261,14 +261,16 @@ export default function CheckoutClient({ boat, search }: Props) {
         endDate: toISODate(trip.range.end),
         startTime: hourly ? trip.startTime : null,
         endTime: hourly ? trip.endTime : null,
-        message: [form.message.trim(), payLines.join('\n')].filter(Boolean).join('\n\n'),
+        message: [form.message.trim(), paymentNote({ split, onBoard: istanbul, method: pay })].filter(Boolean).join('\n\n'),
         ...(picked.length > 0 ? { offerIds: picked } : {}),
       }, captcha.token)
       setDone(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
-      const raw = e instanceof Error ? e.message : ''
-      setSubmitError(!raw || /fetch|network/i.test(raw) ? 'Bağlantı hatası oluştu. Lütfen tekrar dene.' : raw)
+      if (!(e instanceof ApiError)) setSubmitError(t('errors.network'))
+      // API'nin açıklaması Türkçedir ve ayrıntı taşır (dolu tarihler, en kısa tur); öteki dilde koduna göre yazılır.
+      else if (locale === 'tr' && e.message) setSubmitError(e.message)
+      else setSubmitError(t(`errors.${API_ERRORS[e.code as keyof typeof API_ERRORS] ?? (e.status === 429 ? 'rateLimit' : 'failed')}`))
     } finally {
       setSubmitting(false)
       captcha.reset() // anahtar tek kullanımlık: yeni deneme yeni doğrulama ister
@@ -287,17 +289,23 @@ export default function CheckoutClient({ boat, search }: Props) {
   const baseLabel = !price
     ? ''
     : estimate
-      ? `${estimate.unitPrice != null ? `${formatMoney(estimate.unitPrice, price.currency)} × ` : ''}${estimate.label}`
-      : listingModelLabel(price.listingModelKey, price.listingModelLabel)
+      ? `${estimate.unitPrice != null ? `${money(estimate.unitPrice)} × ` : ''}${durationLabel(estimate, boatT)}`
+      : listingModelLabel(price.listingModelKey, boatT, price.listingModelLabel)
   const feeRow = serviceFee ? (
     <div>
-      <dt>Servis ücreti</dt>
-      <dd>Ayrıca ödenir</dd>
+      <dt>{t('summary.serviceFee')}</dt>
+      <dd>{t('summary.separately')}</dd>
     </div>
   ) : null
+  const nameOf = (o: IstanbulOffer) => offerName(o.name, boatT, locale)
+  /** Hazır menü ve paketlerin sabit içeriği @ahoy/shared'dadır (Türkçe); öteki dildeki karşılığı offers bölümünde. */
+  const offerText = (part: 'items' | 'notes', name: string, turkish: string) => {
+    const key = `${part}.${slugifyDestination(name)}` as Parameters<typeof offersT>[0]
+    return locale !== 'tr' && offersT.has(key) ? offersT(key) : turkish
+  }
   const extrasRows = pickedOffers.map(o => (
     <div key={o.id}>
-      <dt>{o.name}</dt>
+      <dt>{nameOf(o)}</dt>
       <dd>{money(offerCost(o))}</dd>
     </div>
   ))
@@ -320,30 +328,30 @@ export default function CheckoutClient({ boat, search }: Props) {
   )
 
   const summary = (
-    <aside className="sh-co-sum" aria-label="Rezervasyon özeti">
-      <h2 className="sh-co-sum-title">Rezervasyon özeti</h2>
+    <aside className="sh-co-sum" aria-label={t('summary.title')}>
+      <h2 className="sh-co-sum-title">{t('summary.title')}</h2>
       {listingRow}
 
       <div className="sh-co-sum-sec">
         <div className="sh-co-sum-row">
           <span>
-            <b>{hourly ? 'Tarih ve saat' : 'Tarihler'}</b>
+            <b>{t(hourly ? 'summary.dateTime' : 'summary.dates')}</b>
             <p>{dateText}</p>
           </span>
           {!done && (
-            <button type="button" className="sh-co-link" onClick={() => setPickerOpen(true)} aria-label={ready ? 'Tarihi değiştir' : 'Tarih seç'}>
-              {ready ? 'Değiştir' : 'Tarih seç'}
+            <button type="button" className="sh-co-link" onClick={() => setPickerOpen(true)} aria-label={t(ready ? 'summary.changeDate' : 'summary.chooseDate')}>
+              {t(ready ? 'summary.change' : 'summary.chooseDate')}
             </button>
           )}
         </div>
         <div className="sh-co-sum-row">
           <span>
-            <b>Misafirler</b>
-            <p>{trip.guests} misafir</p>
+            <b>{t('summary.guests')}</b>
+            <p>{t('guests', { count: trip.guests })}</p>
           </span>
           {!done && (
-            <button type="button" className="sh-co-link" onClick={() => setPickerOpen(true)} aria-label="Misafir sayısını değiştir">
-              Değiştir
+            <button type="button" className="sh-co-link" onClick={() => setPickerOpen(true)} aria-label={t('summary.changeGuests')}>
+              {t('summary.change')}
             </button>
           )}
         </div>
@@ -360,7 +368,7 @@ export default function CheckoutClient({ boat, search }: Props) {
             {/* Çok ekstra seçilince özet uzamasın: tek satırda toplanır, ayrıntısı fiyat dökümünde. */}
             {pickedOffers.length > 2 ? (
               <div>
-                <dt>{pickedOffers.length} ekstra</dt>
+                <dt>{t('summary.extras', { count: pickedOffers.length })}</dt>
                 <dd>{money(extrasTotal)}</dd>
               </div>
             ) : (
@@ -368,7 +376,7 @@ export default function CheckoutClient({ boat, search }: Props) {
             )}
           </dl>
           <button type="button" className="sh-co-link" onClick={() => setBreakdownOpen(true)}>
-            Fiyat dökümü
+            {t('summary.breakdown')}
           </button>
         </div>
       )}
@@ -376,11 +384,11 @@ export default function CheckoutClient({ boat, search }: Props) {
       {price && (
         <dl className="sh-co-sum-sec sh-co-total">
           <div>
-            <dt>Toplam ({price.currency})</dt>
+            <dt>{t('summary.total', { currency: price.currency })}</dt>
             <dd>{totalAmount != null ? money(totalAmount) : '—'}</dd>
           </div>
           <div className="sh-co-green">
-            <dt>Bugün ödenecek</dt>
+            <dt>{t('summary.today')}</dt>
             <dd>{money(0)}</dd>
           </div>
         </dl>
@@ -393,7 +401,7 @@ export default function CheckoutClient({ boat, search }: Props) {
     <details className="sh-co-msum">
       <summary>
         <span>
-          <b>Rezervasyon özeti</b>
+          <b>{t('summary.title')}</b>
           <small>{dateText}</small>
         </span>
         <strong>{totalAmount != null ? money(totalAmount) : '—'}</strong>
@@ -404,7 +412,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   )
 
   const breakdown = breakdownOpen && price && (
-    <PriceBreakdown onClose={closeBreakdown}>
+    <PriceBreakdown t={t} onClose={closeBreakdown}>
       <dl className="sh-co-bd">
         <div>
           <dt>{baseLabel}</dt>
@@ -415,27 +423,25 @@ export default function CheckoutClient({ boat, search }: Props) {
         {totalAmount != null && canSplit && payWhen === 'split' && (
           <>
             <div>
-              <dt>Kaptan onayından sonra (%{Math.round(ratio! * 100)} ön ödeme)</dt>
+              <dt>{t('summary.afterApproval', { percent })}</dt>
               <dd>{money(totalAmount * ratio!)}</dd>
             </div>
             <div>
-              <dt>{istanbul ? 'Teknede kaptana' : 'Kalan tutar'}</dt>
+              <dt>{t(istanbul ? 'summary.onBoard' : 'summary.rest')}</dt>
               <dd>{money(totalAmount * (1 - ratio!))}</dd>
             </div>
           </>
         )}
         <div className="sh-co-green">
-          <dt>Bugün ödenecek</dt>
+          <dt>{t('summary.today')}</dt>
           <dd>{money(0)}</dd>
         </div>
         <div className="sh-co-bd-total">
-          <dt>
-            Toplam <u>{price.currency}</u>
-          </dt>
+          <dt>{t.rich('summary.totalRich', { currency: price.currency, u: text => <u>{text}</u> })}</dt>
           <dd>{totalAmount != null ? money(totalAmount) : '—'}</dd>
         </div>
       </dl>
-      <p className="sh-co-fine">Kesin tutar kaptan onayında netleşir. Ekstralar ve yakıt ayrıca belirtilir.</p>
+      <p className="sh-co-fine">{t('summary.note')}</p>
     </PriceBreakdown>
   )
 
@@ -447,10 +453,8 @@ export default function CheckoutClient({ boat, search }: Props) {
           <div className="sh-co-main">
             <div className="sh-co-done">
               <DolphinMascot mood="happy" className="sh-co-done-mascot" />
-              <h1>Talebin {hostName} kaptana iletildi</h1>
-              <p>
-                Kaptan onayladığında <b>{form.email.trim()}</b> üzerinden seninle iletişime geçilecek. Bu aşamada senden ücret alınmadı.
-              </p>
+              <h1>{t('done.title', { name: hostName })}</h1>
+              <p>{t.rich('done.text', { email: form.email.trim(), b: text => <b>{text}</b> })}</p>
             </div>
             <ol className="sh-co-timeline">
               <li className="is-done">
@@ -458,9 +462,9 @@ export default function CheckoutClient({ boat, search }: Props) {
                   <Check size={16} strokeWidth={2.6} />
                 </span>
                 <div>
-                  <b>Talep gönderildi</b>
+                  <b>{t('done.sent')}</b>
                   <p>
-                    {dateText} · {trip.guests} misafir
+                    {dateText} · {t('guests', { count: trip.guests })}
                   </p>
                 </div>
               </li>
@@ -469,8 +473,8 @@ export default function CheckoutClient({ boat, search }: Props) {
                   <BadgeCheck size={16} strokeWidth={2} />
                 </span>
                 <div>
-                  <b>Kaptan onayı</b>
-                  <p>Kaptan talebini onayladığında sana e-postayla haber verilir.</p>
+                  <b>{t('done.approval')}</b>
+                  <p>{t('done.approvalText')}</p>
                 </div>
               </li>
               <li>
@@ -478,8 +482,8 @@ export default function CheckoutClient({ boat, search }: Props) {
                   <CreditCard size={16} strokeWidth={2} />
                 </span>
                 <div>
-                  <b>Ödeme</b>
-                  <p>Onaydan sonra {PAY_OPTIONS.find(o => o.key === pay)!.how} ödemeni tamamlarsın.</p>
+                  <b>{t('done.payment')}</b>
+                  <p>{t(`pay.${pay}.done`)}</p>
                 </div>
               </li>
               <li>
@@ -487,17 +491,17 @@ export default function CheckoutClient({ boat, search }: Props) {
                   <Sailboat size={16} strokeWidth={2} />
                 </span>
                 <div>
-                  <b>Denize açıl</b>
-                  <p>Giriş saatinde marinada kaptanınla buluş.</p>
+                  <b>{t('done.sail')}</b>
+                  <p>{t('done.sailText')}</p>
                 </div>
               </li>
             </ol>
             <div className="sh-co-done-ctas">
               <Link href={userEmail ? '/rezervasyonlarim' : '/tekne-kiralama'} className="sh-btn sh-btn--navy">
-                {userEmail ? 'Rezervasyonlarıma git' : 'Diğer teknelere göz at'}
+                {t(userEmail ? 'done.toBookings' : 'done.toBoats')}
               </Link>
               <Link href={listingUrl} className="sh-ld-outline">
-                İlana dön
+                {t('backToListing')}
               </Link>
             </div>
           </div>
@@ -511,22 +515,22 @@ export default function CheckoutClient({ boat, search }: Props) {
   // Kiralama tipine uyan giriş/çıkış saatleri (saatlikte saatleri misafir seçer).
   const schedule = hourly
     ? null
-    : (rules.schedules.find(s => (s.title === 'Günlük kiralama') === (price?.listingModelKey === 'daily')) ?? rules.schedules[0] ?? null)
+    : (rules.schedules.find(s => (s.key === 'daily') === (price?.listingModelKey === 'daily')) ?? rules.schedules[0] ?? null)
   const ruleItems: { key: string; icon: LucideIcon; text: string }[] = []
-  if (model.cancellationLabel) ruleItems.push({ key: 'cancel', icon: CalendarCheck, text: model.cancellationText ? `${model.cancellationLabel}: ${model.cancellationText}` : `${model.cancellationLabel} politikası geçerlidir.` })
-  if (schedule?.checkIn) ruleItems.push({ key: 'schedule', icon: Sailboat, text: `Giriş ${schedule.checkIn}, çıkış ${schedule.checkOut ?? '—'}.` })
-  for (const h of rules.house) ruleItems.push({ key: h.label, icon: ShieldCheck, text: houseRuleText(h) })
+  if (model.cancellationLabel) ruleItems.push({ key: 'cancel', icon: CalendarCheck, text: model.cancellationText ? t('rules.cancellation', { policy: model.cancellationLabel, text: model.cancellationText }) : t('rules.cancellationOnly', { policy: model.cancellationLabel }) })
+  if (schedule?.checkIn) ruleItems.push({ key: 'schedule', icon: Sailboat, text: t('rules.schedule', { in: schedule.checkIn, out: schedule.checkOut ?? '—' }) })
+  for (const h of rules.house) ruleItems.push({ key: h.key, icon: ShieldCheck, text: houseRuleText(h, t) })
 
   const extrasStep =
     offers.length > 0 ? (
       <>
-        <p className="sh-co-extras-intro">İstersen turuna menü, paket ya da ekstra hizmet ekle. Kesin tutarı kaptan onayda yazar.</p>
-        {OFFER_GROUPS.map(({ kind, title }) => {
+        <p className="sh-co-extras-intro">{t('extras.intro')}</p>
+        {OFFER_GROUPS.map(kind => {
           const list = offers.filter(o => o.kind === kind)
           if (list.length === 0) return null
           return (
             <div key={kind} className="sh-co-extras">
-              <h3 className="sh-co-sub">{title}</h3>
+              <h3 className="sh-co-sub">{t(`extras.${kind}`)}</h3>
               <ul>
                 {list.map(o => {
                   const on = picked.includes(o.id)
@@ -540,28 +544,28 @@ export default function CheckoutClient({ boat, search }: Props) {
                           onChange={() => setPicked(prev => (prev.includes(o.id) ? prev.filter(x => x !== o.id) : [...prev, o.id]))}
                         />
                         <span className="sh-co-extra-text">
-                          <b>{o.name}</b>
+                          <b>{nameOf(o)}</b>
                           {kind !== 'extras' && !content && o.description ? <small>{o.description}</small> : null}
                         </span>
                         <span className="sh-co-extra-price">
-                          <b>{price ? formatMoney(o.price, price.currency) : o.price}</b>
-                          <small>{ISTANBUL_OFFER_UNIT_LABELS[o.unit]}</small>
+                          <b>{price ? money(o.price) : o.price}</b>
+                          <small>{t(`extras.units.${o.unit}`)}</small>
                         </span>
                       </label>
                       {content && (
                         <details className="sh-co-more">
-                          <summary aria-label={`${o.name}: içeriği gör`}>İçeriği gör</summary>
+                          <summary aria-label={t('extras.moreOf', { name: nameOf(o) })}>{t('extras.more')}</summary>
                           {content.sections.length > 0 && (
                             <dl>
                               {content.sections.map(s => (
                                 <div key={s.title}>
-                                  <dt>{s.title}</dt>
-                                  <dd>{s.items.join(', ')}</dd>
+                                  <dt>{offerText('items', s.title, s.title)}</dt>
+                                  <dd>{s.items.map(item => offerText('items', item, item)).join(', ')}</dd>
                                 </div>
                               ))}
                             </dl>
                           )}
-                          {content.note && <p>{content.note}</p>}
+                          {content.note && <p>{offerText('notes', o.name, content.note)}</p>}
                         </details>
                       )}
                     </li>
@@ -573,52 +577,54 @@ export default function CheckoutClient({ boat, search }: Props) {
         })}
       </>
     ) : (
-      <p className="sh-co-none">Bu teknede önceden seçilecek ekstra yok. Özel bir isteğin varsa sonraki adımda kaptana yazabilirsin.</p>
+      <p className="sh-co-none">{t('extras.none')}</p>
     )
 
   const infoStep = (
     <>
-        <h3 className="sh-co-sub">İletişim bilgilerin</h3>
+        <h3 className="sh-co-sub">{t('info.contact')}</h3>
         {!userEmail && (
           <p className="sh-co-login">
-            Hesabın var mı?{' '}
-            <button type="button" onClick={() => setAuthOpen(true)}>
-              Giriş yap
-            </button>{' '}
-            — bilgilerin otomatik dolsun, rezervasyonunu takip et.
+            {t.rich('info.login', {
+              b: text => (
+                <button type="button" onClick={() => setAuthOpen(true)}>
+                  {text}
+                </button>
+              ),
+            })}
           </p>
         )}
         <div className="sh-co-inputs">
           <label className={`sh-co-input${errors.name ? ' is-invalid' : ''}`}>
-            <small>Ad soyad</small>
-            <input {...field('name')} autoComplete="name" placeholder="Kimlikteki gibi" />
+            <small>{t('info.name')}</small>
+            <input {...field('name')} autoComplete="name" placeholder={t('info.namePlaceholder')} />
           </label>
           <label className={`sh-co-input${errors.email ? ' is-invalid' : ''}`}>
-            <small>E-posta</small>
-            <input {...field('email')} type="email" autoComplete="email" placeholder="ornek@eposta.com" />
+            <small>{t('info.email')}</small>
+            <input {...field('email')} type="email" autoComplete="email" placeholder={t('info.emailPlaceholder')} />
           </label>
           <label className={`sh-co-input${errors.phone ? ' is-invalid' : ''}`}>
-            <small>Telefon (isteğe bağlı)</small>
-            <input {...field('phone')} type="tel" autoComplete="tel" placeholder="+90 5xx xxx xx xx" />
+            <small>{t('info.phone')}</small>
+            <input {...field('phone')} type="tel" autoComplete="tel" placeholder={t('info.phonePlaceholder')} />
           </label>
         </div>
         {(errors.name || errors.email || errors.phone) && <p className="sh-co-err">{errors.name ?? errors.email ?? errors.phone}</p>}
 
-        <h3 className="sh-co-sub">Kaptana mesajın (isteğe bağlı)</h3>
+        <h3 className="sh-co-sub">{t('info.messageTitle')}</h3>
         <div className="sh-co-host">
           <HostAvatar name={hostName} src={owner?.avatarUrl ?? null} size={52} />
           <span>
             <b>{hostName}</b>
-            <small>Kaptanın teknesi ve rotan hakkında bilmesi gerekenleri paylaş.</small>
+            <small>{t('info.messageHint')}</small>
           </span>
         </div>
         <label className="sh-co-field">
-          <span className="sr-only">Kaptana mesajın</span>
+          <span className="sr-only">{t('info.message')}</span>
           <textarea
             rows={4}
             value={form.message}
             onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
-            placeholder={`Merhaba ${hostName}! Rota tercihim, kutlama ya da özel isteklerim…`}
+            placeholder={t('info.messagePlaceholder', { name: hostName })}
             maxLength={900}
           />
         </label>
@@ -627,44 +633,40 @@ export default function CheckoutClient({ boat, search }: Props) {
 
   const payStep = (
     <>
-        <h3 className="sh-co-sub">Ne zaman ödeyeceksin?</h3>
-        <div className="sh-co-options" role="radiogroup" aria-label="Ödeme zamanı">
+        <h3 className="sh-co-sub">{t('pay.when')}</h3>
+        <div className="sh-co-options" role="radiogroup" aria-label={t('pay.whenLabel')}>
           {fixedPay !== 'split' && (
-            <Option checked={payWhen === 'full'} onSelect={() => setPayWhen('full')} title={totalAmount != null ? `Onaydan sonra ${money(totalAmount)} öde` : 'Onaydan sonra tamamını öde'}>
-              {istanbul ? 'Kaptan talebini onayladığında tutarın tamamını AhoyBoat üzerinden ödersin. Teknede ödeme yapılmaz.' : 'Kaptan talebini onayladığında tutarın tamamını ödersin.'}
+            <Option checked={payWhen === 'full'} onSelect={() => setPayWhen('full')} title={totalAmount != null ? t('pay.full', { amount: money(totalAmount) }) : t('pay.fullNoAmount')}>
+              {t(istanbul ? 'pay.fullTextIstanbul' : 'pay.fullText')}
             </Option>
           )}
           {canSplit && fixedPay !== 'full' && (
             <Option
               checked={payWhen === 'split'}
               onSelect={() => setPayWhen('split')}
-              title={istanbul ? `%${Math.round(ratio! * 100)} şimdi ayır, %${Math.round((1 - ratio!) * 100)} teknede öde` : 'Bir kısmını onaydan sonra, kalanını daha sonra öde'}
+              title={istanbul ? t('pay.splitIstanbul', { percent, rest: restPercent }) : t('pay.split')}
             >
-              {istanbul
-                ? totalAmount != null
-                  ? `Onaydan sonra ${money(totalAmount * ratio!)} AhoyBoat üzerinden, kalan ${money(totalAmount * (1 - ratio!))} teknede kaptana ödenir.`
-                  : `Onaydan sonra %${Math.round(ratio! * 100)} AhoyBoat üzerinden, kalan %${Math.round((1 - ratio!) * 100)} teknede kaptana ödenir.`
-                : totalAmount != null
-                  ? `Onaydan sonra ${money(totalAmount * ratio!)} (%${Math.round(ratio! * 100)}), kalan ${money(totalAmount * (1 - ratio!))} kaptanın belirttiği zamanda ödenir. Ek ücret alınmaz.`
-                  : `Onaydan sonra %${Math.round(ratio! * 100)} ön ödeme, kalanı daha sonra. Ek ücret alınmaz.`}
+              {totalAmount != null
+                ? t(istanbul ? 'pay.splitTextIstanbul' : 'pay.splitText', { amount: money(totalAmount * ratio!), percent, rest: money(totalAmount * (1 - ratio!)) })
+                : t(istanbul ? 'pay.splitTextIstanbulNoAmount' : 'pay.splitTextNoAmount', { percent, rest: restPercent })}
             </Option>
           )}
         </div>
 
-        <h3 className="sh-co-sub">Nasıl ödeyeceksin?</h3>
-        <div className="sh-co-options" role="radiogroup" aria-label="Ödeme yöntemi">
-          {PAY_OPTIONS.map(({ key, icon: Icon, title, desc }) => (
-            <Option key={key} checked={pay === key} onSelect={() => setPay(key)} title={title} icon={<Icon size={22} strokeWidth={1.6} aria-hidden="true" />}>
-              {desc}
+        <h3 className="sh-co-sub">{t('pay.how')}</h3>
+        <div className="sh-co-options" role="radiogroup" aria-label={t('pay.howLabel')}>
+          {PAY_OPTIONS.map(({ key, icon: Icon }) => (
+            <Option key={key} checked={pay === key} onSelect={() => setPay(key)} title={t(`pay.${key}.title`)} icon={<Icon size={22} strokeWidth={1.6} aria-hidden="true" />}>
+              {t(`pay.${key}.text`)}
             </Option>
           ))}
         </div>
         <p className="sh-co-reassure">
-          <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" /> Bugün hiçbir ödeme yapmazsın, kart bilgilerin de istenmez. Kaptan onayladığında ödeme adımı için seninle iletişime geçilir.
+          <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" /> {t('pay.reassure')}
         </p>
         {ruleItems.length > 0 && (
           <>
-            <h3 className="sh-co-sub">Tekne kuralları</h3>
+            <h3 className="sh-co-sub">{t('rules.title')}</h3>
             <ul className="sh-co-rules">
               {ruleItems.map(({ key, icon: Icon, text }) => (
                 <li key={key}>
@@ -683,7 +685,7 @@ export default function CheckoutClient({ boat, search }: Props) {
               if (errors.agree) clearError('agree')
             }}
           />
-          <span>Rezervasyon şartlarını, iptal politikasını ve tekne kurallarını okudum, kabul ediyorum.</span>
+          <span>{t('pay.agree')}</span>
         </label>
         {errors.agree && <p className="sh-co-err">{errors.agree}</p>}
         {captcha.widget}
@@ -695,7 +697,7 @@ export default function CheckoutClient({ boat, search }: Props) {
     </>
   )
 
-  const primaryLabel = step === LAST ? (submitting ? 'Gönderiliyor…' : 'Rezervasyon talebi gönder') : 'Devam et'
+  const primaryLabel = t(step === LAST ? (submitting ? 'sending' : 'send') : 'continue')
   const current = STEPS[step - 1]!
 
   /* ---------- sayfa ---------- */
@@ -703,21 +705,21 @@ export default function CheckoutClient({ boat, search }: Props) {
     <div className="sh-co">
       <div className="sh-co-top">
         <div className="sh-container sh-co-head">
-          <Link href={listingUrl} className="sh-icon-btn" aria-label="İlana dön">
+          <Link href={listingUrl} className="sh-icon-btn" aria-label={t('backToListing')}>
             <ArrowLeft size={20} />
           </Link>
-          <h1>Rezervasyon talebi</h1>
+          <h1>{t('title')}</h1>
         </div>
 
-        <nav className="sh-container" aria-label="Rezervasyon adımları">
+        <nav className="sh-container" aria-label={t('stepsLabel')}>
           <ol className="sh-co-steps">
-            {STEPS.map(({ label }, i) => {
+            {STEPS.map((key, i) => {
               const n = i + 1
               return (
-                <li key={label} className={n === step ? 'is-active' : n < step ? 'is-done' : undefined}>
+                <li key={key} className={n === step ? 'is-active' : n < step ? 'is-done' : undefined}>
                   <button type="button" onClick={() => jump(n)} disabled={n > reached || submitting} aria-current={n === step ? 'step' : undefined}>
                     <span>{n}</span>
-                    {label}
+                    {t(`steps.${key}.label`)}
                   </button>
                 </li>
               )
@@ -732,14 +734,14 @@ export default function CheckoutClient({ boat, search }: Props) {
 
           <section key={step} className="sh-co-step" aria-labelledby="co-step-title">
             <h2 id="co-step-title" ref={headingRef} tabIndex={-1}>
-              {step === 1 && offers.length === 0 ? 'Ekstralar' : current.title}
+              {t(step === 1 && offers.length === 0 ? 'steps.extras.label' : `steps.${current}.title`)}
             </h2>
             {step === 1 ? extrasStep : step === 2 ? infoStep : payStep}
             {errors.trip && <p className="sh-co-err">{errors.trip}</p>}
             <div className="sh-co-step-foot">
               {step > 1 && (
                 <button type="button" className="sh-co-prev" onClick={() => goTo(step - 1)} disabled={submitting}>
-                  <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" /> Geri
+                  <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" /> {t('back')}
                 </button>
               )}
               <button type="button" className="sh-co-next" onClick={next} disabled={submitting}>
@@ -755,12 +757,12 @@ export default function CheckoutClient({ boat, search }: Props) {
           <ul className="sh-co-notes">
             <li>
               <Gift size={18} strokeWidth={1.8} aria-hidden="true" />
-              Bu rezervasyonda %10’a varan cashback avantajı var.
+              {t('notes.cashback')}
             </li>
             <li>
               <ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />
               <span>
-                Kaptan onaylamadan ödeme alınmaz. <Link href="/yardim-merkezi/tekne-kiralama-nasil-isler">Nasıl çalışır?</Link>
+                {t.rich('notes.noCharge', { a: text => <Link href="/yardim-merkezi/tekne-kiralama-nasil-isler">{text}</Link> })}
               </span>
             </li>
           </ul>
@@ -771,12 +773,11 @@ export default function CheckoutClient({ boat, search }: Props) {
 
       <TripPickerModal
         open={pickerOpen}
-        title={hourly ? 'Gün, saat ve misafir seç' : 'Tarih ve misafir seç'}
         initial={trip}
         hours={hours}
         maxGuests={maxGuests}
         blocked={blocked}
-        confirmLabel="Kaydet"
+        confirmLabel={t('save')}
         onClose={() => setPickerOpen(false)}
         onConfirm={v => {
           setTrip(v)
@@ -790,11 +791,10 @@ export default function CheckoutClient({ boat, search }: Props) {
   )
 }
 
-function houseRuleText(h: { label: string; allowed: boolean; note?: string }): string {
-  if (h.label === 'Evcil hayvan')
-    return h.allowed ? `Evcil hayvan kabul ediliyor${h.note ? ` (${h.note.toLocaleLowerCase('tr')})` : ''}.` : 'Evcil hayvan kabul edilmiyor.'
-  if (h.label.startsWith('Sigara')) return `${h.label}.`
-  return `${h.label} ${h.allowed ? 'serbest' : 'izinli değil'}.`
+function houseRuleText(h: HouseRule, t: CheckoutText): string {
+  if (h.key === 'pets') return !h.allowed ? t('rules.petsNo') : h.note ? t('rules.petsNote', { note: h.note }) : t('rules.petsYes')
+  if (h.key === 'smoking') return `${h.label}.`
+  return t(h.allowed ? 'rules.allowed' : 'rules.notAllowed', { rule: h.label })
 }
 
 /** Airbnb tarzı seçenek satırı (radyo). */
@@ -823,7 +823,8 @@ function Option({
   )
 }
 
-function PriceBreakdown({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+function PriceBreakdown({ t, onClose, children }: { t: CheckoutText; onClose: () => void; children: ReactNode }) {
+  const common = useTranslations('common')
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -835,12 +836,12 @@ function PriceBreakdown({ onClose, children }: { onClose: () => void; children: 
   }, [onClose])
   return createPortal(
     <div className="sh-modal-overlay" onClick={onClose}>
-      <div className="sh-modal sh-co-bd-modal" role="dialog" aria-modal="true" aria-label="Fiyat dökümü" onClick={e => e.stopPropagation()}>
+      <div className="sh-modal sh-co-bd-modal" role="dialog" aria-modal="true" aria-label={t('summary.breakdown')} onClick={e => e.stopPropagation()}>
         <div className="sh-modal-head">
-          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label="Kapat">
+          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label={common('close')}>
             <X size={18} />
           </button>
-          <h2>Fiyat dökümü</h2>
+          <h2>{t('summary.breakdown')}</h2>
           <span />
         </div>
         <div className="sh-modal-body">{children}</div>

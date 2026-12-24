@@ -1,8 +1,12 @@
 /*
- * Rezervasyon durumları ve tarih biçimleri: Mesajlar ve Rezervasyonlarım ortak kullanır.
+ * Rezervasyon durumları (dil dosyasında bookings.status) ve tarih biçimleri: Mesajlar ve Rezervasyonlarım ortak kullanır.
  * Metinler rezervasyon formundaki akışla aynı: ödeme onaydan sonra, ekip iletişime geçerek alınır.
  */
 
+import type { useTranslations } from 'next-intl'
+import { INTL_LOCALE, type Locale } from '@/i18n/config'
+
+export type BookingsText = ReturnType<typeof useTranslations<'bookings'>>
 export type StatusTone = 'pending' | 'ok' | 'bad' | 'muted' | 'done'
 
 interface StatusCopy {
@@ -12,48 +16,29 @@ interface StatusCopy {
   text: string
 }
 
-export const BOOKING_STATUS: Record<string, StatusCopy> = {
-  PENDING: {
-    label: 'Onay bekliyor',
-    tone: 'pending',
-    title: 'Kaptanın yanıtı bekleniyor',
-    text: 'Talebin kaptana iletildi. Kaptan onayladığında ödeme adımı için seninle iletişime geçilir.',
-  },
-  APPROVED: {
-    label: 'Onaylandı',
-    tone: 'ok',
-    title: 'Talebin onaylandı',
-    text: 'Kaptan tarihlerini onayladı. Ödeme adımı için seninle iletişime geçilecek.',
-  },
-  REJECTED: {
-    label: 'Onaylanmadı',
-    tone: 'bad',
-    title: 'Talebin onaylanmadı',
-    text: 'Kaptan bu tarihler için talebini kabul edemedi. Farklı tarihler ya da benzer tekneler için yeniden talep gönderebilirsin.',
-  },
-  CANCELLED: {
-    label: 'İptal edildi',
-    tone: 'muted',
-    title: 'Rezervasyon iptal edildi',
-    text: 'Bu rezervasyon iptal edildi.',
-  },
-  COMPLETED: {
-    label: 'Tamamlandı',
-    tone: 'done',
-    title: 'Yolculuk tamamlandı',
-    text: 'Bu rezervasyon tamamlandı.',
-  },
+const STATUS_TONE = {
+  PENDING: 'pending',
+  APPROVED: 'ok',
+  REJECTED: 'bad',
+  CANCELLED: 'muted',
+  COMPLETED: 'done',
+} as const satisfies Record<string, StatusTone>
+
+export function bookingStatus(status: string | null | undefined, t: BookingsText): StatusCopy {
+  if (status && status in STATUS_TONE) {
+    const key = status as keyof typeof STATUS_TONE
+    return { label: t(`status.${key}.label`), tone: STATUS_TONE[key], title: t(`status.${key}.title`), text: t(`status.${key}.text`) }
+  }
+  const label = status ?? t('unknown')
+  return { label, tone: 'muted', title: label, text: '' }
 }
 
-export function bookingStatus(status: string | null | undefined): StatusCopy {
-  return (status && BOOKING_STATUS[status]) || { label: status ?? 'Durum bilinmiyor', tone: 'muted', title: status ?? 'Durum bilinmiyor', text: '' }
-}
+const RENTAL_TYPES = ['HOURLY', 'DAILY', 'WEEKLY', 'STAY'] as const
 
-export const RENTAL_TYPE_LABEL: Record<string, string> = {
-  HOURLY: 'Saatlik',
-  DAILY: 'Günlük',
-  WEEKLY: 'Haftalık',
-  STAY: 'Konaklamalı',
+/** "Saatlik", "Günlük"…; bilinmeyen tür için null. */
+export function rentalTypeLabel(type: string | null | undefined, t: BookingsText): string | null {
+  const key = RENTAL_TYPES.find(k => k === type)
+  return key ? t(`types.${key}`) : null
 }
 
 /**
@@ -65,14 +50,14 @@ export function dayOf(iso: string): Date {
   return y && m && d ? new Date(y, m - 1, d) : new Date(iso)
 }
 
-const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString('tr-TR', opts)
 
 export function isSameDay(startIso: string, endIso: string): boolean {
   return dayOf(startIso).getTime() === dayOf(endIso).getTime()
 }
 
 /** "29 Kas – 3 Ara", aynı ay: "21–23 Ara", aynı gün: "29 Kas"; withYear ile sona yıl eklenir. */
-function range(startIso: string, endIso: string, withYear: boolean): string {
+function range(startIso: string, endIso: string, withYear: boolean, locale: Locale): string {
+  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString(INTL_LOCALE[locale], opts)
   const s = dayOf(startIso)
   const e = dayOf(endIso)
   const year = withYear ? { year: 'numeric' as const } : {}
@@ -84,20 +69,20 @@ function range(startIso: string, endIso: string, withYear: boolean): string {
 }
 
 /** "29 Kas – 3 Ara 2026", "21–23 Ara 2026", "29 Kas 2026" */
-export function formatRange(startIso: string, endIso: string): string {
-  return range(startIso, endIso, true)
+export function formatRange(startIso: string, endIso: string, locale: Locale): string {
+  return range(startIso, endIso, true, locale)
 }
 
 /** Bu yılın tarihlerinde yıl yazılmaz: "29 Kas – 3 Ara" */
-export function formatRangeShort(startIso: string, endIso: string): string {
+export function formatRangeShort(startIso: string, endIso: string, locale: Locale): string {
   const thisYear = new Date().getFullYear()
   const inThisYear = dayOf(startIso).getFullYear() === thisYear && dayOf(endIso).getFullYear() === thisYear
-  return range(startIso, endIso, !inThisYear)
+  return range(startIso, endIso, !inThisYear, locale)
 }
 
 /** "29 Kasım 2026 Pazar" */
-export function formatDayLong(iso: string): string {
-  return fmt(dayOf(iso), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+export function formatDayLong(iso: string, locale: Locale): string {
+  return dayOf(iso).toLocaleDateString(INTL_LOCALE[locale], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 /** Bugün ya da sonrasında biten rezervasyon "yaklaşan" sayılır. */

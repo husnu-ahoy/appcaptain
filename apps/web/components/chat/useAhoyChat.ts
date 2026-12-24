@@ -1,6 +1,7 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { usePathname } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { CHAT_LIMITS, ChatRequestError, streamChat, type ChatCard, type ChatStreamEvent, type ChatTurn } from '@/lib/chat'
@@ -102,7 +103,8 @@ function historyFor(messages: UiMessage[], userId: string): ChatTurn[] {
 }
 
 export function useAhoyChat() {
-  const pathname = usePathname() ?? '/'
+  const t = useTranslations('assistant')
+  const pathname = usePathname()
   const [messages, setMessages] = useState<UiMessage[]>([])
   const [session, setSession] = useState<Session | null>(null)
   const [input, setInput] = useState('')
@@ -197,7 +199,7 @@ export function useAhoyChat() {
             finished = true
             // Yanıtsız biten akış boş balon bırakmasın.
             if (!answer.trim() && !notice) {
-              patch(assistantId, { streaming: false, status: null, error: 'Yanıt gelmedi. Tekrar dener misin?' })
+              patch(assistantId, { streaming: false, status: null, error: t('errors.empty') })
               patch(userId, { failed: true })
             } else patch(assistantId, { streaming: false, status: null })
             break
@@ -210,13 +212,13 @@ export function useAhoyChat() {
           resend = 'now'
         } else if (!finished) {
           // Bağlantı "done" gelmeden kapandı.
-          patch(assistantId, answer ? { streaming: false, status: null } : { streaming: false, status: null, error: 'Yanıt yarıda kesildi. Tekrar dener misin?' })
+          patch(assistantId, answer ? { streaming: false, status: null } : { streaming: false, status: null, error: t('errors.cut') })
           if (!answer) patch(userId, { failed: true })
         }
       } catch (err) {
         if (controller.signal.aborted) {
           if (answer) {
-            patch(assistantId, { streaming: false, status: null, notice: notice || 'Yanıt durduruldu.' })
+            patch(assistantId, { streaming: false, status: null, notice: notice || t('stopped') })
           } else {
             // Hiç yanıt gelmeden durduruldu: soruyu geri ver, düzenleyip yeniden gönderebilsin.
             const asked = messagesRef.current.find(m => m.id === userId)?.text ?? ''
@@ -229,15 +231,15 @@ export function useAhoyChat() {
         } else if (!(err instanceof ChatRequestError && err.status < 500) && canResend()) {
           resend = 'now'
         } else {
-          let message = 'Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.'
+          let message = t('errors.connection')
           if (err instanceof ChatRequestError) {
             if (err.code === 'TURNSTILE_REQUIRED' || err.code === 'TURNSTILE_FAILED') {
               setSession(null)
-              message = 'Güvenlik doğrulaması tamamlanamadı. Tekrar dener misin?'
+              message = t('errors.check')
             } else if (err.code === 'CHAT_DISABLED') {
-              message = 'Asistan şu an kapalı. Sorunu WhatsApp destek hattımıza yazabilirsin.'
+              message = t('errors.disabled')
             } else if (err.status >= 500 && !err.code) {
-              message = 'Asistan şu an yanıt veremiyor. Biraz sonra tekrar dene ya da WhatsApp destek hattımıza yaz.'
+              message = t('errors.busy')
             } else {
               message = err.message
             }
@@ -260,17 +262,17 @@ export function useAhoyChat() {
         setBusy(false)
         if (resend === 'check' || (resend === 'now' && turnstileToken && !sessionRef.current)) {
           setArmed(true)
-          patch(assistantId, { status: 'Güvenlik doğrulaması yapılıyor…' })
+          patch(assistantId, { status: t('checking') })
           setWaitingCheck(userId)
         } else if (resend) {
-          patch(assistantId, { status: 'Yeniden deneniyor…' })
+          patch(assistantId, { status: t('retrying') })
           setAgain({ userId, assistantId })
         }
         const spoken = answer || notice
-        if (spoken) setAnnounce(`AhoyBoat Asistan yanıtladı: ${spoken.slice(0, 400)}`)
+        if (spoken) setAnnounce(t('answered', { text: spoken.slice(0, 400) }))
       }
     },
-    [patch, pathname, turnstile],
+    [patch, pathname, t, turnstile],
   )
 
   // Kopan bağlantı: kısa bir aradan sonra aynı soru bir kez daha gönderilir.
@@ -292,12 +294,12 @@ export function useAhoyChat() {
         setArmed(true)
         turnstile.check()
         setWaitingCheck(userId)
-        patch(assistantId, { status: 'Güvenlik doğrulaması yapılıyor…' })
+        patch(assistantId, { status: t('checking') })
         return
       }
       void run(userId, assistantId)
     },
-    [patch, run, turnstile],
+    [patch, run, t, turnstile],
   )
 
   useEffect(() => {
@@ -315,11 +317,11 @@ export function useAhoyChat() {
       const index = messagesRef.current.findIndex(m => m.id === waitingCheck)
       const assistant = messagesRef.current[index + 1]
       setWaitingCheck(null)
-      if (assistant?.role === 'assistant') patch(assistant.id, { error: 'Güvenlik doğrulaması tamamlanamadı. Tekrar dener misin?', streaming: false, status: null })
+      if (assistant?.role === 'assistant') patch(assistant.id, { error: t('errors.check'), streaming: false, status: null })
       patch(waitingCheck, { failed: true })
     }, CHECK_TIMEOUT_MS)
     return () => clearTimeout(timer)
-  }, [waitingCheck, patch])
+  }, [waitingCheck, patch, t])
 
   const send = useCallback(
     (raw: string) => {

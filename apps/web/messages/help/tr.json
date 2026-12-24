@@ -1,0 +1,190 @@
+{
+  "topics": {
+    "booking": "Rezervasyon",
+    "payment": "Ödeme ve fiyat",
+    "safety": "İptal ve güvenlik",
+    "account": "Hesabım"
+  },
+  "articles": {
+    "tekne-kiralama-nasil-isler": {
+      "title": "Tekne kiralama nasıl işler?",
+      "summary": "Tekneni bulmaktan denize açılmaya kadar dört adım.",
+      "body": [
+        {
+          "steps": [
+            "Tekneni bul: konuma, tekne tipine, kiralama türüne ve bütçene göre filtrele.",
+            "Kaptana sor: aklına takılanı ilandaki “Kaptana mesaj gönder” ile yaz.",
+            "Talebini gönder: tarihini ve kişi sayısını seç. Bu aşamada ödeme yapmazsın.",
+            "Denize açıl: kaptan onaylayınca rezervasyonun kesinleşir."
+          ]
+        },
+        "Kiralama süresi ilana göre değişir. Her ilan kendi seçeneklerini ve fiyatlarını gösterir."
+      ],
+      "links": [
+        "Teknelere bak"
+      ]
+    },
+    "rezervasyonum-ne-zaman-kesinlesir": {
+      "title": "Rezervasyonum ne zaman kesinleşir?",
+      "summary": "Kaptan talebini onayladığında. Bazı teknelerde beklemen gerekmez.",
+      "body": [
+        "Gönderdiğin talep önce kaptana gider. Kaptan onayladığında rezervasyonun kesinleşir.",
+        "“Anında rezervasyon” etiketli teknelerde kaptan onayı beklenmez; rezervasyon hemen kesinleşir.",
+        "Talebinin durumunu Rezervasyonlarım sayfasından takip edebilirsin."
+      ],
+      "links": [
+        "Rezervasyonlarım"
+      ]
+    },
+    "kaptan-talebimi-onaylamazsa": {
+      "title": "Kaptan talebimi onaylamazsa ne olur?",
+      "summary": "Ödeme alınmaz; başka bir tarih ya da tekne seçebilirsin.",
+      "body": [
+        "Ödeme ancak onaydan sonra alındığı için onaylanmayan bir talepte senden ücret alınmaz.",
+        "Onaylanmayan talepler Rezervasyonlarım sayfasında ayrı bir başlıkta görünür. Kaptana mesaj yazıp uygun bir tarih sorabilir ya da başka bir tekneye talep gönderebilirsin."
+      ],
+      "links": [
+        "Başka teknelere bak"
+      ]
+    },
+    "rezervasyonumu-degistirmek-istiyorum": {
+      "title": "Tarihi ya da kişi sayısını nasıl değiştiririm?",
+      "summary": "Değişikliği önce kaptanına yaz; destek ekibi de yardımcı olur.",
+      "body": [
+        "Tarih ve kişi sayısı şimdilik siteden kendin değiştiremediğin bilgiler. Mesajlarım sayfasından kaptanına yaz; yeni tarihin uygunluğunu ve fiyatı o netleştirir.",
+        "Kaptana ulaşamazsan destek ekibimize yaz. Tekne adını ve tarihini eklemen işi hızlandırır."
+      ],
+      "links": [
+        "Mesajlarım",
+        "Destek ekibine yaz"
+      ]
+    },
+    "kaptana-nasil-soru-sorarim": {
+      "title": "Rezervasyondan önce kaptana soru sorabilir miyim?",
+      "summary": "Evet, ilan sayfasındaki mesaj düğmesiyle.",
+      "body": [
+        "İlan sayfasında “Kaptana mesaj gönder”e bas ve sorunu yaz. Mesaj göndermek için giriş yapman gerekir.",
+        "Yanıtlar Mesajlarım sayfasına gelir."
+      ],
+      "links": [
+        "Mesajlarım"
+      ]
+    },
+    "deneyim-nasil-ayirtilir": {
+      "title": "Deneyim için nasıl talep gönderirim?",
+      "summary": "Tur, dalış ve dersler için talepler WhatsApp’tan alınır.",
+      "body": [
+        "Deneyim sayfasındaki “WhatsApp ile talep gönder” düğmesi hazır bir mesaj açar. Bu aşamada ödeme yapmazsın.",
+        "“Örnek deneyim” etiketli ilanlar yalnızca örnektir ve rezervasyona kapalıdır.",
+        "İptal koşulu her deneyimin kendi sayfasında yazar."
+      ],
+      "links": [
+        "Deneyimlere bak"
+      ]
+    },
+    "odeme-ne-zaman-alinir": {
+      "title": "Ödeme ne zaman ve nasıl alınır?",
+      "summary": "Talep gönderirken değil, rezervasyonun onaylandıktan sonra.",
+      "body": [
+        "Talep gönderirken kart bilgisi istenmez. Rezervasyonun onaylandıktan sonra ödeme adımı için seninle iletişime geçeriz.",
+        {
+          "list": [
+            "İlanda ön ödeme koşulu varsa önce ön ödemeyi, kalanını daha sonra ödersin.",
+            "İstersen onaydan sonra tutarın tamamını da ödeyebilirsin.",
+            "Kart ya da havale/EFT tercihini talep formunda belirtirsin."
+          ]
+        }
+      ]
+    },
+    "fiyata-neler-dahil": {
+      "title": "Fiyata neler dahil?",
+      "summary": "Tekneden tekneye değişir; dahil olanlar ilanda yazar.",
+      "body": [
+        "Fiyatları kaptan belirler. Yakıt, liman ücreti ya da son temizlik gibi kalemlerin dahil olup olmadığını ilandaki “Ücret ve koşullar” bölümünde görürsün.",
+        "Sitede gördüğün toplam bir tahmindir. Kesin tutarı kaptan onay sırasında belirler."
+      ]
+    },
+    "cashback-nasil-calisir": {
+      "title": "Cashback nasıl çalışır?",
+      "summary": "Anında %4 indirim ya da sonraki rezervasyonun için %10 cashback.",
+      "body": [
+        "Mevcut sistemde iki seçenek var: anında %4 indirim ya da sonraki rezervasyonunda kullanabileceğin %10 cashback. Tekne kiralamaları da deneyimler de sisteme dahildir. Oranlar kampanya dönemine göre değişebilir.",
+        "Cashback, ödemen tamamlanıp iptal süresi geçtikten sonra hesaplanır. Bakiyeni sonraki uygun rezervasyonunda indirim olarak kullanırsın."
+      ],
+      "links": [
+        "Cashback programı"
+      ]
+    },
+    "hediye-karti-nasil-alinir": {
+      "title": "Hediye kartı nasıl alınır?",
+      "summary": "Tasarımı ve tutarı seç, talebini gönder; gerisini ekibimiz iletir.",
+      "body": [
+        {
+          "steps": [
+            "Kart tasarımını ve tutarı seç, istersen bir mesaj yaz.",
+            "Talebini gönder. Şu an siteden ödeme alınmıyor; ekibimiz ödeme adımını e-postayla iletir.",
+            "Ödeme tamamlanınca kart kodu alıcıya, onun e-postasını yazmadıysan sana gönderilir."
+          ]
+        }
+      ],
+      "links": [
+        "Hediye kartı"
+      ]
+    },
+    "iptal-politikasi": {
+      "title": "Rezervasyonumu iptal edersem ne olur?",
+      "summary": "Teknenin iptal politikası geçerlidir: esnek, orta ya da katı.",
+      "body": [
+        "İptal politikasını her tekne için kaptan seçer ve seçtiği politika ilan sayfasında yazar. Talep göndermeden önce koşulları kaptana sormanı öneririz.",
+        "İptal etmek için kaptanına mesaj yaz ya da destek ekibimize ulaş. Tekne adını ve tarihini eklemeyi unutma."
+      ],
+      "links": [
+        "Mesajlarım",
+        "Destek ekibine yaz"
+      ]
+    },
+    "guvenlik": {
+      "title": "Güvenle denize çıkmak için",
+      "summary": "İlanları nasıl inceliyoruz, sen nelere dikkat etmelisin?",
+      "body": [
+        "Kaptanlar ruhsat ve sigorta gibi tekne belgelerini AhoyBoat’a yükler. İlanlar, ekibimiz inceledikten sonra yayına girer.",
+        {
+          "list": [
+            "Yazışmalarını AhoyBoat mesajlarında tut.",
+            "Kart bilgisi, şifre ya da kimlik numaranı mesajla paylaşma.",
+            "Teknede can yeleklerinin yerini kaptana sor ve yönlendirmelerine uy.",
+            "Denizde acil bir durumda önce 112’yi ara, sonra bize haber ver."
+          ]
+        }
+      ]
+    },
+    "giris-yapamiyorum": {
+      "title": "Hesabıma giremiyorum",
+      "summary": "Şifreni giriş penceresinden sıfırlayabilirsin.",
+      "body": [
+        {
+          "steps": [
+            "Giriş penceresinde e-postanı yaz ve devam et.",
+            "“Şifremi unuttum”a bas.",
+            "E-postana gelen bağlantıyla yeni şifreni belirle. Göremezsen gereksiz kutusuna da bak."
+          ]
+        },
+        "Google ile üye olduysan şifre yerine Google ile giriş yap."
+      ],
+      "links": [
+        "Hâlâ giremiyorsan bize yaz"
+      ]
+    },
+    "hesap-bilgilerimi-degistirmek": {
+      "title": "Hesap bilgilerimi nasıl değiştiririm?",
+      "summary": "Bilgilerin, şifren ve bildirimlerin Hesabım sayfasında.",
+      "body": [
+        "Kişisel bilgilerini, şifreni ve bildirim tercihlerini Hesabım sayfasından düzenlersin.",
+        "E-posta adresin rezervasyonlarına ve mesajlarına bağlı olduğu için buradan değiştirilemez. Değiştirmen gerekirse destek ekibimize yaz."
+      ],
+      "links": [
+        "Hesabım"
+      ]
+    }
+  }
+}

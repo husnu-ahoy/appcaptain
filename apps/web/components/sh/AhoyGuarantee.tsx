@@ -1,15 +1,17 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import Link from '@/i18n/Link'
 
 /**
- * "ahoy! güvende" kutusu — ilan, deneyim ve tekne kiralama sayfalarındaki güvence bilgisi.
+ * "ahoy! güvende" kutusu — deneyim sayfasındaki güvence bilgisi.
  * Ad, logonun kuruluşunu izler: marka kitinin "ahoy!" pill'i + logodaki lacivertle tek kelime
  * ("ahoy! boat" → "ahoy! güvende"). Vaatler önceki metinle aynı; yeni vaat eklenmedi.
  */
 export default function AhoyGuarantee({ className }: { className?: string }) {
+  const t = useTranslations('experience.guarantee')
   return (
     <div className={className ? `sh-ag ${className}` : 'sh-ag'}>
-      <p className="sh-ag-mark" aria-label="ahoy! güvende">
+      <p className="sh-ag-mark" aria-label={t('label')}>
         <Image
           className="sh-ag-pill"
           src="/brand/ahoy-mark.png"
@@ -19,14 +21,13 @@ export default function AhoyGuarantee({ className }: { className?: string }) {
           sizes="140px"
         />
         <span className="sh-ag-word" aria-hidden="true">
-          güvende
+          {t('word')}
         </span>
       </p>
       <div className="sh-ag-body">
-        <p className="sh-ag-title">Denize gönül rahatlığıyla açıl.</p>
+        <p className="sh-ag-title">{t('title')}</p>
         <p className="sh-ag-text">
-          Doğrulanmış kaptanlar, sigortalı tekneler ve 7/24 destekle rezervasyonun baştan sona güvende.{' '}
-          <Link href="/neden-ahoy">Neden AhoyBoat?</Link>
+          {t.rich('text', { a: text => <Link href="/neden-ahoy">{text}</Link> })}
         </p>
       </div>
     </div>

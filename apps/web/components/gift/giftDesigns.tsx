@@ -4,13 +4,13 @@ import type { ReactNode } from 'react'
 /**
  * Hediye kartı görünümleri (2026-12-22): kendi fotoğraflarımız + köşede beyaz "ahoy!" hapı;
  * dördüncüsü fotoğrafın sağında turkuaz kıvrımlı panel. Kimlikler API ile aynı
- * (apps/api gift-card.controller.ts GIFT_CARD_DESIGNS); seçilen tasarım talebe yazılır.
+ * (apps/api gift-card.controller.ts GIFT_CARD_DESIGNS); seçilen tasarım talebe yazılır. Adları dil dosyasında: giftCard.designs.
  */
 export const GIFT_DESIGNS = [
-  { id: 'koylar', label: 'Koylar', src: '/home/promo-gocek-koylar.webp', pos: '50% 55%' },
-  { id: 'gun-batimi', label: 'Gün batımı', src: '/pages/hakkimizda/gun-batimi.webp', pos: '50% 62%' },
-  { id: 'bogaz', label: 'Boğaz', src: '/home/hero-istanbul-bogaz.webp', pos: '58% 60%' },
-  { id: 'turkuaz', label: 'AhoyBoat turkuaz', src: '/pages/sailboat.webp', pos: '30% 55%', panel: true },
+  { id: 'koylar', src: '/home/promo-gocek-koylar.webp', pos: '50% 55%' },
+  { id: 'gun-batimi', src: '/pages/hakkimizda/gun-batimi.webp', pos: '50% 62%' },
+  { id: 'bogaz', src: '/home/hero-istanbul-bogaz.webp', pos: '58% 60%' },
+  { id: 'turkuaz', src: '/pages/sailboat.webp', pos: '30% 55%', panel: true },
 ] as const
 
 export type GiftDesignId = (typeof GIFT_DESIGNS)[number]['id']

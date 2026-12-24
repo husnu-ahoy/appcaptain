@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { isSampleListing } from '@ahoy/shared'
 import ListingDetail from './ListingDetail'
@@ -10,6 +11,12 @@ import { fetchDestinationBoats, fetchPublishedDestinations } from '@/lib/destina
 import { buildListingFaq, faqRegion } from '@/lib/listingFaq'
 import { listingPlaces, nearbyLinks, typeLinks } from '@/lib/listingLinks'
 import { listingPathOfDetail, placeSlug, refFromSegment } from '@/lib/listingUrl'
+import type { Locale } from '@/i18n/config'
+import { LISTING_NAMESPACES } from '@/i18n/messages'
+import PageMessages from '@/i18n/PageMessages'
+import { localizePath } from '@/i18n/routes'
+import { languageAlternates } from '@/i18n/seo'
+import { inSentence, placeName } from '@/i18n/text'
 import { faqLd, ldJson, listingLd } from '@/lib/structuredData'
 
 /**
@@ -31,6 +38,12 @@ export function queryOf(sp: ListingSearchParams | undefined): string {
   return s ? `?${s}` : ''
 }
 
+/** Is this the listing's current address in this language? path: site path with the listing part as requested. */
+export function isCurrentPath(path: string, canonical: string, locale: Locale): boolean {
+  const own = localizePath(canonical, locale).split('/').pop()
+  return path === canonical.replace(/[^/]+$/, own ?? '')
+}
+
 const loadListing = async (segment: string) => {
   const ref = refFromSegment(segment)
   return ref ? fetchBoatByRef(ref) : null
@@ -38,24 +51,30 @@ const loadListing = async (segment: string) => {
 
 const cityOf = (boat: PublicBoatDetail) => cleanText(boat.features.find(f => f.key === 'city')?.value ?? '')
 
-export async function listingMetadata(segment: string): Promise<Metadata> {
-  const boat = await loadListing(segment)
-  if (!boat) return { title: 'İlan bulunamadı — AhoyBoat', robots: { index: false, follow: false } }
-  const city = cityOf(boat)
-  const type = boatTypeLabel(boat.boatType) ?? 'Tekne'
-  const rental = `${city ? `${city} ` : ''}${type.toLocaleLowerCase('tr')} kiralama`
+export async function listingMetadata(segment: string, locale: Locale): Promise<Metadata> {
+  const [boat, t, rentalT, boatT] = await Promise.all([
+    loadListing(segment),
+    getTranslations({ locale, namespace: 'listing.meta' }),
+    getTranslations({ locale, namespace: 'rental' }),
+    getTranslations({ locale, namespace: 'boat' }),
+  ])
+  if (!boat) return { title: t('notFound'), robots: { index: false, follow: false } }
+  const city = placeName(cityOf(boat), locale)
+  const type = boatTypeLabel(boat.boatType, boatT) ?? boatT('boat')
+  const kind = inSentence(type, locale)
+  const rental = city ? rentalT('placeKind', { place: city, type: kind }) : rentalT('kindRental', { type: kind })
   const name = boat.title ? cleanText(boat.title) : null
-  const title = name ? `${name} · ${rental} — AhoyBoat` : `${rental.charAt(0).toLocaleUpperCase('tr')}${rental.slice(1)} — AhoyBoat`
-  const description =
-    boat.description?.trim().slice(0, 160) ||
-    `${name ?? type}: ${rental}. Fotoğrafları, fiyatları ve koşulları incele, tarihini seç ve kaptana rezervasyon talebini gönder.`
+  const title = name ? t('title', { name, rental }) : t('titleOnly', { rental: rental.charAt(0).toLocaleUpperCase(locale) + rental.slice(1) })
+  // Kaptanın açıklaması çevrilmez; öteki dilin arama sonucunda sayfanın kendi cümlesi kullanılır.
+  const description = (locale === 'tr' && boat.description?.trim().slice(0, 160)) || t('description', { name: name ?? type, rental })
   const cover = boat.photos.find(p => p.isCover && p.publicUrl)?.publicUrl ?? boat.photos.find(p => p.publicUrl)?.publicUrl
-  const url = listingPathOfDetail(boat)
+  const path = listingPathOfDetail(boat)
+  const url = localizePath(path, locale)
   return {
     title,
     description,
     // Dates in the query (?start=…) open the same listing: one canonical page for search engines.
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: languageAlternates(path) },
     // Örnek ilanlar arama motorlarında görünmez.
     ...(isSampleListing(boat.structuredRules) ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title, description, type: 'website', url, ...(cover ? { images: [{ url: cover }] } : {}) },
@@ -64,19 +83,22 @@ export async function listingMetadata(segment: string): Promise<Metadata> {
 }
 
 export default async function ListingRoute({
+  locale,
   path,
   segment,
   searchParams,
 }: {
+  locale: Locale
   /** The requested path, to compare with the listing's current address. */
   path: string
   segment: string
   searchParams: ListingSearchParams
 }) {
+  setRequestLocale(locale)
   const boat = await loadListing(segment)
   if (!boat) notFound()
   const canonical = listingPathOfDetail(boat)
-  if (path !== canonical) permanentRedirect(`${canonical}${queryOf(searchParams)}`)
+  if (!isCurrentPath(path, canonical, locale)) permanentRedirect(localizePath(`${canonical}${queryOf(searchParams)}`, locale))
 
   const one = (k: string) => (typeof searchParams[k] === 'string' ? (searchParams[k] as string) : undefined)
   const [list, assistant, published] = await Promise.all([fetchBoats({ limit: 100 }), fetchChatEnabled(), fetchPublishedDestinations()])
@@ -98,16 +120,18 @@ export default async function ListingRoute({
     : typePlace
       ? list.items.filter(b => placeSlug(b.city) === typePlace.slug)
       : []
-  const nearby = nearbyLinks(boat, published, places)
-  const types = typeLinks(boat, places, placeBoats)
+  const [t, links, boatT, faqT] = await Promise.all([getTranslations('rental'), getTranslations('listing.links'), getTranslations('boat'), getTranslations('listingFaq')])
+  const linkTexts = { t, links, boatT, locale }
+  const nearby = nearbyLinks(boat, published, places, linkTexts)
+  const types = typeLinks(boat, places, placeBoats, linkTexts)
 
   const sample = isSampleListing(boat.structuredRules)
   const region = faqRegion(boat, [...(boat.destinations ?? []).map(d => d.slug), places.broad?.slug ?? ''])
-  const faq = buildListingFaq(boat, region)
+  const faq = buildListingFaq(boat, region, { t: faqT, boatT, locale })
 
   return (
-    <>
-      {!sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(listingLd(boat)) }} />}
+    <PageMessages locale={locale} names={LISTING_NAMESPACES}>
+      {!sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(listingLd(boat, { t, boatT, locale })) }} />}
       {!sample && faq.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqLd(faq)) }} />}
       <ListingDetail
         boat={boat}
@@ -119,6 +143,6 @@ export default async function ListingRoute({
         faq={faq}
         placeLinks={<ListingPlaceLinks nearby={nearby} types={types} />}
       />
-    </>
+    </PageMessages>
   )
 }

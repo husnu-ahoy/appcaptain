@@ -1,22 +1,28 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/i18n/Link'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Navigation, Send } from 'lucide-react'
 import type { HomeImageKey } from '@ahoy/shared'
 import type { DestinationCard } from '@/lib/destinations'
 import { subscribeEmail } from '@/lib/api'
 import { useTurnstile } from '@/components/sh/Turnstile'
+import { INTL_LOCALE } from '@/i18n/config'
+import { placeName } from '@/i18n/text'
 import HomeMap from './HomeMap'
 import { formatBlogDate, postHref } from '@/lib/blogFormat'
 import CmsImage from '@/components/cms/CmsImage'
 import {
+  BOAT_SEARCHES,
+  DESTINATION_SEARCHES,
+  EXPERIENCE_SEARCHES,
   ISTANBUL_LOCATIONS,
+  LOCATION_SEARCHES,
   PLAN_STEPS,
   POPULAR_RENTAL_LOCATIONS,
-  POPULAR_SEARCH_TABS,
+  RENTAL_SEARCHES,
   TESTIMONIALS,
-  type LinkItem,
 } from './content'
 import { HomeImage } from './HomeImages'
 
@@ -62,18 +68,19 @@ function Arrows({
   scroll: (d: 1 | -1) => void
   moreHref?: string
 }) {
+  const t = useTranslations('common')
   return (
     <div className="sh-arrows">
-      <button type="button" className="sh-arrow" disabled={edges.start} onClick={() => scroll(-1)} aria-label="Önceki">
+      <button type="button" className="sh-arrow" disabled={edges.start} onClick={() => scroll(-1)} aria-label={t('previous')}>
         <ArrowLeft size={edges.start ? 16 : 22} strokeWidth={1.8} aria-hidden="true" />
       </button>
       {edges.end && moreHref ? (
         // Kaydırılacak kart kalmadıysa sağ ok tüm listeye götürür.
-        <Link href={moreHref} className="sh-arrow" aria-label="Tümünü gör">
+        <Link href={moreHref} className="sh-arrow" aria-label={t('seeAll')}>
           <ArrowRight size={22} strokeWidth={1.8} aria-hidden="true" />
         </Link>
       ) : (
-        <button type="button" className="sh-arrow" disabled={edges.end} onClick={() => scroll(1)} aria-label="Sonraki">
+        <button type="button" className="sh-arrow" disabled={edges.end} onClick={() => scroll(1)} aria-label={t('next')}>
           <ArrowRight size={edges.end ? 16 : 22} strokeWidth={1.8} aria-hidden="true" />
         </button>
       )}
@@ -161,6 +168,8 @@ export function PopularLocations({
   /** Yer adı → yayındaki gerçek deneyim sayısı (0 da yazılır). */
   experienceCounts?: Record<string, number>
 }) {
+  const t = useTranslations('home.locations')
+  const locale = useLocale()
   const [mode, setMode] = useState<'rental' | 'experience'>('rental')
   const base = mode === 'rental' ? '/tekne-kiralama' : '/deneyimler'
   const cards = useMemo(() => locationCards(destinations, experienceCounts), [destinations, experienceCounts])
@@ -169,15 +178,15 @@ export function PopularLocations({
       <div className="sh-container">
         <div className="sh-section-head">
           <div>
-            <h2 className="sh-h2" id="lok-title">Popüler Lokasyonlar</h2>
-            <p className="sh-sub">Deniz tutkunlarının tercihleriyle öne çıkan destinasyonlara göz at.</p>
+            <h2 className="sh-h2" id="lok-title">{t('title')}</h2>
+            <p className="sh-sub">{t('subtitle')}</p>
           </div>
-          <div className="sh-toggle" role="tablist" aria-label="Lokasyon türü">
+          <div className="sh-toggle" role="tablist" aria-label={t('type')}>
             <button type="button" role="tab" aria-selected={mode === 'rental'} onClick={() => setMode('rental')}>
-              Tekneler
+              {t('boats')}
             </button>
             <button type="button" role="tab" aria-selected={mode === 'experience'} onClick={() => setMode('experience')}>
-              Deneyimler
+              {t('experiences')}
             </button>
           </div>
         </div>
@@ -201,7 +210,7 @@ export function PopularLocations({
                       <div key={face} className={`sh-loc-face sh-loc-face--${face}`} aria-hidden={face !== mode}>
                         <HomeImage
                           place={face === 'rental' ? l.image : l.imageExperience}
-                          alt={[l.name, l.region, 'İstanbul'].filter(Boolean).join(', ')}
+                          alt={[l.name, l.region, t('city')].filter(Boolean).join(', ')}
                           fill
                           sizes={l.large ? '(max-width: 860px) 100vw, 624px' : '(max-width: 860px) 100vw, 402px'}
                         />
@@ -213,8 +222,8 @@ export function PopularLocations({
                         {count != null && (
                           <div className="sh-thumbs">
                             <span className="more">
-                              <b>{count.toLocaleString('tr-TR')}</b>
-                              <small>{face === 'rental' ? 'tekne' : 'deneyim'}</small>
+                              <b>{count.toLocaleString(INTL_LOCALE[locale])}</b>
+                              <small>{t(face === 'rental' ? 'boatCount' : 'experienceCount', { count })}</small>
                             </span>
                           </div>
                         )}
@@ -229,7 +238,7 @@ export function PopularLocations({
 
         <div className="sh-center">
           <Link href="/lokasyonlar" className="sh-btn sh-btn--white">
-            Tüm lokasyonlara göz at <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+            {t('all')} <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -240,6 +249,7 @@ export function PopularLocations({
 /* ---------- seyahatini planla ---------- */
 
 export function PlanTrip({ publishedSlugs = [] }: { publishedSlugs?: string[] }) {
+  const t = useTranslations('home.plan')
   const [active, setActive] = useState(0)
   useEffect(() => {
     const t = setInterval(() => setActive(a => (a + 1) % PLAN_STEPS.length), 6000)
@@ -251,11 +261,11 @@ export function PlanTrip({ publishedSlugs = [] }: { publishedSlugs?: string[] })
       <div className="sh-container">
         <div className="sh-section-head">
           <div>
-            <h2 className="sh-h2">Bugün hangi AHOY’da buluşalım?</h2>
-            <p className="sh-sub">Sana yakın kalkış noktalarındaki tekne seçeneklerine göz at.</p>
+            <h2 className="sh-h2">{t('title')}</h2>
+            <p className="sh-sub">{t('subtitle')}</p>
           </div>
           <Link href="/uygulama" className="sh-link-arrow">
-            Uygulamamız hakkında daha fazla bilgi al <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
+            {t('appLink')} <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
           </Link>
         </div>
 
@@ -263,34 +273,28 @@ export function PlanTrip({ publishedSlugs = [] }: { publishedSlugs?: string[] })
           {/* İstanbul haritası, üstünde yayındaki lokasyonlar; işarete basınca lokasyon sayfası açılır. */}
           <HomeMap publishedSlugs={publishedSlugs}>
             <Link href="/tekne-kiralama" className="sh-btn sh-btn--white">
-              Tekneleri gör
+              {t('boats')}
               <Navigation size={20} fill="currentColor" style={{ transform: 'rotate(0deg)' }} aria-hidden="true" />
             </Link>
           </HomeMap>
           {/* QR (görselin içinde): https://www.ahoyboat.com/uygulama — "çok yakında" sayfası. Kart da oraya gider. */}
-          <Link href="/uygulama" className="sh-app" aria-label="AhoyBoat uygulaması: çok yakında">
-            <HomeImage place="appCard" alt="AhoyBoat mobil uygulaması ve indirme QR kodu" fill sizes="402px" />
-            <p className="sh-app-text">
-              Uygulamamız ile
-              <br />
-              çok daha fazla
-              <br />
-              plan yap
-            </p>
+          <Link href="/uygulama" className="sh-app" aria-label={t('appLabel')}>
+            <HomeImage place="appCard" alt={t('appAlt')} fill sizes="402px" />
+            <p className="sh-app-text">{t.rich('appText', { br: () => <br /> })}</p>
           </Link>
         </div>
 
         <div className="sh-steps">
           {PLAN_STEPS.map((s, i) => (
             <button
-              key={s.title}
+              key={s}
               type="button"
               className={`sh-step${i === active ? ' sh-step--active' : ''}`}
               onClick={() => setActive(i)}
             >
               <div className="sh-step-bar" />
-              <h3 className="sh-step-title">{s.title}</h3>
-              <p className="sh-step-desc">{s.desc}</p>
+              <h3 className="sh-step-title">{t(`steps.${s}.title`)}</h3>
+              <p className="sh-step-desc">{t(`steps.${s}.text`)}</p>
             </button>
           ))}
         </div>
@@ -302,6 +306,7 @@ export function PlanTrip({ publishedSlugs = [] }: { publishedSlugs?: string[] })
 /* ---------- partner yorumları ---------- */
 
 export function Testimonials() {
+  const t = useTranslations('home.testimonials')
   const { ref, scroll } = useRail()
   const [page, setPage] = useState(0)
   const pages = 4
@@ -333,35 +338,35 @@ export function Testimonials() {
       <div className="sh-container">
         <div className="sh-section-head">
           <div>
-            <h2 className="sh-h2" id="testi-title">Partnerlerimiz ne diyor?</h2>
-            <p className="sh-sub">Tekne sahipleri, charter şirketleri ve sektör liderlerinden gerçek görüşler.</p>
+            <h2 className="sh-h2" id="testi-title">{t('title')}</h2>
+            <p className="sh-sub">{t('subtitle')}</p>
           </div>
           <Link href="/tekne-sahipleri/profiller" className="sh-link-arrow">
-            Partnerlerimizin tüm yorumlarını gör <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
+            {t('all')} <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
           </Link>
         </div>
 
         <div className="sh-testi-rail" ref={ref}>
-          {cards.map((t, i) => (
+          {cards.map((c, i) => (
             <article key={i} className={`sh-testi sh-testi--${tones[i % tones.length]}`}>
               <div className="sh-testi-person">
                 <div className="sh-testi-avatar">
-                  <HomeImage place={t.avatar} alt={t.name} fill sizes="97px" />
+                  <HomeImage place={c.avatar} alt={c.name} fill sizes="97px" />
                 </div>
                 <div>
-                  <div className="sh-testi-name">{t.name}</div>
+                  <div className="sh-testi-name">{c.name}</div>
                   <div className="sh-testi-role">
-                    {t.role} @ <Link href="/tekne-sahipleri/profiller">{t.company}</Link>
+                    {t(`${c.key}.role`)} @ <Link href="/tekne-sahipleri/profiller">{c.company}</Link>
                   </div>
                 </div>
               </div>
-              <p className="sh-testi-quote">{t.quote}</p>
+              <p className="sh-testi-quote">{t(`${c.key}.quote`)}</p>
               <div className="sh-testi-rule" aria-hidden="true" />
               <div className="sh-testi-stat">
-                <span className="sh-testi-num">{t.stat}</span>
-                <span className="sh-testi-num-desc">{t.statDesc}</span>
+                <span className="sh-testi-num">{t(`${c.key}.stat`)}</span>
+                <span className="sh-testi-num-desc">{t(`${c.key}.statText`)}</span>
                 <Link href="/tekne-sahipleri/profiller" className="sh-btn sh-btn--white">
-                  Hikayeyi Oku <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
+                  {t('read')} <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
                 </Link>
               </div>
             </article>
@@ -376,7 +381,7 @@ export function Testimonials() {
                 type="button"
                 className={`sh-dot${i === page ? ' sh-dot--active' : ''}`}
                 onClick={() => (i === page ? scroll(1) : goTo(i))}
-                aria-label={`${i + 1}. sayfa`}
+                aria-label={t('page', { number: i + 1 })}
                 aria-current={i === page}
               />
             ))}
@@ -400,21 +405,23 @@ export interface BlogRailPost {
 
 /** Deniz Rehberi's newest posts (app/page.tsx reads them from the API and hides the section when there are none). */
 export function BlogRail({ posts }: { posts: BlogRailPost[] }) {
+  const t = useTranslations('home.blog')
+  const locale = useLocale()
   const { ref, edges, scroll } = useRail()
   return (
     <section className="sh-blog-wrap" aria-labelledby="blog-title">
       <div className="sh-container">
         <div className="sh-section-head">
           <div>
-            <h2 className="sh-h2" id="blog-title">Deniz Rehberi&apos;nden son yazılar</h2>
-            <p className="sh-sub">Rota önerileri, kiralama ipuçları ve denizden hikâyeler.</p>
+            <h2 className="sh-h2" id="blog-title">{t('title')}</h2>
+            <p className="sh-sub">{t('subtitle')}</p>
           </div>
           <Arrows edges={edges} scroll={scroll} moreHref="/blog" />
         </div>
         <div className="sh-blog-rail" ref={ref}>
           {posts.map(p => (
             // A post without a cover shows its excerpt where the photo would be, never an empty box.
-            <Link key={p.slug} href={postHref(p.slug)} className={`sh-post${p.coverImageUrl ? '' : ' sh-post--text'}`}>
+            <Link key={p.slug} href={postHref(p.slug, locale)} className={`sh-post${p.coverImageUrl ? '' : ' sh-post--text'}`}>
               {p.coverImageUrl && (
                 <div className="sh-post-img">
                   <CmsImage src={p.coverImageUrl} position={p.coverPosition} alt="" fill sizes="(max-width: 860px) 82vw, 400px" />
@@ -425,14 +432,14 @@ export function BlogRail({ posts }: { posts: BlogRailPost[] }) {
                   <h3 className="sh-post-title">{p.title}</h3>
                   {!p.coverImageUrl && <p className="sh-post-excerpt">{p.excerpt}</p>}
                 </div>
-                {p.publishedAt && <span className="sh-post-date">{formatBlogDate(p.publishedAt)}</span>}
+                {p.publishedAt && <span className="sh-post-date">{formatBlogDate(p.publishedAt, locale)}</span>}
               </div>
             </Link>
           ))}
         </div>
         <div className="sh-center">
           <Link href="/blog" className="sh-btn sh-btn--white">
-            Tüm blog yazılarını keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+            {t('all')} <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -442,35 +449,61 @@ export function BlogRail({ posts }: { posts: BlogRailPost[] }) {
 
 /* ---------- popüler aramalar ---------- */
 
+interface SearchLink {
+  title: string
+  sub: string
+  href: string
+}
+type SearchTab = 'boat' | 'experience' | 'destinations' | 'rental' | 'location'
+
+const cityHref = (city: string) => `/tekne-kiralama?city=${encodeURIComponent(city)}`
+
 /** The destination tabs list published homepage destinations once there are any. */
-function searchTabs(destinations?: DestinationCard[] | null) {
-  if (!destinations || destinations.length === 0) return POPULAR_SEARCH_TABS
-  const link = (d: DestinationCard): LinkItem => ({ title: d.name, sub: d.subtitle ?? d.parent?.name ?? '', href: `/tekne-kiralama/${d.slug}` })
-  const isArea = (d: DestinationCard) => d.kind === 'PROVINCE' || d.kind === 'REGION'
-  const places = destinations.filter(d => !isArea(d)).map(link)
-  const areas = destinations.filter(isArea).map(link)
-  return POPULAR_SEARCH_TABS.map(t =>
-    t.key === 'destinations' && places.length > 0 ? { ...t, items: places } : t.key === 'location' && areas.length > 0 ? { ...t, items: areas } : t,
-  )
+function useSearchTabs(destinations?: DestinationCard[] | null): { key: SearchTab; items: SearchLink[] }[] {
+  const t = useTranslations('home.searches')
+  const locale = useLocale()
+  return useMemo(() => {
+    const link = (d: DestinationCard): SearchLink => ({ title: d.name, sub: d.subtitle ?? d.parent?.name ?? '', href: `/tekne-kiralama/${d.slug}` })
+    const isArea = (d: DestinationCard) => d.kind === 'PROVINCE' || d.kind === 'REGION'
+    const places = (destinations ?? []).filter(d => !isArea(d)).map(link)
+    const areas = (destinations ?? []).filter(isArea).map(link)
+    const city = ([name, sub]: readonly [string, string | null]): SearchLink => ({
+      title: placeName(name, locale),
+      sub: sub === null ? t('cities.istanbulSub') : placeName(sub, locale),
+      href: cityHref(name),
+    })
+    return [
+      { key: 'boat', items: BOAT_SEARCHES.map(k => ({ title: t(`boat.${k}.title`), sub: t(`boat.${k}.sub`), href: '/tekne-kiralama' })) },
+      {
+        key: 'experience',
+        items: EXPERIENCE_SEARCHES.map(({ key: k, tur }) => ({ title: t(`experience.${k}.title`), sub: t(`experience.${k}.sub`), href: tur ? `/deneyimler?tur=${tur}` : '/deneyimler' })),
+      },
+      { key: 'destinations', items: places.length > 0 ? places : DESTINATION_SEARCHES.map(city) },
+      { key: 'rental', items: RENTAL_SEARCHES.map(k => ({ title: t(`rental.${k}.title`), sub: t(`rental.${k}.sub`), href: '/tekne-kiralama' })) },
+      { key: 'location', items: areas.length > 0 ? areas : LOCATION_SEARCHES.map(city) },
+    ]
+  }, [destinations, locale, t])
 }
 
 export function PopularSearches({ destinations }: { destinations?: DestinationCard[] | null }) {
-  const tabs = useMemo(() => searchTabs(destinations), [destinations])
-  const [tab, setTab] = useState(tabs[0]?.key ?? '')
-  const items = tabs.find(t => t.key === tab)?.items ?? []
+  const t = useTranslations('home.searches')
+  const locale = useLocale()
+  const tabs = useSearchTabs(destinations)
+  const [tab, setTab] = useState<SearchTab>('boat')
+  const items = tabs.find(x => x.key === tab)?.items ?? []
   return (
     <div className="sh-pop-wrap">
       <div className="sh-container">
         <div className="sh-pop-block">
           <div className="sh-pop-head">
             <div>
-              <h2 className="sh-h2">Popüler aramalar</h2>
-              <p className="sh-sub">Popüler aramaları keşfet ve aradığın aktiviteyi bul.</p>
+              <h2 className="sh-h2">{t('title')}</h2>
+              <p className="sh-sub">{t('subtitle')}</p>
             </div>
-            <div className="sh-toggle" role="tablist" aria-label="Arama kategorisi">
-              {tabs.map(t => (
-                <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}>
-                  {t.label}
+            <div className="sh-toggle" role="tablist" aria-label={t('category')}>
+              {tabs.map(({ key }) => (
+                <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>
+                  {t(`tabs.${key}`)}
                 </button>
               ))}
             </div>
@@ -486,13 +519,13 @@ export function PopularSearches({ destinations }: { destinations?: DestinationCa
         </div>
 
         <div className="sh-pop-block">
-          <h2 className="sh-h2">Popüler kiralama konumları</h2>
-          <p className="sh-sub">Popüler konumları keşfet ve aradığın lokasyona şimdi rezervasyon oluştur.</p>
+          <h2 className="sh-h2">{t('rentalTitle')}</h2>
+          <p className="sh-sub">{t('rentalSubtitle')}</p>
           <div className="sh-links-grid" style={{ marginTop: 52 }}>
-            {POPULAR_RENTAL_LOCATIONS.map((it, i) => (
-              <Link key={`${it.title}-${i}`} href={it.href}>
-                <b>{it.title}</b>
-                <span>{it.sub}</span>
+            {POPULAR_RENTAL_LOCATIONS.map(([city, near], i) => (
+              <Link key={`${city}-${i}`} href={cityHref(city)}>
+                <b>{placeName(city, locale)}</b>
+                <span>{placeName(near, locale)}</span>
               </Link>
             ))}
           </div>
@@ -505,6 +538,8 @@ export function PopularSearches({ destinations }: { destinations?: DestinationCa
 /* ---------- bülten ---------- */
 
 export function Newsletter() {
+  const t = useTranslations('home.newsletter')
+  const locale = useLocale()
   const [email, setEmail] = useState('')
   const [done, setDone] = useState(false)
   const [sending, setSending] = useState(false)
@@ -522,7 +557,7 @@ export function Newsletter() {
       setDone(true)
       setEmail('')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Kayıt alınamadı. Lütfen biraz sonra tekrar dene.')
+      setError(locale === 'tr' && err instanceof Error ? err.message : t('error'))
     } finally {
       setSending(false)
       captcha.reset()
@@ -537,31 +572,25 @@ export function Newsletter() {
           {/* Mobil bant fotoğrafı: Bernd Dittrich, Unsplash (Sagres, Portekiz) — Unsplash Lisansı */}
           <HomeImage className="sh-nl-mimg" place="newsletterMobile" alt="" fill sizes="(max-width: 860px) 100vw, 1px" />
           <div className="sh-nl-card">
-            <span className="sh-nl-badge">DENİZ BÜLTENİ</span>
-            <h2 className="sh-nl-title">
-              Yeni rotaları, ilham veren{' '}
-              <br />
-              içerikleri ve özel fırsatları{' '}
-              <br />
-              kaçırmayın.
-            </h2>
-            <p className="sh-nl-desc">Özel fırsatlar, yeni rotalar ve deniz dünyasından haberler doğrudan gelen kutunuza gelsin.</p>
+            <span className="sh-nl-badge">{t('badge')}</span>
+            <h2 className="sh-nl-title">{t.rich('title', { br: () => <br /> })}</h2>
+            <p className="sh-nl-desc">{t('text')}</p>
             <form className="sh-nl-form" onSubmit={submit}>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={e => { setEmail(e.target.value); setDone(false) }}
-                placeholder="E-posta adresinizi girin"
-                aria-label="E-posta adresi"
+                placeholder={t('placeholder')}
+                aria-label={t('email')}
               />
-              <button type="submit" aria-label="Abone ol" disabled={sending}>
+              <button type="submit" aria-label={t('submit')} disabled={sending}>
                 <Send size={22} fill="currentColor" strokeWidth={1.4} aria-hidden="true" />
               </button>
               {captcha.widget}
             </form>
             <p className="sh-nl-note" role="status">
-              {error ?? (done ? 'Teşekkürler! Deniz Bülteni’ne kaydınız alındı.' : 'Spam yok. İstediğiniz zaman çıkabilirsiniz. Gizliliğinize saygı duyuyoruz.')}
+              {error ?? (done ? t('done') : t('note'))}
             </p>
           </div>
         </div>

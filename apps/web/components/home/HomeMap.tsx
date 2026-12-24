@@ -1,7 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
+import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { HOME_MAP_SIZE } from '@ahoy/shared'
 import { BOSPHORUS_PLACES } from './content'
@@ -37,6 +38,7 @@ export default function HomeMap({
   publishedSlugs: string[]
   children: ReactNode
 }) {
+  const t = useTranslations('home.plan')
   const ref = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
 
@@ -73,20 +75,20 @@ export default function HomeMap({
   return (
     <div className="sh-hmap">
       <div className="sh-hmap-canvas" ref={ref}>
-      <HomeImage place="map" alt="İstanbul Boğazı haritası" fill sizes="(max-width: 1199px) 100vw, 842px" />
+      <HomeImage place="map" alt={t('mapAlt')} fill sizes="(max-width: 1199px) 100vw, 842px" />
       {places.map(pl => (
         <Link
           key={pl.slug}
           href={`/tekne-kiralama/${pl.slug}`}
           className={`sh-hmap-place sh-hmap-place--${pl.side}${pl.phone ? '' : ' sh-hmap-place--lg'}`}
           style={{ left: pl.left, top: pl.top }}
-          aria-label={`${pl.name} sayfasını aç`}
+          aria-label={t('openPlace', { place: pl.name })}
         >
           <Image src="/brand/ahoy-mark.png" alt="" width={1244} height={547} sizes="40px" />
           <span>{pl.name}</span>
         </Link>
       ))}
-      <small className="sh-hmap-credit">© OpenStreetMap katkıda bulunanlar</small>
+      <small className="sh-hmap-credit">{t('mapCredit')}</small>
       </div>
       {/* "Seyahatini şimdi planla": masaüstünde haritanın sağ altında, telefonda haritanın altında */}
       {children}

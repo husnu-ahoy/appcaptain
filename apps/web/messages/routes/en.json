@@ -1,0 +1,371 @@
+{
+  "tags": {
+    "swim": "Swimming stops",
+    "history": "History",
+    "bays": "Quiet bays",
+    "city": "City views",
+    "nature": "Nature"
+  },
+  "regions": {
+    "istanbul": "Istanbul",
+    "gocek": "Göcek and Fethiye",
+    "bodrum": "Bodrum",
+    "marmaris": "Marmaris",
+    "kas": "Kaş and Kekova"
+  },
+  "routes": {
+    "gocek-koylari": {
+      "title": "Göcek Bays",
+      "duration": "Full day",
+      "airport": "Dalaman",
+      "summary": "Islands close to one another and bays where the pine forest comes down to the water. The distances are short, which leaves plenty of time to swim.",
+      "stops": [
+        {
+          "name": "Göcek",
+          "text": "You leave the marina in the morning; the first island is less than half an hour away."
+        },
+        {
+          "name": "Yassıca Islands",
+          "text": "Small islands side by side. The shallow water between them is easy for children."
+        },
+        {
+          "name": "Tersane Island",
+          "text": "A sheltered bay in front of the ruins of old buildings."
+        },
+        {
+          "name": "Hamam Bay",
+          "text": "On its shore are the ruins of old buildings, partly under water."
+        },
+        {
+          "name": "Bedri Rahmi Bay",
+          "text": "Named after the fish that Bedri Rahmi Eyüboğlu painted on a rock here."
+        },
+        {
+          "name": "Boynuzbükü",
+          "text": "The last swimming stop, sheltered from the wind and surrounded by trees."
+        }
+      ],
+      "photos": [
+        "A sailboat at anchor in Göcek seen from above",
+        "A boat anchored close to a rocky shore in Göcek"
+      ],
+      "tip": "The bays get busier towards midday in summer. If you leave early, you can anchor in the best spots."
+    },
+    "istanbul-bogaz-turu": {
+      "title": "Istanbul Bosphorus Tour",
+      "duration": "2–3 hours",
+      "airport": "Istanbul or Sabiha Gökçen",
+      "summary": "The classic tour that goes up the European shore and returns along the Asian shore, with waterside mansions, fortresses and palaces on both sides.",
+      "stops": [
+        {
+          "name": "Ortaköy",
+          "text": "The tour starts in front of the mosque and square next to the bridge."
+        },
+        {
+          "name": "Bebek",
+          "text": "The bay with the best view of the mansions lined up along the shore."
+        },
+        {
+          "name": "Rumeli Fortress",
+          "text": "Built in 1452, the fortress stands at the narrowest point of the Bosphorus."
+        },
+        {
+          "name": "Küçüksu",
+          "text": "Here you cross to the other shore; Küçüksu Pavilion is right at the water’s edge."
+        },
+        {
+          "name": "Beylerbeyi",
+          "text": "You pass in front of the 19th-century Beylerbeyi Palace."
+        },
+        {
+          "name": "Maiden’s Tower",
+          "text": "To watch the sunset here, agree on the time with your captain."
+        }
+      ],
+      "photos": [
+        "Rumeli Fortress and the Bosphorus seen from above",
+        "Maiden’s Tower"
+      ],
+      "tip": "If you want a sunset tour, set off two hours before sunset."
+    },
+    "bodrum-gokova-mavi-tur": {
+      "title": "From Bodrum to the Gulf of Gökova",
+      "duration": "7 days",
+      "airport": "Milas–Bodrum",
+      "summary": "A suggested seven-day route around the whole Gulf of Gökova. You stop in a different bay every day.",
+      "stops": [
+        {
+          "name": "Bodrum",
+          "text": "You leave the harbour with the castle behind you."
+        },
+        {
+          "name": "Orak Island",
+          "text": "The first swimming stop, at an island known for its clear water."
+        },
+        {
+          "name": "Kissebükü",
+          "text": "A quiet bay with the ruins of old buildings on its shore."
+        },
+        {
+          "name": "Çökertme",
+          "text": "A small seaside village known for its folk song; a good stop for dinner."
+        },
+        {
+          "name": "Akbük",
+          "text": "A long bay at the foot of the mountains, where pines come right down to the water."
+        },
+        {
+          "name": "Sedir Island",
+          "text": "Ancient city ruins and Cleopatra Beach, famous for its fine sand."
+        },
+        {
+          "name": "English Harbour",
+          "text": "A bay closed in on all sides, as calm as a lake."
+        },
+        {
+          "name": "Yedi Adalar (Seven Islands)",
+          "text": "Behind the islets there are many places to anchor and few crowds."
+        }
+      ],
+      "photos": [
+        "Gulets in Bodrum harbour at sunset",
+        "A jetty and fishing boats on the Gökova coast"
+      ],
+      "tip": "The wind can pick up on summer afternoons. Leaving the long crossings for the morning makes the trip more comfortable."
+    },
+    "oludeniz-kelebekler-vadisi": {
+      "title": "Ölüdeniz and Butterfly Valley",
+      "duration": "Full day",
+      "airport": "Dalaman",
+      "summary": "From a valley between high cliffs to an island full of Byzantine ruins: six stops in one day.",
+      "stops": [
+        {
+          "name": "Ölüdeniz",
+          "text": "You set off from just outside the lagoon."
+        },
+        {
+          "name": "Butterfly Valley",
+          "text": "A beach between steep cliffs that most visitors reach by sea."
+        },
+        {
+          "name": "Soğuk Su Bay",
+          "text": "Spring water rising from the seabed keeps the sea cool."
+        },
+        {
+          "name": "Gemiler Island",
+          "text": "The ruins of Byzantine churches climb towards the top of the hill."
+        },
+        {
+          "name": "Akvaryum Bay",
+          "text": "Clear, calm water for snorkelling."
+        },
+        {
+          "name": "Deve Beach",
+          "text": "The last swimming stop before heading back."
+        }
+      ],
+      "photos": [
+        "Butterfly Valley seen from above",
+        "Cliffs dropping into the sea near Butterfly Valley"
+      ],
+      "tip": "If there are waves, it may not be possible to land at Butterfly Valley; the captain makes the final decision."
+    },
+    "kekova-batik-kent": {
+      "title": "Kekova and the Sunken City",
+      "duration": "Full day",
+      "airport": "Dalaman or Antalya",
+      "summary": "Lycian ruins under the water, a village with a castle and sheltered bays. The water is usually calm.",
+      "stops": [
+        {
+          "name": "Üçağız",
+          "text": "You leave from the pier of this small fishing village."
+        },
+        {
+          "name": "Tersane Bay",
+          "text": "A bay on Kekova Island with the ruin of an old building on its shore."
+        },
+        {
+          "name": "Sunken City",
+          "text": "You see the submerged walls and stairs from the boat; swimming is not allowed here."
+        },
+        {
+          "name": "Kaleköy (Simena)",
+          "text": "A sarcophagus standing in the water and a castle on the hill. The climb to the castle is short but steep."
+        },
+        {
+          "name": "Gökkaya Bay",
+          "text": "A bay surrounded by islets, comfortable for swimming and lunch."
+        }
+      ],
+      "photos": [
+        "Kaleköy and the boats in the bay seen from above",
+        "Boats at anchor in Kekova"
+      ],
+      "tip": "If you plan to climb to the castle in Kaleköy, bring shoes that do not slip."
+    },
+    "fethiye-demre-mavi-tur": {
+      "title": "From Fethiye to Demre",
+      "duration": "4 days",
+      "airport": "Dalaman (Antalya on the way back)",
+      "summary": "A suggested one-way, four-day route along the Lycian coast. The scenery changes every day from Ölüdeniz to Kekova.",
+      "stops": [
+        {
+          "name": "Fethiye",
+          "text": "You leave the harbour and go around the west of the gulf."
+        },
+        {
+          "name": "Ölüdeniz",
+          "text": "The first swimming stop, in front of the lagoon."
+        },
+        {
+          "name": "Butterfly Valley",
+          "text": "The beach between steep cliffs, if the sea allows."
+        },
+        {
+          "name": "Gemiler Island",
+          "text": "Sunset among the ruins and a night in the bay."
+        },
+        {
+          "name": "Kaş",
+          "text": "The longest crossing of the route, then an evening walk around the old town."
+        },
+        {
+          "name": "Kaleköy and the Sunken City",
+          "text": "You see the submerged ruins of Kekova from the boat."
+        },
+        {
+          "name": "Gökkaya Bay",
+          "text": "A quiet night among the islets."
+        },
+        {
+          "name": "Demre",
+          "text": "The trip ends at Andriake. Myra and the Church of St Nicholas are close by."
+        }
+      ],
+      "photos": [
+        "Boats at anchor in a bay in Fethiye",
+        "Kaş and its harbour seen from above"
+      ],
+      "tip": "As this is a one-way route, plan your way back from the start."
+    },
+    "istanbul-adalar-turu": {
+      "title": "Princes’ Islands Tour",
+      "duration": "Full day",
+      "airport": "Sabiha Gökçen or Istanbul",
+      "summary": "The same city, a completely different day. You set off from Kalamış and stop at five islands to swim and eat.",
+      "stops": [
+        {
+          "name": "Kalamış",
+          "text": "You leave from the marina, with the city skyline behind you."
+        },
+        {
+          "name": "Kınalıada",
+          "text": "The closest island to the city, good for a short swimming stop."
+        },
+        {
+          "name": "Burgazada",
+          "text": "Kalpazankaya at the western tip is known for its view."
+        },
+        {
+          "name": "Heybeliada",
+          "text": "Çam Limanı, in the south of the island, is a wide bay surrounded by pines."
+        },
+        {
+          "name": "Büyükada",
+          "text": "A swimming stop on the Yörükali shore."
+        },
+        {
+          "name": "Sedef Island",
+          "text": "The last stop before heading back, at one of the quietest of the islands."
+        }
+      ],
+      "photos": [
+        "A sailboat at anchor off Büyükada",
+        "The Istanbul skyline and a ferry seen from the islands"
+      ],
+      "tip": "On weekdays both the bays and the way back are quieter."
+    },
+    "marmaris-fethiye-mavi-tur": {
+      "title": "From Marmaris to Fethiye",
+      "duration": "7 days",
+      "airport": "Dalaman",
+      "summary": "An unhurried week from the pine-covered Marmaris coast to the Göcek islands. Only the third day’s crossing is long.",
+      "stops": [
+        {
+          "name": "Marmaris",
+          "text": "You leave the harbour in the afternoon."
+        },
+        {
+          "name": "Kumlubük",
+          "text": "The first night, in a long bay outside the gulf."
+        },
+        {
+          "name": "Ekincik",
+          "text": "From here you can reach Dalyan and Kaunos by river boat."
+        },
+        {
+          "name": "Hamam Bay",
+          "text": "On its shore are the ruins of old buildings, partly under water."
+        },
+        {
+          "name": "Tersane Island",
+          "text": "A sheltered bay in front of the ruins of old buildings."
+        },
+        {
+          "name": "Göcek",
+          "text": "A good day to go ashore for shopping and a walk."
+        },
+        {
+          "name": "Yassıca Islands",
+          "text": "A swimming stop among the small islands."
+        },
+        {
+          "name": "Fethiye",
+          "text": "The trip ends in Fethiye harbour."
+        }
+      ],
+      "photos": [
+        "A rocky shore dropping into the sea in Marmaris",
+        "Sailboats in a bay in Fethiye"
+      ],
+      "tip": "If you stay an extra night in Ekincik, you can spend a full day in Dalyan."
+    },
+    "hisaronu-bozburun": {
+      "title": "From Hisarönü to Bozburun",
+      "duration": "4 days",
+      "airport": "Dalaman",
+      "summary": "The quiet peninsula west of Marmaris. Small villages, seaside tables and bays with no road.",
+      "stops": [
+        {
+          "name": "Orhaniye",
+          "text": "You set off past Kızkumu, a strip of sand that reaches out into the sea."
+        },
+        {
+          "name": "Bencik Bay",
+          "text": "A long, narrow bay cutting into the Datça peninsula."
+        },
+        {
+          "name": "Selimiye",
+          "text": "A quiet village with restaurant tables lined up along the shore."
+        },
+        {
+          "name": "Dirsekbükü",
+          "text": "A sheltered bay surrounded by hills, where boats like to spend the night."
+        },
+        {
+          "name": "Bozburun",
+          "text": "A town known for building gulets."
+        },
+        {
+          "name": "Söğüt",
+          "text": "The trip ends in this small village overlooking the islets."
+        }
+      ],
+      "photos": [
+        "Dirsekbükü seen from above",
+        "A gulet at anchor in Datça in the evening"
+      ],
+      "tip": "Some bays have no shop; stock up on water and food before you set off."
+    }
+  }
+}

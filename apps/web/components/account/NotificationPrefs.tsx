@@ -1,9 +1,11 @@
 'use client'
 
-import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
+import { INTL_LOCALE } from '@/i18n/config'
+import Link from '@/i18n/Link'
 import { useState, type ReactNode } from 'react'
 import { useSessionUser } from '@/lib/favorites'
-import { readMarketing, readProfile, saveMetadata, type MarketingPrefs } from '@/lib/account'
+import { AccountError, readMarketing, readProfile, saveMetadata, type MarketingPrefs } from '@/lib/account'
 import { useFlash } from './SettingsRow'
 
 type Channel = 'email' | 'sms'
@@ -13,6 +15,8 @@ type Channel = 'email' | 'sms'
  * (user_metadata.marketing, değişiklik zamanıyla birlikte).
  */
 export default function NotificationPrefs() {
+  const t = useTranslations('account')
+  const locale = useLocale()
   const { user } = useSessionUser()
   const [busy, setBusy] = useState<Channel | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -28,9 +32,9 @@ export default function NotificationPrefs() {
     const next: MarketingPrefs = { ...prefs, [channel]: on, updatedAt: new Date().toISOString() }
     try {
       await saveMetadata({ marketing: next })
-      flash.show(on ? 'İznin kaydedildi' : 'İznin geri alındı')
+      flash.show(t(on ? 'notifications.on' : 'notifications.off'))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Tercihin kaydedilemedi.')
+      setError(t(`errors.${err instanceof AccountError ? err.key : 'failed'}`))
     } finally {
       setBusy(null)
     }
@@ -39,18 +43,15 @@ export default function NotificationPrefs() {
   return (
     <>
       <header className="sh-set-head">
-        <h2>Bildirimler</h2>
+        <h2>{t('notifications.title')}</h2>
         {flash.node}
       </header>
 
       <section className="sh-set-group" aria-labelledby="notif-marketing">
         <h3 id="notif-marketing" className="sh-set-group-title">
-          Kampanyalar ve fırsatlar
+          {t('notifications.group')}
         </h3>
-        <p className="sh-set-group-desc">
-          Yeni deneyimlerden, tekne fırsatlarından ve kampanyalardan haberdar olmak istersen izin ver. İznini istediğin zaman buradan geri
-          alabilirsin.
-        </p>
+        <p className="sh-set-group-desc">{t('notifications.text')}</p>
         {error && (
           <p className="sh-auth-error sh-set-error" role="alert">
             {error}
@@ -58,20 +59,16 @@ export default function NotificationPrefs() {
         )}
         <div className="sh-set-rows">
           <SwitchRow
-            label="E-posta"
+            label={t('notifications.email')}
             hint={user.email ?? undefined}
             on={prefs.email}
             busy={busy === 'email'}
             onChange={on => void toggle('email', on)}
           />
           <SwitchRow
-            label="SMS"
+            label={t('notifications.sms')}
             hint={
-              phone || (
-                <>
-                  SMS için önce <Link href="/hesabim">telefon numaranı ekle</Link>.
-                </>
-              )
+              phone || t.rich('notifications.smsHint', { a: text => <Link href="/hesabim">{text}</Link> })
             }
             on={prefs.sms}
             busy={busy === 'sms'}
@@ -81,8 +78,9 @@ export default function NotificationPrefs() {
         </div>
         {prefs.updatedAt && (
           <p className="sh-set-foot">
-            Son değişiklik:{' '}
-            {new Date(prefs.updatedAt).toLocaleString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+            {t('notifications.changed', {
+              date: new Date(prefs.updatedAt).toLocaleString(INTL_LOCALE[locale], { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            })}
           </p>
         )}
       </section>

@@ -1,5 +1,6 @@
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/i18n/Link'
 import { ArrowRight, Headset, ShieldCheck, Ship, UserRoundCheck } from 'lucide-react'
 import { Logo } from './Logo'
 import { TRUST_FEATURES } from './content'
@@ -10,6 +11,7 @@ import { HomeImage } from './HomeImages'
 export { BoatTypeCards, ExperienceCards } from './TypeCards'
 
 export function CashbackCard() {
+  const t = useTranslations('home.cashback')
   return (
     <div className="sh-cash-wrap">
       <div className="sh-container">
@@ -24,15 +26,13 @@ export function CashbackCard() {
             </div>
             {/* "%10’a varan" logodaki "ahoy!" gibi eğik turkuaz hap; kalan yazı logodaki "boat" lacivertinde */}
             <h2 className="sh-cash-title sh-cash-title--brand">
-              Rezervasyonlarına özel
-              <br />
-              <span className="sh-cash-hl">%10’a varan</span> cashback avantajı
+              {t.rich('title', { br: () => <br />, hl: text => <span className="sh-cash-hl">{text}</span> })}
             </h2>
             <p className="sh-cash-desc">
-              Senin için avantajlı bir rezervasyon sistemi geliştirdik. İster bugün tasarruf et, ister bir sonraki rezervasyonun için daha fazlasını kazan.
+              {t('text')}
             </p>
             <Link href="/cashback" className="sh-btn sh-btn--white">
-              Cashback’i keşfet <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+              {t('cta')} <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -45,6 +45,8 @@ const TRUST_ICONS = { shield: ShieldCheck, ship: Ship, headset: Headset, user: U
 
 /** Keşfet bandı: fotoğraf, başlık ve butonlar; altında güven maddeleri (eski ayrı güven bölümü buraya taşındı). */
 export function DiscoverBanner() {
+  const t = useTranslations('home.discover')
+  const trust = useTranslations('home.trust')
   return (
     <div className="sh-disc-wrap" id="neden-ahoy">
       <div className="sh-container">
@@ -52,16 +54,14 @@ export function DiscoverBanner() {
           <HomeImage place="discover" alt="" fill sizes="(max-width: 860px) 100vw, 1280px" />
           <div className="sh-disc-body">
             <h2 className="sh-disc-title">
-              AhoyBoat ile
-              <br />
-              denize bir adım daha yakın.
+              {t.rich('title', { br: () => <br /> })}
             </h2>
-            <p className="sh-disc-desc">Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile rezervasyonunu gönül rahatlığıyla tamamla.</p>
+            <p className="sh-disc-desc">{t('text')}</p>
             <div className="sh-disc-ctas">
               {/* Müşteri kayıt penceresini açar (giriş yapmış üyeyi hesabına götürür) */}
               <JoinButton />
               <Link href="/neden-ahoy" className="sh-btn sh-btn--glass">
-                Neden AhoyBoat
+                {t('why')}
               </Link>
             </div>
           </div>
@@ -69,10 +69,10 @@ export function DiscoverBanner() {
             {TRUST_FEATURES.map(f => {
               const Icon = TRUST_ICONS[f.icon]
               return (
-                <li key={f.title}>
+                <li key={f.key}>
                   <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
-                  <h3>{f.title}</h3>
-                  <p>{f.desc}</p>
+                  <h3>{trust(`${f.key}.title`)}</h3>
+                  <p>{trust(`${f.key}.text`)}</p>
                 </li>
               )
             })}
@@ -85,6 +85,7 @@ export function DiscoverBanner() {
 
 /** Güven bölümü (eskiden /neden-ahoy). Ana sayfada bu maddeler keşfet bandının altında. */
 export function TrustBlock() {
+  const t = useTranslations('home.trust')
   return (
     <section className="sh-sect sh-sect--cream sh-trust-wrap" id="neden-ahoy" aria-labelledby="trust-title">
       <div className="sh-container">
@@ -92,23 +93,20 @@ export function TrustBlock() {
           <Image className="sh-trust-yacht" src="/home/trust-yacht-clean.webp" alt="" width={589} height={397} />
           <div className="sh-trust-copy">
             <h2 className="sh-trust-title" id="trust-title">
-              Deniz deneyiminizi
-              <br />
-              zahmetsiz hale getiriyoruz.
+              {t.rich('title', { br: () => <br /> })}
             </h2>
             <p className="sh-trust-desc">
-              <b>Güvenli Rezervasyon, Sorunsuz Deneyim —</b> Doğrulanmış tekneler, güvenli ödeme ve 7/24 destek ile AhoyBoat’ta
-              rezervasyonunu gönül rahatlığıyla tamamla.
+              {t.rich('text', { b: text => <b>{text}</b> })}
             </p>
           </div>
           <div className="sh-trust-list">
             {TRUST_FEATURES.map(f => {
               const Icon = TRUST_ICONS[f.icon]
               return (
-                <div key={f.title} className="sh-tfeat">
+                <div key={f.key} className="sh-tfeat">
                   <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
-                  <h3 className="sh-tfeat-title">{f.title}</h3>
-                  <p className="sh-tfeat-desc">{f.desc}</p>
+                  <h3 className="sh-tfeat-title">{t(`${f.key}.title`)}</h3>
+                  <p className="sh-tfeat-desc">{t(`${f.key}.text`)}</p>
                 </div>
               )
             })}

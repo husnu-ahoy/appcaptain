@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import Link from '@/i18n/Link'
 import { useEffect, useRef, useState } from 'react'
 import BoatListCard from '@/components/boats/BoatListCard'
 import { fetchBoats, type PublicBoatSummary } from '@/lib/api'
@@ -24,6 +25,7 @@ async function findBoats(ids: string[]): Promise<Map<string, PublicBoatSummary>>
 }
 
 export default function FavoritesClient() {
+  const t = useTranslations('favorites')
   const { user, ready, ids } = useFavorites()
   const [boats, setBoats] = useState<PublicBoatSummary[] | null>(null)
   // Bir kez arananlar: kalpten çıkarınca liste yeniden indirilmez, yalnızca süzülür.
@@ -58,8 +60,8 @@ export default function FavoritesClient() {
       <div className="sh-acc-page">
         <AccountGate
           art={<FavoritesArt />}
-          title="Favoriler"
-          text="Beğendiğin tekneleri kaydetmek ve her cihazdan görmek için giriş yap."
+          title={t('title')}
+          text={t('signIn')}
         />
       </div>
     )
@@ -71,12 +73,12 @@ export default function FavoritesClient() {
     <div className="sh-acc-page">
       <div className="sh-container">
         <header className="sh-acc-head">
-          <h1>Favoriler</h1>
-          {boats && boats.length > 0 && <p>{boats.length} tekne kaydettin</p>}
+          <h1>{t('title')}</h1>
+          {boats && boats.length > 0 && <p>{t('count', { count: boats.length })}</p>}
         </header>
 
         {boats === null ? (
-          <div className="sh-bgrid" aria-busy="true" aria-label="Favoriler yükleniyor">
+          <div className="sh-bgrid" aria-busy="true" aria-label={t('loading')}>
             {Array.from({ length: Math.min(Math.max(ids.length, 1), 3) }, (_, i) => (
               <div key={i} className="sh-fav-skel" aria-hidden="true">
                 <span />
@@ -92,17 +94,17 @@ export default function FavoritesClient() {
             </div>
             {ids.length > 0 ? (
               <>
-                <h2>Kaydettiğin tekneler şu an görüntülenemiyor</h2>
-                <p>İlanlar yayından kaldırılmış olabilir. Benzer teknelere göz atıp yenilerini favorilerine ekleyebilirsin.</p>
+                <h2>{t('goneTitle')}</h2>
+                <p>{t('goneText')}</p>
               </>
             ) : (
               <>
-                <h2>Henüz favori teknen yok</h2>
-                <p>Beğendiğin teknelerde kalbe dokun; hepsini burada, her cihazından görürsün.</p>
+                <h2>{t('emptyTitle')}</h2>
+                <p>{t('emptyText')}</p>
               </>
             )}
             <Link href="/tekne-kiralama" className="sh-acc-cta">
-              Tekneleri keşfet
+              {t('explore')}
             </Link>
           </div>
         ) : (
@@ -114,7 +116,7 @@ export default function FavoritesClient() {
             </div>
             {hidden > 0 && (
               <p className="sh-fav-note">
-                {hidden} favori teknen şu an yayında olmadığı için listede görünmüyor.
+                {t('hidden', { count: hidden })}
               </p>
             )}
           </>
