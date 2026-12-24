@@ -1,10 +1,9 @@
-import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { Prisma } from "@ahoy/database";
 import { isTranslationLocale, TRANSLATION_LIMITS, type AdminPermission, type TranslationLocale } from "@ahoy/shared";
-import { env } from "../../config/env.js";
-import { badRequest, HttpError } from "../../lib/errors.js";
+import { assertCron } from "../../lib/cron.js";
+import { badRequest } from "../../lib/errors.js";
 import { parseTyped } from "../../lib/validate.js";
 import { createAuditLog } from "../admin/audit.js";
 import * as service from "./translation.service.js";
@@ -71,11 +70,7 @@ export async function adminTranslationsRoutes(app: FastifyInstance) {
 /** Daily clean-up, called by Vercel Cron with the project's CRON_SECRET (vercel.json). */
 export async function translationCronRoutes(app: FastifyInstance) {
   app.get("/cron/translations", async (req) => {
-    const expected = Buffer.from(`Bearer ${env.CRON_SECRET ?? ""}`);
-    const given = Buffer.from(req.headers.authorization ?? "");
-    if (!env.CRON_SECRET || given.length !== expected.length || !timingSafeEqual(given, expected)) {
-      throw new HttpError(401, "Unauthorized", "UNAUTHORIZED");
-    }
+    assertCron(req);
     return service.sweepTranslations(6, req.log);
   });
 }

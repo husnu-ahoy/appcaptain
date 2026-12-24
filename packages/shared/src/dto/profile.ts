@@ -30,3 +30,12 @@ export const PROFILE_FIELD_MAP = {
   address_location: "address",
   language: "language",
 } as const;
+
+/** Google Calendar invitations of a captain. */
+export interface CalendarSettingsDTO {
+  /** False while no Google account is connected on the server: the panel shows nothing about calendars. */
+  available: boolean;
+  enabled: boolean;
+  /** Another, verified address; null means the account's own. */
+  email: string | null;
+}

@@ -12,7 +12,7 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "cd test && node --conditions=development --import tsx --import ./setup.ts --test \"**/*.test.ts\"",
-    "test:integration": "node test-integration/prepare.mjs && cd test-integration && node --conditions=development --import tsx --import ./setup.ts --test \"*.test.ts\"",
+    "test:integration": "node test-integration/prepare.mjs && cd test-integration && node --conditions=development --import tsx --import ./setup.ts --test --test-concurrency=1 \"*.test.ts\"",
     "clean": "rm -rf dist .turbo"
   },
   "dependencies": {

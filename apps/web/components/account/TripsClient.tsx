@@ -191,6 +191,14 @@ function TripRow({ trip, large = false }: { trip: Trip; large?: boolean }) {
             </Link>
           )}
         </div>
+        {b.calendarUrl && (
+          <p className="sh-rsv-cal">
+            {t('calendarMissing')}{' '}
+            <a href={b.calendarUrl} target="_blank" rel="noopener noreferrer">
+              {t('addToCalendar')}
+            </a>
+          </p>
+        )}
       </div>
     </li>
   )

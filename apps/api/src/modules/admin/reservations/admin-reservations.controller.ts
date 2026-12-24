@@ -5,6 +5,7 @@ import { HttpError } from "../../../lib/errors.js";
 import { notifyBookingCancelled } from "../../../lib/mail/notify.js";
 import { BookingStatus } from "@ahoy/shared";
 import { parseTyped } from "../../../lib/validate.js";
+import { syncBookingCalendar } from "../../calendar-invites/calendar.service.js";
 import { cancelBookingAsAdmin, refundPayment } from "../finance/payment-transitions.js";
 import { dateParam, enumParam, pageParams } from "../../../lib/query.js";
 
@@ -127,6 +128,7 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
     const { id } = req.params as { id: string };
     const { note } = parseTyped(noteSchema, req.body ?? {});
     const booking = await cancelBookingAsAdmin(id, note, actorOf(req));
+    syncBookingCalendar(id);
     // Guest and captain hear about it (no-op without a mail provider).
     await notifyBookingCancelled(id);
     return { booking };
@@ -140,6 +142,7 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
       action: "RESERVATION_REFUNDED",
       targetType: "Booking",
     });
+    syncBookingCalendar(id);
     await notifyBookingCancelled(id);
     return result;
   });

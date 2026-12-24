@@ -19,6 +19,8 @@ import {
   guestConversationRepository,
 } from "@ahoy/database";
 import { badRequest, conflict, forbidden, HttpError, notFound } from "../../../lib/errors.js";
+import { guestCalendarUrls } from "../../calendar-invites/booking-event.js";
+import { syncBookingCalendar } from "../../calendar-invites/calendar.service.js";
 import { notifyBookingApproved, notifyBookingRejected, notifyBookingRequested } from "../../../lib/mail/notify.js";
 
 const fmtDay = (d: Date) => d.toISOString().slice(0, 10);
@@ -161,7 +163,9 @@ export function listCaptainBookings(captainId: string, query: BookingListQuery) 
 export async function listByCustomerEmail(email: string | null) {
   if (!email) return { items: [] };
   const items = await bookingRepository.listByGuestEmail(email);
-  return { items };
+  // A list without the calendar links is better than no list.
+  const urls = await guestCalendarUrls(items.map((b) => b.id)).catch(() => new Map<string, string>());
+  return { items: items.map((b) => ({ ...b, calendarUrl: urls.get(b.id) ?? null })) };
 }
 
 async function loadOwnedBooking(id: string, captainId: string) {
@@ -213,6 +217,7 @@ export async function approveBooking(
     /* ignore — payment can be reconciled later */
   }
 
+  syncBookingCalendar(id);
   await notifyBookingApproved(id);
   return booking;
 }
@@ -232,6 +237,7 @@ export async function rejectBooking(
     );
   }
   const booking = result.booking;
+  syncBookingCalendar(id);
   await notifyBookingRejected(id);
   return booking;
 }

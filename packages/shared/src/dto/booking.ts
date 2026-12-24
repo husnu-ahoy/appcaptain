@@ -34,6 +34,8 @@ export interface BookingDTO {
   updatedAt: string | Date;
 
   boat: BookingBoatRefDTO | null;
+  /** "Add to Google Calendar" link of an approved, upcoming booking (guest's own list only). */
+  calendarUrl?: string | null;
 }
 
 export interface CreateBookingInput {

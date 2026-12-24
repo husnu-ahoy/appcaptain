@@ -661,6 +661,8 @@ textarea.cp-input { height: auto; min-height: 120px; padding: 14px 16px; line-he
 .cp-upload label.cp-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .cp-upload label.cp-btn:focus-within { outline: var(--cp-focus-outline); outline-offset: 2px; }
 .cp-form-row--end { margin-top: 12px; }
+/* form sayfasında formdan ayrı bölüm (Takvim daveti) */
+.cp-form-extra { margin-top: var(--cp-space-section); padding-top: var(--cp-space-section); border-top: 1px solid var(--cp-line); }
 .cp-upload-preview { overflow: hidden; color: transparent; }
 
 /* ---------- oturum uyarısı (alt bildirim) ---------- */

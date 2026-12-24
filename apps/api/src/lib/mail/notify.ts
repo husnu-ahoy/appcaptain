@@ -2,6 +2,7 @@ import { prisma } from "@ahoy/database";
 import { consoleMailLogger, mailProvider, sendMails, type MailLogger, type OutgoingMail } from "./send.js";
 import * as bookingMail from "./templates/booking.js";
 import type { BookingMailData } from "./templates/booking.js";
+import { guestCalendarUrls } from "../../modules/calendar-invites/booking-event.js";
 import * as messageMail from "./templates/messages.js";
 
 /**
@@ -100,6 +101,9 @@ export function notifyBookingApproved(bookingId: string, log: MailLogger = conso
   return run("booking-approved", log, async () => {
     const booking = await loadBooking(bookingId);
     if (!booking) return [];
+    // The link is a convenience: without it the e-mail still goes out.
+    const calendarUrl = await guestCalendarUrls([bookingId]).then((urls) => urls.get(bookingId), () => null);
+    booking.data.calendarUrl = calendarUrl;
     return [
       { to: booking.guestEmail, tag: "booking-approved", idempotencyKey: `booking-approved:${bookingId}`, ...bookingMail.guestApproved(booking.data) },
     ];

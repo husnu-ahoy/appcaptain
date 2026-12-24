@@ -305,6 +305,7 @@ model Profile {
   brandModelRequests   BrandModelRequest[]
   createdDiscounts     Discount[]          @relation("DiscountCreatedBy")
   kycDocuments         KycDocument[]
+  calendarSettings     CaptainCalendarSettings?
 
   @@map("profiles")
 }
@@ -810,6 +811,7 @@ model Booking {
 
   guestConversation GuestConversation?
   bookingPayment    BookingPayment?
+  calendarEvents    BookingCalendarEvent[]
 
   @@index([boatId])
   @@index([captainId])
@@ -1602,4 +1604,44 @@ model ListingTranslation {
   @@unique([experienceId, locale])
   @@index([status, nextAttemptAt])
   @@map("listing_translations")
+}
+
+/// Google Calendar invitations of a captain. No row: on, at the account's own address.
+model CaptainCalendarSettings {
+  captainId       String    @id @db.Uuid
+  captain         Profile   @relation(fields: [captainId], references: [id], onDelete: Cascade)
+  enabled         Boolean   @default(true)
+  /// Another address, proven with an e-mailed code; null means the account's own.
+  email           String?
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("captain_calendar_settings")
+}
+
+/// The calendar event of one booking for one recipient (modules/calendar-invites in the API).
+/// The event's id at Google is derived from bookingId and role, so it is not stored.
+model BookingCalendarEvent {
+  id            String    @id @default(cuid())
+  bookingId     String
+  booking       Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  /// CAPTAIN or GUEST.
+  role          String
+  /// PENDING, RUNNING, DONE, FAILED or SKIPPED (never sent, never retried).
+  status        String    @default("PENDING")
+  /// What Google was told last: AWAITING_PAYMENT, CONFIRMED or CANCELLED.
+  state         String?
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime?
+  /// Set by the first attempt and kept: from then on an event may exist at Google.
+  startedAt     DateTime?
+  syncedAt      DateTime?
+  lastError     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([bookingId, role])
+  @@index([status, nextAttemptAt])
+  @@map("booking_calendar_events")
 }

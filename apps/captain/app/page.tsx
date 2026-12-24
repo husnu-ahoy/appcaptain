@@ -6,8 +6,10 @@ import { BookingStatus, type BookingDTO } from "@ahoy/shared";
 import { wizardProgress } from "@ahoy/boat-wizard/progress";
 import { useAuth } from "../components/auth-provider";
 import {
+  Button,
   ButtonLink,
   Callout,
+  Card,
   DateMark,
   EmptyState,
   Icon,
@@ -241,6 +243,45 @@ function BoatsCard({ boats }: { boats: BoatListItem[] | null }) {
   );
 }
 
+/** Google Takvim davetleri canlıda çalışınca açılır (NEXT_PUBLIC_CALENDAR_PROMO=on). */
+const CALENDAR_PROMO = process.env.NEXT_PUBLIC_CALENDAR_PROMO === "on";
+const CALENDAR_PROMO_KEY = "ahoy_calendar_promo_closed";
+
+/** Yeni özellik kartı; kapatılınca bu tarayıcıda bir daha görünmez. */
+function CalendarPromo() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    try {
+      setOpen(localStorage.getItem(CALENDAR_PROMO_KEY) === null);
+    } catch {
+      setOpen(true);
+    }
+  }, []);
+  if (!open) return null;
+
+  function close() {
+    setOpen(false);
+    try {
+      localStorage.setItem(CALENDAR_PROMO_KEY, "1");
+    } catch {
+      // Tarayıcı saklamaya izin vermiyorsa kart bir sonraki açılışta yine görünür.
+    }
+  }
+
+  return (
+    <div className="cp-section-gap">
+      <Card className="cp-callout">
+        <Icon name="calendar-days" className="cp-icon--lg" />
+        <span className="cp-callout-body">
+          <span className="cp-callout-title">Rezervasyonların artık takviminde.</span>
+          <span className="cp-callout-text">Onayladığın her rezervasyon Google Takvim’ine davet olarak gelir.</span>
+        </span>
+        <Button variant="ghost" size="icon" icon="x" onClick={close} aria-label="Kapat" />
+      </Card>
+    </div>
+  );
+}
+
 // ─── Sayfa ──────────────────────────────────────────────────────────────────────────────────
 
 function DashboardContent() {
@@ -292,6 +333,8 @@ function DashboardContent() {
           </>
         }
       />
+
+      {CALENDAR_PROMO ? <CalendarPromo /> : null}
 
       <Overview
         items={[

@@ -74,7 +74,7 @@ export function markPaymentPaid(id: string, input: { method?: string; note?: str
       targetId: id,
       metadata: { amount: payment.amount, currency: payment.currency, method: input.method ?? null },
     });
-    return tx.bookingPayment.findUniqueOrThrow({ where: { id }, select: { id: true, status: true, paidAt: true } });
+    return tx.bookingPayment.findUniqueOrThrow({ where: { id }, select: { id: true, status: true, paidAt: true, bookingId: true } });
   });
 }
 

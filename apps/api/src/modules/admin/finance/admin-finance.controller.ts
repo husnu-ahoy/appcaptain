@@ -7,6 +7,7 @@ import { notifyBookingCancelled } from "../../../lib/mail/notify.js";
 import { BOOKING_PAYMENT_STATUS_LABELS, BookingPaymentStatus, markPaymentPaidSchema, PLATFORM_COMMISSION_RATE } from "@ahoy/shared";
 import { csvCell as esc } from "../../../lib/csv.js";
 import { parseTyped } from "../../../lib/validate.js";
+import { syncBookingCalendar } from "../../calendar-invites/calendar.service.js";
 import { approvePayout, delayPayout, markPaymentPaid, refundPayment } from "./payment-transitions.js";
 import { dayRange, enumParam, pageParams, turkishDay } from "../../../lib/query.js";
 
@@ -140,7 +141,9 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   app.patch("/finance/payments/:id/mark-paid", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
     const { id } = req.params as { id: string };
     const input = parseTyped(markPaymentPaidSchema, req.body ?? {});
-    return { payment: await markPaymentPaid(id, input, actorOf(req)) };
+    const { bookingId, ...payment } = await markPaymentPaid(id, input, actorOf(req));
+    syncBookingCalendar(bookingId);
+    return { payment };
   });
 
   app.patch("/finance/payments/:id/payout", { onRequest: [app.requireAdminPermission("finance.manage")] }, async (req) => {
@@ -158,6 +161,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
       targetType: "BookingPayment",
     });
     // The booking is cancelled with the refund: guest and captain hear about it.
+    syncBookingCalendar(result.booking.id);
     await notifyBookingCancelled(result.booking.id);
     return result;
   });

@@ -147,8 +147,9 @@ const envSchema = z.object({
       return trimmed && trimmed.length >= 24 ? trimmed : undefined;
     }),
   /**
-   * Vercel sends it with the daily translation sweep (vercel.json crons). Unset or shorter than
-   * 16 characters: the sweep is refused; translations still run when a listing is approved.
+   * Vercel sends it with the daily jobs (vercel.json crons): translations and calendar invitations
+   * that failed earlier. Unset or shorter than 16 characters: the jobs are refused; both still run
+   * when a listing or a booking is approved.
    */
   CRON_SECRET: z
     .string()
@@ -157,6 +158,26 @@ const envSchema = z.object({
       const trimmed = value?.trim();
       return trimmed && trimmed.length >= 16 ? trimmed : undefined;
     }),
+  /**
+   * Google Calendar invitations for approved bookings (modules/calendar-invites): one Google
+   * account of AhoyBoat, connected with scripts/google-calendar-token.mjs. All three or none;
+   * without them no invitation is sent and nothing else changes.
+   */
+  GOOGLE_CALENDAR_CLIENT_ID: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  GOOGLE_CALENDAR_CLIENT_SECRET: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  GOOGLE_CALENDAR_REFRESH_TOKEN: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  /** Where Google answers; tests point them at a local stand-in. */
+  GOOGLE_CALENDAR_API_URL: z.string().url().default("https://www.googleapis.com/calendar/v3"),
+  GOOGLE_TOKEN_URL: z.string().url().default("https://oauth2.googleapis.com/token"),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
   // z.coerce.boolean() read "false" as true; unset means "TLS when the port is 465".

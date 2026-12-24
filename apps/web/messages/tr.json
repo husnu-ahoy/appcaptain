@@ -1804,6 +1804,8 @@
     "captainNote": "Kaptanın notu: “{note}”",
     "messages": "Mesajlar",
     "viewListing": "İlanı gör",
+    "calendarMissing": "Takviminde görmüyorsan:",
+    "addToCalendar": "Google Takvim’e ekle",
     "unanswered": "Yanıtlanmadı",
     "unknown": "Durum bilinmiyor",
     "types": {
@@ -3174,6 +3176,7 @@
     "approveDeclineRequestsFollow": "Talepleri onayla ya da reddet, durumlarını tek listede takip et",
     "closeDatesNotAvailable": "Müsait olmadığın tarihleri takvimden kapat",
     "messageGuestsSeeEarnings": "Misafirlerinle mesajlaş, kazançlarını ve ödeme durumlarını gör",
+    "worksWithGoogleCalendar": "Google Takvim’inle çalışır. Rezervasyonu onayla, daveti e-postana ve takvimine gelsin.",
     "setDiscountsDatesChoose": "Seçtiğin tarihler için indirim tanımla",
     "goCaptainPanel": "Kaptan paneline git",
     "liveFourSteps": "Dört adımda yayındasın",

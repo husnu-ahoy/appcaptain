@@ -1804,6 +1804,8 @@
     "captainNote": "Captain’s note: “{note}”",
     "messages": "Messages",
     "viewListing": "View listing",
+    "calendarMissing": "Not in your calendar?",
+    "addToCalendar": "Add to Google Calendar",
     "unanswered": "No reply",
     "unknown": "Status unknown",
     "types": {
@@ -3174,6 +3176,7 @@
     "approveDeclineRequestsFollow": "Approve or decline requests and follow their status in one list",
     "closeDatesNotAvailable": "Close the dates you are not available in the calendar",
     "messageGuestsSeeEarnings": "Message your guests, and see your earnings and payment status",
+    "worksWithGoogleCalendar": "Works with your Google Calendar. Approve a booking and the invitation arrives in your e-mail and calendar.",
     "setDiscountsDatesChoose": "Set discounts for the dates you choose",
     "goCaptainPanel": "Go to the Captain Panel",
     "liveFourSteps": "Live in four steps",

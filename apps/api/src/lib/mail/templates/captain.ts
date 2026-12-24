@@ -53,6 +53,24 @@ export function captainSignupCode(opts: { name: string | null; code: string; val
   });
 }
 
+/** The captain asked for calendar invitations at another address. */
+export function captainCalendarCode(opts: { name: string | null; code: string; validMinutes: number }): RenderedEmail {
+  return renderEmail({
+    subject: "Takvim e-postanı doğrula – AhoyBoat Kaptan",
+    preheader: "Rezervasyon davetlerinin bu adrese gelmesi için kodun içeride.",
+    side: "Kaptan",
+    heading: "Takvim e-postanı doğrula",
+    greeting: hello(opts.name, "kaptan"),
+    paragraphs: ["Rezervasyon davetlerinin bu adrese gelmesi için bu kodu kaptan panelindeki profil sayfana yaz."],
+    code: opts.code,
+    notes: [
+      `Kod ${opts.validMinutes} dakika geçerli.`,
+      "Bu isteği sen yapmadıysan e-postayı yok say; kod girilmeden bu adrese davet gönderilmez.",
+    ],
+    footer: "Bu e-postayı, bir AhoyBoat kaptanı takvim davetleri için bu adresi yazdığı için aldın.",
+  });
+}
+
 /** Somebody used the sign-up form with an address that already has an account. */
 export function captainAlreadyRegistered(opts: { name: string | null }): RenderedEmail {
   return renderEmail({

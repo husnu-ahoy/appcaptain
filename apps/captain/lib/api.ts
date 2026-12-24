@@ -255,6 +255,15 @@ export const api = {
       method: "PATCH",
       body,
     }),
+  // Google Calendar invitations: the switch and the address they go to.
+  getCalendarSettings: () => request<import("@ahoy/shared").CalendarSettingsDTO>("/profile/me/calendar"),
+  setCalendarEnabled: (enabled: boolean) =>
+    request<import("@ahoy/shared").CalendarSettingsDTO>("/profile/me/calendar", { method: "PATCH", body: { enabled } }),
+  startCalendarEmail: (email: string) =>
+    request<import("@ahoy/shared").SignupCodeDTO>("/profile/me/calendar/email", { method: "POST", body: { email } }),
+  verifyCalendarEmail: (ticket: string, code: string) =>
+    request<import("@ahoy/shared").CalendarSettingsDTO>("/profile/me/calendar/email/verify", { method: "POST", body: { ticket, code } }),
+  clearCalendarEmail: () => request<import("@ahoy/shared").CalendarSettingsDTO>("/profile/me/calendar/email", { method: "DELETE" }),
   profileAvatarUploadUrl: (fileName: string) =>
     request<UploadUrlResponse & { publicUrl: string }>("/profile/me/avatar/upload-url", {
       method: "POST",

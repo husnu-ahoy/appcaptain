@@ -70,6 +70,8 @@ export interface EmailBody {
   button?: { label: string; url: string };
   /** A quieter second choice next to the button. */
   secondary?: { label: string; url: string };
+  /** One line with a link in it, under the buttons: "Takviminde görmüyorsan: Google Takvim'e ekle". */
+  link?: { text: string; label: string; url: string };
   /** Small print under the button. */
   notes?: string[];
   /** Why the reader got this e-mail. */
@@ -272,6 +274,11 @@ ${preheader}
         ${body.quote ? quoteHtml(body.quote) : ""}
         ${body.steps ? stepsHtml(body.steps) : ""}
         ${buttonsHtml(body)}
+        ${
+          body.link
+            ? html`<p style="margin:0 0 10px;font:14px/1.6 ${font};color:${C.muted};">${body.link.text} <a href="${safeHref(body.link.url)}" target="_blank" rel="noopener" style="color:${C.navy};font-weight:600;">${body.link.label}</a></p>`
+            : ""
+        }
         ${(body.notes ?? []).map(
           (note) => html`<p style="margin:0 0 10px;font:14px/1.6 ${font};color:${C.muted};">${multiline(note)}</p>`
         )}
@@ -309,6 +316,7 @@ function renderText(body: EmailBody): string {
   if (body.steps) out.push(`${body.steps.title}:`, ...body.steps.items.map((step) => `- ${step.text}`), "");
   if (body.button) out.push(`${body.button.label}: ${safeHref(body.button.url)}`, "");
   if (body.button && body.secondary) out.push(`${body.secondary.label}: ${safeHref(body.secondary.url)}`, "");
+  if (body.link) out.push(`${body.link.text} ${body.link.label}: ${safeHref(body.link.url)}`, "");
   for (const note of body.notes ?? []) out.push(note, "");
   out.push("—");
   if (body.footer) out.push(body.footer);

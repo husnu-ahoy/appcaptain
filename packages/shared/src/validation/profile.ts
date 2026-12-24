@@ -52,3 +52,14 @@ export function isOwnerProfileComplete(
   // predates the Supabase-only rule must not send the captain back to setup.
   return profileSetupSchema.extend({ avatarUrl: z.string().min(1).max(500) }).safeParse(profile).success;
 }
+
+export const calendarEnabledSchema = z.object({ enabled: z.boolean() });
+
+export const calendarEmailSchema = z.object({
+  email: z.string().trim().max(254).email("Geçerli bir e-posta adresi yaz"),
+});
+
+export const calendarEmailVerifySchema = z.object({
+  ticket: z.string().min(1).max(2000),
+  code: z.string().trim().regex(/^\d{6}$/, "Kod 6 haneli olmalı"),
+});

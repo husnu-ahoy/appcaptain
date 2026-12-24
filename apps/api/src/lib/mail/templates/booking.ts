@@ -19,6 +19,8 @@ export interface BookingMailData {
   rejectionNote: string | null;
   captainName: string | null;
   photoUrl?: string | null;
+  /** "Add to Google Calendar" link, for a guest whose invitation did not arrive. */
+  calendarUrl?: string | null;
 }
 
 /** The booking as one card: boat photo and name, then what, when and how much. */
@@ -116,6 +118,7 @@ export function guestApproved(b: BookingMailData): RenderedEmail {
     },
     button: { label: "Rezervasyonu gör", url: webUrl("/rezervasyonlarim") },
     secondary: { label: "Kaptana yaz", url: webUrl("/mesajlarim") },
+    link: b.calendarUrl ? { text: "Takviminde görmüyorsan:", label: "Google Takvim'e ekle", url: b.calendarUrl } : undefined,
     footer: GUEST_FOOTER,
   });
 }

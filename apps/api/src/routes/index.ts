@@ -18,6 +18,7 @@ import { subscribeModule } from "../modules/subscribe/index.js";
 import { giftCardModule } from "../modules/gift-card/index.js";
 import { affiliateModule } from "../modules/affiliate/index.js";
 import { translationCronRoutes } from "../modules/translations/index.js";
+import { calendarCronRoutes, calendarSettingsRoutes } from "../modules/calendar-invites/index.js";
 import { env } from "../config/env.js";
 import { captainUrl, linksLookLocal, webUrl } from "../lib/mail/links.js";
 import { logMailConfig } from "../lib/mail/send.js";
@@ -41,7 +42,9 @@ export async function registerRoutes(app: FastifyInstance) {
   await app.register(guestMessagingModule, { prefix: "/api/v1" });
   await app.register(paymentsModule, { prefix: "/api/v1" });
   await app.register(adminModule, { prefix: "/api/v1" });
+  await app.register(calendarSettingsRoutes, { prefix: "/api/v1" });
   await app.register(translationCronRoutes, { prefix: "/api/v1" });
+  await app.register(calendarCronRoutes, { prefix: "/api/v1" });
   // TODO: reservations, reviews, payouts
 
   const deployed = env.NODE_ENV === "production" || process.env.VERCEL === "1";

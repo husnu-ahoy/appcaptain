@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Button, Icon, PageHeader } from "../../../components/ds";
 import { AddressField } from "@ahoy/ui/panel/address-field";
 import { PhoneField, checkPhone, phoneFromStored, useCountryNames, type PhoneValue } from "../../../components/forms/PhoneField";
+import { CalendarInvites } from "../../../components/profile/CalendarInvites";
 import { AppShell } from "../../../components/layout/AppShell";
 import { useAuth } from "../../../components/auth-provider";
 import { Alert, Field, Input, Select, Spinner } from "../../../components/ui";
@@ -278,6 +279,8 @@ function ProfileSetupForm() {
           Kaydet ve devam et
         </Button>
       </div>
+
+      <CalendarInvites accountEmail={user?.email ?? profile?.email ?? ""} />
     </div>
   );
 }
