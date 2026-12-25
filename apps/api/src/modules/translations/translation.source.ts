@@ -157,6 +157,10 @@ export function experienceSource(e: ExperienceDTO): ListingSource {
   c.add("shortDescription", "Kısa açıklama", "one-sentence summary", e.shortDescription);
   c.add("fullDescription", "Açıklama", "experience description", e.fullDescription);
   for (const [key, label, role] of EXPERIENCE_LISTS) for (const line of e[key]) c.add(null, label, role, line);
+  for (const s of e.planSteps ?? []) {
+    c.add(null, "Adım", "step of what guests will do", s.title);
+    c.add(null, "Adım açıklaması", "short description of a step", s.text);
+  }
   c.add(null, "Erişilebilirlik", "accessibility note", e.accessibilityInfo);
   c.add(null, "İptal koşulu notu", "cancellation terms", e.cancellationPolicyText);
   c.add(null, "Transfer bölgeleri", "pickup areas", e.pickupAreas);
@@ -260,6 +264,7 @@ type ExperienceTexts = Pick<
   | "cancellationPolicyText"
   | "pickupAreas"
   | "seasonalPricingRules"
+  | "planSteps"
   | (typeof EXPERIENCE_LISTS)[number][0]
 >;
 
@@ -275,6 +280,7 @@ export function applyToExperience<T extends ExperienceTexts>(e: T, stored: Store
     cancellationPolicyText: shortOrNull(stored, e.cancellationPolicyText),
     pickupAreas: shortOrNull(stored, e.pickupAreas),
     seasonalPricingRules: e.seasonalPricingRules.map((r) => ({ ...r, label: short(stored, r.label) })),
+    planSteps: (e.planSteps ?? []).map((s) => ({ ...s, title: short(stored, s.title), text: shortOrNull(stored, s.text) })),
   };
 }
 

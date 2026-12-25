@@ -21,12 +21,32 @@ export const experienceStep1Schema = z.object({
   productType: z.nativeEnum(ExperienceProductType).optional().nullable(),
 });
 
+/** "Neler yapacaksın?" adımlarının sınırları. */
+export const MAX_PLAN_STEPS = 8;
+/** Başlık sınırı eski "öne çıkanlar" kutusuyla aynı: önceden yazılmış maddeler adım olarak kalabilsin. */
+export const PLAN_STEP_TITLE_MAX = 160;
+export const PLAN_STEP_TEXT_MAX = 240;
+
+const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
+const planStepsSchema = z
+  .array(
+    z.object({
+      title: z.string().trim().min(1).max(PLAN_STEP_TITLE_MAX),
+      text: z.preprocess(blankToNull, z.string().trim().max(PLAN_STEP_TEXT_MAX).nullable().default(null)),
+      // Adres biçimi burada aranmaz: sunucu yalnız deneyimin kendi fotoğraflarından birini kabul eder.
+      photoUrl: z.preprocess(blankToNull, z.string().trim().max(1000).nullable().default(null)),
+    })
+  )
+  .max(MAX_PLAN_STEPS, `En fazla ${MAX_PLAN_STEPS} adım eklenebilir`);
+
 export const experienceStep2Schema = z.object({
   title: z.string().trim().min(10).max(120),
   referenceCode: z.string().trim().max(40).optional().nullable(),
   shortDescription: z.string().trim().min(20).max(300),
   fullDescription: z.string().trim().min(100).max(5000),
-  highlights: stringList.min(1, "En az bir öne çıkan madde ekleyin"),
+  highlights: stringList.min(1, "En az bir adım ekleyin"),
+  // Adımların açıklaması ve fotoğrafı; gönderilirse highlights bu adımların başlıkları olur.
+  planSteps: planStepsSchema.optional(),
   keywords: optionalStringList,
 });
 
@@ -143,6 +163,8 @@ export const experienceStep7Schema = z.object({
   coverPhotoUrl: z.string().url("Kapak fotoğrafı zorunlu"),
   photoUrls: optionalStringList,
   videoUrl: z.string().url().optional().nullable(),
+  // Adımlara fotoğraf bu adımda seçilir (fotoğraflar burada yüklenir).
+  planSteps: planStepsSchema.optional(),
 });
 
 export const experienceSchema = z

@@ -131,3 +131,17 @@ describe("a dated search", () => {
     }
   });
 });
+
+describe("public experience page", () => {
+  test("names who runs it by first name only; drafts stay hidden", async () => {
+    const live = await prisma.experience.create({ data: { captainId, status: "ACTIVE", title: "Gün batımı" } });
+    const draft = await prisma.experience.create({ data: { captainId, title: "Taslak" } });
+    const { status, body } = await get(`/public/experiences/${live.id}`);
+    assert.equal(status, 200, JSON.stringify(body));
+    assert.equal(body.owner.name, "Kemal");
+    assert.deepEqual(Object.keys(body.owner).sort(), ["avatarUrl", "badge", "joinedAt", "name"]);
+    const text = JSON.stringify(body);
+    assert.ok(!text.includes("Reis") && !text.includes("@example.com"), "no surname, no e-mail");
+    assert.equal((await get(`/public/experiences/${draft.id}`)).status, 404);
+  });
+});

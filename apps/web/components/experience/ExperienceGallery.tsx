@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react'
 
 interface Photo {
@@ -10,28 +11,30 @@ interface Photo {
   alt: string
 }
 
-/** Izgara yerleşimi: kapak her zaman ortadaki büyük karede (m), diğerleri yanlarda. */
-const AREAS: Record<number, string[]> = { 1: ['m'], 2: ['m', 'b'], 3: ['m', 'b', 'c'], 4: ['m', 'a', 'b', 'c'] }
+/** Izgara yerleşimi: dört fotoğrafta eşit dört kare; üç fotoğrafta kapak (m) üstte boydan boya, tek fotoğrafta tek başına. */
+const AREAS: Record<number, string[]> = { 1: ['m'], 2: ['m', 'b'], 3: ['m', 'b', 'c'], 4: ['m', 'b', 'c', 'a'] }
+/** Izgaranın tamamını kaplayan hücre: tek fotoğraf ya da üçlüde kapak. */
+const isFull = (count: number, area: string) => area === 'm' && count !== 2 && count !== 4
 
 /**
- * Deneyim galerisi (GetYourGuide düzeni): solda dar dikey kare, ortada büyük kapak,
- * sağda üst üste iki kare; "Tümünü görüntüle" tam ekran galeriyi açar.
- * Mobilde kaydırmalı tek sıra.
+ * Deneyim galerisi: en çok dört fotoğraflık kare dizilim. Masaüstünde dokunulan fotoğraf büyür;
+ * telefonda önce bütün fotoğraflar iki sütunlu bir pencerede açılır, oradan seçilen büyür.
  */
 export default function ExperienceGallery({ photos, title }: { photos: Photo[]; title: string }) {
   const t = useTranslations('experience.gallery')
   const common = useTranslations('common')
   const [open, setOpen] = useState<number | null>(null)
-  const [slide, setSlide] = useState(0)
-  const trackRef = useRef<HTMLDivElement>(null)
+  const [wall, setWall] = useState(false)
   const count = photos.length
+  const show = (i: number) => (window.matchMedia('(max-width: 860px)').matches && count > 1 ? setWall(true) : setOpen(i))
 
   const go = useCallback((d: number) => setOpen(i => (i === null ? i : (i + d + count) % count)), [count])
 
   useEffect(() => {
-    if (open === null) return
+    if (open === null && !wall) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(null)
+      // Büyütülmüş fotoğraf duvarın üstündedir: Esc önce onu kapatır.
+      if (e.key === 'Escape') return open !== null ? setOpen(null) : setWall(false)
       if (e.key === 'ArrowRight') go(1)
       if (e.key === 'ArrowLeft') go(-1)
     }
@@ -41,15 +44,7 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [open, go])
-
-  useEffect(() => {
-    const el = trackRef.current
-    if (!el) return
-    const onScroll = () => setSlide(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)))
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => el.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [open, wall, go])
 
   if (count === 0) return <div className="sh-xpg sh-xpg--empty">{t('empty')}</div>
 
@@ -64,7 +59,7 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
             key={p.url + i}
             type="button"
             className={`sh-xpg-cell sh-xpg-cell--${areas[i]}`}
-            onClick={() => setOpen(i)}
+            onClick={() => show(i)}
             aria-label={t('enlarge', { index: i + 1, count })}
           >
             <Image
@@ -72,32 +67,41 @@ export default function ExperienceGallery({ photos, title }: { photos: Photo[]; 
               alt={p.alt || title}
               fill
               priority={i === 0}
-              sizes={areas[i] === 'm' ? '(max-width: 1280px) 50vw, 600px' : '(max-width: 1280px) 25vw, 300px'}
+              sizes={isFull(shown.length, areas[i]!) ? '(max-width: 860px) 100vw, (max-width: 1280px) 62vw, 820px' : '(max-width: 860px) 50vw, (max-width: 1280px) 31vw, 410px'}
             />
           </button>
         ))}
         {count > 1 && (
-          <button type="button" className="sh-xpg-all" onClick={() => setOpen(0)}>
-            <Images size={17} strokeWidth={1.9} aria-hidden="true" /> {t('all')}
+          <button type="button" className="sh-xpg-all" onClick={() => show(0)}>
+            <Images size={17} strokeWidth={1.9} aria-hidden="true" /> <span>{t('all')}</span>
           </button>
         )}
       </div>
 
-      {/* mobil: kaydırmalı */}
-      <div className="sh-xpg-m">
-        <div className="sh-xpg-m-track" ref={trackRef}>
-          {photos.map((p, i) => (
-            <button key={p.url + i} type="button" className="sh-xpg-m-slide" onClick={() => setOpen(i)} aria-label={t('enlarge', { index: i + 1, count })}>
-              <Image src={p.url} alt={p.alt || title} fill priority={i === 0} sizes="100vw" />
+      {/* telefon: bütün fotoğraflar iki sütunda */}
+      {wall &&
+        createPortal(
+          <div className="sh-xpg-wall" role="dialog" aria-modal="true" aria-label={t('label')}>
+            <button type="button" className="sh-xm-icon" onClick={() => setWall(false)} aria-label={common('close')} autoFocus>
+              <X size={22} strokeWidth={2} aria-hidden="true" />
             </button>
-          ))}
-        </div>
-        {count > 1 && (
-          <span className="sh-xpg-m-count" aria-hidden="true">
-            {slide + 1} / {count}
-          </span>
+            <div>
+              {[0, 1].map(col => (
+                <div key={col}>
+                  {photos.map((p, i) =>
+                    i % 2 === col ? (
+                      <button key={p.url + i} type="button" onClick={() => setOpen(i)} aria-label={t('enlarge', { index: i + 1, count })}>
+                        {/* Yükseklik fotoğrafın kendi oranından gelir (.sh-xpg-wall img); buradaki sayılar yüklenene kadarki yer tutucudur. */}
+                        <Image src={p.url} alt={p.alt || title} width={600} height={450} sizes="50vw" />
+                      </button>
+                    ) : null,
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>,
+          document.body,
         )}
-      </div>
 
       {open !== null && (
         <div className="sh-lightbox" role="dialog" aria-modal="true" aria-label={t('label')} onClick={() => setOpen(null)}>

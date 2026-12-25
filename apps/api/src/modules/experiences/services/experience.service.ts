@@ -5,7 +5,9 @@ import {
   ExperienceStep,
   computeExperienceProgress,
   experienceSchema,
+  planStepsOf,
   type CustomerInfoFieldType,
+  type ExperiencePlanStep,
 } from "@ahoy/shared";
 import { badRequest, forbidden, notFound } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
@@ -59,6 +61,45 @@ export async function getState(id: string, captainId: string) {
   return getOwnedOrThrow(id, captainId);
 }
 
+/**
+ * "Neler yapacaksın?" adımları iki yerde doldurulur: başlık ve açıklama 2. adımda, fotoğraf
+ * (fotoğraflar orada yüklendiği için) Medya adımında. Başlıklar eski "öne çıkanlar" listesinde
+ * de aynı sırayla tutulur: kartlar, asistan ve gönderim kontrolü onu okur.
+ */
+function withPlanSteps(
+  exp: { planSteps: ExperiencePlanStep[]; highlights: string[]; coverPhotoUrl: string; photoUrls: string[] },
+  step: ExperienceStep,
+  data: Record<string, unknown>
+): Record<string, unknown> {
+  // Adım fotoğrafı yalnız bu deneyimin kendi fotoğraflarından biri olabilir; başka adres yazılamaz.
+  const own = new Set([exp.coverPhotoUrl, ...exp.photoUrls].filter(Boolean));
+  const ownOrNull = (url: string | null | undefined) => (url && own.has(url) ? url : null);
+  const sent = data.planSteps === undefined ? null : planStepsOf(data.planSteps);
+
+  if (step === ExperienceStep.MEDIA) {
+    if (!sent) return data;
+    // Burada yalnız fotoğraf seçilir; başlık ve açıklama 2. adımda yazıldığı gibi kalır.
+    const current = exp.planSteps.length
+      ? exp.planSteps
+      : exp.highlights.map((title) => ({ title, text: null, photoUrl: null }));
+    return { ...data, planSteps: current.map((s, i) => ({ ...s, photoUrl: ownOrNull(sent[i]?.photoUrl) })) };
+  }
+
+  // Diğer adımların şeması bu alanı zaten almaz.
+  if (step !== ExperienceStep.TITLE_DESCRIPTION) return data;
+
+  if (sent?.length) {
+    const planSteps = sent.map((s) => ({ ...s, photoUrl: ownOrNull(s.photoUrl) }));
+    return { ...data, planSteps, highlights: planSteps.map((s) => s.title) };
+  }
+
+  // Adımları göndermeyen eski ekran: maddeler değiştiyse açıklama ve fotoğraf başlığıyla eşleşen adımda kalır.
+  const titles = Array.isArray(data.highlights) ? (data.highlights as string[]) : null;
+  if (!titles || !exp.planSteps.length) return data;
+  const byTitle = new Map(exp.planSteps.map((s) => [s.title, s]));
+  return { ...data, planSteps: titles.map((title) => byTitle.get(title) ?? { title, text: null, photoUrl: null }) };
+}
+
 export async function updateStep(
   id: string,
   captainId: string,
@@ -67,6 +108,8 @@ export async function updateStep(
 ) {
   const exp = await getOwnedOrThrow(id, captainId);
   assertEditableStatus(exp.status);
+
+  data = withPlanSteps(exp, step, data);
 
   await experienceRepository.updateFields(id, data as import("@ahoy/database").ExperienceWriteBase);
   await markStepComplete(id, step, exp.progress.completedSteps);
@@ -190,7 +233,10 @@ export async function removePhoto(id: string, captainId: string, photoUrl: strin
   assertEditableStatus(exp.status);
   const photoUrls = exp.photoUrls.filter((p) => p !== photoUrl);
   const coverPhotoUrl = exp.coverPhotoUrl === photoUrl ? "" : exp.coverPhotoUrl;
-  return experienceRepository.updateFields(id, { photoUrls, coverPhotoUrl });
+  // Silinen fotoğrafı kullanan adım fotoğrafsız kalır (sayfa sıradaki fotoğrafı gösterir).
+  const used = exp.planSteps.some((s) => s.photoUrl === photoUrl);
+  const planSteps = used ? exp.planSteps.map((s) => (s.photoUrl === photoUrl ? { ...s, photoUrl: null } : s)) : undefined;
+  return experienceRepository.updateFields(id, { photoUrls, coverPhotoUrl, ...(planSteps ? { planSteps } : {}) });
 }
 
 export async function addCustomerInfoField(

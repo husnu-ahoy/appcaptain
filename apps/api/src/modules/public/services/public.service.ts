@@ -407,12 +407,15 @@ export async function listPublicExperiences(query: PublicExperienceListQuery) {
 export async function getPublicExperience(id: string, locale?: TranslationLocale) {
   const experience = await experienceRepository.getById(id);
   if (!experience || experience.status !== "ACTIVE") return null;
-  const [stored, titles] = await Promise.all([
+  const [stored, titles, owner] = await Promise.all([
     locale ? readTranslations("EXPERIENCE", [id], locale).then((m) => m.get(id)) : undefined,
     readTranslatedTitles("EXPERIENCE", [id]),
+    getPublicOwner(experience.captainId),
   ]);
   return {
     ...toPublicExperience(stored ? applyToExperience(experience, stored) : experience),
+    // Deneyimi düzenleyen: teknelerdeki ile aynı herkese açık bilgi (yalnız ilk ad, fotoğraf, katılma tarihi).
+    owner,
     translations: titles.get(id) ?? {},
     ...(stored ? { language: locale, ...metaOf(stored) } : {}),
   };

@@ -1,30 +1,15 @@
 'use client'
 
+import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/Link'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
-import {
-  Bus,
-  CalendarCheck,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Clock3,
-  Flag,
-  Info,
-  Languages,
-  MapPin,
-  Navigation,
-  PlayCircle,
-  Share,
-  Sparkles,
-  Users,
-  Wallet,
-  X,
-  type LucideIcon,
-} from 'lucide-react'
-import { ageRangeText, type ExperienceDTO } from '@ahoy/shared'
+import { Bus, Check, ChevronLeft, ChevronRight, Info, MapPin, Navigation, PlayCircle, Share, Sparkles, X } from 'lucide-react'
+import { ageRangeText, experiencePlan, type ExperienceDTO, type PublicBoatOwnerDTO } from '@ahoy/shared'
+import { type AhoyIcon, Basket, CalendarCheck, CalendarX, CaptainNote, FileText, Guests, SignalFlag, Tag } from '@/components/icons/ahoyIcons'
+import HostAvatar from '@/components/listing/HostAvatar'
 import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
+import PickerSheet from '@/components/sh/PickerSheet'
 import ShareModal from '@/components/sh/ShareModal'
 import { dayOf } from '@/lib/bookingDisplay'
 import { formatLongDate } from '@/lib/boatFormat'
@@ -38,9 +23,7 @@ import {
   difficultyLabel,
   durationLabel,
   estimate,
-  fromPrice,
   isFreeCancellation,
-  joinList,
   meetingTimes,
   money,
   panelValue,
@@ -56,17 +39,28 @@ import {
 import ExperienceAvailability from './ExperienceAvailability'
 import ExperienceBookingCard, { type BookingState } from './ExperienceBookingCard'
 import ExperienceGallery from './ExperienceGallery'
+import { HostSection, PhoneDock, PhoneTop, UpcomingDays } from './ExperiencePhone'
 import ExperienceListCard from './ExperienceListCard'
-import SeaEdge from './SeaEdge'
+import { ClockArt, GroupArt, MapTileArt, type FactArt } from './FactArt'
 import { staticMapUrl } from '@/lib/googleMaps'
 
 /** Yapışkan başlığın altında kalmasın diye kaydırmada bırakılan boşluk. */
 const SCROLL_OFFSET = 112
 
-interface Feature {
-  icon: LucideIcon
+/** Başlığın altındaki kısa bilgi satırı: küçük renkli çizim, kalın başlık, açıklama. */
+interface Fact {
+  key: string
+  art: FactArt
   title: string
-  text: string
+  text?: string | null
+}
+
+/** "Bilinmesi gerekenler" kutusu. */
+interface Know {
+  key: string
+  icon: AhoyIcon
+  title: string
+  body: ReactNode
 }
 
 const toIso = (d: string | Date) => (typeof d === 'string' ? d : d.toISOString())
@@ -78,18 +72,18 @@ function addMinutes(hhmm: string, minutes: number): string {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="sh-xp-row">
-      <h3>{label}</h3>
-      <div className="sh-xp-row-body">{children}</div>
-    </div>
-  )
+/** Katılım tarihinden geçen süre; bir aydan azsa null (ListingDetail ile aynı hesap). */
+function hostSince(joinedAt: string): { unit: 'Months' | 'Years'; count: number } | null {
+  const joined = new Date(joinedAt)
+  const now = new Date()
+  const months = (now.getFullYear() - joined.getFullYear()) * 12 + (now.getMonth() - joined.getMonth()) - (now.getDate() < joined.getDate() ? 1 : 0)
+  if (!Number.isFinite(months) || months < 1) return null
+  return months < 12 ? { unit: 'Months', count: months } : { unit: 'Years', count: Math.floor(months / 12) }
 }
 
-function Bullets({ items }: { items: string[] }) {
+function Lines({ items }: { items: string[] }) {
   return (
-    <ul className="sh-xp-bullets">
+    <ul>
       {items.map(i => (
         <li key={i}>{i}</li>
       ))}
@@ -98,17 +92,22 @@ function Bullets({ items }: { items: string[] }) {
 }
 
 /**
- * Deneyim detayı (GetYourGuide düzeni): başlık ve rozetler, solda galeri + bilgiler,
- * sağda yapışkan rezervasyon kartı; "Uygunluk durumu" seçim panelini açar.
- * Tekne ilan sayfasından (ListingDetail) bilerek farklı bir düzendir.
+ * Deneyim sayfası: solda fotoğraflar ve bölümler ("Neler yapacaksın?", dahil olanlar, buluşma yeri,
+ * bilinmesi gerekenler); sağda başlık, kısa bilgi satırları ve yapışkan rezervasyon kartı.
+ * "Uygunluk durumu" seçim panelini açar. Telefonda tek sütun; üst çubuk, yakın tarihler, düzenleyen
+ * bölümü ve alttaki kapsül ExperiencePhone'da, rezervasyon kartı alttan açılan penceredir.
+ * Tekne ilan sayfasından (ListingDetail) bilerek farklı bir düzendir. Stiller: ahoy-experience.css.
  */
 export default function ExperienceDetail({
   exp,
+  owner = null,
   similar,
   sample,
   initialDay = null,
 }: {
   exp: ExperienceDTO
+  /** Deneyimi düzenleyen kaptan (yalnız ilk ad, fotoğraf, katılma tarihi); örnek deneyimlerde yok. */
+  owner?: PublicBoatOwnerDTO | null
   similar: ExperienceCard[]
   sample: boolean
   /** Ana sayfa aramasında seçilen gün ("2026-12-05"); rezervasyon kartı bununla dolu açılır. */
@@ -124,6 +123,10 @@ export default function ExperienceDetail({
   const [time, setTime] = useState<string | null>(times[0] ?? null)
   const [pickup, setPickup] = useState(false)
   const [checked, setChecked] = useState(false)
+  /** Telefondaki rezervasyon penceresi: seçim ya da sonuç; kapalıyken null. */
+  const [sheet, setSheet] = useState<'pick' | 'result' | null>(null)
+  const [sheetChecked, setSheetChecked] = useState(false)
+  const closeSheet = useCallback(() => setSheet(null), [])
   const [descOpen, setDescOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
   const closeShare = useCallback(() => setShareOpen(false), [])
@@ -160,38 +163,29 @@ export default function ExperienceDetail({
     )
   }
 
-  /** Görünen kart: masaüstünde yan sütundaki, mobilde sayfa içindeki (diğeri display: none). */
-  const visibleCard = () => [...document.querySelectorAll<HTMLElement>('.sh-xb')].find(el => el.offsetParent !== null) ?? null
+  const onEdit = () => document.querySelector<HTMLButtonElement>('.sh-xb--aside .sh-xb-select')?.focus()
 
-  const onEdit = () => {
-    const card = visibleCard()
-    if (card?.classList.contains('sh-xb--inline')) scrollToEl(card)
-    else card?.querySelector<HTMLButtonElement>('.sh-xb-select')?.focus()
-  }
-
-  /* ---------- öne çıkan özellikler ---------- */
-  const feats = [
-    free && { icon: CalendarCheck, title: t('freeCancellation'), text: cancellationText(exp.cancellationPolicy, exp.cancellationPolicyText, t) },
-    { icon: Wallet, title: t('booking.requestFirst'), text: t('booking.requestFirstText') },
+  /* ---------- başlığın altındaki satırlar: düzenleyen, buluşma noktası, süre, grup ---------- */
+  const joined = owner ? hostSince(owner.joinedAt) : null
+  const since = joined ? t(`detail.host${joined.unit}`, { count: joined.count }) : t('detail.hostNew')
+  const facts = [
+    exp.meetingPoint && { key: 'meet', art: MapTileArt, title: t('detail.meetingPoint'), text: exp.meetingPoint },
     {
-      icon: Clock3,
+      key: 'time',
+      art: ClockArt,
       title: t('detail.duration', { duration }),
       text: times.length ? t('detail.startTimes', { times: times.join(', ') }) : t('detail.startAsk'),
     },
-    exp.languages.length > 0 && { icon: Languages, title: t('booking.language'), text: joinList(values(exp.languages), t) },
-    exp.pickupOffered && {
-      icon: Bus,
-      title: t('detail.pickup'),
-      text: `${pickupText(exp, t) ?? t('detail.pickupAreas')} · ${pickupFee ? t('pickup.fee', { amount: pickupFee }) : t('pickup.free')}`,
-    },
     exp.maxParticipants > 0 && {
-      icon: Users,
+      key: 'group',
+      art: GroupArt,
       title: t(exp.maxParticipants <= 12 ? 'detail.smallGroup' : 'detail.groupSize'),
       text: exp.minParticipants > 1 ? t('detail.range', { min: exp.minParticipants, max: exp.maxParticipants }) : t('detail.upTo', { count: exp.maxParticipants }),
     },
-  ].filter(Boolean) as Feature[]
+  ].filter(Boolean) as Fact[]
 
-  /* ---------- "Deneyim" satırları ---------- */
+  /* ---------- bölümlerin içeriği ---------- */
+  const plan = experiencePlan(exp)
   const desc = exp.fullDescription.trim()
   const paragraphs = desc ? desc.split(/\n{2,}/).map(p => p.trim()).filter(Boolean) : []
   const longDesc = desc.length > 420
@@ -203,11 +197,6 @@ export default function ExperienceDetail({
     ...values(exp.accessibilityOptions),
     exp.accessibilityInfo,
   ].filter(Boolean) as string[]
-  const important = [
-    { title: t('detail.toBring'), items: values(exp.toBring) },
-    { title: t('detail.notAllowed'), items: values(exp.notAllowed) },
-    { title: t('detail.know'), items: exp.knowBeforeYouGo },
-  ].filter(g => g.items.length > 0)
   const basePrice = `${money(exp.basePrice, exp.currency, locale)} ${priceUnitLabel(exp.pricingType, t)}`
   const prices = [
     exp.pricingType === 'PER_GROUP' && exp.maxParticipants ? t('detail.upToGroup', { price: basePrice, count: exp.maxParticipants }) : basePrice,
@@ -220,11 +209,65 @@ export default function ExperienceDetail({
   ].filter(Boolean) as string[]
   const fields = [...exp.customerInfoFields].sort((a, b) => a.sortOrder - b.sortOrder)
   const ticket = ticketLabel(exp.ticketType, t)
+  const tiers = [...exp.cancellationTiers].sort((a, b) => b.daysBefore - a.daysBefore)
+  const know = [
+    who.length > 0 && { key: 'who', icon: Guests, title: t('detail.who'), body: <Lines items={who} /> },
+    exp.toBring.length > 0 && { key: 'bring', icon: Basket, title: t('detail.toBring'), body: <Lines items={values(exp.toBring)} /> },
+    exp.notAllowed.length > 0 && { key: 'no', icon: SignalFlag, title: t('detail.notAllowed'), body: <Lines items={values(exp.notAllowed)} /> },
+    exp.knowBeforeYouGo.length > 0 && { key: 'before', icon: CaptainNote, title: t('detail.before'), body: <Lines items={exp.knowBeforeYouGo} /> },
+    { key: 'prices', icon: Tag, title: t('detail.prices'), body: <Lines items={prices} /> },
+    {
+      key: 'cancel',
+      icon: free ? CalendarCheck : CalendarX,
+      title: t('detail.cancellation'),
+      body: (
+        <>
+          <p>
+            <b>{cancellationTitle(exp.cancellationPolicy, exp.cancellationPolicyText, t)}</b>
+          </p>
+          <p>{cancellationText(exp.cancellationPolicy, exp.cancellationPolicyText, t)}</p>
+          {tiers.length > 0 && (
+            <Lines
+              items={tiers.map(tier =>
+                t('detail.tierLine', {
+                  when: tierWhen(tier.daysBefore, t),
+                  refund: tier.refundPercent > 0 ? t('detail.percent', { percent: tier.refundPercent }) : t('detail.noRefund'),
+                }),
+              )}
+            />
+          )}
+        </>
+      ),
+    },
+    (fields.length > 0 || ticket) && {
+      key: 'info',
+      icon: FileText,
+      title: t('detail.bookingInfo'),
+      body: (
+        <>
+          {fields.length > 0 && (
+            <ul>
+              {fields.map(fld => (
+                <li key={fld.id}>
+                  {t('detail.fieldKind', { label: fld.label, kind: t(fld.required ? 'detail.required' : 'detail.optional') })}
+                  {fld.helpText && <small>{fld.helpText}</small>}
+                  {fld.options.length > 0 && <small>{t('detail.options', { list: fld.options.join(', ') })}</small>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {ticket && <p>{t('detail.ticket', { ticket })}</p>}
+        </>
+      ),
+    },
+  ].filter(Boolean) as Know[]
 
   /* ---------- buluşma ve güzergah ---------- */
   const lat = exp.meetingPointLat
   const lng = exp.meetingPointLng
   const mapUrl = lat != null && lng != null ? staticMapUrl({ lat, lng, zoom: 14, width: 900, height: 640 }) : null
+  // Telefonda harita karedir; Google'ın alt köşelerdeki yazıları kırpılmasın diye kare görsel istenir.
+  const mapSquareUrl = lat != null && lng != null ? staticMapUrl({ lat, lng, zoom: 14, width: 640, height: 640 }) : null
   const directionsUrl =
     lat != null && lng != null
       ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
@@ -233,44 +276,55 @@ export default function ExperienceDetail({
         : null
   // Buluşma saati tekse dönüş saati süreden hesaplanır (yaklaşık).
   const clockTimes = times.filter(t => /^\d{2}:\d{2}$/.test(t))
-  const startChip = clockTimes.length ? clockTimes.join(' / ') : null
   const endChip =
     clockTimes.length === 1 && exp.durationMinutes > 0 && exp.durationMinutes < 1440 ? `≈ ${addMinutes(clockTimes[0]!, exp.durationMinutes)}` : null
-  const steps = [
-    exp.meetingPoint && {
-      key: 'start',
-      icon: MapPin,
-      title: t('detail.meetingPoint'),
-      time: startChip,
-      text: clockTimes.length || !times.length ? exp.meetingPoint : `${exp.meetingPoint} · ${times.join(', ')}`,
-      main: true,
-    },
-    exp.pickupOffered && { key: 'pickup', icon: Bus, title: t('detail.pickupStep'), time: null, text: pickupText(exp, t) ?? t('detail.pickupAreas'), main: false },
-    { key: 'exp', icon: Sparkles, title: category ?? t('experience'), time: null, text: t('detail.takes', { duration }), main: false },
+  // Haritanın üstünde: yerin adı ve adresin kalanı. Altında düz satırlar: başlangıç saati, otelden alınma, bitiş.
+  const [placeName = '', ...placeRest] = exp.meetingPoint.split(',').map(part => part.trim()).filter(Boolean)
+  const route = [
+    times.length > 0 && { key: 'start', title: t('availability.startTime'), text: times.join(', ') },
+    exp.pickupOffered && { key: 'pickup', title: t('detail.pickupStep'), text: pickupText(exp, t) ?? t('detail.pickupAreas') },
     {
       key: 'end',
-      icon: Flag,
       title: t(endChip ? 'detail.returnTime' : 'detail.end'),
-      time: endChip,
-      text: exp.isSameEndPoint || !exp.endPoint ? t('detail.sameEnd') : exp.endPoint,
-      main: true,
+      text: [endChip, exp.isSameEndPoint || !exp.endPoint ? t('detail.sameEnd') : exp.endPoint].filter(Boolean).join(' · '),
     },
-  ].filter(Boolean) as { key: string; icon: LucideIcon; title: string; time: string | null; text: string; main: boolean }[]
+  ].filter(Boolean) as { key: string; title: string; text: string }[]
 
   const scrollSimilar = (dir: number) => {
     const el = similarRef.current
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' })
   }
 
+  // Örnek deneyim notu: masaüstünde sayfanın başında, telefonda başlığın altında.
+  const sampleNote = (className: string) =>
+    sample && (
+      <p className={`sh-xp-sample ${className}`} role="note">
+        <Info size={18} strokeWidth={1.9} aria-hidden="true" />
+        <span>{t.rich('detail.sampleNote', { b: text => <b>{text}</b> })}</span>
+      </p>
+    )
+  const availability = (edit: () => void) =>
+    date && (
+      <ExperienceAvailability
+        exp={exp}
+        sample={sample}
+        party={party}
+        date={date}
+        language={language}
+        time={time}
+        setTime={setTime}
+        pickup={pickup}
+        setPickup={setPickup}
+        onEdit={edit}
+      />
+    )
+
   return (
     <div className="sh-xp">
+      <PhoneTop label={[place, type ? t(`types.${type.slug}.label`) : null].filter(Boolean).join(' · ')} onShare={() => setShareOpen(true)} />
+
       <div className="sh-container">
-        {sample && (
-          <p className="sh-xp-sample" role="note">
-            <Info size={18} strokeWidth={1.9} aria-hidden="true" />
-            <span>{t.rich('detail.sampleNote', { b: text => <b>{text}</b> })}</span>
-          </p>
-        )}
+        {sampleNote('sh-xd-only')}
 
         <nav className="sh-crumbs sh-xp-crumbs" aria-label={t('crumbs')}>
           <Link href="/">{t('home')}</Link>
@@ -284,88 +338,111 @@ export default function ExperienceDetail({
           )}
         </nav>
 
-        {/* ---------- başlık ---------- */}
-        <header className="sh-xp-head">
-          <h1 className="sh-xp-title">{exp.title}</h1>
-          <div className="sh-xp-meta">
-            <div className="sh-xp-meta-l">
-              {category && <span className="sh-xp-badge">{category}</span>}
-              <span className="sh-xp-new">
-                <Sparkles size={16} strokeWidth={2} aria-hidden="true" /> {t('detail.new')}
-              </span>
-              {place && <span className="sh-xp-dot">{place}</span>}
-              {productTypeLabel(exp.productType, t) && <span className="sh-xp-dot">{productTypeLabel(exp.productType, t)}</span>}
-            </div>
-            <button type="button" className="sh-xp-act" onClick={() => setShareOpen(true)}>
-              <Share size={18} strokeWidth={2} aria-hidden="true" />
-              <span>{t('detail.share')}</span>
-            </button>
-          </div>
-        </header>
-
-        <div className="sh-xp-layout">
-          <div className="sh-xp-main">
+        <div className="sh-xd-grid">
+          <div className="sh-xd-gal">
             <ExperienceGallery photos={gallery} title={exp.title} />
+          </div>
 
-            {exp.shortDescription && <p className="sh-xp-lede">{exp.shortDescription}</p>}
-
-            <AhoyGuarantee className="sh-xp-ag" />
-
-            {feats.length > 0 && (
-              <ul className="sh-xp-feats">
-                {feats.map(({ icon: Icon, title, text }) => (
-                  <li key={title}>
-                    <span className="sh-xp-feat-ico">
-                      <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+          <div className="sh-xd-rail">
+            {/* ---------- başlık ve kısa bilgiler ---------- */}
+            <header className="sh-xd-intro">
+              <h1 className="sh-xd-title">{exp.title}</h1>
+              {exp.shortDescription && <p className="sh-xd-lede">{exp.shortDescription}</p>}
+              <p className="sh-xd-new">
+                <Sparkles size={16} strokeWidth={2} aria-hidden="true" /> {t('detail.new')}
+              </p>
+              {(place || productTypeLabel(exp.productType, t)) && (
+                <p className="sh-xd-meta">
+                  {place && <span>{place}</span>}
+                  {productTypeLabel(exp.productType, t) && <span>{productTypeLabel(exp.productType, t)}</span>}
+                </p>
+              )}
+              <button type="button" className="sh-xp-act" onClick={() => setShareOpen(true)}>
+                <Share size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{t('detail.share')}</span>
+              </button>
+              {(free || exp.pickupOffered) && (
+                <div className="sh-xd-chips">
+                  {free && (
+                    <span className="sh-xd-chip">
+                      <CalendarCheck size={18} /> {t('freeCancellation')}
                     </span>
-                    <div>
-                      <b>{title}</b>
-                      <p>{text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+                  )}
+                  {exp.pickupOffered && (
+                    <span className="sh-xd-chip">
+                      <Bus size={16} strokeWidth={1.6} aria-hidden="true" /> {t('detail.pickup')}
+                    </span>
+                  )}
+                </div>
+              )}
+              {sampleNote('sh-xm-only')}
+            </header>
 
-            {/* mobil: kart sayfa akışında */}
-            <ExperienceBookingCard exp={exp} variant="inline" state={booking} onCheck={onCheck} />
+            {/* ---------- kim düzenliyor, nerede, ne kadar sürüyor ---------- */}
+            <ul className="sh-xd-facts">
+              {owner?.name && (
+                <li>
+                  <HostAvatar name={owner.name} src={owner.avatarUrl} size={44} />
+                  <div>
+                    <b>{t('detail.host', { name: owner.name })}</b>
+                    <p>{since}</p>
+                  </div>
+                </li>
+              )}
+              {facts.map(({ key, art: Art, title, text }) => (
+                <li key={key}>
+                  <Art size={44} />
+                  <div>
+                    <b>{title}</b>
+                    {text && <p>{text}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
 
-            {checked && date && (
-              <ExperienceAvailability
-                exp={exp}
-                sample={sample}
-                party={party}
-                date={date}
-                language={language}
-                time={time}
-                setTime={setTime}
-                pickup={pickup}
-                setPickup={setPickup}
-                onEdit={onEdit}
-              />
-            )}
+            <div className="sh-xd-side">
+              <ExperienceBookingCard exp={exp} variant="aside" state={booking} onCheck={onCheck} />
+            </div>
+          </div>
 
-            {/* ---------- deneyim ayrıntıları ---------- */}
-            <section className="sh-xp-sec" aria-labelledby="xp-about">
-              <h2 className="sh-xp-h2" id="xp-about">
-                {t('experience')}
-              </h2>
-              <div className="sh-xp-rows">
-                {exp.highlights.length > 0 && (
-                  <Row label={t('detail.highlights')}>
-                    <ul className="sh-xp-hl">
-                      {exp.highlights.map(h => (
-                        <li key={h}>
-                          <Sparkles size={18} strokeWidth={2} aria-hidden="true" />
-                          <span>{h}</span>
+          <div className="sh-xd-main">
+            <AhoyGuarantee className="sh-xp-ag sh-xd-only" />
+
+            {checked && availability(onEdit)}
+
+            {/* ---------- neler yapacaksın ---------- */}
+            {(plan.length > 0 || paragraphs.length > 0) && (
+              <section className="sh-xd-sec" aria-labelledby="xp-plan">
+                <h2 className="sh-xd-h2" id="xp-plan">
+                  {t('detail.plan')}
+                </h2>
+                {plan.length > 0 && (
+                  <ol className={`sh-xd-plan${gallery.length ? '' : ' is-plain'}`}>
+                    {plan.map((step, i) => {
+                      // Kaptan adıma fotoğraf seçmediyse deneyimin fotoğrafları sırayla kullanılır.
+                      const shot = step.photoUrl ?? (gallery.length ? gallery[i % gallery.length]!.url : null)
+                      return (
+                        <li key={`${i}-${step.title}`}>
+                          {shot ? (
+                            <span className="sh-xd-shot">
+                              <Image src={shot} alt="" fill sizes="96px" />
+                            </span>
+                          ) : (
+                            <span className="sh-xd-num" aria-hidden="true">
+                              {i + 1}
+                            </span>
+                          )}
+                          <div>
+                            <b>{step.title}</b>
+                            {step.text && <p>{step.text}</p>}
+                          </div>
                         </li>
-                      ))}
-                    </ul>
-                  </Row>
+                      )
+                    })}
+                  </ol>
                 )}
-
                 {paragraphs.length > 0 && (
-                  <Row label={t('detail.description')}>
+                  <div className="sh-xd-about">
                     <div className={`sh-xp-desc${longDesc && !descOpen ? ' is-clamped' : ''}`}>
                       {paragraphs.map(p => (
                         <p key={p.slice(0, 40)}>{p}</p>
@@ -376,150 +453,122 @@ export default function ExperienceDetail({
                         {t(descOpen ? 'detail.less' : 'detail.more')}
                       </button>
                     )}
-                    {exp.videoUrl && /^https?:\/\//.test(exp.videoUrl) && (
-                      <a href={exp.videoUrl} target="_blank" rel="noopener noreferrer" className="sh-xp-video">
-                        <PlayCircle size={19} strokeWidth={1.8} aria-hidden="true" /> {t('detail.video')}
-                      </a>
-                    )}
-                  </Row>
+                  </div>
                 )}
-
-                {(exp.included.length > 0 || exp.notIncluded.length > 0) && (
-                  <Row label={t('detail.includes')}>
-                    <ul className="sh-xp-inc">
-                      {values(exp.included).map(i => (
-                        <li key={`y-${i}`} className="is-yes">
-                          <Check size={18} strokeWidth={2.4} aria-label={t('detail.included')} />
-                          <span>{i}</span>
-                        </li>
-                      ))}
-                      {values(exp.notIncluded).map(i => (
-                        <li key={`n-${i}`} className="is-no">
-                          <X size={18} strokeWidth={2.4} aria-label={t('detail.notIncluded')} />
-                          <span>{i}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </Row>
+                {exp.videoUrl && /^https?:\/\//.test(exp.videoUrl) && (
+                  <a href={exp.videoUrl} target="_blank" rel="noopener noreferrer" className="sh-xp-video">
+                    <PlayCircle size={19} strokeWidth={1.8} aria-hidden="true" /> {t('detail.video')}
+                  </a>
                 )}
+              </section>
+            )}
 
-                {who.length > 0 && (
-                  <Row label={t('detail.who')}>
-                    <Bullets items={who} />
-                  </Row>
-                )}
-
-                {important.length > 0 && (
-                  <Row label={t('detail.important')}>
-                    <div className="sh-xp-groups">
-                      {important.map(g => (
-                        <div key={g.title}>
-                          <h4>{g.title}</h4>
-                          <Bullets items={g.items} />
-                        </div>
-                      ))}
-                    </div>
-                  </Row>
-                )}
-
-                <Row label={t('detail.prices')}>
-                  <Bullets items={prices} />
-                </Row>
-
-                <Row label={t('detail.cancellation')}>
-                  <p className="sh-xp-strong">{cancellationTitle(exp.cancellationPolicy, exp.cancellationPolicyText, t)}</p>
-                  <p className="sh-xp-text">{cancellationText(exp.cancellationPolicy, exp.cancellationPolicyText, t)}</p>
-                  {exp.cancellationTiers.length > 0 && (
-                    <table className="sh-xp-tiers">
-                      <caption className="sr-only">{t('detail.refundTable')}</caption>
-                      <thead>
-                        <tr>
-                          <th scope="col">{t('detail.cancelTime')}</th>
-                          <th scope="col">{t('detail.refund')}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {[...exp.cancellationTiers]
-                          .sort((a, b) => b.daysBefore - a.daysBefore)
-                          .map(tier => (
-                            <tr key={`${tier.daysBefore}-${tier.refundPercent}`}>
-                              <td>{tierWhen(tier.daysBefore, t)}</td>
-                              <td>{tier.refundPercent > 0 ? t('detail.percent', { percent: tier.refundPercent }) : t('detail.noRefund')}</td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  )}
-                </Row>
-
-                {(fields.length > 0 || ticket) && (
-                  <Row label={t('detail.bookingInfo')}>
-                    {fields.length > 0 && (
-                      <ul className="sh-xp-fields">
-                        {fields.map(fld => (
-                          <li key={fld.id}>
-                            <b>
-                              {fld.label} <small>{t(fld.required ? 'detail.required' : 'detail.optional')}</small>
-                            </b>
-                            {fld.helpText && <p>{fld.helpText}</p>}
-                            {fld.options.length > 0 && <p>{t('detail.options', { list: fld.options.join(', ') })}</p>}
-                          </li>
+            {/* ---------- dahil olanlar ---------- */}
+            {(exp.included.length > 0 || exp.notIncluded.length > 0) && (
+              <section className="sh-xd-sec" aria-labelledby="xp-inc">
+                <h2 className="sh-xd-h2" id="xp-inc">
+                  {t('detail.includes')}
+                </h2>
+                <div className="sh-xd-inc">
+                  {exp.included.length > 0 && (
+                    <div className="sh-xd-inc-box is-yes">
+                      <h3>
+                        <span className="sh-xd-inc-mark" aria-hidden="true">
+                          <Check size={15} strokeWidth={2.8} />
+                        </span>
+                        {t('detail.included')}
+                      </h3>
+                      <ul>
+                        {values(exp.included).map(i => (
+                          <li key={i}>{i}</li>
                         ))}
                       </ul>
-                    )}
-                    {ticket && <p className="sh-xp-text">{t('detail.ticket', { ticket })}</p>}
-                  </Row>
-                )}
-              </div>
-            </section>
-
-            {/* ---------- buluşma ve güzergah ---------- */}
-            {exp.meetingPoint && (
-              <section className="sh-xp-sec" aria-labelledby="xp-route">
-                <h2 className="sh-xp-h2" id="xp-route">
-                  {t('detail.route')}
-                </h2>
-                <div className="sh-xp-route">
-                  <ol className="sh-xp-steps">
-                    {steps.map(({ key, icon: Icon, title, time, text, main }) => (
-                      <li key={key} className={main ? 'is-main' : undefined}>
-                        <span className="sh-xp-step-dot">
-                          <Icon size={main ? 17 : 15} strokeWidth={2.2} aria-hidden="true" />
+                    </div>
+                  )}
+                  {exp.notIncluded.length > 0 && (
+                    <div className="sh-xd-inc-box is-no">
+                      <h3>
+                        <span className="sh-xd-inc-mark" aria-hidden="true">
+                          <X size={15} strokeWidth={2.8} />
                         </span>
-                        <div>
-                          <b>
-                            {time && <span className="sh-xp-step-time">{time}</span>}
-                            {title}
-                          </b>
-                          <p>{text}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="sh-xp-map">
-                    {mapUrl ? (
-                      // Mapbox statik harita — next/image optimizasyonu gerekmiyor.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={mapUrl} alt={t('detail.map', { title: exp.title })} loading="lazy" />
-                    ) : (
-                      <div className="sh-xp-map-fallback">
-                        <MapPin size={28} aria-hidden="true" />
-                        <span>{exp.meetingPoint}</span>
-                      </div>
-                    )}
-                    {directionsUrl && (
-                      <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="sh-btn sh-btn--white sh-xp-map-btn">
-                        {t('detail.directions')} <Navigation size={16} fill="currentColor" aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
+                        {t('detail.notIncluded')}
+                      </h3>
+                      <ul>
+                        {values(exp.notIncluded).map(i => (
+                          <li key={i}>{i}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </section>
             )}
-          </div>
 
-          <div className="sh-xp-side">
-            <ExperienceBookingCard exp={exp} variant="aside" state={booking} onCheck={onCheck} />
+            <UpcomingDays
+              exp={exp}
+              onPick={(day, at) => {
+                setDate(day)
+                if (at) setTime(at)
+                setSheet('pick')
+              }}
+            />
+
+            {/* ---------- buluşma yeri ---------- */}
+            {exp.meetingPoint && (
+              <section className="sh-xd-sec sh-xd-meet" aria-labelledby="xp-route">
+                <h2 className="sh-xd-h2" id="xp-route">
+                  {t('detail.meet')}
+                </h2>
+                <p className="sh-xd-place">
+                  <b>{placeName}</b>
+                  {placeRest.length > 0 && <span>{placeRest.join(', ')}</span>}
+                </p>
+                <div className="sh-xp-map">
+                  {mapUrl ? (
+                    <picture>
+                      {mapSquareUrl && <source media="(max-width: 860px)" srcSet={mapSquareUrl} />}
+                      {/* Google statik harita — next/image optimizasyonu gerekmiyor. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={mapUrl} alt={t('detail.map', { title: exp.title })} loading="lazy" />
+                    </picture>
+                  ) : (
+                    <div className="sh-xp-map-fallback">
+                      <MapPin size={28} aria-hidden="true" />
+                      <span>{exp.meetingPoint}</span>
+                    </div>
+                  )}
+                  {directionsUrl && (
+                    <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="sh-btn sh-btn--white sh-xp-map-btn">
+                      {t('detail.directions')} <Navigation size={16} fill="currentColor" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+                <dl className="sh-xd-route">
+                  {route.map(({ key, title, text }) => (
+                    <div key={key}>
+                      <dt>{title}</dt>
+                      <dd>{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+
+            {/* ---------- bilinmesi gerekenler ---------- */}
+            <section className="sh-xd-sec sh-xd-sec--know" aria-labelledby="xp-know">
+              <h2 className="sh-xd-h2" id="xp-know">
+                {t('detail.knowTitle')}
+              </h2>
+              <ul className="sh-xd-know">
+                {know.map(({ key, icon: Icon, title, body }) => (
+                  <li key={key}>
+                    <Icon size={30} tone="blob" />
+                    <h3>{title}</h3>
+                    {body}
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
         </div>
 
@@ -546,26 +595,31 @@ export default function ExperienceDetail({
             </div>
           </section>
         )}
+
+        {/* ---------- telefon: düzenleyen ve güvence, sayfanın sonunda ---------- */}
+        {owner?.name && <HostSection owner={owner} since={since} title={exp.title} />}
+        <AhoyGuarantee className="sh-xp-ag sh-xm-only" />
       </div>
 
-      <SeaEdge />
-
-      {/* ---------- mobil alt çubuk ---------- */}
-      <div className="sh-xp-bar">
-        <div>
-          <small>{date ? [est.season, formatLongDate(date, locale)].filter(Boolean).join(' · ') : t('booking.from')}</small>
-          <p>
-            <b>{money(date ? est.price : fromPrice(exp), exp.currency, locale)}</b> <span>{priceUnitLabel(exp.pricingType, t)}</span>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="sh-xb-cta"
-          onClick={() => scrollToEl(document.getElementById(checked && date ? 'uygunluk' : 'rezervasyon'))}
-        >
-          {t(checked && date ? 'detail.seeChoice' : 'booking.check')}
-        </button>
-      </div>
+      {/* ---------- telefon: alttaki kapsül ve rezervasyon penceresi ---------- */}
+      <PhoneDock exp={exp} date={date} price={est.price} chosen={sheetChecked && !!date} onOpen={() => setSheet(sheetChecked && date ? 'result' : 'pick')} />
+      {sheet && (
+        <PickerSheet title={t('booking.label')} onClose={closeSheet}>
+          {sheet === 'result' && date ? (
+            availability(() => setSheet('pick'))
+          ) : (
+            <ExperienceBookingCard
+              exp={exp}
+              variant="sheet"
+              state={booking}
+              onCheck={() => {
+                setSheetChecked(true)
+                setSheet('result')
+              }}
+            />
+          )}
+        </PickerSheet>
+      )}
 
       {shareOpen && (
         <ShareModal

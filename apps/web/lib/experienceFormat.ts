@@ -314,6 +314,7 @@ export function normalizeExperience(e: ExperienceDTO): ExperienceDTO {
     ...e,
     secondaryCategories: list(e.secondaryCategories),
     highlights: list(e.highlights),
+    planSteps: list(e.planSteps),
     keywords: list(e.keywords),
     included: list(e.included),
     notIncluded: list(e.notIncluded),

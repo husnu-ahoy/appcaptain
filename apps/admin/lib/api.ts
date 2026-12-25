@@ -314,6 +314,7 @@ export const api = {
         shortDescription: string;
         fullDescription: string;
         highlights: string[];
+        planSteps?: { title: string; text: string | null; photoUrl: string | null }[];
         keywords: string[];
         included: string[];
         notIncluded: string[];

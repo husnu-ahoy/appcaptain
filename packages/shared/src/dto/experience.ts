@@ -84,6 +84,13 @@ export interface ExperienceAgeGroup {
   price: number;
 }
 
+/** "Neler yapacaksın?" bölümünün bir adımı. Fotoğraf, deneyimin kendi fotoğraflarından biridir. */
+export interface ExperiencePlanStep {
+  title: string;
+  text: string | null;
+  photoUrl: string | null;
+}
+
 export interface ExperienceDTO {
   id: string;
   captainId: string;
@@ -97,6 +104,8 @@ export interface ExperienceDTO {
   shortDescription: string;
   fullDescription: string;
   highlights: string[];
+  /** Adım adım "Neler yapacaksın?"; boşsa sayfalar highlights'ı başlık olarak kullanır. */
+  planSteps: ExperiencePlanStep[];
   keywords: string[];
   included: string[];
   notIncluded: string[];

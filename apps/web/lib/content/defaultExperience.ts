@@ -43,6 +43,7 @@ const build = (text: SampleText, common: SampleCommon): ExperienceDTO => ({
   shortDescription: text.shortDescription,
   fullDescription: text.description.join('\n\n'),
   highlights: text.highlights ?? [],
+  planSteps: [],
   keywords: [],
 
   /* 3. Dahil / hariç */

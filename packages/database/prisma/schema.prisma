@@ -679,6 +679,8 @@ model Experience {
   childDiscountPercent Int?
   /// [{ minAge, maxAge, price }]; other ages pay basePrice. Replaces childDiscountPercent.
   ageGroups            Json?
+  // "Neler yapacaksın?" adımları: [{title, text, photoUrl}]; başlıklar highlights ile aynı sırada tutulur.
+  planSteps            Json?
   currencyLocked       Boolean               @default(false)
   displayCurrency      String?
 

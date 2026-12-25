@@ -12,12 +12,14 @@ import {
   ExperienceCategory,
   ExperienceDTO,
   ExperienceDifficultyLevel,
+  ExperiencePlanStep,
   ExperiencePricingType,
   ExperienceProductType,
   ExperienceStep,
   PICKUP_RADIUS_MAX_KM,
   PICKUP_RADIUS_MIN_KM,
   ValidationFieldError,
+  planStepsOf,
 } from "@ahoy/shared";
 import { HotelSearch, LocationPicker, PickupMap, toOurPlace, type OurPlace } from "@ahoy/ui";
 import { useEffect, useState } from "react";
@@ -29,8 +31,8 @@ import { Button, Field, FieldError, Icon, Input, Label, Select, Textarea } from 
 import { checkPhone, PhoneField, phoneExample, phoneFromStored, useCountryNames } from "../forms/PhoneField";
 import { AgeGroupsEditor, ageRowsProblem, type AgeRow } from "./AgeGroupsEditor";
 import { ChipInput } from "./ChipInput";
+import { PlanPhotoPicker, PlanStepsEditor } from "./PlanStepsEditor";
 import {
-  BoxList,
   DurationPicker,
   IdeaChips,
   MoneyInput,
@@ -55,7 +57,6 @@ import {
   EQUIPMENT_OPTIONS,
   EXCLUDED_OPTIONS,
   GUEST_QUESTIONS,
-  highlightIdeas,
   INCLUDED_OPTIONS,
   keywordIdeas,
   KNOW_OPTIONS,
@@ -64,6 +65,7 @@ import {
   SEASON_NAMES,
   TIER_PRESETS,
   TO_BRING_OPTIONS,
+  planIdeas,
 } from "./suggestions";
 
 const MIN_AGES = [6, 8, 10, 12, 16, 18];
@@ -100,6 +102,12 @@ export interface ExperienceStepProps {
   onSaved: (next: ExperienceDTO) => void;
   onNext: () => void;
 }
+
+/** Formda gösterilecek adımlar: kaptanın yazdıkları, yoksa eski "öne çıkanlar" maddeleri. */
+const planOf = (experience: ExperienceDTO): ExperiencePlanStep[] => {
+  const steps = planStepsOf(experience.planSteps);
+  return steps.length ? steps : experience.highlights.map((title) => ({ title, text: null, photoUrl: null }));
+};
 
 function useStepSave(step: ExperienceStep) {
   const [saving, setSaving] = useState(false);
@@ -219,7 +227,8 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
   const [title, setTitle] = useState(experience.title);
   const [shortDescription, setShortDescription] = useState(experience.shortDescription);
   const [fullDescription, setFullDescription] = useState(experience.fullDescription);
-  const [highlights, setHighlights] = useState(experience.highlights);
+  // Eski deneyimlerde adım yok: "öne çıkanlar" maddeleri başlık olarak gelir.
+  const [steps, setSteps] = useState<ExperiencePlanStep[]>(() => planOf(experience));
   const [keywords, setKeywords] = useState(experience.keywords);
   const [attempted, setAttempted] = useState(false);
   const { saving, error, fieldErrors, save } = useStepSave(ExperienceStep.TITLE_DESCRIPTION);
@@ -239,8 +248,7 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
     localErrors.shortDescription = "En fazla 300 karakter girilebilir";
   if (fullLen < 100)
     localErrors.fullDescription = `En az 100 karakter gerekli (şu an: ${fullLen})`;
-  if (highlights.length === 0)
-    localErrors.highlights = "En az bir öne çıkan madde ekleyin";
+  if (steps.length === 0) localErrors.highlights = "En az bir adım yaz";
 
   const isValid = Object.keys(localErrors).length === 0;
   const errFor = (key: string) => (attempted ? localErrors[key] : undefined);
@@ -263,7 +271,9 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
         title,
         shortDescription,
         fullDescription,
-        highlights,
+        // Başlıklar eski listede de durur; açıklama ve fotoğraf planSteps'te.
+        highlights: steps.map((s) => s.title),
+        planSteps: steps,
         keywords,
       },
       (next) => {
@@ -327,14 +337,10 @@ export function TitleDescriptionStep({ experience, onSaved, onNext }: Experience
           {fullLen} / 5000{fullLen < 100 ? " (en az 100)" : ""}
         </p>
       </Field>
-      <BoxList
-        title="Öne çıkanlar"
-        hint="Deneyimini özel kılan 3-5 madde. Her kutuya bir madde yaz ya da alttaki hazır cümlelere dokun."
-        required
-        value={highlights}
-        onChange={setHighlights}
-        ideas={highlightIdeas(experience.category)}
-        placeholders={["Örn. Sakin koylarda yüzme molası", "Örn. Teknede ikram", "Örn. Gün batımını denizden izleme"]}
+      <PlanStepsEditor
+        value={steps}
+        onChange={setSteps}
+        ideas={planIdeas(experience.category)}
         error={errFor("highlights")}
       />
       <ChipInput
@@ -1475,6 +1481,16 @@ export function MediaStep({ experience, onSaved }: ExperienceStepProps) {
   const [error, setError] = useState<string | null>(null);
   const [removingUrl, setRemovingUrl] = useState<string | null>(null);
   const { saving, error: saveError, fieldErrors, save } = useStepSave(ExperienceStep.MEDIA);
+  // Adımların fotoğrafı: seçim bu adımdaki düğmeyle birlikte kaydedilir.
+  const [picks, setPicks] = useState<(string | null)[]>(() => planOf(experience).map((s) => s.photoUrl));
+  const ownPhotos = [experience.coverPhotoUrl, ...experience.photoUrls].filter(
+    (url, i, all) => url && all.indexOf(url) === i
+  );
+  // Silinen fotoğraf seçili kalmaz.
+  const planSteps = planOf(experience).map((s, i) => {
+    const url = picks[i] ?? null;
+    return { ...s, photoUrl: url && ownPhotos.includes(url) ? url : null };
+  });
 
   async function handleUpload(file: File, asCover?: boolean) {
     setUploading(true);
@@ -1514,6 +1530,7 @@ export function MediaStep({ experience, onSaved }: ExperienceStepProps) {
         coverPhotoUrl: experience.coverPhotoUrl,
         photoUrls: experience.photoUrls,
         videoUrl: videoUrl || null,
+        planSteps,
       },
       async (next) => {
         onSaved(next);
@@ -1618,6 +1635,12 @@ export function MediaStep({ experience, onSaved }: ExperienceStepProps) {
           }}
         />
       </section>
+
+      <PlanPhotoPicker
+        steps={planSteps}
+        photos={ownPhotos}
+        onPick={(index, url) => setPicks(planSteps.map((s, i) => (i === index ? url : s.photoUrl)))}
+      />
 
       <Field>
         <Label>Video URL (opsiyonel)</Label>

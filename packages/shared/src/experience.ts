@@ -151,3 +151,36 @@ export function computeExperienceProgress(
   const isReadyForSubmit = EXPERIENCE_STEP_ORDER.every((s) => set.has(s));
   return { completedSteps: completed, currentStep, isReadyForSubmit };
 }
+
+/** Bir "Neler yapacaksın?" adımı (dto/experience.ts'teki ExperiencePlanStep ile aynı biçim). */
+interface PlanStepShape {
+  title: string;
+  text: string | null;
+  photoUrl: string | null;
+}
+
+/** Veritabanındaki ya da dışarıdan gelen değeri temiz adımlara çevirir; bozuk satırları atar. */
+export function planStepsOf(value: unknown): PlanStepShape[] {
+  if (!Array.isArray(value)) return [];
+  const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  return value.flatMap((item) => {
+    const row = (item ?? {}) as Record<string, unknown>;
+    const title = text(row.title);
+    return title ? [{ title, text: text(row.text), photoUrl: text(row.photoUrl) }] : [];
+  });
+}
+
+/**
+ * Sayfada gösterilecek adımlar: kaptan adımları yazdıysa onlar, yazmadıysa eski "öne çıkanlar"
+ * maddeleri başlık olarak. Fotoğraf yalnız deneyimin kendi fotoğraflarından biriyse kalır.
+ */
+export function experiencePlan(exp: {
+  planSteps?: readonly PlanStepShape[] | null;
+  highlights: readonly string[];
+  coverPhotoUrl?: string | null;
+  photoUrls?: readonly string[] | null;
+}): PlanStepShape[] {
+  const own = new Set([exp.coverPhotoUrl, ...(exp.photoUrls ?? [])].filter(Boolean));
+  const steps = exp.planSteps?.length ? exp.planSteps : exp.highlights.map((title) => ({ title, text: null, photoUrl: null }));
+  return steps.map((s) => ({ title: s.title, text: s.text ?? null, photoUrl: s.photoUrl && own.has(s.photoUrl) ? s.photoUrl : null }));
+}

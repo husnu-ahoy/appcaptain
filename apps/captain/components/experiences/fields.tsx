@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Button, FieldError, Icon, Input, Select } from "../ds";
+import { useId, useState, type ReactNode } from "react";
+import { Button, Icon, Input, Select } from "../ds";
 import { SectionTitle, ToggleTile } from "./form-utils";
 
 /** Deneyim sihirbazının dokunarak doldurulan alanları: kutular, düğmeler, sayaçlar. */
@@ -100,122 +100,6 @@ export function PickTiles({
           </Button>
         </div>
       ) : null}
-    </section>
-  );
-}
-
-/** Her madde kendi kutusunda; altında dokununca kutuya yazılan hazır cümleler. */
-export function BoxList({
-  title,
-  hint,
-  required,
-  value,
-  onChange,
-  ideas = [],
-  placeholders = [],
-  minBoxes = 3,
-  max = 8,
-  addLabel = "Madde ekle",
-  error,
-}: {
-  title: string;
-  hint?: string;
-  required?: boolean;
-  value: string[];
-  onChange: (next: string[]) => void;
-  ideas?: string[];
-  placeholders?: string[];
-  minBoxes?: number;
-  max?: number;
-  addLabel?: string;
-  error?: string;
-}) {
-  const [boxes, setBoxes] = useState<string[]>(() => [
-    ...value,
-    ...Array<string>(Math.max(0, minBoxes - value.length)).fill(""),
-  ]);
-  const listRef = useRef<HTMLOListElement>(null);
-  const [focusAt, setFocusAt] = useState<number | null>(null);
-  const limit = Math.max(max, value.length);
-
-  useEffect(() => {
-    if (focusAt === null) return;
-    listRef.current?.querySelectorAll("input")[focusAt]?.focus();
-    setFocusAt(null);
-  }, [focusAt]);
-
-  function update(next: string[]) {
-    setBoxes(next);
-    onChange(next.map((b) => b.trim()).filter(Boolean));
-  }
-
-  function addBox() {
-    if (boxes.length >= limit) return;
-    setBoxes([...boxes, ""]);
-    setFocusAt(boxes.length);
-  }
-
-  function useIdea(idea: string) {
-    const empty = boxes.findIndex((b) => !b.trim());
-    if (empty >= 0) update(boxes.map((b, i) => (i === empty ? idea : b)));
-    else if (boxes.length < limit) update([...boxes, idea]);
-  }
-
-  const free = ideas.filter((idea) => !has(boxes, idea));
-  const full = boxes.length >= limit && boxes.every((b) => b.trim());
-
-  return (
-    <section>
-      <SectionTitle hint={hint}>
-        {title}
-        {required ? <Required /> : null}
-      </SectionTitle>
-      <ol className="cp-exp-boxes" ref={listRef}>
-        {boxes.map((text, i) => (
-          <li key={i} className="cp-exp-box">
-            <span className="cp-exp-box-no" aria-hidden>
-              {i + 1}
-            </span>
-            <input
-              value={text}
-              maxLength={160}
-              aria-label={`${title} ${i + 1}`}
-              aria-invalid={(!!error && i === 0) || undefined}
-              placeholder={placeholders[i] ?? "Bir madde yaz"}
-              onChange={(e) => update(boxes.map((b, n) => (n === i ? e.target.value : b)))}
-              onKeyDown={(e) => {
-                if (e.key !== "Enter") return;
-                e.preventDefault();
-                if (i + 1 < boxes.length) setFocusAt(i + 1);
-                else if (text.trim()) addBox();
-              }}
-            />
-            {text || boxes.length > minBoxes ? (
-              <button
-                type="button"
-                className="cp-exp-box-x"
-                aria-label={`${i + 1}. maddeyi sil`}
-                onClick={() => {
-                  const next = boxes.filter((_, n) => n !== i);
-                  update(next.length < minBoxes ? [...next, ""] : next);
-                }}
-              >
-                <Icon name="x" className="cp-icon--sm" />
-              </button>
-            ) : null}
-          </li>
-        ))}
-        {boxes.length < limit ? (
-          <li>
-            <button type="button" className="cp-exp-tile cp-exp-tile--add w-full" onClick={addBox}>
-              <Icon name="plus" className="cp-icon--sm" />
-              {addLabel}
-            </button>
-          </li>
-        ) : null}
-      </ol>
-      <FieldError>{error}</FieldError>
-      {free.length > 0 && !full ? <IdeaChips label="Dokun, kutuya eklensin:" ideas={free} onPick={useIdea} /> : null}
     </section>
   );
 }

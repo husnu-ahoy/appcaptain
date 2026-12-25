@@ -93,54 +93,22 @@ export const ACCESSIBILITY_OPTIONS = [
   "Yaşlı/hareket kısıtlı uyumlu",
 ];
 
-const COMMON_HIGHLIGHTS = [
-  "Küçük grup, sakin tempo",
-  "Bölgeyi iyi bilen yerel kaptan",
-  "İlk kez deneyenlere uygun",
-  "Bol bol fotoğraf molası",
-];
-
-const HIGHLIGHTS: Partial<Record<ExperienceCategory, string[]>> = {
-  [ExperienceCategory.BOAT_TOUR]: [
-    "Sakin koylarda yüzme molaları",
-    "Teknede ikram",
-    "Kıyıyı denizden görme fırsatı",
-  ],
-  [ExperienceCategory.WATER_SPORTS]: [
-    "Başlamadan önce kısa eğitim",
-    "Tüm ekipman hazır",
-    "Eğitmen eşliğinde",
-  ],
-  [ExperienceCategory.FISHING]: [
-    "Olta ve yem hazır",
-    "Tuttuğun balığı pişirme imkânı",
-    "İlk kez tutanlara anlatım",
-  ],
-  [ExperienceCategory.DIVING_SNORKELING]: [
-    "Eğitmen eşliğinde dalış",
-    "Tüm ekipman hazır",
-    "Berrak sularda dalış noktaları",
-  ],
-  [ExperienceCategory.SUNSET_CRUISE]: [
-    "Gün batımını denizden izleme",
-    "Teknede ikram",
-    "Fotoğraf için en güzel ışık",
-  ],
-  [ExperienceCategory.PRIVATE_CHARTER_EXPERIENCE]: [
-    "Tekne yalnız sana ve misafirlerine ait",
-    "Rotayı birlikte belirleriz",
-    "Kutlamalar için uygun",
-  ],
-  [ExperienceCategory.WORKSHOP_CLASS]: [
-    "Uygulamalı anlatım",
-    "Tüm malzemeler hazır",
-    "Eğitmen eşliğinde",
-  ],
+/** "Neler yapacaksın?" için hazır adımlar: misafirin sırayla yaptığı şeyler, özellik övgüsü değil. */
+const PLAN_IDEAS: Partial<Record<ExperienceCategory, string[]>> = {
+  [ExperienceCategory.BOAT_TOUR]: ["Koyda yüzme molası", "Teknede ikram", "Kıyı boyunca gezinti"],
+  [ExperienceCategory.WATER_SPORTS]: ["Kısa eğitim ve ısınma", "Ekipmanı hazırlama", "Eğitmenle suya çıkış"],
+  [ExperienceCategory.FISHING]: ["Olta ve yem hazırlığı", "Balık tutma", "Tuttuklarını birlikte pişirme"],
+  [ExperienceCategory.DIVING_SNORKELING]: ["Ekipman ve güvenlik anlatımı", "Eğitmenle dalış", "Teknede dinlenme"],
+  [ExperienceCategory.SUNSET_CRUISE]: ["Kıyı boyunca gezinti", "Teknede ikram", "Gün batımını denizden izleme"],
+  [ExperienceCategory.PRIVATE_CHARTER_EXPERIENCE]: ["Rotayı birlikte belirleme", "Koyda yüzme molası", "Kutlama ve ikram"],
+  [ExperienceCategory.WORKSHOP_CLASS]: ["Kısa anlatım", "Uygulama", "Soru ve cevap"],
 };
 
-export const highlightIdeas = (category: ExperienceCategory | null | undefined): string[] => [
-  ...((category && HIGHLIGHTS[category]) ?? []),
-  ...COMMON_HIGHLIGHTS,
+export const planIdeas = (category: ExperienceCategory | null | undefined): string[] => [
+  "Buluşma ve tanışma",
+  ...((category && PLAN_IDEAS[category]) ?? []),
+  "Fotoğraf molası",
+  "Dönüş yolculuğu",
 ];
 
 const KEYWORDS: Partial<Record<ExperienceCategory, string[]>> = {

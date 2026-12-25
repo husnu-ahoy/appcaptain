@@ -33,8 +33,10 @@ export default function ExperienceDetailPage() {
 
   const e = data.experience;
   const st = experienceStatus(e.status);
+  // Kaptanın yazdığı adımlar; eski deneyimlerde yalnız başlıklar (öne çıkanlar) vardır.
+  const plan = e.planSteps?.length ? e.planSteps.map((s) => (s.text ? `${s.title}: ${s.text}` : s.title)) : e.highlights;
   const lists = [
-    ["Öne çıkanlar", e.highlights],
+    ["Neler yapacaksın?", plan],
     ["Fiyata dahil", e.included],
     ["Fiyata dahil değil", e.notIncluded],
     ["Yanında getir", e.toBring],

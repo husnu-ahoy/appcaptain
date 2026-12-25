@@ -105,6 +105,7 @@ const sample = (n: number, s: SampleInput) => ({
     shortDescription: text.shortDescription,
     fullDescription: text.description.join('\n\n'),
     highlights: text.highlights ?? [],
+    planSteps: [],
     keywords: [],
     included: text.included ?? [],
     notIncluded: text.notIncluded ?? [],

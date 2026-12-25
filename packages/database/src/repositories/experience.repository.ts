@@ -1,6 +1,8 @@
+import { planStepsOf } from "@ahoy/shared";
 import type {
   ExperienceAgeGroup,
   ExperienceDTO,
+  ExperiencePlanStep,
   ExperiencePickupZone,
   ExperienceListItemDTO,
   ExperienceProgressState,
@@ -62,6 +64,7 @@ export interface ExperienceWriteBase {
   pricingType?: ExperiencePricingType;
   childDiscountPercent?: number | null;
   ageGroups?: ExperienceAgeGroup[];
+  planSteps?: ExperiencePlanStep[];
   currencyLocked?: boolean;
   displayCurrency?: string | null;
   cancellationPolicy?: CancellationPolicyType;
@@ -158,6 +161,7 @@ export function toExperienceDTO(row: ExperienceRow): ExperienceDTO {
     pricingType: row.pricingType as ExperiencePricingType,
     childDiscountPercent: row.childDiscountPercent,
     ageGroups: Array.isArray(row.ageGroups) ? (row.ageGroups as ExperienceAgeGroup[]) : [],
+    planSteps: planStepsOf(row.planSteps),
     currencyLocked: row.currencyLocked ?? false,
     displayCurrency: row.displayCurrency ?? null,
     cancellationPolicy: row.cancellationPolicy as CancellationPolicyType,
@@ -258,6 +262,7 @@ export type ExperienceRow = {
   pricingType: string;
   childDiscountPercent: number | null;
   ageGroups?: unknown;
+  planSteps?: unknown;
   currencyLocked?: boolean;
   displayCurrency?: string | null;
   cancellationPolicy: string;

@@ -48,7 +48,7 @@ export class PrismaExperienceRepository implements ExperienceRepository {
   }
 
   async updateFields(id: string, data: ExperienceWriteBase) {
-    const { pickupZone, ageGroups, ...fields } = data;
+    const { pickupZone, ageGroups, planSteps, ...fields } = data;
     const row = await prisma.experience.update({
       where: { id },
       data: {
@@ -57,6 +57,7 @@ export class PrismaExperienceRepository implements ExperienceRepository {
           ? { pickupZone: pickupZone ? (pickupZone as unknown as Prisma.InputJsonValue) : Prisma.DbNull }
           : {}),
         ...(ageGroups !== undefined ? { ageGroups: ageGroups as unknown as Prisma.InputJsonValue } : {}),
+        ...(planSteps !== undefined ? { planSteps: planSteps as unknown as Prisma.InputJsonValue } : {}),
       },
       include: INCLUDE_RELATIONS,
     });

@@ -52,7 +52,7 @@ export default async function ExperiencePage({ params, searchParams }: Props) {
   const similar = pool.filter(e => e.id !== data.exp.id).sort((a, b) => overlap(b) - overlap(a))
   return (
     <PageMessages locale={locale} names={['experience']}>
-      <ExperienceDetail exp={data.exp} sample={data.sample} similar={similar} initialDay={readDay(tarih)} />
+      <ExperienceDetail exp={data.exp} owner={data.dto?.owner ?? null} sample={data.sample} similar={similar} initialDay={readDay(tarih)} />
     </PageMessages>
   )
 }

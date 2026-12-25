@@ -6,6 +6,7 @@ import type {
   GuestConversationDTO,
   GuestMessageDTO,
   ListingTranslations,
+  PublicBoatOwnerDTO,
   PublicExperienceListItemDTO,
   PublicReviewDTO,
   RatingBreakdown,
@@ -250,7 +251,7 @@ export async function fetchExperiences(
   return safeGet(`/public/experiences${qs}`, 60, { items: [], total: 0 });
 }
 
-export type PublicExperienceDetail = ExperienceDTO & TranslatedListing & { translations?: ListingTranslations };
+export type PublicExperienceDetail = ExperienceDTO & TranslatedListing & { translations?: ListingTranslations; owner?: PublicBoatOwnerDTO | null };
 
 export async function fetchExperience(id: string, locale: Locale): Promise<PublicExperienceDetail | null> {
   return safeGet(`/public/experiences/${id}${toQueryString({ locale: language(locale) })}`, 60, null);
