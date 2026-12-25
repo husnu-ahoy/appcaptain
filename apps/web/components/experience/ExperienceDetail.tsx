@@ -4,10 +4,11 @@ import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/Link'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Bus, Check, ChevronLeft, ChevronRight, Info, MapPin, Navigation, PlayCircle, Share, Sparkles, X } from 'lucide-react'
+import { Bus, Check, ChevronLeft, ChevronRight, Info, MapPin, Navigation, PlayCircle, Share, X } from 'lucide-react'
 import { ageRangeText, experiencePlan, type ExperienceDTO, type PublicBoatOwnerDTO } from '@ahoy/shared'
-import { type AhoyIcon, Basket, CalendarCheck, CalendarX, CaptainNote, FileText, Guests, SignalFlag, Tag } from '@/components/icons/ahoyIcons'
+import { type AhoyIcon, Guests, Hourglass, MeetingPin } from '@/components/icons/ahoyIcons'
 import HostAvatar from '@/components/listing/HostAvatar'
+import { BagArt, BulbArt, CancelArt, ForbiddenArt, FormArt, PaymentArt, PeopleArt, SpeechArt, type TermsArt } from '@/components/listing/TermsArt'
 import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
 import ShareModal from '@/components/sh/ShareModal'
 import { dayOf } from '@/lib/bookingDisplay'
@@ -22,13 +23,12 @@ import {
   durationLabel,
   endTime,
   isClock,
-  isFreeCancellation,
+  joinList,
   money,
   panelValue,
   pickupText,
   placeOf,
   priceUnitLabel,
-  productTypeLabel,
   ticketLabel,
   tierWhen,
   type ExperienceCard,
@@ -38,22 +38,21 @@ import ExperienceGallery from './ExperienceGallery'
 import { HostSection, PhoneBar, PhoneTop, UpcomingDays } from './ExperiencePhone'
 import ExperienceListCard from './ExperienceListCard'
 import ExperienceTripModal from './ExperienceTripModal'
-import { ClockArt, GroupArt, MapTileArt, type FactArt } from './FactArt'
 import { useExperienceBooking } from './useExperienceBooking'
 import { staticMapUrl } from '@/lib/googleMaps'
 
-/** Başlığın altındaki kısa bilgi satırı: küçük renkli çizim, kalın başlık, açıklama. */
+/** Başlığın altındaki kısa bilgi satırı: tekne ilanındaki yuvarlak zeminli çizgi ikon, kalın başlık, açıklama. */
 interface Fact {
   key: string
-  art: FactArt
+  icon: AhoyIcon
   title: string
   text?: string | null
 }
 
-/** "Bilinmesi gerekenler" kutusu. */
+/** "Bilinmesi gerekenler" satırı: tekne ilanındaki koşullar gibi renkli çizimli. */
 interface Know {
   key: string
-  icon: AhoyIcon
+  art: TermsArt
   title: string
   body: ReactNode
 }
@@ -122,22 +121,21 @@ export default function ExperienceDetail({
   const category = categoryLabel(exp.category, t)
   const place = placeOf(exp.meetingPoint, locale)
   const duration = durationLabel(exp.durationMinutes, t)
-  const free = isFreeCancellation(exp.cancellationPolicy)
   const pickupFee = exp.pickupFee ? money(exp.pickupFee, exp.currency, locale) : null
   /* ---------- başlığın altındaki satırlar: düzenleyen, buluşma noktası, süre, grup ---------- */
   const joined = owner ? hostSince(owner.joinedAt) : null
   const since = joined ? t(`detail.host${joined.unit}`, { count: joined.count }) : t('detail.hostNew')
   const facts = [
-    exp.meetingPoint && { key: 'meet', art: MapTileArt, title: t('detail.meetingPoint'), text: exp.meetingPoint },
+    exp.meetingPoint && { key: 'meet', icon: MeetingPin, title: t('detail.meetingPoint'), text: exp.meetingPoint },
     {
       key: 'time',
-      art: ClockArt,
+      icon: Hourglass,
       title: t('detail.duration', { duration }),
       text: times.length ? t('detail.startTimes', { times: times.join(', ') }) : t('detail.startAsk'),
     },
     exp.maxParticipants > 0 && {
       key: 'group',
-      art: GroupArt,
+      icon: Guests,
       title: t(exp.maxParticipants <= 12 ? 'detail.smallGroup' : 'detail.groupSize'),
       text: exp.minParticipants > 1 ? t('detail.range', { min: exp.minParticipants, max: exp.maxParticipants }) : t('detail.upTo', { count: exp.maxParticipants }),
     },
@@ -170,14 +168,15 @@ export default function ExperienceDetail({
   const ticket = ticketLabel(exp.ticketType, t)
   const tiers = [...exp.cancellationTiers].sort((a, b) => b.daysBefore - a.daysBefore)
   const know = [
-    who.length > 0 && { key: 'who', icon: Guests, title: t('detail.who'), body: <Lines items={who} /> },
-    exp.toBring.length > 0 && { key: 'bring', icon: Basket, title: t('detail.toBring'), body: <Lines items={values(exp.toBring)} /> },
-    exp.notAllowed.length > 0 && { key: 'no', icon: SignalFlag, title: t('detail.notAllowed'), body: <Lines items={values(exp.notAllowed)} /> },
-    exp.knowBeforeYouGo.length > 0 && { key: 'before', icon: CaptainNote, title: t('detail.before'), body: <Lines items={exp.knowBeforeYouGo} /> },
-    { key: 'prices', icon: Tag, title: t('detail.prices'), body: <Lines items={prices} /> },
+    who.length > 0 && { key: 'who', art: PeopleArt, title: t('detail.who'), body: <Lines items={who} /> },
+    exp.languages.length > 0 && { key: 'language', art: SpeechArt, title: t('detail.language'), body: <p>{joinList(values(exp.languages), t)}</p> },
+    exp.toBring.length > 0 && { key: 'bring', art: BagArt, title: t('detail.toBring'), body: <Lines items={values(exp.toBring)} /> },
+    exp.notAllowed.length > 0 && { key: 'no', art: ForbiddenArt, title: t('detail.notAllowed'), body: <Lines items={values(exp.notAllowed)} /> },
+    exp.knowBeforeYouGo.length > 0 && { key: 'before', art: BulbArt, title: t('detail.before'), body: <Lines items={exp.knowBeforeYouGo} /> },
+    { key: 'prices', art: PaymentArt, title: t('detail.prices'), body: <Lines items={prices} /> },
     {
       key: 'cancel',
-      icon: free ? CalendarCheck : CalendarX,
+      art: CancelArt,
       title: t('detail.cancellation'),
       body: (
         <>
@@ -200,7 +199,7 @@ export default function ExperienceDetail({
     },
     (fields.length > 0 || ticket) && {
       key: 'info',
-      icon: FileText,
+      art: FormArt,
       title: t('detail.bookingInfo'),
       body: (
         <>
@@ -269,17 +268,23 @@ export default function ExperienceDetail({
       <div className="sh-container">
         {sampleNote('sh-xd-only')}
 
-        <nav className="sh-crumbs sh-xp-crumbs" aria-label={t('crumbs')}>
-          <Link href="/">{t('home')}</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/deneyimler">{t('title')}</Link>
-          {type && (
-            <>
-              <span aria-hidden="true">/</span>
-              <Link href={typeHref(type)}>{t(`types.${type.slug}.label`)}</Link>
-            </>
-          )}
-        </nav>
+        <div className="sh-xd-top">
+          <nav className="sh-crumbs" aria-label={t('crumbs')}>
+            <Link href="/">{t('home')}</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/deneyimler">{t('title')}</Link>
+            {type && (
+              <>
+                <span aria-hidden="true">/</span>
+                <Link href={typeHref(type)}>{t(`types.${type.slug}.label`)}</Link>
+              </>
+            )}
+          </nav>
+          <button type="button" className="sh-xp-act" onClick={() => setShareOpen(true)}>
+            <Share size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{t('detail.share')}</span>
+          </button>
+        </div>
 
         <div className="sh-xd-grid">
           <div className="sh-xd-gal">
@@ -291,32 +296,10 @@ export default function ExperienceDetail({
             <header className="sh-xd-intro">
               <h1 className="sh-xd-title">{exp.title}</h1>
               {exp.shortDescription && <p className="sh-xd-lede">{exp.shortDescription}</p>}
-              <p className="sh-xd-new">
-                <Sparkles size={16} strokeWidth={2} aria-hidden="true" /> {t('detail.new')}
-              </p>
-              {(place || productTypeLabel(exp.productType, t)) && (
-                <p className="sh-xd-meta">
-                  {place && <span>{place}</span>}
-                  {productTypeLabel(exp.productType, t) && <span>{productTypeLabel(exp.productType, t)}</span>}
+              {exp.pickupOffered && (
+                <p className="sh-xd-chip">
+                  <Bus size={16} strokeWidth={1.6} aria-hidden="true" /> {t('detail.pickup')}
                 </p>
-              )}
-              <button type="button" className="sh-xp-act" onClick={() => setShareOpen(true)}>
-                <Share size={18} strokeWidth={2} aria-hidden="true" />
-                <span>{t('detail.share')}</span>
-              </button>
-              {(free || exp.pickupOffered) && (
-                <div className="sh-xd-chips">
-                  {free && (
-                    <span className="sh-xd-chip">
-                      <CalendarCheck size={18} /> {t('freeCancellation')}
-                    </span>
-                  )}
-                  {exp.pickupOffered && (
-                    <span className="sh-xd-chip">
-                      <Bus size={16} strokeWidth={1.6} aria-hidden="true" /> {t('detail.pickup')}
-                    </span>
-                  )}
-                </div>
               )}
               {sampleNote('sh-xm-only')}
             </header>
@@ -332,9 +315,11 @@ export default function ExperienceDetail({
                   </div>
                 </li>
               )}
-              {facts.map(({ key, art: Art, title, text }) => (
+              {facts.map(({ key, icon: Icon, title, text }) => (
                 <li key={key}>
-                  <Art size={44} />
+                  <span className="sh-ld-hl-ico">
+                    <Icon size={22} />
+                  </span>
                   <div>
                     <b>{title}</b>
                     {text && <p>{text}</p>}
@@ -410,38 +395,24 @@ export default function ExperienceDetail({
                 <h2 className="sh-xd-h2" id="xp-inc">
                   {t('detail.includes')}
                 </h2>
-                <div className="sh-xd-inc">
-                  {exp.included.length > 0 && (
-                    <div className="sh-xd-inc-box is-yes">
-                      <h3>
-                        <span className="sh-xd-inc-mark" aria-hidden="true">
-                          <Check size={15} strokeWidth={2.8} />
-                        </span>
-                        {t('detail.included')}
-                      </h3>
-                      <ul>
-                        {values(exp.included).map(i => (
-                          <li key={i}>{i}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {exp.notIncluded.length > 0 && (
-                    <div className="sh-xd-inc-box is-no">
-                      <h3>
-                        <span className="sh-xd-inc-mark" aria-hidden="true">
-                          <X size={15} strokeWidth={2.8} />
-                        </span>
-                        {t('detail.notIncluded')}
-                      </h3>
-                      <ul>
-                        {values(exp.notIncluded).map(i => (
-                          <li key={i}>{i}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
+                {/* tekne ilanındaki imkanlar gibi: dahil olanlar tikli, olmayanlar sonda ve üstü çizili */}
+                <ul className="sh-ld-list sh-ld-list--2">
+                  {values(exp.included).map(i => (
+                    <li key={i}>
+                      <Check size={22} strokeWidth={1.75} aria-hidden="true" />
+                      <span>{i}</span>
+                    </li>
+                  ))}
+                  {values(exp.notIncluded).map(i => (
+                    <li key={`no-${i}`} className="is-off">
+                      <X size={22} strokeWidth={1.75} aria-hidden="true" />
+                      <s>
+                        <span className="sr-only">{t('detail.notIncluded')}: </span>
+                        {i}
+                      </s>
+                    </li>
+                  ))}
+                </ul>
               </section>
             )}
 
@@ -500,12 +471,14 @@ export default function ExperienceDetail({
               <h2 className="sh-xd-h2" id="xp-know">
                 {t('detail.knowTitle')}
               </h2>
-              <ul className="sh-xd-know">
-                {know.map(({ key, icon: Icon, title, body }) => (
+              <ul className="sh-ld-cols sh-ld-cols--ico sh-ld-cols--art sh-xd-know">
+                {know.map(({ key, art: Art, title, body }) => (
                   <li key={key}>
-                    <Icon size={30} tone="blob" />
-                    <h3>{title}</h3>
-                    {body}
+                    <Art size={30} />
+                    <div>
+                      <h3>{title}</h3>
+                      {body}
+                    </div>
                   </li>
                 ))}
               </ul>

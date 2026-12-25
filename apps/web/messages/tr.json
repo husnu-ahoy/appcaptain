@@ -2372,12 +2372,6 @@
       "WORKSHOP_CLASS": "Atölye / Ders",
       "OTHER": "Diğer"
     },
-    "productTypes": {
-      "TOUR": "Tur",
-      "ACTIVITY": "Aktivite",
-      "TRANSFER": "Transfer",
-      "TICKET": "Bilet"
-    },
     "difficulty": {
       "EASY": "Kolay",
       "MEDIUM": "Orta",
@@ -2427,9 +2421,7 @@
     },
     "estimate": {
       "group": "Grup fiyatı",
-      "adults": "{count} yetişkin × {price}",
-      "children": "{count} çocuk × {price}",
-      "ages": "{count} kişi ({ages} yaş) × {price}"
+      "people": "{count} kişi × {price}"
     },
     "card": {
       "from": "Başlangıç fiyatı",
@@ -2498,31 +2490,19 @@
       "dayPrice": "Seçtiğin gün için fiyat",
       "from": "Başlangıç fiyatı",
       "people": "{count} kişi",
-      "adults": "{adults} yetişkin",
-      "party": "{adults} yetişkin, {children} çocuk",
-      "adult": "Yetişkin",
-      "child": "Çocuk",
-      "ages": "{count} kişi ({ages} yaş)",
       "ageRange": "{ages} yaş",
       "decrease": "{label} azalt",
       "increase": "{label} arttır",
-      "age": "{age} yaş ve üzeri",
-      "childDiscount": "%{percent} indirimli",
       "max": "En fazla {max} kişi",
       "maxMin": "En fazla {max} kişi · en az {min} kişiyle yapılır",
       "chooseDate": "Tarih seçin",
       "date": "Tarih",
-      "chooseLanguage": "Dil seçin",
-      "language": "Rehberlik dili",
       "check": "Müsaitliği kontrol et",
       "guest": "Misafir",
       "group": "{count} kişiye kadar grup fiyatı",
       "approval": "Onay gerekli",
       "chooseDay": "Gün seçin",
       "pickDate": "Tarih seç",
-      "start": "Başlangıç",
-      "end": "Bitiş",
-      "length": "Süre",
       "startTime": "Başlangıç saati",
       "chooseTime": "Saat seçin",
       "pickup": "Otelden alınma",
@@ -2543,16 +2523,18 @@
         "intro": "Merhaba, “{title}” deneyimi için rezervasyon talebi göndermek istiyorum.",
         "date": "Tarih: {date}",
         "people": "Kişi: {who}",
-        "language": "Dil: {language}",
         "pickupYes": "Otelden alınma: İstiyorum",
         "pickupNo": "Otelden alınma: İstemiyorum",
-        "total": "Tahmini toplam: {amount}"
+        "total": "Tahmini toplam: {amount}",
+        "ages": "Katılanların yaşları: "
       },
-      "free": "Ücretsiz"
+      "free": "Ücretsiz",
+      "dateTime": "Tarih ve saat",
+      "chooseDayTime": "Gün ve saat seçin",
+      "agesNote": "Kişi sayısına çocukları da ekle. Toplam yetişkin fiyatıyla hesaplanır; yaşa göre fiyatı talebinde netleştiririz."
     },
     "detail": {
       "sampleNote": "Bu bir <b>örnek deneyim</b>: kaptanların Kaptan Paneli’nden eklediği deneyimlerin nasıl görüneceğini gösterir, rezervasyona kapalıdır.",
-      "new": "Yeni deneyim",
       "share": "Paylaş",
       "shareHeading": "Bu ilanı paylaş",
       "duration": "Süre: {duration}",
@@ -2582,7 +2564,6 @@
       "more": "Daha fazlasını gör",
       "video": "Tanıtım videosunu izle",
       "includes": "Dahil olanlar",
-      "included": "Dahil",
       "notIncluded": "Dahil değil",
       "who": "Kimler katılabilir?",
       "prices": "Fiyatlar",
@@ -2608,7 +2589,8 @@
       "hostMonths": "{count} aydır AhoyBoat’ta",
       "hostNew": "AhoyBoat’a yeni katıldı",
       "tierLine": "{when}: {refund}",
-      "fieldKind": "{label} ({kind})"
+      "fieldKind": "{label} ({kind})",
+      "language": "Rehberlik dili"
     },
     "values": {
       "turkce": "Türkçe",

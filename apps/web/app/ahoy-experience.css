@@ -6,8 +6,12 @@
    ahoy-pages.css'te. Rezervasyon kartı ve penceresi tekne ilanınınkilerdir (sh-bk-*, sh-trip). Yalnız telefonda görünen parçalar sh-xm-* (ExperiencePhone.tsx).
    ========================================================================== */
 
+/* ---------- en üst: solda sayfa yolu, sağda paylaş ---------- */
+.sh-xd-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 14px; }
+.sh-xd-top .sh-xp-act { height: 36px; margin-right: -12px; font-size: 13.5px; }
+
 /* ---------- iki sütun ---------- */
-.sh-xd-grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-areas: 'gal rail' 'main rail'; column-gap: 60px; align-items: start; margin-top: 22px; }
+.sh-xd-grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-areas: 'gal rail' 'main rail'; column-gap: 60px; align-items: start; margin-top: 16px; }
 .sh-xd-gal { grid-area: gal; min-width: 0; }
 .sh-xd-rail { grid-area: rail; display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
 .sh-xd-main { grid-area: main; min-width: 0; }
@@ -17,37 +21,31 @@
 .sh-xd-intro { padding-top: 10px; text-align: center; }
 .sh-xd-title { font-size: 27px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; color: var(--sh-ink); text-wrap: balance; overflow-wrap: anywhere; }
 .sh-xd-lede { margin-top: 10px; font-size: 15px; line-height: 23px; color: #5E5E5E; text-wrap: pretty; }
-.sh-xd-new { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; font-size: 14px; line-height: 21px; font-weight: 700; color: var(--sh-ink); }
-.sh-xd-new svg { color: var(--sh-navy); }
-.sh-xd-meta { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 1px; font-size: 14px; line-height: 21px; color: #6A6A6A; }
-.sh-xd-meta span + span::before { content: '·'; margin: 0 7px; color: #A0A0A0; }
-.sh-xd-intro .sh-xp-act { height: 36px; margin-top: 6px; font-size: 13.5px; }
-.sh-xd-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-.sh-xd-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: #F4F4F4; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: #4A4A4A; }
+.sh-xd-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-top: 14px; padding: 0 10px; border-radius: 8px; background: #F4F4F4; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: #4A4A4A; }
 .sh-xd-facts { display: grid; gap: 14px; margin-top: 22px; padding-top: 22px; border-top: 1px solid #E4E4E4; }
 .sh-xd-facts li { display: flex; align-items: center; gap: 14px; }
-.sh-xd-art { display: block; flex-shrink: 0; }
+.sh-xd-facts .sh-ld-hl-ico { width: 44px; height: 44px; }
 .sh-xd-facts div { min-width: 0; }
 .sh-xd-facts b { display: block; font-size: 15px; line-height: 21px; font-weight: 700; color: var(--sh-ink); }
 .sh-xd-facts p { font-size: 13.5px; line-height: 20px; color: #6A6A6A; overflow-wrap: anywhere; }
 
 /* ---------- rezervasyon: kart, pencere ve alt çubuk tekne ilanınınkilerdir (sh-bk-*, sh-trip, sh-times); burada yalnız ekler ---------- */
 .sh-xp .sh-bk-cal { top: 74px; scroll-margin: 112px 0 20px; }
-.sh-bk-guests + .sh-bk-guests, .sh-times-half + .sh-bk-guests { border-top: 1.5px solid #DDDDDD; }
-.sh-bk-box > .sh-times-half { width: 100%; }
+/* kart yapışkan olduğundan sayfa kaydırmak yetmez: kısa ekranda saatli kutu yukarıdan açılır */
+@media (max-height: 880px) { .sh-xp .sh-bk-cal:has(.sh-xp-times) { top: -92px; } }
+.sh-bk-guests + .sh-bk-guests { border-top: 1.5px solid #DDDDDD; }
+/* başlangıç saatleri: gün ve saat aynı kutuda seçilir */
+.sh-xp-times { margin-top: 18px; padding-top: 18px; border-top: 1px solid #ECECEC; font-family: var(--sh-sans); }
+.sh-xp-times p { margin-bottom: 12px; font-size: 14px; font-weight: 700; color: var(--sh-ink); }
+.sh-xp-times .sh-times-list { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .sh-bk-pickup { cursor: pointer; }
 .sh-bk-pickup input { flex-shrink: 0; width: 22px; height: 22px; margin: 0 6px 0 0; accent-color: var(--sh-navy); cursor: pointer; }
 .sh-bk-pickup--box { margin-top: 12px; border: 1.5px solid #DDDDDD; border-radius: 12px; font-family: var(--sh-sans); }
 .sh-bk-warn { margin-top: 10px; font-size: 13px; line-height: 19px; font-weight: 600; color: #B4321F; }
 .sh-bk-note.is-told { font-weight: 700; color: #B4321F; }
-.sh-times-row--one { grid-template-columns: minmax(0, 1fr); }
-.sh-times-half--fixed { cursor: default; }
-.sh-times--wide .sh-times-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sh-times--inline + .sh-times--inline { margin-top: 12px; }
-.sh-trip-row + .sh-trip-row { padding-top: 18px; }
 
 /* Sayfanın sonu: footer diğer sayfalardaki gibi düz başlar (dalga yok), önünde boşluk kalır. */
-.sh-xp { padding-bottom: 72px; }
+.sh-xp { --ld-muted: #6A6A6A; padding-bottom: 72px; }
 
 /* ---------- bölümler ---------- */
 .sh-xd-main > .sh-ag.sh-xp-ag { margin-top: 28px; }
@@ -76,17 +74,11 @@
 .sh-xd-h2 + .sh-xd-about { margin-top: 16px; }
 .sh-xd-about .sh-xp-more, .sh-xd-sec .sh-xp-video { font-size: 14px; }
 
-/* dahil olanlar: yan yana iki sade kutu */
-.sh-xd-inc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; margin-top: 20px; }
-.sh-xd-inc-box { padding: 20px 22px 8px; border: 1px solid #E8E8E8; border-radius: 20px; background: #fff; }
-.sh-xd-inc-box:only-child { grid-column: 1 / -1; }
-.sh-xd-inc-box h3 { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; font-size: 15px; line-height: 21px; font-weight: 700; color: var(--sh-ink); }
-.sh-xd-inc-mark { display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; }
-.sh-xd-inc-box.is-yes .sh-xd-inc-mark { background: #E6F3EC; color: #1E7B4F; }
-.sh-xd-inc-box.is-no .sh-xd-inc-mark { background: #F1F1F1; color: #6A6A6A; }
-.sh-xd-inc-box li { padding: 11px 0; border-top: 1px solid #EFEFEF; font-size: 15px; line-height: 22px; color: #3F3F3F; overflow-wrap: anywhere; }
-.sh-xd-inc-box.is-no li { color: #6A6A6A; }
-.sh-xd-inc-box:only-child ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+/* dahil olanlar: tekne ilanındaki imkanlar listesi (sh-ld-list) */
+.sh-xd-h2 + .sh-ld-list { margin-top: 22px; }
+.sh-xd-sec .sh-ld-list span, .sh-xd-sec .sh-ld-list s { min-width: 0; overflow-wrap: anywhere; }
+.sh-xd-sec .sh-ld-list .is-off svg { color: #8A8A8A; }
+.sh-xd-sec .sh-ld-list .is-off s { color: #6A6A6A; }
 
 /* buluşma yeri: yerin adı, adres, harita; altında düz satırlar */
 .sh-xd-place { margin-top: 14px; font-size: 15px; line-height: 22px; color: #6A6A6A; }
@@ -98,19 +90,18 @@
 .sh-xd-route dt { font-size: 13px; line-height: 19px; color: #6A6A6A; }
 .sh-xd-route dd { margin: 2px 0 0; font-size: 15px; line-height: 22px; color: var(--sh-ink); overflow-wrap: anywhere; }
 
-/* bilinmesi gerekenler */
-.sh-xd-know { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 26px; }
-.sh-xd-know > li { min-width: 0; font-size: 13.5px; line-height: 20px; color: #6A6A6A; }
-.sh-xd-know > li > svg { display: block; color: var(--sh-ink); }
-.sh-xd-know h3 { margin: 12px 0 4px; font-size: 15px; line-height: 21px; font-weight: 700; color: var(--sh-ink); }
+/* bilinmesi gerekenler: tekne ilanındaki renkli çizimli satırlar (sh-ld-cols), iki sütun */
+.sh-xd-know { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 40px; margin-top: 26px; font-size: 13.5px; line-height: 20px; color: #6A6A6A; }
+.sh-xd-know > li > div { min-width: 0; overflow-wrap: anywhere; }
+.sh-xd-know h3 { margin-bottom: 4px; font-size: 15px; line-height: 21px; font-weight: 700; color: var(--sh-ink); }
+.sh-xd-know li li { display: block; }
 .sh-xd-know li li + li, .sh-xd-know p + p, .sh-xd-know p + ul, .sh-xd-know ul + p { margin-top: 4px; }
-.sh-xd-know b { font-weight: 700; color: var(--sh-ink); }
+.sh-xd-know p b { display: inline; margin: 0; font-size: inherit; color: var(--sh-ink); }
 .sh-xd-know small { display: block; font-size: 13px; line-height: 19px; color: #7A7A7A; }
 
 @media (max-width: 1199px) {
   .sh-xd-grid { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; }
   .sh-xd-title { font-size: 25px; }
-  .sh-xd-know { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- yalnız telefonda / yalnız masaüstünde ---------- */
@@ -144,7 +135,7 @@
   .sh-xm-top p { flex: 1; min-width: 0; overflow: hidden; font-size: 14.5px; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 
   .sh-xp { padding: 0 0 48px; }
-  .sh-xp-crumbs, .sh-xd-side, .sh-xd-meta, .sh-xd-intro .sh-xp-act { display: none; }
+  .sh-xd-top, .sh-xd-side { display: none; }
   /* Bölümler tek sütunda sıralanır: benzer deneyimler buluşma yerinden sonra, bilgiler düzenleyenden sonra gelir. */
   .sh-xp > .sh-container { display: flex; flex-direction: column; max-width: 620px; }
   .sh-xd-grid, .sh-xd-rail, .sh-xd-main { display: contents; }
@@ -161,7 +152,6 @@
   .sh-xd-intro { padding-top: 26px; }
   .sh-xd-title { font-size: 26px; line-height: 1.17; }
   .sh-xd-lede { margin-top: 12px; font-size: 15px; line-height: 21px; }
-  .sh-xd-chips { margin-top: 18px; }
   .sh-xd-chip { height: 26px; padding: 0 8px; background: #F5F5F5; }
   .sh-xd-chip svg { display: none; }
   .sh-xm-only.sh-xp-sample { margin-top: 18px; padding: 10px 14px; font-size: 12.5px; line-height: 18px; text-align: left; }
@@ -179,9 +169,6 @@
   .sh-xd-shot { width: 80px; height: 80px; border-radius: 18px; }
   .sh-xd-plan p { font-size: 14.5px; line-height: 19px; }
   .sh-xd-about { margin-top: 24px; line-height: 23px; }
-  .sh-xd-inc { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .sh-xd-inc-box { padding: 18px 18px 6px; }
-  .sh-xd-inc-box:only-child ul { grid-template-columns: minmax(0, 1fr); }
 
   /* yakın tarihler: yana kayan kartlar */
   .sh-xm-days { display: grid; grid-auto-columns: min(62%, 250px); grid-auto-flow: column; gap: 12px; min-height: 104px; margin: 8px -24px -20px; padding: 14px 24px 30px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 24px; scrollbar-width: none; }
@@ -217,12 +204,8 @@
   .sh-xm-ask { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; margin-top: 20px; border-radius: 12px; background: #F2F2F2; font-size: 15px; font-weight: 600; color: var(--sh-ink); }
   .sh-xm-ask-note { margin-top: 14px; font-size: 12.5px; line-height: 18px; color: #6A6A6A; text-align: center; }
 
-  /* bilinmesi gerekenler: simge solda, yazı sağda */
-  .sh-xd-know { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
-  .sh-xd-know > li { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 16px; font-size: 14px; line-height: 20px; }
-  .sh-xd-know > li > svg { grid-row: 1 / span 4; width: 26px; height: 26px; }
-  .sh-xd-know > li > :not(svg) { grid-column: 2; }
-  .sh-xd-know h3 { margin: 1px 0 3px; }
+  /* bilinmesi gerekenler: tek sütun */
+  .sh-xd-know { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; font-size: 14px; }
 
   /* alttaki rezervasyon çubuğu (sh-bk-bar) sayfa sonunu örtmesin */
   body:has(.sh-xm-top) .sh-footer { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }

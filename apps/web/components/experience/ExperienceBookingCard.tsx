@@ -1,190 +1,61 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { useEffect, useId, useRef, useState } from 'react'
-import { ChevronDown, Minus, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Minus, Plus } from 'lucide-react'
 import { ageRangeText } from '@ahoy/shared'
-import { ChatBubble, CircleCheck, Hourglass, ShieldCheck, type AhoyIcon } from '@/components/icons/ahoyIcons'
+import { CircleCheck, Hourglass, ShieldCheck, type AhoyIcon } from '@/components/icons/ahoyIcons'
 import RangeCalendar from '@/components/sh/RangeCalendar'
 import { formatDayMonth } from '@/lib/boatFormat'
-import { ageGroupsOf, cancellationTitle, durationLabel, isClock, isFreeCancellation, money, panelValue, priceUnitLabel } from '@/lib/experienceFormat'
-import type { ExperienceBooking, GuestRow } from './useExperienceBooking'
+import { ageGroupsOf, cancellationTitle, durationLabel, isClock, isFreeCancellation, money, priceUnitLabel } from '@/lib/experienceFormat'
+import type { ExperienceBooking } from './useExperienceBooking'
 
-/** Yaş gruplarıyla kart ekrana sığmayacak kadar uzarsa tek satır kalır; kişiler seçim penceresinde ayarlanır. */
-const MAX_GUEST_ROWS = 2
-
-export function GuestStepper({ row, count = false }: { row: GuestRow; count?: boolean }) {
+/** Tek kişi sayısı: çocuklar da bu sayının içindedir. `count` sayıyı düğmelerin arasına yazar. */
+export function GuestStepper({ booking, count = false }: { booking: ExperienceBooking; count?: boolean }) {
   const t = useTranslations('experience.booking')
+  const { guests, setGuests, max } = booking
+  const label = t('guest')
   return (
     <div className="sh-stepper sh-stepper--sm">
-      <button type="button" aria-label={t('decrease', { label: row.label })} disabled={row.value <= row.min} onClick={() => row.onChange(row.value - 1)}>
+      <button type="button" aria-label={t('decrease', { label })} disabled={guests <= 1} onClick={() => setGuests(guests - 1)}>
         <Minus size={15} />
       </button>
       {count && (
         <span aria-live="polite">
-          <b>{row.value}</b>
+          <b>{guests}</b>
         </span>
       )}
-      <button type="button" aria-label={t('increase', { label: row.label })} disabled={!row.canAdd} onClick={() => row.onChange(row.value + 1)}>
+      <button type="button" aria-label={t('increase', { label })} disabled={guests >= max} onClick={() => setGuests(guests + 1)}>
         <Plus size={15} />
       </button>
     </div>
   )
 }
 
-/**
- * Hazır seçeneklerden biri (başlangıç saati, rehberlik dili): tekne kartındaki saat kutusunun görünüşü.
- * Tek seçenek varsa sorulmaz, yalnız yazılır. `side` yanındaki yarım kutudur (bitiş saati ya da süre).
- */
-function ChoiceField({
-  label,
-  heading,
-  placeholder,
-  value,
-  options,
-  onPick,
-  side,
-  wide = false,
-  inline,
-  onOpen,
-}: {
-  label: string
-  heading: string
-  placeholder: string
-  value: string | null
-  options: { value: string; label: string }[]
-  onPick: (value: string) => void
-  side?: { label: string; value: string }
-  /** Uzun yazılı seçenekler iki sütunda dizilir. */
-  wide?: boolean
-  /** Pencere içinde seçenekler kutunun altında yer açar; kartta üstte açılan bir kutudadır. */
-  inline: boolean
-  onOpen?: () => void
-}) {
-  const [open, setOpen] = useState(false)
-  const id = useId()
-  const rootRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    if (inline) {
-      // Telefonda seçenekler pencerenin görünmeyen kısmında açılabilir: oraya kaydırılır.
-      panelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-      return
-    }
-    const onDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [open, inline])
-
-  const text = (
-    <span>
-      <small>{label}</small>
-      <b className={value ? '' : 'is-empty'}>{options.find(o => o.value === value)?.label ?? placeholder}</b>
-    </span>
-  )
-
+/** Takvimin altındaki başlangıç saatleri; deneyimin tek saati varsa sorulmaz. */
+export function TimeChoice({ booking, onPick }: { booking: ExperienceBooking; onPick?: () => void }) {
+  const t = useTranslations('experience.booking')
+  const { times, span, time, setTime } = booking
+  if (times.length < 2) return null
   return (
-    <div
-      className={`sh-times${inline ? ' sh-times--inline' : ''}${wide ? ' sh-times--wide' : ''}`}
-      ref={rootRef}
-      onKeyDown={e => {
-        if (e.key === 'Escape' && open && !inline) setOpen(false)
-      }}
-    >
-      <div className={`sh-times-row${side ? '' : ' sh-times-row--one'}`}>
-        {options.length > 1 ? (
+    <div className="sh-xp-times" role="group" aria-label={t('startTime')}>
+      <p>{t('startTime')}</p>
+      <div className="sh-times-list">
+        {times.map(at => (
           <button
+            key={at}
             type="button"
-            ref={buttonRef}
-            className={`sh-times-half${open ? ' is-open' : ''}`}
-            aria-expanded={open}
-            aria-controls={open ? id : undefined}
+            aria-pressed={at === time}
             onClick={() => {
-              if (!open) onOpen?.()
-              setOpen(o => !o)
+              setTime(at)
+              onPick?.()
             }}
           >
-            {text}
-            <ChevronDown size={17} aria-hidden="true" />
+            {span(at)}
           </button>
-        ) : (
-          <div className="sh-times-half sh-times-half--fixed">{text}</div>
-        )}
-        {side && (
-          <div className="sh-times-half sh-times-half--fixed">
-            <span>
-              <small>{side.label}</small>
-              <b>{side.value}</b>
-            </span>
-          </div>
-        )}
+        ))}
       </div>
-      {open && (
-        <div className="sh-times-panel" id={id} ref={panelRef} role="group" aria-label={heading}>
-          <p>{heading}</p>
-          <div className="sh-times-list">
-            {options.map(o => (
-              <button
-                key={o.value}
-                type="button"
-                aria-pressed={o.value === value}
-                onClick={() => {
-                  onPick(o.value)
-                  setOpen(false)
-                  buttonRef.current?.focus()
-                }}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
-  )
-}
-
-/** Başlangıç saati ve rehberlik dili kutuları; kartta ve seçim penceresinde aynıdır. */
-export function ChoiceFields({ booking, inline = false, onOpen }: { booking: ExperienceBooking; inline?: boolean; onOpen?: () => void }) {
-  const t = useTranslations('experience')
-  const locale = useLocale()
-  const { exp, times, time, setTime, ends, language, setLanguage } = booking
-  const length = exp.durationMinutes > 0 ? { label: t('booking.length'), value: durationLabel(exp.durationMinutes, t) } : undefined
-  return (
-    <>
-      {times.length > 0 && (
-        <ChoiceField
-          label={t('booking.start')}
-          heading={t('booking.startTime')}
-          placeholder={t('booking.chooseTime')}
-          value={time}
-          options={times.map(v => ({ value: v, label: v }))}
-          onPick={setTime}
-          side={ends ? { label: t('booking.end'), value: ends } : length}
-          wide={!times.every(isClock)}
-          inline={inline}
-          onOpen={onOpen}
-        />
-      )}
-      {exp.languages.length > 1 && (
-        <ChoiceField
-          label={t('booking.language')}
-          heading={t('booking.language')}
-          placeholder={t('booking.chooseLanguage')}
-          value={language}
-          options={exp.languages.map(v => ({ value: v, label: panelValue(v, t, locale) }))}
-          onPick={setLanguage}
-          wide
-          inline={inline}
-          onOpen={onOpen}
-        />
-      )}
-    </>
   )
 }
 
@@ -211,10 +82,11 @@ export function PickupField({ booking, className }: { booking: ExperienceBooking
 export default function ExperienceBookingCard({ booking, onChoose }: { booking: ExperienceBooking; onChoose: () => void }) {
   const t = useTranslations('experience')
   const locale = useLocale()
-  const { exp, sample, date, setDate, guests, est, price, until, pickup, pickupFee, ready, href } = booking
+  const { exp, sample, times, date, setDate, time, when, guests, est, price, until, pickup, pickupFee, ready, href } = booking
   const [calOpen, setCalOpen] = useState(false)
   const [told, setTold] = useState(false)
   const calRef = useRef<HTMLDivElement>(null)
+  const dateRef = useRef<HTMLButtonElement>(null)
   const amount = (n: number) => money(n, exp.currency, locale)
   const free = isFreeCancellation(exp.cancellationPolicy)
 
@@ -233,10 +105,13 @@ export default function ExperienceBookingCard({ booking, onChoose }: { booking: 
       document.removeEventListener('keydown', onKey)
     }
   }, [calOpen])
+  const closeCal = () => {
+    setCalOpen(false)
+    dateRef.current?.focus({ preventScroll: true })
+  }
 
   const facts: { icon: AhoyIcon; text: string }[] = [
     { icon: Hourglass, text: durationLabel(exp.durationMinutes, t) },
-    ...(exp.languages.length === 1 ? [{ icon: ChatBubble, text: panelValue(exp.languages[0]!, t, locale) }] : []),
     { icon: ShieldCheck, text: t('booking.approval') },
     { icon: CircleCheck, text: free ? t('freeCancellation') : cancellationTitle(exp.cancellationPolicy, exp.cancellationPolicyText, t) },
   ]
@@ -274,10 +149,10 @@ export default function ExperienceBookingCard({ booking, onChoose }: { booking: 
       </ul>
 
       <div className="sh-bk-box" ref={calRef}>
-        <button type="button" className="sh-bk-dates sh-bk-dates--one" onClick={() => setCalOpen(o => !o)} aria-expanded={calOpen}>
+        <button type="button" ref={dateRef} className="sh-bk-dates sh-bk-dates--one" onClick={() => setCalOpen(o => !o)} aria-expanded={calOpen}>
           <span>
-            <small>{t('booking.date')}</small>
-            <b className={date ? '' : 'is-empty'}>{date ? formatDayMonth(date, locale) : t('booking.chooseDay')}</b>
+            <small>{t(times.length > 0 ? 'booking.dateTime' : 'booking.date')}</small>
+            <b className={when ? '' : 'is-empty'}>{when ?? t(times.length > 1 ? 'booking.chooseDayTime' : 'booking.chooseDay')}</b>
           </span>
         </button>
         {calOpen && (
@@ -287,34 +162,24 @@ export default function ExperienceBookingCard({ booking, onChoose }: { booking: 
               value={{ start: date, end: date }}
               onChange={range => {
                 setDate(range.start)
-                if (range.start) setCalOpen(false)
+                // Birden çok saat varsa kutu saat de seçilince kapanır; saat önce seçildiyse günle birlikte.
+                if (range.start && (times.length < 2 || (!date && time))) closeCal()
               }}
             />
+            <TimeChoice booking={booking} onPick={() => date && closeCal()} />
           </div>
         )}
-        <ChoiceFields booking={booking} onOpen={() => setCalOpen(false)} />
-        {guests.length > MAX_GUEST_ROWS ? (
-          <button type="button" className="sh-times-half" onClick={onChoose} aria-haspopup="dialog">
-            <span>
-              <small>{t('booking.guest')}</small>
-              <b>{t('booking.people', { count: booking.total })}</b>
-            </span>
-            <ChevronDown size={17} aria-hidden="true" />
-          </button>
-        ) : (
-          guests.map(row => (
-            <div key={row.key} className="sh-bk-guests" role="group" aria-label={row.label}>
-              <span>
-                <small>{row.label}</small>
-                <b aria-live="polite">{t('booking.people', { count: row.value })}</b>
-              </span>
-              <GuestStepper row={row} />
-            </div>
-          ))
-        )}
+        <div className="sh-bk-guests" role="group" aria-label={t('booking.guest')}>
+          <span>
+            <small>{t('booking.guest')}</small>
+            <b aria-live="polite">{t('booking.people', { count: guests })}</b>
+          </span>
+          <GuestStepper booking={booking} />
+        </div>
         <PickupField booking={booking} className="sh-bk-guests sh-bk-pickup" />
       </div>
       {booking.minWarning && <p className="sh-bk-warn">{booking.minWarning}</p>}
+      {booking.agePrices && <p className="sh-trip-min">{t('booking.agesNote')}</p>}
 
       {href ? (
         <a className="sh-btn sh-btn--navy sh-bk-cta" href={href} target="_blank" rel="noopener noreferrer">

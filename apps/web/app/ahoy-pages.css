@@ -962,9 +962,10 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
 .sh-ld-cols p + p { margin-top: 2px; }
 .sh-ld-cols--ico li { display: flex; align-items: flex-start; gap: 18px; }
 .sh-ld-cols--ico svg { flex-shrink: 0; margin-top: 1px; color: var(--sh-ink); }
-/* Renkli çizimli satırlar (ücret ve koşullar, tekne kuralları): çizim iki satırlık metne ortalanır. */
-.sh-ld-cols--art li { align-items: center; gap: 16px; }
-.sh-ld-cols--art .sh-ld-art { margin-top: 0; }
+/* Renkli çizimli satırlar (ücret ve koşullar, tekne kuralları, deneyimde bilinmesi gerekenler). Çizimin kenar
+   payı olduğu için 30 piksel, imkanlardaki 24 piksellik çizgi ikonlarla aynı boyda görünür. */
+.sh-ld-cols--art > li { gap: 14px; }
+.sh-ld-cols--art .sh-ld-art { width: 30px; height: 30px; margin-top: -4px; }
 .sh-ld-ask { display: inline-flex; align-items: center; gap: 12px; margin-top: 32px; padding: 16px 22px; border-radius: 14px; background: var(--ld-box); font-size: 16px; line-height: 22px; color: var(--sh-ink); transition: background-color 0.15s; }
 .sh-ld-ask svg { flex-shrink: 0; }
 .sh-ld-ask u { font-weight: 700; text-underline-offset: 3px; }
@@ -1122,7 +1123,6 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
   .sh-ld-wide { padding: 28px 0; }
   .sh-ld-map { height: 260px; }
   .sh-ld-cols { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .sh-ld-cols--art .sh-ld-art { width: 46px; height: 46px; }
   .sh-ld-ask { display: flex; align-items: flex-start; padding: 16px 18px; font-size: 15px; }
   .sh-ld-similar:last-child,
   .sh-ld-faq:last-child,
@@ -2582,7 +2582,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-xp { padding: 4px 0 0; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); }
 .sh-xp-sample { display: flex; align-items: flex-start; gap: 10px; margin: 20px 0 0; padding: 12px 16px; border-radius: 12px; background: #FFF8E6; font-size: 14.5px; line-height: 21px; color: #5C4A1E; }
 .sh-xp-sample svg { flex-shrink: 0; margin-top: 1px; color: #B7791F; }
-.sh-xp-crumbs { margin-top: 20px; }
 .sh-xp-act { display: inline-flex; flex-shrink: 0; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: none; border-radius: 10px; background: none; font-family: var(--sh-sans); font-size: 15px; font-weight: 700; color: var(--sh-ink); cursor: pointer; }
 .sh-xp-act span { text-decoration: underline; text-underline-offset: 3px; }
 .sh-xp-act:hover { background: #F4F4F4; }

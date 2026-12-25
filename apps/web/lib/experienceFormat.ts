@@ -2,9 +2,6 @@ import type { useTranslations } from 'next-intl'
 import { INTL_LOCALE, type Locale } from '@/i18n/config'
 import { foldText, placeName } from '@/i18n/text'
 import {
-  ageGroupPriceOn,
-  ageRangeText,
-  remainingAges,
   slugifyDestination,
   type CancellationPolicyType,
   type ExperienceCategory,
@@ -23,7 +20,6 @@ import { formatMoney } from '@/lib/boatFormat'
 export type ExperienceText = ReturnType<typeof useTranslations<'experience'>>
 
 export const categoryLabel = (c: ExperienceCategory | null | undefined, t: ExperienceText) => (c ? t(`categories.${c}`) : null)
-export const productTypeLabel = (p: ExperienceProductType | null | undefined, t: ExperienceText) => (p ? t(`productTypes.${p}`) : null)
 export const difficultyLabel = (d: ExperienceDifficultyLevel | null | undefined, t: ExperienceText) => (d ? t(`difficulty.${d}`) : null)
 
 const TICKETS = ['mobile', 'printed', 'both'] as const
@@ -176,13 +172,6 @@ export function fromPrice(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricin
   return prices.length ? Math.min(...prices) : exp.basePrice
 }
 
-export interface Party {
-  adults: number
-  children: number
-  /** Yaş gruplarındaki kişi sayıları, ageGroupsOf sırasıyla. */
-  groups?: number[]
-}
-
 type AgePriced = Pick<ExperienceDTO, 'pricingType' | 'ageGroups' | 'minAge'>
 
 /** Misafire gösterilecek yaş grupları: yalnız kişi başı fiyatta ve en küçük yaşa uyanlar. */
@@ -191,11 +180,6 @@ export function ageGroupsOf(exp: AgePriced): ExperienceAgeGroup[] {
   const from = exp.minAge ?? 0
   return exp.ageGroups.filter(g => g.maxAge === null || g.maxAge >= from).map(g => ({ ...g, minAge: Math.max(g.minAge, from) }))
 }
-
-/** Temel fiyatı ödeyen yaşlar: "13+" ya da "13–64". */
-export const otherAgesText = (exp: AgePriced) => remainingAges(ageGroupsOf(exp), exp.minAge ?? 0).map(ageRangeText).join(', ')
-
-export const partySize = (p: Party) => p.adults + p.children + (p.groups ?? []).reduce((s, n) => s + n, 0)
 
 /** Otelden alış yerleri: "Buluşma noktasının 10 km çevresi · Gümbet, Bitez"; bilgi yoksa null. */
 export function pickupText(exp: Pick<ExperienceDTO, 'pickupZone' | 'pickupAreas'>, t: ExperienceText): string | null {
@@ -211,23 +195,15 @@ export interface Estimate {
   lines: { label: string; amount: number }[]
 }
 
-/** Tahmini tutar: kişi başı fiyatta çocuk indirimi uygulanır, grup fiyatı sabittir. */
-export function estimate(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricingRules' | 'pricingType' | 'childDiscountPercent' | 'ageGroups' | 'minAge' | 'currency'>, party: Party, date: Date | null, t: ExperienceText, locale: Locale): Estimate {
+/** Yaşa göre fiyatı ya da çocuk indirimi olan deneyim; tahmini tutar bunları içermez, talepte yaşlar sorulur. */
+export const hasAgePrices = (exp: AgePriced & Pick<ExperienceDTO, 'childDiscountPercent'>) => exp.pricingType !== 'PER_GROUP' && (!!exp.childDiscountPercent || ageGroupsOf(exp).length > 0)
+
+/** Tahmini tutar: kişi başı fiyatta kişi sayısıyla çarpılır (çocuklar da bir kişidir), grup fiyatı sabittir. */
+export function estimate(exp: Pick<ExperienceDTO, 'basePrice' | 'seasonalPricingRules' | 'pricingType' | 'currency'>, guests: number, date: Date | null, t: ExperienceText, locale: Locale): Estimate {
   const { price, season } = priceOn(exp, date)
   if (exp.pricingType === 'PER_GROUP') return { price, season, total: price, lines: [{ label: t('estimate.group'), amount: price }] }
-  const childPrice = exp.childDiscountPercent ? price * (1 - exp.childDiscountPercent / 100) : price
-  const groups = ageGroupsOf(exp)
-  const lines = [
-    // Yaş grubu olan deneyimde yetişkin sayısı 0 olabilir (örn. yalnız 65+).
-    ...(party.adults > 0 || groups.length === 0 ? [{ label: t('estimate.adults', { count: party.adults, price: money(price, exp.currency, locale) }), amount: price * party.adults }] : []),
-    ...groups.flatMap((g, i) => {
-      const count = party.groups?.[i] ?? 0
-      const each = ageGroupPriceOn(g.price, exp.basePrice, price)
-      return count > 0 ? [{ label: t('estimate.ages', { count, ages: ageRangeText(g), price: each ? money(each, exp.currency, locale) : t('pickup.free') }), amount: each * count }] : []
-    }),
-    ...(party.children > 0 ? [{ label: t('estimate.children', { count: party.children, price: money(childPrice, exp.currency, locale) }), amount: childPrice * party.children }] : []),
-  ]
-  return { price, season, total: lines.reduce((s, l) => s + l.amount, 0), lines }
+  const total = price * guests
+  return { price, season, total, lines: [{ label: t('estimate.people', { count: guests, price: money(price, exp.currency, locale) }), amount: total }] }
 }
 
 /** Liste kartı ve filtreler için ortak model: örnek deneyimden ya da liste öğesinden. */

@@ -1,7 +1,7 @@
 import { useId, type ComponentType, type ReactNode } from 'react'
 
 /**
- * İlan sayfasının "Ücret ve koşullar" ve "Tekne kuralları" satırları için renkli, üç boyutlu görünümlü
+ * İlan ve deneyim sayfalarının koşul ve kural satırları için renkli, üç boyutlu görünümlü
  * çizimler (2026-12-21). Gradyan + parlama + yumuşak gölgeyle kil/render havası verilmiş SVG'ler;
  * hepsi Ahoy'a özgü, 64 px ızgara. Her örnek kendi gradyan kimliklerini üretir (useId), aynı sayfada
  * birden çok kez güvenle kullanılır.
@@ -337,6 +337,148 @@ export const FoodArt: TermsArt = props => {
       <path d="M17 38c1.5-7 6-12 12-14" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".8" />
       <circle cx="32" cy="22" r="3.6" fill={`url(#${p}n)`} />
       <circle cx="31" cy="21" r="1.1" fill="#fff" opacity=".5" />
+    </Frame>
+  )
+}
+
+/* ==========================================================================
+   Deneyim sayfasının "Bilinmesi gerekenler" satırları (2026-12-25)
+   ========================================================================== */
+
+/* ---------- İki kişi: kimler katılabilir ---------- */
+export const PeopleArt: TermsArt = props => {
+  const p = usePrefix()
+  return (
+    <Frame {...props}>
+      <defs>
+        <Grad id={`${p}n`} from="#3F74D6" to="#142C66" />
+        <Grad id={`${p}c`} from="#FF9A7E" to="#D9472E" />
+        <Grad id={`${p}s`} from="#FFE0BF" to="#EDA868" />
+      </defs>
+      <Shadow id={`${p}sh`} rx={21} />
+      <circle cx="43.5" cy="21" r="8" fill={`url(#${p}s)`} />
+      <path d="M29 53c0-12 5.5-19.5 14.5-19.5S58 41 58 49.5c0 2.3-1.7 3.5-4 3.5z" fill={`url(#${p}c)`} />
+      <circle cx="24" cy="18" r="10" fill={`url(#${p}s)`} />
+      <path d="M6 51.5C6 39 13 32 24 32s18 7 18 19.5c0 2.6-1.9 4-4.5 4h-27C7.9 55.5 6 54.1 6 51.5z" fill={`url(#${p}n)`} />
+      <ellipse cx="20.5" cy="14" rx="3.2" ry="2.4" fill="#fff" opacity=".55" />
+      <path d="M11.5 46c1-5.5 4-8.8 8.5-10" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".4" />
+      <path d="M52.5 42c-1.2-2.6-3-4.2-5.5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity=".45" />
+    </Frame>
+  )
+}
+
+/* ---------- Plaj çantası: yanına al ---------- */
+export const BagArt: TermsArt = props => {
+  const p = usePrefix()
+  return (
+    <Frame {...props}>
+      <defs>
+        <Grad id={`${p}b`} from="#FFC66B" to="#E8891A" />
+        <Grad id={`${p}t`} from="#6FD0C3" to="#2E8F86" />
+        <Grad id={`${p}w`} from="#FFFFFF" to="#D5E3F2" vertical />
+      </defs>
+      <Shadow id={`${p}sh`} rx={19} />
+      <path d="M21 27c0-13 4-20 11-20s11 7 11 20" stroke="#142C66" strokeWidth="3.4" strokeLinecap="round" />
+      <rect x="16" y="17" width="15" height="18" rx="5" fill={`url(#${p}t)`} />
+      <path d="M20 21v10" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity=".5" />
+      <rect x="36" y="15" width="10" height="20" rx="3" fill={`url(#${p}w)`} />
+      <rect x="37.5" y="11" width="7" height="6" rx="2" fill="#E0583B" />
+      <path d="M10.5 26h43a3 3 0 0 1 3 3.5l-3.3 21A5.5 5.5 0 0 1 47.8 55H16.2a5.5 5.5 0 0 1-5.4-4.5l-3.3-21a3 3 0 0 1 3-3.5z" fill={`url(#${p}b)`} />
+      <path d="M9 36.5h46M10.4 45h43.2" stroke="#fff" strokeWidth="3" opacity=".5" />
+      <path d="M21 26v5M43 26v5" stroke="#142C66" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M12 29.5l2.4 16" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+    </Frame>
+  )
+}
+
+/* ---------- Yasak işareti: izin verilmeyenler ---------- */
+export const ForbiddenArt: TermsArt = props => {
+  const p = usePrefix()
+  return (
+    <Frame {...props}>
+      <defs>
+        <Grad id={`${p}r`} from="#FF8F72" to="#C93A22" />
+        <Grad id={`${p}w`} from="#FFFFFF" to="#E3EAF4" vertical />
+      </defs>
+      <Shadow id={`${p}sh`} rx={16} />
+      <circle cx="33" cy="32.5" r="23" fill="#9E2A15" />
+      <circle cx="32" cy="30.5" r="23" fill={`url(#${p}r)`} />
+      <circle cx="32" cy="30.5" r="15.5" fill={`url(#${p}w)`} />
+      <rect x="15.5" y="27" width="33" height="7" fill={`url(#${p}r)`} transform="rotate(45 32 30.5)" />
+      <path d="M14 24c2.2-5.8 6.4-9.8 12-11.6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".6" />
+    </Frame>
+  )
+}
+
+/* ---------- Ampul: gitmeden önce ---------- */
+export const BulbArt: TermsArt = props => {
+  const p = usePrefix()
+  return (
+    <Frame {...props}>
+      <defs>
+        <Grad id={`${p}g`} from="#FFE9A6" to="#F2A51F" />
+        <Grad id={`${p}b`} from="#3764C4" to="#142C66" />
+      </defs>
+      <Shadow id={`${p}sh`} rx={12} cy={59} />
+      <path d="M32 6c10.5 0 18 7.6 18 17.3 0 6.2-3 10.3-6.3 14-2 2.2-2.9 4-3.1 6.7H23.4c-.2-2.7-1.1-4.5-3.1-6.7-3.3-3.7-6.3-7.8-6.3-14C14 13.6 21.5 6 32 6z" fill={`url(#${p}g)`} />
+      <path d="M28.5 43V32l-4-5 4 2 3.5-3 3.5 3 4-2-4 5v11" stroke="#B5730C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" opacity=".65" />
+      <path d="M19.5 22c.5-5 3.4-8.7 8-10.3" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" opacity=".8" />
+      <rect x="23" y="44" width="18" height="5" rx="2.5" fill={`url(#${p}b)`} />
+      <rect x="24.5" y="49.5" width="15" height="4.5" rx="2.25" fill={`url(#${p}b)`} />
+      <path d="M28 54.5h8a4 4 0 0 1-8 0z" fill="#0F2150" />
+      <rect x="25.5" y="45.2" width="7" height="1.4" rx=".7" fill="#fff" opacity=".4" />
+    </Frame>
+  )
+}
+
+/* ---------- Form: rezervasyon bilgileri ---------- */
+export const FormArt: TermsArt = props => {
+  const p = usePrefix()
+  return (
+    <Frame {...props}>
+      <defs>
+        <Grad id={`${p}b`} from="#3F74D6" to="#142C66" />
+        <Grad id={`${p}w`} from="#FFFFFF" to="#E3EAF4" vertical />
+        <Grad id={`${p}k`} from="#F2F5F9" to="#A9B6C8" vertical />
+        <Grad id={`${p}t`} from="#6FD0C3" to="#2E8F86" />
+      </defs>
+      <Shadow id={`${p}sh`} rx={18} />
+      <rect x="12" y="9" width="40" height="46" rx="7" fill={`url(#${p}b)`} />
+      <rect x="16.5" y="14.5" width="31" height="36" rx="4" fill={`url(#${p}w)`} />
+      <rect x="23" y="5.5" width="18" height="10" rx="4" fill={`url(#${p}k)`} />
+      <rect x="26" y="7.5" width="8" height="1.6" rx=".8" fill="#fff" opacity=".9" />
+      <circle cx="23.5" cy="25" r="3.2" fill={`url(#${p}t)`} />
+      <circle cx="23.5" cy="34" r="3.2" fill={`url(#${p}t)`} />
+      <circle cx="23.5" cy="43" r="3.2" fill="#C9D4E3" />
+      <g fill="#B4C2D6">
+        <rect x="29.5" y="23.4" width="14" height="3.2" rx="1.6" />
+        <rect x="29.5" y="32.4" width="11" height="3.2" rx="1.6" />
+        <rect x="29.5" y="41.4" width="13" height="3.2" rx="1.6" />
+      </g>
+      <path d="M22 25l1.1 1.2 2-2.3M22 34l1.1 1.2 2-2.3" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+    </Frame>
+  )
+}
+
+/* ---------- Konuşma balonları: rehberlik dili ---------- */
+export const SpeechArt: TermsArt = props => {
+  const p = usePrefix()
+  return (
+    <Frame {...props}>
+      <defs>
+        <Grad id={`${p}b`} from="#4FA3E8" to="#1F4FA8" />
+        <Grad id={`${p}c`} from="#FFC66B" to="#E8891A" />
+      </defs>
+      <Shadow id={`${p}sh`} rx={18} />
+      <path d="M32 9h19a7 7 0 0 1 7 7v12a7 7 0 0 1-7 7h-1v7.5L42.5 35H32a7 7 0 0 1-7-7V16a7 7 0 0 1 7-7z" fill={`url(#${p}c)`} />
+      <path d="M33 12.5h14" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+      <path d="M14 20h23a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H24l-9 8v-8h-1a8 8 0 0 1-8-8V28a8 8 0 0 1 8-8z" fill={`url(#${p}b)`} />
+      <path d="M11 29c.6-2.7 2-4.4 5-4.8" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+      <g fill="#fff">
+        <circle cx="17" cy="34.5" r="2.7" />
+        <circle cx="25.5" cy="34.5" r="2.7" />
+        <circle cx="34" cy="34.5" r="2.7" />
+      </g>
     </Frame>
   )
 }

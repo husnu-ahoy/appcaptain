@@ -739,7 +739,7 @@ export default function ListingDetail({
                 <ul className="sh-ld-cols sh-ld-cols--ico sh-ld-cols--art">
                   {terms.map(({ icon: Icon, art: Art, title, text }) => (
                     <li key={title}>
-                      {Art ? <Art size={56} /> : Icon && <Icon size={28} strokeWidth={1.4} aria-hidden="true" />}
+                      {Art ? <Art size={30} /> : Icon && <Icon size={28} strokeWidth={1.4} aria-hidden="true" />}
                       <div>
                         <b>{title}</b>
                         <p>{text}</p>
@@ -763,7 +763,7 @@ export default function ListingDetail({
                   <ul className="sh-ld-cols sh-ld-cols--ico sh-ld-cols--art">
                     {house.map(({ icon: Icon, art: Art, title, text }) => (
                       <li key={title}>
-                        {Art ? <Art size={56} /> : Icon && <Icon size={28} strokeWidth={1.4} aria-hidden="true" />}
+                        {Art ? <Art size={30} /> : Icon && <Icon size={28} strokeWidth={1.4} aria-hidden="true" />}
                         <div>
                           <b>{title}</b>
                           <p>{text}</p>

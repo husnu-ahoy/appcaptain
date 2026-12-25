@@ -2372,12 +2372,6 @@
       "WORKSHOP_CLASS": "Workshop / Lesson",
       "OTHER": "Other"
     },
-    "productTypes": {
-      "TOUR": "Tour",
-      "ACTIVITY": "Activity",
-      "TRANSFER": "Transfer",
-      "TICKET": "Ticket"
-    },
     "difficulty": {
       "EASY": "Easy",
       "MEDIUM": "Medium",
@@ -2427,9 +2421,7 @@
     },
     "estimate": {
       "group": "Group price",
-      "adults": "{count, plural, one {# adult} other {# adults}} × {price}",
-      "children": "{count, plural, one {# child} other {# children}} × {price}",
-      "ages": "{count, plural, one {# person} other {# people}} (age {ages}) × {price}"
+      "people": "{count, plural, one {# person} other {# people}} × {price}"
     },
     "card": {
       "from": "From",
@@ -2498,31 +2490,19 @@
       "dayPrice": "Price for the day you chose",
       "from": "Starting price",
       "people": "{count, plural, one {# person} other {# people}}",
-      "adults": "{adults, plural, one {# adult} other {# adults}}",
-      "party": "{adults, plural, one {# adult} other {# adults}}, {children, plural, one {# child} other {# children}}",
-      "adult": "Adults",
-      "child": "Children",
-      "ages": "{count, plural, one {# person} other {# people}} (age {ages})",
       "ageRange": "Age {ages}",
       "decrease": "Decrease: {label}",
       "increase": "Increase: {label}",
-      "age": "Age {age} and over",
-      "childDiscount": "{percent}% off",
       "max": "Up to {max, plural, one {# person} other {# people}}",
       "maxMin": "Up to {max} people · runs with at least {min}",
       "chooseDate": "Choose a date",
       "date": "Date",
-      "chooseLanguage": "Choose a language",
-      "language": "Guide’s language",
       "check": "Check availability",
       "guest": "Guests",
       "group": "Group price for up to {count, plural, one {# guest} other {# guests}}",
       "approval": "Approval required",
       "chooseDay": "Choose a day",
       "pickDate": "Choose a date",
-      "start": "Start",
-      "end": "End",
-      "length": "Duration",
       "startTime": "Start time",
       "chooseTime": "Choose a time",
       "pickup": "Hotel pickup",
@@ -2543,16 +2523,18 @@
         "intro": "Hello, I would like to send a booking request for the experience “{title}”.",
         "date": "Date: {date}",
         "people": "People: {who}",
-        "language": "Language: {language}",
         "pickupYes": "Hotel pickup: yes, please",
         "pickupNo": "Hotel pickup: no, thank you",
-        "total": "Estimated total: {amount}"
+        "total": "Estimated total: {amount}",
+        "ages": "Ages of the guests: "
       },
-      "free": "Free"
+      "free": "Free",
+      "dateTime": "Date and time",
+      "chooseDayTime": "Choose day and time",
+      "agesNote": "Include children in the number of guests. The total uses the adult price; we’ll confirm age-based prices with your request."
     },
     "detail": {
       "sampleNote": "This is a <b>sample experience</b>: it shows how the experiences captains add in the Captain Panel will look, and it cannot be booked.",
-      "new": "New experience",
       "share": "Share",
       "shareHeading": "Share this experience",
       "duration": "Duration: {duration}",
@@ -2582,7 +2564,6 @@
       "more": "See more",
       "video": "Watch the video",
       "includes": "What is included",
-      "included": "Included",
       "notIncluded": "Not included",
       "who": "Who can join?",
       "prices": "Prices",
@@ -2608,7 +2589,8 @@
       "hostMonths": "On AhoyBoat for {count, plural, one {# month} other {# months}}",
       "hostNew": "New to AhoyBoat",
       "tierLine": "{when}: {refund}",
-      "fieldKind": "{label} ({kind})"
+      "fieldKind": "{label} ({kind})",
+      "language": "Guide’s language"
     },
     "values": {
       "turkce": "Turkish",

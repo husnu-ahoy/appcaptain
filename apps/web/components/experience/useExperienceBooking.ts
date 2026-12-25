@@ -2,130 +2,45 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
-import { ageGroupPriceOn, ageRangeText, type ExperienceDTO } from '@ahoy/shared'
+import type { ExperienceDTO } from '@ahoy/shared'
 import { SUPPORT } from '@/lib/account'
 import { formatDayMonth, formatLongDate } from '@/lib/boatFormat'
-import {
-  ageGroupsOf,
-  dayFromISO,
-  endTime,
-  estimate,
-  freeCancelUntil,
-  fromPrice,
-  isClock,
-  meetingTimes,
-  money,
-  otherAgesText,
-  panelValue,
-  partySize,
-  startAt,
-  type ExperienceText,
-  type Party,
-} from '@/lib/experienceFormat'
-
-/** Kişi seçicinin bir satırı: tek satırda "Misafir", yaşa göre fiyatta her yaş için bir satır. */
-export interface GuestRow {
-  key: string
-  label: string
-  hint: string
-  value: number
-  min: number
-  canAdd: boolean
-  onChange: (value: number) => void
-}
-
-/** "2 yetişkin, 1 çocuk"; boş yaş grupları yazılmaz. */
-function partyText(exp: ExperienceDTO, p: Party, t: ExperienceText): string {
-  if (exp.pricingType === 'PER_GROUP') return t('booking.people', { count: p.adults + p.children })
-  if (p.groups) {
-    const parts = ageGroupsOf(exp).flatMap((g, i) => (p.groups?.[i] ? [t('booking.ages', { ages: ageRangeText(g), count: p.groups[i] })] : []))
-    return [...(p.adults > 0 ? [t('booking.adults', { adults: p.adults })] : []), ...parts].join(', ')
-  }
-  return p.children > 0 ? t('booking.party', { adults: p.adults, children: p.children }) : t('booking.adults', { adults: p.adults })
-}
+import { dayFromISO, endTime, estimate, freeCancelUntil, fromPrice, hasAgePrices, isClock, meetingTimes, money, startAt } from '@/lib/experienceFormat'
 
 /**
  * Deneyimin rezervasyon durumu. Masaüstündeki kart, telefondaki alt çubuk, seçim penceresi ve
  * "Yakın tarihler" aynı seçimi paylaşır; bu yüzden ExperienceDetail'de tutulur (teknedeki useBookingState gibi).
+ * Tek kişi sayısı vardır, çocuklar da ona dahildir.
  * Deneyimler için çevrimiçi ödeme olmadığından talep WhatsApp destek hattına hazır mesajla gider.
  */
 export function useExperienceBooking(exp: ExperienceDTO, sample: boolean, initialDay: string | null) {
   const t = useTranslations('experience')
   const locale = useLocale()
   const times = meetingTimes(exp.meetingTime)
-  const ageGroups = ageGroupsOf(exp)
   const max = exp.maxParticipants || 20
 
-  const [party, setParty] = useState<Party>({ adults: Math.max(1, Math.min(2, max)), children: 0, ...(ageGroups.length > 0 ? { groups: ageGroups.map(() => 0) } : {}) })
+  const [guests, setGuests] = useState(Math.min(2, max))
   const [date, setDate] = useState<Date | null>(() => (initialDay ? dayFromISO(initialDay) : null))
-  const [language, setLanguage] = useState<string | null>(exp.languages[0] ?? null)
   // Tek saat varsa sorulmaz.
   const [time, setTime] = useState<string | null>(times.length === 1 ? times[0]! : null)
   const [pickup, setPickup] = useState(false)
 
-  const est = estimate(exp, party, date, t, locale)
-  const total = partySize(party)
-  const ends = endTime(time, exp.durationMinutes)
-  const until = date ? freeCancelUntil(exp, startAt(date, time)) : null
-  const guide = language ? panelValue(language, t, locale) : null
+  const est = estimate(exp, guests, date, t, locale)
   const pickupFee = exp.pickupFee ? money(exp.pickupFee, exp.currency, locale) : null
   const ready = !!date && (times.length === 0 || !!time)
+  const agePrices = hasAgePrices(exp)
 
-  /* ---------- kişi satırları ---------- */
-  const perPerson = exp.pricingType !== 'PER_GROUP'
-  const childAllowed = perPerson && !!exp.childDiscountPercent && ageGroups.length === 0
-  const grownUps = party.adults + ageGroups.reduce((n, g, i) => n + (g.minAge >= 18 ? (party.groups?.[i] ?? 0) : 0), 0)
-  const canAdd = total < max
-  const limit = exp.minParticipants > 1 ? t('booking.maxMin', { max, min: exp.minParticipants }) : t('booking.max', { max })
-  const split = ageGroups.length > 0 || childAllowed
-  const guests: GuestRow[] = [
-    {
-      key: 'adults',
-      label: t(split ? 'booking.adult' : 'booking.guest'),
-      hint: ageGroups.length > 0 ? t('booking.ageRange', { ages: otherAgesText(exp) }) : limit,
-      value: party.adults,
-      // En az bir yetişkin kalır; o kişi 65+ gibi bir yaş grubunda da olabilir.
-      min: grownUps > party.adults ? 0 : 1,
-      canAdd,
-      onChange: adults => setParty({ ...party, adults }),
-    },
-    ...ageGroups.map((g, i) => {
-      const value = party.groups?.[i] ?? 0
-      const each = ageGroupPriceOn(g.price, exp.basePrice, est.price)
-      return {
-        key: `${g.minAge}`,
-        label: t('booking.ageRange', { ages: ageRangeText(g) }),
-        hint: each ? money(each, exp.currency, locale) : t('booking.free'),
-        value,
-        min: g.minAge >= 18 && grownUps === value ? 1 : 0,
-        canAdd,
-        onChange: (n: number) => setParty({ ...party, groups: ageGroups.map((_, k) => (k === i ? n : (party.groups?.[k] ?? 0))) }),
-      }
-    }),
-    ...(childAllowed
-      ? [
-          {
-            key: 'children',
-            label: t('booking.child'),
-            hint: [t('booking.childDiscount', { percent: exp.childDiscountPercent ?? 0 }), exp.minAge ? t('booking.age', { age: exp.minAge }) : null].filter(Boolean).join(' · '),
-            value: party.children,
-            min: 0,
-            canAdd,
-            onChange: (children: number) => setParty({ ...party, children }),
-          },
-        ]
-      : []),
-  ]
-
-  /** "29 Ara · 17:00–20:00"; gün seçilmediyse null. */
-  const when = date ? [formatDayMonth(date, locale), time ? `${time}${ends ? `–${ends}` : ''}` : null].filter(Boolean).join(' · ') : null
+  /** "17:00–20:00"; süre bir günü aşıyorsa ya da saat serbest metinse yalnız saat. */
+  const span = (at: string) => [at, endTime(at, exp.durationMinutes)].filter(Boolean).join('–')
+  /** "29 Ara · 17:00–20:00"; saat seçilmediyse "29 Ara · Saat seçin", gün seçilmediyse null. */
+  const when = date ? [formatDayMonth(date, locale), time ? span(time) : times.length > 1 ? t('booking.chooseTime') : null].filter(Boolean).join(' · ') : null
 
   const message = date
     ? [
         t('booking.message.intro', { title: exp.title }),
         t('booking.message.date', { date: `${formatLongDate(date, locale)}${isClock(time) ? `, ${time}` : ''}` }),
-        t('booking.message.people', { who: partyText(exp, party, t) }),
-        guide ? t('booking.message.language', { language: guide }) : null,
+        t('booking.message.people', { who: t('booking.people', { count: guests }) }),
+        agePrices ? t('booking.message.ages') : null,
         exp.pickupOffered ? t(pickup ? 'booking.message.pickupYes' : 'booking.message.pickupNo') : null,
         t('booking.message.total', { amount: money(est.total, exp.currency, locale) }),
         ...[...exp.customerInfoFields].sort((a, b) => a.sortOrder - b.sortOrder).map(f => `${f.label}: `),
@@ -138,25 +53,24 @@ export function useExperienceBooking(exp: ExperienceDTO, sample: boolean, initia
     exp,
     sample,
     times,
+    span,
     date,
     setDate,
     time,
     setTime,
-    /** Tahmini bitiş saati; süre bir günü aşıyorsa ya da saat serbest metinse null. */
-    ends,
-    language,
-    setLanguage,
     pickup,
     setPickup,
     pickupFee,
     guests,
-    total,
+    setGuests,
+    max,
     /** Bu deneyim için gereken en az kişiye ulaşılmadıysa uyarı. */
-    minWarning: exp.minParticipants > 1 && total < exp.minParticipants ? t('booking.min', { count: exp.minParticipants }) : null,
+    minWarning: exp.minParticipants > 1 && guests < exp.minParticipants ? t('booking.min', { count: exp.minParticipants }) : null,
+    agePrices,
     est,
     /** Gün seçilmeden başlangıç fiyatı, seçilince o günün fiyatı. */
     price: date ? est.price : fromPrice(exp),
-    until,
+    until: date ? freeCancelUntil(exp, startAt(date, time)) : null,
     ready,
     when,
     /** Talep adresi; örnek deneyimde ve seçim tamamlanmadan yoktur. */

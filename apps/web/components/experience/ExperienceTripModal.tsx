@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 import { ArrowRight, X } from 'lucide-react'
 import RangeCalendar from '@/components/sh/RangeCalendar'
 import { money } from '@/lib/experienceFormat'
-import { ChoiceFields, GuestStepper, PickupField } from './ExperienceBookingCard'
+import { GuestStepper, PickupField, TimeChoice } from './ExperienceBookingCard'
 import type { ExperienceBooking } from './useExperienceBooking'
 
 /**
@@ -17,7 +17,7 @@ export default function ExperienceTripModal({ booking, onClose }: { booking: Exp
   const t = useTranslations('experience')
   const common = useTranslations('common')
   const locale = useLocale()
-  const { exp, sample, times, date, setDate, guests, total, est, when, href } = booking
+  const { exp, sample, times, date, setDate, guests, max, est, when, href } = booking
   const [tried, setTried] = useState(false)
   const heading = t(times.length > 0 ? 'booking.pickTitle' : 'booking.pickTitleDay')
 
@@ -49,21 +49,20 @@ export default function ExperienceTripModal({ booking, onClose }: { booking: Exp
         </header>
 
         <div className="sh-modal-body">
-          {guests.map(row => (
-            <div key={row.key} className="sh-trip-row">
-              <span>
-                <b>{row.label}</b>
-                <small>{row.hint}</small>
-              </span>
-              <GuestStepper row={row} count />
-            </div>
-          ))}
+          <div className="sh-trip-row">
+            <span>
+              <b>{t('booking.guest')}</b>
+              <small>{exp.minParticipants > 1 ? t('booking.maxMin', { max, min: exp.minParticipants }) : t('booking.max', { max })}</small>
+            </span>
+            <GuestStepper booking={booking} count />
+          </div>
           {booking.minWarning && <p className="sh-trip-min">{booking.minWarning}</p>}
 
-          <p className="sh-trip-label">{when ?? t('booking.chooseDay')}</p>
-          <RangeCalendar single value={{ start: date, end: date }} onChange={range => setDate(range.start)} />
+          {booking.agePrices && <p className="sh-trip-min">{t('booking.agesNote')}</p>}
 
-          <ChoiceFields booking={booking} inline />
+          <p className="sh-trip-label">{when ?? t(times.length > 1 ? 'booking.chooseDayTime' : 'booking.chooseDay')}</p>
+          <RangeCalendar single value={{ start: date, end: date }} onChange={range => setDate(range.start)} />
+          <TimeChoice booking={booking} />
           <PickupField booking={booking} className="sh-bk-guests sh-bk-pickup sh-bk-pickup--box" />
           {!(error && booking.ready) && <p className="sh-trip-min">{t(sample ? 'booking.sampleNote' : 'booking.note')}</p>}
 
@@ -78,7 +77,7 @@ export default function ExperienceTripModal({ booking, onClose }: { booking: Exp
           <span className="sh-modal-foot-info">
             {date ? (
               <>
-                <b>{money(est.total, exp.currency, locale)}</b> · {t('booking.people', { count: total })}
+                <b>{money(est.total, exp.currency, locale)}</b> · {t('booking.people', { count: guests })}
               </>
             ) : (
               t('booking.chooseDate')
