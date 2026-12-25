@@ -5,7 +5,7 @@ import type { BlogPostPage } from '@/lib/blogTypes'
 import { INTL_LOCALE, type Locale } from '@/i18n/config'
 import { localizePath } from '@/i18n/routes'
 import { SITE_URL } from '@/lib/siteLinks'
-import { SUPPORT_EMAIL } from '@/lib/contact'
+import { SOCIAL_LINKS, SUPPORT_EMAIL } from '@/lib/contact'
 import type { useTranslations } from 'next-intl'
 import { inSentence, placeName } from '@/i18n/text'
 import { boatTypeLabel, cleanText, lowestPrice, type BoatText } from '@/lib/boatFormat'
@@ -32,6 +32,7 @@ export function organizationLd(locale: Locale, description: string) {
       logo: `${SITE_URL}/brand/ahoy-boat-primary.png`,
       description,
       email: SUPPORT_EMAIL,
+      sameAs: Object.values(SOCIAL_LINKS),
       areaServed: { '@type': 'Country', name: 'Türkiye' },
       contactPoint: [
         { '@type': 'ContactPoint', contactType: 'customer service', telephone: '+90-850-433-9070', email: SUPPORT_EMAIL, availableLanguage: ['Turkish', 'English'] },
