@@ -7,6 +7,7 @@ import { BookingStatus } from "@ahoy/shared";
 import { parseTyped } from "../../../lib/validate.js";
 import { syncBookingCalendar } from "../../calendar-invites/calendar.service.js";
 import { cancelBookingAsAdmin, refundPayment } from "../finance/payment-transitions.js";
+import { createAuditLog } from "../audit.js";
 import { dateParam, enumParam, pageParams } from "../../../lib/query.js";
 
 const BOOKING_PAYMENT_SELECT = {
@@ -111,7 +112,7 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
         estimateLines: true,
         respondBy: true,
         closedBy: true,
-        reviews: { select: { author: true, rating: true, comment: true, createdAt: true }, orderBy: { createdAt: "asc" } },
+        reviews: { select: { author: true, rating: true, comment: true, createdAt: true, hiddenAt: true }, orderBy: { createdAt: "asc" } },
         createdAt: true,
         updatedAt: true,
         boat: {
@@ -152,5 +153,21 @@ export async function adminReservationsRoutes(app: FastifyInstance) {
     syncBookingCalendar(id);
     await notifyBookingCancelled(id);
     return result;
+  });
+
+  /** Takes the guest's review off the boat's page, or puts it back. */
+  app.patch("/reservations/:id/guest-review", { onRequest: [app.requireAdminPermission("reviews.moderate")] }, async (req) => {
+    const { id } = req.params as { id: string };
+    const { hidden } = parseTyped(z.object({ hidden: z.boolean() }), req.body);
+    const { count } = await prisma.bookingReview.updateMany({ where: { bookingId: id, author: "GUEST" }, data: { hiddenAt: hidden ? new Date() : null } });
+    if (count === 0) throw new HttpError(404, "Yorum bulunamadı.", "NOT_FOUND");
+    await createAuditLog({
+      adminId: req.adminUser!.id,
+      action: hidden ? "REVIEW_HIDDEN" : "REVIEW_RESTORED",
+      targetType: "Booking",
+      targetId: id,
+      ip: req.ip,
+    });
+    return { hidden };
   });
 }

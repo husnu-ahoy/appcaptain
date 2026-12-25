@@ -1,10 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { assertValidGeoFilter, GeoFilterError, type GeoFilter } from "@ahoy/database";
-import { BLOG_CATEGORY_SLUGS, BLOG_LIMITS, isTranslationLocale } from "@ahoy/shared";
+import { BLOG_CATEGORY_SLUGS, BLOG_LIMITS, isClock, isTranslationLocale } from "@ahoy/shared";
 import { HttpError } from "../../lib/errors.js";
 import { parseTyped } from "../../lib/validate.js";
 import * as service from "./services/public.service.js";
+import { listTakenBoats } from "./services/availability.service.js";
 import * as destinationService from "../destinations/destination.service.js";
 import * as blogService from "../blog/blog.service.js";
 
@@ -64,6 +65,22 @@ const blogListQuery = z.object({
   offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
 });
 
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Tarih 2027-01-16 biçiminde olmalı")
+  .refine((v) => new Date(`${v}T00:00:00.000Z`).toJSON()?.slice(0, 10) === v, "Böyle bir gün yok");
+const clock = z.string().refine(isClock, "Saat 14:30 biçiminde olmalı").optional();
+const MAX_SEARCH_DAYS = 60;
+
+/** GET /public/boats/availability: the dates of a search, with hours for a single day. */
+const availabilityQuery = z
+  .object({ start: day, end: day.optional(), from: clock, to: clock })
+  .transform((q) => ({ ...q, end: q.end ?? q.start }))
+  .refine((q) => q.end >= q.start, "Bitiş başlangıçtan önce olamaz")
+  .refine((q) => Date.parse(q.end) - Date.parse(q.start) <= MAX_SEARCH_DAYS * 86_400_000, `En fazla ${MAX_SEARCH_DAYS} gün aranabilir`)
+  .refine((q) => Math.abs(Date.parse(q.start) - Date.now()) <= 800 * 86_400_000, "Bu tarih aranamaz")
+  .transform((q) => (q.start === q.end && q.from && q.to ? q : { start: q.start, end: q.end }));
+
 /**
  * Public (unauthenticated) marketplace endpoints — consumed by apps/web.
  * No auth hooks here on purpose: this plugin must be reachable without any
@@ -99,6 +116,9 @@ export async function publicRoutes(app: FastifyInstance) {
       locale: localeOf(req.query),
     });
   });
+
+  /** Boats that are taken on the searched dates, each with the closest time it is free. */
+  app.get("/boats/availability", async (req) => ({ taken: await listTakenBoats(parseTyped(availabilityQuery, req.query)) }));
 
   /** Published destinations in the admin's order; `?homepage=1` for the homepage lists. */
   app.get("/destinations", async (req) => {

@@ -52,6 +52,8 @@ export * from "./validation/booking";
 
 export * from "./booking-calendar/index";
 export * from "./email-typo";
+export * from "./guest-reviews";
+export * from "./rental-alternatives";
 
 /* Cross-cutting API envelope types. */
 export interface Paginated<T> {

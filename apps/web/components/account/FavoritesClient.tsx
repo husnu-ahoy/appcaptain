@@ -4,14 +4,18 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import Link from '@/i18n/Link'
 import { useEffect, useRef, useState } from 'react'
+import { Check, Columns3 } from 'lucide-react'
 import BoatListCard from '@/components/boats/BoatListCard'
 import { fetchBoats, type PublicBoatSummary } from '@/lib/api'
 import { useFavorites } from '@/lib/favorites'
 import AccountGate, { AccountLoading } from './AccountGate'
 import { FavoritesArt } from './AccountArt'
+import CompareBoats from './CompareBoats'
 
 const PAGE_SIZE = 100 // herkese açık liste uç noktasının üst sınırı
 const MAX_PAGES = 10
+/** Yan yana en fazla bu kadar tekne sığar. */
+const MAX_COMPARE = 3
 
 /** Favori ilanları yayındaki tekneler arasında bulur; liste 100'lük sayfalarla taranır. */
 async function findBoats(ids: string[], locale: Locale): Promise<Map<string, PublicBoatSummary>> {
@@ -34,6 +38,8 @@ export default function FavoritesClient() {
   const cache = useRef(new Map<string, PublicBoatSummary>())
   const searched = useRef(new Set<string>())
   const key = ids.join(',')
+  const [picked, setPicked] = useState<string[]>([])
+  const [comparing, setComparing] = useState(false)
 
   useEffect(() => {
     if (!user) return
@@ -70,13 +76,31 @@ export default function FavoritesClient() {
   }
 
   const hidden = boats ? ids.length - boats.length : 0
+  // Favorilerden çıkarılan tekne seçimden de düşer.
+  const chosen = picked.flatMap(id => boats?.find(b => b.id === id) ?? [])
+  const canCompare = !!boats && boats.length > 1
+  const show = (on: boolean) => {
+    setComparing(on)
+    window.scrollTo({ top: 0 })
+  }
+  const toggle = (id: string) => setPicked(chosen.some(b => b.id === id) ? chosen.filter(b => b.id !== id).map(b => b.id) : [...chosen.map(b => b.id), id])
+
+  if (comparing && chosen.length > 1) {
+    return (
+      <div className="sh-acc-page">
+        <div className="sh-container">
+          <CompareBoats boats={chosen} onBack={() => show(false)} />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="sh-acc-page">
       <div className="sh-container">
         <header className="sh-acc-head">
           <h1>{t('title')}</h1>
-          {boats && boats.length > 0 && <p>{t('count', { count: boats.length })}</p>}
+          {boats && boats.length > 0 && <p>{t('count', { count: boats.length })}{canCompare && ` ${t('compare.hint')}`}</p>}
         </header>
 
         {boats === null ? (
@@ -112,10 +136,32 @@ export default function FavoritesClient() {
         ) : (
           <>
             <div className="sh-bgrid">
-              {boats.map(b => (
-                <BoatListCard key={b.id} boat={b} />
-              ))}
+              {boats.map(b => {
+                const on = chosen.some(c => c.id === b.id)
+                return (
+                  <div key={b.id} className={`sh-cmp-item${on ? ' is-on' : ''}`}>
+                    <BoatListCard boat={b} />
+                    {canCompare && (
+                      <button type="button" className="sh-cmp-pick" aria-pressed={on} disabled={!on && chosen.length >= MAX_COMPARE} onClick={() => toggle(b.id)}>
+                        <i aria-hidden="true">{on && <Check size={14} strokeWidth={3} />}</i>
+                        {t('compare.add')}
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
             </div>
+            {chosen.length > 0 && (
+              <div className="sh-cmp-bar" role="region" aria-label={t('compare.title')}>
+                <p aria-live="polite">{chosen.length < 2 ? t('compare.pickMore') : t('compare.picked', { count: chosen.length })}</p>
+                <button type="button" className="sh-link-btn" onClick={() => setPicked([])}>
+                  {t('compare.clear')}
+                </button>
+                <button type="button" className="sh-btn sh-btn--navy" disabled={chosen.length < 2} onClick={() => show(true)}>
+                  <Columns3 size={18} strokeWidth={2} aria-hidden="true" /> {t('compare.open')}
+                </button>
+              </div>
+            )}
             {hidden > 0 && (
               <p className="sh-fav-note">
                 {t('hidden', { count: hidden })}

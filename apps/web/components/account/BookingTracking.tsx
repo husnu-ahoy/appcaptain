@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Sailboat, Star } from 'lucide-react'
-import type { BookingReviewDTO, BookingTrackingDTO } from '@ahoy/shared'
+import { REVIEW_ASPECTS, type BookingReviewDTO, type BookingTrackingDTO, type ReviewScores } from '@ahoy/shared'
 import Link from '@/i18n/Link'
 import { INTL_LOCALE } from '@/i18n/config'
 import DolphinMascot from '@/components/sh/DolphinMascot'
@@ -34,7 +34,7 @@ export default function BookingTracking({ code }: { code: string }) {
     }
   }, [code])
 
-  const act = async (step: 'accept' | 'cancel' | 'review', body?: { rating: number; comment: string | null }) => {
+  const act = async (step: 'accept' | 'cancel' | 'review', body?: { rating: number; comment: string | null; scores?: ReviewScores }) => {
     setBusy(true)
     setError(null)
     try {
@@ -84,7 +84,7 @@ export default function BookingTracking({ code }: { code: string }) {
   )
 }
 
-type Act = (step: 'accept' | 'cancel' | 'review', body?: { rating: number; comment: string | null }) => Promise<void>
+type Act = (step: 'accept' | 'cancel' | 'review', body?: { rating: number; comment: string | null; scores?: ReviewScores }) => Promise<void>
 interface PartProps {
   b: BookingTrackingDTO
   busy: boolean
@@ -247,6 +247,7 @@ function Stars({ value }: { value: number }) {
 function Reviews({ b, busy, act }: PartProps) {
   const t = useTranslations('bookings')
   const [rating, setRating] = useState(0)
+  const [scores, setScores] = useState<ReviewScores>({})
   const [comment, setComment] = useState('')
   const { canReview, mine, theirs } = b.reviews
   if (!canReview && !mine && !theirs) return null
@@ -259,7 +260,7 @@ function Reviews({ b, busy, act }: PartProps) {
   )
   const send = (e: FormEvent) => {
     e.preventDefault()
-    if (rating) void act('review', { rating, comment: comment.trim() || null })
+    if (rating) void act('review', { rating, comment: comment.trim() || null, scores })
   }
   return (
     <section className="sh-trk-box">
@@ -277,6 +278,25 @@ function Reviews({ b, busy, act }: PartProps) {
               </label>
             ))}
           </fieldset>
+          {rating > 0 && (
+            <div className="sh-trk-aspects">
+              <p>{t('track.review.aspects')}</p>
+              {REVIEW_ASPECTS.map(key => (
+                <fieldset key={key}>
+                  <legend>{t(`track.review.aspect.${key}`)}</legend>
+                  <div className="sh-trk-rate">
+                    {[1, 2, 3, 4, 5].map(n => (
+                      <label key={n} className={n <= (scores[key] ?? 0) ? 'is-on' : ''}>
+                        <input type="radio" name={key} value={n} checked={scores[key] === n} onChange={() => setScores({ ...scores, [key]: n })} className="sr-only" />
+                        <Star size={24} strokeWidth={1.5} aria-hidden="true" />
+                        <span className="sr-only">{t('track.review.of5', { rating: n })}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          )}
           <label className="sh-co-field">
             <span className="sr-only">{t('track.review.comment')}</span>
             <textarea value={comment} maxLength={1000} onChange={e => setComment(e.target.value)} placeholder={t('track.review.comment')} />

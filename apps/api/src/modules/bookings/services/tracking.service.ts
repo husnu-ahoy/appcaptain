@@ -6,6 +6,7 @@ import {
   type BookingDTO,
   type BookingReviewDTO,
   type BookingReviewsDTO,
+  type ReviewScores,
   type BookingTrackingDTO,
 } from "@ahoy/shared";
 import type { BookingReviewRow, ReviewAuthor } from "@ahoy/database";
@@ -112,10 +113,14 @@ export async function trackingView(booking: BookingDTO): Promise<BookingTracking
   };
 }
 
-export async function addReview(booking: BookingDTO, side: ReviewAuthor, input: { rating: number; comment?: string | null }) {
+export async function addReview(booking: BookingDTO, side: ReviewAuthor, input: { rating: number; comment?: string | null; scores?: ReviewScores | null }) {
   const reviews = reviewsFor(side, booking, await bookingRepository.listReviews([booking.id]));
   if (reviews.mine) throw conflict("Bu tur için zaten değerlendirme yaptın");
   if (!reviews.canReview) throw conflict("Değerlendirme yalnız tamamlanan turdan sonraki 30 gün içinde yapılabilir");
-  const added = await bookingRepository.addReview(booking.id, side, { rating: input.rating, comment: input.comment?.trim() || null });
+  const added = await bookingRepository.addReview(booking.id, side, {
+    rating: input.rating,
+    comment: input.comment?.trim() || null,
+    ...(input.scores && Object.keys(input.scores).length > 0 ? { scores: input.scores } : {}),
+  });
   if (!added) throw conflict("Bu tur için zaten değerlendirme yaptın");
 }

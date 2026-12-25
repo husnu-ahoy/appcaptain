@@ -606,7 +606,7 @@ export const api = {
         estimateLines: { label: string; amount: number }[] | null;
         respondBy: string | null;
         closedBy: string | null;
-        reviews: { author: "GUEST" | "CAPTAIN"; rating: number; comment: string | null; createdAt: string }[];
+        reviews: { author: "GUEST" | "CAPTAIN"; rating: number; comment: string | null; createdAt: string; hiddenAt: string | null }[];
         createdAt: string;
         updatedAt: string;
         boat: {
@@ -1028,6 +1028,9 @@ export const api = {
       `/admin/reviews/${id}/visibility`,
       { method: "PATCH", body: { hidden } }
     ),
+  /** The guest's review of a booking, on the boat's page of the website. */
+  setGuestReviewVisibility: (bookingId: string, hidden: boolean) =>
+    request<{ hidden: boolean }>(`/admin/reservations/${bookingId}/guest-review`, { method: "PATCH", body: { hidden } }),
   deleteReview: (id: string) =>
     request<{ deleted: boolean }>(`/admin/reviews/${id}`, { method: "DELETE" }),
   clearReviewReport: (id: string) =>

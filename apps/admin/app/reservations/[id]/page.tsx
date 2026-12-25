@@ -8,7 +8,7 @@ import { api } from "../../../lib/api";
 import { useAdminCan } from "../../../lib/admin-role";
 import { bookingDay, bookingStatus, dateTr, moneyTr, PAYMENT_METHOD_LABELS, paymentStatus, RENTAL_TYPE_LABELS } from "../../../lib/labels";
 import { useLoad } from "../../../lib/use-list";
-import { CancelBookingButton, PaymentActions } from "../../../components/BookingActions";
+import { CancelBookingButton, GuestReviewVisibility, PaymentActions } from "../../../components/BookingActions";
 
 const CLOSED_BY: Record<string, string> = { GUEST: "Misafir", CAPTAIN: "Kaptan", ADMIN: "AhoyBoat ekibi" };
 
@@ -125,6 +125,7 @@ export default function ReservationDetailPage() {
             {b.reviews.map((r) => (
               <Row key={r.author} label={r.author === "GUEST" ? "Misafir" : "Kaptan"}>
                 {r.rating}/5{r.comment ? ` · ${r.comment}` : ""}
+                {r.author === "GUEST" ? <GuestReviewVisibility bookingId={b.id} hidden={!!r.hiddenAt} onChanged={reload} /> : null}
               </Row>
             ))}
           </Box>

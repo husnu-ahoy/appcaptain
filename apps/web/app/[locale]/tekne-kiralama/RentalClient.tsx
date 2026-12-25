@@ -29,7 +29,9 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { fetchBoatsInArea, type PublicBoatSummary } from '@/lib/api'
+import type { RentalSearch } from '@ahoy/shared'
+import { fetchBoatsInArea, fetchTakenBoats, type PublicBoatSummary } from '@/lib/api'
+import { alternativeText, centerOf, nearbyBoats, nearbyText, searchQuery } from '@/lib/alternatives'
 import { useGoogleMapsAuthFailed } from '@ahoy/ui/places'
 import MapErrorBoundary from '@/components/map/MapErrorBoundary'
 import MapsProvider, { hasGoogleMaps } from '@/components/map/MapsProvider'
@@ -168,6 +170,36 @@ function readDates(start?: string, end?: string): TripDates {
   return { start: s, end: e && e >= s ? e : null }
 }
 
+interface Suggestion {
+  boat: PublicBoatSummary
+  query?: string
+  mark: { kind: 'time' | 'place'; text: string }
+}
+const SUGGESTION_PREVIEW = 6
+
+/** Sonuçların altındaki işaretli öneriler: başka zamanda boş ya da yakında olan tekneler. */
+function Suggestions({ title, text, items }: { title: string; text: string; items: Suggestion[] }) {
+  const t = useTranslations('rental')
+  const [all, setAll] = useState(false)
+  if (items.length === 0) return null
+  return (
+    <section className="sh-rl-more">
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div className="sh-bgrid sh-bgrid--rl">
+        {(all ? items : items.slice(0, SUGGESTION_PREVIEW)).map(({ boat, query, mark }) => (
+          <BoatListCard key={boat.id} boat={boat} query={query} mark={mark} />
+        ))}
+      </div>
+      {items.length > SUGGESTION_PREVIEW && !all && (
+        <button type="button" className="sh-ld-outline" onClick={() => setAll(true)}>
+          {t('showMore', { count: items.length - SUGGESTION_PREVIEW })}
+        </button>
+      )}
+    </section>
+  )
+}
+
 export default function RentalClient({
   boats,
   initialCity,
@@ -271,7 +303,7 @@ export default function RentalClient({
     types: initialType ? initialType.split(',').filter(Boolean) : [],
     models: initialModel ? initialModel.split(',').filter(Boolean) : [],
   }))
-  // Tarihler tekneleri süzmez (liste müsaitlik bilgisi taşımaz); ilan sayfasına taşınır ve orada müsaitlik görülür.
+  // Seçilen tarihte dolu tekneler listeden ayrılır (aşağıda `taken`); tarih ilan sayfasına da taşınır.
   const [dates, setDates] = useState<TripDates>(() => readDates(initialStart, initialEnd))
   // Saatler tek günlük (saatlik) aramaya aittir; tarih çok günlüğe çevrilirse bırakılır.
   const times = dates.start && (!dates.end || dates.end.getTime() === dates.start.getTime()) ? initialTimes : null
@@ -282,6 +314,27 @@ export default function RentalClient({
         ...(times ? { from: times.from, to: times.to } : {}),
       }).toString()
     : undefined
+  /** Seçilen tarihte dolu tekneler ve boş oldukları en yakın zaman. null: tarih yok ya da müsaitlik okunamadı. */
+  const [taken, setTaken] = useState<{ search: RentalSearch; boats: Map<string, RentalSearch | null> } | null>(null)
+  const [checking, setChecking] = useState(false)
+  useEffect(() => {
+    if (!dateQuery) {
+      setTaken(null)
+      setChecking(false)
+      return
+    }
+    const q = new URLSearchParams(dateQuery)
+    const start = q.get('start')!
+    const search = { start, end: q.get('end') ?? start, from: q.get('from'), to: q.get('to') }
+    const controller = new AbortController()
+    setChecking(true)
+    fetchTakenBoats(search, controller.signal)
+      .then(boats => setTaken({ search, boats }))
+      // Okunamazsa liste eskisi gibi süzülmeden kalır; müsaitlik ilan sayfasında görülür.
+      .catch(() => !controller.signal.aborted && setTaken(null))
+      .finally(() => !controller.signal.aborted && setChecking(false))
+    return () => controller.abort()
+  }, [dateQuery])
   const [sort, setSort] = useState<Sort>('recommended')
   const [drawer, setDrawer] = useState(false)
   /** Pazaryeri başlığındaki seçim pencereleri (ana liste, tekne tipi ve konum sayfaları). */
@@ -363,11 +416,10 @@ export default function RentalClient({
   const hasPower = source.some(b => b.enginePowerHp != null)
   const hasLength = source.some(b => b.length != null)
 
-  const filtered = useMemo(() => {
-    const list = source.filter(b => {
+  /** Yer ve tarih dışındaki bütün filtreler. */
+  const passes = useCallback(
+    (b: PublicBoatSummary) => {
       const price = lowestPrice(b.pricing)?.price
-      // İl araması ("İstanbul", "Muğla") o ildeki ilçe/beldeleri de kapsar (lib/places).
-      if (f.city && !placeMatches(b.city, f.city)) return false
       if (f.types.length && !f.types.includes(b.boatType?.key ?? '')) return false
       if (f.models.length && !b.listingModels.some(m => f.models.includes(m.key))) return false
       if (!inRange(price, f.price, bounds.price)) return false
@@ -381,7 +433,13 @@ export default function RentalClient({
       if (!inRange(b.length, f.length, bounds.length)) return false
       if (!inRange(b.enginePowerHp, f.power, bounds.power)) return false
       return true
-    })
+    },
+    [f, bounds],
+  )
+
+  const matching = useMemo(() => {
+    // İl araması ("İstanbul", "Muğla") o ildeki ilçe/beldeleri de kapsar (lib/places).
+    const list = source.filter(b => (!f.city || placeMatches(b.city, f.city)) && passes(b))
     const price = (b: PublicBoatSummary) => lowestPrice(b.pricing)?.price ?? Number.POSITIVE_INFINITY
     const sorted = (() => {
       switch (sort) {
@@ -399,7 +457,29 @@ export default function RentalClient({
     })()
     // Örnek ilanlar her sıralamada gerçek teknelerin arkasında kalır.
     return [...sorted].sort((a, b) => Number(!!a.isSample) - Number(!!b.isSample))
-  }, [source, f, bounds, sort])
+  }, [source, f.city, passes, sort])
+
+  const filtered = useMemo(() => (taken ? matching.filter(b => !taken.boats.has(b.id)) : matching), [matching, taken])
+  /** Aramaya uyan ama o tarihte dolu tekneler, boş oldukları en yakın zamanla. */
+  const otherTimes = useMemo(
+    () =>
+      taken
+        ? matching.flatMap(boat => {
+            const alternative = taken.boats.get(boat.id)
+            return alternative ? [{ boat, alternative }] : []
+          })
+        : [],
+    [matching, taken],
+  )
+  /** Aranan yerde sonuç yoksa: çevresinde, aynı tarihte boş olan ve diğer filtrelere uyan tekneler. */
+  const nearby = useMemo(() => {
+    if (filtered.length > 0 || (!area && !f.city)) return []
+    const center = area
+      ? { lat: (area.bbox[1] + area.bbox[3]) / 2, lng: (area.bbox[0] + area.bbox[2]) / 2 }
+      : centerOf(boats.filter(b => placeMatches(b.city, f.city)))
+    const here = new Set(matching.map(b => b.id))
+    return nearbyBoats(boats.filter(b => !here.has(b.id) && !taken?.boats.has(b.id) && passes(b)), center, area?.label ?? f.city)
+  }, [filtered, matching, taken, boats, area, f.city, passes])
 
   // Örnek ilanlar "tekne" diye sayılmaz; ayrıca belirtilir.
   const sampleCount = filtered.filter(b => b.isSample).length
@@ -525,7 +605,7 @@ export default function RentalClient({
     setPick(null)
     requestAnimationFrame(() => document.getElementById('rl-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
-  const countLine = searching ? t('searching') : countText('boats')
+  const countLine = searching || checking ? t('searching') : countText('boats')
 
   const market = (
     <header className="sh-mk-head">
@@ -550,7 +630,7 @@ export default function RentalClient({
         </button>
       </h1>
       <p className="sh-mk-count" aria-live="polite">
-        {searching || filtered.length === 0 ? countLine : t.rich('availableLine', { line: countLine, b: text => <b>{text}</b> })}
+        {searching || checking || filtered.length === 0 ? countLine : t.rich('availableLine', { line: countLine, b: text => <b>{text}</b> })}
         {chips.length > 0 && (
           <button type="button" className="sh-mk-clear" onClick={reset}>
             {t('clearFilters')}
@@ -709,11 +789,11 @@ export default function RentalClient({
             <div className="sh-rl-bar">
               <div className="sh-rl-bar-text">
                 <h2 className="sh-rl-count" id="rl-count" aria-live="polite">
-                  {searching ? t('searching') : countText('available')}
+                  {searching || checking ? t('searching') : countText('available')}
                 </h2>
                 <p className="sh-rl-note">
                   {dates.start
-                    ? t('noteDates')
+                    ? t(taken ? 'noteFree' : 'noteDates')
                     : t('notePrices')}
                 </p>
               </div>
@@ -784,24 +864,26 @@ export default function RentalClient({
             )}
 
             {filtered.length > 0 ? (
-              <div className={`sh-bgrid sh-bgrid--rl${searching ? ' is-busy' : ''}`}>
+              <div className={`sh-bgrid sh-bgrid--rl${searching || checking ? ' is-busy' : ''}`}>
                 {filtered.map(b => (
                   <BoatListCard key={b.id} boat={b} query={dateQuery} onHover={mapVisible ? setActiveId : undefined} active={mapVisible && activeId === b.id} />
                 ))}
               </div>
-            ) : searching ? (
+            ) : searching || checking ? (
               <div className="sh-empty sh-empty--wait" role="status">
                 <DolphinMascot mood="search" className="sh-empty-mascot" />
-                <h3>{t('searchingArea')}</h3>
+                <h3>{t(searching ? 'searchingArea' : 'searching')}</h3>
               </div>
             ) : (
               <div className="sh-empty">
                 <DolphinMascot mood="sad" className="sh-empty-mascot" />
                 <h3>{placeText ? t('emptyPlace', { place: placeText }) : t('empty')}</h3>
                 <p>
-                  {area && source.length === 0
-                    ? t('emptyArea')
-                    : t('emptyFilters')}
+                  {taken && matching.length > 0
+                    ? t('emptyDates')
+                    : area && source.length === 0
+                      ? t('emptyArea')
+                      : t('emptyFilters')}
                 </p>
                 {chips.length > 0 && (
                   <button type="button" className="sh-btn sh-btn--navy" onClick={reset}>
@@ -809,6 +891,25 @@ export default function RentalClient({
                   </button>
                 )}
               </div>
+            )}
+
+            {!searching && !checking && (
+              <>
+                <Suggestions
+                  title={t('otherTimes')}
+                  text={t('otherTimesText')}
+                  items={otherTimes.map(({ boat, alternative }) => ({
+                    boat,
+                    query: searchQuery(alternative),
+                    mark: { kind: 'time', text: alternativeText(taken!.search, alternative, boatT, locale) },
+                  }))}
+                />
+                <Suggestions
+                  title={t(taken ? 'nearbyFree' : 'nearby')}
+                  text={t('nearbyText')}
+                  items={nearby.map(n => ({ boat: n.boat, query: dateQuery, mark: { kind: 'place', text: nearbyText(n, boatT, locale) } }))}
+                />
+              </>
             )}
           </section>
 

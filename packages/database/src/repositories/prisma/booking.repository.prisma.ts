@@ -1,5 +1,5 @@
 import type { BookingListQuery } from "@ahoy/shared";
-import { BOOKING_ANSWER_HOURS, BookingStatus, rentalsOverlap, type RentalTimes } from "@ahoy/shared";
+import { BOOKING_ANSWER_HOURS, BookingStatus, REVIEW_WINDOW_DAYS, rentalsOverlap, type RentalTimes, type ReviewScores } from "@ahoy/shared";
 import { Prisma } from "../../client.js";
 import { prisma } from "../../client.js";
 import type {
@@ -272,7 +272,7 @@ export class PrismaBookingRepository implements BookingRepository {
     return count > 0;
   }
 
-  async addReview(bookingId: string, author: ReviewAuthor, input: { rating: number; comment: string | null }) {
+  async addReview(bookingId: string, author: ReviewAuthor, input: { rating: number; comment: string | null; scores?: ReviewScores }) {
     const { count } = await prisma.bookingReview.createMany({ data: { bookingId, author, ...input }, skipDuplicates: true });
     return count > 0;
   }
@@ -282,6 +282,51 @@ export class PrismaBookingRepository implements BookingRepository {
       where: { bookingId: { in: bookingIds } },
       select: { bookingId: true, author: true, rating: true, comment: true, createdAt: true },
     });
+  }
+
+  async listPublicReviews(boatIds: string[] | undefined, now: Date) {
+    const rows = await prisma.bookingReview.findMany({
+      where: {
+        author: "GUEST",
+        hiddenAt: null,
+        booking: {
+          ...(boatIds ? { boatId: { in: boatIds } } : {}),
+          // The captain may read it only then (reviewsFor), so the website waits as long.
+          OR: [
+            { reviews: { some: { author: "CAPTAIN" } } },
+            { completedAt: { lte: new Date(now.getTime() - REVIEW_WINDOW_DAYS * DAY_MS) } },
+          ],
+        },
+      },
+      select: { id: true, rating: true, comment: true, scores: true, createdAt: true, booking: { select: { boatId: true, guestName: true, guestCount: true, rentalType: true } } },
+      orderBy: { createdAt: "desc" },
+    });
+    return rows.map(({ booking, ...review }) => ({ ...review, ...booking }));
+  }
+
+  async listTaken(from: Date, to: Date) {
+    const near = { startDate: { lte: new Date(to.getTime() + DAY_MS) }, endDate: { gte: new Date(from.getTime() - DAY_MS) }, boat: { status: "ACTIVE" as const } };
+    const [bookings, blocks, mocks] = await Promise.all([
+      prisma.booking.findMany({ where: { AND: [near, holding(new Date())] }, select: { boatId: true, ...TIMES } }),
+      prisma.calendarBlock.findMany({
+        where: near,
+        select: { boatId: true, model: true, startDate: true, endDate: true, startTime: true, endTime: true },
+      }),
+      prisma.calendarMockReservation.findMany({
+        where: { startDate: near.startDate, endDate: near.endDate },
+        select: { boatId: true, startDate: true, endDate: true },
+      }),
+    ]);
+    const taken = new Map<string, RentalTimes[]>();
+    const add = (boatId: string, times: RentalTimes) => {
+      const list = taken.get(boatId);
+      if (list) list.push(times);
+      else taken.set(boatId, [times]);
+    };
+    for (const b of bookings) add(b.boatId, bookingTimes(b));
+    for (const b of blocks) add(b.boatId, blockTimes(b));
+    for (const { boatId, ...m } of mocks) add(boatId, m);
+    return taken;
   }
 
   async rejectIfOpen(id: string, rejectionNote?: string | null): Promise<RejectBookingResult> {

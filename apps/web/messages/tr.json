@@ -978,7 +978,8 @@
       "noPrice": "Fiyat için iletişime geçin",
       "cashback": "%10’a varan cashback",
       "cashbackSignIn": "Cashback için giriş yap",
-      "signInReason": "Favorilerini kaydetmek ve %10’a varan cashback kazanmak için giriş yap."
+      "signInReason": "Favorilerini kaydetmek ve %10’a varan cashback kazanmak için giriş yap.",
+      "guestFavorite": "Misafirlerin favorisi"
     },
     "offerNames": {
       "klasik-yemek-menu": "Klasik Yemek Menü",
@@ -1016,6 +1017,16 @@
       "bogazda-lazer-gosterisi": "Boğazda Lazer Gösterisi",
       "volkanli-karsilama-seremonisi": "Volkanlı Karşılama Seremonisi",
       "fotograf-ve-video-cekimi": "Fotoğraf ve Video Çekimi"
+    },
+    "free": {
+      "sameDay": "Aynı gün {from}–{to} müsait",
+      "nextDay": "Ertesi gün müsait · {when}",
+      "previousDay": "Bir gün önce müsait · {when}",
+      "nextWeek": "Bir hafta sonra müsait · {when}",
+      "previousWeek": "Bir hafta önce müsait · {when}",
+      "on": "{when} müsait",
+      "away": "{km} km uzakta",
+      "nearby": "Yakında"
     }
   },
   "share": {
@@ -1187,7 +1198,15 @@
       "allTypes": "Tüm tekne tipleri",
       "previewDraft": "Önizleme: bu sayfa henüz taslak. Bağlantı bir saat geçerli; arama motorları bu görünümü görmez.",
       "previewLive": "Önizleme: bu sayfa yayında. Bağlantı bir saat geçerli; arama motorları bu görünümü görmez."
-    }
+    },
+    "noteFree": "Yalnız seçtiğin tarihte müsait tekneler listelenir.",
+    "emptyDates": "Aradığın tekneler bu tarihte dolu. Aşağıda boş oldukları en yakın zamanları bulabilirsin.",
+    "otherTimes": "Başka zamanda müsait",
+    "otherTimesText": "Bu tekneler seçtiğin tarihte dolu; yanlarında en yakın boş zamanları yazıyor.",
+    "nearby": "Yakındaki tekneler",
+    "nearbyFree": "Yakında, aynı tarihte müsait",
+    "nearbyText": "Aradığın yerin çevresinden kalkan tekneler.",
+    "showMore": "{count} tekne daha göster"
   },
   "listing": {
     "meta": {
@@ -1203,7 +1222,8 @@
       "specs": "Özellikler",
       "availability": "Müsaitlik",
       "location": "Konum",
-      "info": "Bilinmesi gerekenler"
+      "info": "Bilinmesi gerekenler",
+      "reviews": "Yorumlar"
     },
     "ref": "İlan no: <b>{ref}</b>",
     "share": "Paylaş",
@@ -1250,7 +1270,8 @@
       "paid": "Ücretli",
       "paidPrice": "Ücretli · {price}",
       "other": "Ek hizmetler",
-      "showAll": "{count} hizmetin tümünü göster"
+      "showAll": "{count} hizmetin tümünü göster",
+      "search": "Hizmetlerde ara"
     },
     "extraUnits": {
       "PER_BOOKING": "rezervasyon başı",
@@ -1306,11 +1327,13 @@
       "missing": "Yok: ",
       "showAll": "{count} imkanın tümünü göster",
       "missingTitle": "Mevcut olmayan imkanlar",
-      "safety": "Kaptan bu ekipmanı belirtmedi. Sorun varsa kaptana mesaj gönderebilirsin."
+      "safety": "Kaptan bu ekipmanı belirtmedi. Sorun varsa kaptana mesaj gönderebilirsin.",
+      "search": "İmkanlarda ara"
     },
     "specs": {
       "title": "İlan özellikleri",
-      "showAll": "+{count} özelliğin tümünü göster"
+      "showAll": "+{count} özelliğin tümünü göster",
+      "search": "Özelliklerde ara"
     },
     "availability": {
       "hourly": "{date} · saatleri rezervasyon kartından seçebilirsin",
@@ -1336,7 +1359,8 @@
     },
     "similar": {
       "title": "Benzer tekneler",
-      "all": "Tüm tekneleri gör"
+      "all": "Tüm tekneleri gör",
+      "free": "{when} için yakında müsait tekneler"
     },
     "signIn": {
       "message": "{name} kaptana mesaj göndermek için giriş yap ya da ücretsiz hesap oluştur.",
@@ -1398,6 +1422,58 @@
       "near": "{place} yakınındaki tekne kiralama noktaları",
       "nearby": "Yakındaki tekne kiralama noktaları",
       "types": "{where} tekne tipleri ve kiralama seçenekleri"
+    },
+    "reviews": {
+      "title": "Misafir yorumları",
+      "count": "{count} değerlendirme",
+      "favoriteName": "Misafirlerin favorisi",
+      "favoriteText": "Turunu tamamlayan misafirlerin en yüksek puan verdiği teknelerden.",
+      "of5": "5 üzerinden {rating}",
+      "starCount": "{stars} yıldız: {count} değerlendirme",
+      "topicsTitle": "Yorumlarda öne çıkanlar",
+      "more": "Devamını oku",
+      "showAll": "{count} yorumun tümünü göster",
+      "guests": "{count} kişilik grup",
+      "how": "Değerlendirmeler nasıl işliyor?",
+      "howText": "Yalnız AhoyBoat üzerinden turunu tamamlayan misafirler, turdan sonraki 30 gün içinde değerlendirme yapabilir. Değerlendirme, kaptan da kendi değerlendirmesini yazınca ya da 30 gün dolunca yayınlanır. Kurallara uymayan yorumları kaldırabiliriz. En az 5 değerlendirmesi ve 4,8 ortalaması olan tekneler “Misafirlerin favorisi” rozetini alır.",
+      "rental": {
+        "HOURLY": "Saatlik kiralama",
+        "DAILY": "Günlük kiralama",
+        "WEEKLY": "Haftalık kiralama",
+        "STAY": "Konaklamalı kiralama"
+      },
+      "topic": {
+        "captain": "Kaptan",
+        "route": "Rota",
+        "cleanliness": "Temizlik",
+        "comfort": "Konfor",
+        "view": "Manzara",
+        "food": "Yemek ve ikram",
+        "swimming": "Yüzme",
+        "music": "Müzik",
+        "family": "Aile",
+        "celebration": "Kutlama"
+      },
+      "aspect": {
+        "cleanliness": "Temizlik",
+        "accuracy": "İlana uygunluk",
+        "boarding": "Biniş",
+        "communication": "İletişim",
+        "location": "Konum",
+        "value": "Fiyat/kalite"
+      },
+      "distribution": "Puan dağılımı",
+      "details": "Ayrıntılı puanlar"
+    },
+    "missed": {
+      "title": "Bu tekne {when} için müsait değil",
+      "text": "Boş olduğu en yakın zamanlar:",
+      "none": "Yakın tarihlerde de boş zamanı görünmüyor. Takvimden başka bir tarih seçebilirsin.",
+      "nearby": "Aynı tarihte müsait yakındaki tekneleri gör"
+    },
+    "sheet": {
+      "none": "“{query}” için sonuç yok.",
+      "clear": "Aramayı temizle"
     }
   },
   "listingFaq": {
@@ -1960,14 +2036,23 @@
       "review": {
         "title": "Turun nasıldı?",
         "titleDone": "Değerlendirmeler",
-        "text": "Kaptanını ve tekneyi puanla. Kaptan yazdıklarını ancak kendi değerlendirmesini yaptıktan ya da 30 günlük süre bittikten sonra görür.",
+        "text": "Kaptanını ve tekneyi puanla. Puanın ve yorumun; ilk adın, grup sayın ve kiralama türünle birlikte teknenin sayfasında yayınlanır. Kaptan yazdıklarını ancak kendi değerlendirmesini yaptıktan ya da 30 günlük süre bittikten sonra görür.",
         "choose": "Puanın",
         "of5": "5 üzerinden {rating}",
         "comment": "İstersen birkaç cümle yaz",
         "send": "Değerlendirmeyi gönder",
         "mine": "Senin değerlendirmen",
         "theirs": "Kaptanın değerlendirmesi",
-        "waiting": "Kaptanın değerlendirmesi, o da yazdığında burada görünür."
+        "waiting": "Kaptanın değerlendirmesi, o da yazdığında burada görünür.",
+        "aspects": "İstersen ayrı ayrı da puanla",
+        "aspect": {
+          "cleanliness": "Temizlik",
+          "accuracy": "İlana uygunluk",
+          "boarding": "Biniş",
+          "communication": "İletişim",
+          "location": "Konum",
+          "value": "Fiyat/kalite"
+        }
       },
       "cancel": {
         "request": "Talebimi iptal et",
@@ -2180,7 +2265,38 @@
     "emptyTitle": "Henüz favori teknen yok",
     "emptyText": "Beğendiğin teknelerde kalbe dokun; hepsini burada, her cihazından görürsün.",
     "explore": "Tekneleri keşfet",
-    "hidden": "{count} favori teknen şu an yayında olmadığı için listede görünmüyor."
+    "hidden": "{count} favori teknen şu an yayında olmadığı için listede görünmüyor.",
+    "compare": {
+      "hint": "İki ya da üçünü seçip yan yana karşılaştırabilirsin.",
+      "add": "Karşılaştır",
+      "pickMore": "Karşılaştırmak için bir tekne daha seç",
+      "picked": "{count} tekne seçtin",
+      "clear": "Vazgeç",
+      "open": "Karşılaştır",
+      "title": "Tekneleri karşılaştır",
+      "back": "Favorilere dön",
+      "price": "Fiyat",
+      "guests": "Kişi sayısı",
+      "rating": "Misafir puanı",
+      "noRating": "Henüz yorum yok",
+      "type": "Tekne tipi",
+      "place": "Konum",
+      "length": "Uzunluk",
+      "cabins": "Kabin",
+      "crewLabel": "Mürettebat",
+      "crew": "{count} kişi",
+      "crewIncluded": "{count} kişi, fiyata dahil",
+      "fuel": "Yakıt",
+      "fuelAsk": "Kaptanla netleştirilir",
+      "cancellation": "İptal",
+      "included": "Fiyata dahil olanlar",
+      "loading": "Yükleniyor…",
+      "nothingIncluded": "Kaptanlar fiyata dahil olanları henüz belirtmemiş.",
+      "unknown": "Belirtilmemiş",
+      "yes": "Var",
+      "no": "Yok",
+      "showAll": "{count} maddenin tümünü göster"
+    }
   },
   "experience": {
     "metaTitle": "Deneyimler — AhoyBoat",

@@ -37,6 +37,7 @@ for (const migration of [
   "20261219120100_booking_overlap_guard",
   "20261222180000_security_constraints_indexes",
   "20261225090000_booking_flow",
+  "20261227090000_review_visibility",
 ]) {
   execute(`prisma/migrations/${migration}/migration.sql`);
 }

@@ -3,8 +3,7 @@
 import Link from '@/i18n/Link'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
-import { Heart, MessageCircleMore, Navigation, Share, Star, X } from 'lucide-react'
+import { Heart, MessageCircleMore, Navigation, Share, Star } from 'lucide-react'
 import {
   Anchor,
   CalendarCheck,
@@ -43,7 +42,8 @@ import {
   isSampleListing,
   type SerializedBoatDTO,
 } from '@ahoy/shared'
-import type { PublicBoatDetail, PublicBoatSummary } from '@/lib/api'
+import { fetchBoatsNear, fetchTakenBoats, type PublicBoatDetail, type PublicBoatSummary } from '@/lib/api'
+import { NEARBY_KM, alternativeText, nearbyBoats, nearbyText, searchQuery, searchText } from '@/lib/alternatives'
 import BoatListCard from '@/components/boats/BoatListCard'
 import AuthModal from '@/components/auth/AuthModal'
 import ShareModal from '@/components/sh/ShareModal'
@@ -61,15 +61,17 @@ import CashbackNote from './CashbackNote'
 import HostAvatar from './HostAvatar'
 import MessageCaptainModal from './MessageCaptainModal'
 import AhoyAssistant from '@/components/chat/AhoyAssistant'
-import { groupAmenities, missingAmenities, type AmenityGroup, type MissingAmenity } from './amenityCatalog'
+import { groupAmenities, missingAmenities } from './amenityCatalog'
 import { DEFAULT_SPEC_ICON, SPEC_GROUPS, SPEC_ICONS, boatTypeIcon, type FeatureIcon } from './featureIcons'
 import { AcArt, CalendarDayArt, CancelArt, FoodArt, FuelArt, HourglassArt, PawArt, PaymentArt, PriceTagArt, SmokeArt, WineArt, type TermsArt } from './TermsArt'
 import { buildRules } from './listingRules'
 import ListingFaq from './ListingFaq'
+import FeatureSheet, { type SheetGroup } from './FeatureSheet'
+import ListingReviews, { FavoriteBand } from './ListingReviews'
 import type { FaqItem } from '@/lib/listingFaq'
 
 interface Props {
-  boat: SerializedBoatDTO & Pick<PublicBoatDetail, 'offerTexts'>
+  boat: SerializedBoatDTO & Pick<PublicBoatDetail, 'offerTexts' | 'rating' | 'reviewCount' | 'guestFavorite' | 'breakdown' | 'reviews'>
   similar: PublicBoatSummary[]
   /** Aramadan gelen tarihler ("2026-11-29"); rezervasyon kartı bunlarla dolu açılır. */
   initialStart?: string
@@ -351,6 +353,7 @@ export default function ListingDetail({
         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.summary)}`
         : null
 
+  const hasReviews = !!boat.rating && !!boat.reviewCount
   const hasInfo = r.schedules.length > 0 || terms.length > 0 || house.length > 0 || !!model.rules
   const sections = useMemo<ListingSection[]>(
     () =>
@@ -360,11 +363,28 @@ export default function ListingDetail({
         services.length > 0 && { id: 'hizmetler', label: t('sections.services') },
         specRows.length > 0 && { id: 'ozellikler', label: t('sections.specs') },
         { id: 'musaitlik', label: t('sections.availability') },
+        hasReviews && { id: 'yorumlar', label: t('sections.reviews') },
         loc && { id: 'konum', label: t('sections.location') },
         hasInfo && { id: 'bilinmesi-gerekenler', label: t('sections.info') },
       ].filter(Boolean) as ListingSection[],
-    [amenities.length, services.length, specRows.length, loc, hasInfo, t],
+    [amenities.length, services.length, specRows.length, hasReviews, loc, hasInfo, t],
   )
+
+  /* ---------- aranan tarih doluysa: aynı tarihte yakında boş olan tekneler ---------- */
+  const missed = sample || preview ? null : booking.missed
+  const missedKey = missed ? searchQuery(missed.wanted) : ''
+  const [nearFree, setNearFree] = useState<ReturnType<typeof nearbyBoats>>([])
+  const [lat, lng] = [loc?.latitude ?? null, loc?.longitude ?? null]
+  useEffect(() => {
+    if (!missed) return
+    const controller = new AbortController()
+    const at = lat != null && lng != null ? { lat, lng } : null
+    Promise.all([at ? fetchBoatsNear(at, NEARBY_KM, locale, controller.signal) : similar, fetchTakenBoats(missed.wanted, controller.signal)])
+      .then(([pool, taken]) => setNearFree(nearbyBoats(pool.filter(b => b.id !== boat.id && !taken.has(b.id)), at, loc?.city ?? null).slice(0, 3)))
+      .catch(() => {}) // öneri gelmezse sayfa benzer teknelerle kalır
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- arama değişmedikçe bir kez
+  }, [missedKey, lat, lng, locale, boat.id])
 
   /* ---------- satır içi takvim ---------- */
   const { trip, setTrip, blocked, hourly, hours } = booking
@@ -378,6 +398,18 @@ export default function ListingDetail({
         ? t('availability.hourly', { date: formatDayMonth(trip.range.start, locale) })
         : t('availability.chooseEnd')
     : t('availability.chooseStart')
+
+  const sheetGroups: Record<NonNullable<typeof sheet>, SheetGroup[]> = {
+    amenities: [
+      ...amenityGroups.map(g => ({
+        title: g.title,
+        items: g.items.map(a => ({ ...a, note: a.isExtra ? (a.price ? t('services.paidPrice', { price: a.price.replace('+', '') }) : t('services.paid')) : null })),
+      })),
+      { title: t('amenities.missingTitle'), items: missing.map(m => ({ ...m, off: true, note: m.safety ? t('amenities.safety') : null })) },
+    ],
+    services: [{ items: services }],
+    specs: specGroups(specRows, id => boatT(`specGroups.${id}`)),
+  }
 
   return (
     <div className="sh-ld">
@@ -416,6 +448,30 @@ export default function ListingDetail({
         {/* ---------- iki sütun: ayrıntılar + rezervasyon kartı ---------- */}
         <div className="sh-ld-body">
           <div className="sh-ld-main">
+            {missed && !trip.range.start && (
+              <section className="sh-ld-missed" role="status">
+                <h2>{t('missed.title', { when: searchText(missed.wanted, locale) })}</h2>
+                {missed.alternatives.length > 0 ? (
+                  <>
+                    <p>{t('missed.text')}</p>
+                    <div className="sh-ld-missed-times">
+                      {missed.alternatives.map(a => (
+                        <button key={searchQuery(a)} type="button" onClick={() => booking.pickAlternative(a)}>
+                          {alternativeText(missed.wanted, a, boatT, locale)}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p>{t('missed.none')}</p>
+                )}
+                {nearFree.length > 0 && (
+                  <a href="#benzer-tekneler" className="sh-link-btn">
+                    {t('missed.nearby')}
+                  </a>
+                )}
+              </section>
+            )}
             <section className="sh-ld-sec sh-ld-overview">
               <div className="sh-ld-place">
                 <h2>{place}</h2>
@@ -440,9 +496,18 @@ export default function ListingDetail({
                   ))}
                 </p>
               )}
-              <p className="sh-ld-new">
-                <Star size={16} strokeWidth={0} fill="currentColor" aria-hidden="true" /> {t('newListing')}
-              </p>
+              {hasReviews && boat.guestFavorite ? (
+                <FavoriteBand rating={boat.rating!} count={boat.reviewCount!} />
+              ) : hasReviews ? (
+                <a href="#yorumlar" className="sh-ld-new sh-ld-new--link">
+                  <Star size={16} strokeWidth={0} fill="currentColor" aria-hidden="true" /> {boat.rating!.toLocaleString(INTL_LOCALE[locale])} ·{' '}
+                  <u>{t('reviews.count', { count: boat.reviewCount! })}</u>
+                </a>
+              ) : (
+                <p className="sh-ld-new">
+                  <Star size={16} strokeWidth={0} fill="currentColor" aria-hidden="true" /> {t('newListing')}
+                </p>
+              )}
             </section>
 
             {owner && (
@@ -609,6 +674,8 @@ export default function ListingDetail({
         </div>
 
         {/* ---------- tam genişlik bölümler ---------- */}
+        {hasReviews && <ListingReviews rating={boat.rating!} count={boat.reviewCount!} favorite={!!boat.guestFavorite} breakdown={boat.breakdown} reviews={boat.reviews ?? []} />}
+
         {loc && (
           <section className="sh-ld-sec sh-ld-wide" id="konum">
             <h2 className="sh-ld-h2">{t('location.title')}</h2>
@@ -713,20 +780,20 @@ export default function ListingDetail({
           </div>
         )}
 
-        {similar.length > 0 && (
-          <section className="sh-ld-sec sh-ld-wide sh-ld-similar" aria-labelledby="similar-title">
+        {(similar.length > 0 || nearFree.length > 0) && (
+          <section className="sh-ld-sec sh-ld-wide sh-ld-similar" id="benzer-tekneler" aria-labelledby="similar-title">
             <div className="sh-ld-similar-head">
               <h2 className="sh-ld-h2" id="similar-title">
-                {t('similar.title')}
+                {nearFree.length > 0 && missed ? t('similar.free', { when: searchText(missed.wanted, locale) }) : t('similar.title')}
               </h2>
               <Link href="/tekne-kiralama" className="sh-link-arrow">
                 {t('similar.all')}
               </Link>
             </div>
             <div className="sh-bgrid">
-              {similar.slice(0, 3).map(b => (
-                <BoatListCard key={b.id} boat={b} />
-              ))}
+              {nearFree.length > 0
+                ? nearFree.map(n => <BoatListCard key={n.boat.id} boat={n.boat} query={missedKey} mark={{ kind: 'place', text: nearbyText(n, boatT, locale) }} />)
+                : similar.slice(0, 3).map(b => <BoatListCard key={b.id} boat={b} />)}
             </div>
           </section>
         )}
@@ -777,29 +844,7 @@ export default function ListingDetail({
         </div>
       )}
 
-      {sheet === 'amenities' && (
-        <FeatureSheet title={t('amenities.title')} onClose={closeSheet}>
-          <AmenitySheetContent groups={amenityGroups} missing={missing} />
-        </FeatureSheet>
-      )}
-      {sheet === 'services' && (
-        <FeatureSheet title={t('services.title')} onClose={closeSheet}>
-          <ul className="sh-sheet-list">
-            {services.map(({ key, icon: Icon, label, value }) => (
-              <li key={key}>
-                <Icon size={26} strokeWidth={1.5} />
-                <span>{label}</span>
-                <b className="sh-sheet-val">{value}</b>
-              </li>
-            ))}
-          </ul>
-        </FeatureSheet>
-      )}
-      {sheet === 'specs' && (
-        <FeatureSheet title={t('specs.title')} onClose={closeSheet}>
-          <SpecSheetContent rows={specRows} />
-        </FeatureSheet>
-      )}
+      {sheet && <FeatureSheet title={t(`${sheet}.title`)} placeholder={t(`${sheet}.search`)} groups={sheetGroups[sheet]} onClose={closeSheet} />}
     </div>
   )
 }
@@ -819,105 +864,16 @@ function RowList({ rows }: { rows: Row[] }) {
   )
 }
 
-function FeatureSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const common = useTranslations('common')
-  useEffect(() => {
-    document.body.style.overflow = 'hidden'
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [onClose])
-
-  return createPortal(
-    <div className="sh-modal-overlay" onClick={onClose}>
-      <div className="sh-modal sh-sheet" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
-        <div className="sh-modal-head">
-          <button type="button" className="sh-icon-btn" onClick={onClose} aria-label={common('close')}>
-            <X size={18} />
-          </button>
-          <h2>{title}</h2>
-          <span />
-        </div>
-        <div className="sh-modal-body">{children}</div>
-      </div>
-    </div>,
-    document.body,
-  )
-}
-
-function AmenitySheetContent({ groups, missing }: { groups: AmenityGroup[]; missing: MissingAmenity[] }) {
-  const t = useTranslations('listing')
-  return (
-    <>
-      {groups.map(g => (
-        <section key={g.key} className="sh-sheet-group">
-          <h3>{g.title}</h3>
-          <ul className="sh-sheet-list">
-            {g.items.map(({ key, label, icon: Icon, isExtra, price }) => (
-              <li key={key}>
-                <Icon size={26} strokeWidth={1.5} />
-                <span>
-                  {label}
-                  {isExtra && <small>{price ? t('services.paidPrice', { price: price.replace('+', '') }) : t('services.paid')}</small>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {missing.length > 0 && (
-        <section className="sh-sheet-group">
-          <h3>{t('amenities.missingTitle')}</h3>
-          <ul className="sh-sheet-list">
-            {missing.map(({ key, label, icon: Icon, safety }) => (
-              <li key={key} className="is-off">
-                <span className="sh-ico-off">
-                  <Icon size={26} strokeWidth={1.5} />
-                </span>
-                <span>
-                  <s>{label}</s>
-                  {safety && <small>{t('amenities.safety')}</small>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </>
-  )
-}
-
-function SpecSheetContent({ rows }: { rows: Row[] }) {
-  const t = useTranslations('boat.specGroups')
+/** Teknik özellikler penceresi: satırlar SPEC_GROUPS'a göre gruplanır, bilinmeyenler sonda. */
+function specGroups(rows: Row[], title: (id: (typeof SPEC_GROUPS)[number]['id'] | 'other') => string): SheetGroup[] {
   const known = new Set([...GENERAL_SPEC_KEYS, ...SPEC_GROUPS.flatMap(g => g.keys)])
-  const groups = SPEC_GROUPS.map((g, i) => ({
-    title: t(g.id),
-    items: (i === 0 ? [...GENERAL_SPEC_KEYS, ...g.keys] : g.keys).flatMap(k => rows.filter(row => row.key === k)),
-  })).filter(g => g.items.length > 0)
-  const other = rows.filter(row => !known.has(row.key))
-  if (other.length > 0) groups.push({ title: t('other'), items: other })
-
-  return (
-    <>
-      {groups.map(g => (
-        <section key={g.title} className="sh-sheet-group">
-          <h3>{g.title}</h3>
-          <ul className="sh-sheet-list">
-            {g.items.map(({ key, label, value, icon: Icon }) => (
-              <li key={key}>
-                <Icon size={26} strokeWidth={1.5} />
-                <span>{label}</span>
-                <b className="sh-sheet-val">{value}</b>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </>
-  )
+  return [
+    ...SPEC_GROUPS.map((g, i) => ({
+      title: title(g.id),
+      items: (i === 0 ? [...GENERAL_SPEC_KEYS, ...g.keys] : g.keys).flatMap(k => rows.filter(row => row.key === k)),
+    })),
+    { title: title('other'), items: rows.filter(row => !known.has(row.key)) },
+  ].filter(g => g.items.length > 0)
 }
 
 /** Aramadan gelen tarih aralığı: geçmiş ya da ters sıralı tarihler yok sayılır. */

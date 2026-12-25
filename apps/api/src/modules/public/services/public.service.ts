@@ -1,6 +1,7 @@
 import {
   prisma,
   boatRepository,
+  bookingRepository,
   destinationGeoRepository,
   experienceRepository,
   geoRepository,
@@ -9,7 +10,7 @@ import {
   type GeoFilter,
   type Prisma,
 } from "@ahoy/database";
-import { destinationTexts, isSampleListing, type SerializedBoatDTO, type TranslatedListing, type TranslationLocale } from "@ahoy/shared";
+import { destinationTexts, isSampleListing, ratingBreakdown, reviewerName, summarizeRatings, type PublicReviewDTO, type RatingBreakdown, type RatingSummary, type SerializedBoatDTO, type TranslatedListing, type TranslationLocale } from "@ahoy/shared";
 import { applyToBoat, applyToCard, applyToExperience, metaOf } from "../../translations/translation.source.js";
 import { readTranslatedTitles, readTranslations } from "../../translations/translation.service.js";
 import { toPublicBoat, toPublicExperience, toPublicExperienceListItem } from "../public-projection.js";
@@ -151,7 +152,43 @@ function toBoatListItem(boat: BoatListRow, distanceKm: number | null = null) {
     cabinCount: numericFeature(boat.featureValues, "number_of_cabins_for_customer_without_crew"),
     productionYear: numericFeature(boat.featureValues, "year_of_manufacture"),
     amenities: boat.amenities.map((a) => ({ key: a.amenity.key, label: a.amenity.label })),
-    rating: null as number | null,
+    ...summarizeRatings([]),
+  };
+}
+
+/** Guests' ratings on the cards. The list is worth more than its stars: without them it still comes. */
+async function withRatings<T extends { id: string }>(items: T[]): Promise<Array<T & RatingSummary>> {
+  const ratings = new Map<string, number[]>();
+  try {
+    for (const r of await bookingRepository.listPublicReviews(items.map((i) => i.id), new Date())) {
+      ratings.set(r.boatId, [...(ratings.get(r.boatId) ?? []), r.rating]);
+    }
+  } catch (err) {
+    console.error("boat ratings:", err);
+  }
+  return items.map((item) => ({ ...item, ...summarizeRatings(ratings.get(item.id) ?? []) }));
+}
+
+/** The newest reviews on the boat's page; the average counts them all. */
+const REVIEW_LIMIT = 200;
+
+async function getBoatReviews(boatId: string): Promise<RatingSummary & { breakdown: RatingBreakdown; reviews: PublicReviewDTO[] }> {
+  const rows = await bookingRepository.listPublicReviews([boatId], new Date()).catch((err) => {
+    console.error("boat reviews:", err);
+    return [];
+  });
+  return {
+    ...summarizeRatings(rows.map((r) => r.rating)),
+    breakdown: ratingBreakdown(rows),
+    reviews: rows.slice(0, REVIEW_LIMIT).map((r) => ({
+      id: r.id,
+      name: reviewerName(r.guestName),
+      rating: r.rating,
+      comment: r.comment?.trim() || null,
+      createdAt: r.createdAt.toISOString(),
+      rentalType: r.rentalType,
+      guestCount: r.guestCount,
+    })),
   };
 }
 
@@ -206,7 +243,7 @@ export async function listPublicBoats(query: PublicBoatListQuery) {
     return {
       items: await translateCards(
         "BOAT",
-        rows.slice(offset, offset + limit).map((boat) => toBoatListItem(boat, distance.get(boat.id) ?? null)),
+        await withRatings(rows.slice(offset, offset + limit).map((boat) => toBoatListItem(boat, distance.get(boat.id) ?? null))),
         "description",
         query.locale
       ),
@@ -225,7 +262,7 @@ export async function listPublicBoats(query: PublicBoatListQuery) {
     prisma.boat.count({ where }),
   ]);
 
-  const items = await translateCards("BOAT", rows.map((boat) => toBoatListItem(boat)), "description", query.locale);
+  const items = await translateCards("BOAT", await withRatings(rows.map((boat) => toBoatListItem(boat))), "description", query.locale);
   return { items, total };
 }
 
@@ -238,9 +275,10 @@ export async function getPublicBoat(id: string, locale?: TranslationLocale) {
     readTranslatedTitles("BOAT", [id]),
   ]);
   const boat = stored ? applyToBoat(original, stored) : original;
-  const [owner, destinations] = await Promise.all([getPublicOwner(boat.ownerId), getBoatDestinations(boat.id)]);
+  const [owner, destinations, ratings] = await Promise.all([getPublicOwner(boat.ownerId), getBoatDestinations(boat.id), getBoatReviews(boat.id)]);
   return {
     ...toPublicBoat(boat),
+    ...ratings,
     isSample: isSampleListing(boat.structuredRules),
     owner,
     destinations,

@@ -57,6 +57,35 @@ export function CancelBookingButton({
   );
 }
 
+/** Misafirin yorumu tekne sayfasında yayınlanır; uygunsuzsa buradan kaldırılır. */
+export function GuestReviewVisibility({ bookingId, hidden, onChanged }: { bookingId: string; hidden: boolean; onChanged: () => void }) {
+  const can = useAdminCan();
+  const [busy, setBusy] = useState(false);
+  if (!can("reviews.moderate")) return hidden ? <span className="mt-1 block text-gray-500">Sitede gizli</span> : null;
+
+  async function toggle() {
+    if (!hidden && !(await confirmDialog({ title: "Yorumu sitede gizle", text: "Puanı ve yorumu tekne sayfasından kalkar, ortalamaya girmez. İstediğinde geri açabilirsin.", confirmLabel: "Gizle" }))) return;
+    setBusy(true);
+    try {
+      await api.setGuestReviewVisibility(bookingId, !hidden);
+      notify(hidden ? "Yorum yeniden yayında." : "Yorum sitede gizlendi.", "success");
+      onChanged();
+    } catch (err) {
+      notify(err instanceof ApiError ? err.message : "Yorum güncellenemedi.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <span className="mt-2 flex items-center justify-end gap-3">
+      {hidden ? <span className="text-gray-500">Sitede gizli</span> : null}
+      <Button size="sm" variant="secondary" loading={busy} onClick={() => void toggle()}>
+        {hidden ? "Yayına al" : "Sitede gizle"}
+      </Button>
+    </span>
+  );
+}
+
 /** Ödeme kaydının adımları. Panel para göndermez; elle yapılan tahsilat, aktarım ve iadeyi kaydeder. */
 export function PaymentActions({
   payment,

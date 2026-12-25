@@ -6,6 +6,7 @@ import {
   approveBookingSchema,
   bookingReviewSchema,
   createBookingSchema,
+  guestReviewSchema,
   rejectBookingSchema,
 } from "@ahoy/shared";
 import { bookingPath } from "../../../lib/booking-link.js";
@@ -97,7 +98,7 @@ export async function publicBookingRoutes(app: FastifyInstance) {
 
   app.post("/bookings/track/:code/review", async (req, reply) => {
     const booking = await opened(req, reply);
-    await addReview(booking, "GUEST", parseDetailed(bookingReviewSchema, req.body));
+    await addReview(booking, "GUEST", parseDetailed(guestReviewSchema, req.body));
     return { booking: await trackingView(booking) };
   });
 

@@ -1,4 +1,6 @@
 /** Yardım Merkezi'nin türleri ve listeleme yardımcıları. Makalelerin kendisi lib/helpArticles.ts'te (yalnız sunucuda). */
+import { fold } from './fold'
+
 export type HelpAudience = 'misafir' | 'kaptan'
 export type HelpTopic = 'booking' | 'payment' | 'safety' | 'account' | 'listing'
 export type HelpBlock = string | { steps: string[] } | { list: string[] }
@@ -25,13 +27,6 @@ export function helpTopics(all: readonly HelpArticle[], audience: HelpAudience):
     return { topic: articles[0]!.topic, key, articles }
   })
 }
-
-const fold = (s: string) =>
-  s
-    .toLocaleLowerCase('tr')
-    .replace(/ı/g, 'i')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
 
 /** Her kelimesi geçen makaleler ("odeme iade" da "ödeme" bulur); başlıkta geçenler önce. */
 export function searchHelp(query: string, articles: readonly HelpArticle[]): HelpArticle[] {

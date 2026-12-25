@@ -6,14 +6,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Minus, Plus } from 'lucide-react'
 import { CircleCheck, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, type AhoyIcon } from '@/components/icons/ahoyIcons'
-import { istanbulHourPriceList, istanbulServiceFee, type SerializedBoatDTO } from '@ahoy/shared'
+import { istanbulHourPriceList, istanbulServiceFee, rentalAlternatives, rentalFits, type RentalSearch, type SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
-import { calendarLimits, checkoutHref, durationLabel, estimatePrice, fitTimes, hourPricesOf, hourRulesOf, hoursAreValid, rulesForDay } from '@/lib/bookingPrice'
-import { formatDayMonth, formatMoney as money, listingModelLabel, priceUnit, boatText } from '@/lib/boatFormat'
+import { calendarLimits, checkoutHref, durationLabel, parseDate, estimatePrice, fitTimes, hourPricesOf, hourRulesOf, hoursAreValid, rulesForDay } from '@/lib/bookingPrice'
+import { formatDayMonth, formatMoney as money, listingModelLabel, priceUnit, boatText, toISODate } from '@/lib/boatFormat'
 import { listingPathOfDetail } from '@/lib/listingUrl'
 import TimeRangeField from './TimeRangeField'
 import TripPickerModal, { tripIsComplete, type TripValue } from './TripPickerModal'
+
+/** Aranan zaman doluysa önerilen en fazla zaman. */
+const MAX_ALTERNATIVES = 4
 
 /**
  * İlan sayfasının rezervasyon durumu. Kart, satır içi müsaitlik takvimi ve
@@ -49,10 +52,39 @@ export function useBookingState(
     return { range, guests: 1, startTime: timed?.from ?? null, endTime: timed?.to ?? null }
   })
   const [blocked, setBlocked] = useState<BlockedRange[]>([])
+  const [checked, setChecked] = useState(false)
 
   useEffect(() => {
-    fetchAvailability(boat.id).then(setBlocked).catch(() => setBlocked([]))
+    fetchAvailability(boat.id)
+      .then(setBlocked)
+      .catch(() => setBlocked([]))
+      .finally(() => setChecked(true))
   }, [boat.id])
+
+  /* Aramadan gelen zaman bu teknede dolu mu; doluysa boş olduğu en yakın zamanlar. */
+  const [wanted] = useState<RentalSearch | null>(() => {
+    const start = initialRange?.start
+    if (!start) return null
+    const day = toISODate(start)
+    return { start: day, end: initialRange.end ? toISODate(initialRange.end) : day, from: searchTimes?.from, to: searchTimes?.to }
+  })
+  const missed = useMemo(() => {
+    if (!wanted || !checked || prices.length === 0) return null
+    const rentable = { rules: boat.structuredRules as Record<string, unknown> | null, models: prices.map(p => p.listingModelKey), taken: blocked }
+    return rentalFits(rentable, wanted) ? null : { wanted, alternatives: rentalAlternatives(rentable, wanted, MAX_ALTERNATIVES) }
+  }, [wanted, checked, blocked, prices, boat.structuredRules])
+  // Dolu zaman kartta seçili kalmasın.
+  useEffect(() => {
+    if (missed) setTrip(t => ({ ...t, range: { start: null, end: null }, startTime: null, endTime: null }))
+  }, [missed])
+
+  const pickAlternative = (a: RentalSearch) => {
+    const timed = !!a.from && !!a.to
+    // Saatli öneri saatlik fiyatla, çok günlük öneri diğer fiyatla rezerve edilir.
+    const wantsHourly = timed ? true : a.start !== a.end ? false : hourly
+    if (wantsHourly !== hourly) setPriceKey(prices.find(p => (p.listingModelKey === 'hourly') === wantsHourly)?.listingModelKey ?? priceKey)
+    setTrip(t => ({ ...t, range: { start: parseDate(a.start), end: parseDate(a.end) }, startTime: a.from ?? null, endTime: a.to ?? null }))
+  }
 
   // Aramadan gelen saat bu arada dolduysa ya da geçtiyse yeniden seçilir.
   useEffect(() => {
@@ -64,7 +96,7 @@ export function useBookingState(
     setTrip(t => ({ ...t, range: { start: null, end: null }, startTime: null, endTime: null }))
   }
 
-  return { prices, price, hourly, hours, trip, setTrip, blocked, selectModel }
+  return { prices, price, hourly, hours, trip, setTrip, blocked, selectModel, missed, pickAlternative }
 }
 
 export type BookingState = ReturnType<typeof useBookingState>

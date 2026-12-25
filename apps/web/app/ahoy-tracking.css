@@ -35,6 +35,12 @@
 .sh-trk-rate label:focus-within { outline: 2px solid var(--sh-navy); }
 .sh-trk-rate label.is-on, .sh-trk-stars .is-on { color: #E3A008; fill: none; }
 .sh-trk-rate label.is-on svg, .sh-trk-stars svg.is-on { fill: currentColor; }
+.sh-trk-aspects { display: flex; flex-direction: column; gap: 4px; }
+.sh-trk-aspects > p { margin-bottom: 4px; }
+.sh-trk-aspects fieldset { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sh-trk-aspects legend { float: left; font-size: 15.5px; font-weight: 600; color: var(--sh-ink); }
+.sh-trk-aspects .sh-trk-rate { gap: 0; }
+.sh-trk-aspects .sh-trk-rate label { padding: 8px 5px; }
 .sh-trk-stars { display: inline-flex; gap: 2px; margin-top: 6px; color: #A3A9B3; }
 .sh-trk-review + .sh-trk-review { padding-top: 16px; border-top: 1px solid #EBEBEB; }
 .sh-trk-review p { margin-top: 6px; white-space: pre-line; overflow-wrap: anywhere; }

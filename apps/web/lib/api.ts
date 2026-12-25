@@ -7,6 +7,10 @@ import type {
   GuestMessageDTO,
   ListingTranslations,
   PublicExperienceListItemDTO,
+  PublicReviewDTO,
+  RatingBreakdown,
+  ReviewScores,
+  RentalSearch,
   SerializedBoatDTO,
   TranslatedListing,
 } from "@ahoy/shared";
@@ -32,6 +36,9 @@ export interface PublicBoatSummary extends TranslatedListing {
   productionYear: number | null;
   amenities: { key: string; label: string }[];
   rating: number | null;
+  reviewCount?: number;
+  /** "Misafirlerin favorisi": yeterince yorum ve çok yüksek ortalama (packages/shared/src/guest-reviews.ts). */
+  guestFavorite?: boolean;
   // Liste kartı için ek alanlar (API'nin eski sürümleri döndürmeyebilir).
   photoUrls?: string[];
   instantBooking?: boolean;
@@ -139,6 +146,22 @@ export async function fetchBoatsInArea(bbox: string, locale: Locale, signal?: Ab
   return res.json();
 }
 
+/** Boats around a point, nearest first, from the browser. */
+export async function fetchBoatsNear(at: { lat: number; lng: number }, radiusKm: number, locale: Locale, signal?: AbortSignal): Promise<PublicBoatSummary[]> {
+  const res = await fetch(`${BASE}/public/boats${toQueryString({ near: `${at.lat},${at.lng}`, radiusKm, limit: 40, locale: language(locale) })}`, { signal, cache: "no-store" });
+  if (!res.ok) throw new Error(`Nearby boats failed (${res.status})`);
+  return ((await res.json()) as Paginated<PublicBoatSummary>).items;
+}
+
+/** Boats that cannot be booked as searched → the closest time each is free (null: none nearby). Throws on failure. */
+export async function fetchTakenBoats(search: RentalSearch, signal?: AbortSignal): Promise<Map<string, RentalSearch | null>> {
+  const { start, end, from, to } = search;
+  const res = await fetch(`${BASE}/public/boats/availability${toQueryString({ start, end, from: from ?? undefined, to: to ?? undefined })}`, { signal, cache: "no-store" });
+  if (!res.ok) throw new Error(`Availability failed (${res.status})`);
+  const { taken } = (await res.json()) as { taken: { id: string; alternatives: RentalSearch[] }[] };
+  return new Map(taken.map((b) => [b.id, b.alternatives[0] ?? null]));
+}
+
 /** Lists a visitor can join from the website (API: POST /public/subscribe). */
 export type SubscribeSource = "app" | "newsletter";
 
@@ -192,6 +215,13 @@ export type PublicBoatDetail = SerializedBoatDTO & TranslatedListing & {
   /** The captain's own menus, packages and extras: Turkish text → text in this language. */
   offerTexts?: Record<string, string>;
   isSample?: boolean;
+  /** Guests' ratings and newest reviews; null/empty until the first one. */
+  rating?: number | null;
+  reviewCount?: number;
+  guestFavorite?: boolean;
+  /** Star counts and averages per aspect; missing from older API versions. */
+  breakdown?: RatingBreakdown;
+  reviews?: PublicReviewDTO[];
   /** Older API versions do not send it. */
   destinations?: BoatDestinationRef[];
 };
@@ -283,7 +313,7 @@ export async function submitBooking(
 export async function trackBooking(
   code: string,
   step?: "accept" | "cancel" | "review",
-  body?: { rating: number; comment: string | null }
+  body?: { rating: number; comment: string | null; scores?: ReviewScores }
 ): Promise<BookingTrackingDTO> {
   const res = await fetch(`${BASE}/bookings/track/${encodeURIComponent(code)}${step ? `/${step}` : ""}`, {
     method: step ? "POST" : "GET",

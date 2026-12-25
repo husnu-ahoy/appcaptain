@@ -38,3 +38,11 @@ export function placeMatches(boatCity: string | null | undefined, query: string)
   const city = norm(boatCity ?? '')
   return city === q || (BY_PROVINCE.get(q)?.has(city) ?? false)
 }
+
+/** İki yer aynı ilde mi (biri ilin kendisi de olabilir)? */
+export function sameProvince(a: string | null | undefined, b: string): boolean {
+  const [x, y] = [norm(a ?? ''), norm(b)]
+  if (!x || !y) return false
+  if (x === y) return true
+  return [...BY_PROVINCE].some(([province, places]) => [x, y].every(p => p === province || places.has(p)))
+}

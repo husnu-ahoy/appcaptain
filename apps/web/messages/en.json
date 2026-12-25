@@ -978,7 +978,8 @@
       "noPrice": "Contact us for the price",
       "cashback": "Up to 10% cashback",
       "cashbackSignIn": "Sign in for cashback",
-      "signInReason": "Sign in to save your wishlist and earn up to 10% cashback."
+      "signInReason": "Sign in to save your wishlist and earn up to 10% cashback.",
+      "guestFavorite": "Guest favourite"
     },
     "offerNames": {
       "klasik-yemek-menu": "Classic meal menu",
@@ -1016,6 +1017,16 @@
       "bogazda-lazer-gosterisi": "Laser show on the Bosphorus",
       "volkanli-karsilama-seremonisi": "Welcome ceremony with fountain fireworks",
       "fotograf-ve-video-cekimi": "Photo and video shoot"
+    },
+    "free": {
+      "sameDay": "Available same day {from}–{to}",
+      "nextDay": "Available the next day · {when}",
+      "previousDay": "Available the day before · {when}",
+      "nextWeek": "Available a week later · {when}",
+      "previousWeek": "Available a week earlier · {when}",
+      "on": "Available {when}",
+      "away": "{km} km away",
+      "nearby": "Nearby"
     }
   },
   "share": {
@@ -1187,7 +1198,15 @@
       "allTypes": "All boat types",
       "previewDraft": "Preview: this page is still a draft. The link is valid for one hour; search engines do not see this view.",
       "previewLive": "Preview: this page is live. The link is valid for one hour; search engines do not see this view."
-    }
+    },
+    "noteFree": "Only boats available on your dates are listed.",
+    "emptyDates": "The boats you searched for are taken on these dates. See the closest times they are free below.",
+    "otherTimes": "Available at another time",
+    "otherTimesText": "These boats are taken on your dates; each shows the closest time it is free.",
+    "nearby": "Boats nearby",
+    "nearbyFree": "Nearby and available on your dates",
+    "nearbyText": "Boats departing from around the place you searched.",
+    "showMore": "{count, plural, one {Show # more boat} other {Show # more boats}}"
   },
   "listing": {
     "meta": {
@@ -1203,7 +1222,8 @@
       "specs": "Details",
       "availability": "Availability",
       "location": "Location",
-      "info": "Good to know"
+      "info": "Good to know",
+      "reviews": "Reviews"
     },
     "ref": "Listing no: <b>{ref}</b>",
     "share": "Share",
@@ -1250,7 +1270,8 @@
       "paid": "Extra charge",
       "paidPrice": "Extra charge · {price}",
       "other": "Additional services",
-      "showAll": "{count, plural, one {Show # service} other {Show all # services}}"
+      "showAll": "{count, plural, one {Show # service} other {Show all # services}}",
+      "search": "Search services"
     },
     "extraUnits": {
       "PER_BOOKING": "per booking",
@@ -1306,11 +1327,13 @@
       "missing": "Not available: ",
       "showAll": "{count, plural, one {Show # amenity} other {Show all # amenities}}",
       "missingTitle": "Not available on this boat",
-      "safety": "The captain has not listed this equipment. If you have a question, you can message the captain."
+      "safety": "The captain has not listed this equipment. If you have a question, you can message the captain.",
+      "search": "Search amenities"
     },
     "specs": {
       "title": "Boat details",
-      "showAll": "{count, plural, one {Show # more detail} other {Show # more details}}"
+      "showAll": "{count, plural, one {Show # more detail} other {Show # more details}}",
+      "search": "Search specifications"
     },
     "availability": {
       "hourly": "{date} · choose the hours in the booking card",
@@ -1336,7 +1359,8 @@
     },
     "similar": {
       "title": "Similar boats",
-      "all": "See all boats"
+      "all": "See all boats",
+      "free": "Nearby boats available for {when}"
     },
     "signIn": {
       "message": "Sign in or create a free account to message {name}.",
@@ -1398,6 +1422,58 @@
       "near": "Boat rental locations near {place}",
       "nearby": "Nearby boat rental locations",
       "types": "Boat types and rental options {where}"
+    },
+    "reviews": {
+      "title": "Guest reviews",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "favoriteName": "Guest favourite",
+      "favoriteText": "One of the boats rated highest by guests who completed their tour.",
+      "of5": "{rating} out of 5",
+      "starCount": "{stars, plural, one {# star} other {# stars}}: {count, plural, one {# review} other {# reviews}}",
+      "topicsTitle": "Mentioned in reviews",
+      "more": "Read more",
+      "showAll": "Show all {count} reviews",
+      "guests": "{count, plural, one {# guest} other {Group of #}}",
+      "how": "How do reviews work?",
+      "howText": "Only guests who completed a tour booked through AhoyBoat can leave a review, within 30 days of the tour. A review is published once the captain has also written one, or when the 30 days are over. We may remove reviews that break our rules. Boats with at least 5 reviews and an average of 4.8 get the “Guest favourite” badge.",
+      "rental": {
+        "HOURLY": "Hourly rental",
+        "DAILY": "Daily rental",
+        "WEEKLY": "Weekly rental",
+        "STAY": "Overnight rental"
+      },
+      "topic": {
+        "captain": "Captain",
+        "route": "Route",
+        "cleanliness": "Cleanliness",
+        "comfort": "Comfort",
+        "view": "Views",
+        "food": "Food and drinks",
+        "swimming": "Swimming",
+        "music": "Music",
+        "family": "Family",
+        "celebration": "Celebrations"
+      },
+      "aspect": {
+        "cleanliness": "Cleanliness",
+        "accuracy": "Accuracy",
+        "boarding": "Boarding",
+        "communication": "Communication",
+        "location": "Location",
+        "value": "Value"
+      },
+      "distribution": "Rating breakdown",
+      "details": "Detailed ratings"
+    },
+    "missed": {
+      "title": "This boat is not available for {when}",
+      "text": "The closest times it is free:",
+      "none": "It has no free time around these dates either. You can choose another date in the calendar.",
+      "nearby": "See nearby boats available on the same dates"
+    },
+    "sheet": {
+      "none": "No results for “{query}”.",
+      "clear": "Clear search"
     }
   },
   "listingFaq": {
@@ -1960,14 +2036,23 @@
       "review": {
         "title": "How was your tour?",
         "titleDone": "Reviews",
-        "text": "Rate your captain and the boat. The captain sees your review only after writing their own, or once the 30-day period ends.",
+        "text": "Rate your captain and the boat. Your rating and review are published on the boat’s page with your first name, group size and rental type. The captain sees your review only after writing their own, or once the 30-day period ends.",
         "choose": "Your rating",
         "of5": "{rating} out of 5",
         "comment": "Add a few words if you like",
         "send": "Send review",
         "mine": "Your review",
         "theirs": "The captain’s review",
-        "waiting": "The captain’s review will appear here once it is written."
+        "waiting": "The captain’s review will appear here once it is written.",
+        "aspects": "Rate the details too, if you like",
+        "aspect": {
+          "cleanliness": "Cleanliness",
+          "accuracy": "Accuracy",
+          "boarding": "Boarding",
+          "communication": "Communication",
+          "location": "Location",
+          "value": "Value"
+        }
       },
       "cancel": {
         "request": "Cancel my request",
@@ -2180,7 +2265,38 @@
     "emptyTitle": "Your wishlist is empty",
     "emptyText": "Tap the heart on boats you like and see them all here, on every device.",
     "explore": "Explore boats",
-    "hidden": "{count, plural, one {# boat on your wishlist is} other {# boats on your wishlist are}} not published right now, so not shown here."
+    "hidden": "{count, plural, one {# boat on your wishlist is} other {# boats on your wishlist are}} not published right now, so not shown here.",
+    "compare": {
+      "hint": "Pick two or three to compare them side by side.",
+      "add": "Compare",
+      "pickMore": "Pick one more boat to compare",
+      "picked": "{count} boats selected",
+      "clear": "Cancel",
+      "open": "Compare",
+      "title": "Compare boats",
+      "back": "Back to wishlist",
+      "price": "Price",
+      "guests": "Guests",
+      "rating": "Guest rating",
+      "noRating": "No reviews yet",
+      "type": "Boat type",
+      "place": "Location",
+      "length": "Length",
+      "cabins": "Cabins",
+      "crewLabel": "Crew",
+      "crew": "{count, plural, one {# person} other {# people}}",
+      "crewIncluded": "{count, plural, one {# person} other {# people}}, included in the price",
+      "fuel": "Fuel",
+      "fuelAsk": "Agreed with the captain",
+      "cancellation": "Cancellation",
+      "included": "Included in the price",
+      "loading": "Loading…",
+      "nothingIncluded": "The captains have not listed what is included yet.",
+      "unknown": "Not stated",
+      "yes": "Yes",
+      "no": "No",
+      "showAll": "Show all {count} items"
+    }
   },
   "experience": {
     "metaTitle": "Experiences — AhoyBoat",

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { rentalStartsAt, turkeyNow } from "../booking-time";
 import { RentalType } from "../enums";
+import type { ReviewAspect } from "../guest-reviews";
 
 const timeString = z
   .string()
@@ -116,6 +117,15 @@ export const approveBookingSchema = z.object({
 export const bookingReviewSchema = z.object({
   rating: z.number({ required_error: "Bir puan seç", invalid_type_error: "Bir puan seç" }).int().min(1, "Bir puan seç").max(5),
   comment: z.string().trim().max(1000, "Yorum en fazla 1000 karakter olabilir").optional().nullable(),
+});
+
+const aspectStars = z.number().int().min(1).max(5).optional();
+/** The guest may also rate single things; the captain only gives the overall stars. */
+export const guestReviewSchema = bookingReviewSchema.extend({
+  scores: z
+    .object({ cleanliness: aspectStars, accuracy: aspectStars, boarding: aspectStars, communication: aspectStars, location: aspectStars, value: aspectStars } satisfies Record<ReviewAspect, typeof aspectStars>)
+    .optional()
+    .nullable(),
 });
 
 export const rejectBookingSchema = z.object({

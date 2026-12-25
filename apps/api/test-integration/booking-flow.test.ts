@@ -245,7 +245,9 @@ describe("after the tour", () => {
     assert.equal((await track(id)).json().booking.status, "COMPLETED");
     assert.deepEqual(subjects(), ["kaptan: Misafirini değerlendir", "misafir: Turun nasıldı? Mavi Rüya"]);
     assert.equal((await track(id, "review", { rating: 6 })).statusCode, 400);
-    const rated = (await track(id, "review", { rating: 5, comment: "  Harikaydı  " })).json().booking.reviews;
+    assert.equal((await track(id, "review", { rating: 5, scores: { cleanliness: 6 } })).statusCode, 400);
+    const rated = (await track(id, "review", { rating: 5, comment: "  Harikaydı  ", scores: { cleanliness: 4, unknown: 5 } })).json().booking.reviews;
+    assert.deepEqual((await prisma.bookingReview.findFirstOrThrow({ where: { bookingId: id, author: "GUEST" } })).scores, { cleanliness: 4 });
     assert.deepEqual([rated.canReview, rated.mine.rating, rated.mine.comment, rated.theirs], [false, 5, "Harikaydı", null]);
     assert.equal((await track(id, "review", { rating: 1 })).statusCode, 409, "once");
     const mine = async () =>

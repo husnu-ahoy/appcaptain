@@ -7,6 +7,9 @@ import type {
   BookingListResponse,
   BookingStatus,
   CreateBookingInput,
+  RentalTimes,
+  RentalType,
+  ReviewScores,
 } from "@ahoy/shared";
 import type { BookingWindow } from "./occupancy.js";
 
@@ -44,8 +47,12 @@ export interface BookingRepository {
   /** APPROVED → COMPLETED; false when it changed meanwhile. */
   complete(id: string, at: Date): Promise<boolean>;
   /** One rating per side; false when this side already has one. */
-  addReview(bookingId: string, author: ReviewAuthor, input: { rating: number; comment: string | null }): Promise<boolean>;
+  addReview(bookingId: string, author: ReviewAuthor, input: { rating: number; comment: string | null; scores?: ReviewScores }): Promise<boolean>;
   listReviews(bookingIds: string[]): Promise<BookingReviewRow[]>;
+  /** Guests' reviews the website may show, newest first; of these boats, or of all. */
+  listPublicReviews(boatIds: string[] | undefined, now: Date): Promise<PublicReviewRow[]>;
+  /** Taken times of every published boat around these days, by boat. */
+  listTaken(from: Date, to: Date): Promise<Map<string, RentalTimes[]>>;
   /** PENDING/APPROVED → REJECTED, unless it is already closed or its payment was collected. */
   rejectIfOpen(id: string, rejectionNote?: string | null): Promise<RejectBookingResult>;
   /** Boat owner (Profile id) — used to scope captain access. */
@@ -92,6 +99,18 @@ export interface BookingReviewRow {
   author: string;
   rating: number;
   comment: string | null;
+  createdAt: Date;
+}
+
+export interface PublicReviewRow {
+  id: string;
+  boatId: string;
+  guestName: string;
+  guestCount: number;
+  rentalType: `${RentalType}`;
+  rating: number;
+  comment: string | null;
+  scores: unknown;
   createdAt: Date;
 }
 

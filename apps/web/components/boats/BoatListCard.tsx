@@ -4,8 +4,8 @@ import Image from 'next/image'
 import Link from '@/i18n/Link'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
-import { Check, ChevronLeft, ChevronRight, Heart, Star } from 'lucide-react'
-import { CaptainHat as ShipWheel, Gift, InstantBolt as Zap } from '@/components/icons/ahoyIcons'
+import { CalendarCheck, Check, ChevronLeft, ChevronRight, Heart, MapPin, Star } from 'lucide-react'
+import { CaptainHat as ShipWheel, Gift, InstantBolt as Zap, Medal } from '@/components/icons/ahoyIcons'
 import type { PublicBoatSummary } from '@/lib/api'
 import AuthModal from '@/components/auth/AuthModal'
 import { INTL_LOCALE } from '@/i18n/config'
@@ -27,6 +27,7 @@ export default function BoatListCard({
   query,
   onHover,
   active = false,
+  mark,
 }: {
   boat: PublicBoatSummary
   /** ör. "start=2026-11-29&end=2026-12-03" */
@@ -35,6 +36,8 @@ export default function BoatListCard({
   onHover?: (id: string | null) => void
   /** Search map: this boat's marker is selected or hovered. */
   active?: boolean
+  /** Arananın yerine önerildiyse neden önerildiği: "Ertesi gün müsait · 13 Oca", "3 km uzakta · Bebek". */
+  mark?: { kind: 'time' | 'place'; text: string }
 }) {
   const t = useTranslations('boat')
   const locale = useLocale()
@@ -110,6 +113,11 @@ export default function BoatListCard({
         )}
 
         <div className="sh-bc-badges">
+          {boat.guestFavorite && (
+            <span className="sh-bc-badge sh-bc-badge--fav">
+              <Medal size={14} strokeWidth={2} aria-hidden="true" /> {t('card.guestFavorite')}
+            </span>
+          )}
           {boat.isSample && <span className="sh-bc-badge sh-bc-badge--sample">{t('sample')}</span>}
           {type && <span className="sh-bc-badge sh-bc-badge--type">{type}</span>}
           {boat.instantBooking && !boat.isSample && (
@@ -147,11 +155,18 @@ export default function BoatListCard({
       </div>
 
       <Link href={href} className="sh-bc-body">
+        {mark && (
+          <p className="sh-bc-mark">
+            {mark.kind === 'time' ? <CalendarCheck size={15} strokeWidth={2} aria-hidden="true" /> : <MapPin size={15} strokeWidth={2} aria-hidden="true" />}
+            {mark.text}
+          </p>
+        )}
         <div className="sh-bc-row">
           <p className="sh-bc-meta">{meta || title}</p>
           <span className="sh-bc-rate">
             <Star size={14} strokeWidth={0} fill="currentColor" aria-hidden="true" />
             {boat.rating ? boat.rating.toLocaleString(INTL_LOCALE[locale], { maximumFractionDigits: 2 }) : t('card.new')}
+            {!!boat.reviewCount && <small>({boat.reviewCount})</small>}
           </span>
         </div>
         {specs.length > 0 && (

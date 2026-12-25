@@ -1673,7 +1673,11 @@ model BookingReview {
   author    String
   rating    Int
   comment   String?
+  /// Optional stars per aspect, { cleanliness: 5, … } (REVIEW_ASPECTS in @ahoy/shared).
+  scores    Json?
   createdAt DateTime @default(now())
+  /// Taken off the website by the team; guest and captain still see it.
+  hiddenAt  DateTime?
 
   @@unique([bookingId, author])
   @@map("booking_reviews")
