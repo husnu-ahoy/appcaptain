@@ -32,7 +32,7 @@
 .sh-xd-facts p { font-size: 13.5px; line-height: 20px; color: #6A6A6A; overflow-wrap: anywhere; }
 
 /* ---------- rezervasyon: kart, pencere ve alt çubuk tekne ilanınınkilerdir (sh-bk-*, sh-trip, sh-times); burada yalnız ekler ---------- */
-.sh-xp .sh-bk-cal { top: 74px; }
+.sh-xp .sh-bk-cal { top: 74px; scroll-margin: 112px 0 20px; }
 .sh-bk-guests + .sh-bk-guests, .sh-times-half + .sh-bk-guests { border-top: 1.5px solid #DDDDDD; }
 .sh-bk-box > .sh-times-half { width: 100%; }
 .sh-bk-pickup { cursor: pointer; }

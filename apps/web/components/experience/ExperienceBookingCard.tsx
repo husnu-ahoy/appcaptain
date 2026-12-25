@@ -220,6 +220,8 @@ export default function ExperienceBookingCard({ booking, onChoose }: { booking: 
 
   useEffect(() => {
     if (!calOpen) return
+    // Kart ekranın altındayken takvim görünmeyen kısımda açılır: sayfa ona doğru kaydırılır.
+    calRef.current?.querySelector('.sh-bk-cal')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     const onDown = (e: MouseEvent) => {
       if (!calRef.current?.contains(e.target as Node)) setCalOpen(false)
     }
