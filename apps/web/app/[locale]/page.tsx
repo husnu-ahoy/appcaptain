@@ -87,14 +87,12 @@ export default async function HomePage({ params }: Props) {
       <section className="sh-sect sh-sect--white" aria-label={t('sections.rentals')}>
         <RailSection
           title={t('boatTypes.title')}
-          moreHref="/tekne-kiralama"
           subtitle={t('boatTypes.subtitle')}
         >
           <BoatTypeCards />
         </RailSection>
         <RailSection
           title={t('experiences.title')}
-          moreHref="/deneyimler"
           subtitle={t('experiences.subtitle')}
         >
           <ExperienceCards />

@@ -724,8 +724,7 @@ a.sh-arrow { text-decoration: none; }
 /* ---- sıranın son kartı "tümünü gör": renkli kutuda üst üste üç fotoğraf, üzerine gelince açılır ---- */
 .sh-tcard--all { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .sh-tcard--all:hover { transform: translateY(-6px); }
-.sh-tcard--all-boats .sh-tcard-allbox { background: var(--sh-sky); }
-.sh-tcard--all-xp .sh-tcard-allbox { background: var(--sh-navy); }
+.sh-tcard-allbox { background: var(--sh-sky); }
 .sh-tcard-fan { position: absolute; inset: 0; }
 .sh-tcard-fan-p {
   position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 4 / 3; overflow: hidden; background: #fff;

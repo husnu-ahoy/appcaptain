@@ -75,7 +75,8 @@ function Arrows({
         <ArrowLeft size={edges.start ? 16 : 22} strokeWidth={1.8} aria-hidden="true" />
       </button>
       {edges.end && moreHref ? (
-        // Kaydırılacak kart kalmadıysa sağ ok tüm listeye götürür.
+        // Kaydırılacak kart kalmadıysa sağ ok tüm listeye götürür (yalnızca moreHref verilen sırada: blog).
+        // Tekne ve deneyim sıralarında verilmez: sonlarında "tümünü gör" kartı var, ok kimseyi sayfadan çıkarmaz.
         <Link href={moreHref} className="sh-arrow" aria-label={t('seeAll')}>
           <ArrowRight size={22} strokeWidth={1.8} aria-hidden="true" />
         </Link>
