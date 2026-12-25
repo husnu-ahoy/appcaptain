@@ -382,6 +382,7 @@
       "cta": "See boats",
       "motoryacht": {
         "title": "Motor yacht",
+        "photoAlt": "White motor yacht cruising on the open sea",
         "meta": "850 boats available",
         "back": "Fast and comfortable: from bay to bay in a short time, with a large sunbathing area and cabins.",
         "fact1": "Speed and comfort together",
@@ -390,6 +391,7 @@
       },
       "gulet": {
         "title": "Gulet",
+        "photoAlt": "Wooden gulet cruising on the open sea",
         "meta": "400 boats available",
         "back": "Traditional wooden boat: the classic of the blue cruise, with a wide deck and a crew on board.",
         "fact1": "Blue cruise with crew",
@@ -398,6 +400,7 @@
       },
       "catamaran": {
         "title": "Catamaran",
+        "photoAlt": "White catamaran cruising at sea",
         "meta": "275 boats available",
         "back": "Two hulls, less rolling: calm sailing, a large living area and access to shallow bays.",
         "fact1": "Stable and spacious",
@@ -406,6 +409,7 @@
       },
       "sailboat": {
         "title": "Sailboat",
+        "photoAlt": "White sailboat cruising on the open sea",
         "meta": "380 boats available",
         "back": "Sailing with the wind: quiet, sporty and economical, for those who want to feel the sea.",
         "fact1": "Quiet sailing with the wind",
@@ -414,6 +418,7 @@
       },
       "speedboat": {
         "title": "Speedboat",
+        "photoAlt": "Speedboat racing across the sea",
         "meta": "Short, fast trips",
         "back": "Agile and fast: reach nearby bays in a short time and enjoy day trips and water sports.",
         "fact1": "Quick access to bays",
@@ -422,6 +427,7 @@
       },
       "tour_boat": {
         "title": "Tour boat",
+        "photoAlt": "Double-deck tour boat on the open sea",
         "meta": "For large groups",
         "back": "Wide and airy: a boat with plenty of seating for Bosphorus tours, celebrations and group trips.",
         "fact1": "Suitable for large groups",
@@ -430,6 +436,7 @@
       },
       "event_boat": {
         "title": "Event boat",
+        "photoAlt": "Guests celebrating on a boat at sunset",
         "meta": "For celebrations and events",
         "back": "A birthday, an engagement or a company dinner: host your event at sea and welcome your guests on deck.",
         "fact1": "Birthdays and celebrations",

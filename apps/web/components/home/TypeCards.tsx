@@ -79,7 +79,7 @@ export function BoatTypeCards() {
             <div className="sh-tcard-3d">
               <div className="sh-tcard-face sh-tcard-front">
                 <div className="sh-tcard-img">
-                  <HomeImage place={b.image} alt={t(`${b.key}.title`)} fill sizes="(max-width: 860px) 78vw, 296px" />
+                  <HomeImage place={b.image} alt={t(`${b.key}.photoAlt`)} fill sizes="(max-width: 860px) 78vw, 296px" />
                 </div>
                 <h3 className="sh-tcard-title">{t(`${b.key}.title`)}</h3>
                 <p className="sh-tcard-meta">{t(`${b.key}.meta`)}</p>

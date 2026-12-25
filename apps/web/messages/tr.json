@@ -382,6 +382,7 @@
       "cta": "Tekneleri gör",
       "motoryacht": {
         "title": "Motoryat",
+        "photoAlt": "Açık denizde seyreden beyaz motoryat",
         "meta": "850 tekne mevcut",
         "back": "Hızlı ve konforlu: kısa sürede koydan koya, geniş güneşlenme alanı ve kamaralarla.",
         "fact1": "Hız ve konfor bir arada",
@@ -390,6 +391,7 @@
       },
       "gulet": {
         "title": "Gulet",
+        "photoAlt": "Açık denizde seyreden ahşap gulet",
         "meta": "400 tekne mevcut",
         "back": "Geleneksel ahşap tekne: mavi yolculuğun klasiği, geniş güverte ve mürettebatlı seyir.",
         "fact1": "Mürettebatlı mavi yolculuk",
@@ -398,6 +400,7 @@
       },
       "catamaran": {
         "title": "Katamaran",
+        "photoAlt": "Denizde seyreden beyaz katamaran",
         "meta": "275 tekne mevcut",
         "back": "Çift gövde, az yalpa: sakin seyir, geniş yaşam alanı ve sığ koylara girebilme.",
         "fact1": "Dengeli ve geniş",
@@ -406,6 +409,7 @@
       },
       "sailboat": {
         "title": "Yelkenli",
+        "photoAlt": "Açık denizde seyreden beyaz yelkenli",
         "meta": "380 tekne mevcut",
         "back": "Rüzgârla seyir: sessiz, sportif ve ekonomik; denizi hissetmek isteyenlere.",
         "fact1": "Rüzgârla sessiz seyir",
@@ -414,6 +418,7 @@
       },
       "speedboat": {
         "title": "Sürat Teknesi",
+        "photoAlt": "Denizde hızla ilerleyen sürat teknesi",
         "meta": "Kısa ve hızlı turlar",
         "back": "Çevik ve hızlı: yakın koylara kısa sürede ulaş, günübirlik turun ve su sporlarının tadını çıkar.",
         "fact1": "Koylara hızlı ulaşım",
@@ -422,6 +427,7 @@
       },
       "tour_boat": {
         "title": "Gezi Teknesi",
+        "photoAlt": "Açık denizde iki katlı gezi teknesi",
         "meta": "Kalabalık gruplar için",
         "back": "Geniş ve ferah: Boğaz turu, kutlama ve toplu geziler için oturma alanı bol bir tekne.",
         "fact1": "Kalabalık gruplara uygun",
@@ -430,6 +436,7 @@
       },
       "event_boat": {
         "title": "Davet Teknesi",
+        "photoAlt": "Gün batımında teknede kutlama yapan misafirler",
         "meta": "Kutlama ve organizasyonlar için",
         "back": "Doğum günü, nişan ya da şirket yemeği: davetini denizde ver, misafirlerini güvertede ağırla.",
         "fact1": "Doğum günü ve kutlamalar",
