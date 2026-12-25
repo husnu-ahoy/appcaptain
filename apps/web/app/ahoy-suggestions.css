@@ -48,6 +48,7 @@
 .sh-rv-meter span + span { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: #E3A008; transition: width 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s; }
 .sh-rv-score .sh-fv-pill { margin-top: 18px; }
 .sh-rv-note { margin-top: 10px; font-size: 14.5px; line-height: 21px; color: var(--sh-text); }
+.sh-rv-detail { display: flex; flex: 1; gap: 56px; min-width: 0; }
 .sh-rv-dist { flex: 1 1 220px; max-width: 300px; }
 .sh-rv-bars li { display: flex; align-items: center; gap: 10px; height: 26px; font-size: 14px; }
 .sh-rv-bars li > span { width: 10px; font-weight: 600; }
@@ -95,6 +96,19 @@
 .sh-rv-foot .sh-ld-outline { margin-top: 0; }
 .sh-rv-how { min-height: 44px; font-size: 14.5px; color: var(--sh-muted); }
 .sh-rv-howtext { max-width: 720px; margin-top: 8px; font-size: 15px; line-height: 23px; color: var(--sh-text); }
+
+/* tablet: puan ve dağılım üstte yan yana, ayrıntılı puanlar altta tam genişlikte */
+@media (min-width: 701px) and (max-width: 1140px) {
+  .sh-rv-sum { flex-wrap: wrap; gap: 28px 56px; }
+  .sh-rv-detail { display: contents; }
+  .sh-rv-dist { max-width: none; }
+  .sh-rv-aspects { flex: 1 1 100%; }
+}
+
+/* geniş ekran ilk altı yorumu gösterir; fazlası telefonda yana kayan sırada, burada düğmeyle açılır */
+@media (min-width: 701px) {
+  .sh-rv-list:not(.is-all) > li:nth-child(n + 7) { display: none; }
+}
 
 /* hareket: .is-live'ı tarayıcı ekler (ListingReviews); parça ekrana girince .is-in olur */
 .sh-rv.is-live [data-rise] { opacity: 0; translate: 0 16px; transition: opacity 0.55s ease var(--d, 0ms), translate 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
@@ -173,21 +187,31 @@
   .sh-sheet-find { padding: 14px 20px 4px; }
   .sh-fv { flex-wrap: wrap; justify-content: space-between; gap: 10px 14px; margin-top: 18px; padding: 14px 16px; }
   .sh-fv-text { order: 3; flex-basis: 100%; font-size: 14px; }
-  .sh-rv-sum { flex-direction: column; gap: 26px; margin-bottom: 28px; padding: 24px 20px 22px; border-radius: 18px; }
-  .sh-rv-score { flex: none; }
+  /* telefonda bölüm kısa ve düz: bant ve kutu yok, yalnız puan (dağılım ve ayrıntılı puanlar geniş ekranda); yorumlar yana kayar */
+  .sh-rv-sum { display: block; margin-bottom: 26px; padding: 0; border-radius: 0; background: none; }
+  .sh-rv-score { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 16px; }
   .sh-rv-num b { font-size: 52px; }
-  .sh-rv-dist { flex: none; max-width: none; }
-  .sh-rv-aspects { flex: none; }
-  .sh-rv-aspects ul { display: block; }
-  .sh-rv-aspects li:nth-child(3n + 1) { border-top: 1px solid #ECE5DB; }
-  .sh-rv-aspects li:first-child { border-top: 0; }
+  .sh-rv-count { flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 0; }
+  .sh-rv-score .sh-fv-pill { grid-column: 1 / -1; justify-self: start; margin-top: 16px; }
+  .sh-rv-note { grid-column: 1 / -1; }
+  .sh-rv-detail { display: none; }
   .sh-rv-topics h3 { font-size: 17px; }
   .sh-rv-chips { flex-wrap: nowrap; margin: 0 -20px; padding: 14px 20px 20px; overflow-x: auto; scrollbar-width: none; }
   .sh-rv-chips::-webkit-scrollbar { display: none; }
   .sh-rv-chips button { height: 50px; padding: 0 16px 0 12px; font-size: 14.5px; }
-  .sh-rv-list { grid-template-columns: 1fr; gap: 30px; margin-top: 4px; }
+  .sh-rv-list:not(.is-all) { display: flex; gap: 0; margin: 4px -20px 0; padding: 2px 20px 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: 20px; scrollbar-width: none; }
+  .sh-rv-list:not(.is-all)::-webkit-scrollbar { display: none; }
+  .sh-rv-list:not(.is-all) > li { flex: 0 0 80%; max-width: 320px; margin-right: 22px; padding-right: 22px; border-right: 1px solid #EBEBEB; scroll-snap-align: start; }
+  .sh-rv-list:not(.is-all) > li:last-child { margin-right: 0; padding-right: 0; border-right: 0; }
+  .sh-rv-list:not(.is-all) > li:only-child { flex-basis: 100%; max-width: none; }
+  .sh-rv-list.is-all { grid-template-columns: 1fr; gap: 30px; margin-top: 4px; }
   .sh-rv-text { font-size: 15px; line-height: 23px; }
-  .sh-rv-foot { margin-top: 28px; }
+  .sh-rv-foot { flex-flow: column nowrap; align-items: stretch; gap: 6px; margin-top: 8px; }
+  .sh-rv-foot .sh-ld-outline { width: 100%; }
+  .sh-rv-how { align-self: flex-start; }
+  .sh-rv-foot .sh-ld-outline:not(.sh-rv-all-wide) + .sh-rv-how { align-self: center; }
+  .sh-rv-list.is-all + .sh-rv-foot { margin-top: 24px; }
+  .sh-rv-all-wide { display: none; }
   .sh-cmp h1 { margin-bottom: 18px; font-size: 25px; }
   .sh-cmp-bar { bottom: 12px; gap: 14px; width: auto; padding: 10px 10px 10px 16px; }
   .sh-cmp-bar p { flex: 1; font-size: 14px; line-height: 19px; }

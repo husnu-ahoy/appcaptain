@@ -25,6 +25,8 @@ import {
 import { INTL_LOCALE } from '@/i18n/config'
 
 const PREVIEW = 6
+/** Telefonda yana kayan sıraya giren yorum sayısı; masaüstü ilk PREVIEW kadarını gösterir (ahoy-suggestions.css). */
+const SWIPE = 12
 const DAY = 86_400_000
 const FIVE = [1, 2, 3, 4, 5]
 /** Baş harf yuvarlağının renk sayısı (ahoy-suggestions.css: .sh-rv-ava[data-tone]). */
@@ -176,6 +178,7 @@ export default function ListingReviews({ rating, count, favorite, breakdown, rev
   const t = useTranslations('listing.reviews')
   const locale = useLocale()
   const root = useRef<HTMLElement>(null)
+  const list = useRef<HTMLUListElement>(null)
   const [all, setAll] = useState(false)
   const [topic, setTopic] = useState<ReviewTopic | null>(null)
   const [how, setHow] = useState(false)
@@ -199,11 +202,16 @@ export default function ListingReviews({ rating, count, favorite, breakdown, rev
           seen.unobserve(entry.target)
         }
       },
-      { rootMargin: '0px 0px -6% 0px', threshold: 0.12 },
+      { rootMargin: '0px 0px -8% 0px' }, // eşik yok: yana kayan sırada ucu görünen parça da sayılır
     )
     for (const part of el.querySelectorAll('[data-rise]:not(.is-in)')) seen.observe(part)
     return () => seen.disconnect()
   }, [all, topic, reviews]) // yeni açılan yorumlar da izlensin
+
+  // konu değişince yana kayan sıra başa döner
+  useEffect(() => {
+    list.current?.scrollTo({ left: 0 })
+  }, [topic])
 
   const when = (iso: string) => {
     const days = Math.floor((Date.now() - Date.parse(iso)) / DAY)
@@ -233,36 +241,38 @@ export default function ListingReviews({ rating, count, favorite, breakdown, rev
           )}
         </div>
         {breakdown && (
-          <div className="sh-rv-dist" data-rise style={after(90)}>
-            <h3>{t('distribution')}</h3>
-            <ul className="sh-rv-bars">
-              {breakdown.stars.map((n, i) => (
-                <li key={i} aria-label={t('starCount', { stars: 5 - i, count: n })}>
-                  <span aria-hidden="true">{5 - i}</span>
-                  <i aria-hidden="true">
-                    <i style={{ width: `${(n / count) * 100}%` }} />
-                  </i>
-                  <small aria-hidden="true">{n}</small>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {breakdown && breakdown.aspects.length > 0 && (
-          <div className="sh-rv-aspects" data-rise style={after(180)}>
-            <h3>{t('details')}</h3>
-            <ul>
-              {breakdown.aspects.map(({ key, rating: value }) => {
-                const Icon = ASPECT_ICON[key]
-                return (
-                  <li key={key}>
-                    <Icon size={22} />
-                    <span>{t(`aspect.${key}`)}</span>
-                    <b>{score(value, locale)}</b>
+          <div className="sh-rv-detail">
+            <div className="sh-rv-dist" data-rise style={after(90)}>
+              <h3>{t('distribution')}</h3>
+              <ul className="sh-rv-bars">
+                {breakdown.stars.map((n, i) => (
+                  <li key={i} aria-label={t('starCount', { stars: 5 - i, count: n })}>
+                    <span aria-hidden="true">{5 - i}</span>
+                    <i aria-hidden="true">
+                      <i style={{ width: `${(n / count) * 100}%` }} />
+                    </i>
+                    <small aria-hidden="true">{n}</small>
                   </li>
-                )
-              })}
-            </ul>
+                ))}
+              </ul>
+            </div>
+            {breakdown.aspects.length > 0 && (
+              <div className="sh-rv-aspects" data-rise style={after(180)}>
+                <h3>{t('details')}</h3>
+                <ul>
+                  {breakdown.aspects.map(({ key, rating: value }) => {
+                    const Icon = ASPECT_ICON[key]
+                    return (
+                      <li key={key}>
+                        <Icon size={22} />
+                        <span>{t(`aspect.${key}`)}</span>
+                        <b>{score(value, locale)}</b>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -285,8 +295,8 @@ export default function ListingReviews({ rating, count, favorite, breakdown, rev
       )}
 
       {chosen.length > 0 && (
-        <ul className="sh-rv-list">
-          {(all ? chosen : chosen.slice(0, PREVIEW)).map((r, i) => (
+        <ul ref={list} className={`sh-rv-list${all ? ' is-all' : ''}`}>
+          {(all ? chosen : chosen.slice(0, SWIPE)).map((r, i) => (
             <li key={r.id} data-rise style={after((i % 2) * 110)}>
               <div className="sh-rv-who">
                 <span className="sh-rv-ava" data-tone={(r.name.codePointAt(0) ?? 0) % TONES} aria-hidden="true">
@@ -315,7 +325,7 @@ export default function ListingReviews({ rating, count, favorite, breakdown, rev
 
       <div className="sh-rv-foot">
         {chosen.length > PREVIEW && !all && (
-          <button type="button" className="sh-ld-outline" onClick={() => setAll(true)}>
+          <button type="button" className={`sh-ld-outline${chosen.length > SWIPE ? '' : ' sh-rv-all-wide'}`} onClick={() => setAll(true)}>
             {t('showAll', { count: chosen.length })}
           </button>
         )}
