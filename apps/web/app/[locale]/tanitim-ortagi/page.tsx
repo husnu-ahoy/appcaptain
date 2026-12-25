@@ -9,7 +9,8 @@ import Link from '@/i18n/Link'
 import ListingFaq from '@/components/listing/ListingFaq'
 import PageMessages from '@/i18n/PageMessages'
 import AffiliateForm from '@/components/partner/AffiliateForm'
-import { AudienceArt, StepFlag } from '@/components/partner/PartnerArt'
+import { AudienceArt } from '@/components/partner/PartnerArt'
+import PartnerHow from '@/components/partner/PartnerHow'
 
 export async function generateMetadata({ params }: LocaleProps): Promise<Metadata> {
   const { locale } = await params
@@ -90,20 +91,7 @@ export default async function AffiliatePage({ params }: LocaleProps) {
         </ul>
       </div>
 
-      <div className="sh-container sh-to-steps">
-        <h2 className="sh-to-h2 sh-to-h2--mid">
-          {t.rich('howDoWeWork', { b: c => <b>{c}</b> })}
-        </h2>
-        <ol>
-          {steps(t).map((s, i) => (
-            <li key={s.title}>
-              <StepFlag n={i + 1} last={i === steps(t).length - 1} />
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <PartnerHow title={t('howDoWeWork')} steps={steps(t)} photo="/pages/view.webp" />
 
       <div className="sh-af-share">
         <div className="sh-container">

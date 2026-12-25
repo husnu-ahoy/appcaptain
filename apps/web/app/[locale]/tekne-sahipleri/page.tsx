@@ -9,10 +9,9 @@ import Link from '@/i18n/Link'
 import { ArrowRight } from 'lucide-react'
 import { CalendarDays, ChatBubble, CircleCheck, Compass, MeetingPin, Tag } from '@/components/icons/ahoyIcons'
 import ListingFaq from '@/components/listing/ListingFaq'
-import PageMessages from '@/i18n/PageMessages'
 import { placeName } from '@/i18n/text'
-import OwnerDemo from '@/components/partner/OwnerDemo'
-import { StepFlag, WaveEdge } from '@/components/partner/PartnerArt'
+import PartnerHow from '@/components/partner/PartnerHow'
+import { WaveEdge } from '@/components/partner/PartnerArt'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import { CAPTAIN_LOGIN_URL, CAPTAIN_SIGNUP_URL } from '@/lib/siteLinks'
 
@@ -132,33 +131,27 @@ export default async function BoatOwnersPage({ params }: LocaleProps) {
 
         <div className="sh-container sh-to-panel">
           <div>
-            <h2 className="sh-to-h2">
-              {t.rich('datesDecisionsHands', { b: c => <b>{c}</b> })}
-            </h2>
-            <p className="sh-sub">{t('approveRequestCloseBusy')}</p>
+            <h2 className="sh-to-h2">{t('manageBookings.title')}</h2>
+            <p className="sh-sub">{t('manageBookings.text')}</p>
             <a href={CAPTAIN_SIGNUP_URL} className="sh-btn sh-btn--navy">
               {t('openFreeAccount')}
             </a>
           </div>
-          <PageMessages locale={locale} names={['owners']}>
-            <OwnerDemo />
-          </PageMessages>
+          <figure>
+            <div className="sh-to-screens">
+              {/* Kaptan Paneli'nin gerçek telefon ekranları, örnek bilgilerle */}
+              {(['talep', 'takvim'] as const).map(k => (
+                <div key={k} className="sh-to-phone">
+                  <Image src={`/pages/ortaklar/panel-${k}.webp`} alt={t(`manageBookings.${k}Alt`)} width={780} height={1540} sizes="270px" />
+                </div>
+              ))}
+            </div>
+            <figcaption>{t('captainPanelSampleView')}</figcaption>
+          </figure>
         </div>
 
-        <div className="sh-container sh-to-steps" id="nasil">
-          <h2 className="sh-to-h2 sh-to-h2--mid">
-            {t.rich('outSeaFourSteps', { b: c => <b>{c}</b> })}
-          </h2>
-          <ol>
-            {steps(t).map((s, i) => (
-              <li key={s.title}>
-                <StepFlag n={i + 1} last={i === steps(t).length - 1} />
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+        {/* Fotoğraf: Göcek marina (public/partner, /partner sayfasıyla ortak) */}
+        <PartnerHow id="nasil" title={t('stepsTitle')} steps={steps(t)} photo="/partner/gocek-marina.webp" />
 
         <div className="sh-container">
           <div className="sh-to-help">

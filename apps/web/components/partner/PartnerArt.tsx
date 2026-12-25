@@ -40,24 +40,6 @@ export function WaveEdge() {
   )
 }
 
-/** Şamandıraya takılı, rakamlı sinyal bayrağı (adımlar). */
-export function StepFlag({ n, last = false }: { n: number; last?: boolean }) {
-  return (
-    <Line viewBox="0 0 120 120" className="sh-to-flag">
-      <g className="sh-to-bob">
-        <path d="M44 86V10" strokeWidth="4" />
-        <path d="M46 12c20-7 32 7 56 0v40c-24 7-36-7-56 0z" fill={last ? GOLD : '#fff'} />
-        <text x="74" y="41" textAnchor="middle" fill={NAVY} stroke="none" fontSize="25" fontWeight="800">
-          {n}
-        </text>
-        <path d="M30 86h28l8 22H22z" fill={CORAL} />
-        <path d="M27 95h34" stroke="#fff" strokeWidth="5" />
-      </g>
-      <path d="M4 108q10-8 20 0t20 0 20 0 20 0 20 0" stroke={TQ} strokeWidth="4" />
-    </Line>
-  )
-}
-
 /** Kimler için: içerik üreticisi, blog, şirket. */
 export function AudienceArt({ kind }: { kind: 'uretici' | 'blog' | 'sirket' }) {
   return (
