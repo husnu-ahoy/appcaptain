@@ -59,14 +59,13 @@ function useRail() {
   return { ref, edges, scroll }
 }
 
+/** Sıra okları. Sona gelince sağ ok yalnızca kapanır; kimseyi başka sayfaya götürmez (liste sayfasına kart ya da düğme götürür). */
 function Arrows({
   edges,
   scroll,
-  moreHref,
 }: {
   edges: { start: boolean; end: boolean }
   scroll: (d: 1 | -1) => void
-  moreHref?: string
 }) {
   const t = useTranslations('common')
   return (
@@ -74,17 +73,9 @@ function Arrows({
       <button type="button" className="sh-arrow" disabled={edges.start} onClick={() => scroll(-1)} aria-label={t('previous')}>
         <ArrowLeft size={edges.start ? 16 : 22} strokeWidth={1.8} aria-hidden="true" />
       </button>
-      {edges.end && moreHref ? (
-        // Kaydırılacak kart kalmadıysa sağ ok tüm listeye götürür (yalnızca moreHref verilen sırada: blog).
-        // Tekne ve deneyim sıralarında verilmez: sonlarında "tümünü gör" kartı var, ok kimseyi sayfadan çıkarmaz.
-        <Link href={moreHref} className="sh-arrow" aria-label={t('seeAll')}>
-          <ArrowRight size={22} strokeWidth={1.8} aria-hidden="true" />
-        </Link>
-      ) : (
-        <button type="button" className="sh-arrow" disabled={edges.end} onClick={() => scroll(1)} aria-label={t('next')}>
-          <ArrowRight size={edges.end ? 16 : 22} strokeWidth={1.8} aria-hidden="true" />
-        </button>
-      )}
+      <button type="button" className="sh-arrow" disabled={edges.end} onClick={() => scroll(1)} aria-label={t('next')}>
+        <ArrowRight size={edges.end ? 16 : 22} strokeWidth={1.8} aria-hidden="true" />
+      </button>
     </div>
   )
 }
@@ -93,13 +84,11 @@ export function RailSection({
   id,
   title,
   subtitle,
-  moreHref,
   children,
 }: {
   id?: string
   title: string
   subtitle: string
-  moreHref?: string
   children: ReactNode
 }) {
   const { ref, edges, scroll } = useRail()
@@ -111,7 +100,7 @@ export function RailSection({
             <h2 className="sh-h2">{title}</h2>
             <p className="sh-sub">{subtitle}</p>
           </div>
-          <Arrows edges={edges} scroll={scroll} moreHref={moreHref} />
+          <Arrows edges={edges} scroll={scroll} />
         </div>
         <div className="sh-rail" ref={ref}>
           {children}
@@ -417,7 +406,7 @@ export function BlogRail({ posts }: { posts: BlogRailPost[] }) {
             <h2 className="sh-h2" id="blog-title">{t('title')}</h2>
             <p className="sh-sub">{t('subtitle')}</p>
           </div>
-          <Arrows edges={edges} scroll={scroll} moreHref="/blog" />
+          <Arrows edges={edges} scroll={scroll} />
         </div>
         <div className="sh-blog-rail" ref={ref}>
           {posts.map(p => (

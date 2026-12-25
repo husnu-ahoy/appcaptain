@@ -120,7 +120,6 @@
   cursor: pointer;
   transition: background-color 0.15s;
 }
-a.sh-arrow { text-decoration: none; }
 .sh-arrow:disabled {
   width: 33px; height: 33px;
   background: #F1F1F1;
