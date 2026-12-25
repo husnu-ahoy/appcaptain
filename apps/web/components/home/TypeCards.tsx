@@ -3,8 +3,7 @@
 import Link from '@/i18n/Link'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
-import { BOAT_TYPE_ART, DEFAULT_BOAT_ART } from '@/app/[locale]/tekne-kiralama/BoatTypeArt'
+import { ArrowUpRight, Check, ChevronRight } from 'lucide-react'
 import { BOAT_TYPES, EXPERIENCES } from './content'
 import { HomeImage } from './HomeImages'
 
@@ -72,7 +71,6 @@ export function BoatTypeCards() {
   return (
     <>
       {BOAT_TYPES.map(b => {
-        const Art = BOAT_TYPE_ART[b.key] ?? DEFAULT_BOAT_ART
         const isOpen = touch && open === b.key
         return (
           <Link key={b.key} href={b.href} className={`sh-tcard sh-tcard--flip${isOpen ? ' is-open' : ''}`} onClick={onClick(b.key)} aria-expanded={touch ? isOpen : undefined}>
@@ -85,21 +83,18 @@ export function BoatTypeCards() {
                 <p className="sh-tcard-meta">{t(`${b.key}.meta`)}</p>
               </div>
               <div className="sh-tcard-face sh-tcard-back" aria-hidden={!isOpen}>
-                <span className="sh-tcard-art">
-                  <Art />
-                </span>
                 <p className="sh-tcard-back-title">{t(`${b.key}.title`)}</p>
                 <p className="sh-tcard-back-text">{t(`${b.key}.back`)}</p>
                 <ul className="sh-tcard-facts">
                   {FACTS.map(f => (
                     <li key={f}>
-                      <Check size={14} strokeWidth={2.4} aria-hidden="true" />
+                      <Check size={16} strokeWidth={1.9} aria-hidden="true" />
                       {t(`${b.key}.${f}`)}
                     </li>
                   ))}
                 </ul>
                 <span className="sh-tcard-cta">
-                  {t('cta')} <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+                  <span>{t('cta')}</span> <ChevronRight size={15} strokeWidth={2.2} aria-hidden="true" />
                 </span>
               </div>
             </div>
