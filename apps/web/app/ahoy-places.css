@@ -1,61 +1,63 @@
 /* ==========================================================================
    Popüler Lokasyonlar (/lokasyonlar, 2026-12-23): fotoğraflı kartlar ve bölge bölge liste. Önek: sh-lp-
+   Yazı ölçüleri tekne sayfalarınınki: sayfa başlığı 26 (telefonda 20), bölüm başlığı 20.5, metin 14-15.
    ========================================================================== */
-.sh-lp { padding: 56px 0 104px; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); }
+.sh-lp { padding: 40px 0 88px; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); }
 .sh-lp a { color: inherit; text-decoration: none; }
 .sh-lp ul { margin: 0; padding: 0; list-style: none; }
-.sh-lp-head h1 { margin: 0; font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
-.sh-lp-head p, .sh-lp-sub { max-width: 640px; margin: 12px 0 0; font-size: 18px; line-height: 1.5; color: #5D6470; }
-.sh-lp-h2 { margin: 88px 0 0; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
+.sh-lp-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+.sh-lp-head p, .sh-lp-sub { max-width: 620px; text-wrap: pretty; margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #5D6470; }
+.sh-lp-h2 { margin: 64px 0 0; font-size: 20.5px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
 
 /* ---- fotoğraflı kartlar ---- */
 .sh-lp-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
-.sh-lp .sh-lp-tiles { margin-top: 36px; }
+.sh-lp .sh-lp-tiles { margin-top: 24px; }
 .sh-lp-tiles .is-wide { grid-column: span 2; }
 .sh-lp-tiles a { position: relative; display: block; height: 248px; overflow: hidden; border-radius: 16px; isolation: isolate; background: #0C2C45; }
 .sh-lp-tiles img { object-fit: cover; z-index: -2; transition: scale 0.6s ease; }
 .sh-lp-tiles a:hover img { scale: 1.04; }
 .sh-lp-tiles a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8, 26, 48, 0) 42%, rgba(8, 26, 48, 0.72)); }
 .sh-lp-tile-text { position: absolute; left: 18px; right: 14px; bottom: 16px; color: #fff; }
-.sh-lp-tile-text b { display: block; font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
-.sh-lp-tile-text small { display: block; margin-top: 3px; font-size: 14.5px; }
+.sh-lp-tile-text b { display: block; font-size: 18px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.sh-lp-tile-text small { display: block; margin-top: 3px; font-size: 13px; }
 
 /* ---- bölgeler ---- */
-.sh-lp-regions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 36px; }
+.sh-lp-regions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 24px; }
 .sh-lp-col { display: flex; flex-direction: column; gap: 56px; }
 .sh-lp-banner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 124px; padding: 20px 24px; overflow: hidden; border-radius: 16px; isolation: isolate; color: #fff; background: #0C2C45; }
 .sh-lp-banner > img { object-fit: cover; z-index: -2; }
 .sh-lp-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 40, 88, 0.82), rgba(10, 40, 88, 0.5) 42%, rgba(10, 40, 88, 0.06) 78%); }
-.sh-lp-banner h3 { margin: 0; font-size: 25px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
-.sh-lp-banner p { margin: 5px 0 0; font-size: 15px; line-height: 1.4; }
+.sh-lp-banner h3 { margin: 0; font-size: 18px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.sh-lp-banner p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.4; }
 .sh-lp-actions { display: flex; flex-shrink: 0; gap: 10px; }
-.sh-lp-actions a { display: inline-flex; align-items: center; height: 42px; padding: 0 17px; border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 999px; background: rgba(10, 34, 72, 0.42); font-size: 14.5px; font-weight: 600; transition: background-color 0.15s ease, color 0.15s ease; }
+.sh-lp-actions a { display: inline-flex; align-items: center; height: 38px; padding: 0 15px; border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 999px; background: rgba(10, 34, 72, 0.42); font-size: 13.5px; font-weight: 600; transition: background-color 0.15s ease, color 0.15s ease; }
 .sh-lp .sh-lp-actions a:hover { background: #fff; color: var(--sh-navy); }
 .sh-lp-places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 16px; }
 .sh-lp .sh-lp-places { margin-top: 24px; }
-.sh-lp-places a { display: inline-block; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+.sh-lp-places a { display: inline-block; font-size: 15px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
 .sh-lp-places a:hover { color: var(--sh-navy); text-decoration: underline; text-underline-offset: 4px; }
-.sh-lp-places small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: #5D6470; }
+.sh-lp-places small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: #5D6470; }
 .sh-lp-others { margin-top: 64px; }
-.sh-lp-others h3 { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
+.sh-lp-others h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 
 @media (max-width: 1100px) {
   .sh-lp-banner { flex-direction: column; align-items: flex-start; justify-content: center; }
   .sh-lp-banner::before { background: linear-gradient(90deg, rgba(10, 40, 88, 0.82), rgba(10, 40, 88, 0.55) 60%, rgba(10, 40, 88, 0.12)); }
-  .sh-lp-tiles b { font-size: 21px; }
 }
 @media (max-width: 860px) {
   .sh-lp { padding: 28px 0 64px; }
-  .sh-lp-head h1 { font-size: 32px; }
-  .sh-lp-head p, .sh-lp-sub { font-size: 16px; }
-  .sh-lp-h2 { margin-top: 56px; font-size: 26px; }
+  .sh-lp-head h1 { font-size: 20px; }
+  .sh-lp-head p, .sh-lp-sub { font-size: 14px; }
+  .sh-lp-h2 { margin-top: 48px; font-size: 18px; }
+  .sh-lp-tile-text b { font-size: 16.5px; }
+  .sh-lp-banner h3, .sh-lp-others h3 { font-size: 16.5px; }
   .sh-lp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .sh-lp .sh-lp-tiles { margin-top: 24px; }
+  .sh-lp .sh-lp-tiles { margin-top: 18px; }
   .sh-lp-tiles a { height: 186px; }
   .sh-lp-regions { display: flex; flex-direction: column; gap: 44px; margin-top: 26px; }
   .sh-lp-col { display: contents; }
   .sh-lp-places { gap: 18px 12px; }
-  .sh-lp-places a { padding: 2px 0; font-size: 16px; }
+  .sh-lp-places a { padding: 2px 0; font-size: 14.5px; }
 }
 @media (max-width: 480px) {
   .sh-lp-places { grid-template-columns: repeat(2, minmax(0, 1fr)); }

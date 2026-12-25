@@ -3448,7 +3448,8 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
    Telefonda yazı kutularının yazısı 16px kalır (iOS odaklanınca sayfayı büyütmesin).
    ========================================================================== */
 /* başlık + dört fotoğraflı başlık kutusu */
-.sh-xh .sh-xh-title-row h1 { font-size: 38.5px; }
+/* başlık /tekne-kiralama'daki "Tekne Kiralama" ile aynı boyda (26 / telefonda 20) */
+.sh-xh .sh-xh-title-row h1 { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 .sh-xh .sh-xh-cards { gap: 15px; margin-top: 24px; }
 .sh-xh .sh-xh-card { height: 144px; }
 .sh-xh .sh-xh-card-label { font-size: 17.5px; }
@@ -3520,7 +3521,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-xh .sh-xh-count, .sh-xh .sh-xh-sort-btn { font-size: 13.75px; }
 }
 @media (max-width: 640px) {
-  .sh-xh .sh-xh-title-row h1 { font-size: 27px; }
+  .sh-xh .sh-xh-title-row h1 { font-size: 20px; }
   .sh-xh .sh-xc-grid .sh-xc-media { min-height: 167px; }
   .sh-xh .sh-xc-grid .sh-xc-body { padding: 11.5px 13.5px 13.5px; }
   .sh-xh .sh-xc-grid .sh-xc-title { font-size: 15.75px; line-height: 20.5px; }
