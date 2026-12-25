@@ -1,7 +1,17 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import createNextIntlPlugin from "next-intl/plugin";
 import { contentSecurityPolicy } from "../../packages/config/csp.mjs";
 import { PREVIEW_PATH, previewPanelOrigins } from "../../packages/config/preview.mjs";
+
+/** scripts/build-images.mjs'in yazdığı sürüm; dosya yoksa (boylar üretilmediyse) ya da beklenen biçimde değilse boş. */
+function imageVersion() {
+  try {
+    const version = readFileSync(new URL("./public/boylar/surum.txt", import.meta.url), "utf8").trim();
+    return /^[0-9a-f]{10}$/.test(version) ? version : "";
+  } catch {
+    return "";
+  }
+}
 
 /**
  * Baseline security headers (docs/deployment-security.md, SEC-18). The Content-Security-Policy
@@ -70,6 +80,8 @@ const nextConfig = {
     NEXT_PUBLIC_PREVIEW_PANELS: previewPanelOrigins().join(" "),
     // scripts/build-images.mjs çalıştıysa hazır boylar kullanılır; yoksa özgün dosyalar.
     NEXT_PUBLIC_IMAGE_SIZES: existsSync(new URL("./public/boylar/2560", import.meta.url)) ? "1" : "",
+    // Fotoğrafların içerik sürümü: hazır boy adreslerinin sonuna eklenir, fotoğraf değişince adres de değişir.
+    NEXT_PUBLIC_IMAGE_VERSION: imageVersion(),
   },
   transpilePackages: ["@ahoy/ui", "@ahoy/shared"],
   images: {
