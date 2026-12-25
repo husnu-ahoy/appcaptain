@@ -59,7 +59,9 @@ export const DEAL_HREF = '/tekne-kiralama'
 
 /**
  * Ana sayfa "Tekne seçenekleri" kartları. Davet teknesi dışındaki altı fotoğraf aynı seridendir (2026-12-25;
- * 2720×1530 aslından karta göre kırpıldı, dosya adları arama motorları için: gulet-kiralama.webp).
+ * dosya adları arama motorları için: gulet-kiralama.webp). Fotoğraflar asıl kadrajında durur, yalnızca yanları
+ * karta göre kesilir; her teknenin su hattı kartın altından aynı uzaklıktadır (yükseklikten %86), yeni fotoğraf
+ * eklerken bu hiza korunur.
  * Eski tip-motoryat, tip-gulet, tip-katamaran ve tip-yelkenli dosyaları örnek tekne sahibi profillerinde ve örnek
  * ilanlarda kullanılır, silinmez.
  * Davet teknesinin yedeği home/hero-parti-gunbatimi.webp fotoğrafının kırpımıdır.
