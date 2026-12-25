@@ -58,13 +58,12 @@ export const PROMOS = [
 export const DEAL_HREF = '/tekne-kiralama'
 
 /**
- * Ana sayfa "Tekne seçenekleri" kartları. Davet teknesi dışındaki altı fotoğraf aynı seridendir (2026-12-25;
- * dosya adları arama motorları için: gulet-kiralama.webp). Fotoğraflar asıl kadrajında durur, yalnızca yanları
- * karta göre kesilir; her teknenin su hattı kartın altından aynı uzaklıktadır (yükseklikten %86), yeni fotoğraf
- * eklerken bu hiza korunur.
+ * Ana sayfa "Tekne seçenekleri" kartları. Altı fotoğraf aynı seridendir (2026-12-25;
+ * dosya adları arama motorları için: gulet-kiralama.webp). Her tekne kartta aynı yakınlıktadır: gövdesi kart
+ * genişliğinin yaklaşık %74'ünü kaplar (boyu kısa, gövdesi yüksek katamaran %67) ve su hattı kartın altından aynı
+ * uzaklıktadır (yükseklikten %86). Yeni fotoğraf eklerken bu iki ölçü korunur; direklerin ucu kesilebilir.
  * Eski tip-motoryat, tip-gulet, tip-katamaran ve tip-yelkenli dosyaları örnek tekne sahibi profillerinde ve örnek
  * ilanlarda kullanılır, silinmez.
- * Davet teknesinin yedeği home/hero-parti-gunbatimi.webp fotoğrafının kırpımıdır.
  */
 export const BOAT_TYPES = [
   { key: 'motoryacht', image: 'typeMotoryacht', href: '/tekne-kiralama?type=motoryacht' },
@@ -73,8 +72,6 @@ export const BOAT_TYPES = [
   { key: 'sailboat', image: 'typeSailboat', href: '/tekne-kiralama?type=sailboat' },
   { key: 'speedboat', image: 'typeSpeedboat', href: '/tekne-kiralama?type=speedboat' },
   { key: 'tour_boat', image: 'typeTourBoat', href: '/tekne-kiralama?type=tour_boat' },
-  // "Davet teknesi" ayrı bir tekne tipi değildir: davetlere uygun iki tipi birlikte açar.
-  { key: 'event_boat', image: 'typeEventBoat', href: '/tekne-kiralama?type=tour_boat,motoryacht' },
 ] as const
 
 /** Fotoğraflar kullanıcıdan (2026-12-22). Kartlar aynı deneyimin örnek sayfasına gider (lib/content/sampleExperiences). */

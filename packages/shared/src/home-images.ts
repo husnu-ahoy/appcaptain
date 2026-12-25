@@ -20,7 +20,6 @@ export const HOME_IMAGE_FILES = {
   typeSailboat: "/home/yelkenli-kiralama.webp",
   typeSpeedboat: "/home/surat-teknesi-kiralama.webp",
   typeTourBoat: "/home/gezi-teknesi-kiralama.webp",
-  typeEventBoat: "/home/tip-davet.webp",
   experienceSunset: "/deneyimler/ornek/bogaz-gun-batimi.webp",
   experienceYoga: "/deneyimler/ornek/bogazda-yoga.webp",
   experienceProposal: "/deneyimler/ornek/evlilik-teklifi.webp",
