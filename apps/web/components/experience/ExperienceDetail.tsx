@@ -9,7 +9,6 @@ import { ageRangeText, experiencePlan, type ExperienceDTO, type PublicBoatOwnerD
 import { type AhoyIcon, Basket, CalendarCheck, CalendarX, CaptainNote, FileText, Guests, SignalFlag, Tag } from '@/components/icons/ahoyIcons'
 import HostAvatar from '@/components/listing/HostAvatar'
 import AhoyGuarantee from '@/components/sh/AhoyGuarantee'
-import PickerSheet from '@/components/sh/PickerSheet'
 import ShareModal from '@/components/sh/ShareModal'
 import { dayOf } from '@/lib/bookingDisplay'
 import { formatLongDate } from '@/lib/boatFormat'
@@ -19,12 +18,11 @@ import {
   cancellationText,
   cancellationTitle,
   categoryLabel,
-  dayFromISO,
   difficultyLabel,
   durationLabel,
-  estimate,
+  endTime,
+  isClock,
   isFreeCancellation,
-  meetingTimes,
   money,
   panelValue,
   pickupText,
@@ -34,18 +32,15 @@ import {
   ticketLabel,
   tierWhen,
   type ExperienceCard,
-  type Party,
 } from '@/lib/experienceFormat'
-import ExperienceAvailability from './ExperienceAvailability'
-import ExperienceBookingCard, { type BookingState } from './ExperienceBookingCard'
+import ExperienceBookingCard from './ExperienceBookingCard'
 import ExperienceGallery from './ExperienceGallery'
-import { HostSection, PhoneDock, PhoneTop, UpcomingDays } from './ExperiencePhone'
+import { HostSection, PhoneBar, PhoneTop, UpcomingDays } from './ExperiencePhone'
 import ExperienceListCard from './ExperienceListCard'
+import ExperienceTripModal from './ExperienceTripModal'
 import { ClockArt, GroupArt, MapTileArt, type FactArt } from './FactArt'
+import { useExperienceBooking } from './useExperienceBooking'
 import { staticMapUrl } from '@/lib/googleMaps'
-
-/** Yapışkan başlığın altında kalmasın diye kaydırmada bırakılan boşluk. */
-const SCROLL_OFFSET = 112
 
 /** Başlığın altındaki kısa bilgi satırı: küçük renkli çizim, kalın başlık, açıklama. */
 interface Fact {
@@ -64,13 +59,6 @@ interface Know {
 }
 
 const toIso = (d: string | Date) => (typeof d === 'string' ? d : d.toISOString())
-
-/** "16:30" + 240 dk → "20:30" */
-function addMinutes(hhmm: string, minutes: number): string {
-  const [h, m] = hhmm.split(':').map(Number)
-  const t = ((h ?? 0) * 60 + (m ?? 0) + minutes) % 1440
-  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
-}
 
 /** Katılım tarihinden geçen süre; bir aydan azsa null (ListingDetail ile aynı hesap). */
 function hostSince(joinedAt: string): { unit: 'Months' | 'Years'; count: number } | null {
@@ -94,8 +82,8 @@ function Lines({ items }: { items: string[] }) {
 /**
  * Deneyim sayfası: solda fotoğraflar ve bölümler ("Neler yapacaksın?", dahil olanlar, buluşma yeri,
  * bilinmesi gerekenler); sağda başlık, kısa bilgi satırları ve yapışkan rezervasyon kartı.
- * "Uygunluk durumu" seçim panelini açar. Telefonda tek sütun; üst çubuk, yakın tarihler, düzenleyen
- * bölümü ve alttaki kapsül ExperiencePhone'da, rezervasyon kartı alttan açılan penceredir.
+ * Rezervasyon tekne ilanındakiyle aynı görünür: kart (sh-bk-card), seçim penceresi (ExperienceTripModal)
+ * ve telefonda alttaki çubuk. Telefonda tek sütun; oraya özel parçalar ExperiencePhone'da.
  * Tekne ilan sayfasından (ListingDetail) bilerek farklı bir düzendir. Stiller: ahoy-experience.css.
  */
 export default function ExperienceDetail({
@@ -116,23 +104,15 @@ export default function ExperienceDetail({
   const t = useTranslations('experience')
   const locale = useLocale()
   const values = (list: string[]) => list.map(v => panelValue(v, t, locale))
-  const times = meetingTimes(exp.meetingTime)
-  const [party, setParty] = useState<Party>({ adults: Math.max(1, Math.min(2, exp.maxParticipants || 2)), children: 0, ...(ageGroupsOf(exp).length > 0 ? { groups: ageGroupsOf(exp).map(() => 0) } : {}) })
-  const [date, setDate] = useState<Date | null>(() => (initialDay ? dayFromISO(initialDay) : null))
-  const [language, setLanguage] = useState<string | null>(exp.languages[0] ?? null)
-  const [time, setTime] = useState<string | null>(times[0] ?? null)
-  const [pickup, setPickup] = useState(false)
-  const [checked, setChecked] = useState(false)
-  /** Telefondaki rezervasyon penceresi: seçim ya da sonuç; kapalıyken null. */
-  const [sheet, setSheet] = useState<'pick' | 'result' | null>(null)
-  const [sheetChecked, setSheetChecked] = useState(false)
-  const closeSheet = useCallback(() => setSheet(null), [])
+  const booking = useExperienceBooking(exp, sample, initialDay ?? null)
+  const { times } = booking
+  const [tripOpen, setTripOpen] = useState(false)
+  const openTrip = useCallback(() => setTripOpen(true), [])
+  const closeTrip = useCallback(() => setTripOpen(false), [])
   const [descOpen, setDescOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
   const closeShare = useCallback(() => setShareOpen(false), [])
   const similarRef = useRef<HTMLDivElement>(null)
-
-  const booking: BookingState = { party, setParty, date, setDate, language, setLanguage }
 
   const gallery = useMemo(
     () => [exp.coverPhotoUrl, ...exp.photoUrls].filter(Boolean).map((url, i) => ({ url, alt: i === 0 ? exp.title : t('gallery.photo', { title: exp.title, index: i + 1 }) })),
@@ -144,27 +124,6 @@ export default function ExperienceDetail({
   const duration = durationLabel(exp.durationMinutes, t)
   const free = isFreeCancellation(exp.cancellationPolicy)
   const pickupFee = exp.pickupFee ? money(exp.pickupFee, exp.currency, locale) : null
-  const est = estimate(exp, party, date, t, locale)
-
-  const scrollToEl = (el: HTMLElement | null) => {
-    if (!el) return
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET, behavior: 'smooth' })
-  }
-
-  const onCheck = () => {
-    setChecked(true)
-    // Panel bir sonraki çizimde oluşur; ardından oraya kaydırılır ve odak taşınır.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const el = document.getElementById('uygunluk')
-        scrollToEl(el)
-        el?.focus({ preventScroll: true })
-      }),
-    )
-  }
-
-  const onEdit = () => document.querySelector<HTMLButtonElement>('.sh-xb--aside .sh-xb-select')?.focus()
-
   /* ---------- başlığın altındaki satırlar: düzenleyen, buluşma noktası, süre, grup ---------- */
   const joined = owner ? hostSince(owner.joinedAt) : null
   const since = joined ? t(`detail.host${joined.unit}`, { count: joined.count }) : t('detail.hostNew')
@@ -275,18 +234,17 @@ export default function ExperienceDetail({
         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(exp.meetingPoint)}`
         : null
   // Buluşma saati tekse dönüş saati süreden hesaplanır (yaklaşık).
-  const clockTimes = times.filter(t => /^\d{2}:\d{2}$/.test(t))
-  const endChip =
-    clockTimes.length === 1 && exp.durationMinutes > 0 && exp.durationMinutes < 1440 ? `≈ ${addMinutes(clockTimes[0]!, exp.durationMinutes)}` : null
+  const clockTimes = times.filter(isClock)
+  const ends = clockTimes.length === 1 ? endTime(clockTimes[0], exp.durationMinutes) : null
   // Haritanın üstünde: yerin adı ve adresin kalanı. Altında düz satırlar: başlangıç saati, otelden alınma, bitiş.
   const [placeName = '', ...placeRest] = exp.meetingPoint.split(',').map(part => part.trim()).filter(Boolean)
   const route = [
-    times.length > 0 && { key: 'start', title: t('availability.startTime'), text: times.join(', ') },
+    times.length > 0 && { key: 'start', title: t('booking.startTime'), text: times.join(', ') },
     exp.pickupOffered && { key: 'pickup', title: t('detail.pickupStep'), text: pickupText(exp, t) ?? t('detail.pickupAreas') },
     {
       key: 'end',
-      title: t(endChip ? 'detail.returnTime' : 'detail.end'),
-      text: [endChip, exp.isSameEndPoint || !exp.endPoint ? t('detail.sameEnd') : exp.endPoint].filter(Boolean).join(' · '),
+      title: t(ends ? 'detail.returnTime' : 'detail.end'),
+      text: [ends && `≈ ${ends}`, exp.isSameEndPoint || !exp.endPoint ? t('detail.sameEnd') : exp.endPoint].filter(Boolean).join(' · '),
     },
   ].filter(Boolean) as { key: string; title: string; text: string }[]
 
@@ -302,21 +260,6 @@ export default function ExperienceDetail({
         <Info size={18} strokeWidth={1.9} aria-hidden="true" />
         <span>{t.rich('detail.sampleNote', { b: text => <b>{text}</b> })}</span>
       </p>
-    )
-  const availability = (edit: () => void) =>
-    date && (
-      <ExperienceAvailability
-        exp={exp}
-        sample={sample}
-        party={party}
-        date={date}
-        language={language}
-        time={time}
-        setTime={setTime}
-        pickup={pickup}
-        setPickup={setPickup}
-        onEdit={edit}
-      />
     )
 
   return (
@@ -401,14 +344,12 @@ export default function ExperienceDetail({
             </ul>
 
             <div className="sh-xd-side">
-              <ExperienceBookingCard exp={exp} variant="aside" state={booking} onCheck={onCheck} />
+              <ExperienceBookingCard booking={booking} onChoose={openTrip} />
             </div>
           </div>
 
           <div className="sh-xd-main">
             <AhoyGuarantee className="sh-xp-ag sh-xd-only" />
-
-            {checked && availability(onEdit)}
 
             {/* ---------- neler yapacaksın ---------- */}
             {(plan.length > 0 || paragraphs.length > 0) && (
@@ -507,9 +448,9 @@ export default function ExperienceDetail({
             <UpcomingDays
               exp={exp}
               onPick={(day, at) => {
-                setDate(day)
-                if (at) setTime(at)
-                setSheet('pick')
+                booking.setDate(day)
+                if (at) booking.setTime(at)
+                openTrip()
               }}
             />
 
@@ -601,25 +542,9 @@ export default function ExperienceDetail({
         <AhoyGuarantee className="sh-xp-ag sh-xm-only" />
       </div>
 
-      {/* ---------- telefon: alttaki kapsül ve rezervasyon penceresi ---------- */}
-      <PhoneDock exp={exp} date={date} price={est.price} chosen={sheetChecked && !!date} onOpen={() => setSheet(sheetChecked && date ? 'result' : 'pick')} />
-      {sheet && (
-        <PickerSheet title={t('booking.label')} onClose={closeSheet}>
-          {sheet === 'result' && date ? (
-            availability(() => setSheet('pick'))
-          ) : (
-            <ExperienceBookingCard
-              exp={exp}
-              variant="sheet"
-              state={booking}
-              onCheck={() => {
-                setSheetChecked(true)
-                setSheet('result')
-              }}
-            />
-          )}
-        </PickerSheet>
-      )}
+      {/* ---------- rezervasyon: telefonda alttaki çubuk, her yerde seçim penceresi ---------- */}
+      <PhoneBar booking={booking} onOpen={openTrip} />
+      {tripOpen && <ExperienceTripModal booking={booking} onClose={closeTrip} />}
 
       {shareOpen && (
         <ShareModal

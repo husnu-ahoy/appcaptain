@@ -94,13 +94,21 @@ export function meetingTimes(meetingTime: string | null | undefined): string[] {
   return found.length ? [...new Set(found)] : [raw]
 }
 
-const isClock = (t: string | null | undefined) => !!t && /^\d{2}:\d{2}$/.test(t)
+export const isClock = (t: string | null | undefined): t is string => !!t && /^\d{2}:\d{2}$/.test(t)
+
+/** "17:00" + 180 dk → "20:00"; saat serbest metinse ya da süre bir günü buluyorsa null. */
+export function endTime(start: string | null | undefined, minutes: number): string | null {
+  if (!isClock(start) || minutes <= 0 || minutes >= 1440) return null
+  const [h, m] = start.split(':').map(Number)
+  const end = ((h ?? 0) * 60 + (m ?? 0) + minutes) % 1440
+  return `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`
+}
 
 /** Seçilen gün + saat → başlangıç anı (saat yoksa günün başı). */
 export function startAt(date: Date, time: string | null | undefined): Date {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate())
   if (isClock(time)) {
-    const [h, m] = time!.split(':').map(Number)
+    const [h, m] = time.split(':').map(Number)
     d.setHours(h!, m!, 0, 0)
   }
   return d

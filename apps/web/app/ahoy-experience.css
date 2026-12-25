@@ -2,9 +2,8 @@
    Deneyim sayfası (2026-12-25): solda eşit kareli fotoğraflar ve bölümler; sağda ortalı başlık,
    bilgi satırları (düzenleyen, buluşma noktası, süre, grup) ve yapışkan rezervasyon kartı.
    Yazı ölçüsü tekne ilan sayfasıyla aynı (başlık 27, bölüm başlığı 20.5, metin 15, küçük 13.5).
-   Bu dosya yalnız yeni düzeni taşır (sh-xd-*) ve yan sütundaki kartın görünüşünü (sh-xb--aside);
-   kartın kendisi (sh-xb-*), uygunluk paneli (sh-xa-*), galeri (sh-xpg-*), harita ve benzer
-   deneyimler ahoy-pages.css'te. Yalnız telefonda görünen parçalar sh-xm-* (ExperiencePhone.tsx).
+   Bu dosya yalnız yeni düzeni taşır (sh-xd-*); galeri (sh-xpg-*), harita ve benzer deneyimler
+   ahoy-pages.css'te. Rezervasyon kartı ve penceresi tekne ilanınınkilerdir (sh-bk-*, sh-trip). Yalnız telefonda görünen parçalar sh-xm-* (ExperiencePhone.tsx).
    ========================================================================== */
 
 /* ---------- iki sütun ---------- */
@@ -32,31 +31,20 @@
 .sh-xd-facts b { display: block; font-size: 15px; line-height: 21px; font-weight: 700; color: var(--sh-ink); }
 .sh-xd-facts p { font-size: 13.5px; line-height: 20px; color: #6A6A6A; overflow-wrap: anywhere; }
 
-/* ---------- yan sütundaki rezervasyon kartı: üstte fiyat ve büyük düğme, altında büyük seçim kutuları ---------- */
-.sh-xb-lab { display: none; }
-.sh-xb--aside { padding: 24px; border-color: #EBEBEB; border-radius: 28px; box-shadow: 0 10px 34px rgba(16, 24, 40, 0.12); }
-.sh-xb--aside::before { display: none; }
-.sh-xb--aside .sh-xb-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.sh-xb--aside .sh-xb-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
-.sh-xb--aside .sh-xb-price small { font-size: 16px; line-height: 25px; font-weight: 700; color: var(--sh-ink); }
-.sh-xb--aside .sh-xb-price p { display: contents; }
-.sh-xb--aside .sh-xb-price b { font-size: 19px; line-height: 25px; letter-spacing: -0.02em; }
-.sh-xb--aside .sh-xb-price p span { flex: 0 0 100%; font-size: 13px; line-height: 19px; color: #6A6A6A; }
-.sh-xb-free { flex: 0 0 100%; font-size: 13px; line-height: 19px; font-weight: 600; color: #1E7B4F; }
-.sh-xb--aside .sh-xb-cta { flex-shrink: 0; width: 150px; height: 72px; margin-top: 0; padding: 0 20px; font-size: 16.5px; line-height: 21px; text-align: center; }
-.sh-xb--aside .sh-xb-fields { gap: 12px; margin-top: 22px; }
-.sh-xb--aside .sh-xb-select { height: 76px; padding: 0 22px; border: 1px solid #DDD; border-radius: 20px; background: #fff; }
-.sh-xb--aside .sh-xb-select > svg:first-child { display: none; }
-.sh-xb--aside .sh-xb-select > span { display: flex; flex-direction: column-reverse; }
-.sh-xb--aside .sh-xb-select:hover { border-color: var(--sh-ink); background: #fff; }
-.sh-xb--aside .sh-xb-select.is-open { border-color: var(--sh-ink); box-shadow: inset 0 0 0 1px var(--sh-ink); }
-.sh-xb--aside .sh-xb-select.is-alert { border-color: #C2410C; background: #FFF4ED; }
-.sh-xb--aside .sh-xb-select--static, .sh-xb--aside .sh-xb-select--static:hover { border-color: #DDD; background: #fff; cursor: default; }
-.sh-xb--aside .sh-xb-lab { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: #6A6A6A; }
-.sh-xb--aside .sh-xb-val { display: block; overflow: hidden; font-size: 16px; line-height: 23px; font-weight: 700; text-overflow: ellipsis; }
-.sh-xb--aside .sh-xb-perks { margin-top: 20px; padding-top: 18px; }
-.sh-xb--aside .sh-xb-perks b { font-size: 14.5px; }
-.sh-xb--aside .sh-xb-perks p { font-size: 13.5px; line-height: 20px; }
+/* ---------- rezervasyon: kart, pencere ve alt çubuk tekne ilanınınkilerdir (sh-bk-*, sh-trip, sh-times); burada yalnız ekler ---------- */
+.sh-xp .sh-bk-cal { top: 74px; }
+.sh-bk-guests + .sh-bk-guests, .sh-times-half + .sh-bk-guests { border-top: 1.5px solid #DDDDDD; }
+.sh-bk-box > .sh-times-half { width: 100%; }
+.sh-bk-pickup { cursor: pointer; }
+.sh-bk-pickup input { flex-shrink: 0; width: 22px; height: 22px; margin: 0 6px 0 0; accent-color: var(--sh-navy); cursor: pointer; }
+.sh-bk-pickup--box { margin-top: 12px; border: 1.5px solid #DDDDDD; border-radius: 12px; font-family: var(--sh-sans); }
+.sh-bk-warn { margin-top: 10px; font-size: 13px; line-height: 19px; font-weight: 600; color: #B4321F; }
+.sh-bk-note.is-told { font-weight: 700; color: #B4321F; }
+.sh-times-row--one { grid-template-columns: minmax(0, 1fr); }
+.sh-times-half--fixed { cursor: default; }
+.sh-times--wide .sh-times-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sh-times--inline + .sh-times--inline { margin-top: 12px; }
+.sh-trip-row + .sh-trip-row { padding-top: 18px; }
 
 /* Sayfanın sonu: footer diğer sayfalardaki gibi düz başlar (dalga yok), önünde boşluk kalır. */
 .sh-xp { padding-bottom: 72px; }
@@ -122,15 +110,11 @@
 @media (max-width: 1199px) {
   .sh-xd-grid { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; }
   .sh-xd-title { font-size: 25px; }
-  .sh-xb--aside { padding: 20px; }
-  .sh-xb--aside .sh-xb-head { flex-wrap: wrap; }
-  .sh-xb--aside .sh-xb-cta { width: 100%; height: 56px; }
-  .sh-xb--aside .sh-xb-select { height: 70px; }
   .sh-xd-know { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- yalnız telefonda / yalnız masaüstünde ---------- */
-.sh-xm-only.sh-xm-only, .sh-xm-top, .sh-xm-dock { display: none; }
+.sh-xm-only.sh-xm-only, .sh-xm-top { display: none; }
 @media (max-width: 860px) {
   .sh-xd-only.sh-xd-only { display: none; }
   .sh-xm-only.sh-ag { display: flex; }
@@ -150,11 +134,6 @@
 .sh-xpg-wall div button { display: block; overflow: hidden; width: 100%; padding: 0; border: 0; border-radius: 18px; background: #E9EEF3; cursor: zoom-in; }
 .sh-xpg-wall img { display: block; width: 100%; height: auto; }
 
-/* rezervasyon penceresindeki kart: pencere zaten çerçeve, kart çıplak durur */
-.sh-xb--sheet { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
-.sh-xb--sheet::before { display: none; }
-.sh-xb--sheet .sh-xb-pop { position: static; margin-top: 8px; border: 1px solid #E4E4E4; box-shadow: none; }
-.sh-hsheet .sh-xa { margin-top: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
 
 /* ---------- telefon ve küçük tablet: tek sütun, Airbnb'nin telefon düzeni ---------- */
 @media (max-width: 860px) {
@@ -245,22 +224,9 @@
   .sh-xd-know > li > :not(svg) { grid-column: 2; }
   .sh-xd-know h3 { margin: 1px 0 3px; }
 
-  /* alttaki kapsül; ilk ekranda arkasında ücretsiz iptal notu */
-  body:has(.sh-xm-dock) .sh-footer { padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
-  .sh-xm-dock { position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 180; display: block; max-width: 460px; margin: 0 auto; font-family: var(--sh-sans); color: var(--sh-ink); pointer-events: none; }
-  .sh-xm-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: -58px; padding: 12px 26px 70px; border: 1px solid #E6E1D9; border-radius: 28px; background: #F5F2ED; transition: opacity 0.25s ease, transform 0.25s ease; }
-  .sh-xm-note.is-gone { opacity: 0; transform: translateY(40px); }
-  .sh-xm-note b { display: block; font-size: 13.5px; line-height: 19px; font-weight: 700; color: #1E7B4F; }
-  .sh-xm-note span { display: block; font-size: 12.5px; line-height: 17px; color: #5E5E5E; }
-  .sh-xm-note svg { flex-shrink: 0; }
-  .sh-xm-pill { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 8px; padding: 8px 8px 8px 22px; border-radius: 44px; background: #fff; box-shadow: 0 10px 34px rgba(16, 24, 40, 0.2), 0 0 0 1px rgba(16, 24, 40, 0.05); pointer-events: auto; }
-  .sh-xm-pill > div { min-width: 0; }
-  .sh-xm-pill p { font-size: 14.5px; line-height: 19px; font-weight: 600; }
-  .sh-xm-pill p b { font-weight: 700; white-space: nowrap; }
-  .sh-xm-pill small { display: block; font-size: 12.5px; line-height: 17px; color: #6A6A6A; }
-  .sh-xm-pill em { display: block; font-size: 12.5px; line-height: 17px; font-style: normal; font-weight: 600; color: #1E7B4F; }
-  .sh-xm-pill .sh-xb-cta { flex-shrink: 0; width: 126px; height: 64px; margin-top: 0; padding: 0 14px; font-size: 15.5px; line-height: 19px; text-align: center; }
+  /* alttaki rezervasyon çubuğu (sh-bk-bar) sayfa sonunu örtmesin */
+  body:has(.sh-xm-top) .sh-footer { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) {
-  .sh-xm-top, .sh-xm-note { transition: none; }
+  .sh-xm-top { transition: none; }
 }

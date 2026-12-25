@@ -4,41 +4,29 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, MessageCircle, Share } from 'lucide-react'
 import type { ExperienceDTO, PublicBoatOwnerDTO } from '@ahoy/shared'
-import { CalendarCheck } from '@/components/icons/ahoyIcons'
 import HostAvatar from '@/components/listing/HostAvatar'
 import Link from '@/i18n/Link'
 import { SUPPORT } from '@/lib/account'
 import { INTL_LOCALE } from '@/i18n/config'
-import { formatLongDate } from '@/lib/boatFormat'
-import { fromPrice, isFreeCancellation, meetingTimes, money, priceUnitLabel } from '@/lib/experienceFormat'
+import { endTime, meetingTimes, money, priceUnitLabel } from '@/lib/experienceFormat'
+import type { ExperienceBooking } from './useExperienceBooking'
 
 /**
  * Deneyim sayfasının yalnız telefonda görünen parçaları: üstteki geri/paylaş çubuğu, "Yakın tarihler",
- * düzenleyen bölümü ve altta yüzen fiyat kapsülü. Masaüstünde gizlidirler (.sh-xm-*, ahoy-experience.css).
+ * düzenleyen bölümü ve alttaki rezervasyon çubuğu. Masaüstünde gizlidirler (.sh-xm-*, ahoy-experience.css).
  */
-
-const isClock = (t: string | null) => !!t && /^\d{2}:\d{2}$/.test(t)
-
-/** Sayfa ne kadar kaydı: çubuğun alt çizgisi ve kapsülün arkasındaki not buna göre değişir. */
-function useScrolled() {
-  const [state, setState] = useState({ moved: false, past: false })
-  useEffect(() => {
-    const read = () => {
-      const moved = window.scrollY > 8
-      const past = window.scrollY > window.innerHeight
-      setState(s => (s.moved === moved && s.past === past ? s : { moved, past }))
-    }
-    read()
-    window.addEventListener('scroll', read, { passive: true })
-    return () => window.removeEventListener('scroll', read)
-  }, [])
-  return state
-}
 
 /** Üst çubuk: geri, "yer · tür", paylaş. Telefonda site başlığının yerini alır. */
 export function PhoneTop({ label, onShare }: { label: string; onShare: () => void }) {
   const t = useTranslations('experience')
-  const { moved } = useScrolled()
+  // Sayfa kayınca çubuğun alt çizgisi belirir.
+  const [moved, setMoved] = useState(false)
+  useEffect(() => {
+    const read = () => setMoved(window.scrollY > 8)
+    read()
+    window.addEventListener('scroll', read, { passive: true })
+    return () => window.removeEventListener('scroll', read)
+  }, [])
   return (
     <div className={`sh-xm-top${moved ? ' is-stuck' : ''}`}>
       <Link
@@ -61,14 +49,6 @@ export function PhoneTop({ label, onShare }: { label: string; onShare: () => voi
       </button>
     </div>
   )
-}
-
-/** "17:00" + 180 dk → "17:00–20:00"; bir günü aşan deneyimde yalnız başlangıç. */
-function timeRange(start: string, minutes: number): string {
-  if (minutes <= 0 || minutes >= 1440) return start
-  const [h, m] = start.split(':').map(Number)
-  const end = ((h ?? 0) * 60 + (m ?? 0) + minutes) % 1440
-  return `${start}–${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`
 }
 
 const SLOT_COUNT = 8
@@ -108,7 +88,7 @@ export function UpcomingDays({ exp, onPick }: { exp: ExperienceDTO; onPick: (dat
                   {day.toLocaleDateString(INTL_LOCALE[locale], { day: 'numeric', month: 'long' })}{' '}
                   {offset === 1 ? t('phone.tomorrow') : day.toLocaleDateString(INTL_LOCALE[locale], { weekday: 'long' })}
                 </b>
-                <span>{time ? (isClock(time) ? timeRange(time, exp.durationMinutes) : time) : t('detail.startAsk')}</span>
+                <span>{time ? [time, endTime(time, exp.durationMinutes)].filter(Boolean).join('–') : t('detail.startAsk')}</span>
               </button>
             )
           })}
@@ -144,48 +124,23 @@ export function HostSection({ owner, since, title }: { owner: PublicBoatOwnerDTO
   )
 }
 
-/** Altta yüzen kapsül: fiyat ve "Tarihleri göster"; ilk ekranda arkasında ücretsiz iptal notu durur. */
-export function PhoneDock({
-  exp,
-  date,
-  price,
-  chosen,
-  onOpen,
-}: {
-  exp: ExperienceDTO
-  date: Date | null
-  price: number
-  /** Uygunluğa bakıldı: düğme seçime geri götürür. */
-  chosen: boolean
-  onOpen: () => void
-}) {
+/** Alttaki çubuk: tekne ilanındakiyle aynı (sh-bk-bar). Sol blok da düğme de seçim penceresini açar. */
+export function PhoneBar({ booking, onOpen }: { booking: ExperienceBooking; onOpen: () => void }) {
   const t = useTranslations('experience')
   const locale = useLocale()
-  const { past } = useScrolled()
-  const free = isFreeCancellation(exp.cancellationPolicy)
+  const { exp, price, ready, when } = booking
   return (
-    <div className="sh-xm-dock">
-      {free && (
-        <div className={`sh-xm-note${past ? ' is-gone' : ''}`} aria-hidden={past}>
-          <p>
-            <b>{t('freeCancellation')}</b>
-            <span>{t('phone.freeUntil', { hours: exp.cancellationPolicy === 'FREE_48H' ? 48 : 24 })}</span>
-          </p>
-          <CalendarCheck size={28} />
-        </div>
-      )}
-      <div className="sh-xm-pill">
-        <div>
-          <p>
-            {date ? formatLongDate(date, locale) : t('booking.from')} <b>{money(date ? price : fromPrice(exp), exp.currency, locale)}</b>
-          </p>
-          <small>{priceUnitLabel(exp.pricingType, t)}</small>
-          {free && past && <em>{t('freeCancellation')}</em>}
-        </div>
-        <button type="button" className="sh-xb-cta" onClick={onOpen}>
-          {t(chosen ? 'detail.seeChoice' : 'phone.showDates')}
-        </button>
-      </div>
+    <div className="sh-bk-bar">
+      <button type="button" className="sh-bk-bar-info" onClick={onOpen}>
+        <span className="sh-bk-price">
+          <b>{money(price, exp.currency, locale)}</b>
+          <span> {priceUnitLabel(exp.pricingType, t)}</span>
+        </span>
+        <span className="sh-bk-bar-dates">{ready ? when : t('booking.pickDate')}</span>
+      </button>
+      <button type="button" className="sh-btn sh-btn--navy" onClick={onOpen}>
+        {t('booking.book')}
+      </button>
     </div>
   )
 }

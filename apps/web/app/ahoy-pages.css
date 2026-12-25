@@ -2486,7 +2486,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 /* ==========================================================================
    Deneyimler — GetYourGuide düzeni, tekne kiralama sayfalarından bilerek ayrışır.
    sh-xh-* ana sayfa · sh-xt-* tür sekmeleri · sh-xc-* kart · sh-xp-* detay (düzeni: ahoy-experience.css, sh-xd-*)
-   sh-xpg-* galeri · sh-xb-* rezervasyon kartı · sh-xa-* uygunluk paneli
+   sh-xpg-* galeri; rezervasyon kartı ve penceresi tekne ilanıyla ortak (sh-bk-*, sh-trip)
    ========================================================================== */
 
 /* ---------- liste sayfası: başlık, arama, dört ana başlık ---------- */
@@ -2631,97 +2631,9 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-xp-similar-track::-webkit-scrollbar { display: none; }
 .sh-xp-similar-track .sh-xc { scroll-snap-align: start; }
 
-/* ---------- rezervasyon kartı ---------- */
-.sh-xb { position: relative; padding: 24px; border: 1px solid #E4E4E4; border-radius: 20px; background: #fff; box-shadow: 0 10px 30px rgba(16, 24, 40, 0.08); font-family: var(--sh-sans); }
-.sh-xb::before { content: ''; position: absolute; top: -1px; left: 28px; right: 28px; height: 4px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, var(--sh-navy), #2E9BC6 55%, #F6B24E); }
-.sh-xb-price small { display: block; font-size: 15px; color: #4A4A4A; }
-.sh-xb-price p { margin-top: 2px; font-size: 16px; color: #4A4A4A; }
-.sh-xb-price b { font-size: 28px; font-weight: 800; letter-spacing: -0.025em; color: var(--sh-ink); }
-.sh-xb-fields { display: grid; gap: 10px; margin-top: 18px; }
-.sh-xb-field { position: relative; min-width: 0; }
-.sh-xb-select { display: flex; align-items: center; gap: 12px; width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid transparent; border-radius: 999px; background: #F1F2F4; font-family: var(--sh-sans); font-size: 16px; font-weight: 600; color: var(--sh-ink); text-align: left; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
-.sh-xb-select:hover { background: #E8EAED; }
-.sh-xb-select > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sh-xb-select.is-open { border-color: var(--sh-ink); background: #fff; }
-.sh-xb-select.is-alert { border-color: #C2410C; background: #FFF4ED; }
-.sh-xb-caret { flex-shrink: 0; transition: transform 0.2s; }
-.sh-xb-select.is-open .sh-xb-caret { transform: rotate(180deg); }
-.sh-xb-select--static, .sh-xb-select--static:hover { background: #F1F2F4; cursor: default; }
-.sh-xb-hint { margin: 6px 0 0 18px; font-size: 13.5px; font-weight: 600; color: #C2410C; }
-.sh-xb-pop { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 40; padding: 16px 18px 18px; border-radius: 18px; background: #fff; box-shadow: 0 18px 50px rgba(16, 24, 40, 0.2); }
-.sh-xb-pop--cal { padding: 18px 14px 14px; }
-.sh-xb-pop--cal .sh-cal-months { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.sh-xb-pop--cal .sh-cal-month--second { display: none; }
-.sh-xb-pop--cal .sh-cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.sh-xb-pop--list { padding: 8px; }
-.sh-xb-pop--list button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 14px; border: none; border-radius: 12px; background: none; font-family: var(--sh-sans); font-size: 15.5px; font-weight: 600; color: var(--sh-ink); cursor: pointer; }
-.sh-xb-pop--list button:hover, .sh-xb-pop--list button[aria-selected='true'] { background: #F4F5F7; }
-.sh-xb-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
-.sh-xb-row + .sh-xb-row { border-top: 1px solid #EFEFEF; }
-.sh-xb-row b { display: block; font-size: 16px; font-weight: 700; color: var(--sh-ink); }
-.sh-xb-row small { display: block; margin-top: 2px; font-size: 13px; color: #6A6A6A; }
-.sh-xb-row output { min-width: 22px; text-align: center; font-size: 16px; font-weight: 700; color: var(--sh-ink); }
-.sh-xb-pop-note { margin-top: 10px; font-size: 13px; line-height: 19px; color: #6A6A6A; }
-.sh-xb-done { display: block; width: 100%; height: 44px; margin-top: 14px; border: none; border-radius: 999px; background: var(--sh-ink); font-family: var(--sh-sans); font-size: 15px; font-weight: 700; color: #fff; cursor: pointer; }
-.sh-xb-cta { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 56px; margin-top: 18px; padding: 0 24px; border: none; border-radius: 999px; background: var(--sh-navy); font-family: var(--sh-sans); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: #fff; cursor: pointer; transition: background-color 0.15s; }
-.sh-xb-cta:hover { background: #12316D; }
-.sh-xb-perks { display: grid; gap: 14px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #EDEDED; }
-.sh-xb-perks li { display: flex; align-items: flex-start; gap: 12px; }
-.sh-xb-perks svg { flex-shrink: 0; margin-top: 1px; color: #1E7B4F; }
-.sh-xb-perks b { display: block; font-size: 15.5px; font-weight: 800; color: var(--sh-ink); }
-.sh-xb-perks p { margin-top: 2px; font-size: 14.5px; line-height: 21px; color: #5E5E5E; }
-
-/* ---------- uygunluk paneli ---------- */
-.sh-xa { margin-top: 36px; padding: 24px; border: 2px solid var(--sh-navy); border-radius: 20px; background: #fff; scroll-margin-top: 112px; animation: shXaIn 0.25s ease; }
-.sh-xa:focus { outline: none; }
-.sh-xa:focus-visible { box-shadow: 0 0 0 4px rgba(80, 177, 212, 0.4); }
-@keyframes shXaIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-.sh-xa-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.sh-xa-head h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--sh-ink); }
-.sh-xa-head p { margin-top: 4px; font-size: 15px; color: #4A4A4A; }
-.sh-xa-edit { flex-shrink: 0; padding: 0; border: none; background: none; font-family: var(--sh-sans); font-size: 15px; font-weight: 700; color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.sh-xa-opt { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #EDEDED; }
-.sh-xa-main h3 { font-size: 18px; font-weight: 800; line-height: 24px; color: var(--sh-ink); }
-.sh-xa-facts { display: grid; gap: 6px; margin-top: 10px; }
-.sh-xa-facts li { display: flex; align-items: flex-start; gap: 8px; font-size: 14.5px; line-height: 21px; color: #4A4A4A; }
-.sh-xa-facts svg { flex-shrink: 0; margin-top: 2px; color: var(--sh-ink); }
-.sh-xa-times { margin-top: 18px; }
-.sh-xa-times > p { font-size: 14px; font-weight: 700; color: var(--sh-ink); }
-.sh-xa-times > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.sh-xa-time { height: 40px; padding: 0 18px; border: 1.5px solid #CFCFCF; border-radius: 10px; background: #fff; font-family: var(--sh-sans); font-size: 15px; font-weight: 700; color: var(--sh-ink); cursor: pointer; }
-.sh-xa-time.is-on { border-color: var(--sh-navy); background: #EEF3FC; color: var(--sh-navy); }
-.sh-xa-pickup { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; padding: 14px 16px; border: 1px solid #E4E4E4; border-radius: 14px; cursor: pointer; }
-.sh-xa-pickup input { flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--sh-navy); }
-.sh-xa-pickup b { display: block; font-size: 15px; font-weight: 700; color: var(--sh-ink); }
-.sh-xa-pickup small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 19px; color: #5E5E5E; }
-.sh-xa-cancel { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; font-size: 14.5px; font-weight: 600; line-height: 21px; color: #4A4A4A; }
-.sh-xa-cancel svg { flex-shrink: 0; margin-top: 1px; }
-.sh-xa-cancel.is-ok { color: #1E7B4F; }
-.sh-xa-side { align-self: start; padding: 18px; border-radius: 16px; background: #F7F8FA; }
-.sh-xa-lines div { display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px; line-height: 22px; color: #4A4A4A; }
-.sh-xa-lines div + div { margin-top: 6px; }
-.sh-xa-lines dd { font-weight: 600; white-space: nowrap; color: var(--sh-ink); }
-.sh-xa-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #E2E4E8; }
-.sh-xa-total span { font-size: 15px; font-weight: 700; color: var(--sh-ink); }
-.sh-xa-total b { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--sh-ink); }
-.sh-xa-small { margin-top: 6px; font-size: 13px; line-height: 18px; color: #6A6A6A; }
-.sh-xa-warn { margin-top: 8px; font-size: 13.5px; font-weight: 700; color: #B4321F; }
-.sh-xa-cta { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; margin-top: 14px; border: none; border-radius: 999px; background: var(--sh-navy); font-family: var(--sh-sans); font-size: 16px; font-weight: 700; color: #fff; text-decoration: none; cursor: pointer; }
-.sh-xa-cta:hover { background: #12316D; }
-.sh-xa-cta:disabled { background: #9AA6BD; cursor: default; }
-.sh-xa-note { margin-top: 10px; font-size: 13px; line-height: 19px; text-align: center; color: #6A6A6A; }
-.sh-xa-info { margin-top: 20px; padding-top: 16px; border-top: 1px solid #EDEDED; font-size: 14.5px; color: #4A4A4A; }
-.sh-xa-info b { font-weight: 800; color: var(--sh-ink); }
-.sh-xa-info ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.sh-xa-info li { padding: 6px 12px; border-radius: 999px; background: #F2F4F7; font-weight: 600; color: var(--sh-ink); }
-.sh-xa-info small { margin-left: 4px; font-weight: 600; color: #6A6A6A; }
 
 @media (max-width: 1199px) {
   .sh-xc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .sh-xa-opt { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 960px) {
   .sh-xc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2748,8 +2660,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   /* detay */
   .sh-ag.sh-xp-ag { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 18px; }
   .sh-xp-ag .sh-ag-mark { padding: 0; border-right: 0; }
-  .sh-xa { margin-top: 24px; padding: 18px; }
-  .sh-xa-opt { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 @media (max-width: 600px) {
   /* liste kartları yatay: solda fotoğraf, sağda bilgiler */
@@ -3162,10 +3072,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-xp-h2 { font-size: 22px; }
   .sh-xp-more { font-size: 15px; }
   .sh-xp-map-fallback { font-size: 15.5px; }
-  .sh-xb-price small { font-size: 14px; }
-  .sh-xb-price p { font-size: 14px; }
-  .sh-xb-price b { font-size: 24px; }
-  .sh-xb-cta { font-size: 16px; }
   /* benzer deneyimler kartı (yatay liste kartı .sh-xc-grid kendi küçük ölçüsünde kalır) */
   .sh-xc-meta { font-size: 14px; }
   .sh-xc-amount b { font-size: 19px; }
@@ -4368,7 +4274,7 @@ body:has(.sh-preview) > :not(main):not(.sh-bk-top):not(.sh-modal-overlay):not(sc
 .sh-flt-bars span.is-on { background: #6F8BC4; }
 .sh-flt-price .sh-range-inputs label { border-color: #9BA0AD; border-radius: 10px; }
 
-.sh-ld .sh-bk-facts { border-radius: 10px; background: #F4F1EC; }
+:is(.sh-ld, .sh-xp) .sh-bk-facts { border-radius: 10px; background: #F4F1EC; }
 
 .sh-ld-hl-ico { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; background: #F4F1EC; color: var(--sh-ink); }
 .sh-ld .sh-ld-hl { gap: 22px; }

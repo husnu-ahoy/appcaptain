@@ -2,328 +2,357 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
-import { CalendarDays, Check, ChevronDown, CircleCheck, Languages, Minus, Plus, User } from 'lucide-react'
-import { ageGroupPriceOn, ageRangeText, type ExperienceDTO } from '@ahoy/shared'
+import { ChevronDown, Minus, Plus } from 'lucide-react'
+import { ageRangeText } from '@ahoy/shared'
+import { ChatBubble, CircleCheck, Hourglass, ShieldCheck, type AhoyIcon } from '@/components/icons/ahoyIcons'
 import RangeCalendar from '@/components/sh/RangeCalendar'
-import { ageGroupsOf, estimate, formatDayTime, fromPrice, isFreeCancellation, money, otherAgesText, panelValue, partySize, priceUnitLabel, type ExperienceText, type Party } from '@/lib/experienceFormat'
+import { formatDayMonth } from '@/lib/boatFormat'
+import { ageGroupsOf, cancellationTitle, durationLabel, isClock, isFreeCancellation, money, panelValue, priceUnitLabel } from '@/lib/experienceFormat'
+import type { ExperienceBooking, GuestRow } from './useExperienceBooking'
 
-type Pop = 'party' | 'date' | 'lang' | null
+/** Yaş gruplarıyla kart ekrana sığmayacak kadar uzarsa tek satır kalır; kişiler seçim penceresinde ayarlanır. */
+const MAX_GUEST_ROWS = 2
 
-/** Kart, mobil kopyası ve uygunluk paneli aynı seçimi paylaşır (ExperienceDetail tutar). */
-export interface BookingState {
-  party: Party
-  setParty: (p: Party) => void
-  date: Date | null
-  setDate: (d: Date | null) => void
-  language: string | null
-  setLanguage: (l: string) => void
-}
-
-/** Yaş gruplu deneyimde seçilen kişiler; boş gruplar yazılmaz. */
-function groupList(exp: ExperienceDTO, p: Party, adults: (n: number) => string, ages: (range: string, n: number) => string): string {
-  const parts = ageGroupsOf(exp).flatMap((g, i) => (p.groups?.[i] ? [ages(ageRangeText(g), p.groups[i])] : []))
-  return [...(p.adults > 0 ? [adults(p.adults)] : []), ...parts].join(', ')
-}
-
-/** "Yetişkin x 2, Çocuk x 1" — grup fiyatında yalnızca toplam kişi. */
-export function partyLabel(exp: ExperienceDTO, p: Party, t: ExperienceText): string {
-  if (exp.pricingType === 'PER_GROUP') return t('booking.people', { count: p.adults + p.children })
-  if (p.groups) return groupList(exp, p, count => t('booking.adultsX', { adults: count }), (ages, count) => t('booking.agesX', { ages, count }))
-  return p.children > 0 ? t('booking.partyX', { adults: p.adults, children: p.children }) : t('booking.adultsX', { adults: p.adults })
-}
-
-/** "2 yetişkin, 1 çocuk" */
-export function partyText(exp: ExperienceDTO, p: Party, t: ExperienceText): string {
-  if (exp.pricingType === 'PER_GROUP') return t('booking.people', { count: p.adults + p.children })
-  if (p.groups) return groupList(exp, p, count => t('booking.adults', { adults: count }), (ages, count) => t('booking.ages', { ages, count }))
-  return p.children > 0 ? t('booking.party', { adults: p.adults, children: p.children }) : t('booking.adults', { adults: p.adults })
-}
-
-function Stepper({
-  label,
-  hint,
-  value,
-  min,
-  canAdd,
-  onChange,
-}: {
-  label: string
-  hint?: string
-  value: number
-  min: number
-  canAdd: boolean
-  onChange: (v: number) => void
-}) {
+export function GuestStepper({ row, count = false }: { row: GuestRow; count?: boolean }) {
   const t = useTranslations('experience.booking')
   return (
-    <div className="sh-xb-row">
-      <span>
-        <b>{label}</b>
-        {hint && <small>{hint}</small>}
-      </span>
-      <div className="sh-stepper sh-stepper--sm">
-        <button type="button" aria-label={t('decrease', { label })} disabled={value <= min} onClick={() => onChange(value - 1)}>
-          <Minus size={15} />
-        </button>
-        <output aria-live="polite">{value}</output>
-        <button type="button" aria-label={t('increase', { label })} disabled={!canAdd} onClick={() => onChange(value + 1)}>
-          <Plus size={15} />
-        </button>
-      </div>
+    <div className="sh-stepper sh-stepper--sm">
+      <button type="button" aria-label={t('decrease', { label: row.label })} disabled={row.value <= row.min} onClick={() => row.onChange(row.value - 1)}>
+        <Minus size={15} />
+      </button>
+      {count && (
+        <span aria-live="polite">
+          <b>{row.value}</b>
+        </span>
+      )}
+      <button type="button" aria-label={t('increase', { label: row.label })} disabled={!row.canAdd} onClick={() => row.onChange(row.value + 1)}>
+        <Plus size={15} />
+      </button>
     </div>
   )
 }
 
 /**
- * Rezervasyon kartı: başlangıç fiyatı, kişi / tarih / dil seçicileri ve "Uygunluk durumu".
- * Masaüstünde yan sütunda yapışkan (variant="aside"): fiyat ile düğme en üstte yan yana,
- * seçimler altında etiketli kutular. Telefonda alttan açılan pencerede (variant="sheet"):
- * fiyat, seçimler, düğme; gün seçilmemişse takvim açık gelir.
+ * Hazır seçeneklerden biri (başlangıç saati, rehberlik dili): tekne kartındaki saat kutusunun görünüşü.
+ * Tek seçenek varsa sorulmaz, yalnız yazılır. `side` yanındaki yarım kutudur (bitiş saati ya da süre).
  */
-export default function ExperienceBookingCard({
-  exp,
-  variant,
-  state,
-  onCheck,
+function ChoiceField({
+  label,
+  heading,
+  placeholder,
+  value,
+  options,
+  onPick,
+  side,
+  wide = false,
+  inline,
+  onOpen,
 }: {
-  exp: ExperienceDTO
-  variant: 'aside' | 'sheet'
-  state: BookingState
-  onCheck: () => void
+  label: string
+  heading: string
+  placeholder: string
+  value: string | null
+  options: { value: string; label: string }[]
+  onPick: (value: string) => void
+  side?: { label: string; value: string }
+  /** Uzun yazılı seçenekler iki sütunda dizilir. */
+  wide?: boolean
+  /** Pencere içinde seçenekler kutunun altında yer açar; kartta üstte açılan bir kutudadır. */
+  inline: boolean
+  onOpen?: () => void
 }) {
-  const t = useTranslations('experience')
-  const locale = useLocale()
-  const { party, setParty, date, setDate, language, setLanguage } = state
-  const [pop, setPop] = useState<Pop>(variant === 'sheet' && !date ? 'date' : null)
-  const [needDate, setNeedDate] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  const uid = useId()
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!pop) return
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setPop(null)
+    if (!open) return
+    if (inline) {
+      // Telefonda seçenekler pencerenin görünmeyen kısmında açılabilir: oraya kaydırılır.
+      panelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      return
     }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPop(null)
+    const onDown = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [open, inline])
+
+  const text = (
+    <span>
+      <small>{label}</small>
+      <b className={value ? '' : 'is-empty'}>{options.find(o => o.value === value)?.label ?? placeholder}</b>
+    </span>
+  )
+
+  return (
+    <div
+      className={`sh-times${inline ? ' sh-times--inline' : ''}${wide ? ' sh-times--wide' : ''}`}
+      ref={rootRef}
+      onKeyDown={e => {
+        if (e.key === 'Escape' && open && !inline) setOpen(false)
+      }}
+    >
+      <div className={`sh-times-row${side ? '' : ' sh-times-row--one'}`}>
+        {options.length > 1 ? (
+          <button
+            type="button"
+            ref={buttonRef}
+            className={`sh-times-half${open ? ' is-open' : ''}`}
+            aria-expanded={open}
+            aria-controls={open ? id : undefined}
+            onClick={() => {
+              if (!open) onOpen?.()
+              setOpen(o => !o)
+            }}
+          >
+            {text}
+            <ChevronDown size={17} aria-hidden="true" />
+          </button>
+        ) : (
+          <div className="sh-times-half sh-times-half--fixed">{text}</div>
+        )}
+        {side && (
+          <div className="sh-times-half sh-times-half--fixed">
+            <span>
+              <small>{side.label}</small>
+              <b>{side.value}</b>
+            </span>
+          </div>
+        )}
+      </div>
+      {open && (
+        <div className="sh-times-panel" id={id} ref={panelRef} role="group" aria-label={heading}>
+          <p>{heading}</p>
+          <div className="sh-times-list">
+            {options.map(o => (
+              <button
+                key={o.value}
+                type="button"
+                aria-pressed={o.value === value}
+                onClick={() => {
+                  onPick(o.value)
+                  setOpen(false)
+                  buttonRef.current?.focus()
+                }}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Başlangıç saati ve rehberlik dili kutuları; kartta ve seçim penceresinde aynıdır. */
+export function ChoiceFields({ booking, inline = false, onOpen }: { booking: ExperienceBooking; inline?: boolean; onOpen?: () => void }) {
+  const t = useTranslations('experience')
+  const locale = useLocale()
+  const { exp, times, time, setTime, ends, language, setLanguage } = booking
+  const length = exp.durationMinutes > 0 ? { label: t('booking.length'), value: durationLabel(exp.durationMinutes, t) } : undefined
+  return (
+    <>
+      {times.length > 0 && (
+        <ChoiceField
+          label={t('booking.start')}
+          heading={t('booking.startTime')}
+          placeholder={t('booking.chooseTime')}
+          value={time}
+          options={times.map(v => ({ value: v, label: v }))}
+          onPick={setTime}
+          side={ends ? { label: t('booking.end'), value: ends } : length}
+          wide={!times.every(isClock)}
+          inline={inline}
+          onOpen={onOpen}
+        />
+      )}
+      {exp.languages.length > 1 && (
+        <ChoiceField
+          label={t('booking.language')}
+          heading={t('booking.language')}
+          placeholder={t('booking.chooseLanguage')}
+          value={language}
+          options={exp.languages.map(v => ({ value: v, label: panelValue(v, t, locale) }))}
+          onPick={setLanguage}
+          wide
+          inline={inline}
+          onOpen={onOpen}
+        />
+      )}
+    </>
+  )
+}
+
+/** Otelden alınma isteği; kaptan sunuyorsa görünür. */
+export function PickupField({ booking, className }: { booking: ExperienceBooking; className: string }) {
+  const t = useTranslations('experience')
+  const { exp, pickup, setPickup, pickupFee } = booking
+  if (!exp.pickupOffered) return null
+  return (
+    <label className={className}>
+      <span>
+        <small>{t('booking.pickup')}</small>
+        <b>{pickupFee ? t('pickup.fee', { amount: pickupFee }) : t('booking.free')}</b>
+      </span>
+      <input type="checkbox" checked={pickup} onChange={e => setPickup(e.target.checked)} />
+    </label>
+  )
+}
+
+/**
+ * Masaüstündeki rezervasyon kartı: tekne ilanındaki kartın (BookingPanel) aynı parçaları ve stilleri (sh-bk-*).
+ * Seçim eksikken düğme seçim penceresini açar, tamamlanınca talebi gönderir.
+ */
+export default function ExperienceBookingCard({ booking, onChoose }: { booking: ExperienceBooking; onChoose: () => void }) {
+  const t = useTranslations('experience')
+  const locale = useLocale()
+  const { exp, sample, date, setDate, guests, est, price, until, pickup, pickupFee, ready, href } = booking
+  const [calOpen, setCalOpen] = useState(false)
+  const [told, setTold] = useState(false)
+  const calRef = useRef<HTMLDivElement>(null)
+  const amount = (n: number) => money(n, exp.currency, locale)
+  const free = isFreeCancellation(exp.cancellationPolicy)
+
+  useEffect(() => {
+    if (!calOpen) return
+    const onDown = (e: MouseEvent) => {
+      if (!calRef.current?.contains(e.target as Node)) setCalOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setCalOpen(false)
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
     }
-  }, [pop])
+  }, [calOpen])
 
-  const perPerson = exp.pricingType !== 'PER_GROUP'
-  const ageGroups = ageGroupsOf(exp)
-  const childAllowed = perPerson && !!exp.childDiscountPercent && ageGroups.length === 0
-  const max = exp.maxParticipants || 20
-  const total = partySize(party)
-  const grownUps = party.adults + ageGroups.reduce((n, g, i) => n + (g.minAge >= 18 ? (party.groups?.[i] ?? 0) : 0), 0)
-  const est = estimate(exp, party, date, t, locale)
-  const price = date ? est.price : fromPrice(exp)
-  const toggle = (p: Exclude<Pop, null>) => setPop(cur => (cur === p ? null : p))
-  const free = isFreeCancellation(exp.cancellationPolicy)
-
-  const check = () => {
-    if (!date) {
-      setNeedDate(true)
-      setPop('date')
-      return
-    }
-    setPop(null)
-    onCheck()
-  }
-
-  const aside = variant === 'aside'
-  const cta = (
-    <button type="button" className="sh-xb-cta" onClick={check}>
-      {t('booking.check')}
-    </button>
-  )
+  const facts: { icon: AhoyIcon; text: string }[] = [
+    { icon: Hourglass, text: durationLabel(exp.durationMinutes, t) },
+    ...(exp.languages.length === 1 ? [{ icon: ChatBubble, text: panelValue(exp.languages[0]!, t, locale) }] : []),
+    { icon: ShieldCheck, text: t('booking.approval') },
+    { icon: CircleCheck, text: free ? t('freeCancellation') : cancellationTitle(exp.cancellationPolicy, exp.cancellationPolicyText, t) },
+  ]
+  const ages = ageGroupsOf(exp)
 
   return (
-    <aside className={`sh-xb sh-xb--${variant}`} aria-label={t('booking.label')}>
-      <div className="sh-xb-head">
-        <div className="sh-xb-price">
-          <small>{date ? (est.season ? t('booking.seasonPrice', { season: est.season }) : t('booking.dayPrice')) : t('booking.from')}</small>
-          <p>
-            <b>{money(price, exp.currency, locale)}</b> <span>{priceUnitLabel(exp.pricingType, t)}</span>
-          </p>
-          {aside && free && <span className="sh-xb-free">{t('freeCancellation')}</span>}
-        </div>
-        {aside && cta}
+    <aside className="sh-bk-card" aria-label={t('booking.label')}>
+      <div className="sh-bk-head">
+        <p className="sh-bk-price">
+          <b>{amount(price)}</b>
+          <span> {priceUnitLabel(exp.pricingType, t)}</span>
+        </p>
+        {exp.pricingType === 'PER_GROUP' && exp.maxParticipants > 0 && <span className="sh-bk-group">{t('booking.group', { count: exp.maxParticipants })}</span>}
       </div>
+      <p className="sh-bk-sub">{date ? (est.season ? t('booking.seasonPrice', { season: est.season }) : t('booking.dayPrice')) : t('booking.from')}</p>
 
-      <div className="sh-xb-fields" ref={ref}>
-        {/* kişi sayısı */}
-        <div className="sh-xb-field">
-          <button
-            type="button"
-            className={`sh-xb-select${pop === 'party' ? ' is-open' : ''}`}
-            aria-expanded={pop === 'party'}
-            aria-controls={`${uid}-party`}
-            onClick={() => toggle('party')}
-          >
-            <User size={20} strokeWidth={1.8} aria-hidden="true" />
-            {/* Üç ve daha çok yaş grubu düğmeye sığmaz: yalnız toplam yazılır, dökümü açılan kutudadır. */}
-            <span>
-              <small className="sh-xb-lab">{t('booking.participants')}</small>
-              <span className="sh-xb-val">{(party.groups ?? []).filter(Boolean).length > 1 ? t('booking.people', { count: total }) : partyLabel(exp, party, t)}</span>
-            </span>
-            <ChevronDown size={18} strokeWidth={2.4} className="sh-xb-caret" aria-hidden="true" />
-          </button>
-          {pop === 'party' && (
-            <div className="sh-xb-pop" id={`${uid}-party`} role="group" aria-label={t('booking.participants')}>
-              <Stepper
-                label={t(perPerson ? 'booking.adult' : 'booking.peopleCount')}
-                hint={ageGroups.length > 0 ? t('booking.ageRange', { ages: otherAgesText(exp) }) : !childAllowed && exp.minAge ? t('booking.age', { age: exp.minAge }) : undefined}
-                value={party.adults}
-                // En az bir yetişkin kalır; o kişi 65+ gibi bir yaş grubunda da olabilir.
-                min={grownUps > party.adults ? 0 : 1}
-                canAdd={total < max}
-                onChange={adults => setParty({ ...party, adults })}
-              />
-              {ageGroups.map((g, i) => {
-                const count = party.groups?.[i] ?? 0
-                const each = ageGroupPriceOn(g.price, exp.basePrice, est.price)
-                return (
-                  <Stepper
-                    key={g.minAge}
-                    label={t('booking.ageRange', { ages: ageRangeText(g) })}
-                    hint={each ? money(each, exp.currency, locale) : t('pickup.free')}
-                    value={count}
-                    min={g.minAge >= 18 && grownUps === count ? 1 : 0}
-                    canAdd={total < max}
-                    onChange={n => setParty({ ...party, groups: ageGroups.map((_, k) => (k === i ? n : (party.groups?.[k] ?? 0))) })}
-                  />
-                )
-              })}
-              {childAllowed && (
-                <Stepper
-                  label={t('booking.child')}
-                  hint={[t('booking.childDiscount', { percent: exp.childDiscountPercent ?? 0 }), exp.minAge ? t('booking.age', { age: exp.minAge }) : null].filter(Boolean).join(' · ')}
-                  value={party.children}
-                  min={0}
-                  canAdd={total < max}
-                  onChange={children => setParty({ ...party, children })}
-                />
-              )}
-              <p className="sh-xb-pop-note">
-                {exp.minParticipants > 1 ? t('booking.maxMin', { max, min: exp.minParticipants }) : t('booking.max', { max })}
-              </p>
-              <button type="button" className="sh-xb-done" onClick={() => setPop(null)}>
-                {t('booking.done')}
-              </button>
-            </div>
-          )}
-        </div>
+      {ages.length > 0 && (
+        <ul className="sh-bk-hours">
+          {ages.map(g => (
+            <li key={g.minAge}>
+              <span>{t('booking.ageRange', { ages: ageRangeText(g) })}</span>
+              <b>{g.price ? amount(g.price) : t('booking.free')}</b>
+            </li>
+          ))}
+        </ul>
+      )}
 
-        {/* tarih */}
-        <div className="sh-xb-field">
-          <button
-            type="button"
-            className={`sh-xb-select${pop === 'date' ? ' is-open' : ''}${needDate && !date ? ' is-alert' : ''}`}
-            aria-expanded={pop === 'date'}
-            aria-controls={`${uid}-date`}
-            onClick={() => toggle('date')}
-          >
-            <CalendarDays size={20} strokeWidth={1.8} aria-hidden="true" />
-            <span className={date ? undefined : 'is-empty'}>
-              <small className="sh-xb-lab">{t('booking.date')}</small>
-              <span className="sh-xb-val">{date ? formatDayTime(date, false, locale) : t('booking.chooseDate')}</span>
-            </span>
-            <ChevronDown size={18} strokeWidth={2.4} className="sh-xb-caret" aria-hidden="true" />
-          </button>
-          {pop === 'date' && (
-            <div className="sh-xb-pop sh-xb-pop--cal" id={`${uid}-date`} role="group" aria-label={t('booking.date')}>
-              <RangeCalendar
-                single
-                value={{ start: date, end: date }}
-                onChange={r => {
-                  setDate(r.start)
-                  if (r.start) {
-                    setNeedDate(false)
-                    setPop(null)
-                  }
-                }}
-              />
-            </div>
-          )}
-          {needDate && !date && pop !== 'date' && <p className="sh-xb-hint">{t('booking.needDate')}</p>}
-        </div>
-
-        {/* dil */}
-        {exp.languages.length > 1 ? (
-          <div className="sh-xb-field">
-            <button
-              type="button"
-              className={`sh-xb-select${pop === 'lang' ? ' is-open' : ''}`}
-              aria-expanded={pop === 'lang'}
-              aria-haspopup="listbox"
-              aria-controls={`${uid}-lang`}
-              onClick={() => toggle('lang')}
-            >
-              <Languages size={20} strokeWidth={1.8} aria-hidden="true" />
-              <span>
-                <small className="sh-xb-lab">{t('booking.language')}</small>
-                <span className="sh-xb-val">{language ? panelValue(language, t, locale) : t('booking.chooseLanguage')}</span>
-              </span>
-              <ChevronDown size={18} strokeWidth={2.4} className="sh-xb-caret" aria-hidden="true" />
-            </button>
-            {pop === 'lang' && (
-              <ul className="sh-xb-pop sh-xb-pop--list" id={`${uid}-lang`} role="listbox" aria-label={t('booking.language')}>
-                {exp.languages.map(l => (
-                  <li key={l}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={l === language}
-                      onClick={() => {
-                        setLanguage(l)
-                        setPop(null)
-                      }}
-                    >
-                      {panelValue(l, t, locale)}
-                      {l === language && <Check size={16} strokeWidth={2.6} aria-hidden="true" />}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ) : exp.languages.length === 1 ? (
-          <div className="sh-xb-field">
-            <p className="sh-xb-select sh-xb-select--static">
-              <Languages size={20} strokeWidth={1.8} aria-hidden="true" />
-              <span>
-                <small className="sh-xb-lab">{t('booking.language')}</small>
-                <span className="sh-xb-val">{panelValue(exp.languages[0] ?? '', t, locale)}</span>
-              </span>
-            </p>
-          </div>
-        ) : null}
-      </div>
-
-      {!aside && cta}
-
-      <ul className="sh-xb-perks">
-        {free && !aside && (
-          <li>
-            <CircleCheck size={22} strokeWidth={1.8} aria-hidden="true" />
-            <div>
-              <b>{t('freeCancellation')}</b>
-              <p>{t('booking.freeText', { hours: exp.cancellationPolicy === 'FREE_48H' ? 48 : 24 })}</p>
-            </div>
+      <ul className="sh-bk-facts">
+        {facts.map(({ icon: Icon, text }) => (
+          <li key={text}>
+            <Icon size={19} strokeWidth={1.7} aria-hidden="true" />
+            {text}
           </li>
-        )}
-        <li>
-          <CircleCheck size={22} strokeWidth={1.8} aria-hidden="true" />
-          <div>
-            <b>{t('booking.requestFirst')}</b>
-            <p>{t('booking.requestFirstText')}</p>
-          </div>
-        </li>
+        ))}
       </ul>
+
+      <div className="sh-bk-box" ref={calRef}>
+        <button type="button" className="sh-bk-dates sh-bk-dates--one" onClick={() => setCalOpen(o => !o)} aria-expanded={calOpen}>
+          <span>
+            <small>{t('booking.date')}</small>
+            <b className={date ? '' : 'is-empty'}>{date ? formatDayMonth(date, locale) : t('booking.chooseDay')}</b>
+          </span>
+        </button>
+        {calOpen && (
+          <div className="sh-pop sh-bk-cal">
+            <RangeCalendar
+              single
+              value={{ start: date, end: date }}
+              onChange={range => {
+                setDate(range.start)
+                if (range.start) setCalOpen(false)
+              }}
+            />
+          </div>
+        )}
+        <ChoiceFields booking={booking} onOpen={() => setCalOpen(false)} />
+        {guests.length > MAX_GUEST_ROWS ? (
+          <button type="button" className="sh-times-half" onClick={onChoose} aria-haspopup="dialog">
+            <span>
+              <small>{t('booking.guest')}</small>
+              <b>{t('booking.people', { count: booking.total })}</b>
+            </span>
+            <ChevronDown size={17} aria-hidden="true" />
+          </button>
+        ) : (
+          guests.map(row => (
+            <div key={row.key} className="sh-bk-guests" role="group" aria-label={row.label}>
+              <span>
+                <small>{row.label}</small>
+                <b aria-live="polite">{t('booking.people', { count: row.value })}</b>
+              </span>
+              <GuestStepper row={row} />
+            </div>
+          ))
+        )}
+        <PickupField booking={booking} className="sh-bk-guests sh-bk-pickup" />
+      </div>
+      {booking.minWarning && <p className="sh-bk-warn">{booking.minWarning}</p>}
+
+      {href ? (
+        <a className="sh-btn sh-btn--navy sh-bk-cta" href={href} target="_blank" rel="noopener noreferrer">
+          {t('booking.book')}
+        </a>
+      ) : (
+        <button type="button" className="sh-btn sh-btn--navy sh-bk-cta" onClick={ready ? () => setTold(true) : onChoose}>
+          {t(ready ? 'booking.book' : 'booking.check')}
+        </button>
+      )}
+      <p className={`sh-bk-note${told ? ' is-told' : ''}`} role={told ? 'alert' : undefined}>
+        {t(sample ? 'booking.sampleNote' : 'booking.note')}
+      </p>
+
+      {date && (
+        <dl className="sh-bk-sum">
+          {est.lines.map(l => (
+            <div key={l.label}>
+              <dt>{l.label}</dt>
+              <dd>{amount(l.amount)}</dd>
+            </div>
+          ))}
+          {pickup && pickupFee && (
+            <div>
+              <dt>{t('booking.pickup')}</dt>
+              <dd>{t('booking.paidSeparately', { amount: pickupFee })}</dd>
+            </div>
+          )}
+          {(until || free) && (
+            <div>
+              <dt>{t(until ? 'booking.freeUntil' : 'freeCancellation')}</dt>
+              <dd>{until ? `${formatDayMonth(until, locale)}${isClock(booking.time) ? ` ${booking.time}` : ''}` : t('booking.freePassed')}</dd>
+            </div>
+          )}
+          <div className="sh-bk-total">
+            <dt>{t('booking.total')}</dt>
+            <dd>{amount(est.total)}</dd>
+          </div>
+        </dl>
+      )}
     </aside>
   )
 }
