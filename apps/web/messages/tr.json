@@ -380,6 +380,10 @@
       "title": "Tekne türüne göre seç",
       "subtitle": "Tekne tiplerini karşılaştır, seyahat planına uygun kiralama seçeneğini belirle.",
       "cta": "Tekneleri gör",
+      "seeAll": {
+        "title": "Tüm tekneleri gör",
+        "text": "Türüne, tarihine ve bütçene göre filtrele."
+      },
       "motoryacht": {
         "title": "Motoryat",
         "photoAlt": "Açık denizde seyreden beyaz motoryat",
@@ -438,6 +442,10 @@
     "experiences": {
       "title": "Tercihlerine uygun deneyimler",
       "subtitle": "Sevdiğin aktivitelerden yeni meraklarına, birbirinden farklı deniz deneyimlerini keşfet.",
+      "seeAll": {
+        "title": "Tüm deneyimleri gör",
+        "text": "Özel tekneler, geziler ve aktiviteler tek sayfada."
+      },
       "sunset": {
         "title": "Gün batımı turu",
         "desc": "Güneş köprünün ardında batarken sen güvertedesin."

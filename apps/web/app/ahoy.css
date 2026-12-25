@@ -721,6 +721,29 @@ a.sh-arrow { text-decoration: none; }
 .sh-tcard--xp .sh-tcard-title { transition: color 0.2s; }
 .sh-tcard--xp:hover .sh-tcard-title { color: var(--sh-navy); }
 
+/* ---- sıranın son kartı "tümünü gör": renkli kutuda üst üste üç fotoğraf, üzerine gelince açılır ---- */
+.sh-tcard--all { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.sh-tcard--all:hover { transform: translateY(-6px); }
+.sh-tcard--all-boats .sh-tcard-allbox { background: var(--sh-sky); }
+.sh-tcard--all-xp .sh-tcard-allbox { background: var(--sh-navy); }
+.sh-tcard-fan { position: absolute; inset: 0; }
+.sh-tcard-fan-p {
+  position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 4 / 3; overflow: hidden; background: #fff;
+  border: 3px solid #fff; border-radius: 12px; box-shadow: 0 10px 22px -8px rgba(16, 24, 40, 0.5);
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sh-tcard-fan-p:nth-child(1) { transform: translate(-97%, -45%) rotate(-9deg); }
+.sh-tcard-fan-p:nth-child(2) { transform: translate(-3%, -45%) rotate(9deg); }
+.sh-tcard-fan-p:nth-child(3) { transform: translate(-50%, -57%); }
+.sh-tcard--all:hover .sh-tcard-fan-p:nth-child(1) { transform: translate(-103%, -47%) rotate(-12deg); }
+.sh-tcard--all:hover .sh-tcard-fan-p:nth-child(2) { transform: translate(3%, -47%) rotate(12deg); }
+.sh-tcard--all:hover .sh-tcard-fan-p:nth-child(3) { transform: translate(-50%, -60%) scale(1.05); }
+.sh-tcard--all .sh-tcard-img img, .sh-tcard--all:hover .sh-tcard-img img { transform: none; }
+.sh-tcard--all .sh-tcard-title { display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
+.sh-tcard--all .sh-tcard-title svg { flex-shrink: 0; transition: transform 0.2s; }
+.sh-tcard--all:hover .sh-tcard-title { color: var(--sh-navy); }
+.sh-tcard--all:hover .sh-tcard-title svg { transform: translateX(3px); }
+
 /* dokunmatik ekranda üzerine gelme yok: tekne kartı dokununca çevrilir (.is-open), deneyim kartı ekranın
    ortasına gelince canlanır (.is-live) — ikisi de TypeCards.tsx'te sınıf olarak eklenir */
 @media (hover: none) {
@@ -738,7 +761,7 @@ a.sh-arrow { text-decoration: none; }
   .sh-tcard--xp.is-live .sh-tcard-title { color: var(--sh-navy); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sh-tcard--flip, .sh-tcard-3d, .sh-tcard--xp, .sh-tcard--xp .sh-tcard-img img, .sh-badge, .sh-tcard-go { transition: none; }
+  .sh-tcard--flip, .sh-tcard-3d, .sh-tcard--xp, .sh-tcard--xp .sh-tcard-img img, .sh-badge, .sh-tcard-go, .sh-tcard--all, .sh-tcard-fan-p { transition: none; }
   .sh-tcard--flip:hover .sh-tcard-3d { transform: none; }
   .sh-tcard--flip:hover, .sh-tcard--xp:hover, .sh-tcard--flip.is-open, .sh-tcard--xp.is-live { transform: none; }
 }

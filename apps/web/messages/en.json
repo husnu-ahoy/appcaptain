@@ -380,6 +380,10 @@
       "title": "Choose by boat type",
       "subtitle": "Compare boat types and choose the rental option that suits your travel plan.",
       "cta": "See boats",
+      "seeAll": {
+        "title": "See all boats",
+        "text": "Filter by type, date and budget."
+      },
       "motoryacht": {
         "title": "Motor yacht",
         "photoAlt": "White motor yacht cruising on the open sea",
@@ -438,6 +442,10 @@
     "experiences": {
       "title": "Experiences that suit you",
       "subtitle": "From activities you love to new interests, discover many different sea experiences.",
+      "seeAll": {
+        "title": "See all experiences",
+        "text": "Private boats, tours and activities on one page."
+      },
       "sunset": {
         "title": "Sunset tour",
         "desc": "You are on deck as the sun sets behind the bridge."

@@ -3,7 +3,8 @@
 import Link from '@/i18n/Link'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { ArrowUpRight, Check, ChevronRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronRight } from 'lucide-react'
+import type { HomeImageKey } from '@ahoy/shared'
 import { BOAT_TYPES, EXPERIENCES } from './content'
 import { HomeImage } from './HomeImages'
 
@@ -14,6 +15,36 @@ import { HomeImage } from './HomeImages'
  *   - deneyim kartı: kart ekranın ortasına gelince canlanır (fotoğraf yaklaşır, rozet öne çıkar, ok belirir).
  */
 const FACTS = ['fact1', 'fact2', 'fact3'] as const
+
+/**
+ * Sıranın son kartı: "tümünü gör". Diğer kartlarla aynı boyda; renkli kutuda sıradaki üç fotoğraf üst üste
+ * durur (Airbnb'deki "See all" kartı gibi), üzerine gelince açılır. Fotoğrafların sırası: sol, sağ, öndeki.
+ */
+const SEE_ALL = {
+  boats: { href: '/tekne-kiralama', photos: ['typeMotoryacht', 'typeSailboat', 'typeGulet'], text: 'meta' },
+  xp: { href: '/deneyimler', photos: ['experienceYoga', 'experienceCanoe', 'experienceSunset'], text: 'desc' },
+} as const satisfies Record<string, { href: string; photos: readonly HomeImageKey[]; text: 'meta' | 'desc' }>
+
+function SeeAllCard({ kind, title, text }: { kind: keyof typeof SEE_ALL; title: string; text: string }) {
+  const all = SEE_ALL[kind]
+  return (
+    <Link href={all.href} className={`sh-tcard sh-tcard--all sh-tcard--all-${kind}`}>
+      <div className="sh-tcard-img sh-tcard-allbox">
+        <span className="sh-tcard-fan" aria-hidden="true">
+          {all.photos.map(place => (
+            <span key={place} className="sh-tcard-fan-p">
+              <HomeImage place={place} alt="" fill sizes="160px" />
+            </span>
+          ))}
+        </span>
+      </div>
+      <h3 className="sh-tcard-title">
+        {title} <ArrowRight size={18} strokeWidth={2.2} aria-hidden="true" />
+      </h3>
+      <p className={`sh-tcard-${all.text}`}>{text}</p>
+    </Link>
+  )
+}
 const TOUCH = '(hover: none)'
 
 function useTouch() {
@@ -101,6 +132,7 @@ export function BoatTypeCards() {
           </Link>
         )
       })}
+      <SeeAllCard kind="boats" title={t('seeAll.title')} text={t('seeAll.text')} />
     </>
   )
 }
@@ -123,6 +155,7 @@ export function ExperienceCards() {
           <p className="sh-tcard-desc">{t(`${x.key}.desc`)}</p>
         </Link>
       ))}
+      <SeeAllCard kind="xp" title={t('seeAll.title')} text={t('seeAll.text')} />
     </div>
   )
 }
