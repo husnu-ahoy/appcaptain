@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from '@/i18n/Link'
-import { ArrowRight } from 'lucide-react'
+import { ChatBubble, FileCheck, ShieldCheck, Smile, Tag } from '@/components/icons/ahoyIcons'
 import ForumBoard from '@/components/forum/ForumBoard'
+import DolphinMascot from '@/components/sh/DolphinMascot'
 import { getForumCategories, getForumThreads } from '@/lib/forumData'
 
 export const metadata: Metadata = {
@@ -10,11 +12,11 @@ export const metadata: Metadata = {
 }
 
 const RULES = [
-  'Saygılı ve yapıcı bir dil kullan.',
-  'Telefon, adres gibi kişisel bilgileri paylaşma.',
-  'Ticari paylaşımları ilgili kategoriye ekle.',
-  'Yeni konu açmadan önce benzer konulara göz at.',
-  'Fotoğraf ve videolarda telif haklarına dikkat et.',
+  { icon: Smile, text: 'Saygılı ve yapıcı bir dil kullan.' },
+  { icon: ShieldCheck, text: 'Telefon, adres gibi kişisel bilgileri paylaşma.' },
+  { icon: Tag, text: 'Ticari paylaşımları ilgili kategoriye ekle.' },
+  { icon: ChatBubble, text: 'Yeni konu açmadan önce benzer konulara göz at.' },
+  { icon: FileCheck, text: 'Fotoğraf ve videolarda telif haklarına dikkat et.' },
 ]
 
 export default function ForumPage() {
@@ -32,49 +34,53 @@ export default function ForumPage() {
     .sort((a, b) => Number(b.isPinned) - Number(a.isPinned))
 
   return (
-    <div className="sh-home sh-fm">
-      {/* başlık */}
-      <section className="sh-pg-hero" aria-labelledby="fm-title">
-        <div className="sh-container sh-pg-hero-grid">
+    <div className="sh-fm">
+      <div className="sh-fm-col">
+        <header className="sh-fm-head">
           <div>
-            <p className="sh-cb-kicker">AhoyBoat topluluğu</p>
-            <h1 id="fm-title" className="sh-cb-title sh-pg-h1">
-              Denizci forumu
-              <span>deniz ortak ilgi alanımız.</span>
-            </h1>
+            <h1>Denizci Forumu</h1>
+            <p>İster ilk kez denize açılacak ol ister yıllardır dümende: sorunu sor, bildiğini anlat, aynı merakı paylaşan insanlarla buluş.</p>
           </div>
-          <p className="sh-pg-sub">
-            İster ilk kez denize açılacak ol ister yıllardır dümende: sorunu sor, bildiğini anlat, aynı merakı paylaşan insanlarla buluş.
-          </p>
-        </div>
-      </section>
-
-      {/* konular + kategoriler, ardından kurallar */}
-      <section className="sh-sect sh-sect--white sh-pg-sect">
-        <div className="sh-container">
-          <ForumBoard categories={categories} threads={threads} />
-
-          <div className="sh-cb-faq sh-fm-rules">
-            <h2>Forum kuralları</h2>
-            <ol>
-              {RULES.map(rule => (
-                <li key={rule}>{rule}</li>
-              ))}
-            </ol>
+          <div className="sh-fm-photos">
+            <span>
+              <Image src="/pages/hakkimizda/guverte.webp" alt="Yelkenlinin güvertesinde yan yana oturup denizi izleyen arkadaşlar" fill sizes="(max-width: 860px) 66vw, 470px" priority />
+            </span>
+            <span>
+              <Image src="/rotalar/gocek-koylari-1.webp" alt="Göcek'te turkuaz suda demirli yelkenli, havadan" fill sizes="(max-width: 860px) 33vw, 230px" priority />
+            </span>
+            <span>
+              <Image src="/deneyimler/ornek/aksam-sofrasi.webp" alt="Gün batımında teknede kurulmuş akşam sofrası" fill sizes="(max-width: 860px) 33vw, 230px" priority />
+            </span>
           </div>
-        </div>
-      </section>
+        </header>
 
-      {/* kapanış */}
-      <section className="sh-sect sh-sect--cream sh-cb-end" aria-label="Deniz rehberi">
-        <div className="sh-container">
-          <p className="sh-cb-end-sub">Yeni mi başlıyorsun? Deniz Rehberi iyi bir ilk durak.</p>
-          <Link href="/blog" className="sh-cb-end-link">
-            <span>Rehbere göz at</span>
-            <ArrowRight size={52} strokeWidth={1.6} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+        <ForumBoard
+          categories={categories}
+          threads={threads}
+          guide={
+            <>
+              <DolphinMascot mood="help" className="sh-fm-dolphin" />
+              <h3>Yeni mi başlıyorsun?</h3>
+              <p>Deniz Rehberi iyi bir ilk durak.</p>
+              <Link href="/blog" className="sh-btn sh-btn--white">
+                Rehbere göz at
+              </Link>
+            </>
+          }
+        />
+
+        <section className="sh-fm-rules" aria-labelledby="fm-rules">
+          <h2 id="fm-rules">Forum kuralları</h2>
+          <ul>
+            {RULES.map(({ icon: Icon, text }) => (
+              <li key={text}>
+                <Icon size={26} />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   )
 }

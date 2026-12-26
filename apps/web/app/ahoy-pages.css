@@ -1720,7 +1720,7 @@ body:has(.sh-pt) .sh-nav { display: none; }
 }
 
 /* ==========================================================================
-   Eski cashback sayfasının başlık/kapanış sınıfları (sh-cb-kicker/title/faq/end/legal): forum, kaptanlar ve
+   Eski cashback sayfasının başlık/kapanış sınıfları (sh-cb-kicker/title/faq/end/legal): kaptanlar ve
    site haritası kullanıyor. /cashback sayfasının kendisi 12-21'den beri ahoy-cashback.css'te (sh-cbp-).
    ========================================================================== */
 .sh-cb-kicker { font-family: var(--sh-sans); font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--sh-navy); }
@@ -1914,7 +1914,7 @@ body:has(.sh-pt) .sh-nav { display: none; }
 }
 
 /* ==========================================================================
-   Ortak sayfa başlığı (forum, kaptanlar): solda başlık, sağda alta yaslı kısa metin
+   Ortak sayfa başlığı (kaptanlar, site haritası): solda başlık, sağda alta yaslı kısa metin
    ========================================================================== */
 .sh-pg-hero { padding: 80px 0 calc(88px + var(--sh-radius-sect)); }
 .sh-pg-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: end; }
@@ -1923,31 +1923,9 @@ body:has(.sh-pt) .sh-nav { display: none; }
 .sh-pg-sect { padding: 80px 0 calc(96px + var(--sh-radius-sect)); }
 
 /* ==========================================================================
-   Forum — kartsız: konu satırları, yanda kategori süzgeci, numaralı kurallar
+   Boş liste metni (kaptanlar). Forum sayfası ahoy-forum.css'te.
    ========================================================================== */
-.sh-fm-board { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: 'bar side' 'list side'; grid-template-rows: auto 1fr; column-gap: 80px; }
-.sh-fm-bar { grid-area: bar; min-height: 62px; }
-.sh-fm-list { grid-area: list; align-self: start; }
-.sh-fm-row { padding: 30px 0; border-bottom: 1px solid var(--sh-line); }
-.sh-fm-title { max-width: 760px; margin-top: 10px; font-family: var(--sh-sans); font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -0.03em; color: var(--sh-ink); }
-.sh-fm-excerpt { max-width: 680px; margin-top: 10px; font-family: var(--sh-sans); font-size: 16px; line-height: 25px; font-weight: 500; color: var(--sh-text); }
-.sh-fm-by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 18px; font-family: var(--sh-sans); font-size: 14px; font-weight: 500; color: var(--sh-muted); }
-.sh-fm-by b { font-weight: 700; color: var(--sh-ink); }
-.sh-fm-initials { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sh-cream); font-size: 11px; font-weight: 800; letter-spacing: 0.02em; color: var(--sh-navy); }
 .sh-fm-empty { padding: 36px 0; border-top: 1px solid var(--sh-line); border-bottom: 1px solid var(--sh-line); font-family: var(--sh-sans); font-size: 16px; font-weight: 500; color: var(--sh-muted); }
-.sh-fm-side { grid-area: side; align-self: start; position: sticky; top: 112px; padding-top: 14px; }
-.sh-fm-cats { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--sh-line); }
-.sh-fm-cats button { position: relative; display: block; width: 100%; padding: 11px 0 11px 18px; border: none; background: none; font-family: var(--sh-sans); text-align: left; cursor: pointer; }
-.sh-fm-cats button::before { content: ''; position: absolute; top: 10px; bottom: 10px; left: -1px; width: 2px; border-radius: 2px; background: var(--sh-navy); transform: scaleY(0); transition: transform 0.2s; }
-.sh-fm-cats b { display: block; font-size: 15.5px; line-height: 21px; font-weight: 700; color: var(--sh-ink); transition: color 0.2s; }
-.sh-fm-cats span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 19px; font-weight: 500; color: var(--sh-muted); }
-.sh-fm-cats button:hover b, .sh-fm-cats button[aria-pressed='true'] b { color: var(--sh-navy); }
-.sh-fm-cats button[aria-pressed='true']::before { transform: scaleY(1); }
-.sh-fm-cats button:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: 2px; border-radius: 6px; }
-.sh-fm-rules ol { list-style: none; margin: 0; padding: 0; counter-reset: rule; }
-.sh-fm-rules li { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: baseline; padding: 20px 0; border-top: 1px solid var(--sh-line); font-family: var(--sh-sans); font-size: 20px; line-height: 1.35; font-weight: 600; letter-spacing: -0.02em; color: var(--sh-ink); counter-increment: rule; }
-.sh-fm-rules li:last-child { border-bottom: 1px solid var(--sh-line); }
-.sh-fm-rules li::before { content: counter(rule, decimal-leading-zero); font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--sh-navy); }
 
 /* ==========================================================================
    Kaptanlar — portre + büyük serif isim, ince çizgili satırlar; profil künyesi
@@ -2036,7 +2014,6 @@ body:has(.sh-pt) .sh-nav { display: none; }
   .sh-pg-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .sh-pg-h1 { font-size: 60px; }
   .sh-pg-sub { max-width: 560px; padding-bottom: 0; }
-  .sh-fm-board { grid-template-columns: minmax(0, 1fr) 260px; column-gap: 48px; }
   .sh-cp-row { grid-template-columns: 112px minmax(0, 1fr) 290px; gap: 28px; }
   .sh-cp-photo { width: 112px; }
   .sh-cp-name { font-size: 32px; }
@@ -2050,19 +2027,6 @@ body:has(.sh-pt) .sh-nav { display: none; }
   .sh-cp-block + .sh-cp-block { margin-top: 88px; }
 }
 @media (max-width: 1000px) {
-  .sh-fm-board { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'bar' 'side' 'list'; grid-template-rows: none; }
-  .sh-fm-bar { min-height: 0; padding-bottom: 8px; }
-  .sh-fm-side { position: static; padding: 0 0 18px; }
-  .sh-fm-side .sh-toc-title { display: none; }
-  .sh-fm-cats { display: flex; gap: 24px; margin: 0 -24px; padding: 0 24px; overflow-x: auto; border-left: none; scrollbar-width: none; }
-  .sh-fm-cats::-webkit-scrollbar { display: none; }
-  .sh-fm-cats li { flex-shrink: 0; }
-  .sh-fm-cats button { padding: 8px 0; }
-  .sh-fm-cats button::before { top: auto; right: 0; bottom: 0; left: 0; width: auto; height: 2px; transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease; }
-  .sh-fm-cats button[aria-pressed='true']::before { transform: scaleX(1); }
-  .sh-fm-cats b { font-weight: 600; color: var(--sh-muted); }
-  .sh-fm-cats button:hover b, .sh-fm-cats button[aria-pressed='true'] b { color: var(--sh-ink); }
-  .sh-fm-cats span { display: none; }
   .sh-cp-row { grid-template-columns: 96px minmax(0, 1fr); gap: 18px 28px; }
   .sh-cp-photo { width: 96px; }
   .sh-cp-facts { grid-column: 2; grid-template-columns: repeat(2, max-content); }
@@ -2075,11 +2039,6 @@ body:has(.sh-pt) .sh-nav { display: none; }
   .sh-pg-h1 { font-size: 44px; }
   .sh-pg-sub { font-size: 16.5px; line-height: 26px; }
   .sh-pg-sect { padding: 56px 0 calc(72px + var(--sh-radius-sect)); }
-  .sh-fm-row { padding: 24px 0; }
-  .sh-fm-title { font-size: 20px; line-height: 1.3; }
-  .sh-fm-excerpt { display: -webkit-box; overflow: hidden; font-size: 15px; line-height: 23px; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-  .sh-fm-by { margin-top: 14px; font-size: 13.5px; }
-  .sh-fm-rules li { grid-template-columns: 40px minmax(0, 1fr); padding: 16px 0; font-size: 17px; }
   .sh-cp-controls { width: 100%; justify-content: space-between; gap: 6px 20px; }
   .sh-cp-row { grid-template-columns: 72px minmax(0, 1fr); gap: 14px 18px; align-items: start; padding: 24px 0; }
   .sh-cp-photo { width: 72px; }

@@ -15,7 +15,7 @@ export type TermsArt = ComponentType<TermsArtProps>
 
 const INK = '#1B2A44'
 
-function Frame({ size = 48, className, children }: TermsArtProps & { children: ReactNode }) {
+export function Frame({ size = 48, className, children }: TermsArtProps & { children: ReactNode }) {
   return (
     <svg
       width={size}
@@ -32,11 +32,11 @@ function Frame({ size = 48, className, children }: TermsArtProps & { children: R
 }
 
 /** Kimlik ön eki: useId'nin özel karakterlerini temizler. */
-function usePrefix() {
+export function usePrefix() {
   return useId().replace(/[^a-zA-Z0-9_-]/g, '')
 }
 
-function Grad({ id, from, to, vertical = false }: { id: string; from: string; to: string; vertical?: boolean }) {
+export function Grad({ id, from, to, vertical = false }: { id: string; from: string; to: string; vertical?: boolean }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2={vertical ? '0' : '1'} y2="1">
       <stop offset="0" stopColor={from} />
@@ -45,7 +45,7 @@ function Grad({ id, from, to, vertical = false }: { id: string; from: string; to
   )
 }
 
-function Shadow({ id, rx = 17, cy = 58 }: { id: string; rx?: number; cy?: number }) {
+export function Shadow({ id, rx = 17, cy = 58 }: { id: string; rx?: number; cy?: number }) {
   return (
     <>
       <defs>
