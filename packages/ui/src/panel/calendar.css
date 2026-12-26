@@ -1,7 +1,7 @@
 /* ==========================================================================
    Takvim (app/calendar/page.tsx + components/calendar/CaptainCalendar.tsx). Yalnız packages/ui/src/panel/tokens.css değişkenleri.
-   Izgara çizgileri ince (--cp-line); seçili gün = marka rengi; rezervasyon işaretleri durum etiketlerinin
-   pastel tonlarında (--cp-tag-*); kapalı günler nötr. Lejant aynı tonları kullanır.
+   Izgara çizgileri ince (--cp-line); seçili gün = marka rengi. Günün durumu hücrenin rengidir
+   (--cp-cal-*): rezervasyon yeşil, bekleyen talep sarı, özel fiyat açık mavi, kapalı çizgili bej. Lejant aynı renkleri kullanır.
    ========================================================================== */
 
 .cp-cal-skeleton { width: 100%; height: 560px; }
@@ -74,7 +74,8 @@
 
 /* ---------- ay ızgarası ---------- */
 .cp-cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-bottom: 10px; }
-.cp-cal-weekday { color: var(--cp-muted); font-size: var(--cp-fs-small); text-align: center; }
+.cp-cal-weekday { color: var(--cp-ink); font-size: var(--cp-fs-small); font-weight: var(--cp-w-strong); text-align: center; }
+.cp-cal-weekday:nth-child(n + 6) { color: var(--cp-brand); }
 /* hücreler arası 1px boşluk + çizgi renginde zemin = ince ızgara çizgileri */
 .cp-cal-grid {
   display: grid;
@@ -104,9 +105,13 @@
 /* üzerine gelince ince koyu çerçeve (hücre zemini opak kalmalı: zemin rengi ızgara çizgisidir) */
 button.cp-cal-day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--cp-ink); }
 .cp-cal-day:disabled { cursor: default; }
-.cp-cal-day.is-closed { background: var(--cp-tag-neutral-bg); }
+.cp-cal-day.is-past { background: #FBFAF9; }
+.cp-cal-day.is-booked { background: var(--cp-cal-booked); }
+.cp-cal-day.is-pending { background: var(--cp-cal-pending); }
+.cp-cal-day.is-special { background: var(--cp-cal-special); }
+.cp-cal-day.is-closed { background: repeating-linear-gradient(135deg, var(--cp-cal-closed) 0 7px, var(--cp-cal-closed-line) 7px 8px); }
 .cp-cal-day.is-selected,
-.cp-cal-day.is-selected:hover:not(:disabled) { z-index: 1; background: var(--cp-tag-info-bg); box-shadow: inset 0 0 0 2px var(--cp-brand); }
+.cp-cal-day.is-selected:hover:not(:disabled) { z-index: 1; background: var(--cp-cal-selected); box-shadow: inset 0 0 0 2px var(--cp-brand); }
 @media (min-width: 640px) { .cp-cal-day { min-height: 104px; padding: 8px; } }
 
 .cp-cal-num {
@@ -120,15 +125,18 @@ button.cp-cal-day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--cp-in
   font-weight: var(--cp-w-strong);
 }
 @media (min-width: 640px) { .cp-cal-num { margin: 0; } }
-.cp-cal-num.is-today { background: var(--cp-ink); color: var(--cp-on-ink); }
+.cp-cal-day .cp-dot--success { background: var(--cp-cal-booked-solid); }
+.cp-cal-day .cp-dot--warning { background: #C98600; }
+.cp-cal-day .cp-dot--neutral { background: var(--cp-cal-closed-solid); }
+.cp-cal-num.is-today { background: var(--cp-brand); color: var(--cp-on-brand); }
 .cp-cal-num.is-past { color: var(--cp-subtle); font-weight: var(--cp-w-regular); }
-.cp-cal-num.is-closed { color: var(--cp-subtle); text-decoration: line-through; }
+.cp-cal-num.is-closed { color: var(--cp-muted); text-decoration: line-through; }
 
-/* gün içindeki kayıt işaretleri (pastel) */
+/* gün içindeki kayıt işaretleri (dolu renk; hücre aynı rengin açığı) */
 .cp-cal-pill {
   display: block;
   overflow: hidden;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: var(--cp-radius-tag);
   font-size: var(--cp-fs-micro);
   font-weight: var(--cp-w-strong);
@@ -136,27 +144,28 @@ button.cp-cal-day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--cp-in
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cp-cal-pill--approved { background: var(--cp-tag-success-bg); color: var(--cp-tag-success-fg); }
-.cp-cal-pill--pending { background: var(--cp-tag-warning-bg); color: var(--cp-tag-warning-fg); }
-.cp-cal-pill--neutral { background: var(--cp-tag-neutral-bg); color: var(--cp-tag-neutral-fg); }
-.cp-cal-pill--closed { padding: 0; color: var(--cp-muted); }
+.cp-cal-pill--approved { background: var(--cp-cal-booked-solid); color: #fff; }
+.cp-cal-pill--pending { background: var(--cp-cal-pending-solid); color: var(--cp-cal-pending-fg); }
+.cp-cal-pill--neutral { background: var(--cp-cal-closed-solid); color: #fff; }
+.cp-cal-pill--closed { width: fit-content; background: var(--cp-cal-closed-solid); color: #fff; }
 .cp-cal-pill-time { font-weight: var(--cp-w-regular); }
 .cp-cal-more { color: var(--cp-muted); font-size: var(--cp-fs-micro); }
 
-/* gün fiyatı: standart gri, özel fiyat koyu */
-.cp-cal-price { color: var(--cp-subtle); font-size: var(--cp-fs-micro); }
-.cp-cal-price.is-special { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+/* gün fiyatı: standart gri, özel fiyat renkli etikette */
+.cp-cal-price { color: var(--cp-muted); font-size: var(--cp-fs-micro); }
+.cp-cal-price.is-special { width: fit-content; max-width: 100%; padding: 2px 7px; border-radius: var(--cp-radius-tag); background: var(--cp-cal-special-solid); color: var(--cp-brand-edge); font-weight: var(--cp-w-strong); }
+.cp-cal-price.is-special .cp-cal-unit { color: inherit; }
 .cp-cal-unit { color: var(--cp-subtle); font-weight: var(--cp-w-regular); }
 
 /* lejant: ızgaradaki tonlarla aynı */
 .cp-cal-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
 .cp-cal-legend > span { display: inline-flex; align-items: center; gap: 8px; }
-.cp-cal-swatch { width: 12px; height: 12px; flex-shrink: 0; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--cp-line); }
+.cp-cal-swatch { width: 16px; height: 16px; flex-shrink: 0; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--cp-line); }
 .cp-cal-swatch--open { background: var(--cp-surface); }
-.cp-cal-swatch--closed { background: var(--cp-tag-neutral-bg); }
-.cp-cal-swatch--approved { background: var(--cp-tag-success-bg); box-shadow: inset 0 0 0 1px var(--cp-dot-success); }
-.cp-cal-swatch--pending { background: var(--cp-tag-warning-bg); box-shadow: inset 0 0 0 1px var(--cp-dot-warning); }
-.cp-cal-legend-price { color: var(--cp-ink); font-weight: var(--cp-w-strong); }
+.cp-cal-swatch--closed { background: repeating-linear-gradient(135deg, var(--cp-cal-closed) 0 3px, var(--cp-dot-neutral) 3px 4px); box-shadow: inset 0 0 0 1px var(--cp-dot-neutral); }
+.cp-cal-swatch--approved { background: var(--cp-cal-booked-solid); box-shadow: none; }
+.cp-cal-swatch--pending { background: var(--cp-cal-pending-solid); box-shadow: none; }
+.cp-cal-swatch--special { background: var(--cp-cal-special-solid); box-shadow: none; }
 
 /* ---------- yan panel: kutusuz, bölümler ince ayraçla ---------- */
 .cp-cal-panel { scroll-margin-top: calc(var(--cp-header-h) + 16px); }

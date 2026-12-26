@@ -39,6 +39,12 @@
   --cp-tag-warning-bg: #FBF1DF;  --cp-tag-warning-fg: #835815;
   --cp-tag-danger-bg: #FBEDEB;   --cp-tag-danger-fg: #993A33;
   --cp-tag-info-bg: #EEF2FA;     --cp-tag-info-fg: #183D85;   /* web menü öğesi vurgu zemini */
+  /* takvim: hücre zemini (açık ton) + işaret (dolu ton) */
+  --cp-cal-booked: #D3EFE2;      --cp-cal-booked-solid: #1C7656;
+  --cp-cal-pending: #FFE9BD;     --cp-cal-pending-solid: #F4B740;  --cp-cal-pending-fg: #442C00;
+  --cp-cal-special: #D9F2FB;     --cp-cal-special-solid: #A3DFF4;
+  --cp-cal-closed: #ECE7E1;      --cp-cal-closed-line: #DAD3CA;    --cp-cal-closed-solid: #6B655E;
+  --cp-cal-selected: #DBE5F9;
   --cp-dot-success: #4E9C84;
   --cp-dot-warning: #D2A24C;
   --cp-dot-danger: #C8645C;

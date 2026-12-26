@@ -194,6 +194,18 @@ export function MonthGrid({
           const taken = entries.some((e) => e.kind !== "block" && fillsDay(e));
           const selected = !!selection && day >= selection.start && day <= selection.end;
           const dayNum = parts(day)[2];
+          const price = !past && !closed && !taken ? priceFor(day) : null;
+          const bookings = entries.filter((e) => e.kind === "booking");
+          // Hücrenin rengi, önem sırasıyla: kapalı, onaylı rezervasyon, bekleyen talep, özel fiyat.
+          const look = closed
+            ? "is-closed"
+            : bookings.some((e) => !isOpenRequest(e.booking))
+              ? "is-booked"
+              : bookings.length > 0
+                ? "is-pending"
+                : price?.special
+                  ? "is-special"
+                  : null;
           return (
             <button
               key={day}
@@ -202,7 +214,7 @@ export function MonthGrid({
               onClick={() => onPick(day)}
               aria-pressed={selected}
               aria-label={`${dayLabel(day)}${closed ? ", kapalı" : taken ? ", dolu" : ""}`}
-              className={cx("cp-cal-day", closed && !past && "is-closed", selected && "is-selected")}
+              className={cx("cp-cal-day", past ? "is-past" : look, selected && "is-selected")}
             >
               <span
                 className={cx(
@@ -226,16 +238,12 @@ export function MonthGrid({
                   ))}
                 </span>
               ) : null}
-              {(() => {
-                const price = !past && !closed && !taken ? priceFor(day) : null;
-                if (!price) return null;
-                return (
-                  <span className={cx("cp-cal-price mt-auto hidden truncate sm:block", price.special && "is-special")}>
-                    {money(price.amount, price.currency)}
-                    {price.unit ? <span className="cp-cal-unit hidden 2xl:inline">/{price.unit}</span> : null}
-                  </span>
-                );
-              })()}
+              {price ? (
+                <span className={cx("cp-cal-price mt-auto hidden truncate sm:block", price.special && "is-special")}>
+                  {money(price.amount, price.currency)}
+                  {price.unit ? <span className="cp-cal-unit hidden 2xl:inline">/{price.unit}</span> : null}
+                </span>
+              ) : null}
             </button>
           );
         })}
@@ -895,7 +903,7 @@ export function BoatCalendar({
               Onay bekleyen talep
             </span>
             <span>
-              <span className="cp-cal-legend-price" aria-hidden>₺</span>
+              <span className="cp-cal-swatch cp-cal-swatch--special" aria-hidden />
               Özel fiyatlı gün
             </span>
           </div>
