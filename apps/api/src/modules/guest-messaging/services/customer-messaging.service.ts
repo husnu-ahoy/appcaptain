@@ -26,6 +26,10 @@ export function listConversations(customer: CustomerUser) {
   return guestConversationRepository.listForGuest(requireEmail(customer));
 }
 
+export function pulse(customer: CustomerUser) {
+  return guestConversationRepository.pulseForGuest(requireEmail(customer));
+}
+
 async function loadOwned(id: string, customer: CustomerUser) {
   const conversation = await guestConversationRepository.getByIdForGuest(id, requireEmail(customer));
   if (!conversation) throw notFound("Konuşma bulunamadı");

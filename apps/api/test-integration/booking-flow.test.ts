@@ -56,7 +56,7 @@ const sailed = (id: string, daysAgo = 1) => {
 before(async () => {
   app = await buildApp();
   await app.ready();
-  await prisma.profile.createMany({ data: [{ id: captainId, email: captainMail, fullName: "Kemal Reis" }, { id: otherCaptain, email: `diger.${run}@example.com`, fullName: "Diğer" }] });
+  await prisma.profile.createMany({ data: [{ id: captainId, email: captainMail, fullName: "Kemal Reis", phone: "0533 444 55 66" }, { id: otherCaptain, email: `diger.${run}@example.com`, fullName: "Diğer" }] });
   await prisma.adminUser.create({ data: { id: adminId, email: `yonetici.${run}@example.com`, passwordHash: "-", fullName: "Yönetici", role: "SUPER_ADMIN" } });
   await prisma.listingModelOption.upsert({ where: { key: "hourly" }, create: { key: "hourly", label: "Saatlik" } as never, update: {} });
   await prisma.boat.create({
@@ -116,6 +116,99 @@ describe("hours", () => {
   });
 });
 
+/** A signed-in website customer (Supabase token) with this account e-mail. */
+const customer = (email: string) => ({
+  authorization: `Bearer ${jwt.sign({ role: "authenticated", email }, process.env.SUPABASE_JWT_SECRET!, { algorithm: "HS256", subject: randomUUID(), audience: "authenticated", expiresIn: "10m" })}`,
+});
+
+describe("messages and the guest's contact", () => {
+  test("every message is e-mailed to the other side, and the inbox pulse moves with it", async () => {
+    const guestMail = `misafir.yazan.${run}@example.com`;
+    const asked = await ask(freeDay(), "10:00", "12:00", { guestEmail: guestMail });
+    assert.equal(asked.statusCode, 201, asked.body);
+    const conversation = await prisma.guestConversation.findFirstOrThrow({ where: { bookingId: asked.json().booking.id } });
+    const guest = customer(guestMail);
+    const pulse = async (path: string, as: Record<string, string>) => (await call("GET", path, as)).json() as { at: string | null; count: number; unread: number };
+    const captainPulse = () => pulse("/guest-conversations/pulse", captain());
+    const guestPulse = () => pulse("/customer/conversations/pulse", guest);
+    const [c0, g0] = [await captainPulse(), await guestPulse()];
+    assert.equal(g0.count, 1, "the guest's pulse counts the guest's own conversations only");
+    resend.sent.length = 0;
+
+    // Three in a row from the guest: three e-mails to the captain, nothing merged or held back.
+    for (const content of ["Merhaba", "Saat 10 uygun mu?", "Bir de çocuğumuz var."]) {
+      assert.equal((await call("POST", `/customer/conversations/${conversation.id}/messages`, guest, { content })).statusCode, 201);
+    }
+    assert.deepEqual(resend.sent.map((m) => m.body.to[0]), [captainMail, captainMail, captainMail]);
+    assert.equal(new Set(resend.sent.map((m) => m.headers["idempotency-key"])).size, 3, "one key per message");
+    assert.ok(resend.sent[2]!.body.text.includes("Bir de çocuğumuz var."));
+    const c1 = await captainPulse();
+    assert.ok(c1.at! > (c0.at ?? ""), "the captain's page learns that something arrived");
+    assert.equal(c1.unread, c0.unread + 3);
+
+    // The captain opens the conversation (read) and answers twice: two e-mails to the guest.
+    assert.equal((await call("GET", `/guest-conversations/${conversation.id}/messages`, captain())).json().messages.length, 3);
+    assert.equal((await captainPulse()).unread, c0.unread);
+    resend.sent.length = 0;
+    const g1 = await guestPulse();
+    for (const content of ["Uygun, bekliyorum.", "Can yeleğimiz var."]) {
+      assert.equal((await call("POST", `/guest-conversations/${conversation.id}/messages`, captain(), { content })).statusCode, 201);
+    }
+    assert.deepEqual(resend.sent.map((m) => m.body.to[0]), [guestMail, guestMail]);
+    const g2 = await guestPulse();
+    assert.ok(g2.at! > g1.at!, "the guest's page learns that the captain answered");
+    assert.deepEqual([g2.count, g2.unread], [1, 0]);
+
+    // The pulse is nobody else's business.
+    assert.equal((await call("GET", "/guest-conversations/pulse")).statusCode, 401);
+    assert.equal((await call("GET", "/customer/conversations/pulse")).statusCode, 401);
+    assert.deepEqual(await pulse("/customer/conversations/pulse", customer(`baska.${run}@example.com`)), { at: null, count: 0, unread: 0 });
+  });
+
+  test("the captain gets the guest's phone and e-mail only with a standing booking", async () => {
+    const id = await request();
+    const conversation = await prisma.guestConversation.findFirstOrThrow({ where: { bookingId: id } });
+    type Seen = { id: string; bookingId?: string; status: string; guestEmail: string | null; guestPhone: string | null; guestContactVisible: boolean };
+    const booking = async () => ((await call("GET", "/bookings/captain?limit=100", captain())).json().bookings as Seen[]).find((b) => b.id === id)!;
+    const inList = async () => ((await call("GET", "/guest-conversations", captain())).json().conversations as Seen[]).find((c) => c.bookingId === id)!;
+    const single = async () => (await call("GET", `/guest-conversations/${conversation.id}`, captain())).json().conversation as Seen;
+    const contact = async () => {
+      const b = await booking();
+      return [b.guestEmail, b.guestPhone, b.guestContactVisible, (await inList()).guestEmail, (await single()).guestEmail];
+    };
+    const hidden = [null, null, false, null, null];
+
+    assert.deepEqual(await contact(), hidden, "a waiting request");
+    assert.equal((await booking()).status, "PENDING");
+
+    // Another price: the answer itself and the lists stay without contact while the guest decides.
+    const offered = (await approve(id, 2500)).json().booking as Seen;
+    assert.deepEqual([offered.status, offered.guestEmail, offered.guestPhone, offered.guestContactVisible], ["OFFERED", null, null, false]);
+    assert.deepEqual(await contact(), hidden, "an offer the guest has not accepted");
+
+    // The guest accepts: the booking stands, the contact is there.
+    assert.equal((await track(id, "accept")).statusCode, 200);
+    const shown = await contact();
+    assert.match(String(shown[0]), /^misafir\./);
+    assert.deepEqual(shown.slice(1, 3), ["0532 000 00 00", true]);
+    assert.deepEqual([shown[3], shown[4]], [shown[0], shown[0]]);
+
+    // The guest gives it up: hidden again.
+    assert.equal((await track(id, "cancel")).statusCode, 200);
+    assert.equal(await statusOf(id), "CANCELLED");
+    assert.deepEqual(await contact(), hidden, "a cancelled booking");
+
+    // A refusal hides it in the captain's own answer too.
+    const refusedId = await request();
+    const refused = (await call("PATCH", `/bookings/${refusedId}/reject`, captain(), { rejectionNote: "Tekne bakımda" })).json().booking as Seen;
+    assert.deepEqual([refused.status, refused.guestEmail, refused.guestPhone, refused.guestContactVisible], ["REJECTED", null, null, false]);
+
+    // An approval at the guest's own estimate: the answer carries the contact at once.
+    const direct = (await approve(await request(), 2000)).json().booking as Seen;
+    assert.deepEqual([direct.status, direct.guestPhone, direct.guestContactVisible], ["APPROVED", "0532 000 00 00", true]);
+  });
+});
+
 describe("price", () => {
   test("the captain sees the guest's estimate; the same sum books at once", async () => {
     const id = await request();
@@ -127,7 +220,14 @@ describe("price", () => {
     assert.equal((await approve(id, 2000, captain(otherCaptain))).statusCode, 403);
     resend.sent.length = 0;
     assert.equal((await approve(id, 2000)).json().booking.status, "APPROVED");
-    assert.deepEqual(subjects(), ["misafir: Rezervasyonun onaylandı"]);
+    // The booking stands: both sides hear about it, each with the other's phone and address.
+    assert.deepEqual(subjects(), ["kaptan: Rezervasyon kesinleşti", "misafir: Rezervasyonun onaylandı"]);
+    const toCaptain = resend.sent.find((m) => m.body.to[0] === captainMail)!.body.text;
+    const toGuest = resend.sent.find((m) => m.body.to[0] !== captainMail)!.body;
+    assert.ok(toCaptain.includes("Misafirinin iletişim bilgileri:") && toCaptain.includes(`E-posta: ${toGuest.to[0]}`));
+    assert.ok(toGuest.text.includes("Telefon: 0533 444 55 66") && toGuest.text.includes(`E-posta: ${captainMail}`));
+    const card = (await track(id)).json().booking.boarding;
+    assert.deepEqual([card.captainPhone, card.captainEmail], ["0533 444 55 66", captainMail]);
     assert.equal((await prisma.bookingPayment.findUniqueOrThrow({ where: { bookingId: id } })).amount, 2000);
   });
 
@@ -142,6 +242,7 @@ describe("price", () => {
     const page = (await track(id)).json().booking;
     assert.equal(page.status, "OFFERED");
     assert.deepEqual([page.estimatedPrice, page.totalPrice, page.boarding], [2000, 2600, null]);
+    assert.ok(!JSON.stringify(page).includes("0533 444") && !JSON.stringify(page).includes(captainMail), "no captain contact before the booking stands");
     assert.equal(page.guestEmail, undefined);
     resend.sent.length = 0;
     const accepted = await track(id, "accept");

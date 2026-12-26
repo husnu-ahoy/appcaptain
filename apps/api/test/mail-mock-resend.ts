@@ -22,7 +22,11 @@ export interface SentEmail {
 export async function startMockResend() {
   const sent: SentEmail[] = [];
   /** Answer the next requests with this error instead of accepting them. */
-  let failWith: { status: number; name: string; message: string } | null = null;
+  let failWith: { status: number; name: string; message: string; retryAfter?: number } | null = null;
+  /** How many more requests fail; Infinity: until fail(null). */
+  let failLeft = 0;
+  /** Every POST /emails, refused ones included. */
+  let requests = 0;
 
   const server = createServer(async (req, res) => {
     let raw = "";
@@ -31,8 +35,13 @@ export async function startMockResend() {
       res.writeHead(404).end();
       return;
     }
-    if (failWith) {
-      res.writeHead(failWith.status, { "content-type": "application/json" });
+    requests += 1;
+    if (failWith && failLeft > 0) {
+      failLeft -= 1;
+      res.writeHead(failWith.status, {
+        "content-type": "application/json",
+        ...(failWith.retryAfter === undefined ? {} : { "retry-after": String(failWith.retryAfter) }),
+      });
       res.end(JSON.stringify({ statusCode: failWith.status, name: failWith.name, message: failWith.message }));
       return;
     }
@@ -46,8 +55,16 @@ export async function startMockResend() {
   return {
     url: `http://127.0.0.1:${port}`,
     sent,
-    fail(error: { status: number; name: string; message: string } | null) {
+    /** `times`: only the next so many requests fail, later ones are accepted again. */
+    fail(error: { status: number; name: string; message: string; retryAfter?: number } | null, times = Infinity) {
       failWith = error;
+      failLeft = error ? times : 0;
+    },
+    get requests() {
+      return requests;
+    },
+    resetRequests() {
+      requests = 0;
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };

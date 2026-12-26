@@ -8,6 +8,10 @@ export function listConversations(captainId: string) {
   return guestConversationRepository.listForCaptain(captainId);
 }
 
+export function pulse(captainId: string) {
+  return guestConversationRepository.pulseForCaptain(captainId);
+}
+
 export function unreadCount(captainId: string) {
   return guestConversationRepository.unreadCountForCaptain(captainId);
 }

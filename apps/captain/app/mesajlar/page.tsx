@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   BOOKING_STATUS_LABELS,
+  BookingStatus,
   GuestSenderType,
-  type BookingStatus,
-  type GuestConversationDTO,
+  type CaptainGuestConversationDTO,
   type GuestMessageDTO,
 } from "@ahoy/shared";
+import { useInboxPulse } from "@ahoy/ui/inbox-pulse";
 import { AppShell } from "../../components/layout/AppShell";
 import {
   Alert,
@@ -50,9 +52,12 @@ function initials(name: string): string {
   return name.trim().charAt(0).toUpperCase() || "?";
 }
 
+/** Bu kadar yakınsa "en alttayım" sayılır: yeni mesaj gelince görünüm onunla birlikte iner. */
+const NEAR_BOTTOM_PX = 140;
+
 function MessagesContent() {
-  const [conversations, setConversations] = useState<GuestConversationDTO[]>([]);
-  const [selected, setSelected] = useState<GuestConversationDTO | null>(null);
+  const [conversations, setConversations] = useState<CaptainGuestConversationDTO[]>([]);
+  const [selected, setSelected] = useState<CaptainGuestConversationDTO | null>(null);
   const [messages, setMessages] = useState<GuestMessageDTO[]>([]);
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
@@ -61,32 +66,76 @@ function MessagesContent() {
   const [error, setError] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const streamRef = useRef<HTMLDivElement>(null);
+  const nearBottom = useRef(true);
+  const selectedRef = useRef<CaptainGuestConversationDTO | null>(null);
+  selectedRef.current = selected;
+  const queryClient = useQueryClient();
 
-  const loadConversations = async () => {
-    try {
-      const data = await api.listGuestConversations();
-      setConversations(data.conversations);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Mesajlar yüklenemedi");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void loadConversations();
+  /** Konuşma listesi; açık konuşmanın başlığı (durum, e-posta) da tazelenir. Hata fırlatır. */
+  const fetchConversations = useCallback(async () => {
+    const data = await api.listGuestConversations();
+    setConversations(data.conversations);
+    setSelected((open) => (open ? data.conversations.find((c) => c.id === open.id) ?? open : open));
+    setError(null);
   }, []);
 
-  const openConversation = async (conv: GuestConversationDTO) => {
+  /**
+   * Açık konuşmanın mesajları (sunucu bunları okundu sayar). Hata fırlatır.
+   * O sırada gönderilmekte olan mesaj listede kalır.
+   */
+  const fetchMessages = useCallback(async (id: string) => {
+    const data = await api.getGuestMessages(id);
+    if (selectedRef.current?.id !== id) return; // bu arada başka konuşmaya geçildi
+    setMessages((shown) => [
+      ...data.messages,
+      ...shown.filter((m) => m.id.startsWith("temp-") && m.conversationId === id),
+    ]);
+  }, []);
+
+  useEffect(() => {
+    fetchConversations()
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Mesajlar yüklenemedi"))
+      .finally(() => setLoading(false));
+  }, [fetchConversations]);
+
+  // Yeni mesaj anında düşsün: birkaç saniyede bir "değişen var mı?" diye sorulur,
+  // yalnızca değişince açık konuşma, liste ve üstteki sayaç yeniden yüklenir.
+  useInboxPulse({
+    pulse: async () => {
+      const state = await api.guestInboxPulse();
+      return `${state.at}|${state.count}|${state.unread}`;
+    },
+    onChange: async () => {
+      const open = selectedRef.current;
+      // Önce mesajlar: açık konuşma okundu sayılır, liste de bunu doğru gösterir.
+      if (open) await fetchMessages(open.id);
+      await fetchConversations();
+      void queryClient.invalidateQueries({ queryKey: ["header-guest-unread"] });
+    },
+  });
+
+  // Yeni mesaj gelince, en alttaysan görünüm de iner; eski mesajları okuyorsan yerinde kalır.
+  const shownCount = useRef(0);
+  useEffect(() => {
+    if (messages.length > shownCount.current && nearBottom.current) {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+    shownCount.current = messages.length;
+  }, [messages.length]);
+
+  const openConversation = async (conv: CaptainGuestConversationDTO) => {
+    selectedRef.current = conv;
+    nearBottom.current = true;
     setSelected(conv);
     setShowChat(true);
     setConversations((cs) =>
       cs.map((c) => (c.id === conv.id ? { ...c, unreadCount: 0 } : c))
     );
     try {
-      const data = await api.getGuestMessages(conv.id);
-      setMessages(data.messages);
+      await fetchMessages(conv.id);
       setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 60);
+      void queryClient.invalidateQueries({ queryKey: ["header-guest-unread"] });
     } catch {
       setMessages([]);
     }
@@ -107,11 +156,17 @@ function MessagesContent() {
       isRead: true,
       createdAt: new Date().toISOString(),
     };
+    nearBottom.current = true;
     setMessages((m) => [...m, temp]);
     setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 40);
     try {
       const data = await api.sendGuestMessage(selected.id, content);
-      setMessages((m) => m.map((msg) => (msg.id === temp.id ? data.message : msg)));
+      // Bu arada liste yenilendiyse gerçek mesaj zaten gelmiştir: geçici olan yalnızca çıkarılır.
+      setMessages((m) =>
+        m.some((msg) => msg.id === data.message.id)
+          ? m.filter((msg) => msg.id !== temp.id)
+          : m.map((msg) => (msg.id === temp.id ? data.message : msg))
+      );
       setConversations((cs) =>
         cs.map((c) =>
           c.id === selected.id
@@ -213,7 +268,16 @@ function MessagesContent() {
               <span className="cp-msg-avatar">{initials(selected.guestName)}</span>
               <div className="cp-msg-head-main">
                 <p className="cp-msg-head-name cp-truncate">{selected.guestName}</p>
-                <p className="cp-msg-head-mail cp-truncate">{selected.guestEmail}</p>
+                {/* E-posta yalnızca kesinleşen rezervasyonda gelir (API böyle verir). */}
+                {selected.guestEmail ? (
+                  <p className="cp-msg-head-mail cp-truncate">{selected.guestEmail}</p>
+                ) : selected.booking &&
+                  (selected.booking.status === BookingStatus.PENDING ||
+                    selected.booking.status === BookingStatus.OFFERED) ? (
+                  <p className="cp-msg-head-mail cp-truncate">
+                    Telefon ve e-posta, rezervasyon onaylanınca görünür.
+                  </p>
+                ) : null}
               </div>
             </div>
 
@@ -231,7 +295,14 @@ function MessagesContent() {
               </div>
             )}
 
-            <div className="cp-msg-stream">
+            <div
+              className="cp-msg-stream"
+              ref={streamRef}
+              onScroll={() => {
+                const el = streamRef.current;
+                if (el) nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
+              }}
+            >
               {messages.map((msg) => {
                 const isCapt = msg.senderType === GuestSenderType.CAPTAIN;
                 if (msg.senderType === GuestSenderType.SYSTEM) {

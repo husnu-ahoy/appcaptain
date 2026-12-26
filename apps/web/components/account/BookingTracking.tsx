@@ -11,7 +11,7 @@ import DolphinMascot from '@/components/sh/DolphinMascot'
 import { CalendarDays, CaptainHat, Guests, MeetingPin } from '@/components/icons/ahoyIcons'
 import { ApiError, trackBooking } from '@/lib/api'
 import { formatMoney, offerName } from '@/lib/boatFormat'
-import { bookingStatus, formatDayLong, formatRange, isSameDay } from '@/lib/bookingDisplay'
+import { bookingStatus, formatDayLong, formatRange, isSameDay, phoneHref } from '@/lib/bookingDisplay'
 import { AccountLoading } from './AccountGate'
 
 const BRING = ['id', 'clothes', 'sun', 'swim', 'shoes'] as const
@@ -205,6 +205,20 @@ function BoardingCard({ b, boarding }: { b: BookingTrackingDTO; boarding: NonNul
             <small>{t('track.boarding.captain')}</small>
             <b>{boarding.captainName ?? t('track.boarding.noCaptain')}</b>
             <span>{b.boat.name}</span>
+            {(boarding.captainPhone || boarding.captainEmail) && (
+              <div className="sh-trk-contact">
+                {boarding.captainPhone && (
+                  <a href={phoneHref(boarding.captainPhone) ?? undefined} aria-label={t('track.boarding.call', { phone: boarding.captainPhone })}>
+                    {boarding.captainPhone}
+                  </a>
+                )}
+                {boarding.captainEmail && (
+                  <a href={`mailto:${boarding.captainEmail}`} aria-label={t('track.boarding.mail', { email: boarding.captainEmail })}>
+                    {boarding.captainEmail}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </li>
         <li>

@@ -302,13 +302,16 @@ export const api = {
 
   // ---- Guest messaging (booking-based) ----
   listGuestConversations: () =>
-    request<{ conversations: import("@ahoy/shared").GuestConversationDTO[] }>(
+    request<{ conversations: import("@ahoy/shared").CaptainGuestConversationDTO[] }>(
       "/guest-conversations"
     ),
+  /** "Yeni bir şey var mı?": mesajlar sayfası birkaç saniyede bir sorar, yalnızca değişince yeniden yükler. */
+  guestInboxPulse: () =>
+    request<import("@ahoy/shared").GuestInboxPulse>("/guest-conversations/pulse"),
   guestUnreadCount: () =>
     request<{ count: number }>("/guest-conversations/unread-count"),
   getGuestConversation: (id: string) =>
-    request<{ conversation: import("@ahoy/shared").GuestConversationDTO }>(
+    request<{ conversation: import("@ahoy/shared").CaptainGuestConversationDTO }>(
       `/guest-conversations/${id}`
     ),
   getGuestMessages: (id: string) =>
@@ -567,18 +570,18 @@ export const api = {
     if (query.page) params.set("page", String(query.page));
     if (query.limit) params.set("limit", String(query.limit));
     const qs = params.toString();
-    return request<import("@ahoy/shared").BookingListResponse>(
+    return request<import("@ahoy/shared").CaptainBookingListResponse>(
       `/bookings/captain${qs ? `?${qs}` : ""}`
     );
   },
   /** Misafirin gördüğü tutarla aynıysa kesinleşir, farklıysa misafire sorulur. */
   approveBooking: (id: string, totalPrice: number) =>
-    request<{ booking: import("@ahoy/shared").BookingDTO }>(
+    request<{ booking: import("@ahoy/shared").CaptainBookingDTO }>(
       `/bookings/${id}/approve`,
       { method: "PATCH", body: { totalPrice } }
     ),
   rejectBooking: (id: string, rejectionNote?: string | null) =>
-    request<{ booking: import("@ahoy/shared").BookingDTO }>(
+    request<{ booking: import("@ahoy/shared").CaptainBookingDTO }>(
       `/bookings/${id}/reject`,
       { method: "PATCH", body: { rejectionNote } }
     ),

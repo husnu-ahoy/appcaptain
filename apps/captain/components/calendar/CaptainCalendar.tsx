@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BoatCalendar } from "@ahoy/ui/panel/calendar";
-import { BookingStatus, type BookingDTO } from "@ahoy/shared";
+import { BookingStatus, type CaptainBookingDTO } from "@ahoy/shared";
 import { Alert, Icon, Skeleton, StatusDot, type Tone } from "../ds";
 import { api, ApiError } from "../../lib/api";
 import { STATUS_LABELS } from "../../lib/onboarding";
@@ -92,7 +92,7 @@ export function CaptainCalendar({ boats }: { boats: BoatListItem[] }) {
   const [boatId, setBoatId] = useState(() => defaultBoatId(boats));
   const [boat, setBoat] = useState<SerializedBoat | null>(null);
   const [boatError, setBoatError] = useState<string | null>(null);
-  const [bookings, setBookings] = useState<BookingDTO[]>([]);
+  const [bookings, setBookings] = useState<CaptainBookingDTO[]>([]);
 
   useEffect(() => {
     // Kaptanın rezervasyonları bir kez yüklenir; takvim seçili teknenin olanlarını gösterir.

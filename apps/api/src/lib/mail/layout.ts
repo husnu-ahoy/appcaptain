@@ -65,6 +65,12 @@ export interface EmailBody {
   /** The last, larger line of the card. */
   total?: { label: string; value: string };
   quote?: { label?: string; text: string };
+  /**
+   * How to reach the other side of a booking that stands: a second card with a
+   * name, a number to call and an address to write to. Lines without a value
+   * are left out; with neither a phone nor an e-mail there is no card.
+   */
+  contact?: MailContact;
   /** What happens next, one line each. */
   steps?: { title: string; items: Array<{ icon: MailIcon; text: string }> };
   button?: { label: string; url: string };
@@ -78,6 +84,14 @@ export interface EmailBody {
   footer?: string;
   /** Markup written in code, appended at the very end (the broadcast open pixel). */
   trailer?: SafeHtml;
+}
+
+export interface MailContact {
+  title: string;
+  name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  note?: string;
 }
 
 export interface RenderedEmail {
@@ -164,6 +178,55 @@ function cardHtml(body: EmailBody): SafeHtml | "" {
         <td align="right" style="padding:16px 0 14px;border-top:1px solid ${C.line};font:800 19px/24px ${font};color:${C.ink};text-align:right;">${total.value}</td>
       </tr></table>`
           : ""}
+      </td></tr>
+    </table>`;
+}
+
+/** A number as people type it ("0532 123 45 67", "+90 (532) …") → the target of a call link, or null. */
+export function telHref(phone: string): string | null {
+  const trimmed = phone.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15 ? `tel:${trimmed.startsWith("+") ? "+" : ""}${digits}` : null;
+}
+
+/** Only a plain address becomes a link; anything else stays text. */
+export function mailtoHref(email: string): string | null {
+  const address = email.trim();
+  return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(address) ? `mailto:${address}` : null;
+}
+
+function contactRows(contact: MailContact): Array<{ icon: MailIcon; label: string; value: string; href: string | null }> {
+  const clean = (value: string | null | undefined) => value?.trim() || null;
+  const name = clean(contact.name);
+  const phone = clean(contact.phone);
+  const email = clean(contact.email);
+  if (!phone && !email) return [];
+  return [
+    ...(name ? [{ icon: "user" as const, label: "Ad", value: name, href: null }] : []),
+    ...(phone ? [{ icon: "phone" as const, label: "Telefon", value: phone, href: telHref(phone) }] : []),
+    ...(email ? [{ icon: "mail" as const, label: "E-posta", value: email, href: mailtoHref(email) }] : []),
+  ];
+}
+
+/** The other side's name, phone and e-mail in a card of their own; the last two are links. */
+function contactHtml(contact: MailContact): SafeHtml | "" {
+  const rows = contactRows(contact);
+  if (!rows.length) return "";
+  return html`<table ${table} width="100%" style="margin:0 0 24px;border:1px solid ${C.line};border-radius:16px;border-collapse:separate;overflow:hidden;">
+      <tr><td bgcolor="${C.soft}" style="background:${C.soft};padding:18px 22px 8px;">
+        <div style="margin:0 0 6px;font:700 17px/1.35 ${font};color:${C.ink};">${contact.title}</div>
+        <table ${table} width="100%">
+          ${rows.map((row, i) => {
+            const cell = raw(`padding:11px 0;${i === 0 ? "" : `border-top:1px solid ${C.line};`}vertical-align:top;`);
+            return html`<tr>
+            <td width="34" style="${cell}">${iconHtml(row.icon)}</td>
+            <td style="${cell}font:600 16px/22px ${font};color:${C.ink};word-break:break-word;"><span style="font-weight:400;font-size:14px;color:${C.muted};">${row.label}</span><br>${
+              row.href ? html`<a href="${row.href}" style="color:${C.navy};font-weight:700;text-decoration:underline;">${row.value}</a>` : row.value
+            }</td>
+          </tr>`;
+          })}
+        </table>
+        ${contact.note ? html`<p style="margin:6px 0 10px;font:14px/1.6 ${font};color:${C.muted};">${contact.note}</p>` : ""}
       </td></tr>
     </table>`;
 }
@@ -271,6 +334,7 @@ ${preheader}
         ${(body.paragraphs ?? []).map(paragraphHtml)}
         ${body.code ? codeHtml(body.code) : ""}
         ${cardHtml(body)}
+        ${body.contact ? contactHtml(body.contact) : ""}
         ${body.quote ? quoteHtml(body.quote) : ""}
         ${body.steps ? stepsHtml(body.steps) : ""}
         ${buttonsHtml(body)}
@@ -307,6 +371,12 @@ function renderText(body: EmailBody): string {
   ];
   if (rows.length) {
     for (const row of rows) out.push(`${row.label}: ${row.value}`);
+    out.push("");
+  }
+  const contact = body.contact ? contactRows(body.contact) : [];
+  if (body.contact && contact.length) {
+    out.push(`${body.contact.title}:`, ...contact.map((row) => `${row.label}: ${row.value}`));
+    if (body.contact.note) out.push(body.contact.note);
     out.push("");
   }
   if (body.quote) {

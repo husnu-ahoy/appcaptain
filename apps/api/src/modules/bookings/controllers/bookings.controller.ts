@@ -2,8 +2,10 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
   BookingStatus,
   type BookingListQuery,
+  type CaptainBookingListResponse,
   type CreateBookingInput,
   approveBookingSchema,
+  bookingForCaptain,
   bookingReviewSchema,
   createBookingSchema,
   guestReviewSchema,
@@ -111,12 +113,17 @@ export async function publicBookingRoutes(app: FastifyInstance) {
   });
 }
 
-/** Captain endpoints — require auth; scoped to the captain's own boats. */
+/**
+ * Captain endpoints — require auth; scoped to the captain's own boats.
+ * The guest's phone and e-mail leave only with a standing booking: every
+ * booking returned here goes through bookingForCaptain.
+ */
 export async function captainBookingRoutes(app: FastifyInstance) {
   app.addHook("onRequest", app.requireAuth);
 
-  app.get("/bookings/captain", async (req) => {
-    return service.listCaptainBookings(req.authUser!.id, listQuery(req));
+  app.get("/bookings/captain", async (req): Promise<CaptainBookingListResponse> => {
+    const list = await service.listCaptainBookings(req.authUser!.id, listQuery(req));
+    return { ...list, bookings: list.bookings.map(bookingForCaptain) };
   });
 
   app.patch("/bookings/:id/approve", async (req) => {
@@ -126,7 +133,7 @@ export async function captainBookingRoutes(app: FastifyInstance) {
       req.authUser!.id,
       totalPrice
     );
-    return { booking };
+    return { booking: bookingForCaptain(booking) };
   });
 
   /** The captain rates the guest after the tour. */
@@ -143,7 +150,7 @@ export async function captainBookingRoutes(app: FastifyInstance) {
       req.authUser!.id,
       rejectionNote
     );
-    return { booking };
+    return { booking: bookingForCaptain(booking) };
   });
 }
 

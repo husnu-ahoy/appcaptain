@@ -1,4 +1,4 @@
-import { renderEmail, type EmailBody, type MailRow, type RenderedEmail } from "../layout.js";
+import { renderEmail, type EmailBody, type MailContact, type MailRow, type RenderedEmail } from "../layout.js";
 import { adminUrl, captainUrl, webUrl } from "../links.js";
 import { RENTAL_TYPE_LABEL, bookingWhen, bookingWhenShort, deadline, hello, money, reference } from "./format.js";
 
@@ -25,9 +25,43 @@ export interface BookingMailData {
   message: string | null;
   rejectionNote: string | null;
   captainName: string | null;
+  /**
+   * How the two sides reach each other. Only the e-mails of a booking that
+   * stands may show them (guestApproved, captainApproved, captainOfferAccepted):
+   * before that neither side is handed the other's phone or address.
+   */
+  guestContact?: BookingContact;
+  captainContact?: BookingContact;
   photoUrl?: string | null;
   /** "Add to Google Calendar" link, for a guest whose invitation did not arrive. */
   calendarUrl?: string | null;
+}
+
+export interface BookingContact {
+  phone: string | null;
+  email: string | null;
+}
+
+/** The captain's card in the guest's e-mail. */
+function captainCard(b: BookingMailData): MailContact | undefined {
+  if (!b.captainContact) return undefined;
+  return {
+    title: "Kaptanının iletişim bilgileri",
+    name: b.captainName,
+    ...b.captainContact,
+    note: "Tur öncesinde bir şey sormak istersen kaptanına doğrudan ulaşabilirsin.",
+  };
+}
+
+/** The guest's card in the captain's e-mail. */
+function guestCard(b: BookingMailData): MailContact | undefined {
+  if (!b.guestContact) return undefined;
+  return {
+    title: "Misafirinin iletişim bilgileri",
+    name: b.guestName,
+    ...b.guestContact,
+    note: "Bu bilgileri yalnızca bu rezervasyon için kullan.",
+  };
 }
 
 /** The booking as one card: boat photo and name, then what, when and how much. */
@@ -145,6 +179,7 @@ export function guestApproved(b: BookingMailData, by: "CAPTAIN" | "GUEST" = "CAP
       "Buluşma yeri, saat ve yanına alacakların biniş kartında.",
     ],
     ...bookingCard(b, { priceLabel: "Toplam tutar" }),
+    contact: captainCard(b),
     steps: {
       title: "Sırada ne var?",
       items: [
@@ -214,6 +249,25 @@ export function captainCancelled(b: BookingMailData): RenderedEmail {
   });
 }
 
+/** The captain said yes and the booking stands: the captain's own copy, with how to reach the guest. */
+export function captainApproved(b: BookingMailData): RenderedEmail {
+  return renderEmail({
+    subject: `Rezervasyon kesinleşti: ${b.boatTitle} (${bookingWhenShort(b)})`,
+    side: "Kaptan",
+    art: "happy",
+    heading: "Rezervasyon kesinleşti",
+    greeting: hello(b.captainName, "kaptan"),
+    paragraphs: [
+      `${b.guestName} için ${b.boatTitle} rezervasyonunu onayladın.`,
+      "Ödeme ve buluşma ayrıntıları için misafirine aşağıdaki bilgilerden ulaşabilirsin.",
+    ],
+    ...bookingCard(b, { withGuest: true, priceLabel: "Toplam tutar" }),
+    contact: guestCard(b),
+    button: { label: "Rezervasyonu gör", url: captainUrl("/rezervasyonlar") },
+    footer: CAPTAIN_FOOTER,
+  });
+}
+
 /** The guest accepted the captain's price. */
 export function captainOfferAccepted(b: BookingMailData): RenderedEmail {
   return renderEmail({
@@ -222,8 +276,12 @@ export function captainOfferAccepted(b: BookingMailData): RenderedEmail {
     art: "happy",
     heading: "Misafir fiyatını onayladı",
     greeting: hello(b.captainName, "kaptan"),
-    paragraphs: [`${b.guestName} yazdığın fiyatı onayladı; rezervasyon kesinleşti.`],
+    paragraphs: [
+      `${b.guestName} yazdığın fiyatı onayladı; rezervasyon kesinleşti.`,
+      "Ödeme ve buluşma ayrıntıları için misafirine aşağıdaki bilgilerden ulaşabilirsin.",
+    ],
     ...bookingCard(b, { withGuest: true, priceLabel: "Toplam tutar" }),
+    contact: guestCard(b),
     button: { label: "Rezervasyonu gör", url: captainUrl("/rezervasyonlar") },
     footer: CAPTAIN_FOOTER,
   });

@@ -27,6 +27,9 @@
 .sh-trk-facts b { display: block; margin-top: 2px; font-size: 16.5px; font-weight: 700; overflow-wrap: anywhere; }
 .sh-trk-facts span { display: block; margin-top: 2px; font-size: 15px; color: var(--sh-text); font-variant-numeric: tabular-nums; }
 .sh-trk-facts a, .sh-trk-foot a { font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; color: var(--sh-ink); }
+/* kaptanın telefonu ve e-postası: alt alta, uzun adres satır sonunda kırılır */
+.sh-trk-contact { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+.sh-trk-contact a { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .sh-trk-bring { padding-top: 20px; border-top: 1px dashed #C9CED6; }
 .sh-trk-bring ul { margin-top: 10px; padding-left: 20px; list-style: disc; font-size: 15.5px; line-height: 26px; color: var(--sh-text); }
 .sh-trk form { display: flex; flex-direction: column; gap: 16px; }

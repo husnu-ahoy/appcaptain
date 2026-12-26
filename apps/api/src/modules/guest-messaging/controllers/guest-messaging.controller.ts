@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { sendGuestMessageSchema } from "@ahoy/shared";
+import { conversationForCaptain, sendGuestMessageSchema } from "@ahoy/shared";
 import { prisma } from "@ahoy/database";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { parseDetailed } from "../../../lib/validate.js";
@@ -28,12 +28,21 @@ async function captainName(req: FastifyRequest): Promise<string> {
   return req.authUser!.email?.split("@")[0] ?? "Kaptan";
 }
 
+/**
+ * Kaptanın misafir konuşmaları. Misafirin e-postası yalnızca rezervasyon
+ * kesinleşince verilir: buradan çıkan her konuşma conversationForCaptain'den geçer.
+ */
 export async function guestMessagingRoutes(app: FastifyInstance) {
   app.addHook("onRequest", app.requireAuth);
 
   app.get("/guest-conversations", async (req) => {
     const conversations = await service.listConversations(req.authUser!.id);
-    return { conversations };
+    return { conversations: conversations.map(conversationForCaptain) };
+  });
+
+  // Asked every few seconds by the open messages page: one aggregate, nothing personal in it.
+  app.get("/guest-conversations/pulse", async (req) => {
+    return service.pulse(req.authUser!.id);
   });
 
   app.get("/guest-conversations/unread-count", async (req) => {
@@ -46,7 +55,7 @@ export async function guestMessagingRoutes(app: FastifyInstance) {
       idParam(req),
       req.authUser!.id
     );
-    return { conversation };
+    return { conversation: conversationForCaptain(conversation) };
   });
 
   app.get("/guest-conversations/:id/messages", async (req) => {

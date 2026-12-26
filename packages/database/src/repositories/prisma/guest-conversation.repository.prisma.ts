@@ -1,6 +1,7 @@
 import {
   GuestSenderType,
   type GuestConversationDTO,
+  type GuestInboxPulse,
   type GuestMessageDTO,
 } from "@ahoy/shared";
 import { Prisma, prisma } from "../../client.js";
@@ -55,6 +56,20 @@ function toMessageDTO(row: MessageRow): GuestMessageDTO {
     attachmentUrl: row.attachmentUrl,
     isRead: row.isRead,
     createdAt: row.createdAt.toISOString(),
+  };
+}
+
+async function pulse(where: Prisma.GuestConversationWhereInput): Promise<GuestInboxPulse> {
+  const result = await prisma.guestConversation.aggregate({
+    where,
+    _max: { lastAt: true },
+    _sum: { unreadCount: true },
+    _count: { _all: true },
+  });
+  return {
+    at: result._max.lastAt ? result._max.lastAt.toISOString() : null,
+    count: result._count._all,
+    unread: result._sum.unreadCount ?? 0,
   };
 }
 
@@ -192,6 +207,15 @@ export class PrismaGuestConversationRepository
       include: includeRefs,
     });
     return toConversationDTO(created);
+  }
+
+  pulseForCaptain(captainId: string) {
+    return pulse({ captainId });
+  }
+
+  async pulseForGuest(guestEmail: string) {
+    // unreadCount counts what the captain has not opened; it says nothing about the guest's side.
+    return { ...(await pulse({ guestEmail: { equals: guestEmail, mode: "insensitive" } })), unread: 0 };
   }
 
   async listForGuest(guestEmail: string) {

@@ -4,6 +4,7 @@ import type {
   CreateBookingInput,
   ExperienceDTO,
   GuestConversationDTO,
+  GuestInboxPulse,
   GuestMessageDTO,
   ListingTranslations,
   PublicBoatOwnerDTO,
@@ -394,6 +395,11 @@ export async function sendBoatMessage(
 export async function fetchMyConversations(): Promise<GuestConversationDTO[]> {
   const data = await customerFetch<{ conversations: GuestConversationDTO[] }>("/customer/conversations");
   return data.conversations;
+}
+
+/** "Anything new?" for the open inbox: asked every few seconds, the lists are loaded only when it changed. */
+export async function fetchInboxPulse(): Promise<GuestInboxPulse> {
+  return customerFetch("/customer/conversations/pulse");
 }
 
 export async function fetchConversation(id: string): Promise<{ conversation: GuestConversationDTO; messages: GuestMessageDTO[] }> {

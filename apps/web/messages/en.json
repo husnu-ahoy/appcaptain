@@ -2029,6 +2029,8 @@
         "map": "Open in maps",
         "captain": "Captain",
         "noCaptain": "Your captain",
+        "call": "Call the captain: {phone}",
+        "mail": "E-mail the captain: {email}",
         "guests": "Guests",
         "bring": "What to bring"
       },

@@ -1,5 +1,5 @@
 import { prisma } from "@ahoy/database";
-import { consoleMailLogger, mailProvider, sendMails, type MailLogger, type OutgoingMail } from "./send.js";
+import { consoleMailLogger, mailProvider, sendMailsReliably, type MailLogger, type OutgoingMail } from "./send.js";
 import type { RenderedEmail } from "./layout.js";
 import * as bookingMail from "./templates/booking.js";
 import type { BookingMailData } from "./templates/booking.js";
@@ -16,9 +16,6 @@ import * as messageMail from "./templates/messages.js";
  * With no mail provider configured they return at once, without a query.
  */
 
-/** A second message from the same side within this window gets no e-mail of its own. */
-export const MESSAGE_QUIET_MS = 30 * 60 * 1000;
-
 async function loadBooking(id: string) {
   const row = await prisma.booking.findUnique({
     where: { id },
@@ -26,6 +23,7 @@ async function loadBooking(id: string) {
       id: true,
       guestName: true,
       guestEmail: true,
+      guestPhone: true,
       guestCount: true,
       rentalType: true,
       startDate: true,
@@ -42,7 +40,7 @@ async function loadBooking(id: string) {
       boat: {
         select: {
           title: true,
-          owner: { select: { email: true, fullName: true } },
+          owner: { select: { email: true, fullName: true, phone: true } },
           photos: { select: { publicUrl: true }, orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }], take: 1 },
         },
       },
@@ -68,6 +66,8 @@ async function loadBooking(id: string) {
     message: row.message?.trim() || null,
     rejectionNote: row.rejectionNote?.trim() || null,
     captainName: row.boat.owner.fullName,
+    guestContact: { phone: row.guestPhone, email: row.guestEmail },
+    captainContact: { phone: row.boat.owner.phone, email: row.boat.owner.email },
     photoUrl: row.boat.photos?.[0]?.publicUrl ?? null,
   };
   return { data, guestEmail: row.guestEmail, captainEmail: row.boat.owner.email };
@@ -77,7 +77,8 @@ async function run(what: string, log: MailLogger, work: () => Promise<OutgoingMa
   if (!mailProvider()) return;
   try {
     const mails = await work();
-    if (mails.length) await sendMails(mails, log);
+    // Tried once here; a try that failed for a passing reason is repeated after the answer.
+    if (mails.length) await sendMailsReliably(mails, log);
   } catch (err) {
     log.warn({ what, error: err instanceof Error ? err.name : "unknown" }, "mail: could not prepare the e-mail");
   }
@@ -116,7 +117,10 @@ const toGuest = (b: LoadedBooking, tag: string, mail: RenderedEmail): OutgoingMa
 const toCaptain = (b: LoadedBooking, tag: string, mail: RenderedEmail): OutgoingMail[] =>
   b.captainEmail ? [{ to: b.captainEmail, tag: `${tag}-captain`, idempotencyKey: `${tag}:${b.data.id}:captain`, ...mail }] : [];
 
-/** The booking stands. The captain hears about it only when the guest had the last word. */
+/**
+ * The booking stands. Both sides get an e-mail, and only now each one's phone
+ * and address go to the other: the guest's to the captain, the captain's to the guest.
+ */
 export function notifyBookingApproved(bookingId: string, by: "CAPTAIN" | "GUEST" = "CAPTAIN", log: MailLogger = consoleMailLogger): Promise<void> {
   return run("booking-approved", log, async () => {
     const booking = await loadBooking(bookingId);
@@ -126,7 +130,9 @@ export function notifyBookingApproved(bookingId: string, by: "CAPTAIN" | "GUEST"
     booking.data.calendarUrl = calendarUrl;
     return [
       ...toGuest(booking, "booking-approved", bookingMail.guestApproved(booking.data, by)),
-      ...(by === "GUEST" ? toCaptain(booking, "booking-offer-accepted", bookingMail.captainOfferAccepted(booking.data)) : []),
+      ...(by === "GUEST"
+        ? toCaptain(booking, "booking-offer-accepted", bookingMail.captainOfferAccepted(booking.data))
+        : toCaptain(booking, "booking-confirmed", bookingMail.captainApproved(booking.data))),
     ];
   });
 }
@@ -225,27 +231,11 @@ export function notifyBookingCancelled(bookingId: string, log: MailLogger = cons
   });
 }
 
-/**
- * Whether a new message deserves an e-mail: the first message of a
- * conversation, an answer to the other side, or the same side writing again
- * after a quiet spell. A burst of messages becomes one e-mail.
+/*
+ * Messages between a guest and a captain: every single message is e-mailed to
+ * the other side, at once. Nothing is held back or merged, so nobody has to
+ * keep the inbox open to learn that an answer came.
  */
-export async function messageNeedsEmail(conversationId: string, messageId: string): Promise<boolean> {
-  const latest = await prisma.guestMessage.findMany({
-    where: { conversationId },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: 3,
-    select: { id: true, senderType: true, createdAt: true },
-  });
-  const index = latest.findIndex((m) => m.id === messageId);
-  if (index === -1) return false; // an older message: never e-mail late
-  if (index > 0) return false; // newer messages exist already; the newest one decides
-  const current = latest[0]!;
-  const previous = latest[1];
-  if (!previous) return true;
-  if (previous.senderType !== current.senderType) return true;
-  return current.createdAt.getTime() - previous.createdAt.getTime() >= MESSAGE_QUIET_MS;
-}
 
 async function loadConversation(conversationId: string) {
   return prisma.guestConversation.findUnique({
@@ -257,14 +247,16 @@ async function loadConversation(conversationId: string) {
 /** A guest (web customer) wrote: tell the captain. */
 export function notifyGuestMessage(conversationId: string, messageId: string, log: MailLogger = consoleMailLogger): Promise<void> {
   return run("message-to-captain", log, async () => {
-    if (!(await messageNeedsEmail(conversationId, messageId))) return [];
     const [conversation, message] = await Promise.all([
       loadConversation(conversationId),
       prisma.guestMessage.findUnique({ where: { id: messageId }, select: { content: true, senderName: true } }),
     ]);
     if (!conversation || !message) return [];
     const captain = await prisma.profile.findUnique({ where: { id: conversation.captainId }, select: { email: true, fullName: true } });
-    if (!captain?.email) return [];
+    if (!captain?.email) {
+      log.warn({ tag: "message-to-captain" }, "mail: the captain has no e-mail address, the message stays in the panel only");
+      return [];
+    }
     return [
       {
         to: captain.email,
@@ -284,7 +276,6 @@ export function notifyGuestMessage(conversationId: string, messageId: string, lo
 /** The captain wrote: tell the guest. */
 export function notifyCaptainMessage(conversationId: string, messageId: string, log: MailLogger = consoleMailLogger): Promise<void> {
   return run("message-to-guest", log, async () => {
-    if (!(await messageNeedsEmail(conversationId, messageId))) return [];
     const [conversation, message] = await Promise.all([
       loadConversation(conversationId),
       prisma.guestMessage.findUnique({ where: { id: messageId }, select: { content: true, senderName: true } }),

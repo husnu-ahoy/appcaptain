@@ -68,7 +68,7 @@ export async function trackingView(booking: BookingDTO): Promise<BookingTracking
           select: {
             latitude: true,
             longitude: true,
-            owner: { select: { fullName: true } },
+            owner: { select: { fullName: true, phone: true, email: true } },
             featureValues: { where: { featureKey: { in: ["marina", "city"] } }, select: { featureKey: true, value: true } },
           },
         },
@@ -103,6 +103,9 @@ export async function trackingView(booking: BookingDTO): Promise<BookingTracking
     boarding: standing
       ? {
           captainName: extra?.boat.owner.fullName?.trim() || null,
+          // Shown only while the booking stands: `boarding` is null before the yes and after the tour.
+          captainPhone: extra?.boat.owner.phone?.trim() || null,
+          captainEmail: extra?.boat.owner.email?.trim() || null,
           place: [place("marina"), place("city")].filter(Boolean).join(", ") || null,
           latitude: extra?.boat.latitude ?? null,
           longitude: extra?.boat.longitude ?? null,

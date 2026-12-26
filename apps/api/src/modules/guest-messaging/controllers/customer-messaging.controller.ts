@@ -40,6 +40,11 @@ export async function customerMessagingRoutes(app: FastifyInstance) {
     return { conversations };
   });
 
+  // Asked every few seconds by the open messages page: one aggregate, nothing personal in it.
+  app.get("/customer/conversations/pulse", async (req) => {
+    return service.pulse(req.customer!);
+  });
+
   app.get("/customer/conversations/:id", async (req) => {
     return service.getThread(idParam(req), req.customer!);
   });

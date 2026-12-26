@@ -51,6 +51,13 @@ export interface BookingDTO {
   reviews?: BookingReviewsDTO;
 }
 
+/** A booking as its captain sees it. */
+export interface CaptainBookingDTO extends Omit<BookingDTO, "guestEmail"> {
+  /** Null, like guestPhone, until the booking stands (see guestContactVisible). */
+  guestEmail: string | null;
+  guestContactVisible: boolean;
+}
+
 export interface BookingEstimateLine {
   label: string;
   amount: number;
@@ -97,6 +104,9 @@ export interface BookingTrackingDTO {
   /** Only once the booking stands. */
   boarding: {
     captainName: string | null;
+    /** How the guest reaches the captain; handed out only with a standing booking. */
+    captainPhone: string | null;
+    captainEmail: string | null;
     place: string | null;
     latitude: number | null;
     longitude: number | null;
@@ -134,6 +144,10 @@ export interface BookingListResponse {
   limit: number;
   /** Number of PENDING requests — used for sidebar badges. */
   pendingCount: number;
+}
+
+export interface CaptainBookingListResponse extends Omit<BookingListResponse, "bookings"> {
+  bookings: CaptainBookingDTO[];
 }
 
 /**

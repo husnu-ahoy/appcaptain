@@ -2029,6 +2029,8 @@
         "map": "Haritada aç",
         "captain": "Kaptan",
         "noCaptain": "Kaptanın",
+        "call": "Kaptanı ara: {phone}",
+        "mail": "Kaptana e-posta yaz: {email}",
         "guests": "Misafirler",
         "bring": "Yanına al"
       },

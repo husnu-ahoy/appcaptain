@@ -93,3 +93,10 @@ export function isUpcoming(endIso: string): boolean {
   today.setHours(0, 0, 0, 0)
   return dayOf(endIso).getTime() >= today.getTime()
 }
+
+/** Yazıldığı gibi bir numara ("0532 123 45 67", "+90 (532) …") → arama bağlantısı; numaraya benzemiyorsa null. */
+export function phoneHref(phone: string): string | null {
+  const trimmed = phone.trim()
+  const digits = trimmed.replace(/\D/g, '')
+  return digits.length >= 7 && digits.length <= 15 ? `tel:${trimmed.startsWith('+') ? '+' : ''}${digits}` : null
+}

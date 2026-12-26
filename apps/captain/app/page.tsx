@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { BookingStatus, type BookingDTO } from "@ahoy/shared";
+import { BookingStatus, type CaptainBookingDTO } from "@ahoy/shared";
 import { wizardProgress } from "@ahoy/boat-wizard/progress";
 import { useAuth } from "../components/auth-provider";
 import {
@@ -72,7 +72,7 @@ const STATUS_TONE: Record<string, Tone> = {
 
 // ─── Parçalar ───────────────────────────────────────────────────────────────────────────────
 
-function BookingRow({ booking, today }: { booking: BookingDTO; today: string }) {
+function BookingRow({ booking, today }: { booking: CaptainBookingDTO; today: string }) {
   const start = dateOnly(booking.startDate);
   const end = dateOnly(booking.endDate);
   const [, m, d] = start.split("-").map(Number);
@@ -112,7 +112,7 @@ function BookingRow({ booking, today }: { booking: BookingDTO; today: string }) 
   );
 }
 
-function BookingsCard({ bookings, today, loading, failed }: { bookings: BookingDTO[]; today: string; loading: boolean; failed: boolean }) {
+function BookingsCard({ bookings, today, loading, failed }: { bookings: CaptainBookingDTO[]; today: string; loading: boolean; failed: boolean }) {
   const pending = useMemo(
     () => bookings.filter((b) => b.status === BookingStatus.PENDING).sort((a, b) => dateOnly(a.startDate).localeCompare(dateOnly(b.startDate))),
     [bookings]
@@ -286,7 +286,7 @@ function DashboardContent() {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const enabled = !authLoading && isAuthenticated;
   const { data: boats } = useMyBoats(enabled);
-  const [bookings, setBookings] = useState<BookingDTO[]>([]);
+  const [bookings, setBookings] = useState<CaptainBookingDTO[]>([]);
   const [pendingCount, setPendingCount] = useState<number | null>(null);
   const [bookingsLoading, setBookingsLoading] = useState(true);
   const [bookingsFailed, setBookingsFailed] = useState(false);

@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./places": "./src/hooks/use-place-autocomplete.ts",
+    "./inbox-pulse": "./src/hooks/use-inbox-pulse.ts",
     "./styles.css": "./src/styles.css",
     "./panel": "./src/panel/index.tsx",
     "./panel/calendar": "./src/panel/BoatCalendar.tsx",

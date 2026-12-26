@@ -9,8 +9,7 @@ export interface MessageMailData {
   content: string;
 }
 
-const FOOTER =
-  "Bu e-postayı AhoyBoat'ta sana yeni bir mesaj geldiği için aldın. Arka arkaya gelen mesajlar için tek e-posta gönderiyoruz.";
+const FOOTER = "Bu e-postayı AhoyBoat'ta sana yeni bir mesaj geldiği için aldın. Her yeni mesajda bir e-posta gönderiyoruz.";
 
 export function newMessageForCaptain(m: MessageMailData): RenderedEmail {
   return renderEmail({

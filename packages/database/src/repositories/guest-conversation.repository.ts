@@ -1,5 +1,6 @@
 import type {
   GuestConversationDTO,
+  GuestInboxPulse,
   GuestMessageDTO,
   GuestSenderType,
 } from "@ahoy/shared";
@@ -46,6 +47,9 @@ export interface GuestConversationRepository {
   /** Aynı misafir + tekne için açık (rezervasyonsuz) konuşmayı döner, yoksa oluşturur. */
   getOrCreateForInquiry(data: GetOrCreateInquiryData): Promise<GuestConversationDTO>;
   /** Misafirin (e-posta ile) tüm konuşmaları — rezervasyonlu ve rezervasyonsuz. */
+  /** One cheap query: has anything changed in this captain's / guest's conversations? */
+  pulseForCaptain(captainId: string): Promise<GuestInboxPulse>;
+  pulseForGuest(guestEmail: string): Promise<GuestInboxPulse>;
   listForGuest(guestEmail: string): Promise<GuestConversationDTO[]>;
   getByIdForGuest(id: string, guestEmail: string): Promise<GuestConversationDTO | null>;
 }

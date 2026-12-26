@@ -7,7 +7,7 @@ import {
   RENTAL_TYPE_LABELS,
   REVIEW_WINDOW_DAYS,
   formatBookingPrice,
-  type BookingDTO,
+  type CaptainBookingDTO,
   type BookingReviewDTO,
 } from "@ahoy/shared";
 import { AppShell } from "../../components/layout/AppShell";
@@ -46,12 +46,12 @@ function formatDay(value: string): string {
 }
 
 /** "16 Ocak 2027" ya da "16 Ocak 2027 – 18 Ocak 2027" */
-function daysOf(b: BookingDTO): string {
+function daysOf(b: CaptainBookingDTO): string {
   return b.startDate.slice(0, 10) === b.endDate.slice(0, 10) ? formatDay(b.startDate) : `${formatDay(b.startDate)} – ${formatDay(b.endDate)}`;
 }
 
 /** Saatlik turda "14.00–17.00"; gece yarısını geçiyorsa ertesi gün bittiği yazılır. */
-function hoursOf(b: BookingDTO): string | null {
+function hoursOf(b: CaptainBookingDTO): string | null {
   if (!b.startTime || !b.endTime) return null;
   const dot = (t: string) => t.replace(":", ".");
   return `${dot(b.startTime)}–${dot(b.endTime)}${b.endTime <= b.startTime ? " (ertesi gün)" : ""}`;
@@ -61,7 +61,7 @@ const deadlineOf = (iso: string) =>
   new Date(iso).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
 /** Durumun ardındaki ayrıntı: kimin yanıtı bekleniyor, neden kapandı. */
-function statusNote(b: BookingDTO): string | null {
+function statusNote(b: CaptainBookingDTO): string | null {
   switch (b.status) {
     case BookingStatus.PENDING:
       return b.respondBy ? `En geç ${deadlineOf(b.respondBy)} tarihine kadar yanıtla; yanıtlamazsan talep kapanır ve tarih yeniden açılır.` : null;
@@ -92,15 +92,16 @@ function BookingCard({
   onReview,
   busy,
 }: {
-  booking: BookingDTO;
-  onApprove: (b: BookingDTO) => void;
-  onReject: (b: BookingDTO) => void;
-  onReview: (b: BookingDTO) => void;
+  booking: CaptainBookingDTO;
+  onApprove: (b: CaptainBookingDTO) => void;
+  onReject: (b: CaptainBookingDTO) => void;
+  onReview: (b: CaptainBookingDTO) => void;
   busy: boolean;
 }) {
   const hours = hoursOf(booking);
   const note = statusNote(booking);
   const pending = booking.status === BookingStatus.PENDING;
+  const waiting = pending || booking.status === BookingStatus.OFFERED;
   const price = booking.totalPrice ?? booking.estimatedPrice;
   const { mine, theirs, canReview } = booking.reviews ?? { mine: null, theirs: null, canReview: false };
   // Kutusuz satır: solda misafir ve rezervasyon bilgileri, sağda tutar ve (bekleyen taleplerde) işlemler.
@@ -131,18 +132,30 @@ function BookingCard({
           </span>
         </p>
 
-        <p className="cp-row-meta cp-bk-contact">
-          <span>
-            <Icon name="mail" />
-            {booking.guestEmail}
-          </span>
-          {booking.guestPhone ? (
+        {/* Misafirin telefonu ve e-postası yalnızca kesinleşen rezervasyonda gelir (API böyle verir). */}
+        {booking.guestContactVisible ? (
+          <p className="cp-row-meta cp-bk-contact">
+            {booking.guestEmail ? (
+              <span>
+                <Icon name="mail" />
+                {booking.guestEmail}
+              </span>
+            ) : null}
+            {booking.guestPhone ? (
+              <span>
+                <Icon name="phone" />
+                {booking.guestPhone}
+              </span>
+            ) : null}
+          </p>
+        ) : waiting ? (
+          <p className="cp-row-meta cp-bk-contact">
             <span>
-              <Icon name="phone" />
-              {booking.guestPhone}
+              <Icon name="lock" />
+              Telefon ve e-posta, rezervasyon onaylanınca görünür.
             </span>
-          ) : null}
-        </p>
+          </p>
+        ) : null}
 
         {booking.message ? <p className="cp-bk-quote">“{booking.message}”</p> : null}
 
@@ -196,14 +209,14 @@ function BookingCard({
 
 function BookingsContent() {
   const { isAuthenticated, loading: authLoading } = useAuth();
-  const [bookings, setBookings] = useState<BookingDTO[]>([]);
+  const [bookings, setBookings] = useState<CaptainBookingDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusFilter>("ALL");
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [approveTarget, setApproveTarget] = useState<BookingDTO | null>(null);
-  const [rejectTarget, setRejectTarget] = useState<BookingDTO | null>(null);
-  const [reviewTarget, setReviewTarget] = useState<BookingDTO | null>(null);
+  const [approveTarget, setApproveTarget] = useState<CaptainBookingDTO | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<CaptainBookingDTO | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<CaptainBookingDTO | null>(null);
 
   useEffect(() => {
     if (authLoading || !isAuthenticated) return;
@@ -375,7 +388,7 @@ function ApproveModal({
   onClose,
   onConfirm,
 }: {
-  booking: BookingDTO;
+  booking: CaptainBookingDTO;
   busy: boolean;
   onClose: () => void;
   onConfirm: (totalPrice: number) => void;
@@ -439,7 +452,7 @@ function RejectModal({
   onClose,
   onConfirm,
 }: {
-  booking: BookingDTO;
+  booking: CaptainBookingDTO;
   busy: boolean;
   onClose: () => void;
   onConfirm: (note: string | null) => void;
@@ -489,7 +502,7 @@ function ReviewModal({
   onClose,
   onConfirm,
 }: {
-  booking: BookingDTO;
+  booking: CaptainBookingDTO;
   busy: boolean;
   onClose: () => void;
   onConfirm: (rating: number, comment: string | null) => void;

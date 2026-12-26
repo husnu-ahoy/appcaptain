@@ -10,7 +10,8 @@ import { placeName } from '@/i18n/text'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MessagesSquare } from 'lucide-react'
 import type { BookingDTO, GuestConversationDTO, SerializedBoatDTO } from '@ahoy/shared'
-import { fetchBoat, fetchMyBookings, fetchMyConversations } from '@/lib/api'
+import { useInboxPulse } from '@ahoy/ui/inbox-pulse'
+import { fetchBoat, fetchInboxPulse, fetchMyBookings, fetchMyConversations } from '@/lib/api'
 import { useSessionUser } from '@/lib/favorites'
 import { boatTypeLabel, type BoatText } from '@/lib/boatFormat'
 import { boatView, type BoatView } from '@/lib/boatView'
@@ -20,7 +21,6 @@ import { MessagesArt } from '@/components/account/AccountArt'
 import InboxThread from './InboxThread'
 import InboxDetails, { type BoatInfo } from './InboxDetails'
 
-const POLL_MS = 15_000
 /** Liste küçük resimleri için en fazla bu kadar ilan indirilir. */
 const MAX_BOAT_FETCH = 20
 /** Bu genişlikte detay paneli konuşmanın yanında açık başlar. */
@@ -66,14 +66,19 @@ export default function InboxClient() {
     setDetailsOpen(window.matchMedia(WIDE_QUERY).matches)
   }, [])
 
+  /** Konuşma listesi. Hata fırlatır. */
+  const fetchList = useCallback(async () => {
+    setConvs(await fetchMyConversations())
+    setListError(false)
+  }, [])
+
   const loadList = useCallback(async () => {
     try {
-      setConvs(await fetchMyConversations())
-      setListError(false)
+      await fetchList()
     } catch {
       setListError(true)
     }
-  }, [])
+  }, [fetchList])
 
   const loadBookings = useCallback(async () => {
     const items = await fetchMyBookings()
@@ -84,9 +89,21 @@ export default function InboxClient() {
     if (!user) return
     void loadList()
     void loadBookings()
-    const timer = window.setInterval(() => void loadList(), POLL_MS)
-    return () => window.clearInterval(timer)
   }, [user, loadList, loadBookings])
+
+  // Yeni mesaj anında düşsün: birkaç saniyede bir "değişen var mı?" diye sorulur,
+  // yalnızca değişince liste ve açık konuşma yeniden yüklenir.
+  const reloadThread = useRef<(() => Promise<void>) | null>(null)
+  useInboxPulse({
+    enabled: !!user,
+    pulse: async () => {
+      const state = await fetchInboxPulse()
+      return `${state.at}|${state.count}`
+    },
+    onChange: async () => {
+      await Promise.all([fetchList(), reloadThread.current?.()])
+    },
+  })
 
   // Kaptan bir talebi onaylayınca (durum değişince) ücret gibi ayrıntılar için rezervasyonları tazele.
   const bookingsRef = useRef(bookings)
@@ -281,6 +298,7 @@ export default function InboxClient() {
               onToggleDetails={() => setDetailsOpen(o => !o)}
               onBack={() => select(null)}
               onActivity={() => void loadList()}
+              reloadRef={reloadThread}
             />
           ) : (
             <div className="sh-ib-pick">

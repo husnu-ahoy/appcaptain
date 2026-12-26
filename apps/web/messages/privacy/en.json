@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "title": "Privacy Policy",
   "blocks": [
     {
@@ -100,7 +100,7 @@
     },
     {
       "ul": [
-        "<strong>Captains and boat businesses:</strong> when you send a booking request, your name, contact details, number of guests, dates and message are shared with the captain concerned; otherwise the booking cannot be made. Captains may use this information only to carry out the booking.",
+        "<strong>Captains and boat businesses:</strong> when you send a booking request, your name, number of guests, dates and message are shared with the captain concerned; otherwise the booking cannot be made. Your phone number and email address are passed on to the captain only once the booking is approved. Captains may use this information only to carry out the booking. Once a booking is approved, the captain’s name, phone number and email address are passed on to the guest as well; the guest may use them only for that booking.",
         "<strong>Our service providers</strong> (as data processors, acting on our instructions and bound by contract):<ul><li>Supabase — authentication, database and file storage</li><li>Vercel — hosting of the website and application servers</li><li>Resend — sending booking, message and account emails and receiving email replies</li><li>iyzico and similar licensed payment institutions — taking payments and transferring them to captains</li><li>Google — Sign in with Google, Google Maps and Google Calendar invitations</li><li>Cloudflare — Turnstile bot protection</li><li>Anthropic — generating AhoyBoat Assistant replies</li></ul>",
         "<strong>Calendar invitation:</strong> when your booking is approved, we share your email address and the booking details (boat, place, date, time, number of guests) with Google Calendar so that we can send you and the captain a calendar invitation. The captain’s invitation contains only your first name; your surname, phone number and email address are not included. We do not access your Google account or your calendar.",
         "<strong>Public authorities:</strong> when there is a legal obligation, a court decision or a request from an authorised body.",

@@ -72,11 +72,15 @@ function useNavCounts(enabled: boolean) {
     enabled,
     staleTime: 30_000,
   });
+  // Başka bir sayfadayken de yeni mesaj fark edilsin: sekme açıkken yarım dakikada bir,
+  // sekmeye dönünce hemen. (Mesajlar sayfası kendi hızlı yenilemesiyle bunu ayrıca tazeler.)
   const { data: unread } = useQuery({
     queryKey: ["header-guest-unread"],
     queryFn: () => api.guestUnreadCount(),
     enabled,
     staleTime: 30_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
   });
   return { pendingBookings: pendingBookings ?? 0, unreadMessages: unread?.count ?? 0 };
 }

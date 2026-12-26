@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { INTL_LOCALE, type Locale } from '@/i18n/config'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react'
 import { ArrowLeft, ArrowUp, Loader2, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import type { GuestConversationDTO, GuestMessageDTO } from '@ahoy/shared'
 import { fetchConversation, sendConversationMessage } from '@/lib/api'
@@ -11,7 +11,6 @@ import { bookingStatus, formatRangeShort } from '@/lib/bookingDisplay'
 import HostAvatar from '@/components/listing/HostAvatar'
 import type { BoatInfo } from './InboxDetails'
 
-const POLL_MS = 15_000
 const MAX_LEN = 2000
 const GROUP_GAP_MS = 5 * 60_000
 
@@ -68,6 +67,8 @@ interface Props {
   onBack: () => void
   /** Mesaj gönderilince listeyi tazele. */
   onActivity: () => void
+  /** Yeni mesaj geldiğinde gelen kutusu bu konuşmayı buradan yeniden yükler (hata fırlatır). */
+  reloadRef: MutableRefObject<(() => Promise<void>) | null>
 }
 
 export default function InboxThread({
@@ -79,6 +80,7 @@ export default function InboxThread({
   onToggleDetails,
   onBack,
   onActivity,
+  reloadRef,
 }: Props) {
   const t = useTranslations('inbox')
   const bookingsT = useTranslations('bookings')
@@ -91,21 +93,32 @@ export default function InboxThread({
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
+  /** Konuşma ve mesajları. Hata fırlatır. */
+  const fetchThread = useCallback(async () => {
+    setData(await fetchConversation(conversationId))
+    setError(null)
+  }, [conversationId])
+
   const load = useCallback(async () => {
     try {
-      setData(await fetchConversation(conversationId))
-      setError(null)
+      await fetchThread()
     } catch (e) {
       // API'nin açıklaması Türkçedir; öteki dilde genel mesaj gösterilir.
       setError(locale === 'tr' && e instanceof Error && e.message !== 'AUTH' ? e.message : t('openError'))
     }
-  }, [conversationId, locale, t])
+  }, [fetchThread, locale, t])
 
   useEffect(() => {
     void load()
-    const timer = window.setInterval(() => void load(), POLL_MS)
-    return () => window.clearInterval(timer)
   }, [load])
+
+  // Yenilemeyi gelen kutusu yönetir (useInboxPulse): yeni mesaj gelince bu konuşmayı buradan tazeler.
+  useEffect(() => {
+    reloadRef.current = fetchThread
+    return () => {
+      if (reloadRef.current === fetchThread) reloadRef.current = null
+    }
+  }, [reloadRef, fetchThread])
 
   const messages = data?.messages
   const items = useMemo(() => buildItems(messages ?? []), [messages])
@@ -132,7 +145,8 @@ export default function InboxThread({
       const msg = await sendConversationMessage(conversationId, content)
       setText('')
       requestAnimationFrame(resize)
-      setData(d => (d ? { ...d, messages: [...d.messages, msg] } : d))
+      // Bu arada konuşma yenilendiyse mesaj zaten listededir.
+      setData(d => (d && !d.messages.some(m => m.id === msg.id) ? { ...d, messages: [...d.messages, msg] } : d))
       onActivity()
     } catch (e) {
       setSendError(locale === 'tr' && e instanceof Error && e.message !== 'AUTH' ? e.message : t('sendError'))
