@@ -18,6 +18,7 @@ import {
   type CreateBlockInput,
   type MockReservationDTO,
 } from "@ahoy/shared";
+import { SpecialDayPrices } from "./SpecialDayPrices";
 import { MONTHS, WEEKDAYS, pad, ymd, todayYmd, parts, addDays, dayCount, weekdayIndex, dayLabel, rangeLabel, dateOnly } from "./dates";
 
 /** Takvimin okuduğu / yazdığı uçlar; kaptan paneli kendi oturumuyla, admin /admin uçlarıyla sağlar. */
@@ -590,6 +591,7 @@ export function BoatCalendar({
   bookingLink,
   canClose = true,
   canPrice = true,
+  specialDays,
   headerSlot,
 }: {
   boat: CalendarBoat;
@@ -600,6 +602,8 @@ export function BoatCalendar({
   /** Gün kapatıp açabilir mi, fiyat değiştirebilir mi (admin panelinde yetkiye bağlı). */
   canClose?: boolean;
   canPrice?: boolean;
+  /** Verilirse takvimin altında özel gün fiyatları açılır (İstanbul tekneleri). */
+  specialDays?: { packagePrices: boolean };
   headerSlot?: React.ReactNode;
 }) {
   const [boat, setBoat] = useState(initialBoat);
@@ -618,6 +622,7 @@ export function BoatCalendar({
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setBoat(initialBoat), [initialBoat]);
 
@@ -704,20 +709,29 @@ export function BoatCalendar({
     [dayPriceMap, selection]
   );
 
+  async function writeDayPrices(range: { start: string; end: string }, price: number) {
+    const saved = await api.setDayPrices(boat.id, {
+      listingModelKey: priceKey,
+      startDate: range.start,
+      endDate: range.end,
+      price,
+      currency: primaryPrice?.currency ?? "TRY",
+    });
+    const days = new Set(saved.map((d) => d.date));
+    setDayPrices((prev) => [...prev.filter((d) => !(d.listingModelKey === priceKey && days.has(d.date))), ...saved]);
+  }
+
+  async function removeDayPrices(range: { start: string; end: string }) {
+    await api.clearDayPrices(boat.id, { listingModelKey: priceKey, startDate: range.start, endDate: range.end });
+    setDayPrices((prev) => prev.filter((d) => !(d.listingModelKey === priceKey && d.date >= range.start && d.date <= range.end)));
+  }
+
   async function saveDayPrice(price: number) {
     if (!selection || !primary) return;
     setBusy("price");
     setActionError(null);
     try {
-      const saved = await api.setDayPrices(boat.id, {
-        listingModelKey: primary.key,
-        startDate: selection.start,
-        endDate: selection.end,
-        price,
-        currency: primaryPrice?.currency ?? "TRY",
-      });
-      const days = new Set(saved.map((d) => d.date));
-      setDayPrices((prev) => [...prev.filter((d) => !(d.listingModelKey === primary.key && days.has(d.date))), ...saved]);
+      await writeDayPrices(selection, price);
       setNotice("Fiyat yalnızca seçtiğin günler için kaydedildi.");
     } catch (err) {
       setActionError(friendlyError(err, "Fiyat kaydedilemedi."));
@@ -731,10 +745,7 @@ export function BoatCalendar({
     setBusy("price");
     setActionError(null);
     try {
-      await api.clearDayPrices(boat.id, { listingModelKey: primary.key, startDate: selection.start, endDate: selection.end });
-      setDayPrices((prev) =>
-        prev.filter((d) => !(d.listingModelKey === primary.key && d.date >= selection.start && d.date <= selection.end))
-      );
+      await removeDayPrices(selection);
       setNotice("Seçtiğin günler standart fiyata döndü.");
     } catch (err) {
       setActionError(friendlyError(err, "İşlem yapılamadı."));
@@ -825,7 +836,7 @@ export function BoatCalendar({
   const pastInSelection = !!selection && selection.start < today;
 
   return (
-    <div className="space-y-5">
+    <div ref={topRef} className="cp-cal-top space-y-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-2">
           <h2 className="cp-cal-month">
@@ -1005,9 +1016,33 @@ export function BoatCalendar({
                 }))
               }
             />
+            {specialDays && primary ? (
+              <Button
+                variant="link"
+                className="mt-2"
+                onClick={() => document.getElementById("ozel-gunler")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              >
+                Özel günlere fiyat ver
+              </Button>
+            ) : null}
           </div> : null}
         </aside>
       </div>
+
+      {specialDays && canPrice && primary && !loading && !loadError ? (
+        <SpecialDayPrices
+          today={today}
+          prices={dayPriceMap}
+          unit={unit}
+          packagePrices={specialDays.packagePrices}
+          onShow={(day) => {
+            goTo(day);
+            topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+          onSave={writeDayPrices}
+          onReset={removeDayPrices}
+        />
+      ) : null}
     </div>
   );
 }

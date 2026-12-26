@@ -23,6 +23,7 @@ export * from "./home-images";
 export * from "./blog-portable-text";
 export * from "./istanbul";
 export * from "./istanbul-offers";
+export * from "./special-days";
 export * from "./sample-listing";
 export * from "./listing-text";
 export * from "./listing-translation";

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BoatCalendar } from "@ahoy/ui/panel/calendar";
-import { BookingStatus, type CaptainBookingDTO } from "@ahoy/shared";
+import { BookingStatus, isIstanbulBoat, istanbulHourPriceList, type CaptainBookingDTO } from "@ahoy/shared";
 import { Alert, Icon, Skeleton, StatusDot, type Tone } from "../ds";
 import { api, ApiError } from "../../lib/api";
 import { STATUS_LABELS } from "../../lib/onboarding";
@@ -129,7 +129,14 @@ export function CaptainCalendar({ boats }: { boats: BoatListItem[] }) {
         ) : !boat ? (
           <Skeleton className="cp-cal-skeleton" />
         ) : (
-          <BoatCalendar key={boat.id} boat={boat} bookings={bookings} api={api} bookingLink={bookingLink} />
+          <BoatCalendar
+            key={boat.id}
+            boat={boat}
+            bookings={bookings}
+            api={api}
+            bookingLink={bookingLink}
+            specialDays={isIstanbulBoat(boat.structuredRules) ? { packagePrices: istanbulHourPriceList(boat.structuredRules).length > 0 } : undefined}
+          />
         )}
       </div>
     </div>

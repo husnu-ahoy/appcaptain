@@ -215,3 +215,16 @@ button.cp-cal-day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--cp-in
 .cp-cal-money-prefix { left: 16px; font-size: var(--cp-fs-strong); font-weight: var(--cp-w-strong); }
 .cp-cal-money-suffix { right: 16px; font-size: var(--cp-fs-small); }
 .cp-cal-price-row .cp-btn--ghost { padding: 0 12px; }
+
+/* ---------- özel günler (İstanbul tekneleri): takvimin altında iki sütun ince ayraçlı satır ---------- */
+.cp-cal-top, .cp-cal-special { scroll-margin-top: calc(var(--cp-header-h) + 16px); }
+.cp-cal .cp-cal-special { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--cp-line); }
+.cp-cal-special > .cp-cal-text { max-width: 640px; }
+.cp-cal-sp-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 12px 0 0; padding: 0; list-style: none; }
+@media (min-width: 900px) { .cp-cal-sp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; align-items: start; } }
+.cp-cal-sp-row { padding: 16px 0; border-bottom: 1px solid var(--cp-line); }
+.cp-cal-sp-day { min-width: 0; padding: 0; border: 0; background: none; color: var(--cp-ink); font: inherit; text-align: left; cursor: pointer; }
+.cp-cal-sp-name { display: block; font-size: var(--cp-fs-body); font-weight: var(--cp-w-strong); }
+.cp-cal-sp-day:hover .cp-cal-sp-name { text-decoration: underline; text-underline-offset: 3px; }
+.cp-cal-sp-when { display: block; margin-top: 2px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-cal-sp-btn { flex-shrink: 0; font-size: var(--cp-fs-body); }
