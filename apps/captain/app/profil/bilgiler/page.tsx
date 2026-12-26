@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Button, Icon, PageHeader } from "../../../components/ds";
 import { AddressField } from "@ahoy/ui/panel/address-field";
 import { PhoneField, checkPhone, phoneFromStored, useCountryNames, type PhoneValue } from "../../../components/forms/PhoneField";
+import { ProfileTabs } from "../../../components/profile/ProfileTabs";
 import { CalendarInvites } from "../../../components/profile/CalendarInvites";
 import { AppShell } from "../../../components/layout/AppShell";
 import { useAuth } from "../../../components/auth-provider";
@@ -144,6 +145,7 @@ function ProfileSetupForm() {
 
   return (
     <div className="cp-form-page">
+      <ProfileTabs active="account" />
       <PageHeader
         title="Profil bilgileri"
         lead={

@@ -98,6 +98,22 @@ export const CaptainHat = icon(
   </>,
 )
 export const Crew = CaptainHat
+/** Meslek: kaptanın tanıtım cevapları. */
+export const Briefcase = icon(
+  'Briefcase',
+  <>
+    <rect x="3.5" y="7.5" width="17" height="12" rx="1.8" />
+    <path d="M9 7.5V5.6c0-.6.5-1.1 1.1-1.1h3.8c.6 0 1.1.5 1.1 1.1v1.9M3.5 12c5.6 2 11.4 2 17 0M12 12.6v1.8" />
+  </>,
+)
+/** Doğum yılları: balon. */
+export const Balloon = icon(
+  'Balloon',
+  <>
+    <path d="M12 3c-3.4 0-5.8 2.6-5.8 6 0 3.7 3 7 5.8 7s5.8-3.3 5.8-7c0-3.4-2.4-6-5.8-6z" />
+    <path d="M12 16l-1.2 1.8h2.4zM12 17.8c0 1.4-1.4 1.4-1.4 2.9M9 8.6c.1-1.4 1-2.4 2.3-2.7" />
+  </>,
+)
 
 export const CrewIncluded = icon(
   'CrewIncluded',

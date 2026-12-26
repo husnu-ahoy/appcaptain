@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Misafir profilim (app/profil/tanitim): solda fotoğraf, sağda soru satırları.
+   Yalnız packages/ui/src/panel/tokens.css değişkenleri.
+   ========================================================================== */
+.cp-prof-tabs { margin-bottom: var(--cp-space-head); }
+
+.cp-prof { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 72px; }
+
+.cp-prof-side { position: sticky; top: calc(var(--cp-header-h) + 24px); text-align: center; }
+.cp-prof-photo { position: relative; width: 200px; margin: 0 auto; }
+.cp-prof-photo > img, .cp-prof-photo > span { display: grid; width: 200px; height: 200px; place-items: center; border-radius: 50%; background: var(--cp-tag-info-bg); object-fit: cover; color: var(--cp-brand); font-size: 72px; font-weight: var(--cp-w-strong); }
+.cp-prof-photo-btn { position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); }
+.cp-prof-name { margin-top: 32px; font-size: var(--cp-fs-section); font-weight: var(--cp-w-strong); letter-spacing: var(--cp-ls-section); }
+.cp-prof-side-text { margin-top: 8px; color: var(--cp-muted); font-size: var(--cp-fs-small); line-height: 1.5; }
+
+.cp-prof-about { display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 16px; padding: var(--cp-card-pad); border: 1px solid var(--cp-line-strong); border-radius: var(--cp-radius-card); background: none; color: var(--cp-ink); font: inherit; font-size: var(--cp-fs-body); line-height: 1.55; text-align: left; white-space: pre-line; cursor: pointer; }
+.cp-prof-about.is-empty { border-style: dashed; color: var(--cp-muted); }
+.cp-prof-about:hover { border-color: var(--cp-ink); }
+
+.cp-prof-questions { margin-top: var(--cp-space-section); }
+.cp-prof-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.cp-prof-done { color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-prof-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin: 8px 0 0; padding: 0; list-style: none; }
+.cp-prof-list > li { display: flex; border-bottom: 1px solid var(--cp-line); }
+.cp-prof-row { display: flex; width: 100%; min-height: 72px; align-items: center; gap: 16px; padding: 14px 4px; border: 0; background: none; color: var(--cp-muted); font: inherit; font-size: var(--cp-fs-body); text-align: left; cursor: pointer; }
+.cp-prof-row > .cp-icon { flex-shrink: 0; }
+.cp-prof-row > .cp-icon--sm { margin-left: auto; color: var(--cp-subtle); }
+.cp-prof-row:hover, .cp-prof-row.is-done { color: var(--cp-ink); }
+.cp-prof-row:hover > .cp-icon--sm { color: var(--cp-ink); }
+.cp-prof-row-text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.cp-prof-row.is-done .cp-prof-row-label { color: var(--cp-muted); font-size: var(--cp-fs-small); }
+.cp-prof-row-value { font-weight: var(--cp-w-strong); overflow-wrap: anywhere; }
+
+.cp-prof-hint { margin-bottom: 20px; color: var(--cp-muted); font-size: var(--cp-fs-body); line-height: 1.5; }
+.cp-prof-under { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.cp-prof-count { margin-top: 8px; margin-left: auto; color: var(--cp-muted); font-size: var(--cp-fs-small); font-variant-numeric: tabular-nums; }
+.cp-prof-dialog .cp-prof-year { max-width: 160px; }
+
+@media (max-width: 1080px) {
+  .cp-prof { grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
+  .cp-prof-photo, .cp-prof-photo > img, .cp-prof-photo > span { width: 160px; height: 160px; }
+  .cp-prof-photo > img, .cp-prof-photo > span { height: 160px; }
+  .cp-prof-photo { height: auto; }
+}
+@media (max-width: 860px) {
+  .cp-prof { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .cp-prof-side { position: static; }
+  .cp-prof-photo, .cp-prof-photo > img, .cp-prof-photo > span { width: 128px; }
+  .cp-prof-photo > img, .cp-prof-photo > span { height: 128px; font-size: 48px; }
+  .cp-prof-side-text { max-width: 420px; margin-right: auto; margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .cp-prof-list { grid-template-columns: minmax(0, 1fr); }
+  .cp-prof-row { min-height: 60px; }
+}

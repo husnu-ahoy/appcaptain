@@ -264,6 +264,9 @@ export const api = {
   verifyCalendarEmail: (ticket: string, code: string) =>
     request<import("@ahoy/shared").CalendarSettingsDTO>("/profile/me/calendar/email/verify", { method: "POST", body: { ticket, code } }),
   clearCalendarEmail: () => request<import("@ahoy/shared").CalendarSettingsDTO>("/profile/me/calendar/email", { method: "DELETE" }),
+  /** Misafirlerin tekne sayfasında okuduğu metin ve cevaplar; yalnız gönderilen alan değişir. */
+  updateStory: (body: import("@ahoy/shared").CaptainStoryInput) =>
+    request<{ profile: import("@ahoy/shared").OwnerProfileDTO }>("/profile/me/story", { method: "PATCH", body }),
   profileAvatarUploadUrl: (fileName: string) =>
     request<UploadUrlResponse & { publicUrl: string }>("/profile/me/avatar/upload-url", {
       method: "POST",

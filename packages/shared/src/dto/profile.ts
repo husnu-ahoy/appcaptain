@@ -8,6 +8,8 @@ export interface OwnerProfileDTO {
   avatarUrl: string | null;
   address: string | null;
   language: string | null;
+  /** What guests read about the captain on the boat's page. */
+  story: import("../captain-story").CaptainStory;
   /** True when all required owner profile fields are filled. */
   isComplete: boolean;
 }

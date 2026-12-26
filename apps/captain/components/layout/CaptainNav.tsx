@@ -33,6 +33,7 @@ export type SidebarKey =
   | "payments"
   | "legal"
   | "profile"
+  | "story"
   | "password";
 
 interface NavLink {
@@ -54,6 +55,7 @@ const PRIMARY: NavLink[] = [
 const SECONDARY: NavLink[] = [
   { key: "payments", label: "Ödemeler", href: "/odemeler", icon: "wallet" },
   { key: "discounts", label: "İndirimler", href: "/indirimler", icon: "percent" },
+  { key: "story", label: "Misafir profilim", href: "/profil/tanitim", icon: "user-round" },
   { key: "profile", label: "Profil ayarları", href: "/profil", icon: "settings" },
   { key: "password", label: "Şifre değiştir", href: "/profil/sifre", icon: "lock" },
   { key: "legal", label: "Yasal", href: "/yasal", icon: "scale" },

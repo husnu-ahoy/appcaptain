@@ -15,6 +15,7 @@ import "./styles/experiences.css";
 import "./styles/legal.css";
 import "./styles/messages.css";
 import "./styles/payments.css";
+import "./styles/profile.css";
 
 // Ahoy Boat — web sitesiyle aynı yazı tipi (logo için 800 ağırlığı dahil).
 const manrope = Manrope({

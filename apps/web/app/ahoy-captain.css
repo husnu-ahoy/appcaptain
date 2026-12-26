@@ -1,0 +1,45 @@
+/* ==========================================================================
+   İlan sayfası, "Kaptanınla tanış" (components/listing/MeetCaptain.tsx):
+   solda denizli kaptan kartı, sağda kaptanın yazdıkları
+   ========================================================================== */
+.sh-cap-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); align-items: start; gap: 72px; }
+
+.sh-cap-card { overflow: hidden; border-radius: 28px; background: #fff; box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.05), 0 10px 36px rgba(16, 24, 40, 0.11); text-align: center; }
+.sh-cap-sea { height: 116px; padding-top: 53px; background: #E1F2FA; }
+.sh-cap-sea svg { display: block; width: 100%; height: 64px; }
+.sh-cap-who { position: relative; margin-top: -84px; padding: 0 24px 24px; }
+.sh-cap-photo { position: relative; display: inline-block; border-radius: 50%; line-height: 0; box-shadow: 0 0 0 5px #fff, 0 6px 18px 4px rgba(16, 24, 40, 0.12); }
+.sh-cap-photo .sh-host-ava { line-height: 1; }
+.sh-cap-hat { position: absolute; right: -6px; bottom: -2px; display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: var(--sh-navy); box-shadow: 0 0 0 3px #fff; color: #fff; }
+.sh-cap-who h3 { margin-top: 16px; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); overflow-wrap: anywhere; }
+.sh-cap-who p { margin-top: 3px; font-size: 14px; color: var(--ld-muted); }
+.sh-cap-stats { display: flex; margin: 0 24px; padding: 18px 0 22px; border-top: 1px solid var(--ld-line); }
+.sh-cap-stats > div { display: flex; flex: 1; min-width: 0; flex-direction: column-reverse; justify-content: flex-end; padding: 0 6px; }
+.sh-cap-stats > div + div { border-left: 1px solid var(--ld-line); }
+.sh-cap-stats dd { display: flex; align-items: center; justify-content: center; gap: 3px; margin: 0; font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); }
+.sh-cap-stats dt { margin-top: 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ld-muted); }
+
+.sh-cap-about { max-width: 68ch; font-size: 16px; line-height: 26px; color: var(--sh-ink); white-space: pre-line; overflow-wrap: anywhere; }
+.sh-cap-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 36px; margin: 0; padding: 0; list-style: none; }
+.sh-cap-about + .sh-cap-facts { margin-top: 28px; }
+.sh-cap-facts li { display: flex; align-items: flex-start; gap: 14px; font-size: 14.5px; line-height: 22px; color: var(--sh-ink); }
+.sh-cap-facts svg { flex-shrink: 0; margin-top: -1px; }
+.sh-cap-facts span { min-width: 0; overflow-wrap: anywhere; }
+.sh-cap-facts b { font-weight: 600; }
+.sh-cap-more { margin-top: 18px; padding: 4px 0; border: 0; background: none; font-family: var(--sh-sans); font-size: 14.5px; font-weight: 600; color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sh-cap-reply { margin-top: 26px; font-size: 14.5px; line-height: 23px; color: var(--sh-ink); }
+.sh-ld-outline.sh-cap-btn { gap: 8px; margin-top: 26px; height: 46px; padding: 0 20px; font-size: 14px; }
+.sh-cap-safe { display: flex; align-items: flex-start; gap: 12px; max-width: 560px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--ld-line); font-size: 12.5px; line-height: 19px; color: var(--ld-muted); }
+.sh-cap-safe svg { flex-shrink: 0; color: #2E9BC6; }
+
+@media (max-width: 1080px) {
+  .sh-cap-grid { grid-template-columns: 320px minmax(0, 1fr); gap: 44px; }
+  .sh-cap-facts { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 860px) {
+  .sh-cap-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .sh-cap-card { width: 100%; max-width: 440px; margin: 0 auto; }
+  .sh-cap-who h3 { font-size: 23px; }
+  .sh-cap-about { font-size: 14.5px; line-height: 23px; }
+  .sh-cap-facts li, .sh-cap-reply { font-size: 14px; }
+}

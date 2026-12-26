@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { profileRepository } from "@ahoy/database";
-import { isSupabasePublicObjectUrl, type ProfileSetupInput } from "@ahoy/shared";
+import { isSupabasePublicObjectUrl, type CaptainStoryPatch, type ProfileSetupInput } from "@ahoy/shared";
 import { env } from "../../../config/env.js";
-import { badRequest } from "../../../lib/errors.js";
+import { badRequest, notFound } from "../../../lib/errors.js";
 import { storageFileName } from "../../../lib/sanitize.js";
 import { uploadedFile } from "../../../lib/upload-check.js";
 import { saveAsWebp } from "../../../lib/webp.js";
@@ -26,6 +26,13 @@ export function isAvatarUrlInProject(avatarUrl: string, supabaseUrl: string | un
 
 export function getProfile(userId: string) {
   return profileRepository.getOwnerProfile(userId);
+}
+
+/** The captain's text and answers for guests: only the fields sent change. */
+export async function updateStory(userId: string, patch: CaptainStoryPatch) {
+  const profile = await profileRepository.updateStory(userId, patch);
+  if (!profile) throw notFound("Profil bulunamadı");
+  return profile;
 }
 
 /** Storage path of a photo in this captain's own folder, or null for any other address. */

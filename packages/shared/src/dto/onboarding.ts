@@ -173,6 +173,9 @@ export interface PublicBoatOwnerDTO {
   /** Kaptanın Ahoy'a katıldığı tarih (ISO). */
   joinedAt: string;
   badge: string | null;
+  /** Kaptanın kendini tanıttığı metin ve cevapları; yalnız tekne sayfasında gelir. */
+  story?: import("../captain-story").CaptainStory;
+  stats?: import("../captain-story").CaptainStats | null;
 }
 
 export interface SerializedBoatDTO {

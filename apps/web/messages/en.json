@@ -1251,6 +1251,56 @@
       "months": "Listing for {count, plural, one {# month} other {# months}}",
       "years": "Listing for {count, plural, one {# year} other {# years}}"
     },
+    "captain": {
+      "title": "Meet your captain",
+      "role": "Captain",
+      "new": "New to AhoyBoat",
+      "message": "Message the captain",
+      "more": "More about {name}",
+      "less": "Show less",
+      "empty": "{name} can answer your questions about the route, the times or the boat. You can send a message before you book.",
+      "safe": "For your safety, talk to the captain through AhoyBoat messages, and before you board, pay only through AhoyBoat.",
+      "stats": {
+        "reviews": "{count, plural, one {Review} other {Reviews}}",
+        "rating": "Rating",
+        "sea": "{count, plural, one {Year at sea} other {Years at sea}}",
+        "boats": "Boats",
+        "months": "{count, plural, one {Month on AhoyBoat} other {Months on AhoyBoat}}",
+        "years": "{count, plural, one {Year on AhoyBoat} other {Years on AhoyBoat}}"
+      },
+      "reply": {
+        "rate": "Response rate: {rate}%",
+        "hour": "Usually replies within an hour",
+        "hours": "Usually replies within a few hours",
+        "day": "Usually replies within a day",
+        "days": "May take a few days to reply"
+      },
+      "facts": {
+        "seaSince": "{count, plural, one {# year at sea} other {# years at sea}}",
+        "languages": "Speaks <b>{value}</b>",
+        "home": "Lives in <b>{value}</b>",
+        "favoriteBay": "Favourite bay: <b>{value}</b>",
+        "guestsAlways": "Always does for guests: <b>{value}</b>",
+        "boatLove": "Loves most about the boat: <b>{value}</b>",
+        "galley": "Best at in the galley: <b>{value}</b>",
+        "work": "Work: <b>{value}</b>",
+        "dreamRoute": "Has always wanted to sail to: <b>{value}</b>",
+        "song": "Song at sea: <b>{value}</b>",
+        "pet": "Pet: <b>{value}</b>",
+        "funFact": "Fun fact: <b>{value}</b>",
+        "bookTitle": "If life were a book, its title: <b>{value}</b>"
+      },
+      "born": {
+        "d1930": "Born in the 30s",
+        "d1940": "Born in the 40s",
+        "d1950": "Born in the 50s",
+        "d1960": "Born in the 60s",
+        "d1970": "Born in the 70s",
+        "d1980": "Born in the 80s",
+        "d1990": "Born in the 90s",
+        "d2000": "Born in the 2000s"
+      }
+    },
     "assistant": "AhoyBoat Assistant",
     "highlights": {
       "crew": "Rental with crew",

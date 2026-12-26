@@ -1,5 +1,5 @@
 import type { OwnerProfileDTO } from "@ahoy/shared";
-import { isOwnerProfileComplete, type ProfileSetupInput } from "@ahoy/shared";
+import { isOwnerProfileComplete, readCaptainStory, type CaptainStoryPatch, type ProfileSetupInput } from "@ahoy/shared";
 import type { ProfileRole } from "@ahoy/shared";
 
 export interface AuthProfile {
@@ -13,6 +13,8 @@ export interface ProfileRepository {
   upsertFromAuth(id: string, email: string | null): Promise<AuthProfile>;
   getOwnerProfile(id: string): Promise<OwnerProfileDTO | null>;
   updateOwnerProfile(id: string, input: ProfileSetupInput): Promise<OwnerProfileDTO>;
+  /** Changes only the answers sent; null when there is no such profile. */
+  updateStory(id: string, patch: CaptainStoryPatch): Promise<OwnerProfileDTO | null>;
 }
 
 export function toOwnerProfileDTO(row: {
@@ -24,6 +26,7 @@ export function toOwnerProfileDTO(row: {
   avatarUrl: string | null;
   address: string | null;
   language: string | null;
+  publicProfile: unknown;
 }): OwnerProfileDTO {
   const core = {
     fullName: row.fullName,
@@ -37,6 +40,7 @@ export function toOwnerProfileDTO(row: {
     id: row.id,
     email: row.email,
     ...core,
+    story: readCaptainStory(row.publicProfile),
     isComplete: isOwnerProfileComplete({
       fullName: core.fullName ?? "",
       phone: core.phone ?? "",

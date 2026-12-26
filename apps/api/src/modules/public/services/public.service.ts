@@ -1,3 +1,4 @@
+import { getCaptainStats, getCaptainStory } from "./captain-card.js";
 import {
   prisma,
   boatRepository,
@@ -275,7 +276,7 @@ export async function getPublicBoat(id: string, locale?: TranslationLocale) {
     readTranslatedTitles("BOAT", [id]),
   ]);
   const boat = stored ? applyToBoat(original, stored) : original;
-  const [owner, destinations, ratings] = await Promise.all([getPublicOwner(boat.ownerId), getBoatDestinations(boat.id), getBoatReviews(boat.id)]);
+  const [owner, destinations, ratings] = await Promise.all([getPublicCaptain(boat.ownerId), getBoatDestinations(boat.id), getBoatReviews(boat.id)]);
   return {
     ...toPublicBoat(boat),
     ...ratings,
@@ -320,6 +321,12 @@ async function getBoatDestinations(boatId: string) {
     console.error("boat destinations:", err);
     return [];
   }
+}
+
+/** Tekne sayfası: ilan sahibi, kendini tanıttığı metin/cevaplar ve gerçek kayıtlardan sayılan rakamlar. */
+async function getPublicCaptain(ownerId: string) {
+  const [owner, story, stats] = await Promise.all([getPublicOwner(ownerId), getCaptainStory(ownerId), getCaptainStats(ownerId)]);
+  return owner && { ...owner, story, stats };
 }
 
 /** İlan sahibinin herkese açık bilgisi — yalnızca ilk ad (soyad paylaşılmaz). */

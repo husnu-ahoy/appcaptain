@@ -59,6 +59,7 @@ import ListingGallery from './ListingGallery'
 import BookingPanel, { useBookingState, type ListingSection } from './BookingPanel'
 import CashbackNote from './CashbackNote'
 import HostAvatar from './HostAvatar'
+import MeetCaptain from './MeetCaptain'
 import MessageCaptainModal from './MessageCaptainModal'
 import AhoyAssistant from '@/components/chat/AhoyAssistant'
 import { groupAmenities, missingAmenities } from './amenityCatalog'
@@ -699,6 +700,8 @@ export default function ListingDetail({
             </div>
           </section>
         )}
+
+        {owner && <MeetCaptain owner={owner} name={hostName} joined={joined} onMessage={sample ? undefined : openMessage} />}
 
         {hasInfo && (
           <div id="bilinmesi-gerekenler">

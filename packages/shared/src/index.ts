@@ -25,6 +25,7 @@ export * from "./istanbul";
 export * from "./istanbul-offers";
 export * from "./special-days";
 export * from "./sample-listing";
+export * from "./captain-story";
 export * from "./listing-text";
 export * from "./listing-translation";
 export * from "./dto/onboarding";

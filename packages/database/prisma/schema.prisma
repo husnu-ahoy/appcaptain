@@ -295,6 +295,8 @@ model Profile {
   kycStatus    KycStatus?
   role         ProfileRole @default(OWNER)
   badge        String?
+  /// What guests read about the captain: { about, answers } (readCaptainStory in @ahoy/shared).
+  publicProfile Json?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 

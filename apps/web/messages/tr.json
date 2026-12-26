@@ -1251,6 +1251,56 @@
       "months": "{count} aydır ilan sahibi",
       "years": "{count} yıldır ilan sahibi"
     },
+    "captain": {
+      "title": "Kaptanınla tanış",
+      "role": "Kaptan",
+      "new": "AhoyBoat’a yeni katıldı",
+      "message": "Kaptana mesaj gönder",
+      "more": "{name} hakkında daha fazlası",
+      "less": "Daha az göster",
+      "empty": "Rotayı, saatleri ya da teknede merak ettiklerini {name} yanıtlar. Rezervasyondan önce mesaj gönderebilirsin.",
+      "safe": "Güvenliğin için kaptanla AhoyBoat mesajlarından konuş; tekneye binmeden önce yalnızca AhoyBoat üzerinden ödeme yap.",
+      "stats": {
+        "reviews": "{count, plural, other {Değerlendirme}}",
+        "rating": "Puan",
+        "sea": "{count, plural, other {Yıldır denizde}}",
+        "boats": "Tekne",
+        "months": "{count, plural, other {Aydır AhoyBoat’ta}}",
+        "years": "{count, plural, other {Yıldır AhoyBoat’ta}}"
+      },
+      "reply": {
+        "rate": "Yanıt oranı: %{rate}",
+        "hour": "Genellikle bir saat içinde yanıt verir",
+        "hours": "Genellikle birkaç saat içinde yanıt verir",
+        "day": "Genellikle bir gün içinde yanıt verir",
+        "days": "Yanıt vermesi birkaç gün sürebilir"
+      },
+      "facts": {
+        "seaSince": "{count} yıldır denizde",
+        "languages": "Konuştuğu diller: <b>{value}</b>",
+        "home": "Yaşadığı yer: <b>{value}</b>",
+        "favoriteBay": "En sevdiği koy: <b>{value}</b>",
+        "guestsAlways": "Misafirleri için her zaman: <b>{value}</b>",
+        "boatLove": "Teknesinin en sevdiği yanı: <b>{value}</b>",
+        "galley": "Teknede en iyi yaptığı şey: <b>{value}</b>",
+        "work": "Mesleği: <b>{value}</b>",
+        "dreamRoute": "Hep gitmek istediği yer: <b>{value}</b>",
+        "song": "Denizdeki şarkısı: <b>{value}</b>",
+        "pet": "Evcil hayvanı: <b>{value}</b>",
+        "funFact": "Az bilinen yönü: <b>{value}</b>",
+        "bookTitle": "Hayatı kitap olsa adı: <b>{value}</b>"
+      },
+      "born": {
+        "d1930": "30’lu yıllarda doğdu",
+        "d1940": "40’lı yıllarda doğdu",
+        "d1950": "50’li yıllarda doğdu",
+        "d1960": "60’lı yıllarda doğdu",
+        "d1970": "70’li yıllarda doğdu",
+        "d1980": "80’li yıllarda doğdu",
+        "d1990": "90’lı yıllarda doğdu",
+        "d2000": "2000’li yıllarda doğdu"
+      }
+    },
     "assistant": "AhoyBoat Asistan",
     "highlights": {
       "crew": "Mürettebatlı kiralama",
