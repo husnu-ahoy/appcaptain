@@ -52,6 +52,7 @@ export async function sendCaptainInvite(
       passwordHash: true,
       isVerified: true,
       suspendedAt: true,
+      deletedAt: true,
       boats: { select: { title: true, status: true }, orderBy: { createdAt: "asc" }, take: 10 },
     },
   });
@@ -61,6 +62,7 @@ export async function sendCaptainInvite(
   if (profile.passwordHash) {
     throw conflict("Kaptan hesabını zaten etkinleştirmiş; şifresini kendisi belirledi.");
   }
+  if (profile.deletedAt) throw conflict("Kaptan bu hesabı sildi. Davet gönderilemez.");
   // The admin panel's "Askıya al" sets suspendedAt (and, historically, isVerified=false).
   if (profile.suspendedAt || !profile.isVerified) throw conflict("Hesap askıda. Davet göndermeden önce askıyı kaldır.");
 
@@ -92,7 +94,7 @@ export async function sendCaptainInvite(
  */
 export async function requestAccountEmail(email: string): Promise<void> {
   const profile = await authRepository.findByEmail(email);
-  if (!profile?.email) return;
+  if (!profile?.email || profile.deletedAt) return;
   if (profile.passwordHash) {
     await passwordReset.requestPasswordReset(email);
     return;
@@ -110,12 +112,13 @@ async function loadInvited(token: string) {
   if (!data) throw inviteInvalid();
   const profile = await prisma.profile.findUnique({
     where: { id: data.profileId },
-    select: { id: true, email: true, fullName: true, role: true, passwordHash: true, isVerified: true, suspendedAt: true },
+    select: { id: true, email: true, fullName: true, role: true, passwordHash: true, isVerified: true, suspendedAt: true, deletedAt: true },
   });
   if (
     !profile ||
     profile.role !== "OWNER" ||
     profile.suspendedAt ||
+    profile.deletedAt ||
     !profile.isVerified ||
     !passwordReset.inviteMatches(data.fp, profile)
   ) {

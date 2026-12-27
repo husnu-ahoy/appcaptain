@@ -331,6 +331,12 @@ export const api = {
       `/guest-conversations/${id}/messages`,
       { method: "POST", body: { content } }
     ),
+  reportGuestConversation: (id: string, reason: import("@ahoy/shared").ConversationReportReason) =>
+    request<null>(`/guest-conversations/${id}/report`, { method: "POST", body: { reason } }),
+  blockGuestConversation: (id: string) =>
+    request<null>(`/guest-conversations/${id}/block`, { method: "POST" }),
+  unblockGuestConversation: (id: string) =>
+    request<null>(`/guest-conversations/${id}/block`, { method: "DELETE" }),
 
   // ---- Payments (booking earnings) ----
   listPayments: (query: import("@ahoy/shared").BookingPaymentListQuery = {}) => {

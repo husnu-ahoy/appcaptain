@@ -292,6 +292,9 @@ model Profile {
   isVerified   Boolean     @default(true)
   /// Set by the admin "Askıya al" action; a suspended captain cannot log in, refresh or call the API.
   suspendedAt  DateTime?
+  /// The captain closed the account in the app (account_deletions says when it is anonymised). The row
+  /// is never deleted: bookings and payments hang on it.
+  deletedAt    DateTime?
   kycStatus    KycStatus?
   role         ProfileRole @default(OWNER)
   badge        String?
@@ -310,6 +313,12 @@ model Profile {
   createdDiscounts     Discount[]          @relation("DiscountCreatedBy")
   kycDocuments         KycDocument[]
   calendarSettings     CaptainCalendarSettings?
+  deletion             AccountDeletion?
+  identities           CaptainIdentity[]
+  pushDevices          PushDevice[]
+  pushSettings         PushSettings?
+  conversationBlocks   ConversationBlock[]
+  conversationReports  ConversationReport[]
 
   @@map("profiles")
 }
@@ -862,6 +871,7 @@ model GuestConversation {
   createdAt   DateTime @default(now())
 
   messages GuestMessage[]
+  reports  ConversationReport[]
   boat     Boat?    @relation(fields: [boatId], references: [id])
   booking  Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
@@ -1685,4 +1695,103 @@ model BookingReview {
 
   @@unique([bookingId, author])
   @@map("booking_reviews")
+}
+
+/// An account its captain closed. The daily job anonymises it once `purgeAt` has passed.
+model AccountDeletion {
+  profileId         String    @id @db.Uuid
+  profile           Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  requestedAt       DateTime  @default(now())
+  purgeAt           DateTime
+  purgedAt          DateTime?
+  /// NONE (never used Apple), PENDING (to be tried again), DONE, FAILED.
+  appleStatus       String    @default("NONE")
+  /// Kept only while Apple still has to be told; of no use without our Apple key.
+  appleRefreshToken String?
+  appleAttempts     Int       @default(0)
+
+  @@index([purgedAt, purgeAt])
+  @@map("account_deletions")
+}
+
+/// A Google or Apple sign-in used for a captain account.
+model CaptainIdentity {
+  profileId   String   @db.Uuid
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  /// GOOGLE or APPLE.
+  provider    String
+  /// The user of Supabase Auth behind it.
+  authUserId  String   @db.Uuid
+  /// That user came into being with this sign-in, so it is not a customer's from the website.
+  createdHere Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@id([profileId, provider])
+  @@map("captain_identities")
+}
+
+/// A phone with the captain app; `token` is its Expo push token.
+model PushDevice {
+  token      String   @id
+  captainId  String   @db.Uuid
+  captain    Profile  @relation(fields: [captainId], references: [id], onDelete: Cascade)
+  /// ios or android.
+  platform   String
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([captainId])
+  @@map("push_devices")
+}
+
+/// Which notifications a captain wants. No row: all of them.
+model PushSettings {
+  captainId String   @id @db.Uuid
+  captain   Profile  @relation(fields: [captainId], references: [id], onDelete: Cascade)
+  bookings  Boolean  @default(true)
+  messages  Boolean  @default(true)
+  listings  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@map("push_settings")
+}
+
+/// Neither side of a blocked pair can write to the other, in any of their chats.
+model ConversationBlock {
+  captainId  String   @db.Uuid
+  captain    Profile  @relation(fields: [captainId], references: [id], onDelete: Cascade)
+  /// Lower case.
+  guestEmail String
+  /// CAPTAIN or GUEST: only that side can lift it.
+  blockedBy  String
+  createdAt  DateTime @default(now())
+
+  @@id([captainId, guestEmail, blockedBy])
+  @@map("conversation_blocks")
+}
+
+/// "Sohbeti şikayet et". `messages` is a copy of the latest messages at that moment.
+model ConversationReport {
+  id             String             @id @default(uuid())
+  conversationId String?
+  conversation   GuestConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  captainId      String             @db.Uuid
+  captain        Profile            @relation(fields: [captainId], references: [id], onDelete: Cascade)
+  guestEmail     String
+  guestName      String
+  /// CAPTAIN or GUEST.
+  reportedBy     String
+  /// SPAM, HARASSMENT, OFFENSIVE, FRAUD or OTHER.
+  reason         String
+  messages       Json
+  /// NEW or REVIEWED.
+  status         String             @default("NEW")
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime           @default(now())
+
+  @@index([status, createdAt])
+  @@index([conversationId])
+  @@index([captainId])
+  @@map("conversation_reports")
 }

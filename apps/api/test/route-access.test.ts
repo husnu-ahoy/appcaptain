@@ -29,6 +29,7 @@ const PUBLIC = new Set([
   "POST /api/v1/auth/email-check",
   "POST /api/v1/auth/login",
   "POST /api/v1/auth/google",
+  "POST /api/v1/auth/apple",
   "POST /api/v1/auth/refresh",
   "POST /api/v1/auth/logout",
   "POST /api/v1/auth/forgot-password",

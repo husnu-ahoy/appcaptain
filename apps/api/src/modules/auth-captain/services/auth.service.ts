@@ -7,9 +7,11 @@ import { conflict, HttpError } from "../../../lib/errors.js";
 import { env } from "../../../config/env.js";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { sendMail, sendMails } from "../../../lib/mail/send.js";
-import { captainAlreadyRegistered, captainPasswordChanged, captainSignupCode, captainWelcome } from "../../../lib/mail/templates/captain.js";
+import { captainAccountClosed, captainAlreadyRegistered, captainPasswordChanged, captainSignupCode, captainWelcome } from "../../../lib/mail/templates/captain.js";
 import { captainSignupForTeam } from "../../../lib/mail/templates/signups.js";
-import { googleIdentity } from "./google-identity.js";
+import { appleIdentity } from "./apple-identity.js";
+import { googleIdentity, type GoogleIdentity } from "./google-identity.js";
+import { rememberIdentity, type IdentityProvider } from "./captain-identity.js";
 import { issueSignupCode, SIGNUP_CODE_TTL_MS, verifySignupCode } from "./signup-code.service.js";
 
 function unauthorized(message: string) {
@@ -19,6 +21,17 @@ function unauthorized(message: string) {
 /** Admin "Askıya al": the same answer on sign-in, refresh and every API call (audit A-05). */
 export function accountSuspended() {
   return new HttpError(403, "Hesabınız askıya alındı. Destek ile iletişime geçin.", "ACCOUNT_SUSPENDED");
+}
+
+/** The captain closed the account: no way in, not even while its data is still there. */
+export function accountDeleted() {
+  return new HttpError(403, "Bu hesap silindi. Sorun varsa destek ile iletişime geç.", "ACCOUNT_DELETED");
+}
+
+/** Every way into an account ends here, after the proof of who is asking. */
+function assertUsable(profile: { suspendedAt: Date | null; deletedAt?: Date | null }): void {
+  if (profile.deletedAt) throw accountDeleted();
+  if (profile.suspendedAt) throw accountSuspended();
 }
 
 const ACCESS_EXPIRES = "30m";
@@ -134,7 +147,7 @@ async function issueSession(
 }
 
 /** A new account: the welcome e-mail to the captain and a note to the team. Never throws. */
-async function sendSignupMails(profile: { id: string; email: string; fullName: string | null }, viaGoogle: boolean): Promise<void> {
+async function sendSignupMails(profile: { id: string; email: string; fullName: string | null }, via: "mail" | "google" | "apple"): Promise<void> {
   await sendMails([
     {
       to: profile.email,
@@ -147,7 +160,7 @@ async function sendSignupMails(profile: { id: string; email: string; fullName: s
       replyTo: profile.email,
       tag: "captain-signup-team",
       idempotencyKey: `captain-signup-team:${profile.id}`,
-      ...captainSignupForTeam({ id: profile.id, name: profile.fullName, email: profile.email, viaGoogle }),
+      ...captainSignupForTeam({ id: profile.id, name: profile.fullName, email: profile.email, via }),
     },
   ]);
 }
@@ -157,7 +170,7 @@ async function sendSignupMails(profile: { id: string; email: string; fullName: s
  * `ip` is the caller's address (req.ip); the limits run before anything is read.
  *
  * An address that already has an account gets the same answer and a different
- * e-mail ("hesabın zaten var"), so the form never tells who is registered.
+ * e-mail ("hesabın zaten var", or that it is being deleted), so the form never tells who is registered.
  */
 export async function startSignup(input: SignupInput, ip: string): Promise<SignupCodeDTO> {
   const email = input.email.toLowerCase();
@@ -168,7 +181,9 @@ export async function startSignup(input: SignupInput, ip: string): Promise<Signu
   const { code, ticket } = issueSignupCode(email);
   const validMinutes = SIGNUP_CODE_TTL_MS / MINUTE;
   const sent = await sendMail(
-    existing
+    existing?.deletedAt
+      ? { to: email, tag: "captain-signup-closed", ...captainAccountClosed({ name: existing.fullName }) }
+      : existing
       ? { to: email, tag: "captain-signup-existing", ...captainAlreadyRegistered({ name: existing.fullName }) }
       : { to: email, tag: "captain-signup-code", ...captainSignupCode({ name: input.fullName, code, validMinutes }) }
   );
@@ -187,7 +202,7 @@ export async function verifySignup(app: FastifyInstance, input: SignupVerifyInpu
   const passwordHash = await bcrypt.hash(input.password, 10);
   const profile = await authRepository.createCaptain({ email, passwordHash, fullName: input.fullName });
   // No-op without a mail provider; never fails the signup.
-  await sendSignupMails(profile, false);
+  await sendSignupMails(profile, "mail");
   return issueSession(app, profile);
 }
 
@@ -205,7 +220,7 @@ export async function login(app: FastifyInstance, input: CaptainLoginInput, ip: 
     throw unauthorized("E-posta veya şifre hatalı");
   }
   // Only after the password matched: the state of an account is not public.
-  if (profile.suspendedAt) throw accountSuspended();
+  assertUsable(profile);
 
   await loginEmailLimiter.reset(email);
   return issueSession(app, profile, { remember: input.rememberMe === true });
@@ -227,16 +242,33 @@ const googleIpLimiter = new RateLimiter("captain-google:ip", [{ limit: 20, ms: 1
  */
 export async function googleSignIn(app: FastifyInstance, accessToken: string, ip: string) {
   await googleIpLimiter.assert(ip, LOGIN_LOCKED);
-
   const identity = await googleIdentity.verify(accessToken);
   if (!identity) throw unauthorized("Google ile giriş doğrulanamadı. Lütfen tekrar dene.");
+  return providerSignIn(app, "GOOGLE", identity, ip);
+}
 
+const appleIpLimiter = new RateLimiter("captain-apple:ip", [{ limit: 20, ms: 15 * MINUTE }]);
+
+/**
+ * "Apple ile devam et" in the phone app: the same exchange (apple-identity.ts).
+ * `fullName` comes from the app, so it only ever names a new account.
+ */
+export async function appleSignIn(app: FastifyInstance, accessToken: string, fullName: string | null, ip: string) {
+  await appleIpLimiter.assert(ip, LOGIN_LOCKED);
+  const identity = await appleIdentity.verify(accessToken);
+  if (!identity) throw unauthorized("Apple ile giriş doğrulanamadı. Lütfen tekrar dene.");
+  return providerSignIn(app, "APPLE", { ...identity, fullName: fullName ?? identity.fullName }, ip);
+}
+
+async function providerSignIn(app: FastifyInstance, provider: IdentityProvider, identity: GoogleIdentity, ip: string) {
+  const name = provider === "APPLE" ? "Apple" : "Google";
   const existing = await authRepository.findByEmail(identity.email);
   if (existing) {
     if (existing.role !== "OWNER") {
-      throw new HttpError(403, "Bu hesap Google ile giriş yapamaz. E-posta ve şifrenle giriş yap.", "GOOGLE_NOT_ALLOWED");
+      throw new HttpError(403, `Bu hesap ${name} ile giriş yapamaz. E-posta ve şifrenle giriş yap.`, `${provider}_NOT_ALLOWED`);
     }
-    if (existing.suspendedAt) throw accountSuspended();
+    assertUsable(existing);
+    await rememberIdentity(existing.id, provider, identity);
     return issueSession(app, existing, { remember: true });
   }
 
@@ -248,7 +280,8 @@ export async function googleSignIn(app: FastifyInstance, accessToken: string, ip
     passwordHash: null,
     fullName: identity.fullName,
   });
-  await sendSignupMails(profile, true);
+  await rememberIdentity(profile.id, provider, identity);
+  await sendSignupMails(profile, provider === "APPLE" ? "apple" : "google");
   return issueSession(app, profile, { remember: true });
 }
 
@@ -270,7 +303,7 @@ export async function refresh(app: FastifyInstance, refreshToken: string, ip: st
   await authRepository.revokeRefreshToken(hash);
   const profile = await authRepository.findById(row.userId);
   if (!profile) throw unauthorized("Oturum süresi doldu");
-  if (profile.suspendedAt) throw accountSuspended();
+  assertUsable(profile);
   const remember = kind !== "short";
   const cap = sessionExpiry(true, now);
   const expiresAt = kind === "legacy" && row.expiresAt > cap ? cap : row.expiresAt;

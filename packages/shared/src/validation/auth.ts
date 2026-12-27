@@ -65,6 +65,22 @@ export const captainGoogleSchema = z.object({
   accessToken: z.string().min(20).max(8192),
 });
 
+/** "Apple ile devam et": aynısı, Apple için. Apple adı yalnızca ilk girişte ve uygulamaya verir, o yüzden gövdede gelir. */
+export const captainAppleSchema = captainGoogleSchema.extend({
+  fullName: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .transform((value) => value || undefined),
+});
+
+/** "Hesabımı sil": şifresi olan hesap şifresini yeniden yazar, Apple'lı hesap Apple'ın tek kullanımlık kodunu gönderir. */
+export const accountDeletionSchema = z.object({
+  password: z.string().max(200).optional(),
+  appleAuthorizationCode: z.string().max(4096).optional(),
+});
+
 export const refreshTokenSchema = z.object({
   refreshToken: z.string().min(1),
 });

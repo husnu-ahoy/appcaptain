@@ -46,19 +46,38 @@ export function affiliateRequestReceived(opts: { ticketId: string }): RenderedEm
   });
 }
 
-/** To the Ahoy team: a boat owner opened an account in the captain panel. */
-export function captainSignupForTeam(r: { id: string; name: string | null; email: string; viaGoogle: boolean }): RenderedEmail {
+const SIGNUP_WAY = { mail: "E-posta ile", google: "Google ile", apple: "Apple ile" };
+
+/** To the Ahoy team: a boat owner opened an account in the captain panel or app. */
+export function captainSignupForTeam(r: { id: string; name: string | null; email: string; via: "mail" | "google" | "apple" }): RenderedEmail {
   return renderEmail({
     subject: `Yeni tekne sahibi kaydı: ${r.name || r.email}`,
     side: "Ekip",
     heading: "Yeni tekne sahibi kaydı",
-    paragraphs: ["Kaptan panelinde yeni bir hesap açıldı."],
+    paragraphs: ["Yeni bir kaptan hesabı açıldı."],
     details: [
       { icon: "user", label: "Ad soyad", value: r.name || "Yazılmadı" },
       { icon: "mail", label: "E-posta", value: r.email },
-      { icon: "check", label: "Kayıt yolu", value: r.viaGoogle ? "Google ile" : "E-posta ile" },
+      { icon: "check", label: "Kayıt yolu", value: SIGNUP_WAY[r.via] },
     ],
     button: { label: "Admin panelinde aç", url: adminUrl(`/users/${encodeURIComponent(r.id)}`) },
     footer: TEAM_FOOTER,
+  });
+}
+
+/** To the Ahoy team: a chat was reported. The messages stay in the panel, out of the e-mail. */
+export function conversationReportForTeam(r: { id: string; by: "CAPTAIN" | "GUEST"; reason: string }): RenderedEmail {
+  return renderEmail({
+    subject: `Sohbet şikayeti: ${r.reason} [${reference(r.id)}]`,
+    side: "Ekip",
+    heading: "Bir sohbet şikayet edildi",
+    paragraphs: ["Şikayete 24 saat içinde bakmamız gerekiyor. Mesajlar admin panelinde."],
+    details: [
+      { icon: "flag", label: "Neden", value: r.reason },
+      { icon: "user", label: "Şikayet eden", value: r.by === "CAPTAIN" ? "Kaptan" : "Misafir" },
+      { icon: "ref", label: "Kayıt no", value: reference(r.id) },
+    ],
+    button: { label: "Admin panelinde aç", url: adminUrl("/support/reports") },
+    footer: "Bu e-postayı AhoyBoat'taki sohbet şikayetleri için aldın.",
   });
 }

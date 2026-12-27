@@ -2172,6 +2172,32 @@
     "write": "Mesaj yaz",
     "send": "Gönder",
     "left": "{count} karakter kaldı",
+    "safety": {
+      "options": "Sohbet seçenekleri",
+      "report": "Sohbeti şikayet et",
+      "reportHint": "Uygunsuz bir mesaj aldıysan ekibimize bildir",
+      "reportQuestion": "Neyi bildirmek istiyorsun?",
+      "reportNote": "Sohbetin son mesajları ekibimize gider. Kaptana senin şikayet ettiğini söylemeyiz.",
+      "reasons": {
+        "SPAM": "İstenmeyen mesaj ya da reklam",
+        "HARASSMENT": "Taciz ya da tehdit",
+        "OFFENSIVE": "Hakaret ya da uygunsuz içerik",
+        "FRAUD": "Dolandırıcılık şüphesi",
+        "OTHER": "Başka bir neden"
+      },
+      "sendReport": "Şikayeti gönder",
+      "reportedTitle": "Şikayetin bize ulaştı",
+      "reportedText": "Ekibimiz sohbeti 24 saat içinde inceler. İstersen kaptanı da engelleyebilirsin.",
+      "block": "Kaptanı engelle",
+      "blockHint": "Artık birbirinize mesaj gönderemezsiniz",
+      "blockTitle": "Kaptan engellensin mi?",
+      "blockText": "Birbirinize mesaj gönderemezsiniz. Rezervasyonların etkilenmez. Engeli istediğinde kaldırabilirsin.",
+      "blockConfirm": "Engelle",
+      "unblock": "Engeli kaldır",
+      "blockedNotice": "Bu kaptanı engelledin. Yazmak için önce engeli kaldır.",
+      "cancel": "Vazgeç",
+      "error": "İşlem tamamlanamadı. Tekrar dene."
+    },
     "panel": {
       "back": "Konuşmaya dön",
       "title": "Detaylar",

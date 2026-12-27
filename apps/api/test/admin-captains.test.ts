@@ -187,6 +187,7 @@ beforeEach(() => {
     const found = where.id ? profiles.get(where.id) ?? null : where.email ? byEmail(where.email) : null;
     return found ? pick(found, select) : null;
   };
+  profile.count = async () => 0;
   profile.create = async (args: never) => {
     const { data, select } = args as { data: Partial<FakeProfile>; select?: Record<string, unknown> };
     if (data.email && byEmail(data.email)) throw new Error("unexpected duplicate");

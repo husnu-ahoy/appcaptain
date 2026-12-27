@@ -11,6 +11,7 @@ import {
 } from "@ahoy/shared";
 import { useInboxPulse } from "@ahoy/ui/inbox-pulse";
 import { AppShell } from "../../components/layout/AppShell";
+import { ConversationSafety } from "../../components/ConversationSafety";
 import {
   Alert,
   Button,
@@ -64,6 +65,7 @@ function MessagesContent() {
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const streamRef = useRef<HTMLDivElement>(null);
@@ -128,6 +130,7 @@ function MessagesContent() {
     selectedRef.current = conv;
     nearBottom.current = true;
     setSelected(conv);
+    setSendError(null);
     setShowChat(true);
     setConversations((cs) =>
       cs.map((c) => (c.id === conv.id ? { ...c, unreadCount: 0 } : c))
@@ -145,6 +148,7 @@ function MessagesContent() {
     const content = input.trim();
     if (!selected || !content) return;
     setSending(true);
+    setSendError(null);
     setInput("");
     const temp: GuestMessageDTO = {
       id: `temp-${Date.now()}`,
@@ -174,9 +178,10 @@ function MessagesContent() {
             : c
         )
       );
-    } catch {
+    } catch (err) {
       setMessages((m) => m.filter((msg) => msg.id !== temp.id));
       setInput(content);
+      setSendError(err instanceof ApiError ? err.message : "Mesaj gönderilemedi. Tekrar dene.");
     } finally {
       setSending(false);
     }
@@ -279,6 +284,13 @@ function MessagesContent() {
                   </p>
                 ) : null}
               </div>
+              <ConversationSafety
+                key={selected.id}
+                conversationId={selected.id}
+                guestName={selected.guestName}
+                blocked={selected.blockedByMe}
+                onChanged={fetchConversations}
+              />
             </div>
 
             {selected.booking && (
@@ -328,34 +340,47 @@ function MessagesContent() {
             </div>
 
             <div className="cp-msg-foot">
-              <div className="cp-msg-compose">
-                <div className="cp-msg-compose-field">
-                  <textarea
-                    rows={1}
-                    placeholder="Mesaj yaz..."
-                    value={input}
-                    onChange={(e) => {
-                      setInput(e.target.value);
-                      e.target.style.height = "auto";
-                      e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        void send();
-                      }
-                    }}
-                  />
-                </div>
-                <Button
-                  variant="primary"
-                  size="icon"
-                  icon="arrow-right"
-                  onClick={() => void send()}
-                  disabled={!input.trim() || sending}
-                  aria-label="Gönder"
-                />
-              </div>
+              {selected.blockedByMe ? (
+                <p className="cp-msg-blocked">
+                  Bu misafiri engelledin. Yazmak için üstteki menüden engeli kaldır.
+                </p>
+              ) : (
+                <>
+                  {sendError && (
+                    <p className="cp-error" role="alert">
+                      {sendError}
+                    </p>
+                  )}
+                  <div className="cp-msg-compose">
+                    <div className="cp-msg-compose-field">
+                      <textarea
+                        rows={1}
+                        placeholder="Mesaj yaz..."
+                        value={input}
+                        onChange={(e) => {
+                          setInput(e.target.value);
+                          e.target.style.height = "auto";
+                          e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            void send();
+                          }
+                        }}
+                      />
+                    </div>
+                    <Button
+                      variant="primary"
+                      size="icon"
+                      icon="arrow-right"
+                      onClick={() => void send()}
+                      disabled={!input.trim() || sending}
+                      aria-label="Gönder"
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </>
         )}

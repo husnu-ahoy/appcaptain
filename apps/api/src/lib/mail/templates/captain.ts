@@ -1,6 +1,6 @@
 import { renderEmail, type RenderedEmail } from "../layout.js";
 import { captainUrl } from "../links.js";
-import { hello } from "./format.js";
+import { day, hello } from "./format.js";
 
 export function captainPasswordReset(opts: { name: string | null; url: string; validMinutes: number }): RenderedEmail {
   return renderEmail({
@@ -84,6 +84,44 @@ export function captainAlreadyRegistered(opts: { name: string | null }): Rendere
     secondary: { label: "Şifremi unuttum", url: captainUrl("/sifremi-unuttum") },
     notes: ["Bu isteği sen yapmadıysan bu e-postayı yok say; hesabında bir değişiklik olmaz."],
     footer: "Bu e-postayı bu adresle AhoyBoat kaptan kaydı denendiği için aldın.",
+  });
+}
+
+/** Someone tried to sign up with the address of an account whose deletion is under way. */
+export function captainAccountClosed(opts: { name: string | null }): RenderedEmail {
+  return renderEmail({
+    subject: "Bu adresteki hesap siliniyor – AhoyBoat Kaptan",
+    preheader: "Silme işlemi bitince bu adresle yeniden kayıt olabilirsin.",
+    side: "Kaptan",
+    heading: "Bu adresteki hesap siliniyor",
+    greeting: hello(opts.name, "kaptan"),
+    paragraphs: [
+      "Bu e-posta adresiyle yeniden kayıt olunmak istendi. Bu adresteki kaptan hesabı silinme sürecinde olduğu için şimdilik yeni hesap açılamıyor.",
+      "Silme işlemi bitince aynı adresle yeniden kayıt olabilirsin. Yardıma ihtiyacın olursa bu e-postayı yanıtla.",
+    ],
+    notes: ["Bu isteği sen yapmadıysan bu e-postayı yok say; bir değişiklik olmaz."],
+    footer: "Bu e-postayı bu adresle AhoyBoat kaptan kaydı denendiği için aldın.",
+  });
+}
+
+/** Sent when the captain closes their account. */
+export function captainDeletionConfirmed(opts: { name: string | null; purgeAt: Date; appleLinked: boolean }): RenderedEmail {
+  return renderEmail({
+    subject: "Hesabın kapatıldı – AhoyBoat Kaptan",
+    preheader: `Bilgilerin ${day(opts.purgeAt)} tarihinde silinecek.`,
+    side: "Kaptan",
+    heading: "Hesabın kapatıldı",
+    greeting: hello(opts.name, "kaptan"),
+    paragraphs: [
+      "İsteğin üzerine kaptan hesabını kapattık. İlanların yayından kalktı ve tüm cihazlardaki oturumların kapandı.",
+      "Adın, iletişim bilgilerin, fotoğrafların ve belgelerin aşağıdaki tarihte silinir. Geçmiş rezervasyon ve ödeme kayıtları yasal süre boyunca saklanır.",
+    ],
+    details: [{ icon: "date", label: "Silinme tarihi", value: day(opts.purgeAt) }],
+    notes: [
+      "Bu isteği sen yapmadıysan silinme tarihinden önce bu e-postayı yanıtla.",
+      ...(opts.appleLinked ? ["Apple ile giriş iznini iPhone'unda Ayarlar > adın > Apple ile Giriş Yap bölümünden de kaldırabilirsin."] : []),
+    ],
+    footer: "Bu e-postayı kaptan hesabını sildiğin için aldın.",
   });
 }
 

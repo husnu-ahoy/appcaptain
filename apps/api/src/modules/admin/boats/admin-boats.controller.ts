@@ -3,11 +3,13 @@ import { z } from "zod";
 import { prisma } from "@ahoy/database";
 import { istanbulDocumentLabel, readBoatMarket } from "@ahoy/shared";
 import { createAuditLog } from "../audit.js";
+import { ownerDeleted } from "../deleted-owner.js";
 import { badRequest, HttpError, notFound } from "../../../lib/errors.js";
 import { DOCUMENTS_BUCKET, getSupabaseAdmin, PHOTOS_BUCKET } from "../../../lib/supabase.js";
 import * as onboarding from "../../boat-onboarding/services/onboarding.service.js";
 import { boatFolder, isOwnedStoragePath } from "../../boat-onboarding/storage-paths.js";
 import { sendBoatRejectionEmail, sendBoatApprovalEmail } from "../../../lib/email.js";
+import { pushListing } from "../../push/push.service.js";
 import { translateApproved, translateChanged } from "../../translations/translation.service.js";
 import { dayRange, pageParams } from "../../../lib/query.js";
 
@@ -60,12 +62,14 @@ async function changeBoatStatus(
   const boat = await prisma.boat.findUnique({
     where: { id: boatId },
     include: {
-      owner: { select: { email: true, fullName: true } },
+      owner: { select: { email: true, fullName: true, deletedAt: true } },
       photos: { select: { publicUrl: true }, orderBy: [{ isCover: "desc" }, { sortOrder: "asc" }], take: 1 },
     },
   });
   if (!boat) throw notFound("İlan bulunamadı");
   if (status === "REJECTED" && !rejectionReason) throw badRequest("Reddetme sebebini yaz; kaptana e-postayla gönderilir.");
+
+  if (status === "ACTIVE" && boat.owner.deletedAt) throw ownerDeleted();
 
   const unfinished = boat.status === "DRAFT" || boat.status === "REJECTED";
   if (status === "ACTIVE" && unfinished) {
@@ -98,6 +102,9 @@ async function changeBoatStatus(
   } else if (boat.owner.email && status === "ACTIVE" && boat.status !== "ACTIVE") {
     emailSent = await sendBoatApprovalEmail({ to: boat.owner.email, boatTitle, boatId, photoUrl });
   }
+
+  if (status === "REJECTED") pushListing(boat, "rejected");
+  else if (status === "ACTIVE" && boat.status !== "ACTIVE") pushListing(boat, "approved");
 
   await createAuditLog({
     ...actor,

@@ -23,7 +23,7 @@ type Recipient = { email: string; name: string | null; id: string };
 async function resolveRecipients(targetGroup: string, userIds?: string[]): Promise<Recipient[]> {
   if (userIds && userIds.length > 0) {
     const profiles = await prisma.profile.findMany({
-      where: { id: { in: userIds }, email: { not: null } },
+      where: { id: { in: userIds }, email: { not: null }, deletedAt: null },
       select: { id: true, email: true, fullName: true },
     });
     return profiles.filter((p) => p.email).map((p) => ({ email: p.email!, name: p.fullName, id: p.id }));
@@ -32,7 +32,7 @@ async function resolveRecipients(targetGroup: string, userIds?: string[]): Promi
   switch (targetGroup) {
     case "ALL": {
       const [profiles, users] = await Promise.all([
-        prisma.profile.findMany({ where: { email: { not: null }, suspendedAt: null }, select: { id: true, email: true, fullName: true } }),
+        prisma.profile.findMany({ where: { email: { not: null }, suspendedAt: null, deletedAt: null }, select: { id: true, email: true, fullName: true } }),
         prisma.user.findMany({ where: { isSuspended: false }, select: { id: true, email: true, name: true } }),
       ]);
       const profileRecipients = profiles.filter((p) => p.email).map((p) => ({ email: p.email!, name: p.fullName, id: p.id }));
@@ -43,14 +43,14 @@ async function resolveRecipients(targetGroup: string, userIds?: string[]): Promi
     }
     case "OWNER": {
       const profiles = await prisma.profile.findMany({
-        where: { role: "OWNER", email: { not: null }, suspendedAt: null },
+        where: { role: "OWNER", email: { not: null }, suspendedAt: null, deletedAt: null },
         select: { id: true, email: true, fullName: true },
       });
       return profiles.filter((p) => p.email).map((p) => ({ email: p.email!, name: p.fullName, id: p.id }));
     }
     case "CAPTAIN": {
       const profiles = await prisma.profile.findMany({
-        where: { email: { not: null }, suspendedAt: null },
+        where: { email: { not: null }, suspendedAt: null, deletedAt: null },
         select: { id: true, email: true, fullName: true },
       });
       return profiles.filter((p) => p.email).map((p) => ({ email: p.email!, name: p.fullName, id: p.id }));

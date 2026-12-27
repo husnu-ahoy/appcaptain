@@ -114,7 +114,7 @@ function read(purpose: TokenPurpose, token: unknown, now: number): { profileId: 
 /** Sends the link when a captain with a password has this e-mail; silent otherwise (no account probing). */
 export async function requestPasswordReset(email: string): Promise<void> {
   const profile = await authRepository.findByEmail(email);
-  if (!profile?.passwordHash || !profile.email) return;
+  if (!profile?.passwordHash || !profile.email || profile.deletedAt) return;
   const token = issueResetToken({ id: profile.id, passwordHash: profile.passwordHash });
   await sendMail({
     to: profile.email,
@@ -131,7 +131,7 @@ export async function resetPassword(token: string, password: string): Promise<vo
   const data = readResetToken(token);
   if (!data) throw invalid();
   const profile = await authRepository.findById(data.profileId);
-  if (!profile?.passwordHash || fingerprint(profile.passwordHash) !== data.fp) throw invalid();
+  if (!profile?.passwordHash || profile.deletedAt || fingerprint(profile.passwordHash) !== data.fp) throw invalid();
 
   const passwordHash = await bcrypt.hash(password, 10);
   // Compare-and-set: only if the hash is still the one the link was made for.

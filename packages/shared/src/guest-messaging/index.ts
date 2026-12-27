@@ -28,7 +28,26 @@ export interface GuestConversationDTO {
   createdAt: string;
   boat: { id: string; name: string } | null;
   booking: GuestConversationBookingRef | null;
+  /** The reader blocked the other side. Whether the other side blocked the reader is never told. */
+  blockedByMe: boolean;
 }
+
+/** Who acts in a chat: reports and blocks work the same way for both. */
+export type ConversationSide = "CAPTAIN" | "GUEST";
+
+export const CONVERSATION_REPORT_REASONS = ["SPAM", "HARASSMENT", "OFFENSIVE", "FRAUD", "OTHER"] as const;
+export type ConversationReportReason = (typeof CONVERSATION_REPORT_REASONS)[number];
+
+/** For the team (admin panel, e-mail); the apps have their own texts. */
+export const CONVERSATION_REPORT_LABELS: Record<ConversationReportReason, string> = {
+  SPAM: "İstenmeyen mesaj ya da reklam",
+  HARASSMENT: "Taciz ya da tehdit",
+  OFFENSIVE: "Hakaret ya da uygunsuz içerik",
+  FRAUD: "Dolandırıcılık şüphesi",
+  OTHER: "Başka bir neden",
+};
+
+export const conversationReportSchema = z.object({ reason: z.enum(CONVERSATION_REPORT_REASONS) });
 
 /** A conversation as the captain sees it. */
 export interface CaptainGuestConversationDTO extends Omit<GuestConversationDTO, "guestEmail"> {

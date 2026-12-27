@@ -1,8 +1,9 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { conversationForCaptain, sendGuestMessageSchema } from "@ahoy/shared";
+import { conversationForCaptain, conversationReportSchema, sendGuestMessageSchema } from "@ahoy/shared";
 import { prisma } from "@ahoy/database";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { parseDetailed } from "../../../lib/validate.js";
+import * as safety from "../services/conversation-safety.service.js";
 import * as service from "../services/guest-messaging.service.js";
 import { cleanContent } from "../services/customer-messaging.service.js";
 
@@ -80,5 +81,21 @@ export async function guestMessagingRoutes(app: FastifyInstance) {
       await captainName(req)
     );
     return reply.code(201).send({ message });
+  });
+
+  app.post("/guest-conversations/:id/report", async (req, reply) => {
+    const { reason } = parseDetailed(conversationReportSchema, req.body);
+    await safety.report(await service.getConversation(idParam(req), req.authUser!.id), "CAPTAIN", reason);
+    return reply.code(204).send();
+  });
+
+  app.post("/guest-conversations/:id/block", async (req, reply) => {
+    await safety.block(await service.getConversation(idParam(req), req.authUser!.id), "CAPTAIN");
+    return reply.code(204).send();
+  });
+
+  app.delete("/guest-conversations/:id/block", async (req, reply) => {
+    await safety.unblock(await service.getConversation(idParam(req), req.authUser!.id), "CAPTAIN");
+    return reply.code(204).send();
   });
 }

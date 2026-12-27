@@ -8,6 +8,8 @@ export interface CaptainAuthProfile {
   passwordHash: string | null;
   /** Set by the admin "Askıya al" action: a suspended captain cannot sign in, refresh or call the API. */
   suspendedAt: Date | null;
+  /** The captain closed the account in the app: it is over, whatever the credentials say. */
+  deletedAt?: Date | null;
 }
 
 export interface AuthRepository {

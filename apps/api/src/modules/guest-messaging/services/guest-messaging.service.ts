@@ -2,6 +2,7 @@ import { GuestSenderType } from "@ahoy/shared";
 import { guestConversationRepository } from "@ahoy/database";
 import { notFound } from "../../../lib/errors.js";
 import { notifyCaptainMessage } from "../../../lib/mail/notify.js";
+import { assertNotBlocked } from "./conversation-safety.service.js";
 import { cleanContent } from "./customer-messaging.service.js";
 
 export function listConversations(captainId: string) {
@@ -42,7 +43,7 @@ export async function sendCaptainMessage(
   senderName: string
 ) {
   const clean = cleanContent(content);
-  await loadOwned(id, captainId);
+  await assertNotBlocked(await loadOwned(id, captainId));
   const message = await guestConversationRepository.createMessage({
     conversationId: id,
     senderType: GuestSenderType.CAPTAIN,

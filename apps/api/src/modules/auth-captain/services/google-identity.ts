@@ -5,6 +5,9 @@ import { getSupabaseAdmin } from "../../../lib/supabase.js";
 export interface GoogleIdentity {
   email: string;
   fullName: string | null;
+  /** The Supabase Auth user behind the sign-in, and when it came into being. */
+  authUserId?: string;
+  authCreatedAt?: string;
 }
 
 const text = (value: unknown, max: number): string | null =>
@@ -38,7 +41,12 @@ async function verify(accessToken: string): Promise<GoogleIdentity | null> {
     if (!google) return null;
 
     const info = (google.identity_data ?? {}) as Record<string, unknown>;
-    return { email, fullName: text(info.full_name, 120) ?? text(info.name, 120) };
+    return {
+      email,
+      fullName: text(info.full_name, 120) ?? text(info.name, 120),
+      authUserId: user.id,
+      authCreatedAt: user.created_at,
+    };
   } catch {
     return null;
   }

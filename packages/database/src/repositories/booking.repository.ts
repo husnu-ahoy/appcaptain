@@ -130,7 +130,8 @@ export type BookingRange = { startDate: Date; endDate: Date; startTime: string |
 
 export type CreateBookingResult =
   | { ok: true; booking: BookingDTO }
-  | { ok: false; conflict: BookingRange };
+  /** null: the listing was taken down in the meantime. */
+  | { ok: false; conflict: BookingRange | null };
 
 export type ApproveBookingResult =
   | { ok: true; booking: BookingDTO }

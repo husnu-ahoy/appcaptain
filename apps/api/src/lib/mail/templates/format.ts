@@ -14,8 +14,11 @@ const DAY = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", ye
 const SHORT_DAY = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" });
 // A deadline is a real moment, so it is shown on the Turkish clock.
 const MOMENT = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
+const TURKISH_DAY = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
 /** "16 Ocak 14:30" */
 export const deadline = (d: Date): string => MOMENT.format(d);
+/** "26 Ocak 2027": the Turkish calendar day of a real moment. */
+export const day = (d: Date): string => TURKISH_DAY.format(d);
 const AMOUNT = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
 const sameDay = (a: Date, b: Date) => a.toISOString().slice(0, 10) === b.toISOString().slice(0, 10);

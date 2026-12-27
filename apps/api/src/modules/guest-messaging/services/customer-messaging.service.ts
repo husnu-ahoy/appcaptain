@@ -3,12 +3,15 @@ import { guestConversationRepository, prisma } from "@ahoy/database";
 import type { CustomerUser } from "../../../plugins/customer-auth.js";
 import { badRequest, HttpError, notFound } from "../../../lib/errors.js";
 import { notifyGuestMessage } from "../../../lib/mail/notify.js";
+import { assertAcceptable } from "../../../lib/objectionable.js";
 import { sanitizeMessageBody } from "../../../lib/sanitize.js";
+import { assertNotBlocked } from "./conversation-safety.service.js";
 
-/** Tags stripped; a message that was nothing but markup is refused. */
+/** Tags stripped; a message that was nothing but markup, or is abusive, is refused. */
 export function cleanContent(content: string): string {
   const clean = sanitizeMessageBody(content);
   if (!clean) throw badRequest("Mesaj boş olamaz");
+  assertAcceptable(clean);
   return clean;
 }
 
@@ -30,7 +33,7 @@ export function pulse(customer: CustomerUser) {
   return guestConversationRepository.pulseForGuest(requireEmail(customer));
 }
 
-async function loadOwned(id: string, customer: CustomerUser) {
+export async function loadOwned(id: string, customer: CustomerUser) {
   const conversation = await guestConversationRepository.getByIdForGuest(id, requireEmail(customer));
   if (!conversation) throw notFound("Konuşma bulunamadı");
   return conversation;
@@ -44,7 +47,7 @@ export async function getThread(id: string, customer: CustomerUser) {
 
 export async function sendMessage(id: string, customer: CustomerUser, content: string) {
   const clean = cleanContent(content);
-  await loadOwned(id, customer);
+  await assertNotBlocked(await loadOwned(id, customer));
   const message = await guestConversationRepository.createMessage({
     conversationId: id,
     senderType: GuestSenderType.GUEST,
@@ -67,6 +70,8 @@ export async function startInquiry(boatId: string, customer: CustomerUser, conte
   if (isSampleListing(boat.structuredRules)) {
     throw new HttpError(400, "Bu bir örnek ilan; mesaj kabul etmez.", "SAMPLE_LISTING");
   }
+
+  await assertNotBlocked({ captainId: boat.ownerId, guestEmail: email, blockedByMe: false });
 
   const conversation = await guestConversationRepository.getOrCreateForInquiry({
     boatId,

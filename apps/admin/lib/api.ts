@@ -5,6 +5,8 @@ import {
   type BoatBrandDTO,
   type BoatModelDTO,
   type BrandModelRequestDTO,
+  type ConversationReportReason,
+  type ConversationSide,
   type CreateBrandModelRequestInput,
   type CreateDiscountInput,
   type DiscountDTO,
@@ -75,6 +77,19 @@ export async function request<T>(
 export type TranslatedType = "boats" | "experiences";
 export type SubscriberSource = "newsletter" | "app";
 export type SignupType = "owner" | "affiliate";
+/** Şikayet edilen bir sohbet ve şikayet anındaki son mesajları. */
+export interface ConversationReportRow {
+  id: string;
+  reportedBy: ConversationSide;
+  reason: ConversationReportReason;
+  status: "NEW" | "REVIEWED";
+  guestName: string;
+  guestEmail: string;
+  messages: { senderType: string; senderName: string; content: string; createdAt: string }[];
+  reviewedAt: string | null;
+  createdAt: string;
+  captain: { id: string; fullName: string | null; email: string | null };
+}
 export interface OwnerSignup {
   type: "owner";
   id: string;
@@ -841,6 +856,18 @@ export const api = {
       `/admin/support/tickets/admin-create`,
       { method: "POST", body }
     ),
+  listConversationReports: (query: { status?: string; page?: number; limit?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (query.status) params.set("status", query.status);
+    if (query.page) params.set("page", String(query.page));
+    if (query.limit) params.set("limit", String(query.limit));
+    const qs = params.toString();
+    return request<{ items: ConversationReportRow[]; total: number; page: number; limit: number }>(
+      `/admin/reports/conversations${qs ? `?${qs}` : ""}`
+    );
+  },
+  setConversationReportStatus: (id: string, status: ConversationReportRow["status"]) =>
+    request<{ id: string; status: string }>(`/admin/reports/conversations/${id}`, { method: "PATCH", body: { status } }),
   listTemplates: (category?: string) => {
     const qs = category ? `?category=${encodeURIComponent(category)}` : "";
     return request<{

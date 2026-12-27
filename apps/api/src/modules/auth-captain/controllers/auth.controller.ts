@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { captainGoogleSchema, captainLoginSchema, logoutSchema, captainSignupSchema, captainSignupVerifySchema, passwordSchema } from "@ahoy/shared";
+import { captainAppleSchema, captainGoogleSchema, captainLoginSchema, logoutSchema, captainSignupSchema, captainSignupVerifySchema, passwordSchema } from "@ahoy/shared";
 import { z } from "zod";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import * as captainInvite from "../services/captain-invite.service.js";
@@ -123,6 +123,13 @@ export async function captainAuthRoutes(app: FastifyInstance) {
   app.post("/auth/google", async (req, reply) => {
     const { accessToken } = parseDetailed(captainGoogleSchema, req.body);
     const session = await withRetryAfter(reply, service.googleSignIn(app, accessToken, req.ip));
+    return sessionResponse(reply, session);
+  });
+
+  // "Apple ile devam et" (phone app): the same with Apple.
+  app.post("/auth/apple", async (req, reply) => {
+    const { accessToken, fullName } = parseDetailed(captainAppleSchema, req.body);
+    const session = await withRetryAfter(reply, service.appleSignIn(app, accessToken, fullName ?? null, req.ip));
     return sessionResponse(reply, session);
   });
 
