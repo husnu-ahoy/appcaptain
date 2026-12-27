@@ -142,7 +142,7 @@ describe("sending through Resend", () => {
     assert.equal(mail!.headers.authorization, "Bearer re_test_key_not_real");
     assert.equal(mail!.headers["idempotency-key"], "k-1");
     assert.equal(mail!.body.from, "AhoyBoat <noreply@ahoyboat.com>");
-    assert.equal(mail!.body.reply_to, "destek@ahoyboat.com");
+    assert.equal(mail!.body.reply_to, "husnu@ahoyboat.com");
     assert.deepEqual(mail!.body.tags, [{ name: "category", value: "test" }]);
     assert.deepEqual(mail!.body.to, ["ayse@example.com"]);
   });

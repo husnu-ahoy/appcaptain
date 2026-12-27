@@ -130,7 +130,7 @@ export default function CookiesPage() {
       <Section title="İletişim">
         <p>
           Çerez uygulamalarımız hakkında sorularınız için:{" "}
-          <Link href="mailto:destek@ahoyboat.com">destek@ahoyboat.com</Link>
+          <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link>
         </p>
       </Section>
     </article>

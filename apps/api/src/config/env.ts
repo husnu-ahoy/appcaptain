@@ -121,7 +121,7 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((value) => value?.trim() || undefined),
-  MAIL_REPLY_TO: z.string().default("destek@ahoyboat.com"),
+  MAIL_REPLY_TO: z.string().default("husnu@ahoyboat.com"),
   /**
    * Public web address for links in e-mails (default: the first WEB_ORIGIN). Empty = unset.
    * A value that is not an http(s) URL is ignored and logged at startup: a typo in this

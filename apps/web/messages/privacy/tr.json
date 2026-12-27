@@ -6,7 +6,7 @@
       "p": "Bu metin, <strong>AhoyBoat</strong> (“biz”) tarafından işletilen www.ahoyboat.com sitesi, Kaptan Paneli ve bunlara bağlı hizmetler (birlikte “Platform”) üzerinden kişisel verilerinin nasıl toplandığını, kullanıldığını, paylaşıldığını ve korunduğunu açıklar. Aynı zamanda 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamındaki aydınlatma metnimizdir ve Avrupa Birliği’nde bulunan kullanıcılar için GDPR’ye göre hazırlanmıştır."
     },
     {
-      "p": "AhoyBoat, Türkiye kıyılarında tekne kiralamak ya da deniz deneyimi satın almak isteyen misafirler ile kaptanları ve tekne işletmelerini buluşturan bir pazar yeridir. Veri sorumlusu AhoyBoat’tur; bize <mail>destek@ahoyboat.com</mail> adresinden ulaşabilirsin."
+      "p": "AhoyBoat, Türkiye kıyılarında tekne kiralamak ya da deniz deneyimi satın almak isteyen misafirler ile kaptanları ve tekne işletmelerini buluşturan bir pazar yeridir. Veri sorumlusu AhoyBoat’tur; bize <mail>husnu@ahoyboat.com</mail> adresinden ulaşabilirsin."
     },
     {
       "id": "toplanan-veriler",
@@ -107,7 +107,7 @@
         "<strong>Hizmet sağlayıcılarımız</strong> (veri işleyen sıfatıyla, bizim talimatımızla ve sözleşmeyle bağlı olarak):<ul><li>Supabase — kimlik doğrulama, veritabanı ve dosya depolama</li><li>Vercel — web sitesinin ve uygulama sunucularının barındırılması</li><li>Resend — rezervasyon, mesaj ve hesap e-postalarının gönderilmesi ve e-posta yanıtlarının alınması</li><li>iyzico ve benzeri lisanslı ödeme kuruluşları — ödemelerin alınması ve kaptanlara aktarılması</li><li>Google — Google ile giriş, Google Haritalar ve Google Takvim davetleri</li><li>Cloudflare — Turnstile bot koruması</li><li>Anthropic — AhoyBoat Asistan yanıtlarının, kaptanın isteğiyle tekne açıklamasının ve ilan metinlerinin çevirilerinin üretilmesi</li><li>Expo ve Apple — kaptan uygulamasında bildirimlerin iletilmesi ve Apple ile giriş</li></ul>",
         "<strong>Takvim daveti:</strong> rezervasyonun onaylandığında, sana ve kaptana takvim daveti gönderebilmek için e-posta adresini ve rezervasyon bilgilerini (tekne, yer, tarih, saat, kişi sayısı) Google Takvim hizmetiyle paylaşırız. Kaptana giden davette yalnızca adın yer alır; soyadın, telefonun ve e-posta adresin yer almaz. Google hesabına ya da takvimine erişmeyiz.",
         "<strong>Resmi makamlar:</strong> yasal bir zorunluluk, mahkeme kararı ya da yetkili kurum talebi olduğunda.",
-        "<strong>Şirket devri:</strong> AhoyBoat’un devri ya da birleşmesi halinde, bu politikaya bağlı kalınması koşuluyla."
+        "<strong>Devir:</strong> AhoyBoat’un devri ya da birleşmesi halinde, bu politikaya bağlı kalınması koşuluyla."
       ]
     },
     {
@@ -161,7 +161,7 @@
       ]
     },
     {
-      "p": "Başvurularını <mail>destek@ahoyboat.com</mail> adresine, hesabına kayıtlı e-posta adresinden gönderebilirsin. Başvurunu en geç 30 gün içinde ücretsiz olarak yanıtlarız. Hesabını ve verilerini silmek için aynı adrese “hesabımı sil” yazman yeterlidir."
+      "p": "Başvurularını <mail>husnu@ahoyboat.com</mail> adresine, hesabına kayıtlı e-posta adresinden gönderebilirsin. Başvurunu en geç 30 gün içinde ücretsiz olarak yanıtlarız. Hesabını ve verilerini silmek için aynı adrese “hesabımı sil” yazman yeterlidir."
     },
     {
       "id": "google",
@@ -199,7 +199,7 @@
       "h2": "12. İletişim"
     },
     {
-      "p": "Gizlilikle ilgili her türlü soru ve başvuru için: <mail>destek@ahoyboat.com</mail><br></br>AhoyBoat · www.ahoyboat.com"
+      "p": "Gizlilikle ilgili her türlü soru ve başvuru için: <mail>husnu@ahoyboat.com</mail><br></br>AhoyBoat · www.ahoyboat.com"
     }
   ]
 }

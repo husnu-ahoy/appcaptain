@@ -28,19 +28,17 @@ export default function KvkkPage() {
 
       <Alert variant="info" className="cp-legal-intro">
         <p>
-          6698 sayılı Kişisel Verilerin Korunması Kanunu (&quot;KVKK&quot;) uyarınca, SeaHub
-          Teknoloji A.Ş. olarak Veri Sorumlusu sıfatıyla kişisel verilerinizi aşağıda açıklanan amaç
-          ve kapsamda işlemekteyiz.
+          6698 sayılı Kişisel Verilerin Korunması Kanunu (&quot;KVKK&quot;) uyarınca, AhoyBoat
+          olarak Veri Sorumlusu sıfatıyla kişisel verilerinizi aşağıda açıklanan amaç ve kapsamda
+          işlemekteyiz.
         </p>
       </Alert>
 
       <Section title="1. Veri Sorumlusu">
         <p>
-          <strong>SeaHub Teknoloji A.Ş.</strong> (AhoyBoat)
+          <strong>AhoyBoat</strong>
           <br />
-          E-posta: <Link href="mailto:destek@ahoyboat.com">destek@ahoyboat.com</Link>
-          <br />
-          KEP: seahub@hs03.kep.tr
+          E-posta: <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link>
         </p>
       </Section>
 
@@ -99,10 +97,10 @@ export default function KvkkPage() {
 
       <Section title="4. Kişisel Verilerin Saklanma Süresi">
         <p>
-          Hesap verileri hesabın açık olduğu süre boyunca, rezervasyon ve ödeme kayıtları Vergi Usul
-          Kanunu ve Türk Ticaret Kanunu gereği <strong>10 yıl</strong> saklanır. Diğer veriler
-          işleme amacı ortadan kalktığında silinir. Ayrıntılar{" "}
-          <Link href="/yasal/gizlilik">Gizlilik Politikası</Link> metnindedir.
+          Hesap verileri hesabın açık olduğu süre boyunca, rezervasyon ve ödeme kayıtları yasal
+          yükümlülükler gereği <strong>10 yıl</strong> saklanır. Diğer veriler işleme amacı ortadan
+          kalktığında silinir. Ayrıntılar <Link href="/yasal/gizlilik">Gizlilik Politikası</Link>{" "}
+          metnindedir.
         </p>
       </Section>
 
@@ -121,7 +119,7 @@ export default function KvkkPage() {
         </ul>
         <p>
           Başvurularınızı hesabınıza kayıtlı e-posta adresinden{" "}
-          <Link href="mailto:destek@ahoyboat.com">destek@ahoyboat.com</Link> adresine
+          <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link> adresine
           gönderebilirsiniz. Başvurular en geç <strong>30 gün</strong> içinde ücretsiz yanıtlanır.
           Yanıtımızı yeterli bulmazsanız Kişisel Verileri Koruma Kurulu&apos;na şikayette
           bulunabilirsiniz.

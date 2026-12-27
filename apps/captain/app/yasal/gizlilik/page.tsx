@@ -13,8 +13,8 @@ export default function PrivacyPage() {
       <Alert variant="info" className="cp-legal-intro">
         <p>
           Bu metin partner.ahoyboat.com sitesi ve AhoyBoat Partner uygulaması için geçerlidir. Veri
-          sorumlusu SeaHub Teknoloji A.Ş. (AhoyBoat) şirketidir; bize{" "}
-          <Link href="mailto:destek@ahoyboat.com">destek@ahoyboat.com</Link> adresinden
+          sorumlusu AhoyBoat&apos;tur; bize{" "}
+          <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link> adresinden
           ulaşabilirsiniz.
         </p>
       </Alert>
@@ -157,7 +157,7 @@ export default function PrivacyPage() {
         <p>
           Hesap verileriniz hesabınız açık olduğu sürece saklanır. Hesabınızı uygulamadaki{" "}
           <strong>Menü &gt; Hesabımı sil</strong> bölümünden veya{" "}
-          <Link href="mailto:destek@ahoyboat.com">destek@ahoyboat.com</Link> adresine yazarak
+          <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link> adresine yazarak
           silebilirsiniz.
         </p>
         <ul>
@@ -205,7 +205,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           Kamera, fotoğraf ve bildirim izinlerini telefonunuzun ayarlarından kapatabilirsiniz. Diğer
-          talepleriniz için <Link href="mailto:destek@ahoyboat.com">destek@ahoyboat.com</Link>{" "}
+          talepleriniz için <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link>{" "}
           adresine yazın; en geç <strong>30 gün</strong> içinde ücretsiz yanıtlarız.
         </p>
       </Section>

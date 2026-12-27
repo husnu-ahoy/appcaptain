@@ -11,11 +11,11 @@ export default function TermsPage() {
 
       <Section title="1. Taraflar ve Kapsam">
         <p>
-          Bu Kullanım Koşulları, AhoyBoat platformunu işleten SeaHub Teknoloji A.Ş.
-          (&quot;Platform&quot;) ile platforma kayıtlı tekne sahipleri / kaptanlar
-          (&quot;Kaptan&quot;) arasındaki ilişkiyi düzenlemektedir. Koşullar partner.ahoyboat.com
-          sitesi ve AhoyBoat Partner uygulaması için geçerlidir. Platforma kayıt olarak bu koşulları
-          kabul etmiş sayılırsınız. Platformu yalnızca 18 yaşını doldurmuş kişiler kullanabilir.
+          Bu Kullanım Koşulları, AhoyBoat (&quot;Platform&quot;) ile platforma kayıtlı tekne
+          sahipleri / kaptanlar (&quot;Kaptan&quot;) arasındaki ilişkiyi düzenlemektedir. Koşullar
+          partner.ahoyboat.com sitesi ve AhoyBoat Partner uygulaması için geçerlidir. Platforma
+          kayıt olarak bu koşulları kabul etmiş sayılırsınız. Platformu yalnızca 18 yaşını doldurmuş
+          kişiler kullanabilir.
         </p>
       </Section>
 
@@ -128,7 +128,7 @@ export default function TermsPage() {
       <Section title="10. İletişim">
         <p>
           Hukuki talepler ve bildirimler için:{" "}
-          <Link href="mailto:destek@ahoyboat.com">destek@ahoyboat.com</Link>
+          <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link>
         </p>
       </Section>
     </article>

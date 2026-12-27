@@ -11,7 +11,7 @@ import { html, multiline, raw, safeHref, type SafeHtml } from "./html.js";
  * reads in full: the logo has its name as alt text, the rest an empty alt.
  */
 
-export const SUPPORT_EMAIL = "destek@ahoyboat.com";
+export const SUPPORT_EMAIL = "husnu@ahoyboat.com";
 export const SUPPORT_PHONE = "0850 433 9070";
 export const SUPPORT_WHATSAPP = "0850 433 9071";
 
