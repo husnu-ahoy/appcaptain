@@ -1253,6 +1253,7 @@
     },
     "captain": {
       "title": "Kaptanınla tanış",
+      "details": "Kaptan bilgileri",
       "role": "Kaptan",
       "new": "AhoyBoat’a yeni katıldı",
       "message": "Kaptana mesaj gönder",

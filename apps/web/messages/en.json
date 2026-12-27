@@ -1253,6 +1253,7 @@
     },
     "captain": {
       "title": "Meet your captain",
+      "details": "Captain details",
       "role": "Captain",
       "new": "New to AhoyBoat",
       "message": "Message the captain",

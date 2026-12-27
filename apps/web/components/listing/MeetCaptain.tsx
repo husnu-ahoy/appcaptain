@@ -1,12 +1,12 @@
-import { MessageCircleMore, Star } from 'lucide-react'
+import { Star } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
 import { CAPTAIN_QUESTION_ORDER, CAPTAIN_TEXT_QUESTIONS, type CaptainQuestion, type CaptainTextQuestion, type PublicBoatOwnerDTO } from '@ahoy/shared'
+import { CaptainHatArt } from '@/components/forum/ForumArt'
 import {
   Anchor,
   Balloon,
   Briefcase,
-  CaptainHat,
   ChatBubble,
   Chef,
   Compass,
@@ -15,7 +15,6 @@ import {
   Music,
   Paw,
   Sailboat,
-  ShieldCheck,
   ShipWheel,
   Smile,
   Sparkle,
@@ -42,7 +41,7 @@ const ICONS: Record<CaptainQuestion, AhoyIcon> = {
 }
 
 /** İlk bakışta görünen cevap sayısı; kalanı düğmeyle açılır. */
-const FACT_PREVIEW = 6
+const FACT_PREVIEW = 3
 
 const isText = (key: CaptainQuestion): key is CaptainTextQuestion => key in CAPTAIN_TEXT_QUESTIONS
 
@@ -54,7 +53,7 @@ interface Props {
   onMessage?: () => void
 }
 
-/** "Kaptanınla tanış": solda kaptan kartı, sağda kendini anlattığı metin ve cevapları (kaptan paneli, Misafir profilim). */
+/** "Kaptanınla tanış": solda kaptan kartı ve kısa cevapları, sağda kendini anlattığı metin (kaptan paneli, Misafir profilim). */
 export default function MeetCaptain({ owner, name, joined, onMessage }: Props) {
   const t = useTranslations('listing.captain')
   const locale = useLocale()
@@ -80,11 +79,10 @@ export default function MeetCaptain({ owner, name, joined, onMessage }: Props) {
     const value = answers[key]
     // Denizdeki yılları kartta zaten yazıyor.
     if (value == null || (key === 'seaSince' && (seaYears < 1 || numbers.some(n => n.key === 'sea')))) return []
-    const text = (chunks: ReactNode) => <b>{chunks}</b>
     if (key === 'seaSince') return [{ key, body: t('facts.seaSince', { count: seaYears }) }]
     if (key === 'bornDecade') return [{ key, body: t(`born.d${answers.bornDecade!}`) }]
-    if (key === 'languages') return [{ key, body: t.rich('facts.languages', { value: languageList(answers.languages!, INTL_LOCALE[locale]), b: text }) }]
-    return isText(key) ? [{ key, body: t.rich(`facts.${key}`, { value: String(value), b: chunks => <b lang={lang}>{chunks}</b> }) }] : []
+    if (key === 'languages') return [{ key, body: t.rich('facts.languages', { value: languageList(answers.languages!, INTL_LOCALE[locale]), b: chunks => chunks }) }]
+    return isText(key) ? [{ key, body: t.rich(`facts.${key}`, { value: String(value), b: chunks => <span lang={lang}>{chunks}</span> }) }] : []
   })
   const shown = open ? facts : facts.slice(0, FACT_PREVIEW)
   const replies = stats?.replies ?? null
@@ -98,51 +96,39 @@ export default function MeetCaptain({ owner, name, joined, onMessage }: Props) {
         {t('title')}
       </h2>
       <div className="sh-cap-grid">
-        <div className="sh-cap-card">
-          <div className="sh-cap-sea">
-            <svg viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <path d="M0 26c34 0 34-14 67-14s33 14 66 14 34-14 67-14 33 14 67 14 33-14 66-14 34 14 67 14v38H0z" fill="#BFE3F4" />
-              <path d="M0 44c25 0 25-11 50-11s25 11 50 11 25-11 50-11 25 11 50 11 25-11 50-11 25 11 50 11 25-11 50-11 25 11 50 11v20H0z" fill="#fff" />
-            </svg>
-          </div>
-          <div className="sh-cap-who">
-            <span className="sh-cap-photo">
-              <HostAvatar name={name} src={owner.avatarUrl} size={112} />
-              <span className="sh-cap-hat">
-                <CaptainHat size={24} />
+        <div className="sh-cap-side">
+          <div className={numbers.length > 0 ? 'sh-cap-card' : 'sh-cap-card is-plain'}>
+            <div className="sh-cap-who">
+              <span className="sh-cap-photo">
+                <HostAvatar name={name} src={owner.avatarUrl} size={112} />
+                <span className="sh-cap-hat">
+                  <CaptainHatArt size={26} />
+                </span>
               </span>
-            </span>
-            <h3>{name}</h3>
-            <p>{owner.badge ?? (joined ? t('role') : t('new'))}</p>
+              <h3>{name}</h3>
+              <p>{owner.badge ?? (joined ? t('role') : t('new'))}</p>
+            </div>
+            {numbers.length > 0 && (
+              <dl className="sh-cap-stats">
+                {numbers.map(n => (
+                  <div key={n.key}>
+                    <dt>{n.label}</dt>
+                    <dd>
+                      {n.value}
+                      {n.key === 'rating' && <Star size={14} strokeWidth={0} fill="currentColor" aria-hidden="true" />}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
-          {numbers.length > 0 && (
-            <dl className="sh-cap-stats">
-              {numbers.map(n => (
-                <div key={n.key}>
-                  <dt>{n.label}</dt>
-                  <dd>
-                    {n.value}
-                    {n.key === 'rating' && <Star size={15} strokeWidth={0} fill="currentColor" aria-hidden="true" />}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-
-        <div className="sh-cap-main">
-          {about && (
-            <p className="sh-cap-about" lang={lang}>
-              {about}
-            </p>
-          )}
           {facts.length > 0 && (
             <ul className="sh-cap-facts" id="kaptan-cevaplar">
               {shown.map(({ key, body }) => {
                 const Icon = ICONS[key]
                 return (
                   <li key={key}>
-                    <Icon size={24} />
+                    <Icon size={22} />
                     <span>{body}</span>
                   </li>
                 )
@@ -154,29 +140,29 @@ export default function MeetCaptain({ owner, name, joined, onMessage }: Props) {
               {open ? t('less') : t('more', { name })}
             </button>
           )}
-          {!about && facts.length === 0 && <p className="sh-cap-about">{t('empty', { name })}</p>}
+        </div>
 
-          {replies && (
-            <p className="sh-cap-reply">
-              {t('reply.rate', { rate: replies.rate })}
-              {replies.speed && (
-                <>
-                  <br />
-                  {t(`reply.${replies.speed}`)}
-                </>
-              )}
+        <div className="sh-cap-main">
+          {about ? (
+            <p className="sh-cap-about" lang={lang}>
+              {about}
             </p>
+          ) : (
+            facts.length === 0 && <p className="sh-cap-about">{t('empty', { name })}</p>
+          )}
+          {replies && (
+            <div className="sh-cap-reply">
+              <h4>{t('details')}</h4>
+              <p>{t('reply.rate', { rate: replies.rate })}</p>
+              {replies.speed && <p>{t(`reply.${replies.speed}`)}</p>}
+            </div>
           )}
           {onMessage && (
             <>
               <button type="button" className="sh-ld-outline sh-cap-btn" onClick={onMessage}>
-                <MessageCircleMore size={19} strokeWidth={1.8} aria-hidden="true" />
                 {t('message')}
               </button>
-              <p className="sh-cap-safe">
-                <ShieldCheck size={24} />
-                <span>{t('safe')}</span>
-              </p>
+              <p className="sh-cap-safe">{t('safe')}</p>
             </>
           )}
         </div>
