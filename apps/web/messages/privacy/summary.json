@@ -13,8 +13,8 @@
     "ul": [
       "<strong>Account:</strong> name, e-mail, password (stored only as a one-way hash), optional phone number and profile photo, language.",
       "<strong>Sign in with Google:</strong> your Google name, e-mail address, profile picture and account ID (the <em>openid</em>, <em>email</em> and <em>profile</em> scopes only). We never see your Google password and do not access your calendar, contacts or files.",
-      "<strong>Captain and company accounts:</strong> business name, address, boat and licence documents, bank details for payouts, identity verification documents.",
-      "<strong>Bookings and messages:</strong> name, e-mail, phone, party size, dates, chosen boat or experience, payment preference, messages exchanged with the captain, reviews.",
+      "<strong>Captain and company accounts:</strong> business name, address, boat and licence documents, bank details for payouts, identity verification documents; in the captain app, the Apple account ID for Sign in with Apple and a notification address if notifications are allowed.",
+      "<strong>Bookings and messages:</strong> name, e-mail, phone, party size, dates, chosen boat or experience, payment preference, messages exchanged with the captain, reviews; if you report a conversation, the reason, date and a copy of its messages; blocks you set.",
       "<strong>Payments:</strong> processed by licensed payment providers such as iyzico; card numbers never reach our servers. We keep amount, currency, status and the provider’s transaction reference.",
       "<strong>Newsletter, support requests, AhoyBoat Assistant chat:</strong> the e-mail or message you send. Assistant messages are sent to Anthropic to generate a reply, only use public listing data and are not stored in our database.",
       "<strong>Technical data:</strong> IP address, browser and device type, pages requested, server logs, Cloudflare Turnstile bot-protection data, Google Maps usage data when you view a map."
@@ -24,7 +24,7 @@
     "h3": "How we use it"
   },
   {
-    "p": "To create and secure your account, relay booking requests to captains and notify you of the outcome, run messaging and e-mail notifications, process payments, payouts, refunds and cashback, review captain documents, answer support requests, prevent fraud and abuse, send newsletters with your consent, and meet legal obligations. We do not use your data for automated decision-making or profiling."
+    "p": "To create and secure your account, relay booking requests to captains and notify you of the outcome, run messaging and e-mail notifications, process payments, payouts, refunds and cashback, review captain documents, answer support requests, prevent fraud and abuse (an automatic filter stops severely abusive messages, and our team may read a reported conversation), send newsletters with your consent, and meet legal obligations. We do not use your data for automated decision-making or profiling."
   },
   {
     "h3": "Legal bases"
@@ -36,7 +36,7 @@
     "h3": "Sharing"
   },
   {
-    "p": "We never sell personal data. We share booking details with the captain you book with, and use processors bound by contract: Supabase (authentication, database, storage), Vercel (hosting), Resend (e-mail), iyzico and similar licensed payment institutions, Google (Sign in with Google, Maps, Calendar invitations for approved bookings), Cloudflare (Turnstile) and Anthropic (assistant replies). Some providers are located in the EU and the US; transfers rely on data-processing agreements and standard contractual clauses. We disclose data to authorities only when legally required."
+    "p": "We never sell personal data. We share booking details with the captain you book with, and use processors bound by contract: Supabase (authentication, database, storage), Vercel (hosting), Resend (e-mail), iyzico and similar licensed payment institutions, Google (Sign in with Google, Maps, Calendar invitations for approved bookings), Cloudflare (Turnstile) Anthropic (assistant replies, boat descriptions at a captain’s request, translations of listing texts), and Expo and Apple (captain app notifications, Sign in with Apple). Some providers are located in the EU and the US; transfers rely on data-processing agreements and standard contractual clauses. We disclose data to authorities only when legally required."
   },
   {
     "h3": "Cookies"
@@ -48,7 +48,7 @@
     "h3": "Retention"
   },
   {
-    "p": "Account data while your account exists (deleted or anonymised within 30 days of deletion); booking, payment and invoice records for 10 years as required by Turkish tax and commercial law; messages and support threads for 3 years after the booking; server logs up to 90 days; newsletter addresses until you unsubscribe."
+    "p": "Account data while your account exists (deleted or anonymised within 30 days of deletion); booking, payment and invoice records for 10 years as required by Turkish tax and commercial law; messages, reports and support threads for 3 years after the booking; server logs up to 90 days; newsletter addresses until you unsubscribe."
   },
   {
     "h3": "Your rights"
@@ -66,6 +66,6 @@
     "h3": "Children, security, changes"
   },
   {
-    "p": "The platform is not directed at anyone under 18. Data is encrypted in transit; passwords are hashed; document storage is access-restricted. We will announce material changes on this page and, where appropriate, by e-mail. Last updated: 24 December 2026."
+    "p": "The platform is not directed at anyone under 18. Data is encrypted in transit; passwords are hashed; document storage is access-restricted. We will announce material changes on this page and, where appropriate, by e-mail. Last updated: 27 December 2026."
   }
 ]

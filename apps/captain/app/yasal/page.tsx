@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Callout, type IconName } from "../../components/ds";
 import { LegalTitle } from "./components";
 
-export const metadata: Metadata = { title: "Yasal — Ahoy Kaptan" };
+export const metadata: Metadata = { title: "Yasal — AhoyBoat Partner" };
 
 const CARDS: Array<{
   href: string;
@@ -14,13 +14,13 @@ const CARDS: Array<{
     href: "/yasal/kullanim-kosullari",
     icon: "scale",
     title: "Kullanım Koşulları",
-    desc: "Platform hizmetleri, kaptan yükümlülükleri, komisyon ve iptal politikası.",
+    desc: "Platform hizmetleri, kaptan yükümlülükleri, komisyon, iptal ve mesajlaşma kuralları.",
   },
   {
     href: "/yasal/gizlilik",
     icon: "lock",
     title: "Gizlilik Politikası",
-    desc: "Toplanan veriler, kullanım amaçları, saklama süreleri ve haklarınız.",
+    desc: "Toplanan veriler, paylaşım, saklama süreleri, hesap silme ve haklarınız.",
   },
   {
     href: "/yasal/kvkk",

@@ -5,7 +5,7 @@ export function LegalTitle({ title, updated }: { title: string; updated?: string
     <>
       <h1 className="cp-title">{title}</h1>
       <p className="cp-legal-updated">
-        Son güncelleme: {updated ?? "1 Temmuz 2026"}
+        Son güncelleme: {updated ?? "27 Aralık 2026"}
       </p>
     </>
   );

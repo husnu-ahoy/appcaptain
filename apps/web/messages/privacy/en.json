@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "title": "Privacy Policy",
   "blocks": [
     {
@@ -22,7 +22,8 @@
       "ul": [
         "<strong>Sign-up by email:</strong> your name, email address, password (stored only as an irreversible hash), and, if you wish, your phone number, profile photo and language preference.",
         "<strong>Sign in with Google:</strong> the name, email address and profile photo on your Google account, and the account ID that Google gives us. We never see your Google password, and we do not access your calendar, contacts or Drive. This information is used only to create your account, recognise you and show your name and photo on your profile (for details, see <google>section 8</google>).",
-        "<strong>Captain and business accounts:</strong> in addition, the business name, address, contact details, boat and document details (such as registration, insurance and licence), bank account details so that payments can be made, and documents uploaded for identity verification (KYC)."
+        "<strong>Captain and business accounts:</strong> in addition, the business name, address, contact details, boat and document details (such as registration, insurance and licence), bank account details so that payments can be made, and documents uploaded for identity verification (KYC).",
+        "<strong>Captain app (AhoyBoat Partner):</strong> for captains who sign in with Apple, the Apple account ID, the email address and, if they choose to share it, their name; for captains who allow notifications, their device’s notification address."
       ]
     },
     {
@@ -32,6 +33,7 @@
       "ul": [
         "<strong>Booking request:</strong> your name, email, phone, number of guests, the date and time you choose, the boat or experience, your preferred payment time and method, and your message to the captain.",
         "<strong>Messaging with the captain:</strong> the content, sending time and any attachments of the messages you send through the Platform or by replying to an email.",
+        "<strong>Reporting and blocking:</strong> if you report a conversation, the reason you choose, the date of the report and a copy of the messages in that conversation; if you block a captain, the fact that you did so.",
         "<strong>Reviews and ratings:</strong> the rating and review you write after a booking are published on the listing together with your name."
       ]
     },
@@ -73,6 +75,7 @@
         "To create your account, verify your identity and keep you signed in.",
         "To pass booking requests on to the captain concerned, and to tell you about approvals, declines and changes.",
         "To run messaging between guests and captains and email notifications.",
+        "To stop messages containing severe profanity, threats or harassment with an automatic filter, and to review reported conversations. When a conversation is reported, our team may read it.",
         "To take payments, transfer payments to captains, carry out refunds and cashback, and issue invoices.",
         "To review captain and boat documents and make sure that listings on the Platform can be trusted.",
         "To answer support requests and resolve disputes.",
@@ -82,7 +85,7 @@
       ]
     },
     {
-      "p": "We do not use your data for automated decision-making or profiling."
+      "p": "We do not use your data for automated decision-making or profiling. The message filter only stops the message that breaks the rules; decisions about your account are made by our team."
     },
     {
       "id": "hukuki-dayanak",
@@ -101,7 +104,7 @@
     {
       "ul": [
         "<strong>Captains and boat businesses:</strong> when you send a booking request, your name, number of guests, dates and message are shared with the captain concerned; otherwise the booking cannot be made. Your phone number and email address are passed on to the captain only once the booking is approved. Captains may use this information only to carry out the booking. Once a booking is approved, the captain’s name, phone number and email address are passed on to the guest as well; the guest may use them only for that booking.",
-        "<strong>Our service providers</strong> (as data processors, acting on our instructions and bound by contract):<ul><li>Supabase — authentication, database and file storage</li><li>Vercel — hosting of the website and application servers</li><li>Resend — sending booking, message and account emails and receiving email replies</li><li>iyzico and similar licensed payment institutions — taking payments and transferring them to captains</li><li>Google — Sign in with Google, Google Maps and Google Calendar invitations</li><li>Cloudflare — Turnstile bot protection</li><li>Anthropic — generating AhoyBoat Assistant replies</li></ul>",
+        "<strong>Our service providers</strong> (as data processors, acting on our instructions and bound by contract):<ul><li>Supabase — authentication, database and file storage</li><li>Vercel — hosting of the website and application servers</li><li>Resend — sending booking, message and account emails and receiving email replies</li><li>iyzico and similar licensed payment institutions — taking payments and transferring them to captains</li><li>Google — Sign in with Google, Google Maps and Google Calendar invitations</li><li>Cloudflare — Turnstile bot protection</li><li>Anthropic — generating AhoyBoat Assistant replies, boat descriptions at a captain’s request, and translations of listing texts</li><li>Expo and Apple — delivering notifications and Sign in with Apple in the captain app</li></ul>",
         "<strong>Calendar invitation:</strong> when your booking is approved, we share your email address and the booking details (boat, place, date, time, number of guests) with Google Calendar so that we can send you and the captain a calendar invitation. The captain’s invitation contains only your first name; your surname, phone number and email address are not included. We do not access your Google account or your calendar.",
         "<strong>Public authorities:</strong> when there is a legal obligation, a court decision or a request from an authorised body.",
         "<strong>Transfer of the company:</strong> if AhoyBoat is transferred or merged, provided that this policy continues to be followed."
@@ -135,7 +138,7 @@
       "ul": [
         "<strong>Account data:</strong> for as long as your account is open. When you delete your account, your personal data is deleted or anonymised within 30 days.",
         "<strong>Booking, payment and invoice records:</strong> 10 years, as required by the Turkish Tax Procedure Law and the Turkish Commercial Code.",
-        "<strong>Messages and support correspondence:</strong> 3 years from the end of the related booking (for possible disputes), then deleted.",
+        "<strong>Messages, reports and support correspondence:</strong> 3 years from the end of the related booking (for possible disputes), then deleted.",
         "<strong>Server logs:</strong> 90 days at most.",
         "<strong>Newsletter records:</strong> until you unsubscribe; your email address is then removed from the list."
       ]
