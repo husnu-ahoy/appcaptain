@@ -15,6 +15,7 @@ import {
   Music,
   Paw,
   Sailboat,
+  ShieldCheck,
   ShipWheel,
   Smile,
   Sparkle,
@@ -162,7 +163,10 @@ export default function MeetCaptain({ owner, name, joined, onMessage }: Props) {
               <button type="button" className="sh-ld-outline sh-cap-btn" onClick={onMessage}>
                 {t('message')}
               </button>
-              <p className="sh-cap-safe">{t('safe')}</p>
+              <p className="sh-cap-safe">
+                <ShieldCheck size={26} />
+                <span>{t('safe')}</span>
+              </p>
             </>
           )}
         </div>

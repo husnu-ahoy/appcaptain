@@ -36,7 +36,8 @@
 .sh-cap-reply h4 { margin-bottom: 8px; font-size: 16px; line-height: 22px; font-weight: 600; }
 .sh-ld-outline.sh-cap-btn { height: 46px; padding: 0 22px; font-size: 14.5px; }
 .sh-cap-main > * + .sh-ld-outline.sh-cap-btn { margin-top: 28px; }
-.sh-cap-safe { max-width: 520px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--ld-line); font-size: 12.5px; line-height: 19px; color: var(--ld-muted); }
+.sh-cap-safe { display: flex; align-items: center; gap: 14px; max-width: 520px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--ld-line); font-size: 12.5px; line-height: 19px; color: var(--ld-muted); }
+.sh-cap-safe svg { flex-shrink: 0; color: #2E9BC6; }
 
 @media (max-width: 1080px) {
   .sh-cap-grid { grid-template-columns: 320px minmax(0, 1fr); gap: 44px; }
