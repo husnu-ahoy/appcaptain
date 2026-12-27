@@ -63,10 +63,10 @@ export function CrewFieldsSection({
   onNoCrewMembersChange,
   fieldErrors,
   requiredKeys,
-  hideIncludedInPrice,
+  withCaptain,
 }: {
-  /** İstanbul ilanı "fiyata dahil mürettebat sayısı"nı sormaz. */
-  hideIncludedInPrice?: boolean;
+  /** İstanbul: sayı kaptan dahil sorulur (en az 1); "yok" kutusu ve fiyata dahil sayısı sorulmaz. */
+  withCaptain?: boolean;
   values: Record<string, string>;
   noCrewMembers?: boolean;
   onChange: (key: string, value: string) => void;
@@ -79,18 +79,21 @@ export function CrewFieldsSection({
   return (
     <section>
       <SectionTitle>Mürettebat</SectionTitle>
-      <Checkbox
-        label="Mürettebat yok / bilmiyorum"
-        checked={noCrewMembers ?? false}
-        onChange={(e) => {
-          onNoCrewMembersChange?.(e.target.checked);
-          if (e.target.checked) onChange(CREW_FIELD_KEY, "0");
-        }}
-      />
+      {withCaptain ? null : (
+        <Checkbox
+          label="Mürettebat yok / bilmiyorum"
+          checked={noCrewMembers ?? false}
+          onChange={(e) => {
+            onNoCrewMembersChange?.(e.target.checked);
+            if (e.target.checked) onChange(CREW_FIELD_KEY, "0");
+          }}
+        />
+      )}
       <div className="mt-2 divide-y divide-gray-200">
         <div data-field={CREW_FIELD_KEY}>
           <CounterRow
             label="Toplam Mürettebat Sayısı"
+            hint={withCaptain ? "Kaptan dahil. Teknede yalnız kaptan varsa 1 yaz." : undefined}
             required={requiredKeys?.has(CREW_FIELD_KEY) ?? false}
             error={crewError}
           >
@@ -110,7 +113,7 @@ export function CrewFieldsSection({
             ) : (
               <NumberStepper
                 value={values[CREW_FIELD_KEY] ?? ""}
-                min={0}
+                min={withCaptain ? 1 : 0}
                 error={!!crewError}
                 ariaLabel="Toplam Mürettebat Sayısı"
                 onChange={(v) => onChange(CREW_FIELD_KEY, v)}
@@ -118,7 +121,7 @@ export function CrewFieldsSection({
             )}
           </CounterRow>
         </div>
-        {hideIncludedInPrice ? null : (
+        {withCaptain ? null : (
         <div data-field={CREW_INCLUDED_FIELD_KEY}>
           <CounterRow
             label="Fiyata Dahil Mürettebat Sayısı"
@@ -150,7 +153,10 @@ export function FeatureFieldsGrid({
   requiredKeys,
   twoColumns,
   hideTitles,
+  wholeLength,
 }: {
+  /** Tekne boyu tam metre seçilir (İstanbul). */
+  wholeLength?: boolean;
   /** Ege ve Akdeniz ilanlarında alan çoktur: geniş ekranda iki sütun. */
   twoColumns?: boolean;
   /** Sekmede tek grup varsa grup başlığı yazılmaz (sekme adı yeter). */
@@ -192,7 +198,7 @@ export function FeatureFieldsGrid({
             const unitField = isUnitFieldKey(f.key);
             const { options, selected } = withStoredValue(
               f.key,
-              numberOptionsFor(f.key, values),
+              numberOptionsFor(f.key, values, { wholeLength }),
               values[f.key] ?? ""
             );
             blocks.push({

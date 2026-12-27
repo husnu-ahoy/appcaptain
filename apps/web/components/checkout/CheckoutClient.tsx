@@ -198,7 +198,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   const tripHours = hourly && trip.startTime && trip.endTime ? tourHours(trip.startTime, trip.endTime) : 1
   const pickedOffers = offers.filter(o => picked.includes(o.id))
   const extrasTotal = pickedOffers.reduce((sum, o) => sum + offerCost(o, trip.guests, tripHours), 0)
-  // Servis ücreti (İstanbul): yalnız var / yok bilinir, toplama girmez.
+  // Servis ücreti (İstanbul): tutarı gösterilir, toplama girmez; kaptana ayrıca ödenir.
   const serviceFee = useMemo(() => istanbulServiceFee(rulesMap), [rulesMap])
   const totalAmount = estimate ? estimate.total + extrasTotal : null
   const rules = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT, locale), [boat.structuredRules, boatT, locale])
@@ -306,10 +306,10 @@ export default function CheckoutClient({ boat, search }: Props) {
     : estimate
       ? `${estimate.unitPrice != null ? `${money(estimate.unitPrice)} × ` : ''}${durationLabel(estimate, boatT)}`
       : listingModelLabel(price.listingModelKey, boatT, price.listingModelLabel)
-  const feeRow = serviceFee ? (
+  const feeRow = serviceFee?.charged ? (
     <div>
       <dt>{t('summary.serviceFee')}</dt>
-      <dd>{t('summary.separately')}</dd>
+      <dd>{serviceFee.amount ? t('summary.separatelyFee', { fee: `${formatMoney(serviceFee.amount, 'TRY', locale)} ${t(`extras.units.${serviceFee.unit}`)}` }) : t('summary.separately')}</dd>
     </div>
   ) : null
   const nameOf = (o: IstanbulOffer) => offerName(o.name, boatT, locale, boat.offerTexts)

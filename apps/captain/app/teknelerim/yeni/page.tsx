@@ -25,26 +25,6 @@ const REGIONS: { market: BoatMarket; title: string; text: string; icon: IconName
   },
 ];
 
-/** İstanbul akışının giriş ekranı maddeleri. */
-const ISTANBUL_STEPS = [
-  {
-    title: "Tekneni ve kalkış limanını anlat",
-    text: "Tekne tipini, özelliklerini ve donanımlarını gir; misafiri aldığın limanı seç.",
-  },
-  {
-    title: "Tur düzenini ve koşullarını belirle",
-    text: "Çalışma saatlerin, en kısa tur süresi ve teknede nelerin serbest olduğu.",
-  },
-  {
-    title: "Fotoğraf, fiyat ve ekstralarla öne çık",
-    text: "Fotoğraflarını yükle, saatlik fiyatını gir; yemek menülerini, paketlerini ve ek hizmetlerini ekle.",
-  },
-  {
-    title: "Belgeleri yükle, incelemeye gönder",
-    text: "Ekibimiz ilanını kontrol eder; onaylandığında her şeyi kaptan panelinden yönetirsin.",
-  },
-];
-
 /** Ege ve Akdeniz (genel) akışının giriş ekranı maddeleri. */
 const STEPS = [
   {
@@ -73,7 +53,11 @@ function NewBoatIntro() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function start() {
+  /** İstanbul seçilince tanıtım sayfası gösterilmez, ilan adımları doğrudan açılır. */
+  const next = (chosen: BoatMarket | null) => (chosen === "istanbul" ? void start(chosen) : setStage("intro"));
+
+  async function start(chosen = market) {
+    if (creating || loading) return;
     if (profile && !profile.isComplete) {
       router.push("/profil/bilgiler");
       return;
@@ -81,7 +65,7 @@ function NewBoatIntro() {
     setCreating(true);
     setError(null);
     try {
-      const boat = await api.createBoat(market ?? undefined);
+      const boat = await api.createBoat(chosen ?? undefined);
       router.push(`/teknelerim/${boat.id}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Tekne oluşturulamadı");
@@ -114,7 +98,7 @@ function NewBoatIntro() {
                     onClick={() => setMarket(value)}
                     onDoubleClick={() => {
                       setMarket(value);
-                      setStage("intro");
+                      next(value);
                     }}
                     className="cp-boats-choice"
                   >
@@ -126,6 +110,11 @@ function NewBoatIntro() {
                 );
               })}
             </div>
+            {error ? (
+              <div className="mt-6">
+                <Alert>{error}</Alert>
+              </div>
+            ) : null}
           </div>
         </main>
       ) : (
@@ -133,7 +122,7 @@ function NewBoatIntro() {
           <div className="cp-container grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
             <div>
               <p className="cp-eyebrow">
-                Yeni tekne ilanı · {market === "istanbul" ? "İstanbul" : "Ege ve Akdeniz"}
+                Yeni tekne ilanı · Ege ve Akdeniz
               </p>
               <h1 className="cp-title">Ahoy ile tekneni hızlıca listele</h1>
               <p className="cp-lead">
@@ -148,7 +137,7 @@ function NewBoatIntro() {
             </div>
 
             <ol className="cp-boats-steps">
-              {(market === "istanbul" ? ISTANBUL_STEPS : STEPS).map((s, i) => (
+              {STEPS.map((s, i) => (
                 <li key={s.title}>
                   <span className="cp-boats-step-num">{i + 1}</span>
                   <div>
@@ -167,7 +156,7 @@ function NewBoatIntro() {
           {stage === "region" ? (
             <>
               <span />
-              <Button size="lg" onClick={() => setStage("intro")} disabled={!market}>
+              <Button size="lg" onClick={() => next(market)} loading={creating} disabled={!market || loading}>
                 Devam et
                 <Icon name="arrow-right" />
               </Button>

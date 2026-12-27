@@ -5,7 +5,9 @@ import {
   busyMinutes,
   clockOf,
   estimateRental,
+  ISTANBUL_START_CHOICES,
   istanbulEndChoices,
+  istanbulWholeHours,
   istanbulHoursAllowed,
   istanbulProfilePatchSchema,
   rentalEndsAt,
@@ -53,6 +55,9 @@ test("İstanbul boats: 07:00 at the earliest, 03:00 the next morning at the late
   }
   assert.equal(istanbulEndChoices("23:30")[0], "00:00");
   assert.equal(istanbulEndChoices("07:00").at(-1), "03:00");
+  assert.ok([...ISTANBUL_START_CHOICES, ...istanbulEndChoices("07:00"), ...istanbulEndChoices("09:30")].every((t) => t.endsWith(":00")), "on the hour");
+  assert.deepEqual([ISTANBUL_START_CHOICES[0], ISTANBUL_START_CHOICES.at(-1)], ["07:00", "23:00"]);
+  assert.deepEqual(istanbulWholeHours("09:30", "22:30"), { startTime: "10:00", endTime: "22:00" });
 });
 
 test("the hours on offer follow the captain's schedule and what is taken", () => {

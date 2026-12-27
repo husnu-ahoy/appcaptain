@@ -221,7 +221,9 @@ export interface BoatListItemDTO {
   status: BoatStatus;
   approvalType: ApprovalType;
   currentStep: OnboardingStep;
+  /** Yalnız kapak; toplam sayı `photoCount`'ta. */
   photos: BoatPhotoDTO[];
+  photoCount: number;
   boatType: BoatTypeOptionDTO | null;
   updatedAt: string | Date;
   /** Sihirbazın kaydedilmiş adımları; kartta "sıradaki adım" ve yüzde için. */

@@ -7,7 +7,12 @@ import {
   istanbulHourPriceList,
   istanbulProfilePatchSchema,
   istanbulDocumentLabel,
+  FUEL_EXCLUDED_NOTE,
+  formatFuelFee,
   istanbulServiceFee,
+  istanbulServiceFeeText,
+  parseFuelFee,
+  readFuelMode,
   serializeIstanbulProfile,
   toBoatDetailViewModel,
   type IstanbulProfile,
@@ -47,12 +52,25 @@ test("en kısa turdan kısa süreler misafire gösterilmez; genel ilanda liste b
   assert.deepEqual(istanbulHourPriceList({ ...rulesOf(profile), market: "coastal" }), []);
 });
 
-test("servis ücreti yalnız var / yok; eski tutarlı kayıt da okunur", () => {
+test("servis ücreti: tutarıyla, tutarsız eski kayıt ve hiç yok", () => {
   assert.equal(istanbulServiceFee(rulesOf({})), null);
-  assert.equal(istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: false } } })), false);
-  assert.equal(istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: true } } })), true);
-  const old = { market: "istanbul", istanbul_profile: '{"pricing":{"serviceFee":{"charged":true,"amount":250,"unit":"person"}}}' };
-  assert.equal(istanbulServiceFee(old), true);
+  assert.deepEqual(istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: false, amount: null } } })), { charged: false, amount: null, unit: "booking" });
+  // 23-27 Aralık arasında yalnız var / yok saklanıyordu.
+  const old = istanbulServiceFee({ market: "istanbul", istanbul_profile: '{"pricing":{"serviceFee":{"charged":true}}}' });
+  assert.deepEqual(old, { charged: true, amount: null, unit: "booking" });
+  assert.equal(istanbulServiceFeeText(old), null);
+  const fee = istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: true, amount: 1250, unit: "person" } } }));
+  assert.equal(istanbulServiceFeeText(fee), "₺1.250 kişi başı");
+});
+
+test("yakıt ücreti yazıldığı gibi geri okunur; serbest metin tutar sayılmaz", () => {
+  for (const [amount, unit, text] of [[1500, "hour", "Saat başı ₺1.500"], [12000, "tour", "Tur başı ₺12.000"], [900, "hour", "Saat başı ₺900"]] as const) {
+    assert.equal(formatFuelFee(amount, unit), text);
+    assert.deepEqual(parseFuelFee(text), { amount, unit });
+    assert.equal(readFuelMode(text, false), "priced");
+  }
+  assert.equal(formatFuelFee(0, "hour"), FUEL_EXCLUDED_NOTE);
+  for (const text of [FUEL_EXCLUDED_NOTE, "Saatte 40 litre", "", null]) assert.equal(parseFuelFee(text), null);
 });
 
 test("belge adları yalnız İstanbul teknelerinde değişir", () => {

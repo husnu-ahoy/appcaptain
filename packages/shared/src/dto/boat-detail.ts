@@ -7,6 +7,7 @@ import {
   istanbulDocumentLabel,
   istanbulHourPriceList,
   istanbulServiceFee,
+  istanbulServiceFeeText,
 } from "../istanbul";
 import { getAmenityLabel, getBoatTypeLabel } from "../onboarding/labels-tr";
 import {
@@ -239,7 +240,7 @@ function readPolicyLines(
     });
   }
   const fee = istanbulServiceFee(rules);
-  if (fee !== null) lines.push({ label: "Servis ücreti", value: fee ? "Var" : "Yok" });
+  if (fee !== null) lines.push({ label: "Servis ücreti", value: istanbulServiceFeeText(fee) ?? (fee.charged ? "Var" : "Yok") });
 
   for (const group of INCLUDED_FEE_FIELD_GROUPS) {
     const { mode, fee } = readIncludedFeePair(

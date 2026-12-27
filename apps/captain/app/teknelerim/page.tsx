@@ -185,7 +185,12 @@ function BoatCard({
   const cover = boat.photos?.find((p) => p.isCover)?.publicUrl ?? boat.photos?.[0]?.publicUrl;
   const isDraft = boat.status === "DRAFT";
   const market = readBoatMarket(boat.structuredRules);
-  const progress = wizardProgress({ completedSteps: boat.completedSteps ?? [], structuredRules: boat.structuredRules });
+  const progress = wizardProgress({
+    completedSteps: boat.completedSteps ?? [],
+    structuredRules: boat.structuredRules,
+    photoCount: boat.photoCount,
+    status: boat.status,
+  });
   const type = boat.boatType ? BOAT_TYPE_TR[boat.boatType.key] ?? boat.boatType.label : null;
   const href = `/teknelerim/${boat.id}`;
   const title = boat.title || "İsimsiz taslak";

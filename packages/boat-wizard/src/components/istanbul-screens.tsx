@@ -16,6 +16,7 @@ import {
   faBuildingColumns,
   faCheck,
   faChevronDown,
+  faCircleInfo,
   faClock,
   faCreditCard,
   faMoneyBillWave,
@@ -43,13 +44,15 @@ import {
   ISTANBUL_PAYMENT_METHOD_LABELS,
   ISTANBUL_PACKAGE_CONTENTS,
   ISTANBUL_PAYMENT_METHODS,
-  ISTANBUL_SHORE_LABELS,
   getIstanbulHarbour,
   istanbulCancellationText,
   istanbulOfferContent,
   ISTANBUL_START_CHOICES,
   ISTANBUL_TOUR_DAY,
   istanbulEndChoices,
+  istanbulServiceFee,
+  istanbulServiceFeeText,
+  istanbulWholeHours,
   istanbulWorkingHours,
   readIstanbulProfile,
   type IstanbulCancellationPolicy,
@@ -59,8 +62,6 @@ import {
   type IstanbulOfferKind,
   type IstanbulOfferUnit,
   type IstanbulPaymentMethod,
-  type IstanbulProfile,
-  type IstanbulShore,
 } from "@ahoy/shared";
 import { useMemo, useState, type ReactNode } from "react";
 import { api } from "../api";
@@ -201,7 +202,8 @@ const formatPrice = (price: number) => `₺${price.toLocaleString("tr-TR")}`;
 /* 1. Kalkış limanı                                                    */
 /* ------------------------------------------------------------------ */
 
-const SHORE_ORDER: IstanbulShore[] = ["bosphorus_europe", "bosphorus_asia", "golden_horn", "marmara"];
+/** Semt adına göre alfabetik (Türkçe sıralama). */
+const HARBOURS_BY_NAME = [...ISTANBUL_HARBOURS].sort((a, b) => a.name.localeCompare(b.name, "tr"));
 
 export function IstanbulPortsScreen({ boat, onSaved, goBack }: IstanbulScreenProps) {
   const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
@@ -222,30 +224,26 @@ export function IstanbulPortsScreen({ boat, onSaved, goBack }: IstanbulScreenPro
       fieldErrors={fieldErrors}
       errorSummary={errorSummary}
     >
-      {SHORE_ORDER.map((shore) => (
-        <section key={shore} role="radiogroup" aria-label={ISTANBUL_SHORE_LABELS[shore]}>
-          <SectionTitle>{ISTANBUL_SHORE_LABELS[shore]}</SectionTitle>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {ISTANBUL_HARBOURS.filter((h) => h.shore === shore).map((h) => {
-              const on = port === h.slug;
-              return (
-                <button
-                  key={h.slug}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setPort(h.slug)}
-                  className={cn(tileClass(on), "flex min-h-[64px] flex-col justify-center py-3 pl-4 pr-9")}
-                >
-                  <span className="text-[15px] font-bold leading-snug">{h.name}</span>
-                  <span className="text-[13px] font-normal text-gray-500">{h.district}</span>
-                  <TileCheck on={on} />
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+      <div role="radiogroup" aria-label="Kalkış limanı" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {HARBOURS_BY_NAME.map((h) => {
+          const on = port === h.slug;
+          return (
+            <button
+              key={h.slug}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setPort(h.slug)}
+              className={cn(tileClass(on), "flex min-h-[64px] flex-col justify-center py-3 pl-4 pr-9")}
+            >
+              <span className="text-[15px] font-bold leading-snug">{h.name}</span>
+              {/* "Beşiktaş / Beşiktaş" gibi tekrar yazılmaz. */}
+              {h.district === h.name ? null : <span className="text-[13px] font-normal text-gray-500">{h.district}</span>}
+              <TileCheck on={on} />
+            </button>
+          );
+        })}
+      </div>
 
       <p className="text-[13.5px] leading-relaxed text-gray-500">
         Limanın listede yok mu? En yakın olanı seç ve gönderdikten sonra bize yaz; listeye ekleriz.
@@ -358,13 +356,13 @@ export function IstanbulScheduleScreen({ boat, onSaved, goBack }: IstanbulScreen
   const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
   const totalCapacity = boat.features.find((f) => f.key === "capacity")?.value?.trim() || "";
 
-  // Eskiden kaydedilmiş, artık izin verilmeyen saatler en yakın izinli saatle açılır.
-  const [startTime, setStartTime] = useState(() => {
-    const saved = profile.schedule?.startTime ?? "09:00";
-    return ISTANBUL_START_CHOICES.includes(saved) ? saved : ISTANBUL_TOUR_DAY.earliestStart;
-  });
+  // Eskiden kaydedilmiş yarım saatler tam saate, izin verilmeyen saatler en yakın izinli saate çekilir.
+  const saved = istanbulWholeHours(profile.schedule?.startTime ?? "09:00", profile.schedule?.endTime ?? "23:00");
+  const [startTime, setStartTime] = useState(
+    ISTANBUL_START_CHOICES.includes(saved.startTime) ? saved.startTime : ISTANBUL_TOUR_DAY.earliestStart
+  );
   const endChoices = istanbulEndChoices(startTime);
-  const [chosenEnd, setEndTime] = useState(profile.schedule?.endTime ?? "23:00");
+  const [chosenEnd, setEndTime] = useState(saved.endTime);
   const endTime = endChoices.includes(chosenEnd) ? chosenEnd : ISTANBUL_TOUR_DAY.latestEnd;
   const [minHours, setMinHours] = useState<number | null>(profile.schedule?.minHours ?? 2);
   const [specialOn, setSpecialOn] = useState(profile.schedule?.specialDayMinHours != null);
@@ -485,9 +483,15 @@ export function IstanbulScheduleScreen({ boat, onSaved, goBack }: IstanbulScreen
 
 const ANSWER_LABELS: Record<IstanbulConditionAnswer, string> = { yes: "Evet", paid: "Ücretli", no: "Hayır" };
 
+/** Artık sorulmayan "ücretli" cevabı seçili gelmez; kaptan evet ya da hayır seçer. */
+const askedAnswers = (stored: Record<string, IstanbulConditionAnswer> | undefined) =>
+  Object.fromEntries(
+    Object.entries(stored ?? {}).filter(([key, a]) => ISTANBUL_CONDITIONS.find((c) => c.key === key)?.answers.includes(a) ?? true)
+  );
+
 export function IstanbulConditionsScreen({ boat, onSaved, goBack }: IstanbulScreenProps) {
   const profile = useMemo(() => readIstanbulProfile(boat.structuredRules), [boat.structuredRules]);
-  const [answers, setAnswers] = useState<Record<string, IstanbulConditionAnswer>>(profile.conditions ?? {});
+  const [answers, setAnswers] = useState<Record<string, IstanbulConditionAnswer>>(() => askedAnswers(profile.conditions));
   const { busy, fieldErrors, errorSummary, run } = useStepSaver(onSaved);
   // Kabin sorusu "Tekne" ekranının Kabin + Tuvalet sekmesinde sorulur; kayıttaki cevap korunur.
   const questions = ISTANBUL_CONDITIONS.filter((c) => c.key !== ISTANBUL_CABIN_CONDITION_KEY);
@@ -558,6 +562,8 @@ const OFFER_KINDS: Record<
   {
     tab: string;
     intro: string;
+    /** Kaptanın fiyat yazmadan önce bilmesi gereken. */
+    note?: string;
     empty: string;
     /** İstanbul teknelerinde sık sunulan hizmetler; kaptan fiyatını yazıp listesine ekler. */
     catalog: CatalogItem[];
@@ -566,6 +572,7 @@ const OFFER_KINDS: Record<
   menus: {
     tab: "Menüler",
     intro: "Menülerin içeriği hazır; sen yalnız sunduklarının kişi başı fiyatını yaz. Misafir aynı içeriği görür.",
+    note: "Burada yazan yemekler temsilidir. Mevsime ve tedariğe göre bazıları değişebilir; ama hizmeti bu içerikte ve bu kapsamda vermen gerekir. Misafire de içeriğin değişebileceği yazılır.",
     empty: "Henüz menü eklemedin.",
     catalog: Object.keys(ISTANBUL_MENU_CONTENTS).map(perPerson),
   },
@@ -833,6 +840,12 @@ export function IstanbulOffersScreen({ boat, onSaved, goBack }: IstanbulScreenPr
 
       <section>
         <p className="mb-5 text-[15px] leading-relaxed text-gray-500">{def.intro}</p>
+        {def.note ? (
+          <p className="mb-7 flex items-start gap-3 rounded-2xl bg-gray-50 px-5 py-4 text-[14.5px] leading-relaxed text-ink">
+            <FontAwesomeIcon icon={faCircleInfo} className="mt-[4px] text-[15px] text-brand-500" aria-hidden />
+            <span>{def.note}</span>
+          </p>
+        ) : null}
 
         <h3 className="mb-3 text-[15px] font-bold text-ink">
           Senin listen <span className="font-medium text-gray-500">({items.length})</span>
@@ -1089,10 +1102,11 @@ function offerLine(list: IstanbulOffer[] | undefined) {
 }
 
 /** Genel önizlemenin göstermediği İstanbul bilgileri. */
-export function IstanbulSummary({ profile }: { profile: IstanbulProfile }) {
+export function IstanbulSummary({ rules }: { rules: SerializedBoat["structuredRules"] }) {
+  const profile = readIstanbulProfile(rules);
   const ports = (profile.ports ?? []).map((slug) => getIstanbulHarbour(slug)?.name).filter(Boolean);
   const { schedule, conditions, payment } = profile;
-  const serviceFee = profile.pricing?.serviceFee;
+  const serviceFee = istanbulServiceFee(rules);
   const hourPrices = Object.entries(profile.pricing?.hourPrices ?? {}).filter((e): e is [string, number] => !!e[1]);
   return (
     <section className="rounded-card border border-gray-200 p-5 sm:p-7">
@@ -1127,7 +1141,7 @@ export function IstanbulSummary({ profile }: { profile: IstanbulProfile }) {
           </SummaryRow>
         ) : null}
         <SummaryRow label="Servis ücreti">
-          {!serviceFee ? "Girilmedi" : serviceFee.charged ? "Var" : "Yok"}
+          {!serviceFee ? "Girilmedi" : (istanbulServiceFeeText(serviceFee) ?? (serviceFee.charged ? "Var" : "Yok"))}
         </SummaryRow>
         <SummaryRow label="Yemek menüleri">{offerLine(profile.menus)}</SummaryRow>
         <SummaryRow label="Paketler">{offerLine(profile.packages)}</SummaryRow>

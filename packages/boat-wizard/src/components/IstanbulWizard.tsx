@@ -7,17 +7,19 @@
  * Hangi akışın açılacağına `Wizard` karar verir (teknenin `market` değeri).
  */
 
-import { Alert, Button, FontAwesomeIcon, faPaperPlane } from "@ahoy/ui";
-import { missingIstanbulSections, readIstanbulProfile, type IstanbulProfile } from "@ahoy/shared";
+import { Alert, BoatDetailView, Button, FontAwesomeIcon, faEye, faPaperPlane } from "@ahoy/ui";
+import { DolphinMascot } from "@ahoy/ui/panel/mascot";
+import { missingIstanbulSections, readIstanbulProfile, toBoatDetailViewModel, type IstanbulProfile } from "@ahoy/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "../api";
 import type { AutosaveStatus } from "../hooks/useAutosaveDraft";
 import { STATUS_LABELS } from "../onboarding";
-import { ISTANBUL_SCREEN_CHECKS, type IstanbulScreenId } from "../progress";
+import { ISTANBUL_SCREEN_CHECKS, needsMorePhotos, type IstanbulScreenId } from "../progress";
 import type { OnboardingConfig, OnboardingStep, ResolvedOnboardingConfig, SerializedBoat } from "../types";
 import { AutosaveStatusIndicator } from "./autosave-status";
-import { FocusTopBar, TopBarButton, WizardChromeProvider, type FocusStep } from "./focus";
+import { FocusTopBar, TopBarButton, WizardBackButton, WizardChromeProvider, WizardFooterBar, type FocusStep } from "./focus";
+import { ListingPreviewFrame } from "./ListingPreviewFrame";
 import {
   IstanbulConditionsScreen,
   IstanbulOffersScreen,
@@ -74,7 +76,15 @@ const SCREENS: ScreenDef[] = ISTANBUL_SCREEN_CHECKS.map((c) => ({
   optional: c.optional,
   ...VIEWS[c.id],
   done: (boat, profile) =>
-    c.done({ completedSteps: boat.progress.completedSteps, structuredRules: boat.structuredRules }, profile),
+    c.done(
+      {
+        completedSteps: boat.progress.completedSteps,
+        structuredRules: boat.structuredRules,
+        photoCount: boat.photos.length,
+        status: boat.status,
+      },
+      profile
+    ),
 }));
 
 const PREVIEW: ScreenId = "preview";
@@ -109,13 +119,14 @@ export function IstanbulWizard({
 
   const [active, setActive] = useState<ScreenId>(() => (allDone ? PREVIEW : (SCREENS[firstOpen] as ScreenDef).id));
   const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [autosaveStatus, setAutosaveStatus] = useState<AutosaveStatus>("idle");
 
   // Ekran değişince sayfanın başına dön (uzun ekranlardan sonra yeni soru görünsün).
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [active]);
+  }, [active, submitted]);
 
   const isPreview = active === PREVIEW;
   const idx = isPreview ? SCREENS.length : SCREENS.findIndex((s) => s.id === active);
@@ -134,6 +145,7 @@ export function IstanbulWizard({
     setSubmitError(null);
     try {
       await setBoat(await api.submit(boat.id));
+      setSubmitted(true);
     } catch (err) {
       setSubmitError(err instanceof ApiError ? err.message : "Gönderilemedi");
     } finally {
@@ -147,7 +159,13 @@ export function IstanbulWizard({
     boat.status === "ACTIVE" ||
     boat.status === "PENDING_REVIEW";
   const canSubmit = boat.status === "DRAFT" || boat.status === "REJECTED";
-  const ready = boat.progress.isReadyForReview && missingIstanbulSections(profile, boat.structuredRules).length === 0;
+  const ready =
+    boat.progress.isReadyForReview &&
+    missingIstanbulSections(profile, boat.structuredRules).length === 0 &&
+    !needsMorePhotos({ photoCount: boat.photos.length, status: boat.status });
+  const waiting = SCREENS.filter((s, i) => !s.optional && !done[i]).map((s) => s.label);
+  // Kaptan önizlemeyi sitedeki sayfayla, çerçevesiz ve tam ekran görür (admin kendi bitirme kutusunu çizer).
+  const fullPreview = isPreview && canEdit && !renderFinish && listingPreview ? listingPreview : null;
   const atEnd = isPreview || active === "documents";
 
   const lockedHint = allDone
@@ -181,30 +199,117 @@ export function IstanbulWizard({
     onAutosaveStatusChange: setAutosaveStatus,
     variant: "istanbul",
     listingPreview,
+    documentsActions: (
+      <div className="flex items-center gap-2 sm:gap-3">
+        <Button size="lg" variant="outline" className="px-4 sm:px-6" onClick={() => setActive(PREVIEW)}>
+          <FontAwesomeIcon icon={faEye} className="hidden text-[14px] sm:inline" aria-hidden />
+          <span className="sm:hidden">Önizle</span>
+          <span className="hidden sm:inline">İlanı önizle</span>
+        </Button>
+        {canSubmit && !renderFinish ? <SubmitButton ready={ready} busy={submitting} onClick={submit} /> : null}
+      </div>
+    ),
   };
+
+  if (submitted) {
+    return (
+      <main className="mx-auto flex min-h-[calc(100dvh-var(--bw-sticky-top,0px))] w-full max-w-[560px] flex-col items-center justify-center px-5 py-12 text-center">
+        <DolphinMascot className="h-[190px] w-[190px] sm:h-[220px] sm:w-[220px]" />
+        <h1 role="status" className="mt-6 text-[30px] font-extrabold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[38px]">
+          İlanın gönderildi
+        </h1>
+        <p className="mt-3 text-[16px] leading-relaxed text-gray-500 sm:text-[17px]">
+          Ekibimiz ilanını inceliyor. 24-48 saat içinde sana e-postayla döneceğiz.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button size="lg" onClick={() => router.push(exitHref)}>
+            Teknelerime dön
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            onClick={() => {
+              setSubmitted(false);
+              setActive(PREVIEW);
+            }}
+          >
+            İlanımı gör
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  const topBar = (
+    <FocusTopBar
+      steps={stepperItems}
+      currentId={active}
+      onSelect={(id) => setActive(id as ScreenId)}
+      homeHref={homeHref}
+      homeLabel={homeLabel}
+      embedded={embedded}
+      actions={
+        <>
+          {canEdit ? (
+            <AutosaveStatusIndicator status={autosaveStatus} lastSavedAt={boat.lastSavedAt} className="mr-2 hidden md:flex" />
+          ) : null}
+          <TopBarButton onClick={() => router.push(exitHref)} title="Kaydettiğin adımlar saklanır">
+            <span className="sm:hidden">Çık</span>
+            <span className="hidden sm:inline">Kaydet ve çık</span>
+          </TopBarButton>
+        </>
+      }
+    />
+  );
+
+  if (fullPreview) {
+    const strip =
+      submitError ??
+      (boat.status === "REJECTED" && boat.rejectionReason
+        ? `Düzeltme gerekiyor: ${boat.rejectionReason}`
+        : boat.status === "PENDING_REVIEW"
+          ? "İlanın incelemede. 24-48 saat içinde sana e-postayla döneceğiz."
+          : boat.status === "ACTIVE"
+            ? "İlanın yayında."
+            : null);
+    return (
+      <WizardChromeProvider value={{ progress }}>
+        {/* Üst menü ile alt çubuk arasını sitedeki sayfanın kendisi doldurur; kart ya da ikinci başlık yok. */}
+        <div className="flex h-[calc(100dvh-var(--bw-sticky-top,0px))] flex-col bg-white pb-[76px] sm:pb-[84px]">
+          {topBar}
+          {strip ? (
+            <p role="status" className="border-b border-gray-200/80 bg-gray-50 px-5 py-2.5 text-center text-[13.5px] font-medium text-ink">
+              {strip}
+            </p>
+          ) : null}
+          <ListingPreviewFrame
+            {...fullPreview}
+            boat={boat}
+            className="min-h-0 flex-1"
+            fallback={
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+                  <BoatDetailView model={toBoatDetailViewModel(boat)} bookingDisabled showPlaceholders />
+                  <div className="mt-10">
+                    <IstanbulSummary rules={boat.structuredRules} />
+                  </div>
+                </div>
+              </div>
+            }
+          />
+        </div>
+        <WizardFooterBar>
+          <WizardBackButton onClick={goBack} />
+          {canSubmit ? <SubmitButton ready={ready} busy={submitting} onClick={submit} /> : null}
+        </WizardFooterBar>
+      </WizardChromeProvider>
+    );
+  }
 
   return (
     <WizardChromeProvider value={{ progress }}>
       <div className="min-h-screen bg-white">
-        <FocusTopBar
-          steps={stepperItems}
-          currentId={active}
-          onSelect={(id) => setActive(id as ScreenId)}
-          homeHref={homeHref}
-          homeLabel={homeLabel}
-          embedded={embedded}
-          actions={
-            <>
-              {canEdit ? (
-                <AutosaveStatusIndicator status={autosaveStatus} lastSavedAt={boat.lastSavedAt} className="mr-2 hidden md:flex" />
-              ) : null}
-              <TopBarButton onClick={() => router.push(exitHref)} title="Kaydettiğin adımlar saklanır">
-                <span className="sm:hidden">Çık</span>
-                <span className="hidden sm:inline">Kaydet ve çık</span>
-              </TopBarButton>
-            </>
-          }
-        />
+        {topBar}
 
         <main
           className={
@@ -258,12 +363,12 @@ export function IstanbulWizard({
                       Girdiğin tur bilgilerinin özeti
                     </summary>
                     <div className="mt-5">
-                      <IstanbulSummary profile={profile} />
+                      <IstanbulSummary rules={boat.structuredRules} />
                     </div>
                   </details>
                 ) : (
                   <div className="mt-10">
-                    <IstanbulSummary profile={profile} />
+                    <IstanbulSummary rules={boat.structuredRules} />
                   </div>
                 )}
               </>
@@ -273,52 +378,37 @@ export function IstanbulWizard({
               <current.screen key={current.id} boat={boat} onSaved={handleSaved} goBack={goBack} />
             ) : null}
 
-            {active === "documents" && allDone && canEdit ? (
-              <div className="mt-10 flex flex-col gap-3 rounded-card border border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                <div className="max-w-md">
-                  <p className="text-[16px] font-bold text-ink">Bütün adımlar tamam</p>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-gray-500">
-                    Göndermeden önce limanı, tur düzenini, menüleri ve ilanın görünümünü tek sayfada kontrol et.
+            {active === "documents" && canSubmit && !renderFinish ? (
+              <div className="mt-8 space-y-4">
+                {!ready ? (
+                  <p role="status" className="text-[14.5px] leading-relaxed text-gray-500">
+                    Göndermek için kalan adımlar: <span className="font-semibold text-ink">{waiting.join(", ")}</span>
                   </p>
-                </div>
-                <Button variant="secondary" className="sm:shrink-0" onClick={() => setActive(PREVIEW)}>
-                  Özeti gör
-                </Button>
+                ) : null}
+                {submitError ? <Alert>{submitError}</Alert> : null}
               </div>
             ) : null}
 
             {renderFinish && atEnd ? <div className="mt-12">{renderFinish({ boat, setBoat })}</div> : null}
-
-            {!renderFinish && canSubmit && atEnd ? (
-              <section className="mt-12 rounded-card border border-gray-200 bg-cream/60 p-5 sm:p-6">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="max-w-md">
-                    <p className="text-[16px] font-bold text-ink">İncelemeye gönder</p>
-                    <p className="mt-1 text-[13.5px] leading-relaxed text-gray-500">
-                      Bütün adımlar tamamlandığında (en az 1 fotoğraf, fiyat ve belge) gönderebilirsin.
-                    </p>
-                  </div>
-                  <Button size="lg" className="sm:shrink-0" disabled={!ready || submitting} onClick={submit}>
-                    {submitting ? (
-                      "Gönderiliyor…"
-                    ) : (
-                      <>
-                        Gönder
-                        <FontAwesomeIcon icon={faPaperPlane} className="text-[14px]" aria-hidden />
-                      </>
-                    )}
-                  </Button>
-                </div>
-                {submitError ? (
-                  <div className="mt-3">
-                    <Alert>{submitError}</Alert>
-                  </div>
-                ) : null}
-              </section>
-            ) : null}
           </div>
         </main>
       </div>
     </WizardChromeProvider>
+  );
+}
+
+function SubmitButton({ ready, busy, onClick }: { ready: boolean; busy: boolean; onClick: () => void }) {
+  return (
+    <Button size="lg" className="px-5 sm:px-7" disabled={!ready || busy} onClick={onClick}>
+      {busy ? (
+        "Gönderiliyor…"
+      ) : (
+        <>
+          <span className="sm:hidden">Gönder</span>
+          <span className="hidden sm:inline">İlanı gönder</span>
+          <FontAwesomeIcon icon={faPaperPlane} className="text-[14px]" aria-hidden />
+        </>
+      )}
+    </Button>
   );
 }

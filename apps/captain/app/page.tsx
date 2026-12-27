@@ -204,7 +204,7 @@ function BoatsCard({ boats }: { boats: BoatListItem[] | null }) {
         <List>
           {sorted.map((b) => {
             const draft = b.status === "DRAFT";
-            const progress = draft ? wizardProgress({ completedSteps: b.completedSteps ?? [], structuredRules: b.structuredRules }) : null;
+            const progress = draft ? wizardProgress({ completedSteps: b.completedSteps ?? [], structuredRules: b.structuredRules, photoCount: b.photoCount, status: b.status }) : null;
             const line = draft
               ? progress?.nextLabel
                 ? `Sıradaki adım: ${progress.nextLabel}`

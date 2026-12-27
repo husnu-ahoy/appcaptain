@@ -1,4 +1,5 @@
 import {
+  ISTANBUL_MIN_PHOTOS,
   STEP_ORDER,
   isIstanbulBoat,
   isIstanbulConditionsAnswered,
@@ -13,7 +14,14 @@ import type { OnboardingStep } from "./types";
 export interface ProgressSource {
   completedSteps: readonly OnboardingStep[];
   structuredRules: Record<string, unknown> | null | undefined;
+  /** İkisi birlikte verilirse gönderilmemiş İstanbul ilanında en az fotoğraf sayısı aranır. */
+  photoCount?: number;
+  status?: string;
 }
+
+/** Fotoğraf alt sınırı yalnız henüz gönderilmemiş ilanda aranır; yayındaki eski ilanlar etkilenmez. */
+export const needsMorePhotos = (s: Pick<ProgressSource, "photoCount" | "status">): boolean =>
+  (s.status === "DRAFT" || s.status === "REJECTED") && (s.photoCount ?? ISTANBUL_MIN_PHOTOS) < ISTANBUL_MIN_PHOTOS;
 
 export type IstanbulScreenId =
   | "features"
@@ -48,7 +56,7 @@ export const ISTANBUL_SCREEN_CHECKS: IstanbulScreenCheck[] = [
   { id: "schedule", label: "Tur düzeni", done: (_s, p) => p.schedule !== undefined },
   { id: "conditions", label: "Tekne koşulları", done: (_s, p) => isIstanbulConditionsAnswered(p) },
   { id: "description", label: "Başlık ve açıklama", stepKey: "DESCRIPTION_RULES", done: stepDone("DESCRIPTION_RULES") },
-  { id: "photos", label: "Fotoğraflar", stepKey: "PHOTOS", done: stepDone("PHOTOS") },
+  { id: "photos", label: "Fotoğraflar", stepKey: "PHOTOS", done: (s) => s.completedSteps.includes("PHOTOS") && !needsMorePhotos(s) },
   { id: "pricing", label: "Fiyat", stepKey: "PRICING", done: stepDone("PRICING") },
   {
     id: "offers",

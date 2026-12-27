@@ -232,6 +232,11 @@ export const api = {
   ) => request(`/boats/${id}/photos`, { method: "POST", body }),
   setCover: (id: string, photoId: string) =>
     request(`/boats/${id}/photos/cover`, { method: "PATCH", body: { photoId } }),
+  reorderPhotos: (id: string, photoIds: string[]) =>
+    request(`/boats/${id}/photos/reorder`, {
+      method: "PATCH",
+      body: { order: photoIds.map((photoId, sortOrder) => ({ id: photoId, sortOrder })) },
+    }),
   deletePhoto: (id: string, photoId: string) =>
     request(`/boats/${id}/photos/${photoId}`, { method: "DELETE" }),
 

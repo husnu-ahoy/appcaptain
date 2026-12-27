@@ -35,7 +35,12 @@ const metre = (n: number) => `${String(n).replace(".", ",")} m`;
 
 export const EARLIEST_BOAT_YEAR = 1950;
 
-export function numberOptionsFor(key: string, values: Record<string, string>, now = new Date()): NumberOption[] {
+export function numberOptionsFor(
+  key: string,
+  values: Record<string, string>,
+  /** İstanbul ilanında tekne boyu buçuksuz, tam metre seçilir. */
+  { wholeLength = false, now = new Date() }: { wholeLength?: boolean; now?: Date } = {}
+): NumberOption[] {
   const thisYear = now.getFullYear();
   switch (key) {
     case "capacity":
@@ -55,7 +60,7 @@ export function numberOptionsFor(key: string, values: Record<string, string>, no
         .map((n) => ({ value: String(n), label: String(n) }));
     }
     case "length_ft_m":
-      return [...range(4, 30, 0.5), ...range(31, 80, 1)].map((n) => ({ value: String(n), label: metre(n) }));
+      return (wholeLength ? range(4, 80, 1) : [...range(4, 30, 0.5), ...range(31, 80, 1)]).map((n) => ({ value: String(n), label: metre(n) }));
     case "beam_width":
       return range(1.5, 15, 0.5).map((n) => ({ value: String(n), label: metre(n) }));
     case "draft":

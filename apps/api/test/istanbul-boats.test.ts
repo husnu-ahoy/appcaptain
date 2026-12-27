@@ -458,7 +458,7 @@ test("only the owner can save, and only on an Istanbul boat", async () => {
 test("an Istanbul listing cannot go to review with sections missing", async () => {
   const boat = await newBoat("istanbul");
   const stored = boats.get(boat.id)!;
-  Object.assign(stored, { completedSteps: [...ALL_STEPS], ready: true, photos: 1, pricing: 1 });
+  Object.assign(stored, { completedSteps: [...ALL_STEPS], ready: true, photos: 5, pricing: 1 });
 
   await save(boat.id, { ports: FULL.ports });
   stored.ready = true; // the fake recomputes readiness; the general steps are done
@@ -475,6 +475,19 @@ test("an Istanbul listing cannot go to review with sections missing", async () =
   const done = await call("POST", `/api/v1/boats/${boat.id}/submit`, { token });
   assert.equal(done.statusCode, 200, done.body);
   assert.equal(stored.status, "PENDING_REVIEW");
+});
+
+test("an Istanbul listing needs five photos to go to review", async () => {
+  const boat = await newBoat("istanbul");
+  const stored = boats.get(boat.id)!;
+  assert.equal((await save(boat.id, FULL)).statusCode, 200);
+  Object.assign(stored, { completedSteps: [...ALL_STEPS], ready: true, photos: 4, pricing: 1 });
+  const few = await call("POST", `/api/v1/boats/${boat.id}/submit`, { token });
+  assert.equal(few.statusCode, 400, few.body);
+  assert.match(few.json().message, /en az 5 fotoğraf/);
+  assert.equal(stored.status, "DRAFT");
+  stored.photos = 5;
+  assert.equal((await call("POST", `/api/v1/boats/${boat.id}/submit`, { token })).statusCode, 200);
 });
 
 test("the payment section writes the prepayment share and the cancellation policy to their rule keys", async () => {
@@ -510,7 +523,7 @@ test("the cabin answer alone does not count as the conditions screen", async () 
   const stored = boats.get(boat.id)!;
   // The features step (Kabin + Tuvalet) saves only this answer.
   assert.equal((await save(boat.id, { ...FULL, conditions: { cabins: "no" } })).statusCode, 200);
-  Object.assign(stored, { completedSteps: [...ALL_STEPS], ready: true, photos: 1, pricing: 1 });
+  Object.assign(stored, { completedSteps: [...ALL_STEPS], ready: true, photos: 5, pricing: 1 });
   const early = await call("POST", `/api/v1/boats/${boat.id}/submit`, { token });
   assert.equal(early.statusCode, 400, early.body);
   assert.equal(early.json().message, "Eksik bölümler: Tekne koşulları");
@@ -527,7 +540,7 @@ test("a draft whose payment section predates the two answers is asked for them",
   assert.equal((await save(boat.id, { ports: FULL.ports, schedule: FULL.schedule, conditions: FULL.conditions })).statusCode, 200);
   // Saved by the first version of the payment screen: methods only.
   stored.rules.istanbul_profile = JSON.stringify({ ...profileOf(boat.id), payment: { remainingMethods: ["cash"] } });
-  Object.assign(stored, { completedSteps: [...ALL_STEPS], ready: true, photos: 1, pricing: 1 });
+  Object.assign(stored, { completedSteps: [...ALL_STEPS], ready: true, photos: 5, pricing: 1 });
 
   const early = await call("POST", `/api/v1/boats/${boat.id}/submit`, { token });
   assert.equal(early.statusCode, 400, early.body);

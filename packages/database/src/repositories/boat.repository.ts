@@ -127,6 +127,8 @@ export interface BoatRepository {
 
   // Photos
   countPhotos(boatId: string): Promise<number>;
+  /** Sıranın sonu: silinen fotoğraflardan sonra sayı ile sıra farklı olabilir. */
+  nextPhotoOrder(boatId: string): Promise<number>;
   clearCoverFlags(boatId: string): Promise<void>;
   addPhoto(boatId: string, data: PhotoWrite): Promise<BoatPhotoDTO>;
   reorderPhotos(

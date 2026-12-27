@@ -9,7 +9,6 @@ import {
   calculateWizardListingScore,
   deriveCompletedWizardSteps,
   isIstanbulBoat,
-  readIstanbulProfile,
   toBoatDetailViewModel,
 } from "@ahoy/shared";
 import { IstanbulSummary, ListingPreviewFrame } from "@ahoy/boat-wizard";
@@ -75,7 +74,7 @@ export default function BoatPreviewPage({
       <BoatDetailView model={model} bookingDisabled showPlaceholders bookingLabel="Rezervasyon Yap" />
       {boat && onSite ? (
         <div className="mt-10">
-          <IstanbulSummary profile={readIstanbulProfile(boat.structuredRules)} />
+          <IstanbulSummary rules={boat.structuredRules} />
         </div>
       ) : null}
     </>

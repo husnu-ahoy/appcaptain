@@ -1350,7 +1350,7 @@
       "fuelIncluded": "Yakıt fiyata dahil",
       "fuelIncludedText": "Yakıt için ayrıca ödeme yapılmaz.",
       "fuelNote": "Yakıt: {note}",
-      "fuelNoteText": "Yakıt ücreti kullanıma göre hesaplanır.",
+      "fuelNoteText": "Yakıt, kiralama fiyatına ek olarak ödenir.",
       "ac": "Klima kullanımı: {usage}",
       "acText": "Kaptanın belirlediği günlük klima kullanım süresidir.",
       "payment": "Ödeme",
@@ -1541,7 +1541,7 @@
     "fuel": {
       "ask": "Yakıt ücreti rotana göre değişir; tutarı kaptanla netleştirirsin.",
       "included": "Bu ilanda yakıt fiyata dahil.",
-      "note": "Yakıt fiyata dahil değil; kaptanın belirttiği tüketim: {note}.",
+      "note": "Yakıt için ilanda yazan bilgi: {note}.",
       "unknown": "Yakıtın fiyata dahil olup olmadığı ilanın Ücret ve koşullar bölümünde yazar."
     },
     "cancellation": {
@@ -1629,7 +1629,9 @@
         "where": "Fiyata dahil olanlar ve ekstralar ilanın Ücret ve koşullar bölümünde tek tek yazar.",
         "feeYes": "Bu teknede ayrıca servis ücreti alınır.",
         "feeNo": "Bu teknede servis ücreti alınmaz.",
-        "offers": "Menüler, paketler ve ek hizmetler ayrıca ücretlendirilir; seçtiklerin rezervasyon özetinde toplam tutara eklenir."
+        "offers": "Menüler, paketler ve ek hizmetler ayrıca ücretlendirilir; seçtiklerin rezervasyon özetinde toplam tutara eklenir.",
+        "feePerson": "Bu teknede ayrıca kişi başı {price} servis ücreti alınır.",
+        "feeBooking": "Bu teknede ayrıca rezervasyon başı {price} servis ücreti alınır."
       },
       "payment": {
         "q": "Ödemeyi nasıl ve ne zaman yapıyorum?",
@@ -1800,6 +1802,7 @@
       "today": "Bugün ödenecek",
       "serviceFee": "Servis ücreti",
       "separately": "Ayrıca ödenir",
+      "separatelyFee": "Ayrıca ödenir · {fee}",
       "afterApproval": "Kaptan onayından sonra (%{percent} ön ödeme)",
       "onBoard": "Teknede kaptana",
       "rest": "Kalan tutar",
@@ -1950,21 +1953,23 @@
       "fotograf-ve-video-cekimi-en-fazla-2-saat": "Fotoğraf ve video çekimi (en fazla 2 saat)",
       "volkanli-karsilama-seremonisi": "Volkanlı karşılama seremonisi",
       "gul-buketi": "Gül buketi",
-      "bride-to-be-balonlari": "Bride To Be balonları"
+      "bride-to-be-balonlari": "Bride To Be balonları",
+      "peynir-tabagi": "Peynir tabağı",
+      "kanepe-cesitleri": "Kanepe çeşitleri"
     },
     "notes": {
-      "klasik-yemek-menu": "Ana yemek seçimini rezervasyondan sonra kaptana bildirirsin. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "klasik-yemek-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Ana yemek seçimini rezervasyondan sonra kaptana bildirirsin. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "luks-balik-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
-      "luks-iftar-menu": "Ana yemek seçimini rezervasyondan sonra kaptana bildirirsin. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "luks-iftar-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Ana yemek seçimini rezervasyondan sonra kaptana bildirirsin. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "serpme-kahvalti": "Kahvaltının içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
-      "klasik-kokteyl-menu": "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "klasik-kokteyl-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "karisik-izgara-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "mevsim-baligi-izgara-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "tavuk-izgara-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "dana-antrikot-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
-      "kokteyl-menu": "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
-      "ekonomik-kokteyl-menu": "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
-      "luks-kokteyl-menu": "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "kokteyl-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "ekonomik-kokteyl-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "luks-kokteyl-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "luks-evlilik-teklifi-paketi": "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.",
       "klasik-evlilik-teklifi-paketi": "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.",
       "ekonomik-evlilik-teklifi-paketi": "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.",

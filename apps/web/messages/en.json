@@ -1350,7 +1350,7 @@
       "fuelIncluded": "Fuel included in the price",
       "fuelIncludedText": "There is no separate payment for fuel.",
       "fuelNote": "Fuel: {note}",
-      "fuelNoteText": "The fuel cost is calculated by usage.",
+      "fuelNoteText": "Fuel is paid on top of the rental price.",
       "ac": "Air conditioning: {usage}",
       "acText": "This is the daily air-conditioning time set by the captain.",
       "payment": "Payment",
@@ -1541,7 +1541,7 @@
     "fuel": {
       "ask": "The fuel cost depends on your route; you agree the amount with the captain.",
       "included": "Fuel is included in the price on this listing.",
-      "note": "Fuel is not included in the price; consumption stated by the captain: {note}.",
+      "note": "Fuel, as stated in the listing: {note}.",
       "unknown": "The Price and terms section of the listing says whether fuel is included."
     },
     "cancellation": {
@@ -1629,7 +1629,9 @@
         "where": "What is included and the extras are listed one by one in the Price and terms section.",
         "feeYes": "A separate service fee is charged on this boat.",
         "feeNo": "There is no service fee on this boat.",
-        "offers": "Menus, packages and additional services are charged separately; the ones you choose are added to the total in your booking summary."
+        "offers": "Menus, packages and additional services are charged separately; the ones you choose are added to the total in your booking summary.",
+        "feePerson": "A separate service fee of {price} per person is charged on this boat.",
+        "feeBooking": "A separate service fee of {price} per booking is charged on this boat."
       },
       "payment": {
         "q": "How and when do I pay?",
@@ -1800,6 +1802,7 @@
       "today": "Due today",
       "serviceFee": "Service fee",
       "separately": "Paid separately",
+      "separatelyFee": "Paid separately · {fee}",
       "afterApproval": "After the captain’s approval ({percent}% deposit)",
       "onBoard": "To the captain on board",
       "rest": "Remaining amount",
@@ -1950,21 +1953,23 @@
       "fotograf-ve-video-cekimi-en-fazla-2-saat": "Photo and video shoot (up to 2 hours)",
       "volkanli-karsilama-seremonisi": "Welcome ceremony with fountain fireworks",
       "gul-buketi": "Bouquet of roses",
-      "bride-to-be-balonlari": "Bride To Be balloons"
+      "bride-to-be-balonlari": "Bride To Be balloons",
+      "peynir-tabagi": "Cheese platter",
+      "kanepe-cesitleri": "Assorted canapés"
     },
     "notes": {
-      "klasik-yemek-menu": "You tell the captain your choice of main course after booking. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "klasik-yemek-menu": "The menu may change depending on supply. You tell the captain your choice of main course after booking. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "luks-balik-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
-      "luks-iftar-menu": "You tell the captain your choice of main course after booking. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "luks-iftar-menu": "The menu may change depending on supply. You tell the captain your choice of main course after booking. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "serpme-kahvalti": "The breakfast selection may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
-      "klasik-kokteyl-menu": "If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "klasik-kokteyl-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "karisik-izgara-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "mevsim-baligi-izgara-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "tavuk-izgara-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "dana-antrikot-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
-      "kokteyl-menu": "If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
-      "ekonomik-kokteyl-menu": "If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
-      "luks-kokteyl-menu": "If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "kokteyl-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "ekonomik-kokteyl-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "luks-kokteyl-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "luks-evlilik-teklifi-paketi": "After booking, you agree the text for the laser show (usually 1–3 sentences) with the captain. The show is held on the Bosphorus Bridge or the Fatih Sultan Mehmet Bridge, depending on availability.",
       "klasik-evlilik-teklifi-paketi": "After booking, you agree the text for the laser show (usually 1–3 sentences) with the captain. The show is held on the Bosphorus Bridge or the Fatih Sultan Mehmet Bridge, depending on availability.",
       "ekonomik-evlilik-teklifi-paketi": "After booking, you agree the text for the laser show (usually 1–3 sentences) with the captain. The show is held on the Bosphorus Bridge or the Fatih Sultan Mehmet Bridge, depending on availability.",

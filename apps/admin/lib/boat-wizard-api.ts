@@ -68,6 +68,11 @@ export function adminBoatWizardApi(captainId: string): BoatWizardApi {
     photoUploadUrl: (id, fileName) => request(`${boat(id)}/photos/upload-url`, { method: "POST", body: { fileName } }),
     registerPhoto: (id, body) => request(`${boat(id)}/photos`, { method: "POST", body }),
     setCover: (id, photoId) => request(`${boat(id)}/photos/cover`, { method: "PATCH", body: { photoId } }),
+    reorderPhotos: (id, photoIds) =>
+      request(`${boat(id)}/photos/reorder`, {
+        method: "PATCH",
+        body: { order: photoIds.map((photoId, sortOrder) => ({ id: photoId, sortOrder })) },
+      }),
     deletePhoto: (id, photoId) => request(`${boat(id)}/photos/${photoId}`, { method: "DELETE" }),
 
     boatPlanUploadUrl: (id, fileName) => request(`${boat(id)}/boat-plan/upload-url`, { method: "POST", body: { fileName } }),

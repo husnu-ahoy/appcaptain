@@ -19,6 +19,7 @@ export {
   faBuildingColumns,
   faCreditCard,
   faGasPump,
+  faGripVertical,
   faGift,
   faMoneyBillWave,
   faUtensils,

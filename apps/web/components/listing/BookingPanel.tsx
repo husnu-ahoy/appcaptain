@@ -360,10 +360,14 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
               </dt>
               <dd>{formatMoney(estimate.total, price.currency)}</dd>
             </div>
-            {fee && (
+            {fee?.charged && (
               <div>
                 <dt>{listing('services.serviceFee')}</dt>
-                <dd>{listing('services.paidSeparately')}</dd>
+                <dd>
+                  {fee.amount
+                    ? listing('services.paidSeparatelyFee', { fee: `${formatMoney(fee.amount, 'TRY')} ${listing(fee.unit === 'person' ? 'extraUnits.PER_PERSON' : 'extraUnits.PER_BOOKING')}` })
+                    : listing('services.paidSeparately')}
+                </dd>
               </div>
             )}
             <div className="sh-bk-total">

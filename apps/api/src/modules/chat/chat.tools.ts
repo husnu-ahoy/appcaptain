@@ -16,6 +16,7 @@ import {
   istanbulHourPriceList,
   istanbulDocumentLabel,
   istanbulServiceFee,
+  istanbulServiceFeeText,
   brandModelText,
   ageRangeText,
 } from "@ahoy/shared";
@@ -576,7 +577,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
     ...(hourPrices.length > 0
       ? { total_price_by_duration: hourPrices.map((p) => `${p.hours} saat: ${money(p.price, "TRY")}`) }
       : {}),
-    ...(serviceFee === null ? {} : { service_fee: serviceFee ? "var, tutarı toplama dahil değil" : "yok" }),
+    ...(serviceFee === null ? {} : { service_fee: serviceFee.charged ? `${istanbulServiceFeeText(serviceFee) ?? "var"}, toplama dahil değil, kaptana ayrıca ödenir` : "yok" }),
     cancellation_policy: cancellation ? CANCELLATION_TR[cancellation] ?? cancellation : null,
     ...(istanbul && cancellation ? { cancellation_terms: istanbulCancellationText(cancellation) } : {}),
     payment: deposit ? DEPOSIT_TR[deposit] ?? deposit : "talep onaylandıktan sonra",

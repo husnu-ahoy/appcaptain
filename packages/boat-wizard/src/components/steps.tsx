@@ -36,6 +36,7 @@ import {
   buildPricingSchema,
   buildValidationErrorResponse,
   BOOLEAN_BOOKING_FIELD_KEYS,
+  CREW_FIELD_KEY,
   filterFeatureGroupsBySubTab,
   getBoatTypeLabel,
   getFieldLabel,
@@ -49,6 +50,7 @@ import {
   isGuletBoatType,
   OnboardingStep,
   readFieldValues,
+  readFuelMode,
   toBoatDetailViewModel,
   LOCATION_FIELD_KEYS,
   LOCATION_FORM_FIELD_KEYS,
@@ -56,12 +58,15 @@ import {
   type FieldValueMap,
   ISTANBUL_PROFILE_OWNED_RULE_KEYS,
   ISTANBUL_CABIN_CONDITION_KEY,
+  ISTANBUL_MIN_PHOTOS,
   ISTANBUL_ONLY_AMENITIES,
   ISTANBUL_ONLY_BOAT_TYPES,
   ISTANBUL_PACKAGE_HOURS,
   type IstanbulPackageHour,
+  type IstanbulServiceFeeUnit,
   ISTANBUL_SKIPPED_FEATURE_GROUPS,
   ISTANBUL_SKIPPED_FEATURE_KEYS,
+  FUEL_EXCLUDED_NOTE,
   getFieldBehavior,
   istanbulDocumentLabel,
   readIstanbulProfile,
@@ -99,6 +104,8 @@ import { CoastalPricing, withDefaultTimes } from "./coastal-pricing";
 import { BigPriceInput, LiraInput } from "./money-inputs";
 import { SegmentedChoice } from "./segmented-choice";
 import { StepValidationAlert } from "./step-validation-alert";
+import { needsMorePhotos } from "../progress";
+import { SortablePhotos } from "./SortablePhotos";
 import { AiSparkle } from "./AiSparkle";
 import { ListingPreviewFrame, type ListingPreviewOptions } from "./ListingPreviewFrame";
 import {
@@ -139,6 +146,8 @@ export interface StepProps {
   variant?: "istanbul";
   /** Önizleme sitedeki tekne sayfasıyla çizilir (yalnız önizleme adımı okur). */
   listingPreview?: ListingPreviewOptions;
+  /** Belgeler ekranının sağ alt düğmeleri; verilmezse "İlanı Önizle" (yeni sekme). */
+  documentsActions?: ReactNode;
 }
 
 function StepShell({
@@ -300,13 +309,16 @@ export function BoatTypeFeaturesStep({
   const [tabWarning, setTabWarning] = useState<FeatureSubTabId | null>(null);
   const tabWarningTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [boatTypeKey, setBoatTypeKey] = useState(boat.boatType?.key ?? "");
-  const [values, setValues] = useState<Record<string, string>>(initialFeatures);
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    // İstanbul: sayıya kaptan dahildir, bu yüzden en az 1 ile başlar.
+    istanbul && !(Number(initialFeatures[CREW_FIELD_KEY]) >= 1) ? { ...initialFeatures, [CREW_FIELD_KEY]: "1" } : initialFeatures
+  );
   const [engineType, setEngineType] = useState<EngineType | "">(boat.engineType ?? "");
   const [cabinConfigurations, setCabinConfigurations] = useState<CabinConfigurationInput[]>(
     () => toCabinInputs(boat.cabinConfigurations)
   );
   const [noCrewMembers, setNoCrewMembers] = useState(
-    boat.features.find((f) => f.key === "number_of_crew_members")?.value === "0"
+    !istanbul && boat.features.find((f) => f.key === "number_of_crew_members")?.value === "0"
   );
   const pendingBrandRequestRef = useRef<BrandModelPendingRequest | null>(null);
   const { busy, fieldErrors, run, clearFieldError } = useStepSaver(onSaved);
@@ -494,6 +506,23 @@ export function BoatTypeFeaturesStep({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, flushFeaturesDraft]);
 
+  // İstanbul: "Geri dön" önce bir önceki sekmeye götürür (bu, akışın ilk ekranıdır).
+  const previousTab = TAB_ID_ORDER[tabIndex(activeTab) - 1];
+  const backToPreviousTab = useCallback(() => {
+    if (!previousTab) return;
+    void flushFeaturesDraft();
+    setActiveTab(previousTab);
+    setTabWarning(null);
+  }, [previousTab, flushFeaturesDraft]);
+
+  // Sekme değişince yeni sorular baştan görünsün.
+  const shownTab = useRef(activeTab);
+  useEffect(() => {
+    if (shownTab.current === activeTab) return;
+    shownTab.current = activeTab;
+    if (istanbul) window.scrollTo({ top: 0 });
+  }, [activeTab, istanbul]);
+
   function save() {
     const features = buildFeatureWritesFromValues(values);
     if (istanbul) {
@@ -558,7 +587,7 @@ export function BoatTypeFeaturesStep({
       description="Tekne, motor ve kabin bilgilerini doldur."
       footer={
         <>
-          <BackButton onClick={goBack} show />
+          <BackButton onClick={istanbul ? backToPreviousTab : goBack} show={!istanbul || !!previousTab} />
           <Button size="lg"
             disabled={
               busy ||
@@ -711,7 +740,7 @@ export function BoatTypeFeaturesStep({
             requiredKeys={requiredFeatureKeys}
             onChange={updateValue}
             onNoCrewMembersChange={setNoCrewMembers}
-            hideIncludedInPrice={istanbul}
+            withCaptain={istanbul}
           />
           {istanbul ? (
             <section data-field="cabinUse">
@@ -755,6 +784,7 @@ export function BoatTypeFeaturesStep({
         fieldErrors={fieldErrors}
         requiredKeys={requiredFeatureKeys}
         onChange={updateValue}
+        wholeLength={istanbul}
         twoColumns={!istanbul && activeTab !== "cabins"}
         hideTitles={!istanbul && activeTab !== "cabins"}
       />
@@ -941,7 +971,11 @@ export function AmenitiesStep({
   return (
     <StepShell
       title="Donanımlar"
-      description="Teknende bulunan donanımları işaretle. Olmayan donanımları boş bırakman yeterli — hiçbiri işaretlenmek zorunda değil."
+      description={
+        variant === "istanbul"
+          ? "Teknende olan donanımları işaretle. Olmayanları boş bırak."
+          : "Teknende bulunan donanımları işaretle. Olmayan donanımları boş bırakman yeterli — hiçbiri işaretlenmek zorunda değil."
+      }
       footer={
         <>
           <BackButton onClick={goBack} show />
@@ -1830,7 +1864,14 @@ function PhotoTile({
   );
 }
 
-export function PhotosStep({ boat, config, reload, goBack, onSaved }: StepProps) {
+export function PhotosStep({ boat, config, reload, goBack, onSaved, variant }: StepProps) {
+  const istanbul = variant === "istanbul";
+  const minPhotos = istanbul ? ISTANBUL_MIN_PHOTOS : 1;
+  // Yayındaki ya da incelemedeki eski ilan az fotoğrafla da düzenlenebilir.
+  const missingPhotos =
+    boat.photos.length === 0 || needsMorePhotos({ photoCount: boat.photos.length, status: istanbul ? boat.status : undefined })
+      ? Math.max(minPhotos - boat.photos.length, 1)
+      : 0;
   const [uploadBusy, setUploadBusy] = useState(false);
   const { busy: saveBusy, errorSummary, run } = useStepSaver(onSaved);
   const busy = uploadBusy || saveBusy;
@@ -1876,6 +1917,23 @@ export function PhotosStep({ boat, config, reload, goBack, onSaved }: StepProps)
     }
   }
 
+  /** Yeni sıra; ilk sıradaki fotoğraf kapak olur. */
+  async function reorder(photoIds: string[]) {
+    setUploadBusy(true);
+    setError(null);
+    try {
+      await api.reorderPhotos(boat.id, photoIds);
+      const first = photoIds[0];
+      if (first && !boat.photos.find((p) => p.id === first)?.isCover) await api.setCover(boat.id, first);
+      await reload();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Sıralama kaydedilemedi");
+      await reload().catch(() => undefined);
+    } finally {
+      setUploadBusy(false);
+    }
+  }
+
   async function uploadBoatPlan(file: File) {
     setUploadBusy(true);
     setError(null);
@@ -1911,8 +1969,8 @@ export function PhotosStep({ boat, config, reload, goBack, onSaved }: StepProps)
   ];
 
   function continueStep() {
-    if (boat.photos.length === 0) {
-      return Promise.reject(new ApiError(400, "En az bir fotoğraf yükleyin"));
+    if (missingPhotos > 0) {
+      return Promise.reject(new ApiError(400, istanbul ? `En az ${minPhotos} fotoğraf yükle` : "En az bir fotoğraf yükleyin"));
     }
     return reload();
   }
@@ -1920,23 +1978,41 @@ export function PhotosStep({ boat, config, reload, goBack, onSaved }: StepProps)
   return (
     <StepShell
       title="Fotoğraflar"
-      description="En az bir fotoğraf yükle. İlk yüklenen otomatik kapak olur, dilersen değiştir."
+      description={
+        istanbul
+          ? `En az ${minPhotos} fotoğraf yükle, sonra sürükleyerek sırala. İlk sıradaki fotoğraf kapak olur.`
+          : "En az bir fotoğraf yükle. İlk yüklenen otomatik kapak olur, dilersen değiştir."
+      }
       footer={
         <>
           <BackButton onClick={goBack} show />
-          <Button size="lg"
-            disabled={busy || boat.photos.length === 0}
-            onClick={() => run(continueStep)}
-          >
-            <SaveLabel busy={saveBusy} />
-          </Button>
+          <div className="flex items-center gap-5">
+            {istanbul && missingPhotos > 0 ? (
+              <span className="hidden text-right text-[13.5px] leading-snug text-gray-500 sm:inline">
+                {missingPhotos} fotoğraf daha ekle
+              </span>
+            ) : null}
+            <Button size="lg" disabled={busy || missingPhotos > 0} onClick={() => run(continueStep)}>
+              <SaveLabel busy={saveBusy} />
+            </Button>
+          </div>
         </>
       }
     >
       {error ? <Alert>{error}</Alert> : null}
       {errorSummary ? <Alert>{errorSummary}</Alert> : null}
 
-      {orderedPhotos.length > 0 ? (
+      {istanbul && orderedPhotos.length > 0 ? (
+        <SortablePhotos photos={orderedPhotos} busy={busy} onReorder={(ids) => void reorder(ids)} onRemove={(id) => void remove(id)} />
+      ) : null}
+      {/* Telefonda alt çubukta yer yok; eksik sayısı fotoğrafların altında yazar. */}
+      {istanbul && orderedPhotos.length > 0 && missingPhotos > 0 ? (
+        <p role="status" className="text-[14px] text-gray-500 sm:sr-only">
+          {missingPhotos} fotoğraf daha ekle
+        </p>
+      ) : null}
+
+      {!istanbul && orderedPhotos.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           {orderedPhotos.map((p) => (
             <PhotoTile
@@ -2012,6 +2088,8 @@ export function PhotosStep({ boat, config, reload, goBack, onSaved }: StepProps)
 }
 
 /* ----------------------- Step 6: Pricing -------------------------- */
+
+const FUEL_KEY = "fuel_cost";
 
 export function PricingStep({
   boat,
@@ -2097,6 +2175,8 @@ export function PricingStep({
     )
   );
   const [serviceCharged, setServiceCharged] = useState<boolean | null>(storedPricing?.serviceFee?.charged ?? null);
+  const [serviceAmount, setServiceAmount] = useState(String(storedPricing?.serviceFee?.amount ?? ""));
+  const [serviceUnit, setServiceUnit] = useState<IstanbulServiceFeeUnit>(storedPricing?.serviceFee?.unit ?? "person");
   const { busy, fieldErrors, errorSummary, run, clearFieldError } = useStepSaver(onSaved);
   const models = boat.listingModels;
   const timeOrderErrors = getInvalidCheckTimeGroupTitles(bookingValues);
@@ -2125,13 +2205,16 @@ export function PricingStep({
       currency: "TRY" as const,
     }));
 
-    if (variant === "istanbul" && serviceCharged === null) {
-      return Promise.reject(
-        new ApiError(400, "Servis ücreti olup olmadığını seç.", {
-          code: "VALIDATION_ERROR",
-          fields: [{ field: "serviceFee", message: "Servis ücreti olup olmadığını seç." }],
-        })
-      );
+    if (variant === "istanbul") {
+      const fields: Array<{ field: string; message: string }> = [];
+      if (serviceCharged === null) fields.push({ field: "serviceFee", message: "Servis ücreti olup olmadığını seç." });
+      else if (serviceCharged && !(Number(serviceAmount) > 0)) fields.push({ field: "serviceFee", message: "Servis ücretinin tutarını yaz." });
+      const fuel = bookingValues[FUEL_KEY];
+      const fuelMode = readFuelMode(fuel, contactForFuelCost);
+      if (bookingFieldKeys.has(FUEL_KEY) && (fuelMode === "ask" || String(fuel ?? "") === FUEL_EXCLUDED_NOTE)) {
+        fields.push({ field: FUEL_KEY, message: "Yakıt ücretinin tutarını yaz." });
+      }
+      if (fields.length > 0) return Promise.reject(new ApiError(400, fields[0]!.message, { code: "VALIDATION_ERROR", fields }));
     }
 
     const payload = {
@@ -2158,7 +2241,11 @@ export function PricingStep({
           hourPrices: Object.fromEntries(
             ISTANBUL_PACKAGE_HOURS.filter((h) => Number(hourPrices[h] || 0) > 0).map((h) => [String(h), Number(hourPrices[h])])
           ),
-          serviceFee: { charged: serviceCharged === true },
+          serviceFee: {
+            charged: serviceCharged === true,
+            amount: serviceCharged ? Number(serviceAmount) : null,
+            unit: serviceUnit,
+          },
         },
       })
     );
@@ -2231,7 +2318,7 @@ export function PricingStep({
         </section>
 
         <section className="border-t border-gray-200 pt-8" data-field="hourPrices">
-          <SectionTitle hint="İsteğe bağlı. Turun toplam fiyatını yaz; boş bıraktığın sürelerde saatlik fiyatın geçerli olur.">
+          <SectionTitle optional hint="Turun toplam fiyatını yaz. Boş bıraktığın sürelerde saatlik fiyatın geçerli olur.">
             Süreye özel fiyatlar
           </SectionTitle>
           <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
@@ -2240,7 +2327,6 @@ export function PricingStep({
                 <LiraInput
                   ariaLabel={`${h} saatlik turun toplam fiyatı (₺)`}
                   value={hourPrices[h] ?? ""}
-                  placeholder={priceNumber > 0 ? (priceNumber * h).toLocaleString("tr-TR") : "0"}
                   onChange={(v) => setHourPrices((p) => ({ ...p, [h]: v }))}
                 />
               </Field>
@@ -2283,6 +2369,34 @@ export function PricingStep({
               </button>
             ))}
           </div>
+          {serviceCharged ? (
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="w-[170px]">
+                <LiraInput
+                  ariaLabel="Servis ücretinin tutarı (₺)"
+                  value={serviceAmount}
+                  placeholder="Tutar"
+                  error={!!fieldErrors.serviceFee}
+                  onChange={(v) => {
+                    setServiceAmount(v);
+                    clearFieldError("serviceFee");
+                  }}
+                />
+              </div>
+              <SegmentedChoice
+                ariaLabel="Servis ücreti nasıl alınıyor?"
+                options={[
+                  { value: "person", label: "Kişi başı" },
+                  { value: "booking", label: "Rezervasyon başı" },
+                ]}
+                value={serviceUnit}
+                onChange={setServiceUnit}
+              />
+              <p className="w-full text-[14px] leading-relaxed text-gray-500">
+                Misafir bu tutarı ilanda görür. Toplama eklenmez, sana ayrıca ödenir.
+              </p>
+            </div>
+          ) : null}
           {fieldErrors.serviceFee ? (
             <p className="mt-2 text-[14px] font-medium text-danger-600">{fieldErrors.serviceFee}</p>
           ) : null}
@@ -2385,7 +2499,7 @@ const DOCUMENT_STATUS_LABELS: Record<string, string> = {
   REJECTED: "Reddedildi",
 };
 
-export function DocumentsStep({ boat, config, reload, goBack }: StepProps) {
+export function DocumentsStep({ boat, config, reload, goBack, documentsActions }: StepProps) {
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -2429,14 +2543,16 @@ export function DocumentsStep({ boat, config, reload, goBack }: StepProps) {
       footer={
         <>
           <BackButton onClick={goBack} show />
-          <Button size="lg"
-            variant="outline"
-            onClick={openPreview}
-            className="border-2 border-brand-500 font-semibold text-brand-600 hover:bg-brand-50"
-          >
-            <FontAwesomeIcon icon={faEye} className="text-[14px]" aria-hidden />
-            İlanı Önizle
-          </Button>
+          {documentsActions ?? (
+            <Button size="lg"
+              variant="outline"
+              onClick={openPreview}
+              className="border-2 border-brand-500 font-semibold text-brand-600 hover:bg-brand-50"
+            >
+              <FontAwesomeIcon icon={faEye} className="text-[14px]" aria-hidden />
+              İlanı Önizle
+            </Button>
+          )}
         </>
       }
     >

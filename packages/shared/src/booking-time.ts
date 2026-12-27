@@ -112,14 +112,23 @@ export function istanbulHoursAllowed(startTime: string, endTime: string): boolea
   return start >= ISTANBUL_OPEN && start <= LAST_START && end > start && end <= ISTANBUL_CLOSE;
 }
 
-export const ISTANBUL_START_CHOICES: readonly string[] = Array.from({ length: (LAST_START - ISTANBUL_OPEN) / 30 + 1 }, (_, i) =>
-  clockOf(ISTANBUL_OPEN + i * 30)
+/** Offered to the captain on the hour; half hours stay valid because older listings hold them. */
+export const ISTANBUL_START_CHOICES: readonly string[] = Array.from(
+  { length: Math.floor((LAST_START - ISTANBUL_OPEN) / 60) + 1 },
+  (_, i) => clockOf(ISTANBUL_OPEN + i * 60)
 );
-/** Ends that fit after a start, up to 03:00 the next morning. */
+/** Ends that fit after a start, on the hour, up to 03:00 the next morning. */
 export function istanbulEndChoices(startTime: string): string[] {
   const out: string[] = [];
-  for (let m = clockMinutes(startTime) + 30; m <= ISTANBUL_CLOSE; m += 30) out.push(clockOf(m));
+  for (let m = (Math.floor(clockMinutes(startTime) / 60) + 1) * 60; m <= ISTANBUL_CLOSE; m += 60) out.push(clockOf(m));
   return out;
+}
+/** A stored half hour moves inward (09:30 → 10:00, 22:30 → 22:00): never longer than the captain's own hours. */
+export function istanbulWholeHours(startTime: string, endTime: string): { startTime: string; endTime: string } {
+  return {
+    startTime: clockOf(Math.ceil(clockMinutes(startTime) / 60) * 60),
+    endTime: clockOf(Math.floor(clockMinutes(endTime) / 60) * 60),
+  };
 }
 
 export interface TourDay {

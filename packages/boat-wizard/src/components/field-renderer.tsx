@@ -1,8 +1,9 @@
 "use client";
 
 import {
-  FUEL_EXCLUDED_NOTE,
+  FUEL_FEE_UNITS,
   FUEL_INCLUDED_NOTE,
+  formatFuelFee,
   getFieldBehavior,
   getFieldLabel,
   getFieldsForWizardStep,
@@ -10,15 +11,20 @@ import {
   INCLUDED_FEE_SKIP_KEYS,
   OnboardingStep,
   PRICING_FIELD_PLACEHOLDERS,
+  parseFuelFee,
   readFuelMode,
   type FieldErrorsMap,
   type FieldValueMap,
+  type FuelFeeUnit,
   type OnboardingFieldDTO,
   type ResolvedOnboardingConfigDTO,
 } from "@ahoy/shared";
 import { Checkbox, Field, Input, Textarea } from "@ahoy/ui";
 import type { OnboardingConfig } from "../types";
+import { useState } from "react";
 import { OptionRows } from "./focus";
+import { LiraInput } from "./money-inputs";
+import { SegmentedChoice } from "./segmented-choice";
 
 export { FeatureFieldsGrid, CrewFieldsSection } from "./FeatureFieldsGrid";
 
@@ -51,7 +57,7 @@ function isLongTextField(field: OnboardingFieldDTO): boolean {
   );
 }
 
-/** İstanbul akışı: yakıt "Dahil" ya da "Dahil değil" (ücret yazılmaz). Ege ve Akdeniz: coastal-pricing. */
+/** İstanbul akışı: yakıt "Dahil" ya da "Dahil değil" + tutar. Ege ve Akdeniz: coastal-pricing. */
 export function FuelField({
   fieldKey,
   value,
@@ -68,6 +74,14 @@ export function FuelField({
   fieldError?: string;
 }) {
   const mode = readFuelMode(value, contactForFuelCost);
+  const excluded = mode !== "" && mode !== "included";
+  const stored = parseFuelFee(value);
+  // Tutar silinince birim kaybolmasın diye ayrıca tutulur.
+  const [unit, setUnit] = useState<FuelFeeUnit>(stored?.unit ?? "hour");
+  const write = (amount: number, nextUnit: FuelFeeUnit) => {
+    onContactForFuelCostChange(false);
+    onChange(fieldKey, formatFuelFee(amount, nextUnit));
+  };
   return (
     <div data-field={fieldKey} className="space-y-3">
       <OptionRows<"included" | "excluded">
@@ -76,15 +90,46 @@ export function FuelField({
         columns={2}
         selected={mode === "" ? [] : [mode === "included" ? "included" : "excluded"]}
         onSelect={(next) => {
+          if (next === "excluded") {
+            if (!excluded) write(0, unit);
+            return;
+          }
           onContactForFuelCostChange(false);
-          onChange(fieldKey, next === "included" ? FUEL_INCLUDED_NOTE : FUEL_EXCLUDED_NOTE);
+          onChange(fieldKey, FUEL_INCLUDED_NOTE);
         }}
         options={[
           { value: "included", label: "Dahil", description: "Misafir yakıt için ayrıca ödeme yapmaz." },
-          { value: "excluded", label: "Dahil değil", description: "Yakıt ücreti fiyata eklenmez; ilanda “dahil değil” yazar." },
+          { value: "excluded", label: "Dahil değil", description: "Misafir yakıtı ayrıca öder; tutarını ilanda görür." },
         ]}
       />
-      {fieldError ? <p className="text-caption text-danger-600">Yakıt için bir seçenek işaretle.</p> : null}
+      {excluded ? (
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="w-[170px]">
+            <LiraInput
+              ariaLabel="Yakıt ücreti (₺)"
+              value={stored ? String(stored.amount) : ""}
+              placeholder="Tutar"
+              error={!!fieldError}
+              onChange={(digits) => write(Number(digits || 0), unit)}
+            />
+          </div>
+          <SegmentedChoice<FuelFeeUnit>
+            ariaLabel="Yakıt ücreti nasıl alınıyor?"
+            options={[
+              { value: "hour", label: FUEL_FEE_UNITS.hour },
+              { value: "tour", label: FUEL_FEE_UNITS.tour },
+            ]}
+            value={unit}
+            onChange={(next) => {
+              setUnit(next);
+              if (stored) write(stored.amount, next);
+            }}
+          />
+        </div>
+      ) : null}
+      {fieldError ? (
+        <p className="text-caption text-danger-600">{excluded ? "Yakıt ücretinin tutarını yaz." : "Yakıt için bir seçenek işaretle."}</p>
+      ) : null}
     </div>
   );
 }

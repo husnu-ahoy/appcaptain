@@ -113,6 +113,8 @@ export interface BoatWizardApi {
     body: { storagePath: string; altText?: string | null; isCover?: boolean }
   ): Promise<unknown>;
   setCover(id: string, photoId: string): Promise<unknown>;
+  /** Fotoğrafların yeni sırası; sıra 0’dan başlar. */
+  reorderPhotos(id: string, photoIds: string[]): Promise<unknown>;
   deletePhoto(id: string, photoId: string): Promise<unknown>;
 
   boatPlanUploadUrl(id: string, fileName: string): Promise<UploadUrlResponse>;

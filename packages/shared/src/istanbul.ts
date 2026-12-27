@@ -193,16 +193,19 @@ export function nearestIstanbulHarbour(latitude: number, longitude: number, maxK
 /* Koşullar                                                            */
 /* ------------------------------------------------------------------ */
 
-/** "paid": ücret karşılığı mümkün. */
+/**
+ * "paid" (ücret karşılığı) artık sorulmaz: ücret, fiyat adımındaki "Servis ücreti"nde ve
+ * ekstralarda yazılır. Yalnız eski kayıtlar okunabilsin diye duruyor.
+ */
 export const ISTANBUL_CONDITION_ANSWERS = ["yes", "paid", "no"] as const;
 export type IstanbulConditionAnswer = (typeof ISTANBUL_CONDITION_ANSWERS)[number];
 
 export interface IstanbulConditionDef {
   key: string;
   question: string;
-  /** Hangi cevaplar sorulur; "paid" her soruda anlamlı değil. */
+  /** Kaptana sorulan cevaplar. */
   answers: readonly IstanbulConditionAnswer[];
-  /** İlanda görünecek cümleler. */
+  /** İlanda görünecek cümleler ("paid" eski kayıtlar için). */
   lines: Partial<Record<IstanbulConditionAnswer, string>>;
 }
 
@@ -216,7 +219,7 @@ export const ISTANBUL_CONDITIONS: IstanbulConditionDef[] = [
   {
     key: "outside_alcohol",
     question: "Misafir dışarıdan alkol getirebilir mi?",
-    answers: ["yes", "paid", "no"],
+    answers: ["yes", "no"],
     lines: {
       yes: "Dışarıdan alkol getirilebilir",
       paid: "Dışarıdan alkol servis ücretiyle getirilebilir",
@@ -226,7 +229,7 @@ export const ISTANBUL_CONDITIONS: IstanbulConditionDef[] = [
   {
     key: "outside_food",
     question: "Misafir dışarıdan yiyecek ve içecek getirebilir mi?",
-    answers: ["yes", "paid", "no"],
+    answers: ["yes", "no"],
     lines: {
       yes: "Dışarıdan yiyecek ve içecek getirilebilir",
       paid: "Dışarıdan yiyecek ve içecek servis ücretiyle getirilebilir",
@@ -236,7 +239,7 @@ export const ISTANBUL_CONDITIONS: IstanbulConditionDef[] = [
   {
     key: "tea_coffee",
     question: "Çay ve kahve ikramı var mı?",
-    answers: ["yes", "paid", "no"],
+    answers: ["yes", "no"],
     lines: { yes: "Çay ve kahve ikramı ücretsiz", paid: "Çay ve kahve ücretli", no: "Çay ve kahve servisi yok" },
   },
   {
@@ -248,7 +251,7 @@ export const ISTANBUL_CONDITIONS: IstanbulConditionDef[] = [
   {
     key: "barbecue",
     question: "Teknede mangal yapılabilir mi?",
-    answers: ["yes", "paid", "no"],
+    answers: ["yes", "no"],
     lines: { yes: "Mangal yapılabilir", paid: "Mangal ücret karşılığı yapılabilir", no: "Mangal yapılamaz" },
   },
   {
@@ -321,6 +324,13 @@ export const ISTANBUL_LIMITS = {
   maxHours: 24,
   maxGuests: 500,
 } as const;
+
+/** İncelemeye gönderilecek İstanbul ilanında olması gereken en az fotoğraf. */
+export const ISTANBUL_MIN_PHOTOS = 5;
+
+/** Servis ücreti kime göre alınır? */
+export const ISTANBUL_SERVICE_FEE_UNITS = ["person", "booking"] as const;
+export type IstanbulServiceFeeUnit = (typeof ISTANBUL_SERVICE_FEE_UNITS)[number];
 
 /** Kaptanın saatlik fiyatın yanında isteğe bağlı toplam fiyat verebildiği süreler (saat). */
 export const ISTANBUL_PACKAGE_HOURS = [2, 3, 4, 5, 6, 7] as const;
@@ -404,8 +414,14 @@ export const istanbulProfileSchema = z.object({
           "7": packagePriceSchema,
         })
         .optional(),
-      /** Servis ücreti var mı? Yalnız var / yok sorulur, tutar yazılmaz. */
-      serviceFee: z.object({ charged: z.boolean() }).optional(),
+      /** Servis ücreti var mı, varsa ne kadar? Tutar eski kayıtlarda boştur; panel artık ister. */
+      serviceFee: z
+        .object({
+          charged: z.boolean(),
+          amount: packagePriceSchema.nullable(),
+          unit: z.enum(ISTANBUL_SERVICE_FEE_UNITS).optional(),
+        })
+        .optional(),
     })
     .optional(),
   menus: offerListSchema.optional(),
@@ -510,9 +526,23 @@ export function istanbulHourPriceList(rules: RulesLike): Array<{ hours: Istanbul
   });
 }
 
-/** Servis ücreti alınıyor mu? null = kaptan belirtmedi. */
-export function istanbulServiceFee(rules: RulesLike): boolean | null {
-  return isIstanbulBoat(rules) ? (readIstanbulProfile(rules).pricing?.serviceFee?.charged ?? null) : null;
+export interface IstanbulServiceFee {
+  charged: boolean;
+  /** null: ücret alınıyor ama tutarı yazılmamış (eski kayıt). */
+  amount: number | null;
+  unit: IstanbulServiceFeeUnit;
+}
+
+/** Servis ücreti; null = kaptan belirtmedi. Toplama eklenmez, misafir kaptana ayrıca öder. */
+export function istanbulServiceFee(rules: RulesLike): IstanbulServiceFee | null {
+  const fee = isIstanbulBoat(rules) ? readIstanbulProfile(rules).pricing?.serviceFee : undefined;
+  if (!fee) return null;
+  return { charged: fee.charged, amount: fee.charged ? (fee.amount ?? null) : null, unit: fee.unit ?? "booking" };
+}
+
+/** "₺250 kişi başı"; tutar yoksa null. */
+export function istanbulServiceFeeText(fee: IstanbulServiceFee | null | undefined): string | null {
+  return fee?.amount ? `₺${fee.amount.toLocaleString("tr-TR")} ${ISTANBUL_OFFER_UNIT_LABELS[fee.unit]}` : null;
 }
 
 /** İstanbul teknelerinde istenen belgelerin adları (anahtarlar ortak, ad İstanbul'a özel). */

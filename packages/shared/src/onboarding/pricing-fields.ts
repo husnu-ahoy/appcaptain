@@ -96,6 +96,21 @@ export const FUEL_INCLUDED_NOTE = "Fiyata dahil";
 /** İstanbul akışında "yakıt dahil değil" cevabı; ilanda bu metin görünür. */
 export const FUEL_EXCLUDED_NOTE = "Fiyata dahil değil";
 
+/** İstanbul akışında yakıt ücretinin birimi ve ilanda görünen başı ("Saat başı ₺1.500"). */
+export const FUEL_FEE_UNITS = { hour: "Saat başı", tour: "Tur başı" } as const;
+export type FuelFeeUnit = keyof typeof FUEL_FEE_UNITS;
+
+/** Tutar yazılmadıysa "dahil değil" notu saklanır. */
+export function formatFuelFee(amount: number, unit: FuelFeeUnit): string {
+  return amount > 0 ? `${FUEL_FEE_UNITS[unit]} ₺${amount.toLocaleString("tr-TR")}` : FUEL_EXCLUDED_NOTE;
+}
+
+/** `formatFuelFee` ile yazılmış tutar; kaptanın eskiden serbest yazdığı metinde null. */
+export function parseFuelFee(text: unknown): { amount: number; unit: FuelFeeUnit } | null {
+  const m = /^(Saat|Tur) başı ₺(\d{1,3}(?:\.\d{3})*|\d+)$/.exec(String(text ?? "").trim());
+  return m ? { unit: m[1] === "Saat" ? "hour" : "tour", amount: Number(m[2]!.replace(/\./g, "")) } : null;
+}
+
 export type FuelMode = "included" | "priced" | "ask" | "";
 
 export function readFuelMode(fuelCost: unknown, contactForFuelCost: boolean | undefined): FuelMode {

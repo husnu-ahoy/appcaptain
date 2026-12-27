@@ -45,6 +45,7 @@ import {
   SAMPLE_LISTING_KEY,
   ISTANBUL_LISTING_MODEL_KEY,
   ISTANBUL_MIN_DURATION_RULE_KEY,
+  ISTANBUL_MIN_PHOTOS,
   ISTANBUL_PROFILE_KEY,
   ISTANBUL_PROFILE_OWNED_RULE_KEYS,
   ISTANBUL_SERVICES_RULE_KEY,
@@ -446,7 +447,7 @@ export async function registerPhoto(
       publicUrl: publicUrl(PHOTOS_BUCKET, finalPath),
       altText: altText ?? null,
       isCover: makeCover,
-      sortOrder: count,
+      sortOrder: await boatRepository.nextPhotoOrder(boatId),
     });
   });
   await applyStepProgress(boatId, OnboardingStep.PHOTOS);
@@ -574,6 +575,9 @@ export async function assertReadyToSubmit(boatId: string) {
   if (isIstanbulBoat(boat.structuredRules)) {
     const missing = missingIstanbulSections(readIstanbulProfile(boat.structuredRules), boat.structuredRules);
     if (missing.length > 0) throw badRequest(`Eksik bölümler: ${missing.join(", ")}`);
+    if (boat.photos.length < ISTANBUL_MIN_PHOTOS) {
+      throw badRequest(`Eksik fotoğraf: en az ${ISTANBUL_MIN_PHOTOS} fotoğraf gerekiyor, şu an ${boat.photos.length} var`);
+    }
   }
   return boat;
 }

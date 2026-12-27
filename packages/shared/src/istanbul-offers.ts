@@ -15,6 +15,8 @@ const section = (title: string, ...items: string[]) => ({ title, items });
 
 const EXTRA_GUESTS =
   "Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.";
+/** Her yemek menüsünün notunda geçer: misafir içeriğin değişebileceğini baştan bilir. */
+const MAY_CHANGE = "Menünün içeriği tedarik durumuna göre değişebilir.";
 const MAIN_CHOICE = "Ana yemek seçimini rezervasyondan sonra kaptana bildirirsin.";
 const LASER =
   "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.";
@@ -62,7 +64,7 @@ export const ISTANBUL_MENU_CONTENTS: Readonly<Record<string, IstanbulOfferConten
       section("Ana yemek", "Tereyağlı pilav eşliğinde tavuk ızgara, köfte ızgara ya da mevsim balığı ızgara"),
       UNLIMITED_SOFT_DRINKS,
     ],
-    note: `${MAIN_CHOICE} ${EXTRA_GUESTS}`,
+    note: `${MAY_CHANGE} ${MAIN_CHOICE} ${EXTRA_GUESTS}`,
   },
   "Lüks Balık Menü": grillMenu("Levrek ızgara"),
   "Lüks İftar Menü": {
@@ -85,7 +87,7 @@ export const ISTANBUL_MENU_CONTENTS: Readonly<Record<string, IstanbulOfferConten
       section("Tatlı", "Mevsim meyveleri ya da Türk tatlıları"),
       section("İçecek", "Sınırsız çay ve meşrubat"),
     ],
-    note: `${MAIN_CHOICE} ${EXTRA_GUESTS}`,
+    note: `${MAY_CHANGE} ${MAIN_CHOICE} ${EXTRA_GUESTS}`,
   },
   "Serpme Kahvaltı": {
     sections: [],
@@ -98,7 +100,7 @@ export const ISTANBUL_MENU_CONTENTS: Readonly<Record<string, IstanbulOfferConten
       SHARED_FRUIT,
       UNLIMITED_SOFT_DRINKS,
     ],
-    note: EXTRA_GUESTS,
+    note: `${MAY_CHANGE} ${EXTRA_GUESTS}`,
   },
   "Karışık Izgara Menü": grillMenu("Karışık ızgara (tavuk ve köfte)"),
   "Mevsim Balığı Izgara Menü": grillMenu("Mevsim balığı ızgara"),
@@ -106,15 +108,21 @@ export const ISTANBUL_MENU_CONTENTS: Readonly<Record<string, IstanbulOfferConten
   "Dana Antrikot Menü": grillMenu("Dana antrikot"),
   "Kokteyl Menü": {
     sections: [section("Kokteyl", "Cips", "Çerez", "Kuruyemiş", "Meyve tabağı"), SOFT_DRINKS],
-    note: EXTRA_GUESTS,
+    note: `${MAY_CHANGE} ${EXTRA_GUESTS}`,
   },
+  // Kokteyl menüleri aşağıdan yukarı genişler: Ekonomik < Kokteyl < Klasik < Lüks.
   "Ekonomik Kokteyl Menü": {
-    sections: [section("Kokteyl", "Cips", "Çerez", "Krudite", "Kuruyemiş"), SHARED_FRUIT, UNLIMITED_SOFT_DRINKS],
-    note: EXTRA_GUESTS,
+    sections: [section("Kokteyl", "Cips", "Çerez", "Kuruyemiş"), SOFT_DRINKS],
+    note: `${MAY_CHANGE} ${EXTRA_GUESTS}`,
   },
   "Lüks Kokteyl Menü": {
-    sections: [section("Kokteyl", "Cips", "Çerez", "Kuruyemiş", "Meyve tabağı", "Sigara böreği"), SOFT_DRINKS],
-    note: EXTRA_GUESTS,
+    sections: [
+      WELCOME,
+      section("Kokteyl", "Kuruyemiş", "Peynir tabağı", "Kanepe çeşitleri", "Sigara böreği", "Mitite köfte", "Nugget"),
+      SHARED_FRUIT,
+      UNLIMITED_SOFT_DRINKS,
+    ],
+    note: `${MAY_CHANGE} ${EXTRA_GUESTS}`,
   },
 };
 

@@ -264,7 +264,9 @@ export default function ListingDetail({
       key: 'service-fee',
       icon: Utensils,
       label: t('services.serviceFee'),
-      value: t(serviceFee ? 'services.yes' : 'services.no'),
+      value: serviceFee.amount
+        ? t('services.paidSeparatelyFee', { fee: `${formatMoney(serviceFee.amount, 'TRY')} ${t(serviceFee.unit === 'person' ? 'extraUnits.PER_PERSON' : 'extraUnits.PER_BOOKING')}` })
+        : t(serviceFee.charged ? 'services.yes' : 'services.no'),
     },
     ...amenities
       .filter(a => a.isExtra)

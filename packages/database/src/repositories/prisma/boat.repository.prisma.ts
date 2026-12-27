@@ -216,7 +216,7 @@ export class PrismaBoatRepository implements BoatRepository {
     const boats = await prisma.boat.findMany({
       where: { ownerId },
       orderBy: { updatedAt: "desc" },
-      include: { photos: { where: { isCover: true }, take: 1 }, boatType: true },
+      include: { photos: { where: { isCover: true }, take: 1 }, boatType: true, _count: { select: { photos: true } } },
     });
     return boats.map((b) => ({
       id: b.id,
@@ -225,6 +225,7 @@ export class PrismaBoatRepository implements BoatRepository {
       approvalType: b.approvalType,
       currentStep: b.currentStep,
       photos: b.photos.map(toPhotoDTO),
+      photoCount: b._count.photos,
       boatType: b.boatType,
       updatedAt: b.updatedAt,
       completedSteps: b.completedSteps,
@@ -491,6 +492,11 @@ export class PrismaBoatRepository implements BoatRepository {
 
   async countPhotos(boatId: string): Promise<number> {
     return prisma.boatPhoto.count({ where: { boatId } });
+  }
+
+  async nextPhotoOrder(boatId: string): Promise<number> {
+    const last = await prisma.boatPhoto.aggregate({ where: { boatId }, _max: { sortOrder: true } });
+    return (last._max.sortOrder ?? -1) + 1;
   }
 
   async clearCoverFlags(boatId: string): Promise<void> {

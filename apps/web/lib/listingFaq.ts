@@ -4,13 +4,14 @@ import {
   ISTANBUL_CONDITIONS,
   getIstanbulHarbour,
   isIstanbulBoat,
+  istanbulServiceFee,
   readIstanbulProfile,
   slugifyDestination,
   type SerializedBoatDTO,
 } from '@ahoy/shared'
 import type { Locale } from '@/i18n/config'
 import { placeName } from '@/i18n/text'
-import { cleanText, listingModelLabel, prettyValue, ruleValue, type BoatText } from '@/lib/boatFormat'
+import { cleanText, formatMoney, listingModelLabel, prettyValue, ruleValue, type BoatText } from '@/lib/boatFormat'
 import { boatView } from '@/lib/boatView'
 
 /**
@@ -107,6 +108,7 @@ const FOOD_CONDITIONS = ['outside_food', 'alcohol', 'outside_alcohol', 'barbecue
 function istanbulFaq(f: Facts, texts: FaqTexts): FaqItem[] {
   const { t, locale } = texts
   const profile = readIstanbulProfile(f.rules)
+  const fee = istanbulServiceFee(f.rules)
   const harbour = profile.ports?.[0] ? getIstanbulHarbour(profile.ports[0]) : undefined
   const schedule = profile.schedule
   const minHours = schedule?.minHours ?? null
@@ -181,7 +183,10 @@ function istanbulFaq(f: Facts, texts: FaqTexts): FaqItem[] {
       a: join(
         t('istanbul.included.where'),
         f.fuelKnown && f.fuel,
-        profile.pricing?.serviceFee && t(profile.pricing.serviceFee.charged ? 'istanbul.included.feeYes' : 'istanbul.included.feeNo'),
+        fee &&
+          (fee.amount
+            ? t(fee.unit === 'person' ? 'istanbul.included.feePerson' : 'istanbul.included.feeBooking', { price: formatMoney(fee.amount, 'TRY', locale) })
+            : t(fee.charged ? 'istanbul.included.feeYes' : 'istanbul.included.feeNo')),
         (menus + packages > 0 || (profile.extras?.length ?? 0) > 0) && t('istanbul.included.offers'),
       ),
     },

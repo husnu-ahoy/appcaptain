@@ -19,3 +19,21 @@ test("içerik yalnız kendi türünde ve tam adla bulunur; ekstraların içeriğ
   assert.equal(istanbulOfferContent("extras", "Barbekü"), null);
   assert.equal(istanbulOfferContent("menus", "constructor"), null);
 });
+
+test("her yemek menüsünde içeriğin değişebileceği yazar", () => {
+  for (const [name, content] of Object.entries(ISTANBUL_MENU_CONTENTS)) assert.match(content.note ?? "", /değişebilir/, name);
+});
+
+test("kokteyl menüleri ekonomikten lükse doğru genişler", () => {
+  const items = (name: string) => {
+    const all = ISTANBUL_MENU_CONTENTS[name]!.sections.flatMap((s) => s.items);
+    return new Set(all.map((i) => (/meyve/i.test(i) ? "Meyve" : /^Karışık çerez$/.test(i) ? "Çerez" : /alkolsüz/i.test(i) ? "İçecek" : i)));
+  };
+  const order = ["Ekonomik Kokteyl Menü", "Kokteyl Menü", "Klasik Kokteyl Menü", "Lüks Kokteyl Menü"];
+  order.slice(1).forEach((name, i) => {
+    const [less, more] = [items(order[i]!), items(name)];
+    for (const item of less) assert.ok(more.has(item), `${name}: ${item}`);
+    assert.ok(more.size > less.size, name);
+  });
+  assert.doesNotMatch(JSON.stringify(ISTANBUL_MENU_CONTENTS["Ekonomik Kokteyl Menü"]), /Sınırsız/);
+});
