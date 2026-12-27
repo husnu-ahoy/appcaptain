@@ -142,6 +142,9 @@ export class PrismaBookingRepository implements BookingRepository {
     const wanted = { rentalType: input.rentalType, startDate, endDate, startTime: input.startTime, endTime: input.endTime };
     return prisma.$transaction(async (tx) => {
       await lockBoat(tx, input.boatId);
+      // Closing an account takes the same lock: no request may slip in behind it.
+      const live = await tx.boat.count({ where: { id: input.boatId, status: "ACTIVE" } });
+      if (live === 0) return { ok: false as const, conflict: null };
       const clash =
         (await findBookingConflict(tx, input.boatId, wanted, holding(new Date()))) ??
         (await findCalendarConflict(tx, input.boatId, wanted));

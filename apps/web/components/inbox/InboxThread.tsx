@@ -9,6 +9,7 @@ import type { GuestConversationDTO, GuestMessageDTO } from '@ahoy/shared'
 import { fetchConversation, sendConversationMessage } from '@/lib/api'
 import { bookingStatus, formatRangeShort } from '@/lib/bookingDisplay'
 import HostAvatar from '@/components/listing/HostAvatar'
+import ConversationSafety, { BlockedNotice } from './ConversationSafety'
 import type { BoatInfo } from './InboxDetails'
 
 const MAX_LEN = 2000
@@ -155,6 +156,11 @@ export default function InboxThread({
     }
   }
 
+  const onSafetyChange = async () => {
+    await fetchThread()
+    onActivity()
+  }
+
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     // Dokunmatik klavyede Enter yeni satırdır; masaüstünde gönderir (Shift+Enter yeni satır).
     if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
@@ -164,6 +170,7 @@ export default function InboxThread({
   }
 
   const conv = conversation ?? data?.conversation ?? null
+  const blocked = data?.conversation.blockedByMe ?? conversation?.blockedByMe ?? false
   const ref = conv?.booking ?? null
   const status = ref ? bookingStatus(ref.status, bookingsT) : null
   const owner = boat?.owner ?? null
@@ -207,6 +214,7 @@ export default function InboxThread({
           {detailsOpen ? <PanelRightClose size={18} strokeWidth={1.8} aria-hidden="true" /> : <PanelRightOpen size={18} strokeWidth={1.8} aria-hidden="true" />}
           <span>{t('detailsButton')}</span>
         </button>
+        <ConversationSafety conversationId={conversationId} blocked={blocked} onChanged={onSafetyChange} />
       </header>
 
       <div className="sh-ibt-scroll" ref={scrollRef}>
@@ -252,37 +260,41 @@ export default function InboxThread({
         </div>
       </div>
 
-      <form
-        className="sh-ibt-compose"
-        onSubmit={e => {
-          e.preventDefault()
-          void send()
-        }}
-      >
-        {sendError && (
-          <p className="sh-ib-alert" role="alert">
-            {sendError}
-          </p>
-        )}
-        <div className="sh-ibt-box">
-          <textarea
-            ref={inputRef}
-            value={text}
-            onChange={e => {
-              setText(e.target.value.slice(0, MAX_LEN))
-              resize()
-            }}
-            onKeyDown={onKeyDown}
-            rows={1}
-            placeholder={t('write')}
-            aria-label={t('write')}
-          />
-          <button type="submit" className="sh-ibt-send" disabled={!text.trim() || sending} aria-label={t('send')}>
-            {sending ? <Loader2 size={18} className="sh-auth-spin" /> : <ArrowUp size={19} strokeWidth={2.4} />}
-          </button>
-        </div>
-        {text.length > MAX_LEN - 200 && <small className="sh-ibt-count">{t('left', { count: MAX_LEN - text.length })}</small>}
-      </form>
+      {blocked ? (
+        <BlockedNotice conversationId={conversationId} onChanged={onSafetyChange} />
+      ) : (
+        <form
+          className="sh-ibt-compose"
+          onSubmit={e => {
+            e.preventDefault()
+            void send()
+          }}
+        >
+          {sendError && (
+            <p className="sh-ib-alert" role="alert">
+              {sendError}
+            </p>
+          )}
+          <div className="sh-ibt-box">
+            <textarea
+              ref={inputRef}
+              value={text}
+              onChange={e => {
+                setText(e.target.value.slice(0, MAX_LEN))
+                resize()
+              }}
+              onKeyDown={onKeyDown}
+              rows={1}
+              placeholder={t('write')}
+              aria-label={t('write')}
+            />
+            <button type="submit" className="sh-ibt-send" disabled={!text.trim() || sending} aria-label={t('send')}>
+              {sending ? <Loader2 size={18} className="sh-auth-spin" /> : <ArrowUp size={19} strokeWidth={2.4} />}
+            </button>
+          </div>
+          {text.length > MAX_LEN - 200 && <small className="sh-ibt-count">{t('left', { count: MAX_LEN - text.length })}</small>}
+        </form>
+      )}
     </div>
   )
 }

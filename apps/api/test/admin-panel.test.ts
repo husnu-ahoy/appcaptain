@@ -78,6 +78,7 @@ beforeEach(() => {
     return { id: where.id, ...data };
   };
   stub(p.profile).findUnique = async () => ({ id: OWNER, email: "kaptan@example.com", fullName: "Kemal Reis", role: "OWNER", isVerified: true });
+  stub(p.profile).count = async () => 0;
   const repo = stub(db.boatRepository);
   repo.getOwnership = async (id: never) => (boats.has(id) ? { id, ownerId: OWNER, status: boats.get(id)!.status } : null);
   const state = (b: Boat) => ({
@@ -243,6 +244,12 @@ test("an experience only moves along the review steps", async () => {
   assert.equal((await call("PATCH", url, "ADMIN", { status: "APPROVED" })).statusCode, 409);
   status = "PENDING_REVIEW";
   assert.equal((await call("PATCH", url, "ADMIN", { status: "APPROVED" })).statusCode, 200);
+
+  // The captain deleted the account: nothing of theirs goes live again.
+  stub(db.prisma.profile).count = async () => 1;
+  const closed = await call("PATCH", url, "ADMIN", { status: "APPROVED" });
+  assert.equal(closed.statusCode, 409);
+  assert.equal(closed.json().code, "ACCOUNT_DELETED");
 });
 
 test("guests are grouped from bookings by e-mail address", async () => {

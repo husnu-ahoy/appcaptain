@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { authRepository, prisma, type Prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
+import { ownerDeleted } from "../deleted-owner.js";
 import { HttpError } from "../../../lib/errors.js";
 import { sendPasswordResetEmail, sendOwnerWarningEmail } from "../../../lib/email.js";
 import { pageParams } from "../../../lib/query.js";
@@ -402,6 +403,7 @@ export async function adminUsersRoutes(app: FastifyInstance) {
 
     const profile = await prisma.profile.findUnique({ where: { id } });
     if (!profile) throw new HttpError(404, "Kullanıcı bulunamadı.", "NOT_FOUND");
+    if (profile.deletedAt) throw ownerDeleted("Kaptan bu hesabı sildi.");
 
     const updated = await prisma.profile.update({
       where: { id },

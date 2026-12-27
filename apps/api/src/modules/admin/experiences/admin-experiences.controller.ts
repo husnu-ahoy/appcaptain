@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
+import { assertOwnerActive } from "../deleted-owner.js";
 import { HttpError } from "../../../lib/errors.js";
 import { translateApproved } from "../../translations/translation.service.js";
 import { pageParams } from "../../../lib/query.js";
@@ -101,6 +102,7 @@ export async function adminExperiencesRoutes(app: FastifyInstance) {
 
     const experience = await prisma.experience.findUnique({ where: { id } });
     if (!experience) throw new HttpError(404, "Deneyim bulunamadı.", "NOT_FOUND");
+    if (status === "APPROVED") await assertOwnerActive(experience.captainId);
     const allowed = NEXT_STATUSES[experience.status] ?? [];
     if (!allowed.includes(status)) {
       throw new HttpError(409, "Bu deneyimin şu anki durumunda bu işlem yapılamaz.", "BAD_STATUS");

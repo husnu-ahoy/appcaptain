@@ -26,8 +26,11 @@ function extractBearer(req: FastifyRequest): string | null {
 
 /** A valid token whose profile the admin panel has suspended (audit A-05). */
 const SUSPENDED = Symbol("suspended");
+/** A valid token whose captain has closed the account. */
+const DELETED = Symbol("deleted");
+type Resolved = AuthUser | typeof SUSPENDED | typeof DELETED | null;
 
-async function resolveUser(req: FastifyRequest): Promise<AuthUser | typeof SUSPENDED | null> {
+async function resolveUser(req: FastifyRequest): Promise<Resolved> {
   const token = extractBearer(req);
   if (!token) return null;
 
@@ -37,6 +40,7 @@ async function resolveUser(req: FastifyRequest): Promise<AuthUser | typeof SUSPE
     const profile = await authRepository.findById(payload.sub);
     if (!profile) return null;
     // Access tokens live 30 minutes; the suspension must bite on the next request, not the next sign-in.
+    if (profile.deletedAt) return DELETED;
     if (profile.suspendedAt) return SUSPENDED;
     return {
       id: profile.id,
@@ -48,7 +52,11 @@ async function resolveUser(req: FastifyRequest): Promise<AuthUser | typeof SUSPE
   }
 }
 
-function refuse(reply: FastifyReply, user: AuthUser | typeof SUSPENDED | null): user is AuthUser {
+function refuse(reply: FastifyReply, user: Resolved): user is AuthUser {
+  if (user === DELETED) {
+    void reply.code(403).send({ message: "Bu hesap silindi. Sorun varsa destek ile iletişime geç.", code: "ACCOUNT_DELETED" });
+    return false;
+  }
   if (user === SUSPENDED) {
     void reply.code(403).send({ message: "Hesabınız askıya alındı. Destek ile iletişime geçin.", code: "ACCOUNT_SUSPENDED" });
     return false;

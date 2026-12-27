@@ -36,7 +36,7 @@ const TAGS: Record<string, (children: ReactNode, key: number) => ReactNode> = {
   ul: (c, k) => <ul key={k}>{c}</ul>,
   li: (c, k) => <li key={k}>{c}</li>,
   br: (_, k) => <br key={k} />,
-  mail: (c, k) => <a key={k} href="mailto:destek@ahoyboat.com">{c}</a>,
+  mail: (c, k) => <a key={k} href="mailto:husnu@ahoyboat.com">{c}</a>,
   google: (c, k) => <a key={k} href="#google">{c}</a>,
   policy: (c, k) => (
     <a key={k} href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">{c}</a>

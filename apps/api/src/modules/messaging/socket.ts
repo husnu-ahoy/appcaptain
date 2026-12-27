@@ -28,7 +28,7 @@ async function verifySocketToken(
     const payload = await app.jwt.verify<{ sub: string; role: ProfileRole }>(token);
     if (!payload.sub) return null;
     const profile = await authRepository.findById(payload.sub);
-    if (!profile || profile.suspendedAt) return null;
+    if (!profile || profile.suspendedAt || profile.deletedAt) return null;
     return { id: profile.id, role: profile.role };
   } catch {
     return null;

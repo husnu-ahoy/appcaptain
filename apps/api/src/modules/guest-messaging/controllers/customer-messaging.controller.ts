@@ -1,8 +1,9 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { sendGuestMessageSchema } from "@ahoy/shared";
+import { conversationReportSchema, sendGuestMessageSchema } from "@ahoy/shared";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { assertTurnstile } from "../../../lib/turnstile.js";
 import { parseDetailed } from "../../../lib/validate.js";
+import * as safety from "../services/conversation-safety.service.js";
 import * as service from "../services/customer-messaging.service.js";
 
 const idParam = (req: FastifyRequest) => (req.params as { id: string }).id;
@@ -55,6 +56,22 @@ export async function customerMessagingRoutes(app: FastifyInstance) {
     await assertMessageLimit(req, reply);
     const message = await service.sendMessage(idParam(req), req.customer!, content);
     return reply.code(201).send({ message });
+  });
+
+  app.post("/customer/conversations/:id/report", async (req, reply) => {
+    const { reason } = parseDetailed(conversationReportSchema, req.body);
+    await safety.report(await service.loadOwned(idParam(req), req.customer!), "GUEST", reason);
+    return reply.code(204).send();
+  });
+
+  app.post("/customer/conversations/:id/block", async (req, reply) => {
+    await safety.block(await service.loadOwned(idParam(req), req.customer!), "GUEST");
+    return reply.code(204).send();
+  });
+
+  app.delete("/customer/conversations/:id/block", async (req, reply) => {
+    await safety.unblock(await service.loadOwned(idParam(req), req.customer!), "GUEST");
+    return reply.code(204).send();
   });
 
   // First message to a captain (a new conversation). Replies in an existing

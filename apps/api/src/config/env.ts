@@ -121,7 +121,7 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((value) => value?.trim() || undefined),
-  MAIL_REPLY_TO: z.string().default("destek@ahoyboat.com"),
+  MAIL_REPLY_TO: z.string().default("husnu@ahoyboat.com"),
   /**
    * Public web address for links in e-mails (default: the first WEB_ORIGIN). Empty = unset.
    * A value that is not an http(s) URL is ignored and logged at startup: a typo in this
@@ -148,8 +148,9 @@ const envSchema = z.object({
     }),
   /**
    * Vercel sends it with the daily jobs (vercel.json crons): translations and calendar invitations
-   * that failed earlier. Unset or shorter than 16 characters: the jobs are refused; both still run
-   * when a listing or a booking is approved.
+   * that failed earlier, and closed captain accounts whose data is due for removal. Unset or shorter
+   * than 16 characters: the jobs are refused; the first two still run when a listing or a booking is
+   * approved, but closed accounts keep their data.
    */
   CRON_SECRET: z
     .string()
@@ -178,6 +179,35 @@ const envSchema = z.object({
   /** Where Google answers; tests point them at a local stand-in. */
   GOOGLE_CALENDAR_API_URL: z.string().url().default("https://www.googleapis.com/calendar/v3"),
   GOOGLE_TOKEN_URL: z.string().url().default("https://oauth2.googleapis.com/token"),
+  /**
+   * Notifications of the captain phone app (modules/push), sent through Expo. The token is optional:
+   * needed only when "enhanced security for push" is on in the Expo account.
+   */
+  EXPO_ACCESS_TOKEN: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  EXPO_PUSH_URL: z.string().url().default("https://exp.host/--/api/v2/push/send"),
+  /**
+   * "Sign in with Apple" key, used to withdraw the permission when a captain deletes the account
+   * (modules/profile/services/apple-revoke.ts). All three or none; the .p8 text may have "\n" for
+   * its line breaks. Without them the account is still deleted.
+   */
+  APPLE_TEAM_ID: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  APPLE_KEY_ID: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  APPLE_PRIVATE_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value?.replace(/\\n/g, "\n").trim() || undefined),
+  /** The app's bundle id. */
+  APPLE_CLIENT_ID: z.string().default("com.ahoyboat.captain"),
+  APPLE_AUTH_URL: z.string().url().default("https://appleid.apple.com"),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
   // z.coerce.boolean() read "false" as true; unset means "TLS when the port is 465".

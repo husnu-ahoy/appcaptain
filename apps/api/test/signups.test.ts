@@ -63,7 +63,7 @@ test("team e-mails escape visitor text; the confirmation carries none", async ()
   const team = t.affiliateRequestForTeam({ ticketId: "cm1234567890abcdef", name: evil, email: "a@example.com", channel: "Blog", link: evil, note: evil });
   assert.doesNotMatch(team.html, /<a href="https:\/\/evil/);
   assert.match(team.html, /\/support\/cm1234567890abcdef/);
-  const owner = t.captainSignupForTeam({ id: "p1", name: evil, email: "a@example.com", viaGoogle: true });
+  const owner = t.captainSignupForTeam({ id: "p1", name: evil, email: "a@example.com", via: "google" });
   assert.doesNotMatch(owner.html, /<a href="https:\/\/evil/);
   assert.match(owner.text, /Google ile/);
   assert.match(t.affiliateRequestReceived({ ticketId: "cm1234567890abcdef" }).subject, /#90ABCDEF/);

@@ -26,7 +26,7 @@ export default function LegalLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
           <span className="cp-footer-copy">
-            © {new Date().getFullYear()} Ahoy Boat. Tüm hakları saklıdır.
+            © {new Date().getFullYear()} AhoyBoat. Tüm hakları saklıdır.
           </span>
         </div>
       </footer>

@@ -1,4 +1,5 @@
 import type {
+  ConversationSide,
   GuestConversationDTO,
   GuestInboxPulse,
   GuestMessageDTO,
@@ -52,4 +53,9 @@ export interface GuestConversationRepository {
   pulseForGuest(guestEmail: string): Promise<GuestInboxPulse>;
   listForGuest(guestEmail: string): Promise<GuestConversationDTO[]>;
   getByIdForGuest(id: string, guestEmail: string): Promise<GuestConversationDTO | null>;
+  /** Either side blocked the other. A block covers every conversation of the two, not one chat. */
+  isBlocked(captainId: string, guestEmail: string): Promise<boolean>;
+  block(captainId: string, guestEmail: string, by: ConversationSide): Promise<void>;
+  /** Lifts only the side's own block. */
+  unblock(captainId: string, guestEmail: string, by: ConversationSide): Promise<void>;
 }

@@ -2172,6 +2172,32 @@
     "write": "Write a message",
     "send": "Send",
     "left": "{count, plural, one {# character} other {# characters}} left",
+    "safety": {
+      "options": "Chat options",
+      "report": "Report this chat",
+      "reportHint": "Tell our team about an inappropriate message",
+      "reportQuestion": "What would you like to report?",
+      "reportNote": "The latest messages in this chat are sent to our team. We won’t tell the captain that you reported them.",
+      "reasons": {
+        "SPAM": "Spam or advertising",
+        "HARASSMENT": "Harassment or threats",
+        "OFFENSIVE": "Insults or inappropriate content",
+        "FRAUD": "Suspected fraud",
+        "OTHER": "Something else"
+      },
+      "sendReport": "Send report",
+      "reportedTitle": "We’ve received your report",
+      "reportedText": "Our team will review the chat within 24 hours. You can also block the captain if you like.",
+      "block": "Block captain",
+      "blockHint": "You won’t be able to message each other",
+      "blockTitle": "Block this captain?",
+      "blockText": "You won’t be able to message each other. Your bookings aren’t affected. You can unblock them at any time.",
+      "blockConfirm": "Block",
+      "unblock": "Unblock",
+      "blockedNotice": "You blocked this captain. Unblock them to send a message.",
+      "cancel": "Cancel",
+      "error": "That didn’t work. Please try again."
+    },
     "panel": {
       "back": "Back to the conversation",
       "title": "Details",

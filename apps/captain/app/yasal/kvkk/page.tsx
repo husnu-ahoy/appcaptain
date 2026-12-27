@@ -3,14 +3,22 @@ import Link from "next/link";
 import { Alert } from "../../../components/ds";
 import { LegalTitle, Section } from "../components";
 
-export const metadata: Metadata = { title: "KVKK Aydınlatma Metni — Ahoy Kaptan" };
+export const metadata: Metadata = { title: "KVKK Aydınlatma Metni — AhoyBoat Partner" };
 
 const ROWS: Array<[string, string, string]> = [
-  ["Kimlik (ad, soyad)", "Hesap oluşturma, kimlik doğrulama", "Sözleşme ifası"],
-  ["İletişim (e-posta, tel)", "Bildirimler, müşteri desteği", "Sözleşme ifası"],
-  ["Finansal (IBAN)", "Ödeme ve komisyon transferi", "Sözleşme ifası"],
-  ["Tekne belgeleri", "Platform güvenilirliği", "Meşru menfaat"],
-  ["Log verileri", "Güvenlik, dolandırıcılık önleme", "Meşru menfaat"],
+  ["Kimlik (ad, soyad, işletme adı)", "Hesap oluşturma, kimlik doğrulama", "Sözleşme ifası"],
+  ["İletişim (e-posta, telefon, adres)", "Bildirimler, müşteri desteği", "Sözleşme ifası"],
+  ["Giriş (Google veya Apple hesap kimliği)", "Hesabınıza güvenli giriş", "Sözleşme ifası"],
+  [
+    "Finansal (banka hesap bilgisi, ödeme geçmişi)",
+    "Ödeme ve komisyon hesapları",
+    "Sözleşme ifası, hukuki yükümlülük",
+  ],
+  ["Tekne ve kimlik doğrulama belgeleri", "Platform güvenilirliği", "Meşru menfaat"],
+  ["Mesajlar", "Misafirle iletişim", "Sözleşme ifası"],
+  ["Şikayet ve engelleme kayıtları", "Kullanıcı güvenliği", "Meşru menfaat"],
+  ["Bildirim adresi", "Telefonunuza bildirim gönderme", "Açık rıza"],
+  ["Oturum ve sunucu kayıtları", "Güvenlik, dolandırıcılık önleme", "Meşru menfaat"],
 ];
 
 export default function KvkkPage() {
@@ -20,24 +28,17 @@ export default function KvkkPage() {
 
       <Alert variant="info" className="cp-legal-intro">
         <p>
-          6698 sayılı Kişisel Verilerin Korunması Kanunu (&quot;KVKK&quot;) uyarınca, SeaHub
-          Teknoloji A.Ş. olarak Veri Sorumlusu sıfatıyla kişisel verilerinizi aşağıda açıklanan amaç
-          ve kapsamda işlemekteyiz.
+          6698 sayılı Kişisel Verilerin Korunması Kanunu (&quot;KVKK&quot;) uyarınca, AhoyBoat
+          olarak Veri Sorumlusu sıfatıyla kişisel verilerinizi aşağıda açıklanan amaç ve kapsamda
+          işlemekteyiz.
         </p>
       </Alert>
 
       <Section title="1. Veri Sorumlusu">
         <p>
-          <strong>SeaHub Teknoloji A.Ş.</strong>
+          <strong>AhoyBoat</strong>
           <br />
-          Adres: [Şirket Adresi], İstanbul, Türkiye
-          <br />
-          E-posta:{" "}
-          <Link href="mailto:kvkk@ahoyboat.com">
-            kvkk@ahoyboat.com
-          </Link>
-          <br />
-          KEP: seahub@hs03.kep.tr
+          E-posta: <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link>
         </p>
       </Section>
 
@@ -84,16 +85,22 @@ export default function KvkkPage() {
       <Section title="3. Kişisel Verilerin Aktarılması">
         <p>
           Kişisel verileriniz; ödeme hizmeti sağlayıcıları, yasal talep eden resmi kurumlar ve
-          onaylanan rezervasyonlarda misafirlerle (ad ve iletişim bilgisi) paylaşılabilir. Yurt dışı
-          aktarım söz konusu ise KVKK&apos;nın 9. maddesi çerçevesinde gerekli güvenceler sağlanır.
+          onaylanan rezervasyonlarda misafirlerle (ad ve iletişim bilgisi) paylaşılabilir.
+        </p>
+        <p>
+          Barındırma, e-posta, bildirim, giriş, harita ve yapay zekâ hizmeti aldığımız
+          sağlayıcıların (Supabase, Vercel, Resend, Expo, Apple, Google, Anthropic) bir kısmı yurt
+          dışındadır. Bu aktarımlarda KVKK&apos;nın 9. maddesi çerçevesinde gerekli güvenceler
+          sağlanır.
         </p>
       </Section>
 
       <Section title="4. Kişisel Verilerin Saklanma Süresi">
         <p>
-          Hesap verileri hesabın aktif olduğu süre boyunca, finansal kayıtlar ise Vergi Usul Kanunu
-          gereği <strong>10 yıl</strong> saklanır. Diğer veriler işleme amacı ortadan kalktığında
-          silinir.
+          Hesap verileri hesabın açık olduğu süre boyunca, rezervasyon ve ödeme kayıtları yasal
+          yükümlülükler gereği <strong>10 yıl</strong> saklanır. Diğer veriler işleme amacı ortadan
+          kalktığında silinir. Ayrıntılar <Link href="/yasal/gizlilik">Gizlilik Politikası</Link>{" "}
+          metnindedir.
         </p>
       </Section>
 
@@ -111,12 +118,11 @@ export default function KvkkPage() {
           <li>Kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme</li>
         </ul>
         <p>
-          Başvuru:{" "}
-          <Link href="mailto:kvkk@ahoyboat.com">
-            kvkk@ahoyboat.com
-          </Link>{" "}
-          adresine kimliğinizi doğrulayan belge ile yazılı başvuru yapabilirsiniz. Başvurular en geç{" "}
-          <strong>30 gün</strong> içinde yanıtlanır.
+          Başvurularınızı hesabınıza kayıtlı e-posta adresinden{" "}
+          <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link> adresine
+          gönderebilirsiniz. Başvurular en geç <strong>30 gün</strong> içinde ücretsiz yanıtlanır.
+          Yanıtımızı yeterli bulmazsanız Kişisel Verileri Koruma Kurulu&apos;na şikayette
+          bulunabilirsiniz.
         </p>
       </Section>
     </article>

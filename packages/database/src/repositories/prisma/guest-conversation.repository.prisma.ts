@@ -1,5 +1,6 @@
 import {
   GuestSenderType,
+  type ConversationSide,
   type GuestConversationDTO,
   type GuestInboxPulse,
   type GuestMessageDTO,
@@ -20,7 +21,7 @@ const includeRefs = {
 type ConversationRow = Prisma.GuestConversationGetPayload<{ include: typeof includeRefs }>;
 type MessageRow = Prisma.GuestMessageGetPayload<object>;
 
-function toConversationDTO(row: ConversationRow): GuestConversationDTO {
+function toConversationDTO(row: ConversationRow, blockedByMe = false): GuestConversationDTO {
   return {
     id: row.id,
     boatId: row.boatId,
@@ -43,7 +44,19 @@ function toConversationDTO(row: ConversationRow): GuestConversationDTO {
           endDate: row.booking.endDate.toISOString(),
         }
       : null,
+    blockedByMe,
   };
+}
+
+/** Conversations with the reader's own blocks marked (one query for the whole list). */
+async function withBlocks(rows: ConversationRow[], reader: ConversationSide, who: { captainId: string } | { guestEmail: string }) {
+  if (rows.length === 0) return [];
+  const blocks = await prisma.conversationBlock.findMany({
+    where: { ...who, blockedBy: reader },
+    select: { captainId: true, guestEmail: true },
+  });
+  const blocked = new Set(blocks.map((b) => `${b.captainId} ${b.guestEmail}`));
+  return rows.map((row) => toConversationDTO(row, blocked.has(`${row.captainId} ${row.guestEmail.toLowerCase()}`)));
 }
 
 function toMessageDTO(row: MessageRow): GuestMessageDTO {
@@ -82,7 +95,7 @@ export class PrismaGuestConversationRepository
       orderBy: { lastAt: "desc" },
       include: includeRefs,
     });
-    return rows.map(toConversationDTO);
+    return withBlocks(rows, "CAPTAIN", { captainId });
   }
 
   async getByIdForCaptain(id: string, captainId: string) {
@@ -90,7 +103,7 @@ export class PrismaGuestConversationRepository
       where: { id, captainId },
       include: includeRefs,
     });
-    return row ? toConversationDTO(row) : null;
+    return row ? (await withBlocks([row], "CAPTAIN", { captainId }))[0]! : null;
   }
 
   async getMessages(conversationId: string) {
@@ -224,7 +237,7 @@ export class PrismaGuestConversationRepository
       orderBy: { lastAt: "desc" },
       include: includeRefs,
     });
-    return rows.map(toConversationDTO);
+    return withBlocks(rows, "GUEST", { guestEmail: guestEmail.toLowerCase() });
   }
 
   async getByIdForGuest(id: string, guestEmail: string) {
@@ -232,6 +245,22 @@ export class PrismaGuestConversationRepository
       where: { id, guestEmail: { equals: guestEmail, mode: "insensitive" } },
       include: includeRefs,
     });
-    return row ? toConversationDTO(row) : null;
+    return row ? (await withBlocks([row], "GUEST", { guestEmail: guestEmail.toLowerCase() }))[0]! : null;
+  }
+
+  async isBlocked(captainId: string, guestEmail: string) {
+    return (await prisma.conversationBlock.count({ where: { captainId, guestEmail: guestEmail.toLowerCase() } })) > 0;
+  }
+
+  async block(captainId: string, guestEmail: string, by: ConversationSide) {
+    // Skipping a row that is already there makes a double tap harmless.
+    await prisma.conversationBlock.createMany({
+      data: [{ captainId, guestEmail: guestEmail.toLowerCase(), blockedBy: by }],
+      skipDuplicates: true,
+    });
+  }
+
+  async unblock(captainId: string, guestEmail: string, by: ConversationSide) {
+    await prisma.conversationBlock.deleteMany({ where: { captainId, guestEmail: guestEmail.toLowerCase(), blockedBy: by } });
   }
 }

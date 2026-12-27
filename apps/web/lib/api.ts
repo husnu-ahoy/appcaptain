@@ -3,6 +3,7 @@ import type {
   BookingTrackingDTO,
   CreateBookingInput,
   ExperienceDTO,
+  ConversationReportReason,
   GuestConversationDTO,
   GuestInboxPulse,
   GuestMessageDTO,
@@ -377,6 +378,7 @@ async function customerFetch<T>(path: string, init?: RequestInit): Promise<T> {
     const err = await res.json().catch(() => ({}));
     throw new Error((err as { message?: string }).message ?? "İstek başarısız oldu");
   }
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
 
@@ -412,6 +414,20 @@ export async function sendConversationMessage(id: string, content: string): Prom
     body: JSON.stringify({ content }),
   });
   return data.message;
+}
+
+/** Sohbeti ekibimize bildirir; son mesajlar şikayetle birlikte gider. */
+export function reportConversation(id: string, reason: ConversationReportReason): Promise<void> {
+  return customerFetch(`/customer/conversations/${id}/report`, { method: "POST", body: JSON.stringify({ reason }) });
+}
+
+/** Kaptanı engeller: iki taraf da birbirine yazamaz. */
+export function blockConversation(id: string): Promise<void> {
+  return customerFetch(`/customer/conversations/${id}/block`, { method: "POST" });
+}
+
+export function unblockConversation(id: string): Promise<void> {
+  return customerFetch(`/customer/conversations/${id}/block`, { method: "DELETE" });
 }
 
 /** A gift card request from /hediye-karti (API: POST /public/gift-card-requests). No money is taken online. */

@@ -3,6 +3,7 @@ import { consoleMailLogger, mailProvider, sendMailsReliably, type MailLogger, ty
 import type { RenderedEmail } from "./layout.js";
 import * as bookingMail from "./templates/booking.js";
 import type { BookingMailData } from "./templates/booking.js";
+import { pushBooking, pushGuestMessage } from "../../modules/push/push.service.js";
 import { guestCalendarUrls } from "../../modules/calendar-invites/booking-event.js";
 import { env } from "../../config/env.js";
 import { bookingPath } from "../booking-link.js";
@@ -10,10 +11,11 @@ import { webUrl } from "./links.js";
 import * as messageMail from "./templates/messages.js";
 
 /**
- * Booking and message e-mails. Each function loads what it needs, sends, and
- * never throws: the booking or message it reports on is already saved, and a
+ * Booking and message e-mails, and the same news on the captain's phone
+ * (modules/push). Each function loads what it needs, sends, and never throws:
+ * the booking or message it reports on is already saved, and a
  * failed e-mail must not turn that into an error for the person who acted.
- * With no mail provider configured they return at once, without a query.
+ * With no mail provider configured no e-mail is prepared.
  */
 
 async function loadBooking(id: string) {
@@ -86,6 +88,7 @@ async function run(what: string, log: MailLogger, work: () => Promise<OutgoingMa
 
 /** New request: the guest gets a receipt, the captain the request. */
 export function notifyBookingRequested(bookingId: string, log: MailLogger = consoleMailLogger): Promise<void> {
+  pushBooking("requested", bookingId, log);
   return run("booking-requested", log, async () => {
     const booking = await loadBooking(bookingId);
     if (!booking) return [];
@@ -122,6 +125,7 @@ const toCaptain = (b: LoadedBooking, tag: string, mail: RenderedEmail): Outgoing
  * and address go to the other: the guest's to the captain, the captain's to the guest.
  */
 export function notifyBookingApproved(bookingId: string, by: "CAPTAIN" | "GUEST" = "CAPTAIN", log: MailLogger = consoleMailLogger): Promise<void> {
+  if (by === "GUEST") pushBooking("accepted", bookingId, log);
   return run("booking-approved", log, async () => {
     const booking = await loadBooking(bookingId);
     if (!booking) return [];
@@ -151,6 +155,7 @@ export function notifyGuestCancelled(
   { from, paid }: { from: string; paid: boolean },
   log: MailLogger = consoleMailLogger
 ): Promise<void> {
+  pushBooking(from === "APPROVED" ? "cancelled" : "withdrawn", bookingId, log);
   return run("booking-cancelled-by-guest", log, async () => {
     const booking = await loadBooking(bookingId);
     if (!booking) return [];
@@ -174,6 +179,7 @@ export function notifyGuestCancelled(
 
 /** Nobody answered before the deadline: both sides hear that the request is closed. */
 export function notifyBookingExpired(bookingId: string, log: MailLogger = consoleMailLogger): Promise<void> {
+  pushBooking("expired", bookingId, log);
   return run("booking-expired", log, async () => {
     const booking = await loadBooking(bookingId);
     if (!booking) return [];
@@ -208,6 +214,7 @@ export function notifyBookingRejected(bookingId: string, log: MailLogger = conso
 
 /** Cancelled by Ahoy (admin): both sides hear about it. */
 export function notifyBookingCancelled(bookingId: string, log: MailLogger = consoleMailLogger): Promise<void> {
+  pushBooking("cancelled", bookingId, log);
   return run("booking-cancelled", log, async () => {
     const booking = await loadBooking(bookingId);
     if (!booking) return [];
@@ -246,6 +253,7 @@ async function loadConversation(conversationId: string) {
 
 /** A guest (web customer) wrote: tell the captain. */
 export function notifyGuestMessage(conversationId: string, messageId: string, log: MailLogger = consoleMailLogger): Promise<void> {
+  pushGuestMessage(conversationId, log);
   return run("message-to-captain", log, async () => {
     const [conversation, message] = await Promise.all([
       loadConversation(conversationId),

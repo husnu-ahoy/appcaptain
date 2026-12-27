@@ -2,13 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalTitle, Section } from "../components";
 
-export const metadata: Metadata = { title: "Çerez Politikası — Ahoy Kaptan" };
+export const metadata: Metadata = { title: "Çerez Politikası — AhoyBoat Partner" };
 
 const ROWS: Array<[string, string, string, string]> = [
-  ["sb-auth-token", "Zorunlu", "Supabase oturum yönetimi", "Oturum"],
-  ["captain_prefs", "İşlevsel", "Dil ve arayüz tercihleri", "1 yıl"],
-  ["_vercel_jwt", "Zorunlu", "Deployment doğrulama", "Oturum"],
-  ["analytics_id", "Analitik", "Anonim kullanım istatistiği", "1 yıl"],
+  [
+    "gyb_refresh",
+    "Zorunlu",
+    "Oturumunuzu açık tutma",
+    "Tarayıcı kapanana kadar; “Beni hatırla” seçilirse oturum süresince",
+  ],
+  ["Google ile giriş kaydı", "Zorunlu", "Google ile girişin tamamlanması", "Sekme kapanana kadar"],
+  [
+    "ahoy-captain-last-activity",
+    "Zorunlu",
+    "Uzun süre işlem yapılmadığında oturumu kapatma",
+    "Siz silene kadar",
+  ],
+  ["gyb-locale", "İşlevsel", "Dil tercihi", "Siz silene kadar"],
+  [
+    "ahoy_calendar_promo_closed",
+    "İşlevsel",
+    "Kapattığınız takvim duyurusunu yeniden göstermeme",
+    "Siz silene kadar",
+  ],
 ];
 
 export default function CookiesPage() {
@@ -25,11 +41,15 @@ export default function CookiesPage() {
       </Section>
 
       <Section title="Kullandığımız Çerezler">
+        <p>
+          Kaptan sitesi yalnızca çalışması için gereken bir çerez ve tarayıcınızda saklanan birkaç
+          küçük kayıt kullanır. Analitik, reklam veya pazarlama çerezi kullanmıyoruz.
+        </p>
         <div className="cp-table-wrap">
           <table className="cp-table">
             <thead>
               <tr>
-                <th>Çerez Adı</th>
+                <th>Ad</th>
                 <th>Tür</th>
                 <th>Amaç</th>
                 <th>Süre</th>
@@ -82,7 +102,6 @@ export default function CookiesPage() {
               href="https://support.google.com/chrome/answer/95647"
               target="_blank"
               rel="noopener noreferrer"
-             
             >
               Google Chrome
             </a>
@@ -92,7 +111,6 @@ export default function CookiesPage() {
               href="https://support.mozilla.org/tr/kb/cerezleri-etkinlestirme-ve-devre-disi-birakma"
               target="_blank"
               rel="noopener noreferrer"
-             
             >
               Mozilla Firefox
             </a>
@@ -102,7 +120,6 @@ export default function CookiesPage() {
               href="https://support.apple.com/tr-tr/guide/safari/sfri11471/mac"
               target="_blank"
               rel="noopener noreferrer"
-             
             >
               Safari
             </a>
@@ -113,9 +130,7 @@ export default function CookiesPage() {
       <Section title="İletişim">
         <p>
           Çerez uygulamalarımız hakkında sorularınız için:{" "}
-          <Link href="mailto:privacy@ahoyboat.com">
-            privacy@ahoyboat.com
-          </Link>
+          <Link href="mailto:husnu@ahoyboat.com">husnu@ahoyboat.com</Link>
         </p>
       </Section>
     </article>

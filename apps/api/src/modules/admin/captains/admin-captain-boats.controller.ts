@@ -3,6 +3,7 @@ import { z } from "zod";
 import { BoatBrandCategory, createBrandModelRequestSchema, type CreateBrandModelRequestInput } from "@ahoy/shared";
 import { boatRepository, prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
+import { assertOwnerActive } from "../deleted-owner.js";
 import { badRequest, conflict, notFound } from "../../../lib/errors.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import {
@@ -12,6 +13,7 @@ import {
 } from "../../boat-onboarding/controllers/boat-steps.routes.js";
 import * as onboarding from "../../boat-onboarding/services/onboarding.service.js";
 import * as brands from "../../boat-brands/services/boat-brand.service.js";
+import { pushListing } from "../../push/push.service.js";
 import { translateApproved } from "../../translations/translation.service.js";
 import { requireCaptainManager } from "./access.js";
 
@@ -78,6 +80,7 @@ export async function adminCaptainBoatRoutes(app: FastifyInstance) {
       );
     }
 
+    if (publish) await assertOwnerActive(boat.ownerId);
     const now = new Date();
     if (publish) {
       await prisma.boat.update({
@@ -103,7 +106,10 @@ export async function adminCaptainBoatRoutes(app: FastifyInstance) {
       metadata: { ownerId: boat.ownerId, previousStatus: boat.status },
       ip: req.ip,
     });
-    if (publish) translateApproved([{ kind: "BOAT", id: boatId }], req.log);
+    if (publish) {
+      translateApproved([{ kind: "BOAT", id: boatId }], req.log);
+      pushListing(boat, "approved", req.log);
+    }
     return onboarding.getBoatState(boatId);
   });
 

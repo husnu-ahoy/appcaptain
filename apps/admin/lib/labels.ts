@@ -91,6 +91,8 @@ const ACTIONS: Record<string, string> = {
   BULK_BOATS_DELETED: "İlanlar silindi",
   BRAND_MODEL_REQUEST_FOR_CAPTAIN: "Kaptan adına marka talebi",
   BROADCAST_SENT: "Toplu e-posta gönderildi",
+  CONVERSATION_REPORT_REVIEWED: "Sohbet şikayeti incelendi",
+  CONVERSATION_REPORT_NEW: "Sohbet şikayeti yeniden açıldı",
   CAPTAIN_CREATED: "Kaptan hesabı açıldı",
   CAPTAIN_INVITE_SENT: "Kaptana giriş e-postası gönderildi",
   CAPTAIN_UPDATED: "Kaptan bilgileri değişti",

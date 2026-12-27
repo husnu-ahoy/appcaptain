@@ -9,6 +9,7 @@ function toCaptain(row: {
   role: string;
   passwordHash: string | null;
   suspendedAt: Date | null;
+  deletedAt?: Date | null;
 }): CaptainAuthProfile | null {
   if (!row.email) return null;
   return {
@@ -18,6 +19,7 @@ function toCaptain(row: {
     role: row.role as ProfileRole,
     passwordHash: row.passwordHash,
     suspendedAt: row.suspendedAt,
+    deletedAt: row.deletedAt ?? null,
   };
 }
 

@@ -29,6 +29,7 @@ beforeEach(() => {
   const repo = stub(db.guestConversationRepository);
   repo.getByIdForCaptain = async (id: never) => ({ id, captainId: CAPTAIN_ID });
   repo.getByIdForGuest = async (id: never) => ({ id });
+  repo.isBlocked = async () => false;
   repo.createMessage = async (data: never) => {
     const row = data as (typeof saved)[number];
     saved.push(row);
