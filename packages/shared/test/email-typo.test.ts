@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { suggestEmailCorrection } from "../src/email-typo.ts";
+import { isPrivateRelayEmail, suggestEmailCorrection } from "../src/email-typo.ts";
 
 test("common provider typos get a suggestion", () => {
   const cases: Array<[string, string]> = [
@@ -43,4 +43,11 @@ test("correct, company and other-country addresses get no suggestion", () => {
 
 test("incomplete input gets no suggestion", () => {
   for (const email of ["", "ahmet", "ahmet@", "@gmial.com"]) assert.equal(suggestEmailCorrection(email), null, email);
+});
+
+test("Apple's hidden addresses are recognised, look-alikes are not", () => {
+  for (const email of ["x7k2abcd@privaterelay.appleid.com", " X7K2@PrivateRelay.AppleID.com "]) assert.equal(isPrivateRelayEmail(email), true, email);
+  for (const email of ["deniz@icloud.com", "a@privaterelay.appleid.com.example.com", "", null, undefined]) {
+    assert.equal(isPrivateRelayEmail(email), false, String(email));
+  }
 });

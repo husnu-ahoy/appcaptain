@@ -598,6 +598,8 @@ textarea.cp-input { height: auto; min-height: 120px; padding: 14px 16px; line-he
 .cp-auth-switch { margin-top: 28px; color: var(--cp-muted); font-size: var(--cp-fs-body); }
 .cp-auth-note { margin-bottom: 16px; }
 .cp-hint .cp-link { font-size: inherit; }
+.cp-social { display: grid; gap: 10px; }
+.cp-social-hint { margin: 10px 0 0; color: var(--cp-subtle); font-size: var(--cp-fs-small); line-height: 1.5; text-align: center; }
 .cp-or { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--cp-subtle); font-size: var(--cp-fs-small); }
 .cp-or::before, .cp-or::after { content: ""; height: 1px; flex: 1; background: var(--cp-line); }
 .cp-check-note { margin: 6px 0 0 28px; color: var(--cp-muted); font-size: var(--cp-fs-small); }

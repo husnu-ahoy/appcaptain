@@ -13,12 +13,13 @@ import {
 } from "react";
 import { api } from "../lib/api";
 import {
-  googleLogin as authGoogleLogin,
+  socialLogin as authSocialLogin,
   login as authLogin,
   logoutSession,
   refreshSession,
   verifySignup as authVerifySignup,
 } from "../lib/auth/client";
+import type { SocialProvider } from "../lib/auth/social";
 import { clearSignedOutReason, onSessionExpired, onSessionIdle, rememberSignedOutReason } from "../lib/auth/session-events";
 import {
   idleRemainingMs,
@@ -38,8 +39,8 @@ interface AuthContextValue {
   signIn: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
   /** Kaydın son adımı: e-postadaki kod hesabı açar ve giriş yapar. */
   verifySignUp: (email: string, input: SignupVerifyInput) => Promise<void>;
-  /** Google dönüşünde: Supabase erişim anahtarını panel oturumuna çevirir. */
-  signInWithGoogle: (accessToken: string) => Promise<void>;
+  /** Google ya da Apple dönüşünde: Supabase erişim anahtarını panel oturumuna çevirir. */
+  signInWithProvider: (provider: SocialProvider, accessToken: string) => Promise<void>;
   signOut: () => Promise<void>;
   redirectAfterAuth: () => Promise<void>;
 }
@@ -170,8 +171,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session.user);
         setIsAuthenticated(true);
       },
-      async signInWithGoogle(accessToken) {
-        const session = await authGoogleLogin(accessToken);
+      async signInWithProvider(provider, accessToken) {
+        const session = await authSocialLogin(provider, accessToken);
         recordActivity(true);
         clearSignedOutReason();
         setUser(session.user);

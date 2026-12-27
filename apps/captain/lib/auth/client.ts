@@ -2,6 +2,7 @@ import type { AuthResponseDTO, AuthUserDTO, SignupCodeDTO, SignupInput, SignupVe
 import { getAccessToken, setAccessToken } from "./token-store";
 import { isIdle, setSessionInfo } from "./activity";
 import { notifySessionIdle } from "./session-events";
+import type { SocialProvider } from "./social";
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 let inflightRefresh: Promise<AuthResponseDTO | null> | null = null;
@@ -136,9 +137,9 @@ export async function login(body: {
   return data;
 }
 
-/** "Google ile devam et": Supabase'in Google oturumunu panelin kendi oturumuyla değiştirir. */
-export async function googleLogin(accessToken: string): Promise<AuthResponseDTO> {
-  const data = await authFetch<AuthResponseDTO>("/api/auth/google", {
+/** "Google / Apple ile devam et": Supabase'in o girişle açtığı oturumu panelin kendi oturumuyla değiştirir. */
+export async function socialLogin(provider: SocialProvider, accessToken: string): Promise<AuthResponseDTO> {
+  const data = await authFetch<AuthResponseDTO>(`/api/auth/${provider}`, {
     method: "POST",
     body: { accessToken },
   });

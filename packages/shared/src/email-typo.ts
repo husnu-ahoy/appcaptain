@@ -95,3 +95,11 @@ export function suggestEmailCorrection(email: string): string | null {
   }
   return best ? `${local}@${best}` : null;
 }
+
+/**
+ * Apple's "Hide My Email" address. It works for our mail, but its first half is
+ * random letters, so it must never stand in for a person's name.
+ */
+export function isPrivateRelayEmail(email: string | null | undefined): boolean {
+  return /@privaterelay\.appleid\.com$/i.test(email?.trim() ?? "");
+}

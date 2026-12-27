@@ -1,4 +1,5 @@
 import type { User } from '@supabase/supabase-js'
+import { isPrivateRelayEmail } from '@ahoy/shared'
 import type { Locale } from '@/i18n/config'
 import type { Messages } from '@/i18n/messages'
 import { supabase } from '@/lib/supabase'
@@ -44,7 +45,8 @@ export function fullName(user: User | null): string {
   return `${firstName} ${lastName}`.trim()
 }
 
-const emailName = (user: User | null) => user?.email?.split('@')[0] ?? ''
+/** Apple'ın gizli adresi (…@privaterelay.appleid.com) rastgele harflerdir, ad yerine gösterilmez. */
+const emailName = (user: User | null) => (isPrivateRelayEmail(user?.email) ? '' : (user?.email?.split('@')[0] ?? ''))
 
 /** Ad soyad; yoksa e-postanın @ öncesi. */
 export function displayName(user: User | null, guest: string): string {
@@ -58,7 +60,7 @@ export function greetingName(user: User | null): string {
 
 export function initials(user: User | null, locale: Locale): string {
   const { firstName, lastName } = readProfile(user)
-  const letters = (firstName.charAt(0) + lastName.charAt(0)).trim() || emailName(user).charAt(0) || '?'
+  const letters = (firstName.charAt(0) + lastName.charAt(0)).trim() || emailName(user).charAt(0) || 'A'
   return letters.toLocaleUpperCase(locale)
 }
 

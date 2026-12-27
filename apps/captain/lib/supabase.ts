@@ -13,11 +13,11 @@ if (!url || !anonKey) {
 
 /**
  * Browser-side Supabase client. Two uses: file uploads to signed Storage URLs,
- * and "Google ile devam et" — Supabase runs the Google sign-in and the panel
- * exchanges the result for its own session (see lib/auth/google.ts). The
+ * and "Google / Apple ile devam et" — Supabase runs that sign-in and the panel
+ * exchanges the result for its own session (see lib/auth/social.ts). The
  * panel's session itself never lives here: all data goes through our own API.
  *
- * PKCE: Google returns to the panel with a one-time code in the address, not
+ * PKCE: the provider returns to the panel with a one-time code in the address, not
  * with tokens.
  */
 export const supabase = createClient(url ?? "", anonKey ?? "", {

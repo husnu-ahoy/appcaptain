@@ -11,7 +11,7 @@ const ROWS: Array<[string, string, string, string]> = [
     "Oturumunuzu açık tutma",
     "Tarayıcı kapanana kadar; “Beni hatırla” seçilirse oturum süresince",
   ],
-  ["Google ile giriş kaydı", "Zorunlu", "Google ile girişin tamamlanması", "Sekme kapanana kadar"],
+  ["Google / Apple ile giriş kaydı", "Zorunlu", "Google ya da Apple ile girişin tamamlanması", "Sekme kapanana kadar"],
   [
     "ahoy-captain-last-activity",
     "Zorunlu",

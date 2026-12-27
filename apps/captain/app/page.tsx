@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { BookingStatus, type CaptainBookingDTO } from "@ahoy/shared";
+import { BookingStatus, isPrivateRelayEmail, type CaptainBookingDTO } from "@ahoy/shared";
 import { wizardProgress } from "@ahoy/boat-wizard/progress";
 import { useAuth } from "../components/auth-provider";
 import {
@@ -47,7 +47,7 @@ const money = (amount: number, currency = "TRY") =>
   new Intl.NumberFormat("tr-TR", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
 
 function firstName(fullName: string | null | undefined, email: string | null | undefined): string {
-  const source = fullName?.trim() || email?.split("@")[0] || "";
+  const source = fullName?.trim() || (isPrivateRelayEmail(email) ? "" : email?.split("@")[0]) || "";
   const first = source.split(/[\s._-]+/)[0] ?? "";
   return first ? first.charAt(0).toLocaleUpperCase("tr-TR") + first.slice(1) : "Kaptan";
 }

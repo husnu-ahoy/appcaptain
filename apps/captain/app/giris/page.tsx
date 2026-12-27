@@ -5,15 +5,23 @@ import { captainLoginSchema, safeRedirectPath } from "@ahoy/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AuthTabs, GoogleEntry } from "../../components/auth/AuthEntry";
+import { AuthTabs, SocialEntry } from "../../components/auth/AuthEntry";
 import { useAuth } from "../../components/auth-provider";
 import { Alert, Checkbox, Field, Input } from "../../components/ui";
 import { PasswordInput } from "../../components/forms/PasswordField";
-import { dropGoogleSession, finishGoogleSignIn, isGoogleReturn, takeGoogleRedirect } from "../../lib/auth/google";
+import {
+  PROVIDER_NAME,
+  dropSocialSession,
+  finishSocialSignIn,
+  isSocialReturn,
+  takeSocialProvider,
+  takeSocialRedirect,
+  type SocialProvider,
+} from "../../lib/auth/social";
 import { peekSignedOutReason } from "../../lib/auth/session-events";
 
 export default function LoginPage() {
-  const { signIn, signInWithGoogle, isAuthenticated, loading, redirectAfterAuth } = useAuth();
+  const { signIn, signInWithProvider, isAuthenticated, loading, redirectAfterAuth } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,35 +31,37 @@ export default function LoginPage() {
   const [sessionExpired, setSessionExpired] = useState<"expired" | "idle" | null>(null);
   const [activated, setActivated] = useState(false);
   const [redirectTo, setRedirectTo] = useState<string | null>(null);
-  const [googleBusy, setGoogleBusy] = useState(false);
-  const googleHandled = useRef(false);
+  /** Google'dan ya da Apple'dan dönüldü, giriş tamamlanıyor. */
+  const [returning, setReturning] = useState<SocialProvider | null>(null);
+  const returnHandled = useRef(false);
 
-  // Google'dan dönüş: Supabase oturumu panelin kendi oturumuna çevrilir.
+  // Google'dan ya da Apple'dan dönüş: Supabase oturumu panelin kendi oturumuna çevrilir.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (!isGoogleReturn(params) || googleHandled.current) return;
-    googleHandled.current = true;
-    setGoogleBusy(true);
-    const wanted = safeRedirectPath(takeGoogleRedirect(), window.location.origin);
+    if (!isSocialReturn(params) || returnHandled.current) return;
+    returnHandled.current = true;
+    const provider = takeSocialProvider();
+    setReturning(provider);
+    const wanted = safeRedirectPath(takeSocialRedirect(), window.location.origin);
     if (wanted) setRedirectTo(wanted);
     (async () => {
       try {
-        const accessToken = await finishGoogleSignIn(params);
-        await signInWithGoogle(accessToken);
+        const accessToken = await finishSocialSignIn(provider, params);
+        await signInWithProvider(provider, accessToken);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Google ile giriş tamamlanamadı.");
+        setError(err instanceof Error ? err.message : `${PROVIDER_NAME[provider]} ile giriş tamamlanamadı.`);
       } finally {
         // Koddan arındırılmış adres: sayfa yenilenirse aynı kod ikinci kez denenmez.
         window.history.replaceState(null, "", "/giris");
-        await dropGoogleSession();
-        setGoogleBusy(false);
+        await dropSocialSession();
+        setReturning(null);
       }
     })();
-  }, [signInWithGoogle]);
+  }, [signInWithProvider]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (isGoogleReturn(params)) return;
+    if (isSocialReturn(params)) return;
     const expired = params.get("expired");
     const stored = peekSignedOutReason();
     setSessionExpired(expired === "idle" ? "idle" : expired === "1" ? "expired" : stored);
@@ -110,12 +120,12 @@ export default function LoginPage() {
       footer={<>© {new Date().getFullYear()} Ahoy Boat</>}
     >
     <AuthTabs active="login" />
-    {googleBusy ? (
+    {returning ? (
       <p role="status" className="cp-notice cp-notice--info cp-auth-note">
-        Google ile giriş yapılıyor…
+        {PROVIDER_NAME[returning]} ile giriş yapılıyor…
       </p>
     ) : null}
-    <GoogleEntry redirect={redirectTo} disabled={busy || googleBusy} onError={setError} />
+    <SocialEntry redirect={redirectTo} disabled={busy || returning !== null} onError={setError} />
     <form onSubmit={handleSubmit} className="cp-form" noValidate>
       {sessionExpired ? (
         <Alert variant="warning">
@@ -158,7 +168,7 @@ export default function LoginPage() {
           Şifremi unuttum
         </Link>
       </div>
-      <Button type="submit" size="lg" block loading={busy} disabled={googleBusy}>
+      <Button type="submit" size="lg" block loading={busy} disabled={returning !== null}>
         Giriş yap
       </Button>
     </form>

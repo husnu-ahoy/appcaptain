@@ -4,7 +4,7 @@ import { AuthLayout, Button } from "../../components/ds";
 import { captainSignupSchema, signupFormSchema, suggestEmailCorrection, type SignupCodeDTO, type SignupInput } from "@ahoy/shared";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AuthTabs, GoogleEntry } from "../../components/auth/AuthEntry";
+import { AuthTabs, SocialEntry } from "../../components/auth/AuthEntry";
 import { useAuth } from "../../components/auth-provider";
 import { Alert, Field, Input } from "../../components/ui";
 import { PasswordInput, PasswordRules } from "../../components/forms/PasswordField";
@@ -149,7 +149,7 @@ export default function SignupPage() {
     ) : (
     <>
     <AuthTabs active="signup" />
-    <GoogleEntry disabled={busy} onError={setError} />
+    <SocialEntry disabled={busy} onError={setError} />
     <form ref={formRef} onSubmit={handleSubmit} className="cp-form" noValidate>
       {error ? <Alert variant="danger">{error}</Alert> : null}
       <Field label="Ad Soyad" error={fieldErrors.fullName}>

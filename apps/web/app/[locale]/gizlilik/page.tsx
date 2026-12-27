@@ -71,7 +71,7 @@ const Blocks = ({ blocks }: { blocks: Block[] }) =>
 
 /**
  * Gizlilik politikası / KVKK aydınlatma metni. Sitenin gerçekten yaptıklarına göre yazıldı (2026-12-18):
- * Supabase ile hesap ve Google girişi, rezervasyon talebi, kaptanla mesajlaşma, Resend ile e-posta,
+ * Supabase ile hesap, Google ve Apple girişi, rezervasyon talebi, kaptanla mesajlaşma, Resend ile e-posta,
  * Cloudflare Turnstile, Google Haritalar, Anthropic ile Ahoy Asistan, iyzico ile ödeme. Analitik ya da
  * reklam çerezi yok. Yeni bir veri işleme eklenirse bu metin de güncellenmeli.
  * Metin messages/privacy içinde; bağlayıcı olan Türkçesidir. Türkçe sayfanın altında kısa bir İngilizce özet de durur.

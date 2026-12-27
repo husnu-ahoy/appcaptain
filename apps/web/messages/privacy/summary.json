@@ -13,6 +13,7 @@
     "ul": [
       "<strong>Account:</strong> name, e-mail, password (stored only as a one-way hash), optional phone number and profile photo, language.",
       "<strong>Sign in with Google:</strong> your Google name, e-mail address, profile picture and account ID (the <em>openid</em>, <em>email</em> and <em>profile</em> scopes only). We never see your Google password and do not access your calendar, contacts or files.",
+      "<strong>Sign in with Apple:</strong> your e-mail address (or the relay address Apple creates if you choose Hide My Email) and account ID. Used only to create or match your account and to e-mail you.",
       "<strong>Captain and company accounts:</strong> business name, address, boat and licence documents, bank details for payouts, identity verification documents; in the captain app, the Apple account ID for Sign in with Apple and a notification address if notifications are allowed.",
       "<strong>Bookings and messages:</strong> name, e-mail, phone, party size, dates, chosen boat or experience, payment preference, messages exchanged with the captain, reviews; if you report a conversation, the reason, date and a copy of its messages; blocks you set.",
       "<strong>Payments:</strong> processed by licensed payment providers such as iyzico; card numbers never reach our servers. We keep amount, currency, status and the provider’s transaction reference.",
@@ -36,7 +37,7 @@
     "h3": "Sharing"
   },
   {
-    "p": "We never sell personal data. We share booking details with the captain you book with, and use processors bound by contract: Supabase (authentication, database, storage), Vercel (hosting), Resend (e-mail), iyzico and similar licensed payment institutions, Google (Sign in with Google, Maps, Calendar invitations for approved bookings), Cloudflare (Turnstile) Anthropic (assistant replies, boat descriptions at a captain’s request, translations of listing texts), and Expo and Apple (captain app notifications, Sign in with Apple). Some providers are located in the EU and the US; transfers rely on data-processing agreements and standard contractual clauses. We disclose data to authorities only when legally required."
+    "p": "We never sell personal data. We share booking details with the captain you book with, and use processors bound by contract: Supabase (authentication, database, storage), Vercel (hosting), Resend (e-mail), iyzico and similar licensed payment institutions, Google (Sign in with Google, Maps, Calendar invitations for approved bookings), Cloudflare (Turnstile) Anthropic (assistant replies, boat descriptions at a captain’s request, translations of listing texts), and Expo and Apple (Sign in with Apple, captain app notifications). Some providers are located in the EU and the US; transfers rely on data-processing agreements and standard contractual clauses. We disclose data to authorities only when legally required."
   },
   {
     "h3": "Cookies"
