@@ -627,6 +627,7 @@ model Boat {
   guestConversations GuestConversation[]
   translations       ListingTranslation[]
   tourPlaces         BoatTourPlaces?
+  dailyStats         ListingDailyStat[]
 
   @@index([ownerId])
   @@index([status])
@@ -1815,4 +1816,19 @@ model BoatTourPlaces {
   updatedAt    DateTime @updatedAt
 
   @@map("boat_tour_places")
+}
+
+/// Totals per listing and day (LISTING_EVENTS, LISTING_SURFACES in @ahoy/shared); nothing about visitors.
+model ListingDailyStat {
+  boatId  String
+  boat    Boat     @relation(fields: [boatId], references: [id], onDelete: Cascade)
+  /// The day in Türkiye.
+  day     DateTime @db.Date
+  event   String
+  surface String
+  count   Int      @default(0)
+
+  @@id([boatId, day, event, surface])
+  @@index([day])
+  @@map("listing_daily_stats")
 }

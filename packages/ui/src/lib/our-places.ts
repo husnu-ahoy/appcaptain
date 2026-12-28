@@ -75,6 +75,12 @@ export function toOurPlace(d: PublicDestination): OurPlace {
   };
 }
 
+/** Google's entry for a place we already offer: the same name in the same province. */
+export function isOurPlace(places: OurPlace[], name: string, around: string): boolean {
+  const [n, a] = [foldPlace(name), foldPlace(around)];
+  return places.some((p) => foldPlace(p.name) === n && (!p.sub || a.includes(foldPlace(p.place.region ?? ""))));
+}
+
 /** Names that start with the text first, then the rest that contain it; the site's order when empty. */
 export function matchOurPlaces(places: OurPlace[], query: string, max = 6, firstLook = 8): OurPlace[] {
   const q = foldPlace(query.trim());

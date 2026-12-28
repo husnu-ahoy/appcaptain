@@ -1,6 +1,6 @@
 import { Prisma } from "../../generated/client/index.js";
 import { prisma } from "../client.js";
-import type { GeoBox } from "./geo.repository.js";
+import { boatInDestination, type GeoBox } from "./geo.repository.js";
 
 /**
  * PostGIS reads for destinations (migration 20261214090000_destinations).
@@ -71,13 +71,13 @@ export function buildBoatCountsQuery(destinationIds: string[]): Prisma.Sql {
       left join public.boats b
         on b.status = 'ACTIVE' and b."departurePoint" is not null
        and coalesce(b."structuredRules"->>'sample_listing', '') <> 'true'
-       and extensions.st_intersects(d."area", b."departurePoint")
+       and ${boatInDestination()}
      where d.id in (${Prisma.join(destinationIds)})
      group by d.id`;
 }
 
 /**
- * The published destinations whose area contains a boat's departure point, the most
+ * The published destinations a boat belongs to by its departure point, the most
  * specific first (marina, neighbourhood, district, province, region): the listing page
  * links to them ("Bebek", then "İstanbul"). Boats without a confirmed point match nothing.
  */
@@ -86,7 +86,7 @@ export function buildBoatDestinationsQuery(boatId: string): Prisma.Sql {
     select d.id, d.slug, d.kind::text as kind, d.content, p.slug as parent_slug, p.content as parent_content
       from public.boats b
       join public.destinations d
-        on d.status = 'PUBLISHED' and d."area" is not null and extensions.st_intersects(d."area", b."departurePoint")
+        on d.status = 'PUBLISHED' and d."area" is not null and ${boatInDestination()}
       left join public.destinations p on p.id = d."parentId" and p.status = 'PUBLISHED'
      where b.id = ${boatId} and b."departurePoint" is not null
      order by case d.kind::text when 'MARINA' then 0 when 'NEIGHBORHOOD' then 1 when 'DISTRICT' then 2 when 'PROVINCE' then 3 else 4 end,

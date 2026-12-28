@@ -11,10 +11,11 @@ import {
   type GeoFilter,
   type Prisma,
 } from "@ahoy/database";
-import { cancellationTerms, destinationTexts, isSampleListing, ratingBreakdown, reviewerName, summarizeRatings, type PublicReviewDTO, type RatingBreakdown, type RatingSummary, type SerializedBoatDTO, type TranslatedListing, type TranslationLocale } from "@ahoy/shared";
+import { cancellationTerms, destinationTexts, isSampleListing, provinceOf, ratingBreakdown, reviewerName, summarizeRatings, type PublicReviewDTO, type RatingBreakdown, type RatingSummary, type SerializedBoatDTO, type TranslatedListing, type TranslationLocale } from "@ahoy/shared";
 import { applyToBoat, applyToCard, applyToExperience, metaOf } from "../../translations/translation.source.js";
 import { readTranslatedTitles, readTranslations } from "../../translations/translation.service.js";
 import { readBoatTourPlaces } from "../../tour-places/tour-places.service.js";
+import { recommendedOrder, type Rankable } from "./ranking.service.js";
 import { toPublicBoat, toPublicExperience, toPublicExperienceListItem } from "../public-projection.js";
 
 /**
@@ -25,6 +26,8 @@ import { toPublicBoat, toPublicExperience, toPublicExperienceListItem } from "..
 
 const BOAT_LIST_FEATURE_KEYS = [
   "city",
+  "region",
+  "address",
   "country",
   "marina",
   "capacity",
@@ -141,6 +144,12 @@ function toBoatListItem(boat: BoatListRow, distanceKm: number | null = null) {
     city: textFeature(boat.featureValues, "city"),
     country: textFeature(boat.featureValues, "country"),
     marina: textFeature(boat.featureValues, "marina"),
+    /** Worked out from city, region and address, so a search for "İstanbul" finds a boat filed under "Ayvansaray". */
+    province: provinceOf({
+      city: textFeature(boat.featureValues, "city"),
+      region: textFeature(boat.featureValues, "region"),
+      address: textFeature(boat.featureValues, "address"),
+    }),
     /** Departure point the captain confirmed on the map (for map markers). */
     location:
       boat.latitude != null && boat.longitude != null ? { lat: boat.latitude, lng: boat.longitude } : null,
@@ -198,9 +207,23 @@ async function getBoatReviews(boatId: string): Promise<RatingSummary & { breakdo
   };
 }
 
-/** A map search shows every boat in the area at once (markers), so it may ask for more. */
-const LIST_LIMIT = 100;
-const MAP_LIST_LIMIT = 300;
+/** The website filters the whole list in the browser and a map shows every boat in it. */
+const LIST_LIMIT = 300;
+/** In a searched area no wider than this the middle is what the guest meant; a whole province has no middle. */
+const PLACE_MAX_KM = 40;
+
+const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
+  Math.hypot((a.lat - b.lat) * 111.2, (a.lng - b.lng) * 111.2 * Math.cos((a.lat * Math.PI) / 180));
+
+/** How close each point is to the middle of a searched map area: 1 there, 0 in its corner. */
+function closenessIn(geo: GeoFilter): (at: { latitude: number; longitude: number }) => number {
+  if (geo.kind !== "box") return () => 0;
+  const { west, south, east, north } = geo.box;
+  const middle = { lat: (south + north) / 2, lng: (west + east) / 2 };
+  const reach = kmBetween(middle, { lat: north, lng: east });
+  if (reach * 2 > PLACE_MAX_KM) return () => 0;
+  return (at) => Math.max(0, 1 - kmBetween(middle, { lat: at.latitude, lng: at.longitude }) / reach);
+}
 
 /** Title and description of the cards in the asked language; a card without a translation stays Turkish. */
 async function translateCards<T extends { id: string; title: string | null }, K extends "description" | "shortDescription">(
@@ -219,7 +242,7 @@ async function translateCards<T extends { id: string; title: string | null }, K 
 }
 
 export async function listPublicBoats(query: PublicBoatListQuery) {
-  const limit = Math.min(query.geo ? MAP_LIST_LIMIT : LIST_LIMIT, Math.max(1, query.limit ?? 20));
+  const limit = Math.min(LIST_LIMIT, Math.max(1, query.limit ?? 20));
   const offset = Math.max(0, query.offset ?? 0);
 
   const where: Prisma.BoatWhereInput = { status: "ACTIVE" };
@@ -233,43 +256,34 @@ export async function listPublicBoats(query: PublicBoatListQuery) {
     };
   }
 
-  if (query.geo) {
-    // PostGIS picks the boats in the area (nearest first for a distance search);
-    // the other filters and the card data come from the usual query.
-    const matches = await geoRepository.findActiveBoats(query.geo, GEO_LIMITS.maxResults);
-    if (matches.length === 0) return { items: [], total: 0 };
-    const rank = new Map(matches.map((m, i) => [m.id, i]));
-    const distance = new Map(matches.map((m) => [m.id, m.distanceKm]));
-    const rows = await prisma.boat.findMany({
-      where: { ...where, id: { in: matches.map((m) => m.id) } },
-      orderBy: { updatedAt: "desc" },
-      select: BOAT_LIST_SELECT,
-    });
-    if (query.geo.kind === "near") rows.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
-    return {
-      items: await translateCards(
-        "BOAT",
-        await withRatings(rows.slice(offset, offset + limit).map((boat) => toBoatListItem(boat, distance.get(boat.id) ?? null))),
-        "description",
-        query.locale
-      ),
-      total: rows.length,
-    };
-  }
+  // PostGIS picks the boats of a place; the other filters and the card data come from the usual query.
+  const matches = query.geo ? await geoRepository.findActiveBoats(query.geo, GEO_LIMITS.maxResults) : null;
+  if (matches?.length === 0) return { items: [], total: 0 };
+  if (matches) where.id = { in: matches.map((m) => m.id) };
+  const placed = new Map(matches?.map((m, i) => [m.id, { ...m, i }]));
 
-  const [rows, total] = await Promise.all([
-    prisma.boat.findMany({
-      where,
-      skip: offset,
-      take: limit,
-      orderBy: { updatedAt: "desc" },
-      select: BOAT_LIST_SELECT,
-    }),
-    prisma.boat.count({ where }),
-  ]);
+  // First every boat that fits, in order; then the cards of the asked page only.
+  const fitting = await prisma.boat.findMany({ where, select: { id: true, ownerId: true, createdAt: true, structuredRules: true } });
+  const closeness = query.geo ? closenessIn(query.geo) : null;
+  const candidates = fitting.map((b): Rankable => {
+    const at = placed.get(b.id);
+    return { id: b.id, ownerId: b.ownerId, createdAt: b.createdAt, isSample: isSampleListing(b.structuredRules), closeness: at && closeness ? closeness(at) : 0 };
+  });
+  const ordered =
+    query.geo?.kind === "near" ? candidates.sort((a, b) => placed.get(a.id)!.i - placed.get(b.id)!.i) : await recommendedOrder(candidates);
+  const page = ordered.slice(offset, offset + limit);
+  if (page.length === 0) return { items: [], total: ordered.length };
 
-  const items = await translateCards("BOAT", await withRatings(rows.map((boat) => toBoatListItem(boat))), "description", query.locale);
-  return { items, total };
+  const rows = new Map(
+    (await prisma.boat.findMany({ where: { id: { in: page.map((b) => b.id) }, status: "ACTIVE" }, select: BOAT_LIST_SELECT })).map((row) => [row.id, row])
+  );
+  // Boats of one captain share a number, so the website can keep them apart after filtering. It says nothing about who.
+  const captains = [...new Set(ordered.map((b) => b.ownerId))];
+  const cards = page.flatMap((b) => {
+    const row = rows.get(b.id);
+    return row ? [{ ...toBoatListItem(row, placed.get(b.id)?.distanceKm ?? null), captainGroup: captains.indexOf(b.ownerId) }] : [];
+  });
+  return { items: await translateCards("BOAT", await withRatings(cards), "description", query.locale), total: ordered.length };
 }
 
 /** The listing in the asked language when its translation is ready; `language` says so. */

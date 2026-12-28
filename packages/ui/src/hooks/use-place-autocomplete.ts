@@ -81,6 +81,11 @@ export function isSpecificSpot(types: string[]): boolean {
 
 /** How far around `near` counts as close; Google's limit for a bias circle. */
 const NEAR_METRES = 50_000;
+/** Türkiye's coasts. Without a hint Google favours the visitor's own address, so "Çeşme" gave a café around the corner. */
+const COASTS = { west: 25.6, south: 35.8, east: 36.6, north: 41.9 };
+
+/** For searches about where a boat leaves from: towns, neighbourhoods, districts, marinas and islands; no shops or streets. */
+export const HARBOUR_PLACE_TYPES = ["locality", "administrative_area_level_4", "administrative_area_level_2", "marina", "island"];
 
 const NO_SUGGESTIONS: PlaceSuggestion[] = [];
 
@@ -94,6 +99,8 @@ export function usePlaceAutocomplete(
     primaryTypes?: string[];
     /** Places around this point come first; others are still found. */
     near?: { lat: number; lng: number } | null;
+    /** Language of the names; Turkish unless the page is in another one. */
+    language?: string;
   } = {}
 ) {
   const places = useMapsLibrary("places");
@@ -106,7 +113,7 @@ export function usePlaceAutocomplete(
   const regions = (options.regionCodes ?? ["tr"]).join(",");
   const minLength = options.minLength ?? 2;
   const debounceMs = options.debounceMs ?? 250;
-  const { primaryTypes } = options;
+  const { primaryTypes, language = "tr" } = options;
   const nearLat = options.near?.lat;
   const nearLng = options.near?.lng;
 
@@ -126,12 +133,11 @@ export function usePlaceAutocomplete(
           input,
           sessionToken: sessionRef.current,
           includedRegionCodes: regions.split(","),
-          language: "tr",
+          language,
           region: "tr",
           ...(primaryTypes ? { includedPrimaryTypes: primaryTypes } : {}),
-          ...(nearLat !== undefined && nearLng !== undefined
-            ? { locationBias: { center: { lat: nearLat, lng: nearLng }, radius: NEAR_METRES } }
-            : {}),
+          locationBias:
+            nearLat !== undefined && nearLng !== undefined ? { center: { lat: nearLat, lng: nearLng }, radius: NEAR_METRES } : COASTS,
         });
         if (!alive) return;
         setResult({
@@ -164,7 +170,7 @@ export function usePlaceAutocomplete(
       alive = false;
       clearTimeout(timer);
     };
-  }, [places, query, regions, minLength, debounceMs, primaryTypes, nearLat, nearLng]);
+  }, [places, query, regions, minLength, debounceMs, primaryTypes, nearLat, nearLng, language]);
 
   /** Details of the picked suggestion. Ends the billing session. */
   const resolve = useCallback(async (suggestion: PlaceSuggestion): Promise<ResolvedPlace | null> => {

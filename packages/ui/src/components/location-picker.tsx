@@ -64,6 +64,12 @@ const DEFAULT_ZOOM = 6;
 const PIN_ZOOM = 15;
 /** Our locations are towns and shores: close enough to place the pin by hand. */
 const AREA_ZOOM = 13;
+/** A pin moved further than this has left the marina it was at. */
+const LEFT_MARINA_KM = 1;
+
+function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  return Math.hypot((a.lat - b.lat) * 111.2, (a.lng - b.lng) * 111.2 * Math.cos((a.lat * Math.PI) / 180));
+}
 
 function formatCoord(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
@@ -123,6 +129,10 @@ function GoogleLocationPicker(props: LocationPickerProps) {
   const { suggestions, loading, error, resolve } = usePlaceAutocomplete(open ? query : "");
   const reverseGeocode = useReverseGeocode();
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latest = useRef(value);
+  latest.current = value;
+  // Counts pin moves and picks: a slow answer from Google must not undo a later one.
+  const turn = useRef(0);
 
   const hasPin =
     value.latitude != null && !Number.isNaN(value.latitude) && value.longitude != null && !Number.isNaN(value.longitude);
@@ -159,12 +169,17 @@ function GoogleLocationPicker(props: LocationPickerProps) {
     );
   }
 
-  function applyKnownLocation(name: string) {
-    // Only a name: the captain still places the pin. Both fields are set because the
-    // boat wizard reads `marina` and the experience meeting point reads `address`.
-    onChange({ ...value, marina: name, address: name });
+  function searchKnownLocation(name: string) {
+    // Only a name, without a position: it is searched, so the name and the pin always agree.
     setQuery(name);
-    setOpen(false);
+    setOpen(true);
+  }
+
+  /** The pin's old marina, address and town, unless it has moved away from them. */
+  function detailsAt(lat: number, lng: number): Pick<LocationPickerValue, "marina" | "address" | "city" | "region"> {
+    const { latitude, longitude, marina, address, city, region } = latest.current;
+    const left = latitude != null && longitude != null && kmBetween({ lat: latitude, lng: longitude }, { lat, lng }) > LEFT_MARINA_KM;
+    return left ? { marina: "", address: "", city: "", region: "" } : { marina, address, city, region };
   }
 
   function pickPopular(p: OurPlace) {
@@ -173,6 +188,7 @@ function GoogleLocationPicker(props: LocationPickerProps) {
     const { latitude, longitude, ...rest } = p.place;
     // A whole province has no point of its own: the search goes on inside it.
     if (latitude == null || longitude == null) return;
+    turn.current++;
     onChange({
       latitude,
       longitude,
@@ -191,17 +207,20 @@ function GoogleLocationPicker(props: LocationPickerProps) {
     setOpen(false);
     setQuery(suggestion.primaryText);
     setBusy(true);
+    const mine = ++turn.current;
     const place = await resolve(suggestion);
+    if (turn.current !== mine) return;
     setBusy(false);
     if (!place) return;
     const spot = isSpecificSpot(place.types);
+    const old = detailsAt(place.lat, place.lng);
     onChange({
       latitude: place.lat,
       longitude: place.lng,
-      address: place.address ?? value.address ?? null,
-      marina: spot ? place.name : (value.marina ?? null),
-      city: place.city ?? value.city ?? null,
-      region: place.region ?? value.region ?? null,
+      address: place.address ?? old.address ?? null,
+      marina: spot ? place.name : (old.marina ?? null),
+      city: place.city ?? old.city ?? null,
+      region: place.region ?? old.region ?? null,
       country: place.country ?? value.country ?? null,
       placeId: place.placeId,
     });
@@ -217,18 +236,20 @@ function GoogleLocationPicker(props: LocationPickerProps) {
 
   /** `placeId`: the Google place the pin now marks, or null for a free pin. */
   async function movePin(lat: number, lng: number, placeId: string | null) {
-    const moved: LocationPickerValue = { ...value, latitude: lat, longitude: lng, placeId };
-    onChange(moved);
+    const mine = ++turn.current;
+    onChange({ ...latest.current, ...detailsAt(lat, lng), latitude: lat, longitude: lng, placeId });
     setBusy(true);
     const found = await reverseGeocode(lat, lng);
+    if (turn.current !== mine) return;
     setBusy(false);
     if (found) {
+      const now = latest.current;
       onChange({
-        ...moved,
-        address: found.address ?? moved.address ?? null,
-        city: found.city ?? moved.city ?? null,
-        region: found.region ?? moved.region ?? null,
-        country: found.country ?? moved.country ?? null,
+        ...now,
+        address: found.address ?? now.address ?? null,
+        city: found.city ?? now.city ?? null,
+        region: found.region ?? now.region ?? null,
+        country: found.country ?? now.country ?? null,
       });
     }
   }
@@ -311,7 +332,7 @@ function GoogleLocationPicker(props: LocationPickerProps) {
                     role="option"
                     aria-selected={false}
                     className="flex w-full items-center gap-2 px-3 py-2 text-left text-body-sm text-gray-800 hover:bg-gray-50"
-                    onClick={() => applyKnownLocation(name)}
+                    onClick={() => searchKnownLocation(name)}
                   >
                     <FontAwesomeIcon icon={faAnchor} className="text-[12px] text-gray-400" aria-hidden />
                     {name}
@@ -371,8 +392,11 @@ function GoogleLocationPicker(props: LocationPickerProps) {
               title="Kalkış noktası"
               onDragEnd={(e) => {
                 const point = e.latLng;
-                // Fine-tuning the pin keeps the picked marina.
-                if (point) void movePin(point.lat(), point.lng(), value.placeId ?? null);
+                if (!point || !hasPin) return;
+                const from = { lat: value.latitude as number, lng: value.longitude as number };
+                // Fine-tuning the pin keeps the picked marina; dragging it to another bay does not.
+                const near = kmBetween(from, { lat: point.lat(), lng: point.lng() }) <= LEFT_MARINA_KM;
+                void movePin(point.lat(), point.lng(), near ? (value.placeId ?? null) : null);
               }}
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-500 text-white shadow-lg ring-4 ring-white">

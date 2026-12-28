@@ -12,12 +12,12 @@ import AccountGate, { AccountLoading } from './AccountGate'
 import { FavoritesArt } from './AccountArt'
 import CompareBoats from './CompareBoats'
 
-const PAGE_SIZE = 100 // herkese açık liste uç noktasının üst sınırı
+const PAGE_SIZE = 300 // herkese açık liste uç noktasının üst sınırı
 const MAX_PAGES = 10
 /** Yan yana en fazla bu kadar tekne sığar. */
 const MAX_COMPARE = 3
 
-/** Favori ilanları yayındaki tekneler arasında bulur; liste 100'lük sayfalarla taranır. */
+/** Favori ilanları yayındaki tekneler arasında bulur; liste sayfa sayfa taranır. */
 async function findBoats(ids: string[], locale: Locale): Promise<Map<string, PublicBoatSummary>> {
   const wanted = new Set(ids)
   const found = new Map<string, PublicBoatSummary>()
@@ -140,7 +140,7 @@ export default function FavoritesClient() {
                 const on = chosen.some(c => c.id === b.id)
                 return (
                   <div key={b.id} className={`sh-cmp-item${on ? ' is-on' : ''}`}>
-                    <BoatListCard boat={b} />
+                    <BoatListCard boat={b} surface="favorites" />
                     {canCompare && (
                       <button type="button" className="sh-cmp-pick" aria-pressed={on} disabled={!on && chosen.length >= MAX_COMPARE} onClick={() => toggle(b.id)}>
                         <i aria-hidden="true">{on && <Check size={14} strokeWidth={3} />}</i>

@@ -20,6 +20,7 @@ import type {
   TourPlacesDTO,
   TranslatedListing,
 } from "@ahoy/shared";
+import type { PublicDestination } from "@ahoy/ui/our-places";
 import type { Locale } from "@/i18n/config";
 import { supabase } from "@/lib/supabase";
 
@@ -35,6 +36,10 @@ export interface PublicBoatSummary extends TranslatedListing {
   city: string | null;
   country: string | null;
   marina: string | null;
+  /** One of Türkiye's 81 provinces (older API versions do not send it). */
+  province?: string | null;
+  /** Boats of one captain share this number within one answer; it says nothing about who. */
+  captainGroup?: number;
   boatType: { key: string; label: string } | null;
   listingModels: { key: string; label: string }[];
   pricing: { listingModelKey: string; price: number; currency: string }[];
@@ -140,7 +145,7 @@ export async function fetchBoats(
   return safeGet(`/public/boats${qs}`, 60, { items: [], total: 0 });
 }
 
-/** A map search shows every boat in the area; the API allows up to 300 at once. */
+/** The whole list or every boat in an area; the API allows up to 300 at once. */
 export const MAP_RESULT_LIMIT = 300;
 
 /**
@@ -155,6 +160,24 @@ export async function fetchBoatsInArea(bbox: string, locale: Locale, signal?: Ab
   if (!res.ok) throw new Error(`Boat search failed (${res.status})`);
   return res.json();
 }
+
+/** Published places for the place search, from the browser (one request per page load). */
+let places: Promise<PublicDestination[]> | null = null;
+export function fetchPlaces(): Promise<PublicDestination[]> {
+  places ??= fetch(`${BASE}/public/destinations`)
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`Places failed (${res.status})`);
+      return ((await res.json()) as { items: PublicDestination[] }).items;
+    })
+    .catch((err) => {
+      places = null;
+      throw err;
+    });
+  return places;
+}
+
+/** Address of the listing counters (lib/listingStats). */
+export const LISTING_EVENTS_URL = `${BASE}/public/listing-events`;
 
 /** Boats around a point, nearest first, from the browser. */
 export async function fetchBoatsNear(at: { lat: number; lng: number }, radiusKm: number, locale: Locale, signal?: AbortSignal): Promise<PublicBoatSummary[]> {

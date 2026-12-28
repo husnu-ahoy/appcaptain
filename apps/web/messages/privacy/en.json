@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-29",
   "title": "Privacy Policy",
   "blocks": [
     {
@@ -61,7 +61,8 @@
       "ul": [
         "IP address, browser and device type, pages viewed, request time and error records (server logs).",
         "Browser verification data from Cloudflare Turnstile, which we use to protect forms from bots. Turnstile works without showing you a visual puzzle.",
-        "Google Maps is used for the map and location search features; when you view a map, Google processes your IP address and the area you view."
+        "Google Maps is used for the map and location search features; when you view a map, Google processes your IP address and the area you view.",
+        "Listing counters: we count, as daily totals, how many times a listing is seen in a list, clicked, opened and added to favourites. These totals do not include who you are, your IP address, your account or your device, and no cookie or other record is left on your device."
       ]
     },
     {

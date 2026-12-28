@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import { DESTINATION_SLUG_RE } from '@ahoy/shared'
 import RentalClient from './RentalClient'
 import { LinkList } from './[slug]/DestinationSections'
-import { fetchBoats, type PublicBoatSummary } from '@/lib/api'
+import { fetchBoats, MAP_RESULT_LIMIT, type PublicBoatSummary } from '@/lib/api'
 import { cleanText } from '@/lib/boatFormat'
 import { readTimes } from '@/lib/bookingPrice'
 import { fetchDestinationBoats, fetchDestinationPage, placeLinks, type DestinationPageData } from '@/lib/destinations'
@@ -58,7 +58,7 @@ export async function kindMetadata(slug: string, locale: Locale): Promise<Metada
   if (!kind) return notFoundMetadata(locale)
   const t = await getTranslations({ locale, namespace: 'rental.meta' })
   const type = kindLabel(kind, await getTranslations({ locale, namespace: 'boat' }))
-  const all = await fetchBoats({ limit: 200, locale })
+  const all = await fetchBoats({ limit: MAP_RESULT_LIMIT, locale })
   const title = t('kindTitle', { type: titleCase(type, locale) })
   const description = t('kindDescription', { type: locale === 'tr' ? inSentence(type, locale) : type })
   return {
@@ -72,7 +72,7 @@ export async function kindMetadata(slug: string, locale: Locale): Promise<Metada
 
 export async function KindPage({ locale, slug, sp }: { locale: Locale; slug: string; sp: KindSearchParams }) {
   const kind = kindBySlug(slug)!
-  const all = await fetchBoats({ limit: 200, locale })
+  const all = await fetchBoats({ limit: MAP_RESULT_LIMIT, locale })
   const keys = usedKeys(kind, all.items)
   const [t, boatT] = await Promise.all([getTranslations('rental'), getTranslations('boat')])
   return (
@@ -118,7 +118,7 @@ type Place =
 /** A published destination with this slug; otherwise the listings whose city has this slug; null for neither. */
 async function resolvePlace(slug: string, locale: Locale): Promise<Place | null> {
   if (!DESTINATION_SLUG_RE.test(slug)) return null
-  const [page, all] = await Promise.all([fetchDestinationPage(slug), fetchBoats({ limit: 200, locale })])
+  const [page, all] = await Promise.all([fetchDestinationPage(slug), fetchBoats({ limit: MAP_RESULT_LIMIT, locale })])
   if (page && page.status === 'PUBLISHED') {
     const boats = await fetchDestinationBoats(page.slug, locale)
     return { type: 'destination', slug: page.slug, name: page.texts.name, page, boats, all: all.items }

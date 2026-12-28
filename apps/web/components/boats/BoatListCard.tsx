@@ -6,13 +6,16 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { CalendarCheck, Check, ChevronLeft, ChevronRight, Heart, MapPin, Star } from 'lucide-react'
 import { CaptainHat as ShipWheel, Gift, InstantBolt as Zap, Medal } from '@/components/icons/ahoyIcons'
+import type { ListingSurface } from '@ahoy/shared'
 import type { PublicBoatSummary } from '@/lib/api'
 import AuthModal from '@/components/auth/AuthModal'
 import { INTL_LOCALE } from '@/i18n/config'
 import { placeName } from '@/i18n/text'
 import { boatTypeLabel, cleanText, formatMoney, lowestPrice, priceUnit } from '@/lib/boatFormat'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
+import { countListing } from '@/lib/listingStats'
 import { listingPathOf } from '@/lib/listingUrl'
+import { useListingSeen } from '@/lib/useListingSeen'
 
 /** Kart galerisinde gösterilecek en fazla fotoğraf (nokta sayısı da bu kadar). */
 const MAX_PHOTOS = 5
@@ -28,6 +31,7 @@ export default function BoatListCard({
   onHover,
   active = false,
   mark,
+  surface = 'list',
 }: {
   boat: PublicBoatSummary
   /** ör. "start=2026-11-29&end=2026-12-03" */
@@ -38,7 +42,11 @@ export default function BoatListCard({
   active?: boolean
   /** Arananın yerine önerildiyse neden önerildiği: "Ertesi gün müsait · 13 Oca", "3 km uzakta · Bebek". */
   mark?: { kind: 'time' | 'place'; text: string }
+  /** Kartın durduğu yer (ilan sayaçları). */
+  surface?: ListingSurface
 }) {
+  const cardRef = useRef<HTMLElement>(null)
+  useListingSeen(cardRef, boat.isSample ? null : boat.id, surface)
   const t = useTranslations('boat')
   const locale = useLocale()
   const href = `${listingPathOf(boat)}${query ? `?${query}` : ''}`
@@ -90,11 +98,15 @@ export default function BoatListCard({
       setAuth(true)
       return
     }
-    void fav.toggle(boat.id).catch(() => {})
+    void fav.toggle(boat.id, surface).catch(() => {})
   }
 
   return (
     <article
+      ref={cardRef}
+      onClickCapture={e => {
+        if (!boat.isSample && (e.target as Element).closest('a')) countListing(boat.id, 'click', surface)
+      }}
       className={`sh-bc${active ? ' is-active' : ''}`}
       onMouseEnter={onHover ? () => onHover(boat.id) : undefined}
       onMouseLeave={onHover ? () => onHover(null) : undefined}

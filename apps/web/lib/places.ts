@@ -1,3 +1,5 @@
+import { fold } from './fold'
+
 /**
  * İlanlardaki "şehir" çoğu zaman bir ilçe ya da beldedir (Tuzla, Çeşme, Göcek).
  * Ana sayfa ise il adıyla da arar: hero'daki "İstanbul", "Konuma göre" bağlantılarındaki
@@ -27,22 +29,37 @@ const PROVINCE_PLACES: Record<string, string[]> = {
   Mersin: ['Anamur', 'Erdemli', 'Kızkalesi', 'Mezitli', 'Silifke', 'Taşucu', 'Yenişehir'],
 }
 
-const norm = (s: string) => s.toLocaleLowerCase('tr').trim()
+/** "İstanbul", "istanbul" ve "Istanbul" aynı yerdir. */
+const norm = (s: string) => fold(s.trim())
 
 const BY_PROVINCE = new Map(Object.entries(PROVINCE_PLACES).map(([province, places]) => [norm(province), new Set(places.map(norm))]))
 
-/** Tekne şehri aranan yerle aynı mı, ya da aranan bir ilse teknenin yeri o ilde mi? */
-export function placeMatches(boatCity: string | null | undefined, query: string): boolean {
-  const q = norm(query)
-  if (!q) return true
-  const city = norm(boatCity ?? '')
-  return city === q || (BY_PROVINCE.get(q)?.has(city) ?? false)
+export interface PlacedBoat {
+  city: string | null
+  marina?: string | null
+  /** API'nin şehir, bölge ve adresten bulduğu il; eski API göndermez. */
+  province?: string | null
 }
 
-/** İki yer aynı ilde mi (biri ilin kendisi de olabilir)? */
-export function sameProvince(a: string | null | undefined, b: string): boolean {
-  const [x, y] = [norm(a ?? ''), norm(b)]
-  if (!x || !y) return false
-  if (x === y) return true
-  return [...BY_PROVINCE].some(([province, places]) => [x, y].every(p => p === province || places.has(p)))
+/** Bir yer adının ili: ilin kendisi ya da listedeki bir ilçe / belde. */
+function provinceOfName(place: string | null | undefined): string | null {
+  const p = norm(place ?? '')
+  if (!p) return null
+  if (BY_PROVINCE.has(p)) return p
+  return [...BY_PROVINCE].find(([, places]) => places.has(p))?.[0] ?? null
+}
+const provinceOfBoat = (boat: PlacedBoat) => (boat.province ? norm(boat.province) : provinceOfName(boat.city))
+
+/** Teknenin şehri, marinası ya da ili aranan yer mi? "Kalamış", "Kalamış Marina"yı da bulur. */
+export function placeMatches(boat: PlacedBoat, query: string): boolean {
+  const q = norm(query)
+  if (!q) return true
+  const named = (text: string | null | undefined) => ` ${norm(text ?? '').replace(/[^a-z0-9]+/g, ' ').trim()} `.includes(` ${q.replace(/[^a-z0-9]+/g, ' ').trim()} `)
+  return named(boat.city) || named(boat.marina) || provinceOfBoat(boat) === q
+}
+
+/** Tekne bu yerin ilinde mi? */
+export function inSameProvince(boat: PlacedBoat, place: string): boolean {
+  const mine = provinceOfBoat(boat)
+  return norm(boat.city ?? '') === norm(place) || (!!mine && mine === (provinceOfName(place) ?? norm(place)))
 }

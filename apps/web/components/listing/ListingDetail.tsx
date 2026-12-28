@@ -56,6 +56,7 @@ import { boatView } from '@/lib/boatView'
 import { staticMapUrl } from '@/lib/googleMaps'
 import { calendarLimits, durationLabel, estimatePrice, fitTimes, parseDate } from '@/lib/bookingPrice'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
+import { countListing } from '@/lib/listingStats'
 import ListingGallery from './ListingGallery'
 import BookingPanel, { useBookingState, type ListingSection } from './BookingPanel'
 import CashbackNote from './CashbackNote'
@@ -145,6 +146,9 @@ export default function ListingDetail({
   const booking = useBookingState(boat, searchRange(initialStart, initialEnd), initialTimes)
   // Örnek ilan: sitenin nasıl çalıştığını gösterir; rezervasyon ve mesaj almaz.
   const sample = isSampleListing(boat.structuredRules)
+  useEffect(() => {
+    if (!sample && !preview) countListing(boat.id, 'view', 'listing')
+  }, [boat.id, sample, preview])
   // "Tümünü göster" listeleri sayfayı uzatmak yerine popup'ta açılır.
   const [sheet, setSheet] = useState<'amenities' | 'services' | 'specs' | null>(null)
   const closeSheet = useCallback(() => setSheet(null), [])
@@ -186,7 +190,7 @@ export default function ListingDetail({
       return
     }
     try {
-      const added = await fav.toggle(boat.id)
+      const added = await fav.toggle(boat.id, 'listing')
       showToast(added ? t('toast.added') : t('toast.removed'), !!added)
     } catch {
       showToast(t('toast.error'))
@@ -802,8 +806,8 @@ export default function ListingDetail({
             </div>
             <div className="sh-bgrid">
               {nearFree.length > 0
-                ? nearFree.map(n => <BoatListCard key={n.boat.id} boat={n.boat} query={missedKey} mark={{ kind: 'place', text: nearbyText(n, boatT, locale) }} />)
-                : similar.slice(0, 3).map(b => <BoatListCard key={b.id} boat={b} />)}
+                ? nearFree.map(n => <BoatListCard key={n.boat.id} boat={n.boat} surface="nearby" query={missedKey} mark={{ kind: 'place', text: nearbyText(n, boatT, locale) }} />)
+                : similar.slice(0, 3).map(b => <BoatListCard key={b.id} boat={b} surface="similar" />)}
             </div>
           </section>
         )}

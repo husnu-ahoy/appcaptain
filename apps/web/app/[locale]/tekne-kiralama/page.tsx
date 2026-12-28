@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { redirect } from 'next/navigation'
 import RentalClient from './RentalClient'
 import { fetchBoats, MAP_RESULT_LIMIT } from '@/lib/api'
 import { readTimes } from '@/lib/bookingPrice'
+import { destinationByName, fetchPublishedDestinations } from '@/lib/destinations'
 import { formatBBox, parseBBox, type GeoArea } from '@/lib/geoArea'
 import type { Locale } from '@/i18n/config'
 import { RENTAL_NAMESPACES } from '@/i18n/messages'
@@ -57,11 +59,20 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function TekneKiralamaPage({ params, searchParams }: Props) {
   const [{ locale }, sp] = await Promise.all([params, searchParams])
   setRequestLocale(locale)
+  // Yer adıyla arama ("?city=Bebek"): yayında sayfası olan yerin tekneleri haritadaki sınırından bulunur.
+  if (sp.city && !sp.bbox) {
+    const place = destinationByName(await fetchPublishedDestinations(), sp.city)
+    if (place) {
+      const qs = new URLSearchParams()
+      for (const key of ['type', 'model', 'start', 'end', 'from', 'to'] as const) if (typeof sp[key] === 'string') qs.set(key, sp[key])
+      redirect(localizePath(`/tekne-kiralama/${place.slug}${qs.size ? `?${qs}` : ''}`, locale))
+    }
+  }
   const area = readArea(sp, (await getTranslations('rental'))('mapArea'))
   // Tüm aktif ilanlar tek seferde çekilir; şehir/tip/kişi filtreleri tarayıcıda anında uygulanır.
   // Bir yer ya da harita alanı aranmışsa o alandaki tekneler PostGIS ile ayrıca gelir.
   const [all, inArea] = await Promise.all([
-    fetchBoats({ limit: 200, locale }),
+    fetchBoats({ limit: MAP_RESULT_LIMIT, locale }),
     area ? fetchBoats({ bbox: formatBBox(area.bbox), limit: MAP_RESULT_LIMIT, locale }) : Promise.resolve(null),
   ])
   return (

@@ -1,5 +1,6 @@
 import { before, test } from "node:test";
 import assert from "node:assert/strict";
+import { ISTANBUL_HARBOURS } from "@ahoy/shared";
 import type { PGlite } from "@electric-sql/pglite";
 import { buildActiveBoatGeoQuery } from "../src/repositories/geo.repository.ts";
 import {
@@ -192,6 +193,47 @@ test("sample listings are never counted as boats", async () => {
     assert.deepEqual(Object.fromEntries(rows.map((r) => [r.id, r.boats])), { dest_bebek: 1, dest_istanbul: 2 });
     const preview = (await run<{ boat_count: number }>(buildAreaPreviewQuery({ centerLat: 41.045, centerLng: 29.02, radiusKm: 30 })))[0]!;
     assert.equal(preview.boat_count, 2);
+  } finally {
+    await db.exec(`rollback;`);
+  }
+});
+
+test("a pin just outside a harbour's area belongs to the nearest harbour, and only to that one", async () => {
+  // The live site's Istanbul circles: centre and radius as the team drew them.
+  const LIVE: Record<string, [number, number, number]> = {
+    "anadolu-hisari": [41.08323, 29.06664, 0.16], arnavutkoy: [41.067, 29.043, 0.6], ayvansaray: [41.03818, 28.94257, 0.49], bebek: [41.077, 29.0435, 0.8],
+    besiktas: [41.04108, 29.00736, 0.6], beykoz: [41.13465, 29.09037, 0.6], beylerbeyi: [41.04497, 29.04462, 0.6], buyukcekmece: [41.01712, 28.5635, 0.6],
+    eminonu: [41.01713, 28.97627, 0.22], eyupsultan: [41.04725, 28.9378, 0.49], fenerbahce: [40.96782, 29.03449, 0.44], "goksu-deresi": [41.08269, 29.0707, 0.16],
+    harem: [41.00986, 29.01175, 0.6], istinye: [41.11352, 29.06076, 0.6], kabatas: [41.03294, 28.99415, 0.6], kadikoy: [40.99291, 29.02287, 0.6],
+    kalamis: [40.97637, 29.03726, 0.44], kandilli: [41.07462, 29.05843, 0.53], karakoy: [41.02143, 28.97673, 0.22], kartal: [40.88667, 29.18693, 0.6],
+    kasimpasa: [41.03039, 28.96621, 0.43], kirecburnu: [41.1498, 29.04401, 0.6], kucukyali: [40.93962, 29.10894, 0.6], kuleli: [41.05858, 29.05342, 0.55],
+    kurucesme: [41.06073, 29.03736, 0.41], ortakoy: [41.04728, 29.02562, 0.6], sariyer: [41.16716, 29.05768, 0.6], unkapani: [41.02258, 28.96161, 0.43], uskudar: [41.02814, 29.01529, 0.6],
+  };
+  await db.exec(`begin; delete from public.destinations where slug <> 'istanbul'; delete from public.boats; update public.destinations set status = 'PUBLISHED';`);
+  try {
+    for (const [slug, [lat, lng, km]] of Object.entries(LIVE)) {
+      await db.query(
+        `insert into public.destinations (id, slug, kind, status, "centerLat", "centerLng", "radiusKm", "updatedAt") values ($1, $1, 'NEIGHBORHOOD', 'PUBLISHED', $2, $3, $4, now())`,
+        [slug, lat, lng, km]
+      );
+    }
+    const place = (id: string, lat: number, lng: number) =>
+      db.query(`insert into public.boats (id, "ownerId", status, "updatedAt", latitude, longitude) values ($1, $2, 'ACTIVE', now(), $3, $4)`, [id, OWNER, lat, lng]);
+    for (const h of ISTANBUL_HARBOURS) await place(h.slug, h.latitude, h.longitude);
+    await place("inland", 41.12, 28.95);
+
+    const missing: string[] = [];
+    for (const h of ISTANBUL_HARBOURS) {
+      const pages = (await run<{ slug: string }>(buildBoatDestinationsQuery(h.slug))).map((r) => r.slug);
+      if (!pages.includes(h.slug)) missing.push(`${h.slug}: ${pages.join(", ")}`);
+      const boats = ids(await run(buildActiveBoatGeoQuery({ kind: "destination", destinationId: h.slug })));
+      assert.ok(boats.includes(h.slug), `${h.slug} page lists ${boats.join(", ")}`);
+    }
+    assert.deepEqual(missing, [], "every harbour of the captain panel is on its own page");
+    assert.deepEqual((await run<{ slug: string }>(buildBoatDestinationsQuery("fenerbahce"))).map((r) => r.slug), ["fenerbahce", "istanbul"]);
+    assert.deepEqual((await run<{ slug: string }>(buildBoatDestinationsQuery("inland"))).map((r) => r.slug), ["istanbul"], "far from every harbour");
+    const counts = await run<{ id: string; boats: number }>(buildBoatCountsQuery(["fenerbahce", "kirecburnu"]));
+    assert.deepEqual(Object.fromEntries(counts.map((r) => [r.id, r.boats])), { fenerbahce: 1, kirecburnu: 1 });
   } finally {
     await db.exec(`rollback;`);
   }

@@ -29,7 +29,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import type { RentalSearch } from '@ahoy/shared'
+import { spreadCaptains, type RentalSearch } from '@ahoy/shared'
 import { fetchBoatsInArea, fetchTakenBoats, type PublicBoatSummary } from '@/lib/api'
 import { alternativeText, centerOf, nearbyBoats, nearbyText, searchQuery } from '@/lib/alternatives'
 import { useGoogleMapsAuthFailed } from '@ahoy/ui/places'
@@ -188,7 +188,7 @@ function Suggestions({ title, text, items }: { title: string; text: string; item
       <p>{text}</p>
       <div className="sh-bgrid sh-bgrid--rl">
         {(all ? items : items.slice(0, SUGGESTION_PREVIEW)).map(({ boat, query, mark }) => (
-          <BoatListCard key={boat.id} boat={boat} query={query} mark={mark} />
+          <BoatListCard key={boat.id} boat={boat} query={query} mark={mark} surface={mark.kind === 'place' ? 'nearby' : 'list'} />
         ))}
       </div>
       {items.length > SUGGESTION_PREVIEW && !all && (
@@ -439,7 +439,7 @@ export default function RentalClient({
 
   const matching = useMemo(() => {
     // İl araması ("İstanbul", "Muğla") o ildeki ilçe/beldeleri de kapsar (lib/places).
-    const list = source.filter(b => (!f.city || placeMatches(b.city, f.city)) && passes(b))
+    const list = source.filter(b => (!f.city || placeMatches(b, f.city)) && passes(b))
     const price = (b: PublicBoatSummary) => lowestPrice(b.pricing)?.price ?? Number.POSITIVE_INFINITY
     const sorted = (() => {
       switch (sort) {
@@ -459,7 +459,13 @@ export default function RentalClient({
     return [...sorted].sort((a, b) => Number(!!a.isSample) - Number(!!b.isSample))
   }, [source, f.city, passes, sort])
 
-  const filtered = useMemo(() => (taken ? matching.filter(b => !taken.boats.has(b.id)) : matching), [matching, taken])
+  const filtered = useMemo(() => {
+    const free = taken ? matching.filter(b => !taken.boats.has(b.id)) : matching
+    if (sort !== 'recommended') return free
+    // Süzünce aynı kaptanın tekneleri yan yana gelebilir: önerilen sırada araları yeniden açılır.
+    const real = free.filter(b => !b.isSample)
+    return [...spreadCaptains(real, b => b.captainGroup), ...free.slice(real.length)]
+  }, [matching, taken, sort])
   /** Aramaya uyan ama o tarihte dolu tekneler, boş oldukları en yakın zamanla. */
   const otherTimes = useMemo(
     () =>
@@ -476,7 +482,7 @@ export default function RentalClient({
     if (filtered.length > 0 || (!area && !f.city)) return []
     const center = area
       ? { lat: (area.bbox[1] + area.bbox[3]) / 2, lng: (area.bbox[0] + area.bbox[2]) / 2 }
-      : centerOf(boats.filter(b => placeMatches(b.city, f.city)))
+      : centerOf(boats.filter(b => placeMatches(b, f.city)))
     const here = new Set(matching.map(b => b.id))
     return nearbyBoats(boats.filter(b => !here.has(b.id) && !taken?.boats.has(b.id) && passes(b)), center, area?.label ?? f.city)
   }, [filtered, matching, taken, boats, area, f.city, passes])
@@ -530,6 +536,8 @@ export default function RentalClient({
     set('city', '') // the place search replaces the text location filter
     setArea(next)
   }
+  /** Kendi yerlerimizden biri seçildi: o yerin tam sınırıyla açılan kendi sayfası var. */
+  const pickPlace = (slug: string) => router.push(withSearch(`/tekne-kiralama/${slug}`))
   const clearArea = () => (destination ? router.push('/tekne-kiralama') : setArea(null))
 
   /** İlan no ile ara: "48213", ilan adresinin sonundaki 8 karakter ya da tam kimlik. Hata metni döner; bulursa ilana gider. */
@@ -671,6 +679,10 @@ export default function RentalClient({
               onPick={next => {
                 pickArea(next)
                 toResults()
+              }}
+              onPickPlace={slug => {
+                closePick()
+                pickPlace(slug)
               }}
               onClear={clearArea}
             />

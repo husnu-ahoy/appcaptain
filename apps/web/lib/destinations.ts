@@ -2,6 +2,7 @@ import type { DestinationKind, DestinationTexts, ListingTranslations } from '@ah
 import type { Locale } from '@/i18n/config'
 import type { PublicBoatSummary } from './api'
 import { MAP_RESULT_LIMIT } from './api'
+import { fold } from './fold'
 
 /**
  * Destinations from the API, for their pages, the homepage lists and sitemap.xml.
@@ -134,8 +135,8 @@ export async function fetchSitemapData(): Promise<SitemapData> {
   }
 }
 
-/** Turkish-insensitive name match ("bodrum", "BODRUM", "Bodrum ") for search shortcuts. */
+/** Turkish-insensitive name match ("bodrum", "BODRUM", "Istanbul") for search shortcuts. */
 export function destinationByName<T extends { name: string }>(list: T[], name: string): T | undefined {
-  const key = name.trim().toLocaleLowerCase('tr')
-  return key ? list.find(d => d.name.toLocaleLowerCase('tr') === key) : undefined
+  const key = fold(name.trim())
+  return key ? list.find(d => fold(d.name) === key) : undefined
 }

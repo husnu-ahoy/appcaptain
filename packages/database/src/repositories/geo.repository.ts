@@ -26,7 +26,7 @@ export type GeoFilter =
   | { kind: "box"; box: GeoBox }
   /** Boats within `radiusKm` of a point, nearest first. */
   | { kind: "near"; lat: number; lng: number; radiusKm: number }
-  /** Boats whose departure point lies in a destination's area (admin-defined). */
+  /** Boats that belong to a destination (admin-defined area; see boatInDestination). */
   | { kind: "destination"; destinationId: string };
 
 export interface GeoBoatMatch {
@@ -74,6 +74,34 @@ export function assertValidGeoFilter(filter: GeoFilter): void {
   }
 }
 
+/** A pin this far outside a harbour's or a neighbourhood's area may still belong to it. */
+const NEAR_AREA_METRES = 500;
+
+/**
+ * Whether boat `b` belongs to destination `d` (aliases of the surrounding query). In its
+ * area; or, for a harbour or a neighbourhood, just outside it and closer to it than to any
+ * other one (drafts too: their boats are not lent to a neighbour). Those areas are small
+ * circles, while the pin is where the captain put it: without the second rule a boat a few
+ * steps outside would belong to no page.
+ */
+export function boatInDestination(): Prisma.Sql {
+  const small = (alias: Prisma.Sql) => Prisma.sql`${alias}.kind in ('MARINA', 'NEIGHBORHOOD')`;
+  const metres = (alias: Prisma.Sql) =>
+    Prisma.sql`extensions.st_distance(${alias}."area"::extensions.geography, b."departurePoint"::extensions.geography)`;
+  const d = Prisma.sql`d`;
+  const o = Prisma.sql`o`;
+  // The box a little around the area (0.01° is over 800 m here) lets the boats' GiST index do the first pick.
+  return Prisma.sql`(
+    b."departurePoint" operator(extensions.&&) extensions.st_expand(d."area", 0.01)
+    and (extensions.st_intersects(d."area", b."departurePoint")
+    or (${small(d)} and ${metres(d)} <= ${NEAR_AREA_METRES}::double precision
+        and not exists (
+          select 1 from public.destinations o
+           where o.id <> d.id and ${small(o)} and o."area" is not null
+             and ${metres(o)} < ${metres(d)})))
+  )`;
+}
+
 const clampLimit = (limit: number | undefined) =>
   Math.max(1, Math.min(Math.trunc(limit ?? GEO_LIMITS.defaultResults), GEO_LIMITS.maxResults));
 
@@ -86,8 +114,7 @@ export function buildActiveBoatGeoQuery(filter: GeoFilter, limit?: number): Pris
   let from: Prisma.Sql = Prisma.sql`public.boats b`;
 
   if (filter.kind === "destination") {
-    // One destination row (primary key), then the boats' GiST index with its area.
-    from = Prisma.sql`public.destinations d join public.boats b on extensions.st_intersects(d."area", ${point})`;
+    from = Prisma.sql`public.destinations d join public.boats b on ${boatInDestination()}`;
     where = Prisma.sql`d.id = ${filter.destinationId}`;
   } else if (filter.kind === "box") {
     const { west, south, east, north } = filter.box;

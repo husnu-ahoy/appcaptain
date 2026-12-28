@@ -1,14 +1,19 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import { useEffect, useId, useRef, useState } from 'react'
-import { Loader2, MapPin, X } from 'lucide-react'
-import { isSpecificSpot, usePlaceAutocomplete, type PlaceSuggestion } from '@ahoy/ui/places'
+import { useLocale, useTranslations } from 'next-intl'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Anchor, Loader2, MapPin, X } from 'lucide-react'
+import { isOurPlace, matchOurPlaces, toOurPlace, type OurPlace } from '@ahoy/ui/our-places'
+import { HARBOUR_PLACE_TYPES, isSpecificSpot, usePlaceAutocomplete, type PlaceSuggestion } from '@ahoy/ui/places'
+import { placeName } from '@/i18n/text'
+import { fetchPlaces } from '@/lib/api'
 import { bboxAround, widenBBox, type GeoArea } from '@/lib/geoArea'
 
 interface Props {
   area: GeoArea | null
   onPick: (area: GeoArea) => void
+  /** One of our own places: it has a page with exactly its boats. */
+  onPickPlace: (slug: string) => void
   onClear: () => void
   placeholder?: string
   /** Shown above the input for screen readers and as a visible label. */
@@ -21,18 +26,22 @@ function detailOf(secondary: string): string | undefined {
   return text || undefined
 }
 
+type Option = { key: string; name: string; sub: string } & ({ ours: OurPlace } | { ours?: undefined; google: PlaceSuggestion })
+
 /**
- * Place search for boat search (Google Places API (New)): neighbourhoods, districts,
- * cities and marinas in Türkiye. Must render inside <MapsProvider>.
+ * Place search for boat search: first our own published places, then Google's (Places API
+ * (New)) towns, neighbourhoods, marinas and islands in Türkiye. Must render inside <MapsProvider>.
  * A picked place becomes a map area: a marina gets 10 km around it, an area at least 12 km.
  */
-export default function PlaceSearchBox({ area, onPick, onClear, placeholder, label }: Props) {
+export default function PlaceSearchBox({ area, onPick, onPickPlace, onClear, placeholder, label }: Props) {
   const t = useTranslations('rental')
   const [query, setQuery] = useState(area?.label ?? '')
   const [open, setOpen] = useState(false)
   const [highlight, setHighlight] = useState(0)
   const [resolving, setResolving] = useState(false)
-  const { suggestions, loading, error, resolve } = usePlaceAutocomplete(open ? query : '')
+  const [places, setPlaces] = useState<OurPlace[]>([])
+  const locale = useLocale()
+  const { suggestions, loading, error, resolve } = usePlaceAutocomplete(open ? query : '', { primaryTypes: HARBOUR_PLACE_TYPES, language: locale })
   const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -41,11 +50,37 @@ export default function PlaceSearchBox({ area, onPick, onClear, placeholder, lab
   }, [area?.label])
 
   useEffect(() => {
-    setHighlight(0)
-  }, [suggestions])
+    let alive = true
+    fetchPlaces()
+      .then(items => alive && setPlaces(items.map(toOurPlace)))
+      .catch(() => {}) // Google's own suggestions still work
+    return () => {
+      alive = false
+    }
+  }, [])
 
-  async function choose(s: PlaceSuggestion) {
+  const options = useMemo<Option[]>(() => {
+    if (query.trim().length < 2) return []
+    return [
+      ...matchOurPlaces(places, query).map(p => ({ key: p.key, name: placeName(p.name, locale), sub: placeName(p.sub, locale), ours: p })),
+      ...suggestions
+        .filter(s => !isOurPlace(places, s.primaryText, s.secondaryText))
+        .map(s => ({ key: s.placeId, name: s.primaryText, sub: s.secondaryText, google: s })),
+    ]
+  }, [places, query, suggestions, locale])
+
+  useEffect(() => {
+    setHighlight(0)
+  }, [options])
+
+  async function choose(o: Option) {
     setOpen(false)
+    if (o.ours) {
+      setQuery(o.name)
+      onPickPlace(o.ours.key)
+      return
+    }
+    const s = o.google
     setQuery(s.primaryText)
     setResolving(true)
     const place = await resolve(s)
@@ -60,18 +95,18 @@ export default function PlaceSearchBox({ area, onPick, onClear, placeholder, lab
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'ArrowDown' && suggestions.length) {
+    if (e.key === 'ArrowDown' && options.length) {
       e.preventDefault()
       setOpen(true)
-      setHighlight(h => (h + 1) % suggestions.length)
-    } else if (e.key === 'ArrowUp' && suggestions.length) {
+      setHighlight(h => (h + 1) % options.length)
+    } else if (e.key === 'ArrowUp' && options.length) {
       e.preventDefault()
-      setHighlight(h => (h - 1 + suggestions.length) % suggestions.length)
+      setHighlight(h => (h - 1 + options.length) % options.length)
     } else if (e.key === 'Enter') {
-      const s = suggestions[highlight]
-      if (open && s) {
+      const o = options[highlight]
+      if (open && o) {
         e.preventDefault()
-        void choose(s)
+        void choose(o)
       }
     } else if (e.key === 'Escape') {
       setOpen(false)
@@ -98,7 +133,7 @@ export default function PlaceSearchBox({ area, onPick, onClear, placeholder, lab
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={showList && suggestions[highlight] ? `${listId}-${highlight}` : undefined}
+          aria-activedescendant={showList && options[highlight] ? `${listId}-${highlight}` : undefined}
           onChange={e => {
             setQuery(e.target.value)
             setOpen(true)
@@ -126,27 +161,27 @@ export default function PlaceSearchBox({ area, onPick, onClear, placeholder, lab
       </div>
       {showList && (
         <ul id={listId} className="sh-plc-list" role="listbox" onMouseDown={e => e.preventDefault()}>
-          {loading && suggestions.length === 0 && <li className="sh-plc-note">{t('searching')}</li>}
-          {!loading && !error && suggestions.length === 0 && <li className="sh-plc-note">{t('placeSearch.none')}</li>}
-          {error && <li className="sh-plc-note">{t('placeSearch.error')}</li>}
-          {suggestions.map((s, i) => (
+          {loading && options.length === 0 && <li className="sh-plc-note">{t('searching')}</li>}
+          {!loading && !error && options.length === 0 && <li className="sh-plc-note">{t('placeSearch.none')}</li>}
+          {error && options.length === 0 && <li className="sh-plc-note">{t('placeSearch.error')}</li>}
+          {options.map((o, i) => (
             <li
-              key={s.placeId}
+              key={o.key}
               id={`${listId}-${i}`}
               role="option"
               aria-selected={i === highlight}
               className={`sh-plc-item${i === highlight ? ' is-hl' : ''}`}
               onMouseEnter={() => setHighlight(i)}
-              onClick={() => void choose(s)}
+              onClick={() => void choose(o)}
             >
-              <MapPin size={15} aria-hidden="true" />
+              {o.ours ? <Anchor size={15} aria-hidden="true" /> : <MapPin size={15} aria-hidden="true" />}
               <span>
-                <b>{s.primaryText}</b>
-                {s.secondaryText && <small>{s.secondaryText}</small>}
+                <b>{o.name}</b>
+                {o.sub && <small>{o.sub}</small>}
               </span>
             </li>
           ))}
-          {suggestions.length > 0 && <li className="sh-plc-attr" aria-hidden="true">Google Maps</li>}
+          {options.some(o => !o.ours) && <li className="sh-plc-attr" aria-hidden="true">Google Maps</li>}
         </ul>
       )}
     </div>

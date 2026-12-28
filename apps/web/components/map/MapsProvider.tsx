@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from 'next-intl'
 import type { ReactNode } from 'react'
 import { APIProvider } from '@vis.gl/react-google-maps'
 import { GOOGLE_MAPS_API_KEY } from '@/lib/googleMaps'
@@ -12,9 +13,10 @@ export const hasGoogleMaps = GOOGLE_MAPS_API_KEY !== ''
  * Loading the script is free; Google bills map loads and place searches.
  */
 export default function MapsProvider({ children }: { children: ReactNode }) {
+  const locale = useLocale()
   if (!hasGoogleMaps) return <>{children}</>
   return (
-    <APIProvider apiKey={GOOGLE_MAPS_API_KEY} language="tr" region="TR">
+    <APIProvider apiKey={GOOGLE_MAPS_API_KEY} language={locale} region="TR">
       {children}
     </APIProvider>
   )

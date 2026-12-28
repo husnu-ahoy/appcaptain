@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { isSampleListing } from '@ahoy/shared'
+import { isSampleListing, similarBoats } from '@ahoy/shared'
 import ListingDetail from './ListingDetail'
 import ListingPlaceLinks from './ListingPlaceLinks'
-import { fetchBoatByRef, fetchBoats, fetchChatEnabled, type PublicBoatDetail } from '@/lib/api'
+import { fetchBoatByRef, fetchBoats, fetchChatEnabled, MAP_RESULT_LIMIT, type PublicBoatDetail } from '@/lib/api'
 import { boatTypeLabel, cleanText } from '@/lib/boatFormat'
 import { readTimes } from '@/lib/bookingPrice'
 import { fetchDestinationBoats, fetchPublishedDestinations } from '@/lib/destinations'
@@ -115,16 +115,13 @@ export default async function ListingRoute({
   if (!isCurrentPath(path, canonical, locale)) permanentRedirect(localizePath(`${canonical}${queryOf(searchParams)}`, locale))
 
   const one = (k: string) => (typeof searchParams[k] === 'string' ? (searchParams[k] as string) : undefined)
-  const [list, assistant, published] = await Promise.all([fetchBoats({ limit: 100, locale }), fetchChatEnabled(), fetchPublishedDestinations()])
+  const [list, assistant, published] = await Promise.all([fetchBoats({ limit: MAP_RESULT_LIMIT, locale }), fetchChatEnabled(), fetchPublishedDestinations()])
 
-  // Benzer tekneler: önce aynı şehir, sonra aynı tip, sonra diğerleri.
-  const city = boat.features.find(f => f.key === 'city')?.value ?? null
-  const score = (b: (typeof list.items)[number]) => (city && b.city === city ? 2 : 0) + (b.boatType?.key === boat.boatType?.key ? 1 : 0)
-  const similar = list.items
-    .filter(b => b.id !== boat.id)
-    // Benzer teknelerde örnek ilanlar sona kalır.
-    .sort((a, b) => Number(!!a.isSample) - Number(!!b.isSample) || score(b) - score(a))
-    .slice(0, 6)
+  // Benzer tekneler: tür, uzaklık, kapasite ve fiyat yakınlığı; örnek ilanlar sona kalır (listing-rank.ts).
+  const value = (key: string) => boat.features.find(f => f.key === key)?.value ?? null
+  // Az önce yayınlanan ilan listenin önbelleğinde henüz olmayabilir.
+  const own = list.items.find(b => b.id === boat.id) ?? { id: boat.id, boatType: boat.boatType, capacity: Number(value('capacity')) || null, pricing: boat.pricing, location: null, city: value('city') }
+  const similar = similarBoats(own, list.items, 6)
 
   // Alt bağlantılar: ilanın bulunduğu yer, yakındaki destinasyonlar, o yerdeki tekne tipleri.
   const places = listingPlaces(boat, published)

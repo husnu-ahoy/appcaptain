@@ -4,7 +4,7 @@ import { INTL_LOCALE, type Locale } from '@/i18n/config'
 import { cleanText, formatDayMonth, type BoatText } from './boatFormat'
 import { placeName } from '@/i18n/text'
 import { parseDate } from './bookingPrice'
-import { sameProvince } from './places'
+import { inSameProvince } from './places'
 
 /** "Yakında" sayılan en uzak kuş uçuşu mesafe (km). */
 export const NEARBY_KM = 60
@@ -58,7 +58,7 @@ export interface NearbyBoat {
 export function nearbyBoats(boats: readonly PublicBoatSummary[], center: Point | null, place: string | null): NearbyBoat[] {
   return boats
     .map(boat => ({ boat, km: center && boat.location ? distanceKm(center, boat.location) : null }))
-    .filter(({ boat, km }) => (km === null ? !!place && sameProvince(boat.city, place) : km <= NEARBY_KM))
+    .filter(({ boat, km }) => (km === null ? !!place && inSameProvince(boat, place) : km <= NEARBY_KM))
     .sort((a, b) => Number(!!a.boat.isSample) - Number(!!b.boat.isSample) || (a.km ?? NEARBY_KM) - (b.km ?? NEARBY_KM))
 }
 

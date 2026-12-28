@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { User } from '@supabase/supabase-js'
+import type { ListingSurface } from '@ahoy/shared'
+import { countListing } from '@/lib/listingStats'
 import { supabase } from '@/lib/supabase'
 
 /**
@@ -80,6 +82,7 @@ async function applyUser(user: User | null) {
   try {
     const saved = await saveIds(ids)
     if (saved) setState({ user: saved })
+    countListing(pending, 'favorite', 'list')
     pendingListeners.forEach(l => l(pending))
   } catch {
     setState({ ids: readIds(user) })
@@ -104,7 +107,7 @@ function subscribe(listener: () => void) {
 }
 
 /** Favoriye ekler / çıkarır; sonucu (true = eklendi) döner. Giriş yoksa null. */
-async function toggleFavorite(id: string): Promise<boolean | null> {
+async function toggleFavorite(id: string, surface: ListingSurface): Promise<boolean | null> {
   const { user, ids } = state
   if (!user) return null
   const had = ids.includes(id)
@@ -113,6 +116,7 @@ async function toggleFavorite(id: string): Promise<boolean | null> {
   try {
     const saved = await saveIds(next)
     if (saved) setState({ user: saved })
+    countListing(id, had ? 'unfavorite' : 'favorite', surface)
     return !had
   } catch {
     setState({ ids })

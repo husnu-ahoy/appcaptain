@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { DESTINATION_SLUG_RE } from '@ahoy/shared'
 import RentalClient from '../RentalClient'
 import DestinationSections from './DestinationSections'
-import { fetchBoats } from '@/lib/api'
+import { fetchBoats, MAP_RESULT_LIMIT } from '@/lib/api'
 import { readTimes } from '@/lib/bookingPrice'
 import { fetchDestinationBoats, fetchDestinationPage, ownTitle, placeLinks } from '@/lib/destinations'
 import { bboxAround, type BBox } from '@/lib/geoArea'
@@ -84,7 +84,7 @@ export default async function DestinationPage({ params, searchParams }: Props) {
   const page = await fetchDestinationPage(slug, sp.onizleme)
   if (!page) notFound()
 
-  const [boats, all] = await Promise.all([fetchDestinationBoats(page.slug, locale, sp.onizleme), fetchBoats({ limit: 200, locale })])
+  const [boats, all] = await Promise.all([fetchDestinationBoats(page.slug, locale, sp.onizleme), fetchBoats({ limit: MAP_RESULT_LIMIT, locale })])
   const b = page.area?.bbox
   const bbox: BBox = b ? [b.west, b.south, b.east, b.north] : bboxAround(page.center.lat, page.center.lng, 20)
 

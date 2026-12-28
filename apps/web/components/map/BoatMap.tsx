@@ -18,6 +18,7 @@ import type { PublicBoatSummary } from '@/lib/api'
 import { GOOGLE_MAPS_MAP_ID } from '@/lib/googleMaps'
 import { bboxOfPoints, widenBBox, type BBox } from '@/lib/geoArea'
 import { cleanText, formatMoney, lowestPrice } from '@/lib/boatFormat'
+import { countListing } from '@/lib/listingStats'
 import { listingPathOf } from '@/lib/listingUrl'
 import { placeName } from '@/i18n/text'
 import { MapOff } from './MapErrorBoundary'
@@ -29,6 +30,10 @@ const DEMO_MAP_ID = 'DEMO_MAP_ID'
 const TURKEY: BBox = [25.9, 35.8, 36.6, 42.2]
 /** Camera moves right after a re-frame are the map's own, not the person's. */
 const OWN_MOVE_MS = 900
+/** Closer than this every boat has its own marker (the clusterer's own limit). */
+const CLUSTERS_UNTIL_ZOOM = 16
+/** Markers of boats at the same quay stand on top of each other, this far apart. */
+const STACK_PX = 34
 
 type Pinned = PublicBoatSummary & { location: { lat: number; lng: number } }
 
@@ -90,6 +95,15 @@ export default function BoatMap(props: Props) {
 
 /* --------------------------- markers --------------------------- */
 
+/** When Google takes its map away (key refused, quota used up), touching the markers throws and would take the whole page down. */
+function whileMapLives(work: () => void) {
+  try {
+    work()
+  } catch (err) {
+    console.warn('map markers:', err)
+  }
+}
+
 interface Selection {
   pinned: Pinned[]
   selected: string | null
@@ -113,21 +127,36 @@ function BoatMarkers({ pinned, activeId, onActive, selected, onSelect }: Props &
         return new markerLib.AdvancedMarkerElement({ position, content: el, zIndex: 1000 + count })
       },
     }
-    return new MarkerClusterer({ map, renderer })
+    return new MarkerClusterer({
+      map,
+      renderer,
+      onClusterClick: (_event, cluster, on) => {
+        const { bounds } = cluster
+        const [ne, sw] = [bounds?.getNorthEast(), bounds?.getSouthWest()]
+        // Boats at one quay: fitting them would zoom in to the metre, where there is nothing to see.
+        if (!bounds || (ne!.lat() - sw!.lat() < 0.001 && ne!.lng() - sw!.lng() < 0.001)) {
+          on.setCenter(cluster.position)
+          on.setZoom(CLUSTERS_UNTIL_ZOOM + 1)
+        } else on.fitBounds(bounds)
+      },
+    })
   }, [map, markerLib, t])
 
   useEffect(
-    () => () => {
-      clusterer?.clearMarkers()
-      clusterer?.setMap(null)
-    },
+    () => () =>
+      whileMapLives(() => {
+        clusterer?.clearMarkers()
+        clusterer?.setMap(null)
+      }),
     [clusterer],
   )
 
   useEffect(() => {
     if (!clusterer) return
-    clusterer.clearMarkers()
-    clusterer.addMarkers(Object.values(markers))
+    whileMapLives(() => {
+      clusterer.clearMarkers()
+      clusterer.addMarkers(Object.values(markers))
+    })
   }, [clusterer, markers])
 
   const setMarkerRef = useCallback((marker: google.maps.marker.AdvancedMarkerElement | null, id: string) => {
@@ -139,12 +168,26 @@ function BoatMarkers({ pinned, activeId, onActive, selected, onSelect }: Props &
     })
   }, [])
 
+  // Several boats often share one departure point to the metre: only the top marker could be clicked.
+  const floors = useMemo(() => {
+    const at = new globalThis.Map<string, number>()
+    return new globalThis.Map(
+      pinned.map(b => {
+        const key = `${b.location.lat.toFixed(4)},${b.location.lng.toFixed(4)}`
+        const floor = at.get(key) ?? 0
+        at.set(key, floor + 1)
+        return [b.id, floor]
+      }),
+    )
+  }, [pinned])
+
   return (
     <>
       {pinned.map(b => (
         <BoatPin
           key={b.id}
           boat={b}
+          floor={floors.get(b.id) ?? 0}
           active={b.id === activeId || b.id === selected}
           onActive={onActive}
           onSelect={onSelect}
@@ -157,12 +200,15 @@ function BoatMarkers({ pinned, activeId, onActive, selected, onSelect }: Props &
 
 function BoatPin({
   boat,
+  floor,
   active,
   onActive,
   onSelect,
   setMarkerRef,
 }: {
   boat: Pinned
+  /** 0 at the point itself; the next boats at the same point stand above it. */
+  floor: number
   active: boolean
   onActive: (id: string | null) => void
   onSelect: (id: string | null) => void
@@ -176,6 +222,7 @@ function BoatPin({
     <AdvancedMarker
       ref={ref}
       position={boat.location}
+      anchorTop={floor > 0 ? `calc(-100% - ${floor * STACK_PX}px)` : undefined}
       zIndex={active ? 2000 : undefined}
       title={cleanText(boat.title ?? t('boat'))}
       onClick={() => onSelect(boat.id)}
@@ -274,12 +321,16 @@ function MapCard({ boat, linkQuery, onClose }: { boat: Pinned; linkQuery?: strin
   const price = lowestPrice(boat.pricing)
   const href = `${listingPathOf(boat)}${linkQuery ? `?${linkQuery}` : ''}`
   const place = [boat.marina, boat.city].filter(Boolean).join(', ')
+  const counted = boat.isSample ? null : boat.id
+  useEffect(() => {
+    if (counted) countListing(counted, 'impression', 'map')
+  }, [counted])
   return (
     <div className="sh-map-card" role="dialog" aria-label={title}>
       <button type="button" className="sh-map-card-x" onClick={onClose} aria-label={common('close')}>
         <X size={16} />
       </button>
-      <Link href={href} className="sh-map-card-link">
+      <Link href={href} className="sh-map-card-link" onClick={() => counted && countListing(counted, 'click', 'map')}>
         <span className="sh-map-card-img">
           {boat.coverPhotoUrl ? <Image src={boat.coverPhotoUrl} alt="" fill sizes="120px" /> : <Anchor size={22} aria-hidden="true" />}
         </span>

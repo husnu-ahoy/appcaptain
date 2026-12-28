@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-29",
   "title": "Gizlilik Politikası",
   "blocks": [
     {
@@ -61,7 +61,8 @@
       "ul": [
         "IP adresi, tarayıcı ve cihaz türü, görüntülenen sayfalar, istek zamanı ve hata kayıtları (sunucu günlükleri).",
         "Formları botlardan korumak için kullandığımız Cloudflare Turnstile’ın tarayıcı doğrulama verisi. Turnstile sana görsel bulmaca göstermeden çalışır.",
-        "Harita ve konum arama özelliklerinde Google Haritalar kullanılır; haritayı görüntülediğinde Google, IP adresini ve görüntülenen bölgeyi işler."
+        "Harita ve konum arama özelliklerinde Google Haritalar kullanılır; haritayı görüntülediğinde Google, IP adresini ve görüntülenen bölgeyi işler.",
+        "İlan sayaçları: bir ilanın listede kaç kez görüldüğünü, tıklandığını, açıldığını ve favorilere eklendiğini günlük toplam olarak sayarız. Bu sayılarda kim olduğun, IP adresin, hesabın ya da cihazın yer almaz; cihazına çerez ya da başka bir kayıt bırakılmaz."
       ]
     },
     {
