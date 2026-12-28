@@ -143,10 +143,13 @@ export const ISTANBUL_PACKAGE_CONTENTS: Readonly<Record<string, IstanbulOfferCon
 const RENAMED_MENUS: Readonly<Record<string, string>> = {
   "Klasik Kokteyl Menü": "Klasik Atıştırmalık Menü",
   "Kokteyl Menü": "Atıştırmalık Menü",
+  "Kokteyl menü": "Atıştırmalık menü",
   "Ekonomik Kokteyl Menü": "Ekonomik Atıştırmalık Menü",
   "Lüks Kokteyl Menü": "Lüks Atıştırmalık Menü",
 };
 export const currentMenuName = (name: string): string => (Object.hasOwn(RENAMED_MENUS, name) ? RENAMED_MENUS[name]! : name);
+/** Aynı adlar, ilanın virgülle ayrılmış hizmet özetinde. */
+export const currentMenuNames = (list: string): string => list.split(", ").map(currentMenuName).join(", ");
 
 /** Hazır menünün ya da paketin içeriği; kaptanın eskiden kendi yazdığı kayıtlarda ve ekstralarda null. */
 export function istanbulOfferContent(kind: IstanbulOfferKind, name: string): IstanbulOfferContent | null {

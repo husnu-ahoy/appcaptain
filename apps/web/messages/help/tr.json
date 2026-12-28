@@ -28,7 +28,7 @@
       "title": "Rezervasyonum ne zaman kesinleşir?",
       "summary": "Kaptan talebini onayladığında. Bazı teknelerde beklemen gerekmez.",
       "body": [
-        "Gönderdiğin talep önce kaptana gider; en geç 4 saat içinde yanıtlaması gerekir. Kaptan gördüğün fiyatı onayladığında rezervasyonun kesinleşir. Farklı bir fiyat yazarsa önce senin kabul etmen gerekir.",
+        "Gönderdiğin talep önce kaptana gider; genellikle en geç 4 saat içinde dönüş alırsın. Talebin 24 saat açık kalır. Kaptan gördüğün fiyatı onayladığında rezervasyonun kesinleşir. Farklı bir fiyat yazarsa önce senin kabul etmen gerekir.",
         "“Anında rezervasyon” etiketli teknelerde kaptan onayı beklenmez; rezervasyon hemen kesinleşir.",
         "Talebinin durumunu Rezervasyonlarım sayfasından takip edebilirsin."
       ],
@@ -41,7 +41,7 @@
       "summary": "Ödeme alınmaz; başka bir tarih ya da tekne seçebilirsin.",
       "body": [
         "Ödeme ancak onaydan sonra alındığı için onaylanmayan bir talepte senden ücret alınmaz.",
-        "Kaptan 4 saat içinde yanıtlamazsa talebin kendiliğinden kapanır ve sana e-posta göndeririz. Kapanan talepler Rezervasyonlarım sayfasında ayrı bir başlıkta görünür. Kaptana mesaj yazıp uygun bir tarih sorabilir ya da başka bir tekneye talep gönderebilirsin."
+        "Kaptan 24 saat içinde yanıtlamazsa talebin kendiliğinden kapanır ve sana e-posta göndeririz. Kapanan talepler Rezervasyonlarım sayfasında ayrı bir başlıkta görünür. Kaptana mesaj yazıp uygun bir tarih sorabilir ya da başka bir tekneye talep gönderebilirsin."
       ],
       "links": [
         "Başka teknelere bak"

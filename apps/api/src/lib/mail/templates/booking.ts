@@ -1,4 +1,4 @@
-import { BOOKING_ANSWER_HOURS } from "@ahoy/shared";
+import { BOOKING_ANSWER_HOURS, USUAL_ANSWER_HOURS } from "@ahoy/shared";
 import { renderEmail, type EmailBody, type MailContact, type MailRow, type RenderedEmail } from "../layout.js";
 import { adminUrl, captainUrl, webUrl } from "../links.js";
 import { RENTAL_TYPE_LABEL, bookingWhen, bookingWhenShort, deadline, hello, money, reference } from "./format.js";
@@ -112,7 +112,7 @@ export function guestRequestReceived(b: BookingMailData): RenderedEmail {
     steps: {
       title: "Sırada ne var?",
       items: [
-        { icon: "time", text: `Kaptan talebini ${b.respondBy ? `en geç ${deadline(b.respondBy)} saatine kadar` : `${BOOKING_ANSWER_HOURS} saat içinde`} yanıtlar. Yanıt gelmezse talebin kendiliğinden kapanır, sana haber veririz.` },
+        { icon: "time", text: `Genellikle en geç ${USUAL_ANSWER_HOURS} saat içinde dönüş alırsın. Talebin ${b.respondBy ? `${deadline(b.respondBy)} saatine kadar` : `${BOOKING_ANSWER_HOURS} saat`} açık kalır; o zamana kadar yanıt gelmezse kapanır, sana haber veririz.` },
         { icon: "chat", text: "Kaptanın bir sorusu olursa Mesajlarım bölümünden sana yazar; yanıtını oradan verebilirsin." },
         { icon: "pay", text: "Kaptan farklı bir fiyat yazarsa önce sana sorarız. Ödeme, rezervasyon kesinleştikten sonra yapılır." },
       ],

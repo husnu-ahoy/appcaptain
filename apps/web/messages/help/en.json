@@ -28,7 +28,7 @@
       "title": "When is my booking confirmed?",
       "summary": "When the captain approves your request. With some boats you do not have to wait.",
       "body": [
-        "Your request goes to the captain first, who has to reply within 4 hours. Your booking is confirmed when the captain approves the price you saw. If the captain sets a different price, you need to accept it first.",
+        "Your request goes to the captain first; you usually hear back within 4 hours. It stays open for 24 hours. Your booking is confirmed when the captain approves the price you saw. If the captain sets a different price, you need to accept it first.",
         "Boats labelled “Instant booking” do not wait for captain approval; the booking is confirmed straight away.",
         "You can follow the status of your request on the My bookings page."
       ],
@@ -41,7 +41,7 @@
       "summary": "No payment is taken; you can choose another date or boat.",
       "body": [
         "Payment is only taken after approval, so you are not charged for a request that is not approved.",
-        "If the captain does not reply within 4 hours, your request closes by itself and we send you an e-mail. Closed requests appear under a separate heading on the My bookings page. You can message the captain to ask for a suitable date, or send a request to another boat."
+        "If the captain does not reply within 24 hours, your request closes by itself and we send you an e-mail. Closed requests appear under a separate heading on the My bookings page. You can message the captain to ask for a suitable date, or send a request to another boat."
       ],
       "links": [
         "See other boats"

@@ -54,7 +54,7 @@ AhoyBoat, tekne kiralamalarını ve denizde gerçekleşen farklı deneyimleri bi
 1. Tekneni keşfet: [Tekneler](/tekne-kiralama) sayfasında konuma, tekne tipine, kiralama türüne ve bütçeye göre filtrele; ilanları fotoğraf, imkân ve koşullarıyla karşılaştır.
 2. Kaptana sor: ilan sayfasındaki "Kaptana mesaj gönder" ile rezervasyondan önce soru sorabilirsin; yanıtlar [Mesajlarım](/mesajlarim) sayfasına gelir. Mesaj için giriş yapmak gerekir.
 3. Talebini gönder: ilanda tarihi ve kişi sayısını seçip rezervasyon talebi gönderirsin. Bu aşamada hiçbir ödeme yapmazsın.
-4. Kaptan talebini en geç 4 saat içinde yanıtlar; onaylayınca rezervasyonun kesinleşir, yanıtlamazsa talep kapanır. "Anında rezervasyon" etiketli teknelerde onay beklemeden kesinleşir.
+4. Misafir genellikle en geç 4 saat içinde dönüş alır; talep 24 saat açık kalır. Kaptan onaylayınca rezervasyon kesinleşir, 24 saat içinde yanıtlamazsa talep kapanır. "Anında rezervasyon" etiketli teknelerde onay beklemeden kesinleşir.
 Talebinin durumunu [Rezervasyonlarım](/rezervasyonlarim) sayfasından takip edersin.
 
 ## Rezervasyon talebi formu

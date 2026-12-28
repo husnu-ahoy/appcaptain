@@ -1,4 +1,4 @@
-import { INCLUDED_FEE_FIELD_GROUPS, readIncludedFeePair } from '@ahoy/shared'
+import { currentMenuNames, INCLUDED_FEE_FIELD_GROUPS, readIncludedFeePair } from '@ahoy/shared'
 import type { Locale } from '@/i18n/config'
 import { boatText, ruleValue, type BoatText } from '@/lib/boatFormat'
 
@@ -74,7 +74,7 @@ export function buildRules(raw: Rules | null | undefined, t: BoatText, locale: L
       note: r.welcome_at_additional_charge === true ? t('petNotes.paid') : t('petNotes.fee', { fee: str(r.welcome_at_additional_charge).toLocaleLowerCase(locale) }),
     })
 
-  const services = str(r.services_dj_photoshoot_decoration_birthday_laser_show_etc)
+  const services = currentMenuNames(str(r.services_dj_photoshoot_decoration_birthday_laser_show_etc))
 
   return { schedules, minDuration, weeklyDay, acUsage, included, extras, house, services }
 }

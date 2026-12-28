@@ -13,6 +13,7 @@ import {
   isSampleListing,
   cancellationSentence,
   cancellationTerms,
+  currentMenuNames,
   istanbulHourPriceList,
   istanbulDocumentLabel,
   istanbulServiceFee,
@@ -594,7 +595,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
       .map((a) => (a.extraPrice ? `${a.label} (${money(a.extraPrice, a.currency ?? "").trim()})` : a.label))
       .slice(0, 15),
     extras: boat.extras.slice(0, 15).map((e) => `${e.name}: ${money(e.price, e.currency)}`),
-    services: ruleText(rules, "services_dj_photoshoot_decoration_birthday_laser_show_etc"),
+    services: currentMenuNames(ruleText(rules, "services_dj_photoshoot_decoration_birthday_laser_show_etc") ?? "") || null,
     captain_rules_text: clip(boat.rulesText, 500),
     check_in_notes: clip(boat.checkInNotes, 300),
     check_out_notes: clip(boat.checkOutNotes, 300),

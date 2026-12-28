@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ISTANBUL_MENU_CONTENTS, ISTANBUL_PACKAGE_CONTENTS, istanbulOfferContent, istanbulOfferSchema, readIstanbulProfile } from "../src/index";
+import { currentMenuNames, ISTANBUL_MENU_CONTENTS, ISTANBUL_PACKAGE_CONTENTS, istanbulOfferContent, istanbulOfferSchema, readIstanbulProfile } from "../src/index";
 
 test("her hazır menü ve paketin misafire gösterilecek içeriği ve notu var", () => {
   for (const [name, content] of [...Object.entries(ISTANBUL_MENU_CONTENTS), ...Object.entries(ISTANBUL_PACKAGE_CONTENTS)]) {
@@ -45,4 +45,7 @@ test("eski kokteyl menüleri yeni adıyla ve içeriğiyle okunur; adında alkol 
   assert.deepEqual(names, ["Klasik Atıştırmalık Menü", "Atıştırmalık Menü", "Ekonomik Atıştırmalık Menü", "Lüks Atıştırmalık Menü", "Tavuk Izgara Menü"]);
   for (const name of names) assert.ok(istanbulOfferContent("menus", name), name);
   assert.doesNotMatch(JSON.stringify(ISTANBUL_MENU_CONTENTS), /kokteyl/i);
+  assert.equal(currentMenuNames("Klasik Yemek Menü, Klasik Kokteyl Menü"), "Klasik Yemek Menü, Klasik Atıştırmalık Menü");
+  assert.equal(currentMenuNames("Kokteyl menü, DJ"), "Atıştırmalık menü, DJ");
+  assert.equal(currentMenuNames(""), "");
 });

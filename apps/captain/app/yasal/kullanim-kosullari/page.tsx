@@ -38,7 +38,7 @@ export default function TermsPage() {
         <ul>
           <li>Tekne bilgilerinin eksiksiz ve doğru girilmesi</li>
           <li>Geçerli sigorta, mülkiyet belgesi ve yasal izinlerin temini</li>
-          <li>Rezervasyon taleplerine 4 saat içinde yanıt verilmesi</li>
+          <li>Rezervasyon taleplerine 24 saat içinde yanıt verilmesi</li>
           <li>
             Onaylanan rezervasyonlarda teknenin belirtilen tarih ve koşullarda hazır bulundurulması
           </li>

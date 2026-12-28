@@ -16,7 +16,9 @@ const DAY = 24 * HOUR;
 const TURKEY_OFFSET = 3 * HOUR;
 
 /** The captain has this long to answer a request, and the guest to answer a new price. */
-export const BOOKING_ANSWER_HOURS = 4;
+export const BOOKING_ANSWER_HOURS = 24;
+/** What guests are told to expect: captains usually answer within this time. The request stays open longer. */
+export const USUAL_ANSWER_HOURS = 4;
 /** A rental without hours is taken to start in the morning: "today" can be asked for until then. */
 export const DAY_RENTAL_START = "10:00";
 /** After a tour both sides can rate each other for this many days. */
