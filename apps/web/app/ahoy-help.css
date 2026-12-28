@@ -5,7 +5,7 @@
    ========================================================================== */
 .sh-hp { padding-bottom: 88px; background: #fff; color: var(--sh-ink); font-family: var(--sh-sans); }
 .sh-hp-col { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
-.sh-hp h1 { font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.sh-hp h1 { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
 .sh-hp h2 { font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
 .sh-hp a:focus-visible, .sh-hp button:focus-visible { outline: 2px solid var(--sh-navy); outline-offset: 3px; border-radius: 8px; }
 .sh-hp .sh-btn:focus-visible { border-radius: 999px; }
@@ -91,9 +91,9 @@
 .sh-hp-back:hover { text-decoration: underline; }
 .sh-hp-grid { display: grid; grid-template-columns: minmax(0, 640px) 320px; justify-content: space-between; gap: 56px; align-items: start; margin-top: 28px; }
 .sh-hp-grid .sh-hp-contact { position: sticky; top: 112px; }
-.sh-hp--article h1 { margin-top: 8px; font-size: 38px; }
+.sh-hp--article h1 { margin-top: 8px; font-size: 31px; }
 .sh-hp-kicker { font-size: 14.5px; font-weight: 600; color: var(--sh-muted); }
-.sh-hp-lead { margin-top: 14px; font-size: 19px; line-height: 1.5; color: var(--sh-muted); }
+.sh-hp-lead { margin-top: 14px; font-size: 17px; line-height: 1.5; color: var(--sh-muted); }
 .sh-hp-body { margin-top: 28px; font-size: 17px; line-height: 1.65; color: var(--sh-text); }
 .sh-hp-body > * + * { margin-top: 18px; }
 .sh-hp-body :is(ol, ul) { padding-left: 22px; }
@@ -110,7 +110,7 @@
 @media (max-width: 860px) {
   .sh-hp { padding-bottom: 56px; }
   .sh-hp-col, .sh-hp-hero { width: calc(100% - 40px); }
-  .sh-hp h1 { font-size: 31px; }
+  .sh-hp h1 { font-size: 26px; }
   .sh-hp h2 { font-size: 21px; }
   .sh-hp-hero { padding: 18px 0 32px; }
   .sh-hp-mascot { width: 104px; height: 104px; }
@@ -129,6 +129,6 @@
   .sh-hp--article { padding-top: 22px; }
   .sh-hp-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 20px; }
   .sh-hp-grid .sh-hp-contact { position: static; }
-  .sh-hp-lead { font-size: 17px; }
+  .sh-hp-lead { font-size: 16px; }
   .sh-hp-body { font-size: 16.5px; }
 }

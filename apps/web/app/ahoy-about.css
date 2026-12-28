@@ -12,7 +12,7 @@
 /* ---- yazı ---- */
 .sh-ab-kicker { position: relative; margin: 0 0 30px; padding-bottom: 16px; font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -0.02em; color: var(--sh-ink); }
 .sh-ab-kicker::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 4px; border-radius: 4px; background: var(--sh-sky); }
-.sh-ab-h2 { max-width: 640px; margin: 0; font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); text-wrap: balance; }
+.sh-ab-h2 { max-width: 640px; margin: 0; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); text-wrap: balance; }
 .sh-ab-sub { max-width: 560px; margin: 18px 0 0; font-size: 17px; line-height: 1.55; color: var(--sh-muted); text-wrap: pretty; }
 .sh-ab-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 34px; }
 
@@ -38,7 +38,7 @@
 .sh-ab-steps { padding: 48px 0 96px; }
 .sh-ab-steps-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; text-align: center; }
 .sh-ab-steps-list li { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.sh-ab-num { font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: -0.045em; color: var(--sh-navy); }
+.sh-ab-num { font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -0.045em; color: var(--sh-navy); }
 .sh-ab-steps-list b { margin-top: 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
 .sh-ab-steps-list li > span:last-child { max-width: 240px; font-size: 15.5px; line-height: 1.5; color: var(--sh-muted); }
 
@@ -148,7 +148,7 @@
 
 /* ---- ara ekranlar ---- */
 @media (max-width: 1199px) {
-  .sh-ab-num { font-size: 64px; }
+  .sh-ab-num { font-size: 44px; }
   .sh-ab-try-grid { gap: 48px; }
   .sh-ab-reasons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -157,14 +157,14 @@
 @media (max-width: 860px) {
   .sh-ab-kicker { margin-bottom: 22px; padding-bottom: 12px; font-size: 20px; }
   .sh-ab-kicker::after { width: 52px; height: 3px; }
-  .sh-ab-h2 { font-size: 26px; }
+  .sh-ab-h2 { font-size: 24px; }
   .sh-ab-sub { font-size: 16px; }
   .sh-ab-ctas { gap: 18px; margin-top: 26px; }
   .sh-ab-cap { padding-top: 0; }
 
   .sh-ab-steps { padding: 32px 0 56px; }
   .sh-ab-steps-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
-  .sh-ab-num { font-size: 52px; }
+  .sh-ab-num { font-size: 37px; }
   .sh-ab-steps-list b { margin-top: 6px; font-size: 17px; }
   .sh-ab-steps-list li > span:last-child { font-size: 14.5px; }
 

@@ -4,7 +4,7 @@
    ========================================================================== */
 .sh-fm { padding: 40px 0 88px; background: #fff; color: var(--sh-ink); font-family: var(--sh-sans); }
 .sh-fm-col { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
-.sh-fm h1 { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
+.sh-fm h1 { font-size: 29px; line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
 .sh-fm h2 { font-size: 20.5px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
 .sh-fm h3 { font-size: 17px; line-height: 1.35; font-weight: 700; letter-spacing: -0.015em; text-wrap: pretty; }
 
@@ -72,7 +72,7 @@
 @media (max-width: 860px) {
   .sh-fm { padding: 20px 0 56px; }
   .sh-fm-col { width: calc(100% - 40px); }
-  .sh-fm h1 { font-size: 24px; }
+  .sh-fm h1 { font-size: 23px; }
   .sh-fm h2 { font-size: 18px; }
   .sh-fm h3, .sh-fm-pinned h3 { font-size: 16px; }
   .sh-fm-head { grid-template-columns: minmax(0, 1fr); gap: 18px; }

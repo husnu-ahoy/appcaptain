@@ -1,22 +1,22 @@
 'use client'
 
-import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Gift, Loader2, MailCheck, ShieldCheck, X } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, Loader2, MailCheck, X } from 'lucide-react'
 import { IconBrandAppleFilled } from '@tabler/icons-react'
 import { PASSWORD_RULES } from '@ahoy/shared'
 import { localizePath } from '@/i18n/routes'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { createDetachedClient, supabase } from '@/lib/supabase'
 import { pendingInvite } from '@/lib/invite'
-import DolphinMascot from '@/components/sh/DolphinMascot'
+import { Logo } from '@/components/home/Logo'
 
 /**
- * Giriş / kayıt penceresi. Üstteki iki sekme hangisinde olduğunu gösterir (Hüsnü, 12-23): "Giriş yap" ve "Kayıt ol".
- * İkisinde de 1) e-posta → 2) şifre (giriş) veya yeni şifre (kayıt). Kayıtta 3) e-postaya gelen kod: Supabase
- * hesabı ancak kod doğruysa açar (şablon: supabase/email-templates/confirm-signup.html).
+ * Giriş / kayıt penceresi: tek ve sade ilk adım (Hüsnü, 12-28; Airbnb'deki gibi) — logo, e-posta, "Devam et",
+ * altında Google ve Apple simgeleri. 2) şifre (giriş) veya yeni şifre (kayıt); ikisi arasında alttaki bağlantıyla
+ * geçilir, çünkü Supabase bir adresin kayıtlı olup olmadığını bilerek söylemez. Kayıtta 3) e-postaya gelen kod:
+ * hesap ancak kod doğruysa açılır (şablon: supabase/email-templates/confirm-signup.html).
  * Sosyal giriş butonları yalnızca Supabase'de açık olan sağlayıcılar için görünür.
  */
 
@@ -26,7 +26,7 @@ type Provider = 'google' | 'facebook' | 'apple'
 
 interface Props {
   initialMode?: 'signin' | 'signup'
-  /** Başlık altındaki açıklama (ör. "Favorilerine eklemek için giriş yap"). */
+  /** İlk adımda başlık altındaki açıklama (ör. "Favorilerine eklemek için giriş yap"). */
   reason?: string
   onClose: () => void
   /** Giriş başarılı olunca (pencere kapanmadan hemen önce) çağrılır. */
@@ -104,7 +104,8 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
   /** Aynı kod iki kez gönderilmesin (otomatik doğrulama + düğme). */
   const verifying = useRef(false)
   const detached = useRef<ReturnType<typeof createDetachedClient> | null>(null)
-  const [providers, setProviders] = useState<Provider[]>([])
+  /** null: liste henüz okunuyor; pencere sonradan uzamasın diye simgelerin yeri boş tutulur. */
+  const [providers, setProviders] = useState<Provider[] | null>(providersCache)
   const [mounted, setMounted] = useState(false)
   // Şifreli giriş, kayıt ve sıfırlama: Supabase'de CAPTCHA koruması açıksa anahtarı Supabase doğrular.
   const captcha = useTurnstile('auth')
@@ -143,11 +144,10 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
     setShowPw(false)
   }
 
-  /** Sekme değişince e-posta korunur; şifre adımındaysa öteki sekmenin şifre adımına geçilir. */
+  /** Giriş ↔ kayıt: e-posta korunur, öteki tarafın şifre adımı açılır. */
   const switchMode = (next: Mode) => {
-    if (next === mode) return
     setMode(next)
-    go(step === 'email' ? 'email' : next)
+    go(next)
   }
 
   /** Kodu doğrular ve oturumu açar. 6. rakam yazılınca kendiliğinden, düğmeyle de çağrılır. */
@@ -273,23 +273,9 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
 
   if (!mounted) return null
 
-  const title = t(`title.${step === 'reset' || step === 'code' ? step : mode}`)
+  const title = t(`title.${step}`)
   const lede =
-    step === 'reset'
-      ? t('lede.reset')
-      : step === 'code'
-        ? codeSent
-          ? t('lede.codeSent')
-          : t('lede.code')
-      : step === 'signin'
-        ? t('lede.signinPassword')
-        : step === 'signup'
-          ? t('lede.signupPassword')
-          : reason && mode === initialMode
-            ? reason
-            : mode === 'signin'
-              ? t('lede.signin')
-              : t('lede.signup')
+    step === 'email' ? reason : step === 'reset' ? t('lede.reset') : step === 'code' ? (codeSent ? t('lede.codeSent') : t('lede.code')) : null
 
   return createPortal(
     <div
@@ -316,50 +302,21 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
             </div>
           ) : (
             <>
-              {step !== 'reset' && step !== 'code' && (
-                <div className="sh-auth-tabs" role="tablist" aria-label={t('tabs')}>
-                  {(
-                    [
-                      ['signin', t('signIn')],
-                      ['signup', t('signUp')],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={mode === key}
-                      className={mode === key ? 'is-active' : undefined}
-                      onClick={() => switchMode(key)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {step !== 'email' && (
-                <button type="button" className="sh-auth-back" onClick={() => go(step === 'reset' ? 'signin' : 'email')} disabled={loading || verified}>
-                  <ArrowLeft size={18} aria-hidden="true" /> {t('back')}
+              {step === 'email' ? (
+                <Logo stacked priority className="sh-auth-logo" />
+              ) : (
+                <button
+                  type="button"
+                  className="sh-auth-back"
+                  onClick={() => go(step === 'reset' ? 'signin' : 'email')}
+                  disabled={loading || verified}
+                  aria-label={t('back')}
+                >
+                  <ArrowLeft size={18} aria-hidden="true" />
                 </button>
               )}
               <h2 id="auth-title">{title}</h2>
-              <p className="sh-auth-lede">{lede}</p>
-
-              {step === 'email' && providers.length > 0 && (
-                <>
-                  <div className="sh-auth-social">
-                    {providers.map(p => (
-                      <button key={p} type="button" className="sh-auth-soc" onClick={() => oauth(p)}>
-                        <ProviderIcon provider={p} />
-                        {t(mode === 'signin' ? 'providerSignIn' : 'providerSignUp', { provider: PROVIDER_LABEL[p] })}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="sh-auth-or">
-                    <span>{t('or')}</span>
-                  </p>
-                </>
-              )}
+              {lede && <p className="sh-auth-lede">{lede}</p>}
 
               <form onSubmit={submit} className="sh-auth-form" noValidate={false}>
                 {step === 'email' ? (
@@ -456,9 +413,7 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                   {loading ? (
                     <Loader2 size={18} className="sh-auth-spin" aria-hidden="true" />
                   ) : step === 'email' ? (
-                    <>
-                      {t('continue')} <ArrowRight size={18} aria-hidden="true" />
-                    </>
+                    t('continue')
                   ) : step === 'signin' ? (
                     t('signIn')
                   ) : step === 'signup' ? (
@@ -471,34 +426,36 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
                 </button>
               </form>
 
-              <p className="sh-auth-terms">{t('terms')}</p>
+              {step === 'email' && (providers === null || providers.length > 0) && (
+                <>
+                  <p className="sh-auth-or">
+                    <span>{t('or')}</span>
+                  </p>
+                  <div className="sh-auth-social">
+                    {providers?.map(p => {
+                      const label = t('providerContinue', { provider: PROVIDER_LABEL[p] })
+                      return (
+                        <button key={p} type="button" className="sh-auth-soc" onClick={() => oauth(p)} aria-label={label} title={label}>
+                          <ProviderIcon provider={p} />
+                        </button>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
+
+              {(step === 'signin' || step === 'signup') && (
+                <p className="sh-auth-switch">
+                  {t(step === 'signin' ? 'noAccount' : 'haveAccount')}{' '}
+                  <button type="button" className="sh-auth-link" onClick={() => switchMode(step === 'signin' ? 'signup' : 'signin')} disabled={loading}>
+                    {t(step === 'signin' ? 'signUp' : 'signIn')}
+                  </button>
+                </p>
+              )}
+
+              {(step === 'email' || step === 'signup') && <p className="sh-auth-terms">{t('terms')}</p>}
             </>
           )}
-        </div>
-
-        <div className="sh-auth-media" aria-hidden="true">
-          {/* Fotoğraf: ana sayfanın Deneyimler mobil kapağıyla aynı (home/hero-m-deneyim.webp); gökyüzünde maskot ve kısa balon */}
-          <Image src="/home/hero-m-deneyim.webp" alt="" fill sizes="460px" />
-          <div className="sh-auth-mascot">
-            <DolphinMascot className="sh-auth-mascot-art" />
-            <p className="sh-auth-bubble">{t('bubble')}</p>
-          </div>
-          <div className="sh-auth-perks">
-            <p>
-              <Gift size={20} strokeWidth={1.8} />
-              <span>
-                <b>{t('perks.cashback')}</b>
-                <small>{t('perks.cashbackText')}</small>
-              </span>
-            </p>
-            <p>
-              <ShieldCheck size={20} strokeWidth={1.8} />
-              <span>
-                <b>{t('perks.captains')}</b>
-                <small>{t('perks.captainsText')}</small>
-              </span>
-            </p>
-          </div>
         </div>
       </div>
     </div>,
@@ -507,16 +464,16 @@ export default function AuthModal({ initialMode = 'signin', reason, onClose, onS
 }
 
 function ProviderIcon({ provider }: { provider: Provider }) {
-  if (provider === 'apple') return <IconBrandAppleFilled size={22} aria-hidden="true" />
+  if (provider === 'apple') return <IconBrandAppleFilled size={28} aria-hidden="true" />
   if (provider === 'facebook')
     return (
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="12" fill="#1877F2" />
         <path d="M15.1 12.6l.4-2.7h-2.6V8.2c0-.7.4-1.5 1.5-1.5h1.2V4.4s-1.1-.2-2.1-.2c-2.1 0-3.5 1.3-3.5 3.6v2.1H7.7v2.7H10V19h2.9v-6.4h2.2z" fill="#fff" />
       </svg>
     )
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z" fill="#4285F4" />
       <path d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8C3.9 20.5 7.7 23 12 23z" fill="#34A853" />
       <path d="M5.8 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.8z" fill="#FBBC05" />

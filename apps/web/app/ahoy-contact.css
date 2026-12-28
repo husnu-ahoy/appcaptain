@@ -6,7 +6,7 @@
 
 .sh-ct { background: #fff; color: var(--sh-ink); font-family: var(--sh-sans); }
 .sh-ct-col { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
-.sh-ct h1, .sh-ct h2 { font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); }
+.sh-ct h1, .sh-ct h2 { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); }
 
 /* ---- üst ---- */
 .sh-ct-top { padding: 72px 0 40px; }
@@ -79,7 +79,7 @@
 /* ---- telefon ---- */
 @media (max-width: 767px) {
   .sh-ct-col { width: calc(100% - 40px); }
-  .sh-ct h1, .sh-ct h2 { font-size: 26px; }
+  .sh-ct h1, .sh-ct h2 { font-size: 24px; }
   .sh-ct-top { padding: 40px 0 24px; }
   .sh-ct-top p { font-size: 15px; }
   .sh-ct-channels ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }

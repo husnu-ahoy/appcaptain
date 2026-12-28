@@ -45,7 +45,7 @@
 @media (max-width: 860px) {
   .sh-cap-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .sh-cap-card { width: 100%; max-width: 440px; }
-  .sh-cap-who h3 { font-size: 23px; }
+  .sh-cap-who h3 { font-size: 22px; }
   .sh-cap-about { font-size: 14.5px; line-height: 23px; }
   .sh-cap-facts li, .sh-cap-reply { font-size: 14px; }
 }

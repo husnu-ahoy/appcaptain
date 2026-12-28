@@ -13,10 +13,10 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 .sh-cbp-hero { position: relative; padding: 32px 0 calc(64px + var(--sh-radius-sect)); overflow: hidden; background: linear-gradient(180deg, #F3FAFD 0%, #DFF3FA 100%); }
 .sh-cbp-waves { position: absolute; left: 0; top: 12%; width: 100%; height: 76%; color: #00B4D8; opacity: 0.17; pointer-events: none; }
 .sh-cbp-hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; gap: 40px; }
-.sh-cbp-title { font-size: 54px; line-height: 1.1; font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; }
+.sh-cbp-title { font-size: 39px; line-height: 1.1; font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; }
 .sh-cbp-title > * { display: block; }
 .sh-cbp-title b { font-weight: 700; color: var(--sh-navy); }
-.sh-cbp-lede { max-width: 540px; margin-top: 22px; font-size: 18px; line-height: 1.55; color: #46505E; }
+.sh-cbp-lede { max-width: 540px; margin-top: 22px; font-size: 17px; line-height: 1.55; color: #46505E; }
 .sh-cbp-perks { display: flex; gap: 22px; margin: 32px 0 0; padding: 0; list-style: none; }
 .sh-cbp-perks li { display: flex; align-items: flex-start; gap: 11px; flex: 1; font-size: 13.5px; line-height: 1.4; color: #5D6470; }
 .sh-cbp-perks b { display: block; margin-bottom: 2px; font-size: 14.5px; font-weight: 700; color: var(--sh-ink); white-space: nowrap; }
@@ -55,12 +55,12 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 .sh-cbp-ph-radio { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #C6CDD8; color: #fff; }
 [aria-pressed='true'] > .sh-cbp-ph-radio { background: var(--sh-navy); box-shadow: none; }
 .sh-cbp-ph-sum { margin-top: 18px; padding-top: 16px; border-top: 1px solid #E8ECF1; font-size: 13px; color: #5D6470; }
-.sh-cbp-ph-sum b { display: block; margin-top: 2px; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; color: var(--sh-navy); animation: sh-cbp-in 0.3s ease; }
+.sh-cbp-ph-sum b { display: block; margin-top: 2px; font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; color: var(--sh-navy); animation: sh-cbp-in 0.3s ease; }
 @keyframes sh-cbp-in { from { opacity: 0; transform: translateY(6px); } }
 
 /* ---- hesaplayıcı ---- */
 .sh-cbp-calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 72px; padding-top: 64px; scroll-margin-top: 60px; }
-.sh-cbp-calc .sh-h2 { font-size: 30px; }
+.sh-cbp-calc .sh-h2 { font-size: 27px; }
 .sh-cbp-calc .sh-sub, .sh-cbp-how .sh-sub { margin-top: 12px; }
 .sh-cbp .sh-cb-slider label { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 15px; font-weight: 600; color: #5D6470; }
 .sh-cbp .sh-cb-slider output { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); font-variant-numeric: tabular-nums; }
@@ -78,7 +78,7 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 .sh-cb-split p { display: flex; flex-direction: column; padding: 18px 30px 20px 22px; background: #E3F5FB; font-size: 13.5px; line-height: 1.5; color: #46505E; }
 .sh-cb-split p:last-child { padding: 18px 20px 20px 36px; background: var(--sh-navy); color: #D3DEF3; }
 .sh-cb-when { font-weight: 600; }
-.sh-cb-split b { margin: 2px 0 4px; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.04em; color: var(--sh-navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sh-cb-split b { margin: 2px 0 4px; font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.04em; color: var(--sh-navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sh-cb-split p:last-child b { color: #fff; }
 .sh-cb-or { position: absolute; left: 50%; top: 50%; z-index: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; font-size: 11.5px; font-weight: 700; color: var(--sh-ink); translate: -50% -50%; }
 .sh-cbp .sh-cb-note { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--sh-muted); }
@@ -86,7 +86,7 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 /* ---- adımlar ---- */
 .sh-cbp-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 72px; padding-top: 112px; scroll-margin-top: 40px; }
 .sh-cbp-dolphin { display: block; width: min(460px, 100%); height: auto; margin: 0 auto; }
-.sh-cbp-h2 { font-size: 42px; line-height: 1.12; font-weight: 400; letter-spacing: -0.03em; }
+.sh-cbp-h2 { font-size: 33px; line-height: 1.12; font-weight: 400; letter-spacing: -0.03em; }
 .sh-cbp-h2 b { display: block; font-weight: 700; color: var(--sh-navy); }
 .sh-cbp-line { margin: 36px 0 0; padding: 0; list-style: none; }
 .sh-cbp-line li { position: relative; padding: 0 0 34px 84px; }
@@ -94,7 +94,7 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 .sh-cbp-line li:not(:last-child)::before { content: ''; position: absolute; left: 27px; top: 62px; bottom: 6px; width: 2px; background: repeating-linear-gradient(180deg, #9DDDED 0 6px, transparent 6px 12px); }
 .sh-cbp-num { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #DDF3FA; font-size: 17px; font-weight: 800; color: var(--sh-navy); }
 .sh-cbp-line li:last-child .sh-cbp-num { background: var(--sh-navy); color: #fff; }
-.sh-cbp-line h3 { padding-top: 3px; font-size: 21px; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; }
+.sh-cbp-line h3 { padding-top: 3px; font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; }
 .sh-cbp-line p { max-width: 470px; margin-top: 6px; font-size: 15.5px; line-height: 1.55; color: #5D6470; }
 
 /* ---- koşullar ---- */
@@ -106,7 +106,7 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 /* ilan sayfasındaki soru kartları, aynı sınıflarla */
 .sh-cbp-faq { --ld-box: #F7F7F7; padding-top: 100px; }
 .sh-cbp-faq .sh-ld-faq { margin: 0; padding: 0; border: 0; }
-.sh-cbp-faq .sh-ld-h2 { font-size: 30px; }
+.sh-cbp-faq .sh-ld-h2 { font-size: 27px; }
 
 /* ---- kapanış ---- */
 .sh-cbp-end { padding-top: 72px; padding-bottom: 72px; }
@@ -114,7 +114,7 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 .sh-cbp-legal { max-width: 640px; margin: 20px auto 0; font-size: 13px; line-height: 1.5; text-align: center; color: var(--sh-muted); }
 
 @media (max-width: 1199px) {
-  .sh-cbp-title { font-size: 44px; }
+  .sh-cbp-title { font-size: 34px; }
   .sh-cbp-perks { flex-direction: column; gap: 14px; }
   .sh-cbp-stage .sh-cbp-disc { width: 400px; height: 400px; top: 90px; }
   .sh-cbp-a--wallet { width: 180px; }
@@ -131,7 +131,7 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 @media (max-width: 860px) {
   .sh-cbp-hero { padding: 32px 0 calc(36px + var(--sh-radius-sect)); }
   .sh-cbp-hero-in { grid-template-columns: 1fr; gap: 34px; }
-  .sh-cbp-title { font-size: 35px; }
+  .sh-cbp-title { font-size: 28px; }
   .sh-cbp-lede { margin-top: 14px; font-size: 16px; }
   .sh-cbp-perks { margin-top: 22px; }
   .sh-cbp-ctas { margin-top: 26px; gap: 10px; }
@@ -148,7 +148,7 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
   .sh-cbp-float--hero b { font-size: 13px; }
 
   .sh-cbp-calc { grid-template-columns: 1fr; padding-top: 44px; gap: 22px; }
-  .sh-cbp-calc .sh-h2, .sh-cbp-faq .sh-ld-h2 { font-size: 26px; }
+  .sh-cbp-calc .sh-h2, .sh-cbp-faq .sh-ld-h2 { font-size: 24px; }
   /* ana sayfa bu bandı telefonda gizler; burada görünür */
   .sh-home.sh-cbp .sh-deal { display: flex; }
   .sh-cb-split { grid-template-columns: 1fr; border-radius: 20px; }
@@ -159,12 +159,12 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 
   .sh-cbp-how { grid-template-columns: 1fr; gap: 34px; padding-top: 64px; }
   .sh-cbp-dolphin { width: 270px; order: 2; }
-  .sh-cbp-h2 { font-size: 31px; }
+  .sh-cbp-h2 { font-size: 26px; }
   .sh-cbp-line { margin-top: 26px; }
   .sh-cbp-line li { padding: 0 0 28px 66px; }
   .sh-cbp-line li:not(:last-child)::before { left: 22px; top: 52px; }
   .sh-cbp-num { width: 46px; height: 46px; font-size: 15px; }
-  .sh-cbp-line h3 { padding-top: 0; font-size: 18px; }
+  .sh-cbp-line h3 { padding-top: 0; font-size: 17.5px; }
   .sh-cbp-line p { font-size: 15px; }
   .sh-cbp-terms { gap: 26px 18px; margin-top: 44px; }
   .sh-cbp-terms h3 { font-size: 15.5px; }

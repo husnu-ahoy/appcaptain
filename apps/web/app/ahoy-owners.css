@@ -13,7 +13,7 @@
 .sh-ow-search input::-webkit-search-cancel-button { display: none; }
 .sh-ow-search:focus-within { border-color: var(--sh-navy); box-shadow: 0 0 0 3px rgba(24, 61, 133, 0.12); }
 .sh-ow-search button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #F1EEEA; color: var(--sh-ink); cursor: pointer; }
-.sh-ow-title { margin-top: 24px; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+.sh-ow-title { margin-top: 24px; font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
 .sh-ow-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 12px; }
 .sh-ow-chips .sh-chip { height: 38px; padding: 0 16px; font-size: 14.5px; }
 .sh-ow-chips .sh-chip[aria-pressed='true'] { background: var(--sh-navy); border-color: var(--sh-navy); color: #fff; }
@@ -54,7 +54,7 @@
 .sh-ow-cover .sh-bc-badge { position: absolute; top: 16px; left: 16px; }
 .sh-ow-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; margin-top: 32px; }
 .sh-ow-head { display: flex; align-items: center; gap: 20px; }
-.sh-ow-head h1 { font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
+.sh-ow-head h1 { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
 .sh-ow-head .sh-ow-line { align-items: center; margin-top: 6px; font-size: 16px; }
 .sh-ow-sum { max-width: 640px; margin: 20px 0 36px; font-size: 17px; line-height: 1.6; color: var(--sh-text); }
 .sh-ow-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
@@ -82,12 +82,12 @@
   .sh-ow-title { margin-top: 18px; font-size: 22px; }
   /* bant telefonda ana sayfada gizli; burada sayfanın asıl çağrısı, görünür kalır */
   .sh-ow .sh-ow-cta { display: flex; gap: 16px; margin-top: 32px; padding: 22px 20px; }
-  .sh-ow .sh-ow-cta .sh-deal-title { font-size: 23px; line-height: 1.2; }
+  .sh-ow .sh-ow-cta .sh-deal-title { font-size: 22px; line-height: 1.2; }
   .sh-ow .sh-ow-cta .sh-btn { width: 100%; margin-left: 0; }
   .sh-ow-cover { height: 220px; border-radius: 22px; }
   .sh-ow-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 22px; }
   .sh-ow-head { gap: 14px; }
-  .sh-ow-head h1 { font-size: 26px; }
+  .sh-ow-head h1 { font-size: 24px; }
   .sh-ow-mark--lg { width: 64px; height: 64px; font-size: 19px; }
   .sh-ow-sum { margin: 16px 0 28px; font-size: 16px; }
   .sh-ow-routes { grid-template-columns: minmax(0, 1fr); }

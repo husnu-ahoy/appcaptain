@@ -38,7 +38,7 @@
 .sh-h2 {
   font-family: var(--sh-sans);
   font-weight: 700;
-  font-size: 36px;
+  font-size: 30px;
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--sh-ink);
@@ -392,11 +392,11 @@
   font-family: var(--sh-sans); font-size: 14px; font-weight: 500; letter-spacing: -0.01em;
   color: var(--sh-navy);
 }
-.sh-hb-title { margin-top: 20px; font-family: var(--sh-sans); font-size: 67px; line-height: 1; letter-spacing: -0.03em; color: var(--sh-ink); }
+.sh-hb-title { margin-top: 20px; font-family: var(--sh-sans); font-size: 52px; line-height: 1; letter-spacing: -0.03em; color: var(--sh-ink); }
 .sh-hb-title span { display: block; }
 .sh-hb-title .l1 { font-weight: 500; }
 .sh-hb-title .l2 { font-weight: 800; letter-spacing: -0.012em; color: var(--sh-ink-serif); }
-.sh-hb-lede { margin-top: 24px; max-width: 500px; text-wrap: balance; font-family: var(--sh-sans); font-size: 19px; line-height: 30px; font-weight: 500; letter-spacing: -0.015em; color: var(--sh-text); }
+.sh-hb-lede { margin-top: 24px; max-width: 500px; text-wrap: balance; font-family: var(--sh-sans); font-size: 17px; line-height: 27px; font-weight: 500; letter-spacing: -0.015em; color: var(--sh-text); }
 
 /* sekmeler */
 .sh-hb-search { margin-top: 36px; }
@@ -526,8 +526,8 @@
 .sh-hb + .sh-promos { margin-top: 88px; }
 @media (max-width: 1199px) {
   .sh-hb { grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); column-gap: 48px; }
-  .sh-hb-title { font-size: 56px; }
-  .sh-hb-lede { max-width: 460px; font-size: 18px; line-height: 28px; }
+  .sh-hb-title { font-size: 46px; }
+  .sh-hb-lede { max-width: 460px; font-size: 17px; line-height: 26px; }
   .sh-hb-tabs { --tab-px: 30px; }
   .sh-hb-tabs button { min-width: 150px; }
   .sh-hb-field { gap: 12px; padding: 0 12px 0 18px; }
@@ -545,7 +545,7 @@
 @media (max-width: 860px) {
   .sh-hb { padding-top: 20px; row-gap: 32px; }
   .sh-hb-chip { height: 30px; padding: 0 12px; font-size: 13.5px; }
-  .sh-hb-title { margin-top: 16px; font-size: 44px; line-height: 1.02; }
+  .sh-hb-title { margin-top: 16px; font-size: 32px; line-height: 1.02; }
   .sh-hb-lede { margin-top: 16px; font-size: 16px; line-height: 24px; }
   .sh-hb-search { margin-top: 24px; }
   /* iki sekme tam genişlikte, eşit pay */
@@ -620,8 +620,8 @@
   left: 27px; top: 64px;
   font-family: var(--sh-sans);
   font-weight: 700;
-  font-size: 34px;
-  line-height: 41px;
+  font-size: 29px;
+  line-height: 35px;
   letter-spacing: -0.03em;
   color: #fff;
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.18);
@@ -632,7 +632,7 @@
 .sh-deal { display: flex; align-items: center; gap: 25px; min-height: 114px; margin-top: 32px; padding: 22px 32px; border-radius: 16px; background: var(--sh-navy); color: #fff; }
 .sh-deal-ico { width: 48px; height: 50px; flex-shrink: 0; }
 .sh-deal-text { flex: 1; min-width: 0; }
-.sh-deal-title { font-family: var(--sh-serif); font-weight: 500; font-size: 31px; line-height: 38px; letter-spacing: -0.02em; }
+.sh-deal-title { font-family: var(--sh-serif); font-weight: 500; font-size: 28px; line-height: 34px; letter-spacing: -0.02em; }
 /* ana sayfada serif yok (Hero B tasarımı); charter firmaları sayfasındaki bant aynı kalır */
 .sh-home .sh-deal-title { font-family: var(--sh-sans); font-weight: 700; letter-spacing: -0.03em; }
 .sh-deal-sub { margin-top: 7px; font-family: var(--sh-sans); font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.02em; }
@@ -640,12 +640,12 @@
 .sh-deal .sh-btn--white { box-shadow: inset 0 -3px 0 #E5E5E5, inset 0 0 0 1px #E4E1DD; }
 .sh-deal .sh-btn--white:hover { box-shadow: inset 0 -3px 0 #E5E5E5, inset 0 0 0 1px #DAD6D1, 0 8px 20px rgba(0, 0, 0, 0.22); }
 @media (max-width: 1199px) {
-  .sh-deal-title { font-size: 27px; line-height: 33px; }
+  .sh-deal-title { font-size: 26px; line-height: 32px; }
 }
 @media (max-width: 860px) {
   .sh-deal { flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 20px; padding: 22px 20px 20px; }
   .sh-deal-ico { width: 42px; height: 44px; }
-  .sh-deal-title { font-size: 24px; line-height: 30px; }
+  .sh-deal-title { font-size: 23px; line-height: 29px; }
   .sh-deal-sub { font-size: 13px; line-height: 19px; }
   .sh-deal .sh-btn { height: 44px; margin: 4px 0 0; }
 }
@@ -763,7 +763,7 @@
   .sh-tcard--flip:hover .sh-tcard-3d { transform: none; }
   .sh-tcard--flip:hover, .sh-tcard--xp:hover, .sh-tcard--flip.is-open, .sh-tcard--xp.is-live { transform: none; }
 }
-.sh-tcard-title { margin-top: 24px; font-family: var(--sh-sans); font-weight: 600; font-size: 22px; letter-spacing: -0.02em; color: var(--sh-ink-serif); }
+.sh-tcard-title { margin-top: 24px; font-family: var(--sh-sans); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: var(--sh-ink-serif); }
 .sh-tcard-meta { margin-top: 6px; font-family: var(--sh-sans); font-size: 15px; font-weight: 500; color: #6B7280; line-height: 1.45; }
 .sh-tcard-desc { margin-top: 10px; font-family: var(--sh-sans); font-size: 15px; font-weight: 500; color: #5D6470; line-height: 1.45; }
 .sh-badge {
@@ -802,7 +802,7 @@
 @media (min-width: 1200px) and (max-width: 1399px) {
   .sh-cash-yacht { width: 760px; }
   .sh-cash { padding-right: 700px; }
-  .sh-cash-title { font-size: 32px; line-height: 40px; }
+  .sh-cash-title { font-size: 28px; line-height: 35px; }
 }
 .sh-cash-brand { display: flex; align-items: center; gap: 12px; }
 .sh-cash-brand .sh-logo { font-size: 32px; }
@@ -815,7 +815,7 @@
   border-radius: 8px;
   padding: 4px 12px;
 }
-.sh-cash-title { margin-top: 30px; font-family: var(--sh-sans); font-weight: 700; font-size: 36px; line-height: 44px; letter-spacing: -0.025em; color: var(--sh-ink); }
+.sh-cash-title { margin-top: 30px; font-family: var(--sh-sans); font-weight: 700; font-size: 30px; line-height: 37px; letter-spacing: -0.025em; color: var(--sh-ink); }
 .sh-cash-desc { margin-top: 18px; font-family: var(--sh-sans); font-size: 15px; line-height: 20px; color: #4A4A4A; letter-spacing: -0.02em; max-width: 380px; }
 .sh-cash .sh-btn { margin-top: 32px; font-size: 15px; }
 /* 12-21: başlık logonun renklerinde — yazı "boat" laciverti, "%15’e varan" logodaki "ahoy!" gibi eğik turkuaz hap;
@@ -881,10 +881,10 @@
 .sh-loc-face > img { object-fit: cover; z-index: -1; transition: transform 0.6s ease; }
 .sh-loc:hover .sh-loc-face > img { transform: scale(1.03); }
 @media (prefers-reduced-motion: reduce) { .sh-loc-3d { transition: none; } }
-.sh-loc-name { position: absolute; left: 24px; top: 26px; font-family: var(--sh-sans); font-weight: 700; color: #fff; letter-spacing: -0.02em; font-size: 26px; line-height: 1.1; text-shadow: 0 1px 10px rgba(0,0,0,.15); }
+.sh-loc-name { position: absolute; left: 24px; top: 26px; font-family: var(--sh-sans); font-weight: 700; color: #fff; letter-spacing: -0.02em; font-size: 25px; line-height: 1.1; text-shadow: 0 1px 10px rgba(0,0,0,.15); }
 .sh-loc-region { display: block; margin-top: 6px; font-family: var(--sh-sans); font-weight: 600; font-size: 22px; letter-spacing: -0.02em; }
-.sh-loc--lg .sh-loc-name { font-size: 34px; top: 30px; }
-.sh-loc--lg .sh-loc-region { font-size: 27px; margin-top: 10px; }
+.sh-loc--lg .sh-loc-name { font-size: 29px; top: 30px; }
+.sh-loc--lg .sh-loc-region { font-size: 26px; margin-top: 10px; }
 .sh-flag { position: absolute; right: 24px; top: 24px; width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
 .sh-loc--lg .sh-flag { width: 40px; height: 40px; }
 .sh-thumbs {
@@ -951,13 +951,13 @@
 .sh-app { position: relative; display: block; height: 436px; border-radius: 22px; overflow: hidden; border: 1px solid #E6E2DF; transition: box-shadow 0.2s, transform 0.2s; }
 .sh-app:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -24px rgba(16, 24, 40, 0.35); }
 .sh-app > img { object-fit: cover; }
-.sh-app-text { position: absolute; left: 31px; top: 309px; font-family: var(--sh-sans); font-weight: 600; font-size: 25px; line-height: 33px; letter-spacing: -0.02em; color: var(--sh-ink); }
+.sh-app-text { position: absolute; left: 31px; top: 309px; font-family: var(--sh-sans); font-weight: 600; font-size: 24px; line-height: 32px; letter-spacing: -0.02em; color: var(--sh-ink); }
 .sh-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 30px; }
 .sh-step { display: flex; flex-direction: column; justify-content: flex-start; text-align: left; background: none; border: none; padding: 0; cursor: pointer; }
 .sh-step-bar { height: 2px; background: #ECEAE7; position: relative; overflow: hidden; }
 .sh-step-bar::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 0; background: var(--sh-ink-serif); transition: width 0.3s ease; }
 .sh-step--active .sh-step-bar::after { width: 15%; }
-.sh-step-title { margin-top: 40px; font-family: var(--sh-sans); font-weight: 600; font-size: 21px; letter-spacing: -0.02em; color: #6B6B6B; transition: color 0.2s; }
+.sh-step-title { margin-top: 40px; font-family: var(--sh-sans); font-weight: 600; font-size: 19px; letter-spacing: -0.02em; color: #6B6B6B; transition: color 0.2s; }
 .sh-step-desc { margin-top: 18px; font-family: var(--sh-sans); font-size: 15px; line-height: 20px; color: #6B6B6B; letter-spacing: -0.01em; transition: color 0.2s; }
 .sh-step--active .sh-step-title { color: var(--sh-ink-serif); }
 .sh-step--active .sh-step-desc { color: #4A4A4A; }
@@ -978,7 +978,7 @@
 }
 .sh-disc > img { object-fit: cover; z-index: -1; }
 .sh-disc-body { position: absolute; left: 0; right: 0; top: 135px; }
-.sh-disc-title { font-family: var(--sh-sans); font-weight: 700; font-size: 44px; line-height: 50px; letter-spacing: -0.025em; }
+.sh-disc-title { font-family: var(--sh-sans); font-weight: 700; font-size: 34px; line-height: 39px; letter-spacing: -0.025em; }
 .sh-disc-desc { margin: 28px auto 0; max-width: 400px; font-family: var(--sh-sans); font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; }
 .sh-disc-ctas { display: flex; justify-content: center; gap: 24px; margin-top: 40px; }
 .sh-disc-ctas .sh-btn { height: 48px; font-size: 15px; }
@@ -1005,7 +1005,7 @@
 .sh-disc-trust li { position: relative; }
 .sh-disc-trust li + li::before { content: ''; position: absolute; left: -24px; top: 4px; bottom: 4px; width: 1px; background: rgba(255, 255, 255, 0.16); }
 .sh-disc-trust svg { color: #fff; }
-.sh-disc-trust h3 { margin-top: 16px; font-family: var(--sh-sans); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.sh-disc-trust h3 { margin-top: 16px; font-family: var(--sh-sans); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 .sh-disc-trust p { margin-top: 8px; font-family: var(--sh-sans); font-size: 14px; line-height: 19px; letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.82); }
 @media (max-width: 1199px) {
   .sh-disc-trust { grid-template-columns: repeat(2, 1fr); }
@@ -1015,7 +1015,7 @@
   .sh-disc--trust .sh-disc-body { padding: 56px 20px 40px; }
   .sh-disc-trust { grid-template-columns: 1fr; row-gap: 22px; padding: 24px 22px 26px; }
   .sh-disc-trust li + li::before, .sh-disc-trust li:nth-child(odd)::before { display: block; left: 0; right: 0; top: -11px; bottom: auto; width: auto; height: 1px; }
-  .sh-disc-trust h3 { margin-top: 12px; font-size: 18px; }
+  .sh-disc-trust h3 { margin-top: 12px; font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { .sh-marquee-track { animation: none; } }
 
@@ -1037,7 +1037,7 @@
 }
 .sh-trust-yacht { position: absolute; left: 0; top: 0; width: 589px; height: 397px; }
 .sh-trust-copy { position: relative; align-self: start; padding: 409px 0 24px 60px; }
-.sh-trust-title { font-family: var(--sh-sans); font-weight: 700; font-size: 40px; line-height: 52px; letter-spacing: -0.03em; }
+.sh-trust-title { font-family: var(--sh-sans); font-weight: 700; font-size: 32px; line-height: 42px; letter-spacing: -0.03em; }
 .sh-trust-desc { margin-top: 34px; font-family: var(--sh-sans); font-size: 17px; line-height: 24px; color: #8EA0C6; letter-spacing: -0.015em; max-width: 480px; }
 .sh-trust-desc b { color: #fff; font-weight: 700; }
 .sh-trust-list { display: grid; grid-template-rows: repeat(4, 1fr); gap: 13px; position: relative; }
@@ -1082,11 +1082,11 @@
 .sh-testi-name { font-family: var(--sh-sans); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: var(--sh-ink); }
 .sh-testi-role { margin-top: 2px; font-family: var(--sh-sans); font-size: 16px; color: #6B6B6B; letter-spacing: -0.01em; }
 .sh-testi-role a { color: #2463A6; text-decoration: underline; text-underline-offset: 3px; }
-.sh-testi-quote { position: relative; margin-top: 22px; padding-left: 20px; font-family: var(--sh-sans); font-weight: 500; font-size: 18px; line-height: 24px; letter-spacing: -0.02em; color: var(--sh-ink); }
+.sh-testi-quote { position: relative; margin-top: 22px; padding-left: 20px; font-family: var(--sh-sans); font-weight: 500; font-size: 16.5px; line-height: 22px; letter-spacing: -0.02em; color: var(--sh-ink); }
 .sh-testi-quote::before { content: '\201C'; position: absolute; left: 0; top: -6px; font-size: 22px; color: #B5B5B5; font-family: var(--sh-serif); }
 .sh-testi-rule { margin-top: 22px; background: #CFE1E4; }
 .sh-testi-stat { margin-top: 22px; display: flex; flex-direction: column; }
-.sh-testi-num { font-family: var(--sh-sans); font-weight: 500; font-size: 34px; line-height: 1; letter-spacing: -0.03em; color: var(--sh-ink); }
+.sh-testi-num { font-family: var(--sh-sans); font-weight: 500; font-size: 29px; line-height: 1; letter-spacing: -0.03em; color: var(--sh-ink); }
 .sh-testi-num-desc { margin-top: 6px; font-family: var(--sh-sans); font-size: 15px; line-height: 20px; color: var(--sh-ink); letter-spacing: -0.02em; }
 .sh-testi-stat .sh-btn { margin-top: 14px; height: 44px; justify-content: space-between; width: 100%; font-size: 15px; }
 .sh-dots { display: flex; justify-content: center; margin-top: 32px; }
@@ -1142,12 +1142,12 @@
 .sh-post-img { position: relative; height: 186px; flex-shrink: 0; }
 .sh-post-img img { object-fit: cover; }
 .sh-post-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 24px 22px; }
-.sh-post-title { white-space: pre-line; font-family: var(--sh-sans); font-weight: 500; font-size: 20px; line-height: 26px; letter-spacing: -0.03em; color: var(--sh-ink); }
+.sh-post-title { white-space: pre-line; font-family: var(--sh-sans); font-weight: 500; font-size: 18.5px; line-height: 24px; letter-spacing: -0.03em; color: var(--sh-ink); }
 /* Deniz Rehberi'nden gelen uzun başlıklar kartın dışına taşmasın: en çok üç satır */
 .sh-post-title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 /* Kapak fotoğrafı olmayan yazı: fotoğrafın yerinde özet (boş kutu yok) */
 .sh-post--text .sh-post-body { padding-top: 26px; }
-.sh-post--text .sh-post-title { font-weight: 700; font-size: 22px; line-height: 28px; }
+.sh-post--text .sh-post-title { font-weight: 700; font-size: 18.5px; line-height: 24px; }
 .sh-post-excerpt { display: -webkit-box; overflow: hidden; margin-top: 12px; font-family: var(--sh-sans); font-size: 15.5px; line-height: 23px; font-weight: 500; color: var(--sh-text); -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
 .sh-post-date { align-self: flex-start; padding: 3px 6px; border-radius: 4px; background: var(--sh-dark-badge); color: #fff; font-family: var(--sh-sans); font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
 
@@ -1189,7 +1189,7 @@
   text-align: center;
 }
 .sh-nl-badge { display: inline-block; padding: 3px 7px; border-radius: 4px; background: var(--sh-dark-badge); color: #fff; font-family: var(--sh-sans); font-weight: 700; font-size: 13px; letter-spacing: -0.01em; }
-.sh-nl-title { margin: 30px auto 0; font-family: var(--sh-sans); font-weight: 700; font-size: 34px; line-height: 44px; letter-spacing: -0.03em; color: var(--sh-ink); }
+.sh-nl-title { margin: 30px auto 0; font-family: var(--sh-sans); font-weight: 700; font-size: 29px; line-height: 38px; letter-spacing: -0.03em; color: var(--sh-ink); }
 .sh-nl-desc { margin: 30px auto 0; max-width: 360px; text-wrap: balance; font-family: var(--sh-sans); font-size: 15px; line-height: 20px; color: #555; letter-spacing: -0.01em; }
 .sh-nl-form { margin: 32px auto 0; width: min(406px, 100%); height: 52px; display: flex; align-items: center; padding: 4px 4px 4px 18px; background: #fff; border-radius: 999px; box-shadow: inset 0 0 0 1px #E2E6E4, 0 2px 0 rgba(16,24,40,.06); }
 .sh-nl-form input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: var(--sh-sans); font-size: 15px; font-weight: 500; color: var(--sh-ink); }
@@ -1225,7 +1225,7 @@
 .sh-ft-phone { display: flex; align-items: center; gap: 16px; }
 .sh-ft-phone-ico { width: 48px; height: 48px; border-radius: 8px; background: #EEEAE5; display: flex; align-items: center; justify-content: center; color: var(--sh-ink); }
 .sh-ft-phone small { display: block; font-size: 16px; font-weight: 500; color: var(--sh-ink-serif); letter-spacing: -0.01em; }
-.sh-ft-phone a { display: block; margin-top: 4px; font-size: 25px; font-weight: 500; color: #2F3540; letter-spacing: -0.01em; }
+.sh-ft-phone a { display: block; margin-top: 4px; font-size: 24px; font-weight: 500; color: #2F3540; letter-spacing: -0.01em; }
 .sh-ft-pay { display: flex; align-items: center; gap: 36px; }
 .sh-ft-bottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 30px; }
 .sh-ft-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: #4A4A4A; }
@@ -1246,7 +1246,7 @@
   .sh-search-pill { width: 100%; max-width: 440px; padding-left: 20px; font-size: 15px; }
 
   .sh-promos { gap: 24px; }
-  .sh-promo-title { left: 24px; top: 48px; font-size: 28px; line-height: 34px; }
+  .sh-promo-title { left: 24px; top: 48px; font-size: 26px; line-height: 32px; }
   .sh-promo .sh-btn { left: 24px; top: auto; bottom: 24px; }
 
   .sh-rail { grid-auto-columns: calc((100% - 64px) / 3); }
@@ -1275,12 +1275,12 @@
 
   .sh-promos { grid-template-columns: 1fr; gap: 16px; }
 
-  .sh-h2 { font-size: 28px; }
+  .sh-h2 { font-size: 25px; }
   .sh-section-head { flex-direction: column; align-items: flex-start; }
   .sh-rail { grid-auto-columns: 78%; }
   .sh-cash { min-height: 0; padding: 250px 32px 40px; }
   .sh-cash-yacht { left: 50%; right: auto; top: 8px; bottom: auto; width: min(calc(100% + 24px), 640px); transform: translateX(-50%); }
-  .sh-cash-title { font-size: 28px; line-height: 34px; }
+  .sh-cash-title { font-size: 25px; line-height: 30px; }
   .sh-loc-grid { grid-template-columns: 1fr; }
   .sh-loc, .sh-loc--lg { grid-column: auto; height: 260px; }
   .sh-steps { grid-template-columns: 1fr; }
@@ -1288,18 +1288,18 @@
   .sh-map .sh-btn { left: 50%; transform: translateX(-50%); }
   .sh-disc { height: 560px; }
   .sh-disc-body { top: 80px; padding: 0 20px; }
-  .sh-disc-title { font-size: 32px; line-height: 38px; }
+  .sh-disc-title { font-size: 27px; line-height: 32px; }
   .sh-disc-ctas { flex-direction: column; align-items: center; gap: 12px; }
   .sh-trust { padding-top: 240px; }
   .sh-trust-yacht { width: 380px; height: auto; aspect-ratio: 589 / 397; }
-  .sh-trust-title { font-size: 30px; line-height: 38px; }
+  .sh-trust-title { font-size: 26px; line-height: 33px; }
   .sh-testi-rail { grid-auto-columns: 88%; }
   .sh-testi { grid-template-columns: 1fr; height: auto; gap: 24px; }
   .sh-testi-rule { display: none; }
   .sh-testi-stat .sh-btn { margin-top: 24px; }
   .sh-blog-rail { grid-auto-columns: 82%; }
   .sh-links-grid { grid-template-columns: repeat(2, 1fr); row-gap: 28px; }
-  .sh-nl-title { font-size: 26px; line-height: 32px; }
+  .sh-nl-title { font-size: 24px; line-height: 30px; }
   .sh-ft-top, .sh-ft-contact, .sh-ft-bottom { flex-direction: column; align-items: flex-start; }
   .sh-ft-top-left { flex-direction: column; align-items: flex-start; gap: 24px; }
   .sh-ft-nav { flex-wrap: wrap; gap: 16px 24px; }
@@ -1330,14 +1330,14 @@
   .sh-promos::-webkit-scrollbar, .sh-loc-grid::-webkit-scrollbar { display: none; }
   .sh-promos { grid-auto-columns: 84%; gap: 12px; margin: 24px 0 0; width: auto; }
   .sh-promo { scroll-snap-align: start; height: 220px; }
-  .sh-promo-title { top: 44px; font-size: 28px; line-height: 34px; left: 22px; }
+  .sh-promo-title { top: 44px; font-size: 25px; line-height: 30px; left: 22px; }
   .sh-promo .sh-btn { top: auto; bottom: 22px; left: 22px; }
   .sh-rail { grid-auto-columns: 72%; gap: 16px; }
-  .sh-tcard-title { margin-top: 16px; font-size: 19px; }
+  .sh-tcard-title { margin-top: 16px; font-size: 18px; }
   .sh-loc-grid { grid-auto-columns: 80%; gap: 12px; }
   .sh-loc, .sh-loc--lg { scroll-snap-align: start; height: 300px; }
-  .sh-loc--lg .sh-loc-name { font-size: 30px; }
-  .sh-loc--lg .sh-loc-region { font-size: 23px; }
+  .sh-loc--lg .sh-loc-name { font-size: 26px; }
+  .sh-loc--lg .sh-loc-region { font-size: 22px; }
   .sh-testi-rail { grid-auto-columns: 86%; gap: 12px; }
   .sh-blog-rail { grid-auto-columns: 82%; gap: 14px; }
 
@@ -1351,14 +1351,14 @@
   .sh-testi { padding: 22px; }
   .sh-testi-name { font-size: 19px; }
   .sh-testi-role { font-size: 15px; }
-  .sh-testi-quote { margin-top: 20px; font-size: 18px; line-height: 24px; }
+  .sh-testi-quote { margin-top: 20px; font-size: 15.5px; line-height: 21px; }
   .sh-testi-stat { margin-top: 4px; }
   .sh-testi-num-desc { margin-top: 12px; }
   .sh-blog-wrap { padding: 56px 0 calc(48px + var(--sh-radius-sect)); }
   .sh-post { height: auto; }
   .sh-post-img { height: 190px; }
   .sh-post-body { gap: 18px; padding: 22px; }
-  .sh-post-title { font-size: 20px; line-height: 26px; white-space: normal; }
+  .sh-post-title { font-size: 17.5px; line-height: 23px; white-space: normal; }
   .sh-pop-wrap { padding-top: 52px; }
   .sh-pop-head { margin-bottom: 28px; }
   .sh-pop-head .sh-toggle { overflow-x: auto; scrollbar-width: none; max-width: calc(100% + 24px); margin-right: -24px; border-radius: 999px 0 0 999px; }
@@ -1371,7 +1371,7 @@
   .sh-nl > img.sh-nl-mimg { display: block; }
   .sh-nl-card { position: relative; width: calc(100% - 24px); margin: 128px auto 0; padding: 26px 20px 22px; border-radius: 20px; background: #fff; box-shadow: 0 18px 40px -24px rgba(0, 40, 60, 0.4); }
   .sh-nl-badge { font-size: 12px; }
-  .sh-nl-title { margin-top: 14px; font-size: 25px; line-height: 31px; }
+  .sh-nl-title { margin-top: 14px; font-size: 24px; line-height: 30px; }
   .sh-nl-title br { display: none; }
   .sh-nl-desc { margin-top: 12px; font-size: 15px; line-height: 22px; }
   .sh-nl-form { margin-top: 20px; height: 54px; padding: 5px 5px 5px 18px; border-radius: 999px; }
@@ -1441,11 +1441,11 @@
   background: rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   font-family: var(--sh-sans); font-size: 14px; font-weight: 600; letter-spacing: -0.005em; color: #fff;
 }
-.sh-hc-title { margin-top: 22px; max-width: 680px; font-family: var(--sh-sans); font-size: 68px; line-height: 1; letter-spacing: -0.03em; color: #fff; text-shadow: 0 2px 24px rgba(5, 20, 45, 0.25); }
+.sh-hc-title { margin-top: 22px; max-width: 680px; font-family: var(--sh-sans); font-size: 52px; line-height: 1; letter-spacing: -0.03em; color: #fff; text-shadow: 0 2px 24px rgba(5, 20, 45, 0.25); }
 .sh-hc-title span { display: block; }
 .sh-hc-title .l1 { font-weight: 500; }
 .sh-hc-title .l2 { font-weight: 800; letter-spacing: -0.012em; }
-.sh-hc-lede { margin-top: 22px; max-width: 520px; text-wrap: balance; font-family: var(--sh-sans); font-size: 19px; line-height: 30px; font-weight: 500; letter-spacing: -0.015em; color: rgba(255, 255, 255, 0.92); }
+.sh-hc-lede { margin-top: 22px; max-width: 520px; text-wrap: balance; font-family: var(--sh-sans); font-size: 17px; line-height: 27px; font-weight: 500; letter-spacing: -0.015em; color: rgba(255, 255, 255, 0.92); }
 .sh-hero--c .sh-hb-search { max-width: 780px; margin-top: 34px; }
 .sh-hero--c .sh-hb-bar { box-shadow: 0 18px 40px -20px rgba(5, 20, 45, 0.55); }
 .sh-hc-places { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; transition: opacity 0.18s ease; }
@@ -1479,8 +1479,8 @@
 .sh-hc + .sh-promos { margin-top: 56px; }
 @media (max-width: 1199px) {
   .sh-hc { margin: 0 16px; padding: 76px 0 64px; }
-  .sh-hc-title { font-size: 58px; }
-  .sh-hc-lede { font-size: 18px; line-height: 28px; }
+  .sh-hc-title { font-size: 46px; }
+  .sh-hc-lede { font-size: 17px; line-height: 26px; }
   /* Dar ekranda bilet kartı popüler rotaların üstüne biniyordu. */
   .sh-hc-ticket { display: none; }
 }
@@ -1494,7 +1494,7 @@
   .sh-hc-media { border-radius: 24px; }
   .sh-hc-media img { object-position: 35% 50%; }
   .sh-hc-chip { height: 30px; padding: 0 12px; font-size: 13px; }
-  .sh-hc-title { margin-top: 16px; font-size: 40px; line-height: 1.04; }
+  .sh-hc-title { margin-top: 16px; font-size: 32px; line-height: 1.04; }
   .sh-hc-lede { margin-top: 14px; font-size: 16px; line-height: 24px; }
   .sh-hero--c .sh-hb-search { margin-top: 24px; }
   .sh-hc-places { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; margin-top: 18px; scrollbar-width: none; }
@@ -1566,7 +1566,7 @@
   /* üstte manzara açık kalır, yazıların olduğu alt yarı lacivertle koyulaşır */
   .sh-hc-media::after { background: linear-gradient(180deg, rgba(9, 27, 56, 0.2) 0%, rgba(9, 27, 56, 0.06) 20%, rgba(9, 27, 56, 0.4) 42%, rgba(9, 27, 56, 0.72) 70%, rgba(9, 27, 56, 0.84) 100%); }
   .sh-hc-copy { display: block; min-height: 0; padding: 0; }
-  .sh-hc-title { margin: 0 auto; font-size: 38px; line-height: 1.05; letter-spacing: -0.025em; }
+  .sh-hc-title { margin: 0 auto; font-size: 32px; line-height: 1.05; letter-spacing: -0.025em; }
   .sh-hc-lede { margin: 12px auto 0; max-width: 330px; font-size: 16px; line-height: 23px; }
   .sh-hero--c .sh-hb-search { margin-top: 22px; }
   /* sekmeler ve arama kartı: masaüstündekinin aynısı (karta yapışık bindirmeli sekmeler, beyaz kart,
@@ -1595,14 +1595,14 @@
   .sh-hc-places button { height: 38px; padding: 0 14px 0 12px; }
   .sh-hc + .sh-promos { margin-top: 28px; }
   .sh-promo { height: 200px; }
-  .sh-promo-title { top: 40px; font-size: 26px; line-height: 32px; }
+  .sh-promo-title { top: 40px; font-size: 24px; line-height: 30px; }
   /* çok dar telefonlarda (iPhone SE 1) başlık iki satırda kalsın, düğmeye binmesin */
-  @media (max-width: 374px) { .sh-promo-title { font-size: 23px; line-height: 29px; } }
+  @media (max-width: 374px) { .sh-promo-title { font-size: 22px; line-height: 28px; } }
   /* kampanya bandı: sabit metninin tarihi geçmiş; telefonda gösterilmez */
   .sh-home .sh-deal { display: none; }
 
   /* --- bölümler: başlık ölçüleri ve ritim --- */
-  .sh-h2 { font-size: 26px; line-height: 1.15; }
+  .sh-h2 { font-size: 24px; line-height: 1.15; }
   .sh-sub { margin-top: 6px; font-size: 15.5px; line-height: 1.45; }
   .sh-section-head { gap: 12px; margin-bottom: 20px; }
   .sh-link-arrow { gap: 8px; min-height: 44px; font-size: 15px; white-space: normal; }
@@ -1635,7 +1635,7 @@
   .sh-cash { padding: 26px 20px 28px; border-radius: 20px; }
   .sh-cash-yacht { display: none; }
   .sh-cash-brand .sh-logo { font-size: 26px; }
-  .sh-cash-title { margin-top: 18px; font-size: 25px; line-height: 31px; }
+  .sh-cash-title { margin-top: 18px; font-size: 24px; line-height: 30px; }
   .sh-cash-desc { margin-top: 12px; font-size: 14.5px; line-height: 21px; }
   .sh-cash .sh-btn { margin-top: 20px; }
 
@@ -1645,9 +1645,9 @@
   .sh-section-head .sh-toggle button { flex: 1; height: 44px; padding: 0 16px; font-size: 15px; }
   .sh-loc-grid { grid-auto-columns: 76%; gap: 12px; }
   .sh-loc, .sh-loc--lg { height: 280px; }
-  .sh-loc-name { font-size: 24px; }
+  .sh-loc-name { font-size: 23px; }
   .sh-loc-region { font-size: 17px; }
-  .sh-loc--lg .sh-loc-name { font-size: 26px; }
+  .sh-loc--lg .sh-loc-name { font-size: 24px; }
   .sh-loc--lg .sh-loc-region { font-size: 18px; }
   .sh-center { margin-top: 24px; }
 
@@ -1675,7 +1675,7 @@
   /* keşfet bandı + güven maddeleri */
   .sh-disc-wrap { padding: 40px 0 calc(40px + var(--sh-radius-sect)); }
   .sh-disc--trust .sh-disc-body { padding: 44px 20px 36px; }
-  .sh-disc-title { font-size: 28px; line-height: 34px; }
+  .sh-disc-title { font-size: 25px; line-height: 30px; }
   .sh-disc--trust .sh-disc-desc { margin-top: 14px; font-size: 15px; line-height: 22px; }
   .sh-disc--trust .sh-disc-ctas { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
   .sh-disc-ctas .sh-btn { height: 46px; }
@@ -1696,10 +1696,10 @@
   .sh-testi-avatar { width: 42px; height: 48px; }
   .sh-testi-name { font-size: 16.5px; }
   .sh-testi-role { margin-top: 1px; font-size: 14px; }
-  .sh-testi-quote { margin-top: 14px; padding-left: 18px; font-size: 16px; line-height: 22px; }
+  .sh-testi-quote { margin-top: 14px; padding-left: 18px; font-size: 15.5px; line-height: 21px; }
   .sh-testi-quote::before { top: -5px; font-size: 20px; }
   .sh-testi-stat { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; margin-top: 0; padding-top: 16px; }
-  .sh-testi-num { font-size: 28px; }
+  .sh-testi-num { font-size: 25px; }
   .sh-testi-num-desc { margin-top: 0; font-size: 13.5px; line-height: 18px; }
   .sh-testi-stat .sh-btn { grid-column: 1 / -1; margin-top: 14px; height: 44px; font-size: 15px; }
   .sh-dots { margin-top: 18px; }
@@ -1711,7 +1711,7 @@
   .sh-blog-rail { grid-auto-columns: 78%; padding: 4px 0 22px 4px; margin: -4px 0 -22px -4px; }
   .sh-post-img { height: 170px; }
   .sh-post-body { gap: 14px; padding: 18px; }
-  .sh-post-title { font-size: 18px; line-height: 24px; }
+  .sh-post-title { font-size: 17.5px; line-height: 23px; }
 
   /* popüler aramalar */
   .sh-pop-wrap { padding-top: 44px; }
@@ -1727,7 +1727,7 @@
   /* bülten */
   .sh-nl-wrap { padding: 36px 0 40px; }
   .sh-nl-card { margin-top: 120px; }
-  .sh-nl-title { font-size: 23px; line-height: 29px; }
+  .sh-nl-title { font-size: 22px; line-height: 28px; }
 
   /* altbilgi: sıkı ritim, 44px dokunma alanları */
   .sh-footer { padding: 44px 0 calc(28px + env(safe-area-inset-bottom, 0px)); }
@@ -1758,8 +1758,8 @@
 }
 @media (max-width: 380px) {
   .sh-nav-logo .sh-logo { font-size: 27px; }
-  .sh-hc-title { font-size: 33px; }
-  .sh-h2 { font-size: 24px; }
+  .sh-hc-title { font-size: 29px; }
+  .sh-h2 { font-size: 23px; }
   .sh-hb-tabs { --tab-px: 18px; }
   .sh-hb-tabs button { font-size: 14px; }
   .sh-hero--c .sh-hb-ico { display: none; }

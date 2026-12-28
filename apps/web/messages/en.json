@@ -148,10 +148,10 @@
   },
   "auth": {
     "errors": {
-      "credentials": "Wrong e-mail or password. If you have no account with this e-mail, go to the “Sign up” tab.",
+      "credentials": "Wrong e-mail or password. If you have no account with this e-mail, sign up below.",
       "code": "The code is wrong or has expired. Check the code or ask for a new one.",
       "waitMinute": "Wait a minute before asking for a new code.",
-      "registered": "There is already an account with this e-mail. Go to the “Sign in” tab.",
+      "registered": "There is already an account with this e-mail. Sign in below.",
       "weakPassword": "This password is not strong enough. Try a longer or different one.",
       "rateLimit": "Too many attempts. Please try again a little later.",
       "provider": "This sign-in method is not available right now.",
@@ -174,6 +174,7 @@
     },
     "resetSent": "We sent a password reset link to {email}. Click the link to set your new password.",
     "title": {
+      "email": "Sign in or sign up",
       "reset": "Reset your password",
       "code": "Verify your e-mail",
       "signin": "Sign in to your account",
@@ -182,20 +183,13 @@
     "lede": {
       "reset": "Let us send a reset link to your e-mail address.",
       "codeSent": "We sent a verification code to your address. Enter it to open your account.",
-      "code": "Enter the code from your e-mail to open your account.",
-      "signinPassword": "Enter your account password.",
-      "signupPassword": "Choose a password for your new account.",
-      "signin": "Already a member? Your bookings, messages and wishlist are waiting for you.",
-      "signup": "First time here? Membership is free and takes only a few steps."
+      "code": "Enter the code from your e-mail to open your account."
     },
     "checkEmail": "Check your e-mail",
     "ok": "OK",
-    "tabs": "Sign in or sign up",
     "signIn": "Sign in",
     "signUp": "Sign up",
     "back": "Back",
-    "providerSignIn": "Sign in with {provider}",
-    "providerSignUp": "Sign up with {provider}",
     "or": "or",
     "email": "Your e-mail address",
     "change": "Change",
@@ -215,13 +209,9 @@
     "verify": "Verify and open your account",
     "sendReset": "Send reset link",
     "terms": "By continuing, you accept the AhoyBoat Terms of Use and Privacy Policy.",
-    "bubble": "Ahoy! Is the sea your plan today?",
-    "perks": {
-      "cashback": "Up to 10% cashback",
-      "cashbackText": "To use on your next booking",
-      "captains": "Verified captains",
-      "captainsText": "Insured boats and 24/7 support"
-    }
+    "providerContinue": "Continue with {provider}",
+    "noAccount": "Don’t have an account?",
+    "haveAccount": "Already have an account?"
   },
   "assistant": {
     "home": {

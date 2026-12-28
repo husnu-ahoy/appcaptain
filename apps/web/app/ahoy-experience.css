@@ -19,7 +19,7 @@
 
 /* ---------- başlık (ortalı) ve altındaki bilgi satırları ---------- */
 .sh-xd-intro { padding-top: 10px; text-align: center; }
-.sh-xd-title { font-size: 27px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; color: var(--sh-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.sh-xd-title { font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; color: var(--sh-ink); text-wrap: balance; overflow-wrap: anywhere; }
 .sh-xd-lede { margin-top: 10px; font-size: 15px; line-height: 23px; color: #5E5E5E; text-wrap: pretty; }
 .sh-xd-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-top: 14px; padding: 0 10px; border-radius: 8px; background: #F4F4F4; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: #4A4A4A; }
 .sh-xd-facts { display: grid; gap: 14px; margin-top: 22px; padding-top: 22px; border-top: 1px solid #E4E4E4; }
@@ -101,7 +101,7 @@
 
 @media (max-width: 1199px) {
   .sh-xd-grid { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; }
-  .sh-xd-title { font-size: 25px; }
+  .sh-xd-title { font-size: 24px; }
 }
 
 /* ---------- yalnız telefonda / yalnız masaüstünde ---------- */
@@ -150,7 +150,7 @@
 
   /* başlık */
   .sh-xd-intro { padding-top: 26px; }
-  .sh-xd-title { font-size: 26px; line-height: 1.17; }
+  .sh-xd-title { font-size: 24px; line-height: 1.17; }
   .sh-xd-lede { margin-top: 12px; font-size: 15px; line-height: 21px; }
   .sh-xd-chip { height: 26px; padding: 0 8px; background: #F5F5F5; }
   .sh-xd-chip svg { display: none; }
@@ -199,7 +199,7 @@
 
   /* düzenleyen */
   .sh-xm-host { display: grid; justify-items: center; margin-top: 20px; padding: 28px 20px 26px; border: 1px solid #F0F0F0; border-radius: 28px; box-shadow: 0 6px 24px rgba(16, 24, 40, 0.1); text-align: center; }
-  .sh-xm-host b { margin-top: 14px; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+  .sh-xm-host b { margin-top: 14px; font-size: 23px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
   .sh-xm-host p { margin-top: 4px; font-size: 14px; line-height: 20px; color: #6A6A6A; }
   .sh-xm-ask { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; margin-top: 20px; border-radius: 12px; background: #F2F2F2; font-size: 15px; font-weight: 600; color: var(--sh-ink); }
   .sh-xm-ask-note { margin-top: 14px; font-size: 12.5px; line-height: 18px; color: #6A6A6A; text-align: center; }

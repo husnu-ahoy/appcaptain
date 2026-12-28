@@ -148,10 +148,10 @@
   },
   "auth": {
     "errors": {
-      "credentials": "E-posta veya şifre hatalı. Bu e-postayla hesabın yoksa “Kayıt ol” sekmesine geç.",
+      "credentials": "E-posta veya şifre hatalı. Bu e-postayla hesabın yoksa aşağıdan kayıt ol.",
       "code": "Kod hatalı ya da süresi dolmuş. Kodu kontrol et ya da yeni kod iste.",
       "waitMinute": "Yeni kod istemek için bir dakika bekle.",
-      "registered": "Bu e-postayla zaten bir hesap var. “Giriş yap” sekmesine geç.",
+      "registered": "Bu e-postayla zaten bir hesap var. Aşağıdan giriş yap.",
       "weakPassword": "Şifre yeterince güçlü değil. Daha uzun ya da farklı bir şifre dene.",
       "rateLimit": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.",
       "provider": "Bu giriş yöntemi şu an kullanılamıyor.",
@@ -174,6 +174,7 @@
     },
     "resetSent": "{email} adresine bir şifre sıfırlama bağlantısı gönderdik. Bağlantıya tıklayıp yeni şifreni belirleyebilirsin.",
     "title": {
+      "email": "Giriş yap veya kayıt ol",
       "reset": "Şifreni sıfırla",
       "code": "E-postanı doğrula",
       "signin": "Hesabına giriş yap",
@@ -182,20 +183,13 @@
     "lede": {
       "reset": "E-posta adresine bir sıfırlama bağlantısı gönderelim.",
       "codeSent": "Adresine bir doğrulama kodu gönderdik. Hesabını açmak için kodu yaz.",
-      "code": "Hesabını açmak için e-postana gelen kodu yaz.",
-      "signinPassword": "Hesabının şifresini yaz.",
-      "signupPassword": "Yeni hesabın için bir şifre belirle.",
-      "signin": "Zaten üyeysen rezervasyonların, mesajların ve istek listen seni bekliyor.",
-      "signup": "İlk kez mi geliyorsun? Üyelik ücretsiz, birkaç adımda tamam."
+      "code": "Hesabını açmak için e-postana gelen kodu yaz."
     },
     "checkEmail": "E-postanı kontrol et",
     "ok": "Tamam",
-    "tabs": "Giriş yap ya da kayıt ol",
     "signIn": "Giriş yap",
     "signUp": "Kayıt ol",
     "back": "Geri",
-    "providerSignIn": "{provider} ile giriş yap",
-    "providerSignUp": "{provider} ile kayıt ol",
     "or": "veya",
     "email": "E-posta adresin",
     "change": "Değiştir",
@@ -215,13 +209,9 @@
     "verify": "Doğrula ve hesabını aç",
     "sendReset": "Sıfırlama bağlantısı gönder",
     "terms": "Devam ederek AhoyBoat Kullanım Koşulları’nı ve Gizlilik Politikası’nı kabul etmiş olursun.",
-    "bubble": "Ahoy! Bugün planın deniz mi?",
-    "perks": {
-      "cashback": "%10’a varan cashback",
-      "cashbackText": "Sonraki rezervasyonunda kullanman için",
-      "captains": "Doğrulanmış kaptanlar",
-      "captainsText": "Sigortalı tekneler ve 7/24 destek"
-    }
+    "providerContinue": "{provider} ile devam et",
+    "noAccount": "Hesabın yok mu?",
+    "haveAccount": "Zaten hesabın var mı?"
   },
   "assistant": {
     "home": {

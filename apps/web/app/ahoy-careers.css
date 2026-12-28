@@ -5,12 +5,12 @@
    ========================================================================== */
 .sh-kr { padding-bottom: 88px; background: #fff; color: var(--sh-ink); font-family: var(--sh-sans); }
 .sh-kr-col { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
-.sh-kr h1 { font-size: 64px; line-height: 1.06; font-weight: 800; letter-spacing: -0.04em; color: var(--sh-ink); text-wrap: balance; }
-.sh-kr h2 { font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); }
+.sh-kr h1 { font-size: 44px; line-height: 1.06; font-weight: 800; letter-spacing: -0.04em; color: var(--sh-ink); text-wrap: balance; }
+.sh-kr h2 { font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); }
 
 /* ---- başlık alanı ---- */
 .sh-kr-hero { position: relative; width: min(1180px, calc(100% - 48px)); margin-inline: auto; padding: 150px 0 140px; text-align: center; }
-.sh-kr-hero p { max-width: 520px; margin: 18px auto 28px; font-size: 18px; line-height: 1.5; color: var(--sh-muted); }
+.sh-kr-hero p { max-width: 520px; margin: 18px auto 28px; font-size: 17px; line-height: 1.5; color: var(--sh-muted); }
 .sh-kr-tag { position: absolute; display: grid; place-items: center; height: 52px; padding: 0 24px; border-radius: 999px; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; animation: sh-kr-float 6s ease-in-out infinite alternate; }
 .sh-kr-tag--1 { top: 62px; left: 21%; rotate: -4deg; background: #00B4D8; color: #06283D; }
 .sh-kr-tag--2 { top: 48px; right: 24%; rotate: 3deg; background: var(--sh-navy); color: #fff; animation-delay: -2s; }
@@ -30,7 +30,7 @@
 .sh-kr-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .sh-kr-job { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; border: 1px solid #DDDDDD; border-radius: 20px; color: var(--sh-ink); text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 .sh-kr-job:hover { border-color: var(--sh-ink); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07); }
-.sh-kr-job-text b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
+.sh-kr-job-text b { display: block; font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
 .sh-kr-job-text > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 15.5px; color: var(--sh-muted); }
 .sh-kr-job-text i { width: 1px; height: 14px; margin: 0 6px; background: #CFCAC3; }
 .sh-kr-go { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--sh-navy); color: #fff; transition: translate 0.15s ease; }
@@ -47,10 +47,10 @@
 
 /* ---- ilan sayfası ---- */
 .sh-kr--job { padding-top: 56px; }
-.sh-kr--job h1 { margin-top: 20px; font-size: 52px; }
+.sh-kr--job h1 { margin-top: 20px; font-size: 38px; }
 .sh-kr-back { display: inline-flex; align-items: center; gap: 8px; color: var(--sh-navy); font-size: 15px; font-weight: 700; text-decoration: none; }
 .sh-kr-back:hover { text-decoration: underline; }
-.sh-kr-intro { max-width: 620px; margin-top: 16px; font-size: 19px; line-height: 1.5; color: var(--sh-muted); }
+.sh-kr-intro { max-width: 620px; margin-top: 16px; font-size: 17px; line-height: 1.5; color: var(--sh-muted); }
 .sh-kr-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; margin-top: 48px; }
 .sh-kr-body h2 { font-size: 22px; }
 .sh-kr-body h2 + * { margin-top: 12px; }
@@ -72,10 +72,10 @@
 @media (max-width: 860px) {
   .sh-kr { padding-bottom: 56px; }
   .sh-kr-col { width: calc(100% - 40px); }
-  .sh-kr h1 { font-size: 40px; }
-  .sh-kr h2 { font-size: 24px; }
+  .sh-kr h1 { font-size: 31px; }
+  .sh-kr h2 { font-size: 23px; }
   .sh-kr-hero { width: calc(100% - 40px); padding: 112px 0 128px; }
-  .sh-kr-hero p { margin: 14px auto 22px; font-size: 16.5px; }
+  .sh-kr-hero p { margin: 14px auto 22px; font-size: 16px; }
   .sh-kr-tag { height: 40px; padding: 0 17px; font-size: 15.5px; }
   .sh-kr-tag--1 { top: 34px; left: 4%; }
   .sh-kr-tag--2 { top: 52px; right: 4%; }
@@ -84,13 +84,13 @@
   .sh-kr-tag--5, .sh-kr-tag--6 { display: none; }
   .sh-kr-open { padding-bottom: 44px; scroll-margin-top: 84px; }
   .sh-kr-job { gap: 14px; padding: 18px; }
-  .sh-kr-job-text b { font-size: 18px; }
+  .sh-kr-job-text b { font-size: 17px; }
   .sh-kr-job-text > span { font-size: 14.5px; }
   .sh-kr-go { width: 40px; height: 40px; }
   .sh-kr-any { flex-direction: column; gap: 16px; padding: 26px 22px; text-align: center; }
   .sh-kr--job { padding-top: 28px; }
-  .sh-kr--job h1 { margin-top: 14px; font-size: 34px; }
-  .sh-kr-intro { font-size: 17px; }
+  .sh-kr--job h1 { margin-top: 14px; font-size: 28px; }
+  .sh-kr-intro { font-size: 16px; }
   .sh-kr-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; margin-top: 28px; }
   .sh-kr-card { position: static; order: -1; padding: 22px; }
   .sh-kr-body :is(li, p) { font-size: 16px; }
