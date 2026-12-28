@@ -133,6 +133,21 @@ export interface CreateBookingInput {
   offerCounts?: Record<string, number>;
 }
 
+/** What the website sends: `emailProof` shows that a guest without an account reads the address. */
+export interface SendBookingInput extends CreateBookingInput {
+  emailProof?: string | null;
+}
+
+/** A code is on its way to the guest's address; the ticket goes back with it. */
+export interface BookingEmailCodeDTO {
+  ticket: string;
+  validMinutes: number;
+}
+
+export interface BookingEmailProofDTO {
+  proof: string;
+}
+
 export interface BookingListQuery {
   status?: BookingStatus;
   page?: number;

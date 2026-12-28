@@ -5,6 +5,7 @@ import {
   INCLUDED_FEE_FIELD_GROUPS,
   isIstanbulBoat,
   isReadyIstanbulOffer,
+  SERVICE_FEE_OFFER_ID,
   istanbulBookableOffers,
   readIncludedFeePair,
   readIstanbulProfile,
@@ -114,7 +115,7 @@ const rulesOf = (boat: SerializedBoatDTO) => (boat.structuredRules ?? {}) as Rec
 function ownOfferTexts(boat: SerializedBoatDTO): string[] {
   if (!isIstanbulBoat(boat.structuredRules)) return [];
   return istanbulBookableOffers(readIstanbulProfile(boat.structuredRules))
-    .filter((o) => !isReadyIstanbulOffer(o.name))
+    .filter((o) => o.id !== SERVICE_FEE_OFFER_ID && !isReadyIstanbulOffer(o.name))
     .flatMap((o) => [o.name, o.description]);
 }
 

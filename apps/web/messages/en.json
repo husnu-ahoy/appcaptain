@@ -977,6 +977,7 @@
       "guestFavorite": "Guest favourite"
     },
     "offerNames": {
+      "servis-ucreti": "Service fee",
       "klasik-yemek-menu": "Classic meal menu",
       "luks-balik-menu": "Premium fish menu",
       "luks-iftar-menu": "Premium iftar menu",
@@ -1326,8 +1327,7 @@
       "paidPrice": "Extra charge · {price}",
       "other": "Additional services",
       "showAll": "{count, plural, one {Show # service} other {Show all # services}}",
-      "search": "Search services",
-      "feeAsk": "Ask the captain for the amount"
+      "search": "Search services"
     },
     "extraUnits": {
       "PER_BOOKING": "per booking",
@@ -1452,9 +1452,7 @@
       "tabs": "Listing sections",
       "chooseForTotal": "Choose dates to see the total",
       "chooseDate": "Choose dates",
-      "continue": "Continue",
-      "feePerson": "A service fee of {fee} per person is added to the total.",
-      "feeBooking": "A service fee of {fee} is added to the total."
+      "continue": "Continue"
     },
     "message": {
       "prompts": {
@@ -1628,8 +1626,8 @@
         "feeYes": "There is a service fee on this boat; you can ask the captain for the amount.",
         "feeNo": "There is no service fee on this boat.",
         "offers": "Menus, packages and additional services are charged separately; the ones you choose are added to the total in your booking summary.",
-        "feePerson": "A service fee of {price} per person applies on this boat; it is included in the total you see.",
-        "feeBooking": "A service fee of {price} per booking applies on this boat; it is included in the total you see."
+        "feePerson": "The service fee is {price} per person; you can add it from the extras when you book.",
+        "feeBooking": "The service fee is {price} per booking; you can add it from the extras when you book."
       },
       "payment": {
         "q": "How and when do I pay?",
@@ -1781,7 +1779,9 @@
       "openRequests": "You already have pending requests. You can send a new one after the captain replies.",
       "capacity": "The number of guests is above this boat’s capacity.",
       "rentalType": "This boat does not offer the rental type you chose.",
-      "rateLimit": "Too many attempts. Please try again a little later."
+      "rateLimit": "Too many attempts. Please try again a little later.",
+      "mail": "We could not send the confirmation code just now. Please try again in a moment.",
+      "emailCode": "Your e-mail needs to be confirmed again. Send the request once more and we will e-mail you a new code."
     },
     "summary": {
       "title": "Booking summary",
@@ -1798,12 +1798,10 @@
       "total": "Total ({currency})",
       "totalRich": "Total <u>{currency}</u>",
       "today": "Due today",
-      "serviceFee": "Service fee",
       "afterApproval": "After the captain’s approval ({percent}% deposit)",
       "onBoard": "To the captain on board",
       "rest": "Remaining amount",
-      "note": "If the captain sets a different price, your booking is confirmed only if you accept it.",
-      "feeAsk": "Ask the captain for the amount"
+      "note": "If the captain sets a different price, your booking is confirmed only if you accept it."
     },
     "extras": {
       "intro": "You can add a menu, a package or an extra service to your tour.",
@@ -1836,7 +1834,8 @@
       "messageHint": "Share what the captain should know about your trip and route.",
       "message": "Your message to the captain",
       "messagePlaceholder": "Hello {name}! My preferred route, a celebration or special requests…",
-      "phoneHint": "We ask for your phone number so the captain can reach you on the day of the tour."
+      "phoneHint": "We ask for your phone number so the captain can reach you on the day of the tour.",
+      "codeHint": "We will also e-mail you a confirmation code to enter when you send the request."
     },
     "pay": {
       "when": "When will you pay?",
@@ -1890,6 +1889,24 @@
       "sailText": "Meet your captain at the marina at check-in time.",
       "toBoats": "Browse other boats",
       "track": "Follow my request"
+    },
+    "verify": {
+      "title": "Confirm your e-mail",
+      "text": "We sent a 6-digit code to <b>{email}</b>. Your request goes to the captain once you enter it.",
+      "label": "Confirmation code",
+      "checking": "Checking the code…",
+      "sending": "Sending your request…",
+      "resend": "Send a new code",
+      "resendWait": "Send a new code ({seconds} s)",
+      "changeEmail": "Change my e-mail",
+      "hint": "No code yet? Check your spam folder.",
+      "errors": {
+        "wrong": "That code is not right. Check it and try again.",
+        "expired": "This code has expired. Ask for a new one.",
+        "locked": "Too many wrong tries. Ask for a new code.",
+        "rateLimit": "Too many tries. Please try again in a little while.",
+        "network": "Connection error. Please try again."
+      }
     }
   },
   "offers": {
@@ -2128,8 +2145,7 @@
         "paid": "We let the captain know straight away. Your refund follows the cancellation policy on the listing; our team will contact you.",
         "yes": "Yes, cancel",
         "no": "Keep it"
-      },
-      "serviceFee": "Service fee"
+      }
     },
     "people": "{count, plural, one {# person} other {# people}}"
   },

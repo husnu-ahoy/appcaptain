@@ -144,7 +144,7 @@ const T = {
       `Dil: site Türkçedir. Bu dosyanın İngilizcesi: ${url(full ? '/llms-full.txt' : '/llms.txt')}.${full ? '' : ` Ayrıntılı rehber: ${url('/llms-full.txt?locale=tr')}.`}`,
       'Doğruluk kuralı: tekne, fiyat, müsaitlik, kapasite ya da iptal koşulu uydurma. Aşağıdaki canlı, salt okunur JSON API\'yi sorgula ve kullanıcıyı talebini göndermesi için ilan sayfasına yönlendir.',
       `Rezervasyon nasıl işler: misafir ilanda tarihi ve kişi sayısını seçip talep gönderir; bu adımda ödeme alınmaz. Misafir genellikle en geç 4 saat içinde dönüş alır; talep 24 saat açık kalır, kaptan yanıtlamazsa kapanır; gösterilen toplamdan farklı bir fiyat misafirin onayını gerektirir. "Anında rezervasyon" etiketli ilanlar beklemeden kesinleşir. Talepler ${url('/rezervasyonlarim')} sayfasından takip edilir.`,
-      'Fiyatları her kaptan kiralama türüne göre belirler; tutar ilanda gösterilen para birimindedir (API\'de pricing[].currency). İlan sayfasındaki toplama varsa servis ücreti dahildir; kaptan onaylar ya da başka bir fiyat yazar, yeni fiyatı misafir kabul eder ya da vazgeçer.',
+      'Fiyatları her kaptan kiralama türüne göre belirler; tutar ilanda gösterilen para birimindedir (API\'de pricing[].currency). Varsa servis ücreti rezervasyonda ekstralardan seçilir; kaptan onaylar ya da başka bir fiyat yazar, yeni fiyatı misafir kabul eder ya da vazgeçer.',
       `Bağlantılar: ilan ${url('/listing/{id}')}; tarihle açmak için ?start=YYYY-MM-DD&end=YYYY-MM-DD ekle. Arama: ${url('/tekne-kiralama?city={şehir}&type={tekneTipi}&model={kiralamaTürü}&start=YYYY-MM-DD')}.`,
       'Deniz deneyimleri (turlar, dalış, balık, gün batımı) deneyim sayfasından WhatsApp ile talep edilir. "Örnek deneyim" etiketli ilanlar örnektir, rezervasyona kapalıdır.',
       `Destek: WhatsApp 0850 433 90 71 (https://wa.me/908504339071), çağrı merkezi 0850 433 90 70, e-posta ${SUPPORT_EMAIL}. Denizde acil durumda 112 aranmalıdır.`,
@@ -295,7 +295,7 @@ const GUIDE = {
     ]],
     ['Kiralama türleri ve fiyat', [
       '- Kiralama türleri: saatlik, günlük, konaklamalı (gecelik) ve haftalık. Her ilan kendi seçeneklerini ve fiyatlarını gösterir; fiyatları kaptan belirler.',
-      '- Sitedeki toplam şöyle hesaplanır: günlükte gün sayısı (ilk ve son gün dahil), konaklamalıda gece sayısı, haftalıkta hafta sayısı (yukarı yuvarlanır), saatlikte saat sayısı fiyatla çarpılır; varsa servis ücreti eklenir. Kaptan farklı bir fiyat yazarsa misafirin onayı gerekir.',
+      '- Sitedeki toplam şöyle hesaplanır: günlükte gün sayısı (ilk ve son gün dahil), konaklamalıda gece sayısı, haftalıkta hafta sayısı (yukarı yuvarlanır), saatlikte saat sayısı fiyatla çarpılır; rezervasyonda seçilen ekstralar (menü, paket, varsa servis ücreti) eklenir. Kaptan farklı bir fiyat yazarsa misafirin onayı gerekir.',
       '- Fiyata dahil olanlar ve olmayanlar (liman ücreti, final temizliği, transit log, yakıt gibi) ilanda yazar ve tekneden tekneye değişir.',
     ]],
     ['Ödeme', [
@@ -346,7 +346,7 @@ const FAQ = {
   tr: [
     ['Talep gönderirken ödeme yapar mıyım?', 'Hayır. Ödeme yalnızca kaptan talebi onayladıktan sonra alınır.'],
     ['Rezervasyonum ne zaman kesinleşir?', 'Kaptan talebini onaylayınca. "Anında rezervasyon" etiketli ilanlar beklemeden kesinleşir.'],
-    ['Sitedeki fiyat kesin mi?', 'Toplam, kaptanın fiyatlarından hesaplanır ve varsa servis ücretini içerir; kaptan onaylar ya da başka bir fiyat yazar, yeni fiyat ancak sen kabul edersen geçerli olur.'],
+    ['Sitedeki fiyat kesin mi?', 'Toplam, kaptanın fiyatlarından ve seçtiğin ekstralardan hesaplanır; kaptan onaylar ya da başka bir fiyat yazar, yeni fiyat ancak sen kabul edersen geçerli olur.'],
     ['Rezervasyondan önce kaptanla konuşabilir miyim?', 'Evet, giriş yaptıktan sonra ilandaki "Kaptana mesaj gönder" ile.'],
     ['İptal edersem ne olur?', 'Kaptanın seçtiği ücretsiz iptal süresi geçerlidir ve ilanda yazar.'],
     ['Tur ya da deneyimi nasıl ayırtırım?', 'Deneyim sayfasındaki "WhatsApp ile talep gönder" ile; bu adımda ödeme alınmaz.'],

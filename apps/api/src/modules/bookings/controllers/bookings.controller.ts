@@ -3,8 +3,10 @@ import {
   BookingStatus,
   type BookingListQuery,
   type CaptainBookingListResponse,
-  type CreateBookingInput,
+  type SendBookingInput,
   approveBookingSchema,
+  bookingEmailCodeSchema,
+  bookingEmailVerifySchema,
   bookingForCaptain,
   bookingReviewSchema,
   createBookingSchema,
@@ -18,6 +20,7 @@ import { assertTurnstile } from "../../../lib/turnstile.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import { assertCalendarVisible } from "../../booking-calendar/authorization.js";
 import * as service from "../services/booking.service.js";
+import { assertGuestEmail, sendBookingEmailCode, verifyBookingEmailCode } from "../services/guest-email.service.js";
 import { sweepDueBookings } from "../services/lifecycle.service.js";
 import { addReview, bookingOfLink, trackingView } from "../services/tracking.service.js";
 
@@ -65,10 +68,26 @@ function listQuery(req: FastifyRequest): BookingListQuery {
 
 /** Public endpoints — no authentication required (guest booking requests). */
 export async function publicBookingRoutes(app: FastifyInstance) {
+  /** Step 1 for a guest without an account: a code to the address they typed. */
+  app.post("/bookings/email-code", async (req, reply) => {
+    // Sends an e-mail to any address: scripts stay out.
+    await assertTurnstile(req, "booking");
+    const { email } = parseDetailed(bookingEmailCodeSchema, req.body);
+    return reply.code(202).send(await withRetryAfter(reply, sendBookingEmailCode(email, req.ip)));
+  });
+
+  /** Step 2: the right code becomes a proof the browser sends with the booking. */
+  app.post("/bookings/email-code/verify", async (req, reply) => {
+    const { ticket, code } = parseDetailed(bookingEmailVerifySchema, req.body);
+    reply.header("cache-control", "no-store");
+    return withRetryAfter(reply, verifyBookingEmailCode(ticket, code, req.ip));
+  });
+
   app.post("/bookings", async (req, reply) => {
     // Anonymous, and every PENDING request blocks the boat's calendar: the prime target for scripts.
     await assertTurnstile(req, "booking");
-    const body = parseDetailed(createBookingSchema, req.body) as CreateBookingInput;
+    const { emailProof, ...body } = parseDetailed(createBookingSchema, req.body) as SendBookingInput;
+    assertGuestEmail(body.guestEmail, { accountEmail: (await app.readCustomer(req))?.email, proof: emailProof });
     // Before anything is written: per address, then per guest e-mail.
     await withRetryAfter(reply, bookingIpLimiter.assert(req.ip, TOO_MANY_BOOKINGS));
     await withRetryAfter(reply, bookingEmailLimiter.assert(body.guestEmail.toLowerCase(), TOO_MANY_BOOKINGS));

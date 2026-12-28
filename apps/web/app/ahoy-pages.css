@@ -550,6 +550,13 @@ body:has(.sh-co:not(.is-done)) .sh-nav.sh-nav--home:not(.sh-nav--compact):not(.s
 .sh-co-people .sh-stepper b { display: inline-block; min-width: 52px; font-size: 14.5px; font-weight: 600; }
 .sh-co-people:last-child { margin-bottom: 14px; }
 .sh-co-extras .sh-co-fine { margin: 10px 0 0; }
+/* e-posta kodu penceresi */
+.sh-co-code { max-width: 440px; }
+.sh-co-code .sh-modal-body > p:not(.sh-co-fine):not(.sh-co-err) { font-size: 15px; line-height: 22px; color: var(--sh-ink); overflow-wrap: anywhere; }
+.sh-co-code .sh-auth-code { margin: 16px 0 12px; text-align: center; }
+.sh-co-code-busy { display: flex; align-items: center; gap: 8px; }
+.sh-co-code-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 12px 0; }
+.sh-co-code-links button:disabled { opacity: 0.55; cursor: default; }
 .sh-co-more { padding: 0 16px 14px 50px; font-size: 14px; line-height: 20px; color: var(--co-muted); }
 .sh-co-more summary { width: fit-content; cursor: pointer; font-weight: 600; color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .sh-co-more summary::-webkit-details-marker { display: none; }

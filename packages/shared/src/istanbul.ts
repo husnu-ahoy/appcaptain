@@ -559,16 +559,11 @@ export interface IstanbulServiceFee {
   unit: IstanbulServiceFeeUnit;
 }
 
-/** Servis ücreti; null = kaptan belirtmedi. İlanın kartında ve rezervasyonda toplama eklenir (serviceFeeCost). */
+/** Servis ücreti; null = kaptan belirtmedi. Misafir rezervasyonda ekstralardan ekler (istanbulBookableOffers). */
 export function istanbulServiceFee(rules: RulesLike): IstanbulServiceFee | null {
   const fee = isIstanbulBoat(rules) ? readIstanbulProfile(rules).pricing?.serviceFee : undefined;
   if (!fee) return null;
   return { charged: fee.charged, amount: fee.charged ? (fee.amount ?? null) : null, unit: fee.unit ?? "booking" };
-}
-
-/** Bu turun servis ücreti; ücret yoksa ya da kaptan tutarını yazmamışsa 0. */
-export function serviceFeeCost(fee: IstanbulServiceFee | null | undefined, guests: number): number {
-  return !fee?.charged || !fee.amount ? 0 : fee.unit === "person" ? fee.amount * guests : fee.amount;
 }
 
 /** "₺250 kişi başı"; tutar yoksa null. */
@@ -635,9 +630,21 @@ export function isIstanbulPaymentAnswered(rules: RulesLike): boolean {
   );
 }
 
-/** Misafirin rezervasyonda seçebileceği menü, paket ve ekstralar, ekrandaki sırayla. */
+/** Servis ücretinin ekstralar arasındaki kimliği; kaptanın kendi eklediği kayıtlardan değildir. */
+export const SERVICE_FEE_OFFER_ID = "servis-ucreti";
+
+/**
+ * Misafirin rezervasyonda seçebileceği menü, paket ve ekstralar, ekrandaki sırayla.
+ * Kaptan servis ücretinin tutarını yazdıysa o da ekstraların başındadır.
+ */
 export function istanbulBookableOffers(profile: IstanbulProfile): Array<IstanbulOffer & { kind: IstanbulOfferKind }> {
-  return ISTANBUL_OFFER_KINDS.flatMap((kind) => (profile[kind] ?? []).map((o) => ({ ...o, kind })));
+  const fee = profile.pricing?.serviceFee;
+  return ISTANBUL_OFFER_KINDS.flatMap((kind) => [
+    ...(kind === "extras" && fee?.charged && fee.amount
+      ? [{ id: SERVICE_FEE_OFFER_ID, name: "Servis ücreti", description: "", price: fee.amount, unit: fee.unit ?? ("booking" as const), kind }]
+      : []),
+    ...(profile[kind] ?? []).map((o) => ({ ...o, kind })),
+  ]);
 }
 
 export const ISTANBUL_OFFER_KIND_LABELS: Record<IstanbulOfferKind, string> = {

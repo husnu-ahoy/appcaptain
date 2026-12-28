@@ -18,12 +18,10 @@ import {
   istanbulBookableOffers,
   isIstanbulBoat,
   isSampleListing,
-  istanbulServiceFee,
   offerCost,
   offerPeople,
   readIstanbulProfile,
   rentalTypeOfModel,
-  serviceFeeCost,
   tourDayOf,
   tourEnds,
   tourHours,
@@ -178,10 +176,8 @@ export function estimateFor(
   const hours = rental.unit === "hour" ? rental.count : 1;
   const picked = profile ? istanbulBookableOffers(profile).filter((o) => input.offerIds?.includes(o.id)) : [];
   const cents = (n: number) => Math.round(n * 100) / 100;
-  const serviceFee = serviceFeeCost(istanbulServiceFee(boat.structuredRules), input.guestCount);
   const lines = [
     { label: `Tekne kirası, ${rental.count.toLocaleString("tr-TR")} ${UNIT_LABEL[rental.unit]}`, amount: cents(rental.total) },
-    ...(serviceFee > 0 ? [{ label: "Servis ücreti", amount: cents(serviceFee) }] : []),
     ...picked.map((o) => {
       const people = offerPeople(o, input.guestCount, input.offerCounts);
       return { label: o.unit === "person" ? `${o.name}, ${people} kişi` : o.name, amount: cents(offerCost(o, people, hours)) };

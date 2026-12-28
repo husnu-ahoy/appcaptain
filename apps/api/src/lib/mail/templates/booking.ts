@@ -97,6 +97,24 @@ const LINK_NOTE = "Bu bağlantı rezervasyonuna özeldir ve giriş yapmadan aç�
 const GUEST_FOOTER = "Bu e-postayı AhoyBoat'taki rezervasyon talebinle ilgili olduğu için aldın.";
 const CAPTAIN_FOOTER = "Bu e-postayı AhoyBoat'taki teknenle ilgili bir rezervasyon için aldın.";
 
+/** A guest without an account is about to send a request. The code is not in the subject: lock screens show subjects. */
+export function bookingEmailCode(opts: { code: string; validMinutes: number }): RenderedEmail {
+  return renderEmail({
+    subject: "Rezervasyon doğrulama kodun – AhoyBoat",
+    preheader: "Talebini kaptana göndermek için kodun içeride.",
+    heading: "E-posta adresini doğrula",
+    greeting: "Merhaba,",
+    paragraphs: ["Rezervasyon talebini kaptana göndermek için bu kodu açık olan rezervasyon sayfasına yaz."],
+    code: opts.code,
+    notes: [
+      `Kod ${opts.validMinutes} dakika geçerli.`,
+      "Bu kodu kimseyle paylaşma. AhoyBoat ekibi senden kodunu istemez.",
+      "Bu isteği sen yapmadıysan e-postayı yok say; kod girilmeden talep gönderilmez.",
+    ],
+    footer: "Bu e-postayı, bu adresle AhoyBoat'ta rezervasyon talebi gönderilmek istendiği için aldın.",
+  });
+}
+
 export function guestRequestReceived(b: BookingMailData): RenderedEmail {
   return renderEmail({
     subject: `Talebin alındı: ${b.boatTitle}`,

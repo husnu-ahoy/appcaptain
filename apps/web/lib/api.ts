@@ -1,7 +1,9 @@
 import type {
   BookingDTO,
   BookingTrackingDTO,
-  CreateBookingInput,
+  BookingEmailCodeDTO,
+  BookingEmailProofDTO,
+  SendBookingInput,
   ExperienceDTO,
   ConversationReportReason,
   GuestConversationDTO,
@@ -302,21 +304,42 @@ export class ApiError extends Error {
   }
 }
 
-export async function submitBooking(
-  input: CreateBookingInput,
-  turnstileToken?: string | null
-): Promise<{ trackingPath: string }> {
-  const res = await fetch(`${BASE}/bookings`, {
+async function postBooking<T>(path: string, body: object, headers: Record<string, string> = {}): Promise<T> {
+  const res = await fetch(`${BASE}/bookings${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(turnstileToken ? { ...input, turnstileToken } : input),
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     const err = (await res.json().catch(() => ({}))) as { message?: string; code?: string };
     throw new ApiError(err.message ?? "", res.status, err.code ?? null);
   }
-  const data = await res.json();
-  return { trackingPath: data.booking.trackingPath };
+  return res.json();
+}
+
+/** Hesabı olmayan misafirin adresine 6 haneli kod gönderir; dönen metin kodla birlikte geri verilir. */
+export async function sendBookingEmailCode(email: string, turnstileToken?: string | null): Promise<string> {
+  const data = await postBooking<BookingEmailCodeDTO>("/email-code", turnstileToken ? { email, turnstileToken } : { email });
+  return data.ticket;
+}
+
+/** Doğru kod, talebe eklenecek kanıta dönüşür. */
+export async function verifyBookingEmail(ticket: string, code: string): Promise<string> {
+  return (await postBooking<BookingEmailProofDTO>("/email-code/verify", { ticket, code })).proof;
+}
+
+export async function submitBooking(
+  input: SendBookingInput,
+  turnstileToken?: string | null
+): Promise<{ trackingPath: string }> {
+  // Giriş yapmış müşteriden kod istenmez: API adresi oturumdan tanır.
+  const { data } = await supabase.auth.getSession();
+  const { booking } = await postBooking<{ booking: { trackingPath: string } }>(
+    "",
+    turnstileToken ? { ...input, turnstileToken } : input,
+    data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}
+  );
+  return { trackingPath: booking.trackingPath };
 }
 
 /** E-postadaki bağlantıyla açılan tek rezervasyon; giriş gerekmez. `step` verilmezse yalnız okunur. */

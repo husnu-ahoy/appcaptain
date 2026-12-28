@@ -331,9 +331,8 @@ function Details({ b }: { b: BookingTrackingDTO }) {
   const { t, locale, days, hours, money } = useTexts(b)
   const boatT = useTranslations('boat')
   const agreed = b.totalPrice != null && b.status !== 'PENDING'
-  /** Dökümü API Türkçe yazar: "Tavuk Izgara Menü, 4 kişi", "Servis ücreti". */
+  /** Dökümü API Türkçe yazar: "Tavuk Izgara Menü, 4 kişi", "Kemancı". */
   const lineLabel = (label: string) => {
-    if (label === 'Servis ücreti') return t('track.serviceFee')
     const [, name, people] = label.match(/^(.+), (\d+) kişi$/) ?? []
     return name && people ? `${offerName(name, boatT, locale)} · ${t('people', { count: people })}` : offerName(label, boatT, locale)
   }

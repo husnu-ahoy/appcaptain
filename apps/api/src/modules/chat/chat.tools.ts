@@ -577,7 +577,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
     ...(hourPrices.length > 0
       ? { total_price_by_duration: hourPrices.map((p) => `${p.hours} saat: ${money(p.price, "TRY")}`) }
       : {}),
-    ...(serviceFee === null ? {} : { service_fee: serviceFee.charged ? `${istanbulServiceFeeText(serviceFee) ?? "var"}, ilandaki ve rezervasyondaki toplama eklenir` : "yok" }),
+    ...(serviceFee === null ? {} : { service_fee: serviceFee.charged ? `${istanbulServiceFeeText(serviceFee) ?? "var"}, misafir isterse rezervasyonda ekstralardan ekler` : "yok" }),
     cancellation_policy: cancellation && cancellationSentence(cancellation),
     payment: deposit ? DEPOSIT_TR[deposit] ?? deposit : "talep onaylandıktan sonra",
     check_in_out: {

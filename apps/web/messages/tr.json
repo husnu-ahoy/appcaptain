@@ -977,6 +977,7 @@
       "guestFavorite": "Misafirlerin favorisi"
     },
     "offerNames": {
+      "servis-ucreti": "Servis ücreti",
       "klasik-yemek-menu": "Klasik Yemek Menü",
       "luks-balik-menu": "Lüks Balık Menü",
       "luks-iftar-menu": "Lüks İftar Menü",
@@ -1326,8 +1327,7 @@
       "paidPrice": "Ücretli · {price}",
       "other": "Ek hizmetler",
       "showAll": "{count} hizmetin tümünü göster",
-      "search": "Hizmetlerde ara",
-      "feeAsk": "Tutarını kaptana sor"
+      "search": "Hizmetlerde ara"
     },
     "extraUnits": {
       "PER_BOOKING": "rezervasyon başı",
@@ -1452,9 +1452,7 @@
       "tabs": "İlan bölümleri",
       "chooseForTotal": "Toplam fiyat için tarih seç",
       "chooseDate": "Tarih seç",
-      "continue": "Devam et",
-      "feePerson": "Kişi başı {fee} servis ücreti toplama eklenir.",
-      "feeBooking": "{fee} servis ücreti toplama eklenir."
+      "continue": "Devam et"
     },
     "message": {
       "prompts": {
@@ -1628,8 +1626,8 @@
         "feeYes": "Bu teknede servis ücreti alınır; tutarını kaptana sorabilirsin.",
         "feeNo": "Bu teknede servis ücreti alınmaz.",
         "offers": "Menüler, paketler ve ek hizmetler ayrıca ücretlendirilir; seçtiklerin rezervasyon özetinde toplam tutara eklenir.",
-        "feePerson": "Bu teknede kişi başı {price} servis ücreti alınır; gördüğün toplama dahildir.",
-        "feeBooking": "Bu teknede rezervasyon başı {price} servis ücreti alınır; gördüğün toplama dahildir."
+        "feePerson": "Servis ücreti kişi başı {price}; istersen rezervasyonda ekstralardan ekleyebilirsin.",
+        "feeBooking": "Servis ücreti rezervasyon başı {price}; istersen rezervasyonda ekstralardan ekleyebilirsin."
       },
       "payment": {
         "q": "Ödemeyi nasıl ve ne zaman yapıyorum?",
@@ -1781,7 +1779,9 @@
       "openRequests": "Bekleyen taleplerin var. Kaptan yanıtlayana kadar yeni talep gönderemezsin.",
       "capacity": "Misafir sayısı bu teknenin kapasitesini aşıyor.",
       "rentalType": "Bu tekne seçtiğin kiralama türünü sunmuyor.",
-      "rateLimit": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene."
+      "rateLimit": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.",
+      "mail": "Doğrulama kodu şu an gönderilemedi. Biraz sonra tekrar dene.",
+      "emailCode": "E-postanı yeniden doğrulaman gerekiyor. Talebi tekrar gönder, sana yeni bir kod yollayalım."
     },
     "summary": {
       "title": "Rezervasyon özeti",
@@ -1798,12 +1798,10 @@
       "total": "Toplam ({currency})",
       "totalRich": "Toplam <u>{currency}</u>",
       "today": "Bugün ödenecek",
-      "serviceFee": "Servis ücreti",
       "afterApproval": "Kaptan onayından sonra (%{percent} ön ödeme)",
       "onBoard": "Teknede kaptana",
       "rest": "Kalan tutar",
-      "note": "Kaptan farklı bir fiyat yazarsa rezervasyon ancak sen kabul edersen kesinleşir.",
-      "feeAsk": "Tutarını kaptana sor"
+      "note": "Kaptan farklı bir fiyat yazarsa rezervasyon ancak sen kabul edersen kesinleşir."
     },
     "extras": {
       "intro": "İstersen turuna menü, paket ya da ekstra hizmet ekle.",
@@ -1836,7 +1834,8 @@
       "messageHint": "Kaptanın teknesi ve rotan hakkında bilmesi gerekenleri paylaş.",
       "message": "Kaptana mesajın",
       "messagePlaceholder": "Merhaba {name}! Rota tercihim, kutlama ya da özel isteklerim…",
-      "phoneHint": "Telefonunu tur günü kaptanın sana ulaşabilmesi için istiyoruz."
+      "phoneHint": "Telefonunu tur günü kaptanın sana ulaşabilmesi için istiyoruz.",
+      "codeHint": "E-postana da talebi gönderirken yazacağın bir onay kodu göndereceğiz."
     },
     "pay": {
       "when": "Ne zaman ödeyeceksin?",
@@ -1890,6 +1889,24 @@
       "sailText": "Giriş saatinde marinada kaptanınla buluş.",
       "toBoats": "Diğer teknelere göz at",
       "track": "Talebimi takip et"
+    },
+    "verify": {
+      "title": "E-postanı doğrula",
+      "text": "<b>{email}</b> adresine 6 haneli bir kod gönderdik. Kodu yazınca talebin kaptana gider.",
+      "label": "Doğrulama kodu",
+      "checking": "Kod kontrol ediliyor…",
+      "sending": "Talebin gönderiliyor…",
+      "resend": "Yeni kod gönder",
+      "resendWait": "Yeni kod gönder ({seconds} sn)",
+      "changeEmail": "E-postamı değiştir",
+      "hint": "Kod gelmediyse istenmeyen e-posta klasörüne bak.",
+      "errors": {
+        "wrong": "Kod hatalı. Kontrol edip tekrar yaz.",
+        "expired": "Bu kodun süresi doldu. Yeni bir kod iste.",
+        "locked": "Çok fazla yanlış deneme yapıldı. Yeni bir kod iste.",
+        "rateLimit": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.",
+        "network": "Bağlantı hatası oluştu. Lütfen tekrar dene."
+      }
     }
   },
   "offers": {
@@ -2128,8 +2145,7 @@
         "paid": "Kaptana hemen haber veririz. İaden, ilandaki iptal politikasına göre hesaplanır; ekibimiz seninle iletişime geçer.",
         "yes": "Evet, iptal et",
         "no": "Hayır, kalsın"
-      },
-      "serviceFee": "Servis ücreti"
+      }
     },
     "people": "{count} kişi"
   },

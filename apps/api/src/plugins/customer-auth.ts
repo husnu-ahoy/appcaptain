@@ -24,6 +24,8 @@ declare module "fastify" {
   }
   interface FastifyInstance {
     requireCustomer: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    /** For routes open to everyone: the signed-in customer, or null. */
+    readCustomer: (req: FastifyRequest) => Promise<CustomerUser | null>;
   }
 }
 
@@ -75,12 +77,10 @@ function extractBearer(req: FastifyRequest): string | null {
 }
 
 export const customerAuthPlugin = fp(async (app) => {
-  app.decorate("requireCustomer", async (req: FastifyRequest, reply: FastifyReply) => {
+  const readCustomer = async (req: FastifyRequest): Promise<CustomerUser | null> => {
     const token = extractBearer(req);
     const claims = token ? await verifyToken(token) : null;
-    if (!claims?.sub) {
-      return reply.code(401).send({ message: "Unauthorized" });
-    }
+    if (!claims?.sub) return null;
     const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
     const name =
       typeof meta.full_name === "string" && meta.full_name.trim()
@@ -88,10 +88,12 @@ export const customerAuthPlugin = fp(async (app) => {
         : typeof meta.name === "string" && meta.name.trim()
           ? meta.name.trim().slice(0, 120)
           : null;
-    req.customer = {
-      id: claims.sub,
-      email: typeof claims.email === "string" ? claims.email : null,
-      name,
-    };
+    return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null, name };
+  };
+  app.decorate("readCustomer", readCustomer);
+  app.decorate("requireCustomer", async (req: FastifyRequest, reply: FastifyReply) => {
+    const customer = await readCustomer(req);
+    if (!customer) return reply.code(401).send({ message: "Unauthorized" });
+    req.customer = customer;
   });
 });

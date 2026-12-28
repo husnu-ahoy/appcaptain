@@ -13,6 +13,7 @@ import { SignJWT } from "jose";
  */
 const { prisma } = await import("@ahoy/database");
 const { buildApp } = await import("../src/app.ts");
+const { issueEmailProof } = await import("../src/modules/bookings/services/guest-email.service.ts");
 const { signAdminToken } = await import("../src/plugins/admin-auth.ts");
 
 /** Two connections at once are needed to prove anything about races. PGlite has one. */
@@ -59,10 +60,12 @@ let day = 30;
 const nextDay = () => new Date(Math.floor(Date.now() / 86_400_000 + ++day) * 86_400_000).toISOString();
 const request = (over: Record<string, unknown> = {}) => {
   const date = nextDay();
+  const guestEmail = typeof over.guestEmail === "string" ? over.guestEmail : mail(`misafir${day}`);
   return {
     boatId: boatA,
     guestName: "Ayşe Deneme",
-    guestEmail: mail(`misafir${day}`),
+    guestEmail,
+    emailProof: issueEmailProof(guestEmail),
     guestPhone: "0532 000 00 00",
     guestCount: 4,
     rentalType: "DAILY",

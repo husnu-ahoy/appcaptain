@@ -13,6 +13,7 @@ Object.assign(process.env, { CRON_SECRET: CRON, RESEND_API_KEY: "deneme", RESEND
 const { prisma } = await import("@ahoy/database");
 const { buildApp } = await import("../src/app.ts");
 const { signAdminToken } = await import("../src/plugins/admin-auth.ts");
+const { issueEmailProof } = await import("../src/modules/bookings/services/guest-email.service.ts");
 const { bookingLinkCode } = await import("../src/lib/booking-link.ts");
 
 const run = randomUUID().slice(0, 8);
@@ -32,9 +33,9 @@ const admin = () => ({ cookie: `admin_token=${signAdminToken({ id: adminId, emai
 
 let offset = 40;
 const freeDay = () => new Date(Date.now() + ++offset * DAY).toISOString().slice(0, 10);
-const ask = (day: string, startTime: string, endTime: string, over: object = {}) =>
+const ask = (day: string, startTime: string, endTime: string, over: object = {}, guestEmail = `misafir.${++n}.${run}@example.com`) =>
   call("POST", "/bookings", {}, {
-    boatId, guestName: "Ayşe Deneme", guestEmail: `misafir.${++n}.${run}@example.com`, guestPhone: "0532 000 00 00", guestCount: 4,
+    boatId, guestName: "Ayşe Deneme", guestEmail, emailProof: issueEmailProof(guestEmail), guestPhone: "0532 000 00 00", guestCount: 4,
     rentalType: "HOURLY", startDate: day, endDate: day, startTime, endTime, ...over,
   });
 async function request(day = freeDay(), from = "10:00", to = "12:00"): Promise<string> {
@@ -124,7 +125,7 @@ const customer = (email: string) => ({
 describe("messages and the guest's contact", () => {
   test("every message is e-mailed to the other side, and the inbox pulse moves with it", async () => {
     const guestMail = `misafir.yazan.${run}@example.com`;
-    const asked = await ask(freeDay(), "10:00", "12:00", { guestEmail: guestMail });
+    const asked = await ask(freeDay(), "10:00", "12:00", {}, guestMail);
     assert.equal(asked.statusCode, 201, asked.body);
     const conversation = await prisma.guestConversation.findFirstOrThrow({ where: { bookingId: asked.json().booking.id } });
     const guest = customer(guestMail);

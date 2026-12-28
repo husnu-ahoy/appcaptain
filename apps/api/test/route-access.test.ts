@@ -37,6 +37,9 @@ const PUBLIC = new Set([
   "POST /api/v1/auth/invite/inspect",
   "POST /api/v1/auth/activate",
   "POST /api/v1/bookings",
+  // The code that proves a guest's e-mail address, before the request itself.
+  "POST /api/v1/bookings/email-code",
+  "POST /api/v1/bookings/email-code/verify",
   "GET /api/v1/bookings/boat/:boatId/availability",
   // One booking, for whoever holds the signed link from the guest's e-mail.
   "GET /api/v1/bookings/track/:code",

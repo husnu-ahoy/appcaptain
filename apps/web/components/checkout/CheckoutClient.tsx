@@ -25,12 +25,10 @@ import {
 import {
   istanbulBookableOffers,
   istanbulOfferContent,
-  istanbulServiceFee,
   isIstanbulBoat,
   readIstanbulProfile,
   offerCost,
   offerPeople,
-  serviceFeeCost,
   slugifyDestination,
   tourHours,
   type IstanbulOffer,
@@ -38,13 +36,14 @@ import {
   type SerializedBoatDTO,
 } from '@ahoy/shared'
 import AuthModal from '@/components/auth/AuthModal'
+import EmailCodeDialog from '@/components/checkout/EmailCodeDialog'
 import HostAvatar from '@/components/listing/HostAvatar'
 import TripPickerModal, { tripIsComplete, type TripValue } from '@/components/listing/TripPickerModal'
 import { buildRules, type HouseRule } from '@/components/listing/listingRules'
 import DolphinMascot from '@/components/sh/DolphinMascot'
 import PhoneInput from '@/components/sh/PhoneInput'
 import { useTurnstile } from '@/components/sh/Turnstile'
-import { ApiError, fetchAvailability, submitBooking, type BlockedRange, type PublicBoatDetail } from '@/lib/api'
+import { ApiError, fetchAvailability, sendBookingEmailCode, submitBooking, type BlockedRange, type PublicBoatDetail } from '@/lib/api'
 import { boatView } from '@/lib/boatView'
 import { checkoutHref, depositRatio, durationLabel, estimatePrice, fitTimes, hourPricesOf, hourRulesOf, hoursAreValid, parseCheckoutParams } from '@/lib/bookingPrice'
 import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, offerName, toISODate } from '@/lib/boatFormat'
@@ -76,7 +75,28 @@ const API_ERRORS = {
   OVER_CAPACITY: 'capacity',
   RENTAL_TYPE_NOT_OFFERED: 'rentalType',
   RATE_LIMITED: 'rateLimit',
+  MAIL_FAILED: 'mail',
 } as const
+
+/** Doğrulanan adres bu sekmede hatırlanır: başka bir tekneye talep gönderirken kod yeniden istenmez. */
+const PROOF_KEY = 'ahoy_booking_email'
+const emailKey = (email: string) => email.trim().toLowerCase()
+function savedProof(email: string): string | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(PROOF_KEY) ?? 'null') as { email: string; proof: string } | null
+    return saved?.email === emailKey(email) ? saved.proof : null
+  } catch {
+    return null
+  }
+}
+function saveProof(email: string, proof: string | null) {
+  try {
+    if (proof) sessionStorage.setItem(PROOF_KEY, JSON.stringify({ email: emailKey(email), proof }))
+    else sessionStorage.removeItem(PROOF_KEY)
+  } catch {
+    /* saklama kapalı: kod bir sonraki talepte yeniden istenir */
+  }
+}
 
 interface Props {
   boat: SerializedBoatDTO & Pick<PublicBoatDetail, 'offerTexts'>
@@ -139,6 +159,10 @@ export default function CheckoutClient({ boat, search }: Props) {
   const closeAuth = useCallback(() => setAuthOpen(false), [])
   // Rezervasyon talebi girişsiz gönderilir; API'de TURNSTILE_SECRET_KEY varsa anahtarsız talep reddedilir.
   const captcha = useTurnstile('booking')
+  /** Kod penceresi: açıkken gönderilen kodun kaydı. `proof` gelince talep kendiliğinden gönderilir. */
+  const [codeTicket, setCodeTicket] = useState<string | null>(null)
+  const [codeError, setCodeError] = useState('')
+  const [proof, setProof] = useState<string | null>(null)
 
   const ready = tripIsComplete(trip, hours, blocked)
 
@@ -212,10 +236,7 @@ export default function CheckoutClient({ boat, search }: Props) {
     const left = trip.guests - menuPeople
     setPicked(prev => ({ ...prev, [o.id]: o.kind === 'menus' && o.unit === 'person' && menuPeople > 0 && left > 0 ? left : null }))
   }
-  // Servis ücreti (İstanbul) toplama dahildir. Kaptan tutarını yazmadıysa (eski ilan) yalnız olduğu söylenir.
-  const serviceFee = useMemo(() => istanbulServiceFee(rulesMap), [rulesMap])
-  const feeCost = serviceFeeCost(serviceFee, trip.guests)
-  const totalAmount = estimate ? estimate.total + feeCost + extrasTotal : null
+  const totalAmount = estimate ? estimate.total + extrasTotal : null
   const rules = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT, locale), [boat.structuredRules, boatT, locale])
   const cover = model.gallery[0]?.url ?? null
   const type = boatTypeLabel(boat.boatType, boatT) ?? model.boatTypeLabel
@@ -271,10 +292,45 @@ export default function CheckoutClient({ boat, search }: Props) {
       if (!validateStep(n)) return goTo(n)
     }
     if (!captcha.check()) return
-    void submit()
+    const known = savedProof(form.email)
+    if (known || emailKey(userEmail ?? '') === emailKey(form.email)) void submit(known)
+    else void sendCode()
   }
 
-  const submit = async () => {
+  /** Hesabı olmayan misafir: talep, e-postadaki kod yazılmadan kaptana gitmez. */
+  const sendCode = async () => {
+    setSubmitError('')
+    setCodeError('')
+    setSubmitting(true)
+    try {
+      setCodeTicket(await sendBookingEmailCode(form.email.trim(), captcha.token))
+    } catch (e) {
+      const text = errorText(e)
+      if (codeTicket) setCodeError(text)
+      else setSubmitError(text)
+    } finally {
+      setSubmitting(false)
+      captcha.reset()
+    }
+  }
+
+  // Kod doğrulandı: güvenlik doğrulaması yenilenir yenilenmez talep gönderilir.
+  useEffect(() => {
+    if (proof && captcha.ready && !submitting) {
+      setProof(null)
+      void submit(proof)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [proof, captcha.ready, submitting])
+
+  const errorText = (e: unknown) => {
+    if (!(e instanceof ApiError)) return t('errors.network')
+    // API'nin açıklaması Türkçedir ve ayrıntı taşır (dolu tarihler, en kısa tur); öteki dilde koduna göre yazılır.
+    if (locale === 'tr' && e.message) return e.message
+    return t(`errors.${API_ERRORS[e.code as keyof typeof API_ERRORS] ?? (e.status === 429 ? 'rateLimit' : 'failed')}`)
+  }
+
+  const submit = async (emailProof: string | null) => {
     setSubmitError('')
     if (!trip.range.start || !trip.range.end) return
     setSubmitting(true)
@@ -294,14 +350,19 @@ export default function CheckoutClient({ boat, search }: Props) {
         message: [form.message.trim(), paymentNote({ split, onBoard: istanbul, method: pay })].filter(Boolean).join('\n\n'),
         ...(pickedOffers.length > 0 ? { offerIds: pickedOffers.map(o => o.id) } : {}),
         ...(pickedOffers.some(o => o.unit === 'person') ? { offerCounts: Object.fromEntries(pickedOffers.filter(o => o.unit === 'person').map(o => [o.id, peopleOf(o)])) } : {}),
+        ...(emailProof ? { emailProof } : {}),
       }, captcha.token)
+      setCodeTicket(null)
       setSent(trackingPath)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
-      if (!(e instanceof ApiError)) setSubmitError(t('errors.network'))
-      // API'nin açıklaması Türkçedir ve ayrıntı taşır (dolu tarihler, en kısa tur); öteki dilde koduna göre yazılır.
-      else if (locale === 'tr' && e.message) setSubmitError(e.message)
-      else setSubmitError(t(`errors.${API_ERRORS[e.code as keyof typeof API_ERRORS] ?? (e.status === 429 ? 'rateLimit' : 'failed')}`))
+      setCodeTicket(null)
+      if (e instanceof ApiError && e.code === 'EMAIL_NOT_VERIFIED') {
+        // Kanıtın süresi dolmuş ya da oturum kapanmış: bir sonraki gönderimde yeni kod istenir.
+        saveProof(form.email, null)
+        setUserEmail(null)
+        setSubmitError(t('errors.emailCode'))
+      } else setSubmitError(errorText(e))
     } finally {
       setSubmitting(false)
       captcha.reset() // anahtar tek kullanımlık: yeni deneme yeni doğrulama ister
@@ -322,15 +383,6 @@ export default function CheckoutClient({ boat, search }: Props) {
     : estimate
       ? `${estimate.unitPrice != null ? `${money(estimate.unitPrice)} × ` : ''}${durationLabel(estimate, boatT)}`
       : listingModelLabel(price.listingModelKey, boatT, price.listingModelLabel)
-  const feeRow = serviceFee?.charged ? (
-    <div>
-      <dt>
-        {t('summary.serviceFee')}
-        {serviceFee.amount && serviceFee.unit === 'person' ? ` (${money(serviceFee.amount)} × ${t('extras.people', { count: trip.guests })})` : ''}
-      </dt>
-      <dd>{feeCost > 0 ? money(feeCost) : t('summary.feeAsk')}</dd>
-    </div>
-  ) : null
   const nameOf = (o: IstanbulOffer) => offerName(o.name, boatT, locale, boat.offerTexts)
   /** Hazır menü ve paketlerin sabit içeriği @ahoy/shared'dadır (Türkçe); öteki dildeki karşılığı offers bölümünde. */
   const offerText = (part: 'items' | 'notes', name: string, turkish: string) => {
@@ -401,7 +453,6 @@ export default function CheckoutClient({ boat, search }: Props) {
               <dt>{baseLabel}</dt>
               <dd>{estimate ? money(estimate.total) : money(price.price)}</dd>
             </div>
-            {feeRow}
             {/* Çok ekstra seçilince özet uzamasın: tek satırda toplanır, ayrıntısı fiyat dökümünde. */}
             {pickedOffers.length > 2 ? (
               <div>
@@ -455,7 +506,6 @@ export default function CheckoutClient({ boat, search }: Props) {
           <dt>{baseLabel}</dt>
           <dd>{estimate ? money(estimate.total) : money(price.price)}</dd>
         </div>
-        {feeRow}
         {extrasRows}
         {totalAmount != null && canSplit && payWhen === 'split' && (
           <>
@@ -674,7 +724,10 @@ export default function CheckoutClient({ boat, search }: Props) {
             />
           </div>
         </div>
-        <p className="sh-co-fine">{t('info.phoneHint')}</p>
+        <p className="sh-co-fine">
+          {t('info.phoneHint')}
+          {emailKey(userEmail ?? '') !== emailKey(form.email) || !userEmail ? ` ${t('info.codeHint')}` : ''}
+        </p>
         {(errors.name || errors.email || errors.phone) && <p className="sh-co-err">{errors.name ?? errors.email ?? errors.phone}</p>}
 
         <h3 className="sh-co-sub">{t('info.messageTitle')}</h3>
@@ -755,7 +808,7 @@ export default function CheckoutClient({ boat, search }: Props) {
           <span>{t('pay.agree')}</span>
         </label>
         {errors.agree && <p className="sh-co-err">{errors.agree}</p>}
-        {captcha.widget}
+        {!codeTicket && captcha.widget}
         {submitError && (
           <p className="sh-co-err" role="alert">
             {submitError}
@@ -853,6 +906,25 @@ export default function CheckoutClient({ boat, search }: Props) {
         }}
       />
 
+      {codeTicket && (
+        <EmailCodeDialog
+          email={form.email.trim()}
+          ticket={codeTicket}
+          sending={submitting || proof !== null}
+          resendError={codeError}
+          captcha={captcha.widget}
+          onResend={() => captcha.check() && void sendCode()}
+          onVerified={verified => {
+            saveProof(form.email, verified)
+            setProof(verified)
+          }}
+          onChangeEmail={() => {
+            setCodeTicket(null)
+            goTo(steps.indexOf('info') + 1)
+          }}
+          onClose={() => setCodeTicket(null)}
+        />
+      )}
       {authOpen && <AuthModal initialMode="signin" onClose={closeAuth} />}
     </div>
   )

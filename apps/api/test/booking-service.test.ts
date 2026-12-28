@@ -253,7 +253,7 @@ test("another price than the estimate books nothing yet", async () => {
   assert.deepEqual(calls, [], "no payment row until the guest agrees");
 });
 
-test("the service fee and the number of each menu are part of the stored total", async () => {
+test("the chosen service fee and the number of each menu are part of the stored total; unchosen, the fee is not", async () => {
   const profile = {
     menus: [
       { id: "m1", name: "Tavuk", price: 900, unit: "person" },
@@ -271,17 +271,17 @@ test("the service fee and the number of each menu are part of the stored total",
     structuredRules: { market: "istanbul", istanbul_profile: JSON.stringify({ ...profile, schedule: { startTime: "07:00", endTime: "03:00", minHours: 2 } }) },
   });
   const tour = { ...input, guestCount: 7, rentalType: "HOURLY" as const, endDate: input.startDate, startTime: "14:00", endTime: "16:00" };
-  await createBooking({ ...tour, offerIds: ["m1", "m2"], offerCounts: { m1: 4, m2: 3 } });
+  await createBooking({ ...tour, offerIds: ["m1", "m2", "servis-ucreti"], offerCounts: { m1: 4, m2: 3 } });
   assert.deepEqual(sent.estimateLines, [
     { label: "Tekne kirası, 2 saat", amount: 6000 },
-    { label: "Servis ücreti", amount: 700 },
     { label: "Tavuk, 4 kişi", amount: 3600 },
     { label: "Et, 3 kişi", amount: 4200 },
+    { label: "Servis ücreti, 7 kişi", amount: 700 },
   ]);
   assert.equal(sent.estimatedPrice, 14_500);
   assert.match(String(sent.message), /Tavuk — ₺900 kişi başı, 4 kişi\n.*Et — ₺1.400 kişi başı, 3 kişi/);
   assert.equal("offerCounts" in sent, false, "the counts are not stored as a booking column");
   // Pages and phone apps from before the counts existed: everyone gets what was chosen.
   await createBooking({ ...tour, offerIds: ["m1"] });
-  assert.equal(sent.estimatedPrice, 6000 + 700 + 6300);
+  assert.equal(sent.estimatedPrice, 6000 + 6300);
 });

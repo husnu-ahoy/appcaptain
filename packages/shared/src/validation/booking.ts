@@ -49,6 +49,8 @@ export const createBookingSchema = z
     offerIds: z.array(z.string().min(1).max(40)).max(30).optional(),
     /** Kişi başı fiyatlı seçimler kaç kişilik: { kimlik: kişi }. Yazılmayan herkes içindir. */
     offerCounts: z.record(z.string().min(1).max(40), z.number().int().min(1).max(500)).optional(),
+    /** Hesabı olmayan misafirin e-postasını doğruladığını gösteren imzalı metin. */
+    emailProof: z.string().max(1000).optional().nullable(),
   })
   .superRefine((data, ctx) => {
     const start = new Date(data.startDate);
@@ -109,6 +111,13 @@ export const createBookingSchema = z
       });
     }
   });
+
+/** The code that proves a guest without an account reads the address. */
+export const bookingEmailCodeSchema = z.object({ email: z.string().trim().email("Geçerli bir e-posta girin").max(254) });
+export const bookingEmailVerifySchema = z.object({
+  ticket: z.string().min(1).max(2000),
+  code: z.string().trim().regex(/^\d{6}$/, "Kod 6 rakamdan oluşur"),
+});
 
 export const approveBookingSchema = z.object({
   /** The full sum the guest pays; a price other than the estimate goes to the guest first. */

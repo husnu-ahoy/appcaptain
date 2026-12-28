@@ -14,7 +14,8 @@ import {
   cancellationTerms,
   offerCost,
   offerPeople,
-  serviceFeeCost,
+  istanbulBookableOffers,
+  SERVICE_FEE_OFFER_ID,
   parseFuelFee,
   readFuelMode,
   serializeIstanbulProfile,
@@ -65,10 +66,17 @@ test("servis ücreti: tutarıyla, tutarsız eski kayıt ve hiç yok", () => {
   assert.equal(istanbulServiceFeeText(old), null);
   const fee = istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: true, amount: 1250, unit: "person" } } }));
   assert.equal(istanbulServiceFeeText(fee), "₺1.250 kişi başı");
-  assert.equal(serviceFeeCost(fee, 4), 5000);
-  assert.equal(serviceFeeCost({ charged: true, amount: 2000, unit: "booking" }, 4), 2000);
-  assert.equal(serviceFeeCost(old, 4), 0, "tutarı bilinmeyen ücret toplama uydurulmaz");
-  assert.equal(serviceFeeCost(null, 4), 0);
+});
+
+test("servis ücreti ekstraların başında seçilir; tutarı yazılmamışsa seçenek olmaz", () => {
+  const extras = [{ id: "x1", name: "Kemancı", description: "", price: 3000, unit: "hour" as const }];
+  const ids = (serviceFee?: { charged: boolean; amount: number | null; unit?: "person" | "booking" }) => istanbulBookableOffers({ extras, pricing: { serviceFee } }).map((o) => o.id);
+  assert.deepEqual(ids({ charged: true, amount: 250, unit: "person" }), [SERVICE_FEE_OFFER_ID, "x1"]);
+  assert.deepEqual(ids({ charged: true, amount: null }), ["x1"]);
+  assert.deepEqual(ids({ charged: false, amount: null }), ["x1"]);
+  assert.deepEqual(ids(), ["x1"]);
+  const [fee] = istanbulBookableOffers({ pricing: { serviceFee: { charged: true, amount: 250, unit: "person" } } });
+  assert.equal(offerCost(fee!, offerPeople(fee!, 7), 4), 1750);
 });
 
 test("yakıt ücreti yazıldığı gibi geri okunur; serbest metin tutar sayılmaz", () => {

@@ -86,6 +86,8 @@ test("ten open requests across all boats is the overall cap", async () => {
   assert.equal(createdFor.length, 1);
 });
 
+const { issueEmailProof } = await import("../src/modules/bookings/services/guest-email.service.ts");
+
 let app: FastifyInstance;
 before(async () => {
   const { buildApp } = await import("../src/app.ts");
@@ -98,8 +100,8 @@ after(async () => {
 
 let ipCounter = 0;
 const freshIp = () => `10.8.${Math.floor(++ipCounter / 250)}.${ipCounter % 250}`;
-const post = (payload: unknown, ip = freshIp()) =>
-  app.inject({ method: "POST", url: "/api/v1/bookings", payload: payload as object, remoteAddress: ip });
+const post = (payload: { guestEmail: string }, ip = freshIp()) =>
+  app.inject({ method: "POST", url: "/api/v1/bookings", payload: { ...payload, emailProof: issueEmailProof(payload.guestEmail) }, remoteAddress: ip });
 
 test("one address may send five requests in ten minutes; the sixth is a 429 with Retry-After", async () => {
   const ip = "203.0.113.50";
