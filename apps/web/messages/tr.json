@@ -933,17 +933,6 @@
       "percent_50": "%50 ön ödeme",
       "full": "Tam ödeme"
     },
-    "cancellation": {
-      "flexible": "Esnek iptal",
-      "moderate": "Orta iptal",
-      "strict": "Katı iptal"
-    },
-    "cancellationShort": {
-      "flexible": "Esnek",
-      "moderate": "Orta",
-      "strict": "Katı"
-    },
-    "cancellationText": "Turdan {days} gün öncesine kadar ücretsiz iptal, tam iade. {days} günden az kaldığında iade yapılmaz.",
     "approval": {
       "instant": "Anında rezervasyon",
       "request": "Onay gerekli"
@@ -992,14 +981,14 @@
       "luks-balik-menu": "Lüks Balık Menü",
       "luks-iftar-menu": "Lüks İftar Menü",
       "serpme-kahvalti": "Serpme Kahvaltı",
-      "klasik-kokteyl-menu": "Klasik Kokteyl Menü",
+      "klasik-atistirmalik-menu": "Klasik Atıştırmalık Menü",
       "karisik-izgara-menu": "Karışık Izgara Menü",
       "mevsim-baligi-izgara-menu": "Mevsim Balığı Izgara Menü",
       "tavuk-izgara-menu": "Tavuk Izgara Menü",
       "dana-antrikot-menu": "Dana Antrikot Menü",
-      "kokteyl-menu": "Kokteyl Menü",
-      "ekonomik-kokteyl-menu": "Ekonomik Kokteyl Menü",
-      "luks-kokteyl-menu": "Lüks Kokteyl Menü",
+      "atistirmalik-menu": "Atıştırmalık Menü",
+      "ekonomik-atistirmalik-menu": "Ekonomik Atıştırmalık Menü",
+      "luks-atistirmalik-menu": "Lüks Atıştırmalık Menü",
       "luks-evlilik-teklifi-paketi": "Lüks Evlilik Teklifi Paketi",
       "klasik-evlilik-teklifi-paketi": "Klasik Evlilik Teklifi Paketi",
       "ekonomik-evlilik-teklifi-paketi": "Ekonomik Evlilik Teklifi Paketi",
@@ -1033,6 +1022,11 @@
       "on": "{when} müsait",
       "away": "{km} km uzakta",
       "nearby": "Yakında"
+    },
+    "cancellation": {
+      "title": "{days} gün öncesine kadar ücretsiz iptal",
+      "none": "Turdan {days} gün öncesine kadar ücretsiz iptal, tam iade. {days} günden az kaldığında iade yapılmaz.",
+      "partial": "Turdan {days} gün öncesine kadar ücretsiz iptal, tam iade. Daha geç iptalde ücretin %{refund}’si iade edilir."
     }
   },
   "share": {
@@ -1109,11 +1103,11 @@
     "from": "{date} itibarıyla",
     "guests": "{count}+ kişi",
     "instant": "Anında rezervasyon",
-    "flexible": "Esnek iptal",
+    "flexible": "1 gün öncesine kadar ücretsiz iptal",
     "pets": "Evcil hayvan dostu",
     "winter": "Kışa uygun",
     "topRated": "En iyi puanlı",
-    "refShort": "İlan numarasının en az 6 karakterini yaz.",
+    "refShort": "İlan numarasını eksiksiz yaz, örneğin 48213.",
     "refMany": "Birden fazla ilan eşleşti; numaranın tamamını yaz.",
     "refNone": "Bu numarayla yayında bir ilan bulunamadı.",
     "searching": "Aranıyor…",
@@ -1157,7 +1151,7 @@
       "typeTitle": "{type} · {count} tekne",
       "price": "Başlangıç fiyatı",
       "instantHint": "Kaptanın onayını beklemeden rezervasyon yap",
-      "flexibleHint": "Esnek iptal politikası olan tekneler",
+      "flexibleHint": "Turdan bir gün öncesine kadar iptal edersen tamamı iade edilir",
       "petsHint": "Evcil hayvanını kabul eden tekneler",
       "winter": "Kışa uygun tekneler",
       "winterHint": "Isıtması (Webasto) olan, soğukta da rahat tekneler",
@@ -1169,7 +1163,7 @@
       "length": "Tekne boyu",
       "power": "Motor gücü",
       "ref": "İlan no ile ara",
-      "refPlaceholder": "Örn. UV2EBGEL",
+      "refPlaceholder": "Örn. 48213",
       "refLabel": "İlan numarası",
       "search": "Ara",
       "refHint": "İlan numarası, ilan sayfasında başlığın altında yazar.",
@@ -1308,10 +1302,14 @@
       "crewText": "Teknede {count} kişilik profesyonel mürettebat bulunur.",
       "instantText": "Talebin kaptan onayı beklemeden kesinleşir.",
       "request": "Kaptan onaylı rezervasyon",
-      "requestText": "Kaptan talebini genellikle birkaç saat içinde yanıtlar.",
-      "cancellationText": "Bu teknede kaptanın belirlediği iptal politikası geçerlidir.",
-      "docs": "Belgeli tekne",
-      "docsText": "{docs} AhoyBoat’a yüklendi."
+      "requestText": "Kaptan talebini en geç 4 saat içinde yanıtlar.",
+      "winter": "Kışa uygun tekne",
+      "winterBoth": "Kışın branda ile kaplanır, içerisi Webasto ile ısıtılır.",
+      "winterCover": "Kışın branda ile kaplanır, soğuktan ve rüzgârdan korur.",
+      "winterHeating": "İçerisi Webasto ile ısıtılır.",
+      "places": "{place} çevresinde gezilecek yerler",
+      "placesSoon": "Çevrede gezilecek yerler",
+      "placesSoonText": "İlanın yayına girince kalkış noktana yakın yerler burada kendiliğinden yazılır."
     },
     "services": {
       "title": "Sunulan hizmetler ve ekstralar",
@@ -1328,7 +1326,8 @@
       "paidPrice": "Ücretli · {price}",
       "other": "Ek hizmetler",
       "showAll": "{count} hizmetin tümünü göster",
-      "search": "Hizmetlerde ara"
+      "search": "Hizmetlerde ara",
+      "feeAsk": "Tutarını kaptana sor"
     },
     "extraUnits": {
       "PER_BOOKING": "rezervasyon başı",
@@ -1358,8 +1357,6 @@
       "paymentDeposit": "Ödeme: {deposit}",
       "paymentText": "Kaptan talebini onayladıktan sonra ödeme alınır; o zamana kadar ödeme yapmazsın.",
       "paymentDepositText": "Kaptan talebini onayladıktan sonra {deposit} alınır; o zamana kadar ödeme yapmazsın.",
-      "cancellation": "İptal politikası: {policy}",
-      "cancellationText": "Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana sorabilirsin.",
       "ask": "Ek açıklamaya mı ihtiyacın var? <u>Ayrıntılar için kaptana mesaj gönder.</u>"
     },
     "rules": {
@@ -1395,7 +1392,7 @@
     "availability": {
       "hourly": "{date} · saatleri rezervasyon kartından seçebilirsin",
       "chooseEnd": "Şimdi çıkış tarihini seç",
-      "chooseStart": "Giriş tarihini seçerek müsaitliği ve tahmini fiyatı gör.",
+      "chooseStart": "Giriş tarihini seçerek müsaitliği ve fiyatı gör.",
       "min": "Bu tekne en az <b>{duration}</b> kiralanabilir.",
       "weekly": "Haftalık kiralamalarda teslim günü <b>{day}</b>."
     },
@@ -1451,11 +1448,13 @@
       "book": "Rezervasyon yap",
       "check": "Müsaitliği kontrol et",
       "noPayment": "Henüz bir ödeme yapmayacaksın.",
-      "total": "Tahmini toplam",
+      "total": "Toplam",
       "tabs": "İlan bölümleri",
-      "chooseForTotal": "Tahmini toplam için tarih seç",
+      "chooseForTotal": "Toplam fiyat için tarih seç",
       "chooseDate": "Tarih seç",
-      "continue": "Devam et"
+      "continue": "Devam et",
+      "feePerson": "Kişi başı {fee} servis ücreti toplama eklenir.",
+      "feeBooking": "{fee} servis ücreti toplama eklenir."
     },
     "message": {
       "prompts": {
@@ -1546,9 +1545,7 @@
       "unknown": "Yakıtın fiyata dahil olup olmadığı ilanın Ücret ve koşullar bölümünde yazar."
     },
     "cancellation": {
-      "text": "Bu ilanda “{policy}” koşulu geçerli: {text}",
-      "label": "Bu ilanda “{policy}” koşulu geçerli; ayrıntılar ilanın Ücret ve koşullar bölümünde yazar.",
-      "unknown": "İptal koşulunu kaptan belirler ve ilanın Ücret ve koşullar bölümünde yazar."
+      "unknown": "Ücretsiz iptal süresini kaptan belirler ve ilanın Ücret ve koşullar bölümünde yazar."
     },
     "shores": {
       "bosphorus_europe": "Boğaz · Avrupa yakası",
@@ -1628,11 +1625,11 @@
       "included": {
         "q": "Fiyata neler dahil?",
         "where": "Fiyata dahil olanlar ve ekstralar ilanın Ücret ve koşullar bölümünde tek tek yazar.",
-        "feeYes": "Bu teknede ayrıca servis ücreti alınır.",
+        "feeYes": "Bu teknede servis ücreti alınır; tutarını kaptana sorabilirsin.",
         "feeNo": "Bu teknede servis ücreti alınmaz.",
         "offers": "Menüler, paketler ve ek hizmetler ayrıca ücretlendirilir; seçtiklerin rezervasyon özetinde toplam tutara eklenir.",
-        "feePerson": "Bu teknede ayrıca kişi başı {price} servis ücreti alınır.",
-        "feeBooking": "Bu teknede ayrıca rezervasyon başı {price} servis ücreti alınır."
+        "feePerson": "Bu teknede kişi başı {price} servis ücreti alınır; gördüğün toplama dahildir.",
+        "feeBooking": "Bu teknede rezervasyon başı {price} servis ücreti alınır; gördüğün toplama dahildir."
       },
       "payment": {
         "q": "Ödemeyi nasıl ve ne zaman yapıyorum?",
@@ -1802,12 +1799,11 @@
       "totalRich": "Toplam <u>{currency}</u>",
       "today": "Bugün ödenecek",
       "serviceFee": "Servis ücreti",
-      "separately": "Ayrıca ödenir",
-      "separatelyFee": "Ayrıca ödenir · {fee}",
       "afterApproval": "Kaptan onayından sonra (%{percent} ön ödeme)",
       "onBoard": "Teknede kaptana",
       "rest": "Kalan tutar",
-      "note": "Kaptan farklı bir fiyat yazarsa rezervasyon ancak sen kabul edersen kesinleşir."
+      "note": "Kaptan farklı bir fiyat yazarsa rezervasyon ancak sen kabul edersen kesinleşir.",
+      "feeAsk": "Tutarını kaptana sor"
     },
     "extras": {
       "intro": "İstersen turuna menü, paket ya da ekstra hizmet ekle.",
@@ -1820,7 +1816,13 @@
         "person": "kişi başı",
         "booking": "rezervasyon başı",
         "hour": "saat başı"
-      }
+      },
+      "people": "{count} kişi",
+      "howManyShort": "Kaç kişilik olsun?",
+      "howMany": "{name}: kaç kişilik",
+      "fewer": "Azalt",
+      "more1": "Artır",
+      "menuCount": "Seçtiğin menüler toplam {count} kişilik; turda {guests} misafir var."
     },
     "info": {
       "contact": "İletişim bilgilerin",
@@ -1866,8 +1868,6 @@
     },
     "rules": {
       "title": "Tekne kuralları",
-      "cancellation": "{policy}: {text}",
-      "cancellationOnly": "{policy} politikası geçerlidir.",
       "schedule": "Giriş {in}, çıkış {out}.",
       "petsYes": "Evcil hayvan kabul ediliyor.",
       "petsNote": "Evcil hayvan kabul ediliyor ({note}).",
@@ -1884,7 +1884,7 @@
       "text": "Takip bağlantını <b>{email}</b> adresine gönderdik; talebinin durumunu oradan görebilir, istersen iptal edebilirsin. Bu aşamada senden ücret alınmadı.",
       "sent": "Talep gönderildi",
       "approval": "Kaptan onayı",
-      "approvalText": "Kaptanın en geç 24 saat içinde yanıtlaması gerekir. Yanıtlamazsa talebin kapanır ve sana haber veririz.",
+      "approvalText": "Kaptanın en geç 4 saat içinde yanıtlaması gerekir. Yanıtlamazsa talebin kapanır ve sana haber veririz.",
       "payment": "Ödeme",
       "sail": "Denize açıl",
       "sailText": "Giriş saatinde marinada kaptanınla buluş.",
@@ -1894,7 +1894,7 @@
   },
   "offers": {
     "items": {
-      "hos-geldin-kokteyli": "Hoş geldin kokteyli",
+      "hos-geldin-ikrami": "Hoş geldin ikramı",
       "cips": "Cips",
       "karisik-cerez": "Karışık çerez",
       "krudite": "Krudite",
@@ -1938,7 +1938,7 @@
       "hunkar-begendi-ya-da-coban-kavurma": "Hünkar beğendi ya da çoban kavurma",
       "mevsim-meyveleri-ya-da-turk-tatlilari": "Mevsim meyveleri ya da Türk tatlıları",
       "sinirsiz-cay-ve-mesrubat": "Sınırsız çay ve meşrubat",
-      "kokteyl": "Kokteyl",
+      "atistirmaliklar": "Atıştırmalıklar",
       "kuruyemis": "Kuruyemiş",
       "mitite-kofte": "Mitite köfte",
       "nugget": "Nugget",
@@ -1963,14 +1963,14 @@
       "luks-balik-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "luks-iftar-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Ana yemek seçimini rezervasyondan sonra kaptana bildirirsin. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "serpme-kahvalti": "Kahvaltının içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
-      "klasik-kokteyl-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "klasik-atistirmalik-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "karisik-izgara-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "mevsim-baligi-izgara-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "tavuk-izgara-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "dana-antrikot-menu": "Mezeler (genelde 5 çeşit) ve ara sıcaklar (2 çeşit) tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
-      "kokteyl-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
-      "ekonomik-kokteyl-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
-      "luks-kokteyl-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "atistirmalik-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "ekonomik-atistirmalik-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
+      "luks-atistirmalik-menu": "Menünün içeriği tedarik durumuna göre değişebilir. Rezervasyondaki kişi sayısından fazla misafir gelecekse kaptana önceden haber ver; menü ücreti kişi başı ayrıca hesaplanır ve kaptana ödenir.",
       "luks-evlilik-teklifi-paketi": "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.",
       "klasik-evlilik-teklifi-paketi": "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.",
       "ekonomik-evlilik-teklifi-paketi": "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.",
@@ -2043,7 +2043,7 @@
       }
     },
     "nextDay": "ertesi gün",
-    "estimate": "Tahmini {amount}",
+    "estimate": "Toplam {amount}",
     "details": "Ayrıntılar",
     "boardingCard": "Biniş kartı",
     "answerOffer": "Fiyatı yanıtla",
@@ -2052,7 +2052,7 @@
       "reference": "Rezervasyon {ref}",
       "rental": "Tekne kirası",
       "total": "Toplam",
-      "estimate": "Tahmini toplam",
+      "estimate": "Toplam",
       "pendingUntil": "Talebin kaptana iletildi. En geç {time} tarihine kadar yanıtlaması gerekir.",
       "offerExpired": "Yeni fiyat zamanında yanıtlanmadığı için talebin kapandı. Senden ücret alınmadı.",
       "refund": "Rezervasyonun iptal edildi. İaden için ekibimiz seninle iletişime geçecek.",
@@ -2128,8 +2128,10 @@
         "paid": "Kaptana hemen haber veririz. İaden, ilandaki iptal politikasına göre hesaplanır; ekibimiz seninle iletişime geçer.",
         "yes": "Evet, iptal et",
         "no": "Hayır, kalsın"
-      }
-    }
+      },
+      "serviceFee": "Servis ücreti"
+    },
+    "people": "{count} kişi"
   },
   "inbox": {
     "metaTitle": "Mesajlar | AhoyBoat",
@@ -2219,10 +2221,9 @@
       "requested": "Talep tarihi",
       "price": "Ücret",
       "total": "Toplam",
-      "pricePending": "Kaptan tahmini tutarı onaylar ya da yeni bir fiyat yazar; yeni fiyat senin onayınla geçerli olur.",
+      "pricePending": "Kaptan gördüğün toplamı onaylar ya da yeni bir fiyat yazar; yeni fiyat senin onayınla geçerli olur.",
       "priceAsk": "Ücret bilgisi için kaptana bu konuşmadan yazabilirsin.",
-      "cancellation": "İptal politikası",
-      "cancellationText": "<b>{policy}.</b> Kaptanın belirlediği iptal politikası uygulanır. Ayrıntılar için kaptana bu konuşmadan sorabilirsin.",
+      "cancellation": "İptal koşulu",
       "help": "Yardıma mı ihtiyacın var?",
       "whatsapp": "WhatsApp destek hattı",
       "phone": "Çağrı merkezi",
@@ -2273,30 +2274,11 @@
       "phoneText": "Rezervasyon talebi gönderirken forma otomatik eklenir; kaptan talebinle ilgili sana bu numaradan ulaşabilir.",
       "phoneRemoved": "Telefon numaran kaldırıldı",
       "phoneSaved": "Telefon numaran kaydedildi",
-      "phoneInvalid": "Geçerli bir telefon numarası yaz.",
-      "dial": "Ülke kodu",
       "removePhone": "Numarayı kaldır",
       "whyTitle": "Bu bilgiler ne işe yarar?",
       "whyText": "Rezervasyon formunu senin yerine doldururuz. Böylece talep gönderirken bilgilerini tekrar yazmazsın.",
       "seesTitle": "Kaptan neyi görür?",
       "seesText": "Kaptana mesaj yazdığında adını ve e-posta adresini görür. Rezervasyon talebi gönderdiğinde telefon numaran da o teknenin kaptanıyla paylaşılır."
-    },
-    "countries": {
-      "TR": "Türkiye",
-      "DE": "Almanya",
-      "GB": "Birleşik Krallık",
-      "NL": "Hollanda",
-      "FR": "Fransa",
-      "IT": "İtalya",
-      "CH": "İsviçre",
-      "AT": "Avusturya",
-      "BE": "Belçika",
-      "SE": "İsveç",
-      "GR": "Yunanistan",
-      "RU": "Rusya",
-      "UA": "Ukrayna",
-      "AE": "Birleşik Arap Emirlikleri",
-      "US": "ABD / Kanada"
     },
     "security": {
       "metaTitle": "Giriş ve güvenlik | AhoyBoat",
@@ -2602,7 +2584,7 @@
       "paidSeparately": "{amount}, ayrıca ödenir",
       "freeUntil": "Ücretsiz iptal için son tarih",
       "freePassed": "Süresi geçmiş",
-      "total": "Tahmini toplam",
+      "total": "Toplam",
       "pickTitle": "Gün, saat ve misafir seç",
       "pickTitleDay": "Gün ve misafir seç",
       "errorDay": "Lütfen bir gün seç.",
@@ -2615,7 +2597,7 @@
         "people": "Kişi: {who}",
         "pickupYes": "Otelden alınma: İstiyorum",
         "pickupNo": "Otelden alınma: İstemiyorum",
-        "total": "Tahmini toplam: {amount}",
+        "total": "Toplam: {amount}",
         "ages": "Katılanların yaşları: "
       },
       "free": "Ücretsiz",

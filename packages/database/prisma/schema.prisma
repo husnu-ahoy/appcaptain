@@ -553,6 +553,9 @@ model CabinConfiguration {
 
 model Boat {
   id      String  @id @default(cuid())
+  /// The number guests see ("İlan no: 48213"). A database trigger draws it when the boat
+  /// is added (migration 20261231100000_boat_listing_no); never written by the app.
+  listingNo Int?  @unique
   ownerId String  @db.Uuid
   owner   Profile @relation("BoatOwner", fields: [ownerId], references: [id], onDelete: Cascade)
 
@@ -623,6 +626,7 @@ model Boat {
 
   guestConversations GuestConversation[]
   translations       ListingTranslation[]
+  tourPlaces         BoatTourPlaces?
 
   @@index([ownerId])
   @@index([status])
@@ -1794,4 +1798,21 @@ model ConversationReport {
   @@index([conversationId])
   @@index([captainId])
   @@map("conversation_reports")
+}
+
+/// The sentence about places near the boat's departure point (modules/tour-places in the API).
+model BoatTourPlaces {
+  boatId       String   @id
+  boat         Boat     @relation(fields: [boatId], references: [id], onDelete: Cascade)
+  /// Hash of what the sentence was written from; another departure point means a new sentence.
+  source       String
+  tr           String
+  en           String
+  /// Claude usage, to see what a sentence costs.
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("boat_tour_places")
 }

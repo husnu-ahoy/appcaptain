@@ -129,6 +129,7 @@ function serialize(boat: FullBoat): SerializedBoatDTO {
 
   return {
     id: boat.id,
+    listingNo: boat.listingNo,
     ownerId: boat.ownerId,
     status: boat.status,
     approvalType: boat.approvalType,

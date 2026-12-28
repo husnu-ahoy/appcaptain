@@ -18,9 +18,12 @@ import {
   istanbulBookableOffers,
   isIstanbulBoat,
   isSampleListing,
+  istanbulServiceFee,
   offerCost,
+  offerPeople,
   readIstanbulProfile,
   rentalTypeOfModel,
+  serviceFeeCost,
   tourDayOf,
   tourEnds,
   tourHours,
@@ -82,10 +85,10 @@ export async function createBooking(input: CreateBookingInput) {
     );
   }
 
-  const { offerIds, ...sent } = input;
+  const { offerIds, offerCounts, ...sent } = input;
   // Only an hourly tour has hours; anywhere else they would leave the rest of the day open.
   const request = sent.rentalType === RentalType.HOURLY ? sent : { ...sent, startTime: null, endTime: null };
-  const offerText = describeSelectedOffers(boat.structuredRules, offerIds);
+  const offerText = describeSelectedOffers(boat.structuredRules, offerIds, input.guestCount, offerCounts);
   const message = [request.message?.trim(), offerText].filter(Boolean).join("\n\n") || null;
 
   const result = await bookingRepository.createIfAvailable(
@@ -175,9 +178,14 @@ export function estimateFor(
   const hours = rental.unit === "hour" ? rental.count : 1;
   const picked = profile ? istanbulBookableOffers(profile).filter((o) => input.offerIds?.includes(o.id)) : [];
   const cents = (n: number) => Math.round(n * 100) / 100;
+  const serviceFee = serviceFeeCost(istanbulServiceFee(boat.structuredRules), input.guestCount);
   const lines = [
     { label: `Tekne kirası, ${rental.count.toLocaleString("tr-TR")} ${UNIT_LABEL[rental.unit]}`, amount: cents(rental.total) },
-    ...picked.map((o) => ({ label: o.name, amount: cents(offerCost(o, input.guestCount, hours)) })),
+    ...(serviceFee > 0 ? [{ label: "Servis ücreti", amount: cents(serviceFee) }] : []),
+    ...picked.map((o) => {
+      const people = offerPeople(o, input.guestCount, input.offerCounts);
+      return { label: o.unit === "person" ? `${o.name}, ${people} kişi` : o.name, amount: cents(offerCost(o, people, hours)) };
+    }),
   ];
   return { estimatedPrice: cents(lines.reduce((sum, l) => sum + l.amount, 0)), estimateLines: lines };
 }
@@ -190,7 +198,9 @@ const UNIT_LABEL = { hour: "saat", day: "gün", night: "gece", week: "hafta" } a
  */
 export function describeSelectedOffers(
   rules: Record<string, unknown> | null,
-  offerIds: string[] | undefined
+  offerIds: string[] | undefined,
+  guests: number,
+  counts?: Record<string, number>
 ): string | null {
   if (!offerIds || offerIds.length === 0) return null;
   if (!isIstanbulBoat(rules)) throw badRequest("Bu ilanda seçilebilir ekstra yok");
@@ -204,7 +214,7 @@ export function describeSelectedOffers(
   const picked = offers.filter((o) => wanted.has(o.id));
   const money = (n: number) => `₺${Math.round(n).toLocaleString("tr-TR")}`;
   const lines = picked.map(
-    (o) => `• ${ISTANBUL_OFFER_KIND_LABELS[o.kind]}: ${o.name} — ${money(o.price)} ${ISTANBUL_OFFER_UNIT_LABELS[o.unit]}`
+    (o) => `• ${ISTANBUL_OFFER_KIND_LABELS[o.kind]}: ${o.name} — ${money(o.price)} ${ISTANBUL_OFFER_UNIT_LABELS[o.unit]}${o.unit === "person" ? `, ${offerPeople(o, guests, counts)} kişi` : ""}`
   );
   return ["Seçilen ekstralar:", ...lines].join("\n");
 }

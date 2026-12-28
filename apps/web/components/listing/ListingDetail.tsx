@@ -11,7 +11,6 @@ import {
   CalendarX as CalendarX2,
   CaptainNote as NotebookPen,
   CircleCheck,
-  FileCheck as FileCheck2,
   FileText,
   FoodService as Utensils,
   FuelPump as Fuel,
@@ -40,6 +39,8 @@ import {
   istanbulServiceFee,
   isIstanbulBoat,
   isSampleListing,
+  nearestIstanbulHarbour,
+  winterReady,
   type SerializedBoatDTO,
 } from '@ahoy/shared'
 import { fetchBoatsNear, fetchTakenBoats, type PublicBoatDetail, type PublicBoatSummary } from '@/lib/api'
@@ -50,7 +51,7 @@ import ShareModal from '@/components/sh/ShareModal'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { INTL_LOCALE } from '@/i18n/config'
 import { placeName } from '@/i18n/text'
-import { boatTypeLabel, boatText, cleanText, formatDayMonth, formatMoney as money, listingRef, offerName, prettyValue } from '@/lib/boatFormat'
+import { boatTypeLabel, cleanText, formatDayMonth, formatMoney as money, listingRef, offerName, prettyValue } from '@/lib/boatFormat'
 import { boatView } from '@/lib/boatView'
 import { staticMapUrl } from '@/lib/googleMaps'
 import { calendarLimits, durationLabel, estimatePrice, fitTimes, parseDate } from '@/lib/bookingPrice'
@@ -72,7 +73,7 @@ import ListingReviews, { FavoriteBand } from './ListingReviews'
 import type { FaqItem } from '@/lib/listingFaq'
 
 interface Props {
-  boat: SerializedBoatDTO & Pick<PublicBoatDetail, 'offerTexts' | 'rating' | 'reviewCount' | 'guestFavorite' | 'breakdown' | 'reviews'>
+  boat: SerializedBoatDTO & Pick<PublicBoatDetail, 'tourPlaces' | 'offerTexts' | 'rating' | 'reviewCount' | 'guestFavorite' | 'breakdown' | 'reviews'>
   similar: PublicBoatSummary[]
   /** Aramadan gelen tarihler ("2026-11-29"); rezervasyon kartı bunlarla dolu açılır. */
   initialStart?: string
@@ -213,12 +214,6 @@ export default function ListingDetail({
   const r = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT, locale), [boat.structuredRules, boatT, locale])
   const { minDuration, weeklyDay, acUsage } = r
   const istanbul = isIstanbulBoat(boat.structuredRules as Record<string, unknown> | null)
-  const docs = boat.documents.map(
-    d =>
-      (istanbul ? boatText(boatT, `docsIstanbul.${d.documentTypeKey}`) : null) ??
-      boatText(boatT, `docs.${d.documentTypeKey}`) ??
-      d.documentTypeLabel,
-  )
 
   /* ---------- özet satırı: "Yelkenli · 8 kişi · 1 kabin · 14 m · 2019" ---------- */
   const facts = [
@@ -227,15 +222,25 @@ export default function ListingDetail({
     year ? (refit && refit !== year ? t('refit', { year, refit }) : year) : null,
   ].filter(Boolean) as string[]
 
-  /* ---------- öne çıkanlar ---------- */
-  const highlights: Note[] = [
-    crew > 0 && { icon: ShipWheel, title: t('highlights.crew'), text: t('highlights.crewText', { count: crew }) },
+  /* ---------- öne çıkanlar: rezervasyon şekli, kışa uygunluk (İstanbul), kalkışın yakınındaki yerler ---------- */
+  const winter = winterReady(boat.structuredRules, boat.amenities.map(a => a.key))
+  // Bölge sorusundan önce açılmış ilanlarda İstanbul'u konum söyler.
+  const inIstanbul = istanbul || (loc?.latitude != null && loc.longitude != null && !!nearestIstanbulHarbour(loc.latitude, loc.longitude))
+  const winterText = winter.cover && winter.heating ? 'winterBoth' : winter.cover ? 'winterCover' : 'winterHeating'
+  const crewNote: Note | false = crew > 0 && { icon: ShipWheel, title: t('highlights.crew'), text: t('highlights.crewText', { count: crew }) }
+  const cancelNote: Note | null | false = !!model.cancellationLabel && { icon: CalendarCheck, title: model.cancellationLabel, text: model.cancellationText! }
+  const winterNote: Note | false = inIstanbul && (winter.cover || winter.heating) && { icon: Snowflake, title: t('highlights.winter'), text: t(`highlights.${winterText}`) }
+  const placesNote: Note | false = boat.tourPlaces
+    ? { icon: MapPin, title: t('highlights.places', { place: placeName(boat.tourPlaces.from, locale) }), text: boat.tourPlaces.text }
+    : preview && { icon: MapPin, title: t('highlights.placesSoon'), text: t('highlights.placesSoonText') }
+  // Kışa uygunluk ya da yakın yerler yazılamıyorsa yerini mürettebat veya iptal koşulu alır.
+  const highlights = [
     instant
       ? { icon: Zap, title: boatT('approval.instant'), text: t('highlights.instantText') }
       : { icon: ShieldCheck, title: t('highlights.request'), text: t('highlights.requestText') },
-    model.cancellationLabel && { icon: CalendarCheck, title: model.cancellationLabel, text: model.cancellationText ?? t('highlights.cancellationText') },
-    docs.length > 0 && { icon: FileCheck2, title: t('highlights.docs'), text: t('highlights.docsText', { docs: new Intl.ListFormat(INTL_LOCALE[locale]).format(docs) }) },
-  ].filter(Boolean) as Note[]
+    winterNote || crewNote || cancelNote,
+    placesNote || (winterNote && crewNote) || cancelNote,
+  ].filter((note, i, all): note is Note => !!note && all.indexOf(note) === i)
 
   /* ---------- imkanlar ---------- */
   const amenityGroups = useMemo(() => groupAmenities(boat.amenities, boatT, locale), [boat.amenities, boatT, locale])
@@ -265,7 +270,7 @@ export default function ListingDetail({
       icon: Utensils,
       label: t('services.serviceFee'),
       value: serviceFee.amount
-        ? t('services.paidSeparatelyFee', { fee: `${formatMoney(serviceFee.amount, 'TRY')} ${t(serviceFee.unit === 'person' ? 'extraUnits.PER_PERSON' : 'extraUnits.PER_BOOKING')}` })
+        ? `${formatMoney(serviceFee.amount, 'TRY')} · ${t(serviceFee.unit === 'person' ? 'extraUnits.PER_PERSON' : 'extraUnits.PER_BOOKING')}`
         : t(serviceFee.charged ? 'services.yes' : 'services.no'),
     },
     ...amenities
@@ -322,8 +327,8 @@ export default function ListingDetail({
     model.cancellationLabel && {
       icon: CalendarX2,
       art: CancelArt,
-      title: t('terms.cancellation', { policy: model.cancellationShort ?? model.cancellationLabel }),
-      text: model.cancellationText ?? t('terms.cancellationText'),
+      title: model.cancellationLabel,
+      text: model.cancellationText!,
     },
   ].filter(Boolean) as Note[]
 
@@ -424,7 +429,7 @@ export default function ListingDetail({
               {sample && <span className="sh-ld-sample-tag">{boatT('sample')}</span>}
               <h1 className="sh-ld-title">{model.title}</h1>
               {/* /tekne-kiralama'daki "İlan no ile ara" bu numarayı arar. */}
-              <p className="sh-ld-ref">{t.rich('ref', { ref: listingRef(boat.id), b: text => <b>{text}</b> })}</p>
+              <p className="sh-ld-ref">{t.rich('ref', { ref: listingRef(boat), b: text => <b>{text}</b> })}</p>
             </div>
             <div className="sh-ld-actions">
               <button type="button" className="sh-ld-act" onClick={() => (preview ? previewNote() : setShareOpen(true))} aria-label={t('share')}>

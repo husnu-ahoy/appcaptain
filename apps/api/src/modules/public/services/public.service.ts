@@ -11,9 +11,10 @@ import {
   type GeoFilter,
   type Prisma,
 } from "@ahoy/database";
-import { destinationTexts, isSampleListing, ratingBreakdown, reviewerName, summarizeRatings, type PublicReviewDTO, type RatingBreakdown, type RatingSummary, type SerializedBoatDTO, type TranslatedListing, type TranslationLocale } from "@ahoy/shared";
+import { cancellationTerms, destinationTexts, isSampleListing, ratingBreakdown, reviewerName, summarizeRatings, type PublicReviewDTO, type RatingBreakdown, type RatingSummary, type SerializedBoatDTO, type TranslatedListing, type TranslationLocale } from "@ahoy/shared";
 import { applyToBoat, applyToCard, applyToExperience, metaOf } from "../../translations/translation.source.js";
 import { readTranslatedTitles, readTranslations } from "../../translations/translation.service.js";
+import { readBoatTourPlaces } from "../../tour-places/tour-places.service.js";
 import { toPublicBoat, toPublicExperience, toPublicExperienceListItem } from "../public-projection.js";
 
 /**
@@ -89,6 +90,7 @@ export interface PublicBoatListQuery {
 
 const BOAT_LIST_SELECT = {
   id: true,
+  listingNo: true,
   title: true,
   description: true,
   approvalType: true,
@@ -119,6 +121,7 @@ type BoatListRow = Prisma.BoatGetPayload<{ select: typeof BOAT_LIST_SELECT }>;
 function toBoatListItem(boat: BoatListRow, distanceKm: number | null = null) {
   return {
     id: boat.id,
+    listingNo: boat.listingNo,
     title: boat.title,
     description: boat.description,
     coverPhotoUrl: boat.photos[0]?.publicUrl ?? null,
@@ -130,6 +133,8 @@ function toBoatListItem(boat: BoatListRow, distanceKm: number | null = null) {
     berths: numericFeature(boat.featureValues, "maximum_sleeps_berths"),
     crewCount: numericFeature(boat.featureValues, "number_of_crew_members"),
     cancellationPolicy: cancellationPolicy(boat.structuredRules),
+    /** What that policy means for the guest: free until this many days before. */
+    freeCancellationDays: cancellationTerms(boat.structuredRules as Record<string, unknown> | null)?.freeDays ?? null,
     petPolicy: petPolicy(boat.structuredRules),
     /** Ahoy Boat'ın eklediği örnek ilan: sitede etiketli, rezervasyon almaz. */
     isSample: isSampleListing(boat.structuredRules),
@@ -276,13 +281,20 @@ export async function getPublicBoat(id: string, locale?: TranslationLocale) {
     readTranslatedTitles("BOAT", [id]),
   ]);
   const boat = stored ? applyToBoat(original, stored) : original;
-  const [owner, destinations, ratings] = await Promise.all([getPublicCaptain(boat.ownerId), getBoatDestinations(boat.id), getBoatReviews(boat.id)]);
+  const [owner, destinations, ratings, tourPlaces] = await Promise.all([
+    getPublicCaptain(boat.ownerId),
+    getBoatDestinations(boat.id),
+    getBoatReviews(boat.id),
+    readBoatTourPlaces(original, locale),
+  ]);
   return {
     ...toPublicBoat(boat),
     ...ratings,
     isSample: isSampleListing(boat.structuredRules),
     owner,
     destinations,
+    /** Places near the departure point; null when we know none there. */
+    tourPlaces,
     /** The Turkish title and the ready translations: the page's address in each language. */
     originalTitle: original.title,
     translations: titles.get(id) ?? {},
@@ -290,14 +302,19 @@ export async function getPublicBoat(id: string, locale?: TranslationLocale) {
   };
 }
 
-/** İlan numarası: kimliğin son 8 karakteri (web adreslerinde ve e-postalarda kullanılan biçim). */
-export const LISTING_REF_RE = /^[a-z0-9]{8}$/i;
+/** The last 8 characters of the id, as in the website's listing addresses. */
+const ID_REF_RE = /^[a-z0-9]{8}$/i;
+/** The listing number guests read on the page: "48213". */
+const LISTING_NO_RE = /^\d{5,6}$/;
+export const isListingRef = (ref: string) => ID_REF_RE.test(ref) || LISTING_NO_RE.test(ref);
+export const whereListingRef = (ref: string): Prisma.BoatWhereInput =>
+  LISTING_NO_RE.test(ref) ? { listingNo: Number(ref) } : { id: { endsWith: ref.toLowerCase() } };
 
-/** The listing behind a short reference; null when no ACTIVE boat's id ends with it. */
+/** The listing behind its number or the short reference of its address; null when no ACTIVE boat has it. */
 export async function getPublicBoatByRef(ref: string, locale?: TranslationLocale) {
-  if (!LISTING_REF_RE.test(ref)) return null;
+  if (!isListingRef(ref)) return null;
   const row = await prisma.boat.findFirst({
-    where: { status: "ACTIVE", id: { endsWith: ref.toLowerCase() } },
+    where: { status: "ACTIVE", ...whereListingRef(ref) },
     select: { id: true },
   });
   return row ? getPublicBoat(row.id, locale) : null;

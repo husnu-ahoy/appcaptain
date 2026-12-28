@@ -15,6 +15,7 @@ import type {
   ReviewScores,
   RentalSearch,
   SerializedBoatDTO,
+  TourPlacesDTO,
   TranslatedListing,
 } from "@ahoy/shared";
 import type { Locale } from "@/i18n/config";
@@ -24,6 +25,8 @@ const BASE = process.env.NEXT_PUBLIC_API_URL ?? "https://appcaptain-api.vercel.a
 
 export interface PublicBoatSummary extends TranslatedListing {
   id: string;
+  /** İlan no: "48213". */
+  listingNo?: number | null;
   title: string | null;
   description: string | null;
   coverPhotoUrl: string | null;
@@ -51,6 +54,8 @@ export interface PublicBoatSummary extends TranslatedListing {
   berths?: number | null;
   crewCount?: number | null;
   cancellationPolicy?: 'flexible' | 'moderate' | 'strict' | null;
+  /** Turdan kaç gün öncesine kadar ücretsiz iptal. */
+  freeCancellationDays?: number | null;
   /** Evcil hayvan: free = ücretsiz, paid = ek ücretle, no = kabul edilmiyor; null = kaptan seçmemiş. */
   petPolicy?: 'free' | 'paid' | 'no' | null;
   /** Departure point the captain confirmed on the map (null: no pin yet). */
@@ -227,6 +232,8 @@ export type PublicBoatDetail = SerializedBoatDTO & TranslatedListing & {
   reviews?: PublicReviewDTO[];
   /** Older API versions do not send it. */
   destinations?: BoatDestinationRef[];
+  /** Places near the departure point; null or missing when there is nothing to say. */
+  tourPlaces?: TourPlacesDTO | null;
 };
 
 export async function fetchBoat(id: string, locale: Locale): Promise<PublicBoatDetail | null> {

@@ -129,6 +129,8 @@ export interface CreateBookingInput {
   message?: string | null;
   /** İstanbul ilanında misafirin seçtiği menü / paket / ekstra kimlikleri. */
   offerIds?: string[];
+  /** Kişi başı fiyatlı seçimler kaç kişilik; yazılmayan herkes içindir. */
+  offerCounts?: Record<string, number>;
 }
 
 export interface BookingListQuery {

@@ -6,9 +6,12 @@ import {
   getCountryCallingCode,
   getExampleNumber,
   parsePhoneNumberFromString,
+  validatePhoneNumberLength,
   type CountryCode,
+  type PhoneNumber,
 } from "libphonenumber-js";
 import examples from "libphonenumber-js/mobile/examples";
+import { TR_PHONE_DIGITS } from "@ahoy/shared";
 import { Icon } from "../ds";
 
 /**
@@ -25,12 +28,28 @@ export interface PhoneValue {
 
 const DEFAULT_COUNTRY: CountryCode = "TR";
 
+/** Kutudaki yazılış. Türkiye'de başa 0 konmaz: +90 yanında yazar, numara 10 hanedir. */
+const nationalText = (phone: PhoneNumber) =>
+  phone.countryCallingCode === "90" ? phone.formatNational().replace(/^0/, "") : phone.formatNational();
+
+/** Yazılanı ülkenin numara uzunluğunda keser: Türkiye'de 10 hane, ötekilerde o ülkenin en uzun numarası. */
+function limitNational(text: string, country: CountryCode): string {
+  let out = text.replace(/[^\d\s()/-]/g, "");
+  if (country === "TR") {
+    const digits = out.replace(/\D/g, "").replace(/^(00)?90(?=\d{10})/, "").replace(/^0+/, "").slice(0, TR_PHONE_DIGITS);
+    if (digits.length < TR_PHONE_DIGITS && !/^[\s(]*0/.test(out)) return out;
+    return digits.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, "$1 $2 $3 $4");
+  }
+  while (out && validatePhoneNumberLength(out, country) === "TOO_LONG") out = out.replace(/\d\D*$/, "");
+  return out;
+}
+
 /** Kayıtlı numarayı (eski serbest yazılmış olanlar dahil) seçici değerine çevirir. */
 export function phoneFromStored(stored: string | null | undefined): PhoneValue {
   const text = (stored ?? "").trim();
   if (!text) return { country: DEFAULT_COUNTRY, national: "" };
   const parsed = parsePhoneNumberFromString(text, DEFAULT_COUNTRY);
-  if (parsed?.country) return { country: parsed.country, national: parsed.formatNational() };
+  if (parsed?.country) return { country: parsed.country, national: nationalText(parsed) };
   return { country: DEFAULT_COUNTRY, national: text };
 }
 
@@ -161,7 +180,7 @@ export function PhoneField({
   }, [active]);
 
   function pick(code: CountryCode) {
-    onChange({ ...value, country: code });
+    onChange({ country: code, national: limitNational(value.national, code) });
     setOpen(false);
     setQuery("");
     requestAnimationFrame(() => numberRef.current?.focus());
@@ -172,18 +191,18 @@ export function PhoneField({
     if (text.trim().startsWith("+")) {
       const parsed = parsePhoneNumberFromString(text);
       if (parsed?.country) {
-        onChange({ country: parsed.country, national: parsed.formatNational() });
+        onChange({ country: parsed.country, national: nationalText(parsed) });
         return;
       }
     }
-    onChange({ ...value, national: text });
+    onChange({ ...value, national: limitNational(text, value.country) });
   }
 
   function tidy() {
     const parsed = parsePhoneNumberFromString(value.national, value.country);
     if (parsed?.isValid()) {
       const country = parsed.country ?? value.country;
-      const national = parsed.formatNational();
+      const national = nationalText(parsed);
       if (country !== value.country || national !== value.national) onChange({ country, national });
     }
     onBlur?.();

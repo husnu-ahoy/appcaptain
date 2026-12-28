@@ -1,21 +1,19 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useState, type FormEvent } from 'react'
 import { MessageSquareText, UserRoundCheck } from 'lucide-react'
 import { useSessionUser } from '@/lib/favorites'
 import {
   AccountError,
-  DIAL_CODES,
   SUPPORT,
-  formatPhone,
   fullName,
-  isValidPhone,
   readProfile,
   refreshSessionQuietly,
   saveMetadata,
-  splitPhone,
 } from '@/lib/account'
+import PhoneInput from '@/components/sh/PhoneInput'
+import { countryName, internationalPhone, phoneFromStored } from '@/lib/phone'
 import SettingsRow, { Unset, useFlash } from './SettingsRow'
 
 const clean = (s: string) => s.trim().replace(/\s+/g, ' ')
@@ -158,9 +156,9 @@ function NameForm({ firstName, lastName, onSaved }: { firstName: string; lastNam
 
 function PhoneForm({ initial, onSaved }: { initial: string; onSaved: (removed: boolean) => void }) {
   const t = useTranslations('account')
-  const start = splitPhone(initial)
-  const [dial, setDial] = useState(start.dial)
-  const [number, setNumber] = useState(start.number)
+  const phoneT = useTranslations('phone')
+  const locale = useLocale()
+  const [value, setValue] = useState(() => phoneFromStored(initial))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -179,36 +177,16 @@ function PhoneForm({ initial, onSaved }: { initial: string; onSaved: (removed: b
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!isValidPhone(number)) return setError(t('personal.phoneInvalid'))
-    void save(formatPhone(dial, number))
+    const phone = internationalPhone(value)
+    if (!phone) return setError(phoneT('invalid', { country: countryName(value.country, locale) }))
+    void save(phone)
   }
 
   return (
     <form onSubmit={submit} noValidate>
-      <div className="sh-set-fields sh-set-fields--phone">
-        <label className="sh-set-field sh-set-field--select">
-          <small>{t('personal.dial')}</small>
-          <select value={dial} onChange={e => setDial(e.target.value)} autoComplete="tel-country-code">
-            {DIAL_CODES.map(d => (
-              <option key={d.code} value={d.code}>
-                {t(`countries.${d.country}`)} ({d.code})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="sh-set-field">
-          <small>{t('personal.phone')}</small>
-          <input
-            type="tel"
-            inputMode="tel"
-            value={number}
-            onChange={e => setNumber(e.target.value)}
-            placeholder={dial === '+90' ? '5xx xxx xx xx' : undefined}
-            autoComplete="tel-national"
-            maxLength={20}
-            autoFocus
-          />
-        </label>
+      <div className="sh-set-phone">
+        <label htmlFor="account-phone">{t('personal.phone')}</label>
+        <PhoneInput id="account-phone" className="sh-ph--box" value={value} invalid={!!error} onChange={setValue} />
       </div>
       {error && (
         <p className="sh-auth-error sh-set-error" role="alert">

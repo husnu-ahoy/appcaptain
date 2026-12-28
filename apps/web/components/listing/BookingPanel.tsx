@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Minus, Plus } from 'lucide-react'
 import { CircleCheck, Hourglass, InstantBolt as Zap, Moon, ShieldCheck, Sun, type AhoyIcon } from '@/components/icons/ahoyIcons'
-import { istanbulHourPriceList, istanbulServiceFee, rentalAlternatives, rentalFits, type RentalSearch, type SerializedBoatDTO } from '@ahoy/shared'
+import { istanbulHourPriceList, istanbulServiceFee, rentalAlternatives, rentalFits, serviceFeeCost, type RentalSearch, type SerializedBoatDTO } from '@ahoy/shared'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import { fetchAvailability, type BlockedRange } from '@/lib/api'
 import { calendarLimits, checkoutHref, durationLabel, parseDate, estimatePrice, fitTimes, hourPricesOf, hourRulesOf, hoursAreValid, rulesForDay } from '@/lib/bookingPrice'
@@ -188,6 +188,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
     [price, trip, boat.dayPrices, hourPrices],
   )
   const fee = useMemo(() => istanbulServiceFee(rules), [rules])
+  const feeCost = serviceFeeCost(fee, trip.guests)
   const ready = tripIsComplete(trip, hours, blocked)
 
   const tripText = (v: TripValue) =>
@@ -249,6 +250,9 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
           {price && capacity && <span className="sh-bk-group">{t('group', { count: capacity })}</span>}
         </div>
         <p className="sh-bk-sub">{t('starting')}</p>
+        {fee?.amount && (
+          <p className="sh-bk-sub">{t(fee.unit === 'person' ? 'feePerson' : 'feeBooking', { fee: formatMoney(fee.amount, 'TRY') })}</p>
+        )}
 
         {packages.length > 0 && price && (
           <ul className="sh-bk-hours" aria-label={listing('terms.hourPrices')}>
@@ -362,17 +366,16 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
             </div>
             {fee?.charged && (
               <div>
-                <dt>{listing('services.serviceFee')}</dt>
-                <dd>
-                  {fee.amount
-                    ? listing('services.paidSeparatelyFee', { fee: `${formatMoney(fee.amount, 'TRY')} ${listing(fee.unit === 'person' ? 'extraUnits.PER_PERSON' : 'extraUnits.PER_BOOKING')}` })
-                    : listing('services.paidSeparately')}
-                </dd>
+                <dt>
+                  {listing('services.serviceFee')}
+                  {fee.amount && fee.unit === 'person' ? ` (${formatMoney(fee.amount, 'TRY')} × ${t('guests', { count: trip.guests })})` : ''}
+                </dt>
+                <dd>{feeCost > 0 ? formatMoney(feeCost, 'TRY') : listing('services.feeAsk')}</dd>
               </div>
             )}
             <div className="sh-bk-total">
               <dt>{t('total')}</dt>
-              <dd>{formatMoney(estimate.total, price.currency)}</dd>
+              <dd>{formatMoney(estimate.total + feeCost, price.currency)}</dd>
             </div>
           </dl>
         )}
@@ -445,7 +448,7 @@ export default function BookingPanel({ boat, booking, sections, maxGuests, capac
           const e = estimatePrice(price, v.range.start, v.range.end, v.startTime, v.endTime, boat.dayPrices, hourPrices)
           return e && price ? (
             <>
-              <b>{formatMoney(e.total, price.currency)}</b> · {durationLabel(e, boatT)}
+              <b>{formatMoney(e.total + serviceFeeCost(fee, v.guests), price.currency)}</b> · {durationLabel(e, boatT)}
             </>
           ) : (
             tripText(v)

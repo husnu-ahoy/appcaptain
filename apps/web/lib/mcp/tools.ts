@@ -99,7 +99,7 @@ const BOAT_RESULT_SCHEMA = object({
   rental_types: strings(),
   prices: { type: 'array', items: PRICE_SCHEMA },
   instant_booking: nullable('boolean', 'true: confirmed without waiting for the captain.'),
-  cancellation_policy: nullable('string', 'flexible, moderate or strict.'),
+  cancellation_policy: nullable('string', 'Until when cancelling is free.'),
   photo_url: nullable('string'),
   available: nullable('boolean', 'Only with dates: true when the calendar is free on all of them, false when not, null when not checked.'),
 })
@@ -144,8 +144,7 @@ const DETAILS_OUTPUT = object({
   rental_types: strings(),
   prices: { type: 'array', items: PRICE_SCHEMA },
   instant_booking: { type: 'boolean' },
-  cancellation_policy: nullable('string'),
-  cancellation_policy_label: nullable('string'),
+  cancellation_policy: nullable('string', 'Until when cancelling is free and what happens after that.'),
   payment_terms: nullable('string', 'Deposit or payment rule as the listing shows it (Turkish).'),
   conditions: {
     type: 'array',
@@ -495,7 +494,7 @@ function boatResult(b: PublicBoatSummary, link: { start: string; end: string | n
     rental_types: (b.listingModels ?? []).map(m => m.key),
     prices: readPrices(b.pricing),
     instant_booking: typeof b.instantBooking === 'boolean' ? b.instantBooking : null,
-    cancellation_policy: b.cancellationPolicy ?? null,
+    cancellation_policy: b.freeCancellationDays ? `Free cancellation up to ${b.freeCancellationDays} day(s) before` : null,
     photo_url: text(b.coverPhotoUrl),
     available,
   }
@@ -546,7 +545,6 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
   const boat = res.data
   const view = toBoatDetailViewModel(boat)
   const feature = (key: string) => text(boat.features.find(f => f.key === key)?.value)
-  const rules = (boat.structuredRules ?? {}) as Record<string, unknown>
   const crewRaw = Number(feature('number_of_crew_members'))
 
   const details = {
@@ -573,8 +571,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
     rental_types: boat.listingModels.map(m => m.key),
     prices: readPrices(boat.pricing),
     instant_booking: boat.approvalType === ApprovalType.INSTANT,
-    cancellation_policy: text(rules.cancellation_policy),
-    cancellation_policy_label: text([view.cancellationLabel, view.cancellationText].filter(Boolean).join(': ')),
+    cancellation_policy: text(view.cancellationText),
     payment_terms: text(view.depositLabel),
     conditions: view.policyLines.filter(l => text(l.label) && text(l.value)).map(l => ({ label: text(l.label)!, value: text(l.value)! })),
     amenities: boat.amenities.filter(a => a.isIncluded).map(a => cleanText(a.label)),

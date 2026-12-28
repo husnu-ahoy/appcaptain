@@ -2,13 +2,12 @@ import type { SerializedBoatDTO } from "./onboarding";
 import { ApprovalType } from "../enums";
 import { brandModelText } from "../brand-model";
 import {
-  isIstanbulBoat,
-  istanbulCancellationText,
   istanbulDocumentLabel,
   istanbulHourPriceList,
   istanbulServiceFee,
   istanbulServiceFeeText,
 } from "../istanbul";
+import { cancellationSentence, cancellationTerms, cancellationTitle } from "../cancellation";
 import { getAmenityLabel, getBoatTypeLabel } from "../onboarding/labels-tr";
 import {
   getFieldBehavior,
@@ -29,6 +28,12 @@ import {
 export interface BoatDetailGalleryImage {
   url: string;
   alt: string;
+}
+
+/** What is near the departure point: "Ortaköy" and one sentence with places to see from the water. */
+export interface TourPlacesDTO {
+  from: string;
+  text: string;
 }
 
 export interface BoatDetailHighlight {
@@ -96,7 +101,7 @@ export interface BoatDetailViewModel {
   boatPlanUrl: string | null;
   contactForFuelCost: boolean;
   fuelCostNote: string | null;
-  /** İptal koşulunun açıklaması; yalnız süreleri tanımlı ilanlarda (İstanbul tekneleri). */
+  /** İptal koşulunun tamamı: ücretsiz iptal süresi ve sonrası. */
   cancellationText?: string | null;
 }
 
@@ -104,12 +109,6 @@ const DEPOSIT_LABELS: Record<string, string> = {
   percent_20: "%20 ön ödeme",
   percent_50: "%50 ön ödeme",
   full: "Tam ödeme",
-};
-
-const CANCELLATION_LABELS: Record<string, string> = {
-  flexible: "Esnek iptal",
-  moderate: "Orta iptal",
-  strict: "Katı iptal",
 };
 
 const STAT_FIELDS: { key: string; label: string; suffix: string }[] = [
@@ -265,13 +264,6 @@ function readDepositLabel(rules: Record<string, unknown>): string | null {
   return DEPOSIT_LABELS[key] ?? key;
 }
 
-function readCancellationLabel(rules: Record<string, unknown>): string | null {
-  const raw = rules.cancellation_policy;
-  if (raw == null || raw === "") return null;
-  const key = String(raw);
-  return CANCELLATION_LABELS[key] ?? key;
-}
-
 function readApprovalLabel(approvalType: SerializedBoatDTO["approvalType"]): string {
   return approvalType === ApprovalType.INSTANT
     ? "Anında rezervasyon"
@@ -301,6 +293,7 @@ export function toBoatDetailViewModel(boat: SerializedBoatDTO): BoatDetailViewMo
     string,
     string | boolean | number | null
   >;
+  const cancellation = cancellationTerms(rules);
   const features = featureMap(boat);
   const contactForFuelCost = rules.contactForFuelCost === true;
   const fuelCostNote =
@@ -347,8 +340,8 @@ export function toBoatDetailViewModel(boat: SerializedBoatDTO): BoatDetailViewMo
     rules: readRulesText(boat, rules),
     policyLines: readPolicyLines(rules),
     depositLabel: readDepositLabel(rules),
-    cancellationLabel: readCancellationLabel(rules),
-    cancellationText: isIstanbulBoat(rules) ? istanbulCancellationText(rules.cancellation_policy) : null,
+    cancellationLabel: cancellation && cancellationTitle(cancellation),
+    cancellationText: cancellation && cancellationSentence(cancellation),
     approvalLabel: readApprovalLabel(boat.approvalType),
     documentBadges,
     location: readLocation(boat),

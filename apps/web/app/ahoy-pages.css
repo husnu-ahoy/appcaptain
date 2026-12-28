@@ -545,6 +545,11 @@ body:has(.sh-co:not(.is-done)) .sh-nav.sh-nav--home:not(.sh-nav--compact):not(.s
 .sh-co-extras li.has-more:hover { border-color: #B0B0B0; }
 .sh-co-extras li.has-more.is-on { border-color: var(--sh-navy); background: #EDF8FC; box-shadow: inset 0 0 0 1px var(--sh-navy); }
 .sh-co-extras li.has-more .sh-co-extra { border: 0 !important; background: none !important; box-shadow: none !important; padding-bottom: 4px; }
+/* kişi başı fiyatlı seçim: kaç kişilik */
+.sh-co-people { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 16px 10px 50px; font-size: 14px; color: var(--sh-ink); }
+.sh-co-people .sh-stepper b { display: inline-block; min-width: 52px; font-size: 14.5px; font-weight: 600; }
+.sh-co-people:last-child { margin-bottom: 14px; }
+.sh-co-extras .sh-co-fine { margin: 10px 0 0; }
 .sh-co-more { padding: 0 16px 14px 50px; font-size: 14px; line-height: 20px; color: var(--co-muted); }
 .sh-co-more summary { width: fit-content; cursor: pointer; font-weight: 600; color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .sh-co-more summary::-webkit-details-marker { display: none; }
@@ -2354,14 +2359,14 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-set-row-btn:disabled { cursor: default; }
 .sh-set-row-form { margin-top: 18px; }
 .sh-set-fields { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
-.sh-set-fields--2, .sh-set-fields--phone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.sh-set-fields--2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.sh-set-phone { max-width: 420px; }
+.sh-set-phone label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--sh-ink); }
 .sh-set-field { position: relative; display: block; padding: 9px 14px 8px; border: 1px solid #B0B0B0; border-radius: 12px; background: #fff; cursor: text; transition: border-color 0.15s, box-shadow 0.15s; }
 .sh-set-field:focus-within { border-color: var(--sh-ink); box-shadow: inset 0 0 0 1px var(--sh-ink); }
 .sh-set-field small { display: block; font-size: 12px; line-height: 16px; color: #6A6A6A; }
 .sh-set-field input, .sh-set-field select { display: block; width: 100%; margin-top: 2px; padding: 0; border: none; outline: none; background: transparent; font-family: var(--sh-sans); font-size: 16px; line-height: 24px; color: var(--sh-ink); }
 .sh-set-field select { padding-right: 24px; appearance: none; -webkit-appearance: none; cursor: pointer; }
-.sh-set-field--select { cursor: pointer; }
-.sh-set-field--select::after { content: ''; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border-right: 1.8px solid var(--sh-ink); border-bottom: 1.8px solid var(--sh-ink); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .sh-set-field--pw input { padding-right: 36px; }
 .sh-set-eye { position: absolute; right: 10px; top: 50%; display: grid; place-items: center; width: 34px; height: 34px; border: none; border-radius: 50%; background: none; color: #3F3F3F; cursor: pointer; transform: translateY(-50%); }
 .sh-set-eye:hover { background: #F2F2F2; }
@@ -2457,7 +2462,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-set-logout { display: none; }
   .sh-set-main { margin-top: 24px; }
   .sh-set-head h2 { font-size: 24px; }
-  .sh-set-fields--2, .sh-set-fields--phone { grid-template-columns: minmax(0, 1fr); }
+  .sh-set-fields--2 { grid-template-columns: minmax(0, 1fr); }
   .sh-set-row-top { gap: 16px; }
 }
 
@@ -3315,8 +3320,8 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-rl-page .sh-count { min-width: 20px; height: 20px; padding: 0 5px; font-size: 11.5px; }
 
 /* seçili filtre çipleri */
-.sh-rl-page .sh-fchip { gap: 5px; height: 30px; padding: 0 12px; font-size: 13px; }
-.sh-rl-page .sh-fchip svg { width: 13px; height: 13px; }
+.sh-rl-page .sh-fchip { gap: 8px; height: 42px; padding: 0 16px 0 18px; font-size: 15px; }
+.sh-rl-page .sh-fchip svg { width: 16px; height: 16px; }
 :is(.sh-rl-page, .sh-rl-drawer) .sh-link-btn { font-size: 14px; }
 
 /* filtre paneli (yan sütun ve çekmece) */

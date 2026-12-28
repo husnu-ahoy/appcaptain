@@ -15,6 +15,8 @@ import {
   CreditCard,
   Gift,
   Loader2,
+  Minus,
+  Plus,
   Sailboat,
   ShieldCheck,
   X,
@@ -27,6 +29,8 @@ import {
   isIstanbulBoat,
   readIstanbulProfile,
   offerCost,
+  offerPeople,
+  serviceFeeCost,
   slugifyDestination,
   tourHours,
   type IstanbulOffer,
@@ -122,7 +126,8 @@ export default function CheckoutClient({ boat, search }: Props) {
   const [payWhen, setPayWhen] = useState<PayWhen>('full')
   const [pay, setPay] = useState<PayMethod>('card')
   const [agree, setAgree] = useState(false)
-  const [picked, setPicked] = useState<string[]>([])
+  /** Seçilen menü, paket ve ekstralar → kaç kişilik (kişi başı fiyatlılarda); null herkes demektir. */
+  const [picked, setPicked] = useState<Record<string, number | null>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -196,11 +201,21 @@ export default function CheckoutClient({ boat, search }: Props) {
   }, [fixedPay])
 
   const tripHours = hourly && trip.startTime && trip.endTime ? tourHours(trip.startTime, trip.endTime) : 1
-  const pickedOffers = offers.filter(o => picked.includes(o.id))
-  const extrasTotal = pickedOffers.reduce((sum, o) => sum + offerCost(o, trip.guests, tripHours), 0)
-  // Servis ücreti (İstanbul): tutarı gösterilir, toplama girmez; kaptana ayrıca ödenir.
+  const isPicked = (o: IstanbulOffer) => picked[o.id] !== undefined
+  const peopleOf = (o: IstanbulOffer) => offerPeople(o, trip.guests, picked[o.id] ? { [o.id]: picked[o.id]! } : null)
+  const pickedOffers = offers.filter(isPicked)
+  const extrasTotal = pickedOffers.reduce((sum, o) => sum + offerCost(o, peopleOf(o), tripHours), 0)
+  const menuPeople = pickedOffers.filter(o => o.kind === 'menus' && o.unit === 'person').reduce((sum, o) => sum + peopleOf(o), 0)
+  const togglePick = (o: IstanbulOffer & { kind: IstanbulOfferKind }) => {
+    if (isPicked(o)) return setPicked(({ [o.id]: _omit, ...rest }) => rest)
+    // Yanına ikinci bir menü seçilirse menüsü belli olmayan misafirler için eklenir: 4 tavuk, kalan 3 et.
+    const left = trip.guests - menuPeople
+    setPicked(prev => ({ ...prev, [o.id]: o.kind === 'menus' && o.unit === 'person' && menuPeople > 0 && left > 0 ? left : null }))
+  }
+  // Servis ücreti (İstanbul) toplama dahildir. Kaptan tutarını yazmadıysa (eski ilan) yalnız olduğu söylenir.
   const serviceFee = useMemo(() => istanbulServiceFee(rulesMap), [rulesMap])
-  const totalAmount = estimate ? estimate.total + extrasTotal : null
+  const feeCost = serviceFeeCost(serviceFee, trip.guests)
+  const totalAmount = estimate ? estimate.total + feeCost + extrasTotal : null
   const rules = useMemo(() => buildRules(boat.structuredRules as Record<string, unknown> | null, boatT, locale), [boat.structuredRules, boatT, locale])
   const cover = model.gallery[0]?.url ?? null
   const type = boatTypeLabel(boat.boatType, boatT) ?? model.boatTypeLabel
@@ -277,7 +292,8 @@ export default function CheckoutClient({ boat, search }: Props) {
         startTime: hourly ? trip.startTime : null,
         endTime: hourly ? trip.endTime : null,
         message: [form.message.trim(), paymentNote({ split, onBoard: istanbul, method: pay })].filter(Boolean).join('\n\n'),
-        ...(picked.length > 0 ? { offerIds: picked } : {}),
+        ...(pickedOffers.length > 0 ? { offerIds: pickedOffers.map(o => o.id) } : {}),
+        ...(pickedOffers.some(o => o.unit === 'person') ? { offerCounts: Object.fromEntries(pickedOffers.filter(o => o.unit === 'person').map(o => [o.id, peopleOf(o)])) } : {}),
       }, captcha.token)
       setSent(trackingPath)
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -308,8 +324,11 @@ export default function CheckoutClient({ boat, search }: Props) {
       : listingModelLabel(price.listingModelKey, boatT, price.listingModelLabel)
   const feeRow = serviceFee?.charged ? (
     <div>
-      <dt>{t('summary.serviceFee')}</dt>
-      <dd>{serviceFee.amount ? t('summary.separatelyFee', { fee: `${formatMoney(serviceFee.amount, 'TRY', locale)} ${t(`extras.units.${serviceFee.unit}`)}` }) : t('summary.separately')}</dd>
+      <dt>
+        {t('summary.serviceFee')}
+        {serviceFee.amount && serviceFee.unit === 'person' ? ` (${money(serviceFee.amount)} × ${t('extras.people', { count: trip.guests })})` : ''}
+      </dt>
+      <dd>{feeCost > 0 ? money(feeCost) : t('summary.feeAsk')}</dd>
     </div>
   ) : null
   const nameOf = (o: IstanbulOffer) => offerName(o.name, boatT, locale, boat.offerTexts)
@@ -320,8 +339,11 @@ export default function CheckoutClient({ boat, search }: Props) {
   }
   const extrasRows = pickedOffers.map(o => (
     <div key={o.id}>
-      <dt>{nameOf(o)}</dt>
-      <dd>{money(offerCost(o, trip.guests, tripHours))}</dd>
+      <dt>
+        {nameOf(o)}
+        {o.unit === 'person' ? ` · ${t('extras.people', { count: peopleOf(o) })}` : ''}
+      </dt>
+      <dd>{money(offerCost(o, peopleOf(o), tripHours))}</dd>
     </div>
   ))
 
@@ -532,7 +554,7 @@ export default function CheckoutClient({ boat, search }: Props) {
     ? null
     : (rules.schedules.find(s => (s.key === 'daily') === (price?.listingModelKey === 'daily')) ?? rules.schedules[0] ?? null)
   const ruleItems: { key: string; icon: LucideIcon; text: string }[] = []
-  if (model.cancellationLabel) ruleItems.push({ key: 'cancel', icon: CalendarCheck, text: model.cancellationText ? t('rules.cancellation', { policy: model.cancellationLabel, text: model.cancellationText }) : t('rules.cancellationOnly', { policy: model.cancellationLabel }) })
+  if (model.cancellationLabel) ruleItems.push({ key: 'cancel', icon: CalendarCheck, text: model.cancellationText! })
   if (schedule?.checkIn) ruleItems.push({ key: 'schedule', icon: Sailboat, text: t('rules.schedule', { in: schedule.checkIn, out: schedule.checkOut ?? '—' }) })
   for (const h of rules.house) ruleItems.push({ key: h.key, icon: ShieldCheck, text: houseRuleText(h, t) })
 
@@ -547,15 +569,16 @@ export default function CheckoutClient({ boat, search }: Props) {
               <h3 className="sh-co-sub">{t(`extras.${kind}`)}</h3>
               <ul>
                 {list.map(o => {
-                  const on = picked.includes(o.id)
+                  const on = isPicked(o)
+                  const counts = on && o.unit === 'person' && trip.guests > 1
                   const content = istanbulOfferContent(kind, o.name)
                   return (
-                    <li key={o.id} className={content ? `has-more${on ? ' is-on' : ''}` : undefined}>
+                    <li key={o.id} className={content || counts ? `has-more${on ? ' is-on' : ''}` : undefined}>
                       <label className={`sh-co-extra${on ? ' is-on' : ''}`}>
                         <input
                           type="checkbox"
                           checked={on}
-                          onChange={() => setPicked(prev => (prev.includes(o.id) ? prev.filter(x => x !== o.id) : [...prev, o.id]))}
+                          onChange={() => togglePick(o)}
                         />
                         <span className="sh-co-extra-text">
                           <b>{nameOf(o)}</b>
@@ -566,6 +589,22 @@ export default function CheckoutClient({ boat, search }: Props) {
                           <small>{t(`extras.units.${o.unit}`)}</small>
                         </span>
                       </label>
+                      {counts && (
+                        <div className="sh-co-people" role="group" aria-label={t('extras.howMany', { name: nameOf(o) })}>
+                          <span>{t('extras.howManyShort')}</span>
+                          <div className="sh-stepper sh-stepper--sm">
+                            <button type="button" aria-label={t('extras.fewer')} disabled={peopleOf(o) <= 1} onClick={() => setPicked(prev => ({ ...prev, [o.id]: peopleOf(o) - 1 }))}>
+                              <Minus size={15} />
+                            </button>
+                            <span aria-live="polite">
+                              <b>{t('extras.people', { count: peopleOf(o) })}</b>
+                            </span>
+                            <button type="button" aria-label={t('extras.more1')} disabled={peopleOf(o) >= trip.guests} onClick={() => setPicked(prev => ({ ...prev, [o.id]: peopleOf(o) + 1 }))}>
+                              <Plus size={15} />
+                            </button>
+                          </div>
+                        </div>
+                      )}
                       {content && (
                         <details className="sh-co-more">
                           <summary aria-label={t('extras.moreOf', { name: nameOf(o) })}>{t('extras.more')}</summary>
@@ -586,6 +625,11 @@ export default function CheckoutClient({ boat, search }: Props) {
                   )
                 })}
               </ul>
+              {kind === 'menus' && menuPeople > 0 && menuPeople !== trip.guests && (
+                <p className="sh-co-fine" role="status">
+                  {t('extras.menuCount', { count: menuPeople, guests: trip.guests })}
+                </p>
+              )}
             </div>
           )
         })}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { BoatMarket } from "@ahoy/shared";
+import { limitPhoneText, type BoatMarket } from "@ahoy/shared";
 import { Alert, Button, Field, Icon, Input, Select } from "@ahoy/ui/panel";
 import type { PickedPlace } from "@ahoy/ui";
 import { AddressField } from "@ahoy/ui/panel/address-field";
@@ -157,7 +157,7 @@ export default function NewCaptainPage() {
                 <Input
                   type="tel"
                   value={form.phone}
-                  onChange={(e) => set("phone", e.target.value)}
+                  onChange={(e) => set("phone", limitPhoneText(e.target.value))}
                   placeholder="0532 000 00 00"
                   error={!!fieldErrors.phone}
                 />

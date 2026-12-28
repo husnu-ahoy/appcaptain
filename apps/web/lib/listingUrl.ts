@@ -9,7 +9,7 @@ import { localizePath } from '@/i18n/routes'
  *   /motoryat-kiralama/istanbul/motoryat-kiralama-azimut-55-uv2ebgel
  *    └ boat type        └ city   └ type + title           └ listing reference
  *
- * Only the reference (last 8 characters of the id, the "İlan no") finds the boat; the
+ * Only the reference (last 8 characters of the id; not the "İlan no", so addresses never change) finds the boat; the
  * rest is for people and search engines. An address with an old title, city or type
  * redirects to the current one, and /listing/{id} keeps working as a redirect.
  */

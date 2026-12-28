@@ -11,6 +11,10 @@ import {
   formatFuelFee,
   istanbulServiceFee,
   istanbulServiceFeeText,
+  cancellationTerms,
+  offerCost,
+  offerPeople,
+  serviceFeeCost,
   parseFuelFee,
   readFuelMode,
   serializeIstanbulProfile,
@@ -61,6 +65,10 @@ test("servis ücreti: tutarıyla, tutarsız eski kayıt ve hiç yok", () => {
   assert.equal(istanbulServiceFeeText(old), null);
   const fee = istanbulServiceFee(rulesOf({ pricing: { serviceFee: { charged: true, amount: 1250, unit: "person" } } }));
   assert.equal(istanbulServiceFeeText(fee), "₺1.250 kişi başı");
+  assert.equal(serviceFeeCost(fee, 4), 5000);
+  assert.equal(serviceFeeCost({ charged: true, amount: 2000, unit: "booking" }, 4), 2000);
+  assert.equal(serviceFeeCost(old, 4), 0, "tutarı bilinmeyen ücret toplama uydurulmaz");
+  assert.equal(serviceFeeCost(null, 4), 0);
 });
 
 test("yakıt ücreti yazıldığı gibi geri okunur; serbest metin tutar sayılmaz", () => {
@@ -89,7 +97,7 @@ test("kayıt isteği sıfır ya da eksi süre fiyatını reddeder", () => {
   assert.ok(!ok({ "2": -5 }));
 });
 
-test("İstanbul iptal koşulu 1 / 3 / 7 gün, kısmi iade yok; genel ilanda metin yok", () => {
+test("İstanbul iptal koşulu 1 / 3 / 7 gün, kısmi iade yok; genel ilanda 1 / 5 / 14 gün", () => {
   assert.match(istanbulCancellationText("flexible") ?? "", /1 gün öncesine.*iade yapılmaz/);
   assert.match(istanbulCancellationText("moderate") ?? "", /3 gün öncesine/);
   assert.match(istanbulCancellationText("strict") ?? "", /7 gün öncesine/);
@@ -98,11 +106,29 @@ test("İstanbul iptal koşulu 1 / 3 / 7 gün, kısmi iade yok; genel ilanda meti
   const boat = (rules: Record<string, string>) =>
     ({ photos: [], features: [], amenities: [], pricing: [], documents: [], structuredRules: rules }) as unknown as SerializedBoatDTO;
   assert.match(toBoatDetailViewModel(boat(rulesOf({}, { cancellation_policy: "strict" }))).cancellationText ?? "", /7 gün/);
-  assert.equal(toBoatDetailViewModel(boat({ cancellation_policy: "strict" })).cancellationText, null);
+  assert.match(toBoatDetailViewModel(boat({ cancellation_policy: "strict" })).cancellationText ?? "", /14 gün öncesine.*iade yapılmaz/);
+  assert.match(toBoatDetailViewModel(boat({ cancellation_policy: "moderate" })).cancellationText ?? "", /5 gün öncesine.*%50/);
+  assert.equal(toBoatDetailViewModel(boat(rulesOf({}, { cancellation_policy: "moderate" }))).cancellationLabel, "3 gün öncesine kadar ücretsiz iptal");
+  // Kaptanın gördüğü adlar misafire hiç yazılmaz; bilinmeyen değer de.
+  assert.equal(cancellationTerms({ cancellation_policy: "constructor" }), null);
+  assert.equal(toBoatDetailViewModel(boat({ cancellation_policy: "Orta" })).cancellationLabel, null);
 });
 
 test("özel yapım marka ve model tek kez yazılır", () => {
   assert.equal(brandModelText("Özel yapım", "Özel yapım tekne"), "Özel yapım tekne");
   assert.equal(brandModelText("Azimut", "46"), "Azimut 46");
   assert.equal(brandModelText(null, null), null);
+});
+
+test("menü adedi: 7 misafirin 4'üne tavuk, 3'üne et; sayı yazılmazsa herkese", () => {
+  const chicken = { id: "m1", price: 900, unit: "person" as const };
+  const beef = { id: "m2", price: 1400, unit: "person" as const };
+  const counts = { m1: 4, m2: 3, e1: 5 };
+  assert.equal(offerCost(chicken, offerPeople(chicken, 7, counts), 3), 3600);
+  assert.equal(offerCost(beef, offerPeople(beef, 7, counts), 3), 4200);
+  assert.equal(offerPeople(chicken, 7), 7);
+  assert.equal(offerPeople(chicken, 3, counts), 3, "misafirden fazla olamaz");
+  for (const bad of [0, -2, 1.5, NaN]) assert.equal(offerPeople(chicken, 7, { m1: bad }), 7);
+  assert.equal(offerPeople({ id: "constructor", unit: "person" }, 7, {}), 7);
+  assert.equal(offerCost({ price: 1500, unit: "booking" }, offerPeople({ id: "e1", unit: "booking" }, 7, counts), 3), 1500);
 });

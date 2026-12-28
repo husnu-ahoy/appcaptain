@@ -331,6 +331,12 @@ function Details({ b }: { b: BookingTrackingDTO }) {
   const { t, locale, days, hours, money } = useTexts(b)
   const boatT = useTranslations('boat')
   const agreed = b.totalPrice != null && b.status !== 'PENDING'
+  /** Dökümü API Türkçe yazar: "Tavuk Izgara Menü, 4 kişi", "Servis ücreti". */
+  const lineLabel = (label: string) => {
+    if (label === 'Servis ücreti') return t('track.serviceFee')
+    const [, name, people] = label.match(/^(.+), (\d+) kişi$/) ?? []
+    return name && people ? `${offerName(name, boatT, locale)} · ${t('people', { count: people })}` : offerName(label, boatT, locale)
+  }
   return (
     <section className="sh-trk-details">
       <Link href={`/listing/${b.boat.id}`} className="sh-rsv-photo" tabIndex={-1} aria-hidden="true">
@@ -354,7 +360,7 @@ function Details({ b }: { b: BookingTrackingDTO }) {
           {(!agreed || b.totalPrice === b.estimatedPrice) &&
             b.estimateLines?.map((l, i) => (
               <div key={i}>
-                <dt>{i === 0 && locale !== 'tr' ? t('track.rental') : offerName(l.label, boatT, locale)}</dt>
+                <dt>{i === 0 && locale !== 'tr' ? t('track.rental') : lineLabel(l.label)}</dt>
                 <dd>{money(l.amount)}</dd>
               </div>
             ))}

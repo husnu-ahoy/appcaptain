@@ -9,6 +9,8 @@ export * from "./discount";
 export * from "./booking";
 export * from "./booking-time";
 export * from "./booking-estimate";
+export * from "./cancellation";
+export * from "./phone";
 export * from "./booking-calendar";
 export * from "./guest-messaging";
 export * from "./push";

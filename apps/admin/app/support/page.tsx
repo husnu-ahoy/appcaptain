@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert, Button, EmptyState, Field, Input, Modal, PageHeader, SkeletonRows, StatusTag, Textarea } from "@ahoy/ui/panel";
+import { limitPhoneText } from "@ahoy/shared";
 import { api, ApiError } from "../../lib/api";
 import { dateTr, PRIORITY_LABELS, TICKET_STATUS, ticketStatus } from "../../lib/labels";
 import { useLoad, useUrlFilters } from "../../lib/use-list";
@@ -135,7 +136,7 @@ export default function SupportPage() {
               <Input type="email" value={form.guestEmail} onChange={(e) => setForm({ ...form, guestEmail: e.target.value })} />
             </Field>
             <Field label="Telefon (isteğe bağlı)">
-              <Input type="tel" value={form.guestPhone} onChange={(e) => setForm({ ...form, guestPhone: e.target.value })} />
+              <Input type="tel" value={form.guestPhone} onChange={(e) => setForm({ ...form, guestPhone: limitPhoneText(e.target.value) })} />
             </Field>
             <Field label="Öncelik">
               <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="cp-input">

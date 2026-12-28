@@ -79,7 +79,6 @@ function facts(boat: SerializedBoatDTO, { t, boatT, locale }: FaqTexts) {
     fuelKnown,
     deposit: str(rules.deposit_type_payment_before),
     instant: boat.approvalType === ApprovalType.INSTANT,
-    cancellation: model.cancellationLabel,
     cancellationText: model.cancellationText,
     models: boat.listingModels.map(m => listingModelLabel(m.key, boatT, m.label)),
     bareboat: boat.listingModels.some(m => m.key === 'bareboat'),
@@ -93,10 +92,7 @@ type Facts = ReturnType<typeof facts>
 const approvalLine = (f: Facts, { t }: FaqTexts) => t(f.instant ? 'approval.instant' : 'approval.request')
 
 function cancellationLine(f: Facts, { t }: FaqTexts) {
-  if (!f.cancellation) return t('cancellation.unknown')
-  return f.cancellationText
-    ? t('cancellation.text', { policy: f.cancellation, text: f.cancellationText })
-    : t('cancellation.label', { policy: f.cancellation })
+  return f.cancellationText ?? t('cancellation.unknown')
 }
 
 /* ------------------------------------------------------------------ */

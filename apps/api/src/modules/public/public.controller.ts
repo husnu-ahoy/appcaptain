@@ -160,10 +160,10 @@ export async function publicRoutes(app: FastifyInstance) {
     return boat;
   });
 
-  /** The listing behind its 8-character reference (the last part of the website's listing address). */
+  /** The listing behind its number, or behind the 8-character reference that ends the website's listing address. */
   app.get("/boats/ref/:ref", async (req) => {
     const { ref } = req.params as { ref: string };
-    if (!service.LISTING_REF_RE.test(ref)) throw new HttpError(400, "Listing reference must be 8 letters or digits", "INVALID_REF");
+    if (!service.isListingRef(ref)) throw new HttpError(400, "Listing reference must be a listing number or 8 letters and digits", "INVALID_REF");
     const boat = await service.getPublicBoatByRef(ref, localeOf(req.query));
     if (!boat) throw new HttpError(404, "Boat not found", "NOT_FOUND");
     return boat;

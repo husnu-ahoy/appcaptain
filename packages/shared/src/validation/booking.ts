@@ -2,6 +2,7 @@ import { z } from "zod";
 import { rentalStartsAt, turkeyNow } from "../booking-time";
 import { RentalType } from "../enums";
 import type { ReviewAspect } from "../guest-reviews";
+import { phoneFits } from "../phone";
 
 const timeString = z
   .string()
@@ -31,7 +32,8 @@ export const createBookingSchema = z
       .trim()
       .max(40)
       // With a country code some countries have 8 or 9 digits in all; without one it is a Turkish number.
-      .refine((v) => v.replace(/\D/g, "").length >= (v.startsWith("+") ? 8 : 10), PHONE_NEEDED),
+      .refine((v) => v.replace(/\D/g, "").length >= (v.startsWith("+") ? 8 : 10), PHONE_NEEDED)
+      .refine(phoneFits, "Telefon numarası çok uzun. Numaranı kontrol et."),
     guestCount: z
       .number({ invalid_type_error: "Misafir sayısı gerekli" })
       .int()
@@ -45,6 +47,8 @@ export const createBookingSchema = z
     message: z.string().trim().max(1000).optional().nullable(),
     /** İstanbul ilanında misafirin seçtiği menü / paket / ekstra kimlikleri. */
     offerIds: z.array(z.string().min(1).max(40)).max(30).optional(),
+    /** Kişi başı fiyatlı seçimler kaç kişilik: { kimlik: kişi }. Yazılmayan herkes içindir. */
+    offerCounts: z.record(z.string().min(1).max(40), z.number().int().min(1).max(500)).optional(),
   })
   .superRefine((data, ctx) => {
     const start = new Date(data.startDate);

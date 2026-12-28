@@ -11,6 +11,7 @@ import {
   isIstanbulConditionsAnswered,
   isIstanbulPaymentAnswered,
   istanbulConditionLines,
+  winterReady,
   istanbulProfilePatchSchema,
   istanbulProfileSchema,
   istanbulWorkingHours,
@@ -179,6 +180,15 @@ test("every condition has a sentence for each answer it offers", () => {
   const lines = istanbulConditionLines({ pets: "no", alcohol: "yes", unknown_key: "yes" });
   assert.deepEqual(lines.map((l) => l.key), ["alcohol", "pets"], "question order, unknown keys dropped");
   assert.deepEqual(istanbulConditionLines(undefined), []);
+});
+
+test("winter: Istanbul boats are covered unless the captain says no, heating only when marked", () => {
+  const rules = (conditions: Record<string, string>) => ({ market: "istanbul", istanbul_profile: JSON.stringify({ conditions }) });
+  assert.deepEqual(winterReady(rules({}), []), { cover: true, heating: false });
+  assert.deepEqual(winterReady(rules({ winter_cover: "yes" }), ["heating_isinma_webasto"]), { cover: true, heating: true });
+  assert.deepEqual(winterReady(rules({ winter_cover: "no" }), ["heating_isinma_webasto"]), { cover: false, heating: true });
+  assert.deepEqual(winterReady({ market: "coastal" }, []), { cover: false, heating: false });
+  assert.deepEqual(winterReady(null, ["heating_isinma_webasto"]), { cover: false, heating: true });
 });
 
 test("minRentalHours reads the profile first, then an hour-based rule text", () => {

@@ -186,7 +186,9 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
     if (created) where.createdAt = created;
 
     if (query.search) {
+      const no = /^\d{5,6}$/.test(query.search.trim()) ? Number(query.search.trim()) : null;
       where.OR = [
+        ...(no ? [{ listingNo: no }] : []),
         { id: { contains: query.search, mode: "insensitive" } },
         { title: { contains: query.search, mode: "insensitive" } },
         { owner: { email: { contains: query.search, mode: "insensitive" } } },
@@ -202,6 +204,7 @@ export async function adminBoatsRoutes(app: FastifyInstance) {
         orderBy: { updatedAt: "desc" },
         select: {
           id: true,
+          listingNo: true,
           title: true,
           status: true,
           approvalType: true,

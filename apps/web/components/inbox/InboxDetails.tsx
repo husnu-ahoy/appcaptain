@@ -222,10 +222,10 @@ export default function InboxDetails({ conversation, booking, boat, onClose }: P
           </section>
         )}
 
-        {model?.cancellationLabel && (
+        {model?.cancellationText && (
           <section className="sh-ibd-sect">
             <h3>{t('cancellation')}</h3>
-            <p className="sh-ibd-text">{t.rich('cancellationText', { policy: model.cancellationLabel, b: text => <b>{text}</b> })}</p>
+            <p className="sh-ibd-text">{model.cancellationText}</p>
           </section>
         )}
 

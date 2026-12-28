@@ -180,6 +180,8 @@ export interface PublicBoatOwnerDTO {
 
 export interface SerializedBoatDTO {
   id: string;
+  /** İlan numarası: 5 haneli, ilanın ömrü boyunca aynı. */
+  listingNo?: number | null;
   ownerId: string;
   status: BoatStatus;
   approvalType: ApprovalType;

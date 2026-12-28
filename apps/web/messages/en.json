@@ -933,17 +933,6 @@
       "percent_50": "50% deposit",
       "full": "Full payment"
     },
-    "cancellation": {
-      "flexible": "Flexible cancellation",
-      "moderate": "Moderate cancellation",
-      "strict": "Strict cancellation"
-    },
-    "cancellationShort": {
-      "flexible": "Flexible",
-      "moderate": "Moderate",
-      "strict": "Strict"
-    },
-    "cancellationText": "Free cancellation with a full refund up to {days, plural, one {# day} other {# days}} before the tour. No refund with less than {days, plural, one {# day} other {# days}} to go.",
     "approval": {
       "instant": "Instant booking",
       "request": "Approval required"
@@ -992,14 +981,14 @@
       "luks-balik-menu": "Premium fish menu",
       "luks-iftar-menu": "Premium iftar menu",
       "serpme-kahvalti": "Turkish spread breakfast",
-      "klasik-kokteyl-menu": "Classic cocktail menu",
+      "klasik-atistirmalik-menu": "Classic snack menu",
       "karisik-izgara-menu": "Mixed grill menu",
       "mevsim-baligi-izgara-menu": "Grilled seasonal fish menu",
       "tavuk-izgara-menu": "Grilled chicken menu",
       "dana-antrikot-menu": "Beef entrecôte menu",
-      "kokteyl-menu": "Cocktail menu",
-      "ekonomik-kokteyl-menu": "Budget cocktail menu",
-      "luks-kokteyl-menu": "Premium cocktail menu",
+      "atistirmalik-menu": "Snack menu",
+      "ekonomik-atistirmalik-menu": "Budget snack menu",
+      "luks-atistirmalik-menu": "Premium snack menu",
       "luks-evlilik-teklifi-paketi": "Premium marriage proposal package",
       "klasik-evlilik-teklifi-paketi": "Classic marriage proposal package",
       "ekonomik-evlilik-teklifi-paketi": "Budget marriage proposal package",
@@ -1033,6 +1022,11 @@
       "on": "Available {when}",
       "away": "{km} km away",
       "nearby": "Nearby"
+    },
+    "cancellation": {
+      "title": "Free cancellation up to {days, plural, one {# day} other {# days}} before",
+      "none": "Free cancellation with a full refund up to {days, plural, one {# day} other {# days}} before the tour. No refund with less than {days, plural, one {# day} other {# days}} to go.",
+      "partial": "Free cancellation with a full refund up to {days, plural, one {# day} other {# days}} before the tour. If you cancel later, {refund}% is refunded."
     }
   },
   "share": {
@@ -1109,11 +1103,11 @@
     "from": "From {date}",
     "guests": "{count}+ guests",
     "instant": "Instant booking",
-    "flexible": "Flexible cancellation",
+    "flexible": "Free cancellation up to 1 day before",
     "pets": "Pet friendly",
     "winter": "Winter ready",
     "topRated": "Top rated",
-    "refShort": "Enter at least 6 characters of the listing number.",
+    "refShort": "Enter the full listing number, for example 48213.",
     "refMany": "More than one listing matches; enter the full number.",
     "refNone": "No live listing was found with this number.",
     "searching": "Searching…",
@@ -1157,7 +1151,7 @@
       "typeTitle": "{type} · {count, plural, one {# boat} other {# boats}}",
       "price": "Starting price",
       "instantHint": "Book without waiting for the captain’s approval",
-      "flexibleHint": "Boats with a flexible cancellation policy",
+      "flexibleHint": "Full refund if you cancel up to one day before the tour",
       "petsHint": "Boats that welcome your pet",
       "winter": "Winter-ready boats",
       "winterHint": "Boats with heating (Webasto), comfortable in the cold too",
@@ -1169,7 +1163,7 @@
       "length": "Boat length",
       "power": "Engine power",
       "ref": "Search by listing number",
-      "refPlaceholder": "E.g. UV2EBGEL",
+      "refPlaceholder": "E.g. 48213",
       "refLabel": "Listing number",
       "search": "Search",
       "refHint": "The listing number is below the title on the listing page.",
@@ -1308,10 +1302,14 @@
       "crewText": "{count, plural, one {A professional crew member is} other {A professional crew of # is}} on board.",
       "instantText": "Your request is confirmed without waiting for the captain.",
       "request": "Booking approved by the captain",
-      "requestText": "The captain usually replies to your request within a few hours.",
-      "cancellationText": "The cancellation policy set by the captain applies to this boat.",
-      "docs": "Documented boat",
-      "docsText": "Uploaded to AhoyBoat: {docs}."
+      "requestText": "The captain replies to your request within 4 hours at the latest.",
+      "winter": "Winter-ready boat",
+      "winterBoth": "Covered in winter and heated inside with a Webasto heater.",
+      "winterCover": "Covered in winter to keep off the cold and wind.",
+      "winterHeating": "Heated inside with a Webasto heater.",
+      "places": "Places to see around {place}",
+      "placesSoon": "Places to see nearby",
+      "placesSoonText": "Once your listing is live, places near your departure point are written here automatically."
     },
     "services": {
       "title": "Services and extras",
@@ -1328,7 +1326,8 @@
       "paidPrice": "Extra charge · {price}",
       "other": "Additional services",
       "showAll": "{count, plural, one {Show # service} other {Show all # services}}",
-      "search": "Search services"
+      "search": "Search services",
+      "feeAsk": "Ask the captain for the amount"
     },
     "extraUnits": {
       "PER_BOOKING": "per booking",
@@ -1358,8 +1357,6 @@
       "paymentDeposit": "Payment: {deposit}",
       "paymentText": "Payment is taken after the captain approves your request; you pay nothing until then.",
       "paymentDepositText": "The {deposit} is taken after the captain approves your request; you pay nothing until then.",
-      "cancellation": "Cancellation policy: {policy}",
-      "cancellationText": "The captain’s cancellation policy applies. You can ask the captain for details.",
       "ask": "Need more information? <u>Message the captain for details.</u>"
     },
     "rules": {
@@ -1395,7 +1392,7 @@
     "availability": {
       "hourly": "{date} · choose the hours in the booking card",
       "chooseEnd": "Now choose your check-out date",
-      "chooseStart": "Choose a check-in date to see availability and the estimated price.",
+      "chooseStart": "Choose a check-in date to see availability and the price.",
       "min": "This boat can be rented for at least <b>{duration}</b>.",
       "weekly": "For weekly rentals, the changeover day is <b>{day}</b>."
     },
@@ -1451,11 +1448,13 @@
       "book": "Book now",
       "check": "Check availability",
       "noPayment": "You won’t be charged yet.",
-      "total": "Estimated total",
+      "total": "Total",
       "tabs": "Listing sections",
-      "chooseForTotal": "Choose dates for an estimated total",
+      "chooseForTotal": "Choose dates to see the total",
       "chooseDate": "Choose dates",
-      "continue": "Continue"
+      "continue": "Continue",
+      "feePerson": "A service fee of {fee} per person is added to the total.",
+      "feeBooking": "A service fee of {fee} is added to the total."
     },
     "message": {
       "prompts": {
@@ -1546,8 +1545,6 @@
       "unknown": "The Price and terms section of the listing says whether fuel is included."
     },
     "cancellation": {
-      "text": "The “{policy}” policy applies to this listing: {text}",
-      "label": "The “{policy}” policy applies to this listing; the details are in the Price and terms section.",
       "unknown": "The captain sets the cancellation policy; it is in the Price and terms section of the listing."
     },
     "shores": {
@@ -1628,11 +1625,11 @@
       "included": {
         "q": "What is included in the price?",
         "where": "What is included and the extras are listed one by one in the Price and terms section.",
-        "feeYes": "A separate service fee is charged on this boat.",
+        "feeYes": "There is a service fee on this boat; you can ask the captain for the amount.",
         "feeNo": "There is no service fee on this boat.",
         "offers": "Menus, packages and additional services are charged separately; the ones you choose are added to the total in your booking summary.",
-        "feePerson": "A separate service fee of {price} per person is charged on this boat.",
-        "feeBooking": "A separate service fee of {price} per booking is charged on this boat."
+        "feePerson": "A service fee of {price} per person applies on this boat; it is included in the total you see.",
+        "feeBooking": "A service fee of {price} per booking applies on this boat; it is included in the total you see."
       },
       "payment": {
         "q": "How and when do I pay?",
@@ -1802,12 +1799,11 @@
       "totalRich": "Total <u>{currency}</u>",
       "today": "Due today",
       "serviceFee": "Service fee",
-      "separately": "Paid separately",
-      "separatelyFee": "Paid separately · {fee}",
       "afterApproval": "After the captain’s approval ({percent}% deposit)",
       "onBoard": "To the captain on board",
       "rest": "Remaining amount",
-      "note": "If the captain sets a different price, your booking is confirmed only if you accept it."
+      "note": "If the captain sets a different price, your booking is confirmed only if you accept it.",
+      "feeAsk": "Ask the captain for the amount"
     },
     "extras": {
       "intro": "You can add a menu, a package or an extra service to your tour.",
@@ -1820,7 +1816,13 @@
         "person": "per person",
         "booking": "per booking",
         "hour": "per hour"
-      }
+      },
+      "people": "{count, plural, one {# person} other {# people}}",
+      "howManyShort": "For how many people?",
+      "howMany": "{name}: for how many people",
+      "fewer": "Fewer",
+      "more1": "More",
+      "menuCount": "The menus you chose are for {count, plural, one {# person} other {# people}}; there are {guests} guests on your tour."
     },
     "info": {
       "contact": "Your contact details",
@@ -1866,8 +1868,6 @@
     },
     "rules": {
       "title": "Boat rules",
-      "cancellation": "{policy}: {text}",
-      "cancellationOnly": "The “{policy}” policy applies.",
       "schedule": "Check-in {in}, check-out {out}.",
       "petsYes": "Pets are welcome.",
       "petsNote": "Pets are welcome ({note}).",
@@ -1884,7 +1884,7 @@
       "text": "We sent your tracking link to <b>{email}</b>. You can follow your request there and cancel it if you wish. You have not been charged at this stage.",
       "sent": "Request sent",
       "approval": "Captain’s approval",
-      "approvalText": "The captain has to reply within 24 hours at the latest. If not, your request closes and we let you know.",
+      "approvalText": "The captain has to reply within 4 hours at the latest. If not, your request closes and we let you know.",
       "payment": "Payment",
       "sail": "Set sail",
       "sailText": "Meet your captain at the marina at check-in time.",
@@ -1894,7 +1894,7 @@
   },
   "offers": {
     "items": {
-      "hos-geldin-kokteyli": "Welcome cocktail",
+      "hos-geldin-ikrami": "Welcome treats",
       "cips": "Crisps",
       "karisik-cerez": "Mixed nuts and snacks",
       "krudite": "Crudités",
@@ -1938,7 +1938,7 @@
       "hunkar-begendi-ya-da-coban-kavurma": "Hünkar beğendi (lamb on aubergine purée) or çoban kavurma (sautéed lamb)",
       "mevsim-meyveleri-ya-da-turk-tatlilari": "Seasonal fruit or Turkish desserts",
       "sinirsiz-cay-ve-mesrubat": "Unlimited tea and soft drinks",
-      "kokteyl": "Cocktail",
+      "atistirmaliklar": "Snacks",
       "kuruyemis": "Nuts",
       "mitite-kofte": "Mini meatballs",
       "nugget": "Nuggets",
@@ -1963,14 +1963,14 @@
       "luks-balik-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "luks-iftar-menu": "The menu may change depending on supply. You tell the captain your choice of main course after booking. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "serpme-kahvalti": "The breakfast selection may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
-      "klasik-kokteyl-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "klasik-atistirmalik-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "karisik-izgara-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "mevsim-baligi-izgara-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "tavuk-izgara-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "dana-antrikot-menu": "The mezes (usually 5 kinds) and hot starters (2 kinds) may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
-      "kokteyl-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
-      "ekonomik-kokteyl-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
-      "luks-kokteyl-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "atistirmalik-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "ekonomik-atistirmalik-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
+      "luks-atistirmalik-menu": "The menu may change depending on supply. If more guests are coming than in your booking, let the captain know in advance; the menu is charged per extra person and paid to the captain.",
       "luks-evlilik-teklifi-paketi": "After booking, you agree the text for the laser show (usually 1–3 sentences) with the captain. The show is held on the Bosphorus Bridge or the Fatih Sultan Mehmet Bridge, depending on availability.",
       "klasik-evlilik-teklifi-paketi": "After booking, you agree the text for the laser show (usually 1–3 sentences) with the captain. The show is held on the Bosphorus Bridge or the Fatih Sultan Mehmet Bridge, depending on availability.",
       "ekonomik-evlilik-teklifi-paketi": "After booking, you agree the text for the laser show (usually 1–3 sentences) with the captain. The show is held on the Bosphorus Bridge or the Fatih Sultan Mehmet Bridge, depending on availability.",
@@ -2043,7 +2043,7 @@
       }
     },
     "nextDay": "next day",
-    "estimate": "Estimated {amount}",
+    "estimate": "Total {amount}",
     "details": "Details",
     "boardingCard": "Boarding card",
     "answerOffer": "Answer the price",
@@ -2052,7 +2052,7 @@
       "reference": "Booking {ref}",
       "rental": "Boat rental",
       "total": "Total",
-      "estimate": "Estimated total",
+      "estimate": "Total",
       "pendingUntil": "Your request was sent to the captain, who has to reply by {time} (Türkiye time).",
       "offerExpired": "The new price was not answered in time, so your request was closed. You have not been charged.",
       "refund": "Your booking is cancelled. Our team will contact you about your refund.",
@@ -2128,8 +2128,10 @@
         "paid": "We let the captain know straight away. Your refund follows the cancellation policy on the listing; our team will contact you.",
         "yes": "Yes, cancel",
         "no": "Keep it"
-      }
-    }
+      },
+      "serviceFee": "Service fee"
+    },
+    "people": "{count, plural, one {# person} other {# people}}"
   },
   "inbox": {
     "metaTitle": "Messages | AhoyBoat",
@@ -2219,10 +2221,9 @@
       "requested": "Requested on",
       "price": "Price",
       "total": "Total",
-      "pricePending": "The captain approves the estimated amount or sets a new price; a new price applies only if you accept it.",
+      "pricePending": "The captain approves the total you saw or sets a new price; a new price applies only if you accept it.",
       "priceAsk": "You can write to the captain in this conversation about the price.",
-      "cancellation": "Cancellation policy",
-      "cancellationText": "<b>{policy}.</b> The captain’s cancellation policy applies. You can ask the captain for details in this conversation.",
+      "cancellation": "Cancellation",
       "help": "Need help?",
       "whatsapp": "WhatsApp support line",
       "phone": "Call centre",
@@ -2273,30 +2274,11 @@
       "phoneText": "It is filled in when you send a booking request; the captain can reach you on this number about your request.",
       "phoneRemoved": "Your phone number was removed",
       "phoneSaved": "Your phone number was saved",
-      "phoneInvalid": "Enter a valid phone number.",
-      "dial": "Country code",
       "removePhone": "Remove number",
       "whyTitle": "What are these details for?",
       "whyText": "We fill in the booking form for you, so you do not have to write your details again when you send a request.",
       "seesTitle": "What does the captain see?",
       "seesText": "When you message a captain, they see your name and e-mail address. When you send a booking request, your phone number is also shared with that boat’s captain."
-    },
-    "countries": {
-      "TR": "Türkiye",
-      "DE": "Germany",
-      "GB": "United Kingdom",
-      "NL": "Netherlands",
-      "FR": "France",
-      "IT": "Italy",
-      "CH": "Switzerland",
-      "AT": "Austria",
-      "BE": "Belgium",
-      "SE": "Sweden",
-      "GR": "Greece",
-      "RU": "Russia",
-      "UA": "Ukraine",
-      "AE": "United Arab Emirates",
-      "US": "USA / Canada"
     },
     "security": {
       "metaTitle": "Sign-in and security | AhoyBoat",
@@ -2602,7 +2584,7 @@
       "paidSeparately": "{amount}, paid separately",
       "freeUntil": "Free cancellation until",
       "freePassed": "No longer available",
-      "total": "Estimated total",
+      "total": "Total",
       "pickTitle": "Choose day, time and guests",
       "pickTitleDay": "Choose day and guests",
       "errorDay": "Please choose a day.",
@@ -2615,7 +2597,7 @@
         "people": "People: {who}",
         "pickupYes": "Hotel pickup: yes, please",
         "pickupNo": "Hotel pickup: no, thank you",
-        "total": "Estimated total: {amount}",
+        "total": "Total: {amount}",
         "ages": "Ages of the guests: "
       },
       "free": "Free",

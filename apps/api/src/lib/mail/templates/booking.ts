@@ -1,3 +1,4 @@
+import { BOOKING_ANSWER_HOURS } from "@ahoy/shared";
 import { renderEmail, type EmailBody, type MailContact, type MailRow, type RenderedEmail } from "../layout.js";
 import { adminUrl, captainUrl, webUrl } from "../links.js";
 import { RENTAL_TYPE_LABEL, bookingWhen, bookingWhenShort, deadline, hello, money, reference } from "./format.js";
@@ -106,12 +107,12 @@ export function guestRequestReceived(b: BookingMailData): RenderedEmail {
     paragraphs: [
       `${b.boatTitle} için gönderdiğin talebi aldık ve kaptana ilettik. Bu aşamada hiçbir ödeme alınmadı.`,
     ],
-    ...bookingCard(b, { priceLabel: "Tahmini tutar", price: b.estimatedPrice }),
+    ...bookingCard(b, { priceLabel: "Toplam", price: b.estimatedPrice }),
     quote: b.message ? { label: "Kaptana notun", text: b.message } : undefined,
     steps: {
       title: "Sırada ne var?",
       items: [
-        { icon: "time", text: `Kaptan talebini ${b.respondBy ? `en geç ${deadline(b.respondBy)} saatine kadar` : "bir gün içinde"} yanıtlar. Yanıt gelmezse talebin kendiliğinden kapanır, sana haber veririz.` },
+        { icon: "time", text: `Kaptan talebini ${b.respondBy ? `en geç ${deadline(b.respondBy)} saatine kadar` : `${BOOKING_ANSWER_HOURS} saat içinde`} yanıtlar. Yanıt gelmezse talebin kendiliğinden kapanır, sana haber veririz.` },
         { icon: "chat", text: "Kaptanın bir sorusu olursa Mesajlarım bölümünden sana yazar; yanıtını oradan verebilirsin." },
         { icon: "pay", text: "Kaptan farklı bir fiyat yazarsa önce sana sorarız. Ödeme, rezervasyon kesinleştikten sonra yapılır." },
       ],
@@ -130,7 +131,7 @@ export function captainNewRequest(b: BookingMailData): RenderedEmail {
     heading: "Yeni bir rezervasyon talebin var",
     greeting: hello(b.captainName, "kaptan"),
     paragraphs: [
-      `${b.guestName}, ${b.boatTitle} için rezervasyon talebi gönderdi. Talebi kaptan panelinden onaylayabilir ya da reddedebilirsin. Son yanıt zamanı: ${b.respondBy ? deadline(b.respondBy) : "24 saat"}. O zamana kadar yanıt vermezsen talep kapanır, tarih yeniden açılır.`,
+      `${b.guestName}, ${b.boatTitle} için rezervasyon talebi gönderdi. Talebi kaptan panelinden onaylayabilir ya da reddedebilirsin. Son yanıt zamanı: ${b.respondBy ? deadline(b.respondBy) : `${BOOKING_ANSWER_HOURS} saat`}. O zamana kadar yanıt vermezsen talep kapanır, tarih yeniden açılır.`,
     ],
     ...bookingCard(b, { withGuest: true, priceLabel: "Misafirin gördüğü tutar", price: b.estimatedPrice }),
     quote: b.message ? { label: "Misafirin notu", text: b.message } : undefined,
@@ -152,7 +153,7 @@ export function guestOffer(b: BookingMailData): RenderedEmail {
     greeting: hello(b.guestName),
     paragraphs: [
       seen
-        ? `${b.boatTitle} senin için uygun. Talebi gönderirken gördüğün tahmini tutar ${seen} idi; kaptan ${asked} yazdı.`
+        ? `${b.boatTitle} senin için uygun. Talebi gönderirken gördüğün toplam ${seen} idi; kaptan ${asked} yazdı.`
         : `${b.boatTitle} senin için uygun. Kaptan bu tur için ${asked} yazdı.`,
       `Sen onaylamadan rezervasyon kesinleşmez.${b.respondBy ? ` Kararını en geç ${deadline(b.respondBy)} saatine kadar verebilirsin.` : ""}`,
     ],

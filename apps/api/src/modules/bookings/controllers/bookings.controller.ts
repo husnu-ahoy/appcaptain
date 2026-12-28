@@ -11,12 +11,14 @@ import {
   guestReviewSchema,
   rejectBookingSchema,
 } from "@ahoy/shared";
+import { runInBackground } from "../../../lib/background.js";
 import { bookingPath } from "../../../lib/booking-link.js";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { assertTurnstile } from "../../../lib/turnstile.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import { assertCalendarVisible } from "../../booking-calendar/authorization.js";
 import * as service from "../services/booking.service.js";
+import { sweepDueBookings } from "../services/lifecycle.service.js";
 import { addReview, bookingOfLink, trackingView } from "../services/tracking.service.js";
 
 const idParam = (req: FastifyRequest) => (req.params as { id: string }).id;
@@ -109,6 +111,7 @@ export async function publicBookingRoutes(app: FastifyInstance) {
     await assertCalendarVisible(boatId, req, reply);
     if (reply.sent) return reply;
     const blockedRanges = await service.getAvailability(boatId);
+    runInBackground("overdue bookings", () => sweepDueBookings(), req.log);
     return { blockedRanges };
   });
 }

@@ -181,6 +181,7 @@ export const api = {
     return request<{
       items: {
         id: string;
+        listingNo: number | null;
         title: string | null;
         status: string;
         approvalType: string;
@@ -210,6 +211,7 @@ export const api = {
     request<{
       boat: {
         id: string;
+        listingNo: number | null;
         title: string | null;
         description: string | null;
         rulesText: string | null;

@@ -248,7 +248,7 @@ export default function AdminBoatsPage() {
                           <span className="min-w-0">
                             <span className="block font-semibold">{boat.title ?? "İsimsiz ilan"}</span>
                             <span className="cp-admin-stat-label block">
-                              {[boat.boatTypeLabel, `No ${boat.id.slice(-8)}`].filter(Boolean).join(" · ")}
+                              {[boat.boatTypeLabel, `No ${boat.listingNo ?? boat.id.slice(-8)}`].filter(Boolean).join(" · ")}
                             </span>
                           </span>
                         </Link>

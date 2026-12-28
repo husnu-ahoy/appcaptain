@@ -18,9 +18,9 @@ export function offerName(name: string, t: BoatText, locale: Locale, translated?
   return (locale === 'tr' ? null : boatText(t, `offerNames.${slugifyDestination(name)}`)) ?? translated?.[name] ?? name
 }
 
-/** İlan no: kimliğin son 8 karakteri, büyük harf (API'nin e-postalarındaki referansla aynı biçim). */
-export function listingRef(id: string): string {
-  return id.slice(-8).toUpperCase()
+/** İlan no: "48213". Numara gelmezse kimliğin son 8 karakteri (ilan adresinin sonundaki). */
+export function listingRef(boat: { id: string; listingNo?: number | null }): string {
+  return boat.listingNo ? String(boat.listingNo) : boat.id.slice(-8).toUpperCase()
 }
 
 export function boatTypeLabel(type: { key: string; label: string } | null | undefined, t: BoatText): string | null {

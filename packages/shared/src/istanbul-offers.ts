@@ -21,7 +21,7 @@ const MAIN_CHOICE = "Ana yemek seçimini rezervasyondan sonra kaptana bildirirsi
 const LASER =
   "Lazerle yazılacak metni (genelde 1-3 cümle) rezervasyondan sonra kaptanla kararlaştırırsın. Gösteri, müsaitliğe göre Boğaziçi Köprüsü'nde ya da Fatih Sultan Mehmet Köprüsü'nde yapılır.";
 
-const WELCOME = section("Hoş geldin kokteyli", "Cips", "Karışık çerez", "Krudite");
+const WELCOME = section("Hoş geldin ikramı", "Cips", "Karışık çerez", "Krudite");
 const SOFT_DRINKS = section("İçecek", "Alkolsüz içecekler");
 const UNLIMITED_SOFT_DRINKS = section("İçecek", "Sınırsız alkolsüz içecek");
 const SHARED_FRUIT = section("Tatlı", "Meyve tabağı (masalara serpme)");
@@ -93,10 +93,10 @@ export const ISTANBUL_MENU_CONTENTS: Readonly<Record<string, IstanbulOfferConten
     sections: [],
     note: `Kahvaltının içeriği tedarik durumuna göre değişebilir. ${EXTRA_GUESTS}`,
   },
-  "Klasik Kokteyl Menü": {
+  "Klasik Atıştırmalık Menü": {
     sections: [
       WELCOME,
-      section("Kokteyl", "Kuruyemiş", "Sigara böreği", "Mitite köfte", "Nugget"),
+      section("Atıştırmalıklar", "Kuruyemiş", "Sigara böreği", "Mitite köfte", "Nugget"),
       SHARED_FRUIT,
       UNLIMITED_SOFT_DRINKS,
     ],
@@ -106,19 +106,19 @@ export const ISTANBUL_MENU_CONTENTS: Readonly<Record<string, IstanbulOfferConten
   "Mevsim Balığı Izgara Menü": grillMenu("Mevsim balığı ızgara"),
   "Tavuk Izgara Menü": grillMenu("Tavuk ızgara"),
   "Dana Antrikot Menü": grillMenu("Dana antrikot"),
-  "Kokteyl Menü": {
-    sections: [section("Kokteyl", "Cips", "Çerez", "Kuruyemiş", "Meyve tabağı"), SOFT_DRINKS],
+  "Atıştırmalık Menü": {
+    sections: [section("Atıştırmalıklar", "Cips", "Çerez", "Kuruyemiş", "Meyve tabağı"), SOFT_DRINKS],
     note: `${MAY_CHANGE} ${EXTRA_GUESTS}`,
   },
-  // Kokteyl menüleri aşağıdan yukarı genişler: Ekonomik < Kokteyl < Klasik < Lüks.
-  "Ekonomik Kokteyl Menü": {
-    sections: [section("Kokteyl", "Cips", "Çerez", "Kuruyemiş"), SOFT_DRINKS],
+  // Atıştırmalık menüleri aşağıdan yukarı genişler: Ekonomik < Atıştırmalık < Klasik < Lüks.
+  "Ekonomik Atıştırmalık Menü": {
+    sections: [section("Atıştırmalıklar", "Cips", "Çerez", "Kuruyemiş"), SOFT_DRINKS],
     note: `${MAY_CHANGE} ${EXTRA_GUESTS}`,
   },
-  "Lüks Kokteyl Menü": {
+  "Lüks Atıştırmalık Menü": {
     sections: [
       WELCOME,
-      section("Kokteyl", "Kuruyemiş", "Peynir tabağı", "Kanepe çeşitleri", "Sigara böreği", "Mitite köfte", "Nugget"),
+      section("Atıştırmalıklar", "Kuruyemiş", "Peynir tabağı", "Kanepe çeşitleri", "Sigara böreği", "Mitite köfte", "Nugget"),
       SHARED_FRUIT,
       UNLIMITED_SOFT_DRINKS,
     ],
@@ -135,6 +135,18 @@ export const ISTANBUL_PACKAGE_CONTENTS: Readonly<Record<string, IstanbulOfferCon
     note: "Süslemenin ayrıntılarını rezervasyondan sonra kaptanla konuşursun. Farklı bir süsleme istersen ücreti ayrıca belirlenir.",
   },
 };
+
+/**
+ * Eskiden "Kokteyl" denen menüler: alkol çağrıştırdığı için adı değişti. Eski adla kayıtlı
+ * ilanlar okunurken yeni ada çevrilir (readIstanbulProfile); kaptan yeniden kaydetmek zorunda kalmaz.
+ */
+const RENAMED_MENUS: Readonly<Record<string, string>> = {
+  "Klasik Kokteyl Menü": "Klasik Atıştırmalık Menü",
+  "Kokteyl Menü": "Atıştırmalık Menü",
+  "Ekonomik Kokteyl Menü": "Ekonomik Atıştırmalık Menü",
+  "Lüks Kokteyl Menü": "Lüks Atıştırmalık Menü",
+};
+export const currentMenuName = (name: string): string => (Object.hasOwn(RENAMED_MENUS, name) ? RENAMED_MENUS[name]! : name);
 
 /** Hazır menünün ya da paketin içeriği; kaptanın eskiden kendi yazdığı kayıtlarda ve ekstralarda null. */
 export function istanbulOfferContent(kind: IstanbulOfferKind, name: string): IstanbulOfferContent | null {

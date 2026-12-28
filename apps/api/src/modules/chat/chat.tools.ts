@@ -11,8 +11,8 @@ import {
   type ExperienceDTO,
   type SerializedBoatDTO,
   isSampleListing,
-  isIstanbulBoat,
-  istanbulCancellationText,
+  cancellationSentence,
+  cancellationTerms,
   istanbulHourPriceList,
   istanbulDocumentLabel,
   istanbulServiceFee,
@@ -121,7 +121,6 @@ const RENTAL_TR: Record<string, string> = {
   weekly_charter: "haftalık",
 };
 const PRICE_UNIT: Record<string, string> = { hourly: "saat", daily: "gün", overnight: "gece", weekly_charter: "hafta" };
-const CANCELLATION_TR: Record<string, string> = { flexible: "esnek", moderate: "orta", strict: "katı" };
 const DEPOSIT_TR: Record<string, string> = {
   percent_20: "onaydan sonra %20 ön ödeme, kalanı sonra",
   percent_50: "onaydan sonra %50 ön ödeme, kalanı sonra",
@@ -156,7 +155,7 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
     input_schema: {
       type: "object",
       properties: {
-        boat_id: { type: "string", description: "The boat id from search_boats or from the listing page in the system note." },
+        boat_id: { type: "string", description: "The boat id from search_boats or from the listing page in the system note, or the listing number (İlan no) the visitor gives, e.g. 48213." },
       },
       required: ["boat_id"],
       additionalProperties: false,
@@ -206,7 +205,7 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
         max_price: { type: "number", description: "Highest acceptable price per rental unit, in `currency`." },
         currency: { type: "string", enum: [...CURRENCIES], description: "Currency of max_price. Ahoy prices are in Turkish lira, so the default is TRY." },
         instant_booking_only: { type: "boolean", description: "Only boats that confirm instantly without waiting for the captain." },
-        flexible_cancellation_only: { type: "boolean", description: "Only boats with the flexible cancellation policy." },
+        flexible_cancellation_only: { type: "boolean", description: "Only boats with free cancellation until 1 day before." },
         limit: { type: "integer", description: "How many boats to return, 1 to 6. Default 4." },
       },
       additionalProperties: false,
@@ -235,7 +234,7 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
   },
 ];
 
-const ID = z.string().trim().regex(/^[A-Za-z0-9_-]{8,64}$/, "unknown id format");
+const ID = z.string().trim().regex(/^(\d{5,6}|[A-Za-z0-9_-]{8,64})$/, "unknown id format");
 const DATE = z
   .string()
   .trim()
@@ -369,7 +368,7 @@ function boatCard(boat: {
   pricing: { listingModelKey: string; price: number; currency: string }[];
   coverPhotoUrl: string | null;
   instantBooking: boolean;
-  cancellationPolicy: string | null;
+  freeCancellationDays?: number | null;
   isSample?: boolean;
 }): ChatCard {
   const cheapest = [...boat.pricing].sort((a, b) => a.price - b.price)[0];
@@ -378,7 +377,7 @@ function boatCard(boat: {
     .join(" · ");
   const badges: string[] = boat.isSample ? ["Örnek ilan"] : [];
   if (boat.instantBooking) badges.push("Anında rezervasyon");
-  if (boat.cancellationPolicy === "flexible") badges.push("Esnek iptal");
+  if (boat.freeCancellationDays === 1) badges.push("1 gün öncesine kadar ücretsiz iptal");
   return {
     kind: "boat",
     id: boat.id,
@@ -483,7 +482,7 @@ async function searchBoats(args: BoatSearchArgs): Promise<ToolOutcome> {
     rental_types: boat.listingModels.map((m) => RENTAL_TR[m.key] ?? m.label),
     prices: priceLines(boat.pricing),
     instant_booking: boat.instantBooking,
-    cancellation_policy: boat.cancellationPolicy ? CANCELLATION_TR[boat.cancellationPolicy] : null,
+    free_cancellation: boat.freeCancellationDays ? `turdan ${boat.freeCancellationDays} gün öncesine kadar` : null,
     amenities: boat.amenities.slice(0, 8).map((a) => a.label),
   }));
 
@@ -513,9 +512,9 @@ function boatFeature(boat: SerializedBoatDTO, key: string): string | null {
   return boat.features.find((f) => f.key === key)?.value?.trim() || null;
 }
 
-/** A boat by its id, or by the 8-character reference in listing addresses. */
+/** A boat by its id, its listing number, or the 8-character reference in listing addresses. */
 function loadBoat(id: string) {
-  return id.length === 8 ? publicService.getPublicBoatByRef(id) : publicService.getPublicBoat(id);
+  return publicService.isListingRef(id) ? publicService.getPublicBoatByRef(id) : publicService.getPublicBoat(id);
 }
 
 async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Promise<ToolOutcome> {
@@ -540,8 +539,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
   else if (rules.welcome_at_no_additional_charge === true) house.push("Evcil hayvan ücretsiz kabul ediliyor");
   else if (rules.welcome_at_additional_charge) house.push("Evcil hayvan ek ücretle kabul ediliyor");
 
-  const cancellation = ruleText(rules, "cancellation_policy");
-  const istanbul = isIstanbulBoat(rules);
+  const cancellation = cancellationTerms(rules);
   const hourPrices = istanbulHourPriceList(rules);
   const serviceFee = istanbulServiceFee(rules);
   const deposit = ruleText(rules, "deposit_type_payment_before");
@@ -552,6 +550,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
 
   const details = {
     id: boat.id,
+    listing_number: boat.listingNo ?? null,
     url: `/listing/${boat.id}`,
     // Örnek ilan: asistan bunu gerçek, kiralanabilir bir tekne gibi anlatmamalı.
     ...(isSampleListing(boat.structuredRules)
@@ -577,9 +576,8 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
     ...(hourPrices.length > 0
       ? { total_price_by_duration: hourPrices.map((p) => `${p.hours} saat: ${money(p.price, "TRY")}`) }
       : {}),
-    ...(serviceFee === null ? {} : { service_fee: serviceFee.charged ? `${istanbulServiceFeeText(serviceFee) ?? "var"}, toplama dahil değil, kaptana ayrıca ödenir` : "yok" }),
-    cancellation_policy: cancellation ? CANCELLATION_TR[cancellation] ?? cancellation : null,
-    ...(istanbul && cancellation ? { cancellation_terms: istanbulCancellationText(cancellation) } : {}),
+    ...(serviceFee === null ? {} : { service_fee: serviceFee.charged ? `${istanbulServiceFeeText(serviceFee) ?? "var"}, ilandaki ve rezervasyondaki toplama eklenir` : "yok" }),
+    cancellation_policy: cancellation && cancellationSentence(cancellation),
     payment: deposit ? DEPOSIT_TR[deposit] ?? deposit : "talep onaylandıktan sonra",
     check_in_out: {
       stay: [ruleText(rules, "check_in"), ruleText(rules, "check_out")],
@@ -617,7 +615,7 @@ async function getBoatDetails(args: z.infer<typeof INPUTS.get_boat_details>): Pr
         pricing: boat.pricing,
         coverPhotoUrl: boat.photos.find((p) => p.isCover)?.publicUrl ?? boat.photos[0]?.publicUrl ?? null,
         instantBooking,
-        cancellationPolicy: cancellation,
+        freeCancellationDays: cancellation?.freeDays,
       }),
     ],
   };
@@ -635,7 +633,7 @@ async function checkBoatAvailability(args: z.infer<typeof INPUTS.check_boat_avai
   }
 
   const boat = await prisma.boat.findFirst({
-    where: { id: args.boat_id.length === 8 ? { endsWith: args.boat_id.toLowerCase() } : args.boat_id, status: "ACTIVE" },
+    where: { ...(publicService.isListingRef(args.boat_id) ? publicService.whereListingRef(args.boat_id) : { id: args.boat_id }), status: "ACTIVE" },
     select: { id: true, title: true },
   });
   if (!boat) return error("No published boat has this id.");

@@ -210,7 +210,7 @@ export default function BoatDetailPage() {
         eyebrow={
           <span className="flex flex-wrap items-center gap-2">
             <StatusTag tone={st.tone}>{st.label}</StatusTag>
-            {[MARKET_LABELS[boat.market], place, `No ${boat.id.slice(-8)}`].filter(Boolean).join(" · ")}
+            {[MARKET_LABELS[boat.market], place, `No ${boat.listingNo ?? boat.id.slice(-8)}`].filter(Boolean).join(" · ")}
           </span>
         }
         title={boat.title ?? "İsimsiz ilan"}

@@ -97,7 +97,7 @@ export default function CompareBoats({ boats, onBack }: { boats: PublicBoatSumma
     { label: t('cabins'), cell: b => (b.cabinCount ? boatT('card.cabins', { count: b.cabinCount }) : none) },
     { label: t('crewLabel'), cell: (b, i) => crew(b, details?.[i] ?? null) },
     { label: t('fuel'), cell: (_, i) => fuel(details?.[i] ?? null) },
-    { label: t('cancellation'), cell: b => (b.cancellationPolicy ? boatT(`cancellation.${b.cancellationPolicy}`) : none) },
+    { label: t('cancellation'), cell: b => (b.freeCancellationDays ? boatT('cancellation.title', { days: b.freeCancellationDays }) : none) },
   ]
   const shown = all ? included : included.slice(0, PREVIEW)
 

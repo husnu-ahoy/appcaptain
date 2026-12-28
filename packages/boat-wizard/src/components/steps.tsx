@@ -2343,7 +2343,7 @@ export function PricingStep({
         </section>
 
         <section className="border-t border-gray-200 pt-8" data-field="serviceFee">
-          <SectionTitle hint="Misafir bunu rezervasyondan önce ilanda görür.">Servis ücreti var mı?</SectionTitle>
+          <SectionTitle hint="Misafir bunu ilanda görür; ödeyeceği toplama eklenir.">Servis ücreti var mı?</SectionTitle>
           <div role="radiogroup" aria-label="Servis ücreti" className="inline-flex gap-1 rounded-full bg-gray-100 p-1">
             {(
               [

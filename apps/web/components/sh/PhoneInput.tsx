@@ -6,7 +6,7 @@ import { ChevronDown, Search } from 'lucide-react'
 import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
 import { INTL_LOCALE } from '@/i18n/config'
 import { foldText } from '@/i18n/text'
-import { countryName, phoneExample, type PhoneValue } from '@/lib/phone'
+import { countryName, limitNational, nationalText, phoneExample, type PhoneValue } from '@/lib/phone'
 
 /** Resmî adından farklı aranan ülkeler. */
 const OTHER_NAMES: Partial<Record<CountryCode, string>> = { GB: 'ingiltere england uk', US: 'amerika abd usa', NL: 'holland', AE: 'dubai' }
@@ -102,7 +102,7 @@ export default function PhoneInput({
   }
 
   const pick = (country: CountryCode) => {
-    onChange({ ...value, country })
+    onChange({ country, national: limitNational(value.national, country) })
     setOpen(false)
     number.current?.focus()
   }
@@ -110,13 +110,13 @@ export default function PhoneInput({
   /** "+44 7911…" yapıştırılır ya da tarayıcı doldurursa ülke de ona göre değişir. */
   const type = (text: string) => {
     const parsed = text.trim().startsWith('+') ? parsePhoneNumberFromString(text) : undefined
-    onChange(parsed?.country && parsed.isValid() ? { country: parsed.country, national: parsed.formatNational() } : { ...value, national: text })
+    onChange(parsed?.country && parsed.isValid() ? { country: parsed.country, national: nationalText(parsed) } : { ...value, national: limitNational(text, value.country) })
   }
 
   const tidy = () => {
     const parsed = parsePhoneNumberFromString(value.national, value.country)
     if (!parsed?.isValid()) return
-    const next = { country: parsed.country ?? value.country, national: parsed.formatNational() }
+    const next = { country: parsed.country ?? value.country, national: nationalText(parsed) }
     if (next.country !== value.country || next.national !== value.national) onChange(next)
   }
 

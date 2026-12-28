@@ -424,7 +424,7 @@ export default function RentalClient({
       if (f.models.length && !b.listingModels.some(m => f.models.includes(m.key))) return false
       if (!inRange(price, f.price, bounds.price)) return false
       if (f.instant && !b.instantBooking) return false
-      if (f.flexible && b.cancellationPolicy !== 'flexible') return false
+      if (f.flexible && b.freeCancellationDays !== 1) return false
       if (f.pets && b.petPolicy !== 'free' && b.petPolicy !== 'paid') return false
       if (f.winter && !isWinterReady(b)) return false
       if (f.topRated && (b.rating ?? 0) < TOP_RATING) return false
@@ -532,12 +532,12 @@ export default function RentalClient({
   }
   const clearArea = () => (destination ? router.push('/tekne-kiralama') : setArea(null))
 
-  /** İlan no ile ara: numara (kimliğin son 8 karakteri) ya da tam kimlik. Hata metni döner; bulursa ilana gider. */
+  /** İlan no ile ara: "48213", ilan adresinin sonundaki 8 karakter ya da tam kimlik. Hata metni döner; bulursa ilana gider. */
   const searchByRef = (raw: string): string | null => {
     const q = raw.trim().replace(/^#/, '').replace(/\s+/g, '').toLowerCase()
-    if (q.length < 6) return t('refShort')
+    if (q.length < 5) return t('refShort')
     const pool = [...new Map([...boats, ...source].map(b => [b.id, b])).values()]
-    const hits = pool.filter(b => b.id.toLowerCase().endsWith(q))
+    const hits = /^\d{5,6}$/.test(q) ? pool.filter(b => String(b.listingNo) === q) : q.length < 6 ? [] : pool.filter(b => b.id.toLowerCase().endsWith(q))
     const go = (path: string) => router.push(`${path}${dateQuery ? `?${dateQuery}` : ''}`)
     if (hits.length === 1) {
       go(listingPathOf(hits[0]!))

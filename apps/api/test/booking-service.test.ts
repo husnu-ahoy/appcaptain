@@ -171,7 +171,7 @@ test("chosen extras are written into the request message, in the profile's order
   assert.equal("offerIds" in sent, false, "the ids are not stored as a booking column");
   assert.equal(
     sent.message,
-    "Doğum günü\n\nSeçilen ekstralar:\n• Menü: Balık menü — ₺2.500 kişi başı\n• Ekstra: Servis Elemanı — ₺1.500 rezervasyon başı"
+    "Doğum günü\n\nSeçilen ekstralar:\n• Menü: Balık menü — ₺2.500 kişi başı, 2 kişi\n• Ekstra: Servis Elemanı — ₺1.500 rezervasyon başı"
   );
 });
 
@@ -231,7 +231,7 @@ test("the estimate the guest saw is worked out here and stored with the request"
   assert.equal(sent.estimatedPrice, 8000 + 2 * 2500 + 3 * 3000, "package price, menu per person, DJ per hour");
   assert.deepEqual(sent.estimateLines, [
     { label: "Tekne kirası, 3 saat", amount: 8000 },
-    { label: "Balık menü", amount: 5000 },
+    { label: "Balık menü, 2 kişi", amount: 5000 },
     { label: "DJ", amount: 9000 },
   ]);
   // Past midnight, on a day with its own price.
@@ -251,4 +251,37 @@ test("another price than the estimate books nothing yet", async () => {
   repo.approveIfPending = async () => ({ ok: true, booking: booking({ status: "OFFERED", totalPrice: 1000 }) });
   assert.equal(await status(approveBooking("bk_1", "cap_1", 1000)), 200);
   assert.deepEqual(calls, [], "no payment row until the guest agrees");
+});
+
+test("the service fee and the number of each menu are part of the stored total", async () => {
+  const profile = {
+    menus: [
+      { id: "m1", name: "Tavuk", price: 900, unit: "person" },
+      { id: "m2", name: "Et", price: 1400, unit: "person" },
+    ],
+    pricing: { serviceFee: { charged: true, amount: 100, unit: "person" } },
+  };
+  let sent: Record<string, unknown> = {};
+  repo.createIfAvailable = async (i: never) => {
+    sent = i;
+    return { ok: true, booking: booking() };
+  };
+  repo.getBoatForBooking = async () => ({
+    ownerId: "cap_1", status: "ACTIVE", dayPrices: [], pricing: [{ listingModelKey: "hourly", price: 3000 }],
+    structuredRules: { market: "istanbul", istanbul_profile: JSON.stringify({ ...profile, schedule: { startTime: "07:00", endTime: "03:00", minHours: 2 } }) },
+  });
+  const tour = { ...input, guestCount: 7, rentalType: "HOURLY" as const, endDate: input.startDate, startTime: "14:00", endTime: "16:00" };
+  await createBooking({ ...tour, offerIds: ["m1", "m2"], offerCounts: { m1: 4, m2: 3 } });
+  assert.deepEqual(sent.estimateLines, [
+    { label: "Tekne kirası, 2 saat", amount: 6000 },
+    { label: "Servis ücreti", amount: 700 },
+    { label: "Tavuk, 4 kişi", amount: 3600 },
+    { label: "Et, 3 kişi", amount: 4200 },
+  ]);
+  assert.equal(sent.estimatedPrice, 14_500);
+  assert.match(String(sent.message), /Tavuk — ₺900 kişi başı, 4 kişi\n.*Et — ₺1.400 kişi başı, 3 kişi/);
+  assert.equal("offerCounts" in sent, false, "the counts are not stored as a booking column");
+  // Pages and phone apps from before the counts existed: everyone gets what was chosen.
+  await createBooking({ ...tour, offerIds: ["m1"] });
+  assert.equal(sent.estimatedPrice, 6000 + 700 + 6300);
 });

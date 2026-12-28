@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { istanbulHoursAllowed } from "./booking-time";
+import { currentMenuName } from "./istanbul-offers";
 
 /**
  * İstanbul tekneleri: saatlik, limandan limana çalışan tekneler için ilan bilgileri
@@ -55,6 +56,8 @@ export type IstanbulDepositChoice = (typeof ISTANBUL_DEPOSIT_CHOICES)[number];
 export const ISTANBUL_SKIPPED_FEATURE_KEYS: readonly string[] = ["crew_members_included_in_the_price"];
 export const ISTANBUL_SKIPPED_FEATURE_GROUPS: readonly string[] = ["cabins", "crew"];
 export const ISTANBUL_CABIN_CONDITION_KEY = "cabins";
+/** Sonradan eklenen soru: eski ilanlar cevapsız da tamam sayılır. */
+export const ISTANBUL_WINTER_COVER_KEY = "winter_cover";
 
 /** İptal koşulu; değerler genel akıştaki "İptal Politikası" alanıyla aynıdır. */
 export const ISTANBUL_CANCELLATION_POLICIES = ["flexible", "moderate", "strict"] as const;
@@ -278,7 +281,28 @@ export const ISTANBUL_CONDITIONS: IstanbulConditionDef[] = [
     answers: ["yes", "no"],
     lines: { yes: "Misafire kabin kullandırılır", no: "Kabinler misafire kapalı" },
   },
+  {
+    key: "winter_cover",
+    question: "Kışın tekneyi branda ile kapatıyor musun?",
+    answers: ["yes", "no"],
+    lines: { yes: "Kışın branda ile kapalı", no: "Kışın branda takılmaz" },
+  },
 ];
+
+/** Webasto ısıtma; imkan kataloğundaki anahtar. */
+export const HEATING_AMENITY_KEY = "heating_isinma_webasto";
+
+/**
+ * İlan sayfasındaki "Kışa uygun tekne" satırı: branda ve Webasto. İstanbul teknelerinde kışın
+ * branda takılması olağandır, bu yüzden kaptan "Hayır" demedikçe var sayılır; Webasto yalnız
+ * kaptan işaretlediyse yazılır.
+ */
+export function winterReady(rules: RulesLike, amenityKeys: readonly string[]): { cover: boolean; heating: boolean } {
+  return {
+    cover: isIstanbulBoat(rules) && readIstanbulProfile(rules).conditions?.[ISTANBUL_WINTER_COVER_KEY] !== "no",
+    heating: amenityKeys.includes(HEATING_AMENITY_KEY),
+  };
+}
 
 /* ------------------------------------------------------------------ */
 /* Menü, paket, ekstra                                                 */
@@ -482,7 +506,9 @@ export function readIstanbulProfile(rules: RulesLike): IstanbulProfile {
   if (typeof raw !== "string" || !raw.trim()) return {};
   try {
     const parsed = istanbulProfileSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : {};
+    if (!parsed.success) return {};
+    const { menus, ...rest } = parsed.data;
+    return menus ? { ...rest, menus: menus.map((m) => ({ ...m, name: currentMenuName(m.name) })) } : rest;
   } catch {
     return {};
   }
@@ -533,11 +559,16 @@ export interface IstanbulServiceFee {
   unit: IstanbulServiceFeeUnit;
 }
 
-/** Servis ücreti; null = kaptan belirtmedi. Toplama eklenmez, misafir kaptana ayrıca öder. */
+/** Servis ücreti; null = kaptan belirtmedi. İlanın kartında ve rezervasyonda toplama eklenir (serviceFeeCost). */
 export function istanbulServiceFee(rules: RulesLike): IstanbulServiceFee | null {
   const fee = isIstanbulBoat(rules) ? readIstanbulProfile(rules).pricing?.serviceFee : undefined;
   if (!fee) return null;
   return { charged: fee.charged, amount: fee.charged ? (fee.amount ?? null) : null, unit: fee.unit ?? "booking" };
+}
+
+/** Bu turun servis ücreti; ücret yoksa ya da kaptan tutarını yazmamışsa 0. */
+export function serviceFeeCost(fee: IstanbulServiceFee | null | undefined, guests: number): number {
+  return !fee?.charged || !fee.amount ? 0 : fee.unit === "person" ? fee.amount * guests : fee.amount;
 }
 
 /** "₺250 kişi başı"; tutar yoksa null. */
@@ -585,12 +616,15 @@ export function missingIstanbulSections(profile: IstanbulProfile, rules?: RulesL
 
 /**
  * "Tekne koşulları" ekranının soruları cevaplanmış mı? Kabin sorusu özellikler
- * adımında (Kabin + Tuvalet) sorulduğu için burada aranmaz.
+ * adımında (Kabin + Tuvalet) sorulduğu için burada aranmaz; branda sorusu da aranmaz,
+ * çünkü yayındaki ilanlara sonradan eklendi.
  */
 export function isIstanbulConditionsAnswered(profile: IstanbulProfile): boolean {
   const answers = profile.conditions;
   if (!answers) return false;
-  return ISTANBUL_CONDITIONS.every((c) => c.key === ISTANBUL_CABIN_CONDITION_KEY || !!answers[c.key]);
+  return ISTANBUL_CONDITIONS.every(
+    (c) => c.key === ISTANBUL_CABIN_CONDITION_KEY || c.key === ISTANBUL_WINTER_COVER_KEY || !!answers[c.key]
+  );
 }
 
 /** Ön ödeme oranı ve iptal koşulu seçilmiş mi? */

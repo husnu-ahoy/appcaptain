@@ -34,6 +34,20 @@ export async function settleBookings(scope: DueScope = {}, limit = 25): Promise<
   return { expired, completed };
 }
 
+const SWEEP_EVERY = 10 * 60_000;
+let lastSweep = 0;
+
+/**
+ * Whenever somebody looks at a boat's calendar, at most every ten minutes per instance:
+ * a guest whose request ran out after a few hours hears of it the same day, not at the
+ * nightly run.
+ */
+export async function sweepDueBookings(now = Date.now()): Promise<void> {
+  if (now - lastSweep < SWEEP_EVERY) return;
+  lastSweep = now;
+  await settleBookings();
+}
+
 /** Before showing bookings: a failure here must not hide them. */
 export async function settleQuietly(scope: DueScope): Promise<void> {
   try {

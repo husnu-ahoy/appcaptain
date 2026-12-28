@@ -41,8 +41,8 @@ test("start, end and deadline are moments on the Turkish clock", () => {
   assert.equal(rentalEndsAt(night).toISOString(), "2027-01-16T23:00:00.000Z");
   assert.equal(rentalStartsAt(days("2027-01-16")).toISOString(), "2027-01-16T07:00:00.000Z");
   const now = new Date("2027-01-16T09:00:00Z");
-  assert.equal(answerDeadline(tour("2027-01-20", "10:00", "12:00"), now).toISOString(), "2027-01-17T09:00:00.000Z");
-  assert.equal(answerDeadline(night, now).toISOString(), "2027-01-16T19:00:00.000Z", "never after the tour begins");
+  assert.equal(answerDeadline(tour("2027-01-20", "10:00", "12:00"), now).toISOString(), "2027-01-16T13:00:00.000Z", "four hours");
+  assert.equal(answerDeadline(night, new Date("2027-01-16T17:00:00Z")).toISOString(), "2027-01-16T19:00:00.000Z", "never after the tour begins");
 });
 
 test("İstanbul boats: 07:00 at the earliest, 03:00 the next morning at the latest", () => {

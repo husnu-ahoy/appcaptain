@@ -59,8 +59,8 @@ export default function BoatListCard({
   ].filter(Boolean) as string[]
   const chips = [
     boat.crewCount ? { key: 'crew', icon: <ShipWheel size={14} strokeWidth={1.8} aria-hidden="true" />, text: t('card.crewed') } : null,
-    boat.cancellationPolicy === 'flexible'
-      ? { key: 'cancel', icon: <Check size={14} strokeWidth={2.4} className="sh-bc-ok" aria-hidden="true" />, text: t('cancellation.flexible') }
+    boat.freeCancellationDays === 1
+      ? { key: 'cancel', icon: <Check size={14} strokeWidth={2.4} className="sh-bc-ok" aria-hidden="true" />, text: t('cancellation.title', { days: 1 }) }
       : null,
   ].filter(Boolean) as { key: string; icon: ReactNode; text: string }[]
 

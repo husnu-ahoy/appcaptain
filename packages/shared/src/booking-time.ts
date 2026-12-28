@@ -16,7 +16,7 @@ const DAY = 24 * HOUR;
 const TURKEY_OFFSET = 3 * HOUR;
 
 /** The captain has this long to answer a request, and the guest to answer a new price. */
-export const BOOKING_ANSWER_HOURS = 24;
+export const BOOKING_ANSWER_HOURS = 4;
 /** A rental without hours is taken to start in the morning: "today" can be asked for until then. */
 export const DAY_RENTAL_START = "10:00";
 /** After a tour both sides can rate each other for this many days. */
@@ -80,7 +80,7 @@ export function rentalEndsAt(r: RentalTimes): Date {
   return new Date(rentalWindow(r).to - TURKEY_OFFSET);
 }
 
-/** Deadline for an answer: a day, but never later than the start of the tour. */
+/** Deadline for an answer: BOOKING_ANSWER_HOURS from now, but never later than the start of the tour. */
 export function answerDeadline(r: RentalTimes, now = new Date()): Date {
   return new Date(Math.min(now.getTime() + BOOKING_ANSWER_HOURS * HOUR, rentalStartsAt(r).getTime()));
 }

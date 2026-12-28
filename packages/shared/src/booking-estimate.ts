@@ -69,9 +69,18 @@ export function estimateRental(
   }
 }
 
-/** A chosen menu, package or extra for this tour. `hours`: length of an hourly tour, otherwise 1. */
-export function offerCost(offer: Pick<IstanbulOffer, "price" | "unit">, guests: number, hours: number): number {
-  return offer.unit === "person" ? offer.price * guests : offer.unit === "hour" ? offer.price * hours : offer.price;
+/**
+ * How many people a chosen menu or extra is for. Only prices per person ask;
+ * without an answer (or with one that cannot be) it is for everyone on board.
+ */
+export function offerPeople(offer: Pick<IstanbulOffer, "id" | "unit">, guests: number, counts?: Readonly<Record<string, number>> | null): number {
+  const count = offer.unit === "person" && counts && Object.hasOwn(counts, offer.id) ? counts[offer.id]! : guests;
+  return Number.isInteger(count) && count >= 1 ? Math.min(count, guests) : guests;
+}
+
+/** A chosen menu, package or extra for this tour, for `people` guests. `hours`: length of an hourly tour, otherwise 1. */
+export function offerCost(offer: Pick<IstanbulOffer, "price" | "unit">, people: number, hours: number): number {
+  return offer.unit === "person" ? offer.price * people : offer.unit === "hour" ? offer.price * hours : offer.price;
 }
 
 /** ListingModelOption keys and RentalType are two vocabularies; an unknown key is booked by the day. */

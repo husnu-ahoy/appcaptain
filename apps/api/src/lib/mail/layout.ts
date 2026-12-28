@@ -131,27 +131,27 @@ export function mailPhoto(url: string | null | undefined): string | null {
 const table = raw('role="presentation" cellpadding="0" cellspacing="0" border="0"');
 
 function iconHtml(name: MailIcon): SafeHtml {
-  return html`<img src="${asset(`icon-${name}`)}" width="22" height="22" alt="" style="display:block;border:0;width:22px;height:22px;">`;
+  return html`<img src="${asset(`icon-${name}`)}" width="20" height="20" alt="" style="display:block;border:0;width:20px;height:20px;">`;
 }
 
 function paragraphHtml(text: string): SafeHtml {
-  return html`<p style="margin:0 0 16px;font:16px/1.6 ${font};color:${C.text};">${multiline(text)}</p>`;
+  return html`<p style="margin:0 0 14px;font:14px/1.6 ${font};color:${C.text};">${multiline(text)}</p>`;
 }
 
 function rowHtml(row: MailRow, first: boolean): SafeHtml {
   // An address or a link breaks badly in a narrow right-hand column on a phone: it goes under its label.
   if (row.value.split(/\s+/).some((word) => word.length > 14)) {
-    const line = raw(`padding:13px 0;${first ? "" : `border-top:1px solid ${C.line};`}vertical-align:top;`);
+    const line = raw(`padding:11px 0;${first ? "" : `border-top:1px solid ${C.line};`}vertical-align:top;`);
     return html`<tr>
         ${row.icon ? html`<td width="34" style="${line}">${iconHtml(row.icon)}</td>` : ""}
-        <td colspan="${row.icon ? 2 : 3}" style="${line}font:600 15px/22px ${font};color:${C.ink};word-break:break-word;"><span style="font-weight:400;font-size:14px;color:${C.muted};">${row.label}</span><br>${multiline(row.value)}</td>
+        <td colspan="${row.icon ? 2 : 3}" style="${line}font:600 13px/20px ${font};color:${C.ink};word-break:break-word;"><span style="font-weight:400;font-size:12px;color:${C.muted};">${row.label}</span><br>${multiline(row.value)}</td>
       </tr>`;
   }
-  const cell = raw(`padding:13px 0;${first ? "" : `border-top:1px solid ${C.line};`}vertical-align:top;`);
+  const cell = raw(`padding:11px 0;${first ? "" : `border-top:1px solid ${C.line};`}vertical-align:top;`);
   return html`<tr>
         ${row.icon ? html`<td width="34" style="${cell}">${iconHtml(row.icon)}</td>` : ""}
-        <td${row.icon ? "" : raw(' colspan="2"')} style="${cell}padding-right:14px;font:14px/22px ${font};color:${C.muted};">${row.label}</td>
-        <td align="right" style="${cell}font:600 15px/22px ${font};color:${C.ink};text-align:right;">${multiline(row.value)}</td>
+        <td${row.icon ? "" : raw(' colspan="2"')} style="${cell}padding-right:14px;font:13px/20px ${font};color:${C.muted};">${row.label}</td>
+        <td align="right" style="${cell}font:600 13px/20px ${font};color:${C.ink};text-align:right;">${multiline(row.value)}</td>
       </tr>`;
 }
 
@@ -166,16 +166,16 @@ function cardHtml(body: EmailBody): SafeHtml | "" {
         : ""}
       <tr><td style="padding:${card ? "20px" : "8px"} 22px 8px;">
         ${card
-          ? html`<div style="font:13px/1.4 ${font};color:${C.muted};">${card.label}</div>
-        <div style="margin:2px 0 ${details.length || total ? "8px" : "14px"};font:700 19px/1.35 ${font};color:${C.ink};word-break:break-word;">${card.title}</div>`
+          ? html`<div style="font:12px/1.4 ${font};color:${C.muted};">${card.label}</div>
+        <div style="margin:2px 0 ${details.length || total ? "8px" : "14px"};font:700 16px/1.35 ${font};color:${C.ink};word-break:break-word;">${card.title}</div>`
           : ""}
         <table ${table} width="100%">
           ${details.map((row, i) => rowHtml(row, i === 0))}
         </table>
         ${total
           ? html`<table ${table} width="100%"><tr>
-        <td style="padding:16px 14px 14px 0;border-top:1px solid ${C.line};font:700 16px/24px ${font};color:${C.ink};white-space:nowrap;">${total.label}</td>
-        <td align="right" style="padding:16px 0 14px;border-top:1px solid ${C.line};font:800 19px/24px ${font};color:${C.ink};text-align:right;">${total.value}</td>
+        <td style="padding:14px 14px 12px 0;border-top:1px solid ${C.line};font:700 14px/22px ${font};color:${C.ink};white-space:nowrap;">${total.label}</td>
+        <td align="right" style="padding:14px 0 12px;border-top:1px solid ${C.line};font:800 16px/22px ${font};color:${C.ink};text-align:right;">${total.value}</td>
       </tr></table>`
           : ""}
       </td></tr>
@@ -214,26 +214,26 @@ function contactHtml(contact: MailContact): SafeHtml | "" {
   if (!rows.length) return "";
   return html`<table ${table} width="100%" style="margin:0 0 24px;border:1px solid ${C.line};border-radius:16px;border-collapse:separate;overflow:hidden;">
       <tr><td bgcolor="${C.soft}" style="background:${C.soft};padding:18px 22px 8px;">
-        <div style="margin:0 0 6px;font:700 17px/1.35 ${font};color:${C.ink};">${contact.title}</div>
+        <div style="margin:0 0 6px;font:700 14px/1.35 ${font};color:${C.ink};">${contact.title}</div>
         <table ${table} width="100%">
           ${rows.map((row, i) => {
             const cell = raw(`padding:11px 0;${i === 0 ? "" : `border-top:1px solid ${C.line};`}vertical-align:top;`);
             return html`<tr>
             <td width="34" style="${cell}">${iconHtml(row.icon)}</td>
-            <td style="${cell}font:600 16px/22px ${font};color:${C.ink};word-break:break-word;"><span style="font-weight:400;font-size:14px;color:${C.muted};">${row.label}</span><br>${
+            <td style="${cell}font:600 14px/20px ${font};color:${C.ink};word-break:break-word;"><span style="font-weight:400;font-size:12px;color:${C.muted};">${row.label}</span><br>${
               row.href ? html`<a href="${row.href}" style="color:${C.navy};font-weight:700;text-decoration:underline;">${row.value}</a>` : row.value
             }</td>
           </tr>`;
           })}
         </table>
-        ${contact.note ? html`<p style="margin:6px 0 10px;font:14px/1.6 ${font};color:${C.muted};">${contact.note}</p>` : ""}
+        ${contact.note ? html`<p style="margin:6px 0 10px;font:12px/1.6 ${font};color:${C.muted};">${contact.note}</p>` : ""}
       </td></tr>
     </table>`;
 }
 
 function codeHtml(code: string): SafeHtml {
   return html`<table ${table} width="100%" style="margin:8px 0 24px;">
-      <tr><td align="center" bgcolor="${C.soft}" style="background:${C.soft};border-radius:16px;padding:24px 12px;font:800 36px/1.1 ${font};letter-spacing:8px;color:${C.navy};">${code}</td></tr>
+      <tr><td align="center" bgcolor="${C.soft}" style="background:${C.soft};border-radius:16px;padding:20px 12px;font:800 28px/1.1 ${font};letter-spacing:7px;color:${C.navy};">${code}</td></tr>
     </table>`;
 }
 
@@ -241,19 +241,19 @@ function codeHtml(code: string): SafeHtml {
 function quoteHtml(quote: NonNullable<EmailBody["quote"]>): SafeHtml {
   return html`<table ${table} width="100%" style="margin:8px 0 24px;">
       <tr><td bgcolor="${C.soft}" style="background:${C.soft};border-radius:18px 18px 18px 4px;padding:18px 20px;">
-        ${quote.label ? html`<div style="font:700 14px/1.4 ${font};color:${C.ink};margin-bottom:6px;">${quote.label}</div>` : ""}
-        <div style="font:16px/1.6 ${font};color:${C.text};word-break:break-word;">${multiline(quote.text)}</div>
+        ${quote.label ? html`<div style="font:700 13px/1.4 ${font};color:${C.ink};margin-bottom:6px;">${quote.label}</div>` : ""}
+        <div style="font:14px/1.6 ${font};color:${C.text};word-break:break-word;">${multiline(quote.text)}</div>
       </td></tr>
     </table>`;
 }
 
 function stepsHtml(steps: NonNullable<EmailBody["steps"]>): SafeHtml {
-  return html`<h2 style="margin:4px 0 14px;font:700 18px/1.35 ${font};color:${C.ink};">${steps.title}</h2>
+  return html`<h2 style="margin:4px 0 14px;font:700 15px/1.35 ${font};color:${C.ink};">${steps.title}</h2>
     <table ${table} width="100%" style="margin:0 0 20px;">
       ${steps.items.map(
         (step) => html`<tr>
-        <td width="36" style="padding:1px 0 14px;vertical-align:top;">${iconHtml(step.icon)}</td>
-        <td style="padding:0 0 14px;font:15px/1.6 ${font};color:${C.text};vertical-align:top;">${step.text}</td>
+        <td width="36" style="padding:1px 0 12px;vertical-align:top;">${iconHtml(step.icon)}</td>
+        <td style="padding:0 0 12px;font:13px/1.6 ${font};color:${C.text};vertical-align:top;">${step.text}</td>
       </tr>`
       )}
     </table>`;
@@ -266,7 +266,7 @@ function buttonHtml(button: { label: string; url: string }, look: "main" | "quie
   const face = main ? C.navy : C.white;
   return html`<table ${table} class="btn" align="left" style="margin:0 12px 14px 0;">
       <tr><td align="center" bgcolor="${edge}" style="background:${edge};border-radius:999px;padding:${main ? "0 0 3px" : "1px 1px 3px"};">
-        <a href="${safeHref(button.url)}" target="_blank" rel="noopener" style="display:block;background:${face};border-radius:999px;border:${main ? "16px" : "15px"} solid ${face};border-left-width:28px;border-right-width:28px;font:700 16px/20px ${font};color:${main ? C.white : C.navy};text-decoration:none;">${button.label}</a>
+        <a href="${safeHref(button.url)}" target="_blank" rel="noopener" style="display:block;background:${face};border-radius:999px;border:${main ? "13px" : "12px"} solid ${face};border-left-width:24px;border-right-width:24px;font:700 14px/18px ${font};color:${main ? C.white : C.navy};text-decoration:none;">${button.label}</a>
       </td></tr>
     </table>`;
 }
@@ -282,8 +282,8 @@ function buttonsHtml(body: EmailBody): SafeHtml | "" {
 function footerHtml(body: EmailBody): SafeHtml {
   const link = raw(`display:inline-block;margin-right:20px;white-space:nowrap;color:${C.navy};text-decoration:none;font-weight:600;`);
   // The team answers these questions itself, so its e-mails carry no help block.
-  const help = html`<p style="margin:0 0 6px;font:700 15px/1.5 ${font};color:${C.ink};">Yardım gerekirse buradayız</p>
-        <p style="margin:0 0 18px;font:14px/1.9 ${font};color:${C.muted};">
+  const help = html`<p style="margin:0 0 6px;font:700 13px/1.5 ${font};color:${C.ink};">Yardım gerekirse buradayız</p>
+        <p style="margin:0 0 18px;font:12px/1.9 ${font};color:${C.muted};">
           <a href="${SITE}/yardim-merkezi" style="${link}">Yardım Merkezi</a>
           <a href="mailto:${SUPPORT_EMAIL}" style="${link}">${SUPPORT_EMAIL}</a>
           <a href="tel:+9${SUPPORT_PHONE.replace(/\D/g, "")}" style="${link}">${SUPPORT_PHONE}</a>
@@ -298,7 +298,7 @@ function footerHtml(body: EmailBody): SafeHtml {
 const PHONE_CSS = raw(`<style>
   @media (max-width:520px) {
     .page { padding:20px 20px 32px !important; }
-    .title { font-size:25px !important; }
+    .title { font-size:20px !important; }
     .btn { width:100% !important; margin-right:0 !important; }
   }
 </style>`);
@@ -326,10 +326,10 @@ ${preheader}
       <tr><td class="page" style="padding:32px 32px 40px;">
         <table ${table} width="100%" style="margin:0 0 28px;"><tr>
           <td><a href="${SITE}" target="_blank" rel="noopener" style="text-decoration:none;font:800 22px/1 ${font};color:${C.navy};"><img src="${asset("logo")}" width="150" height="42" alt="ahoy! boat" style="display:block;border:0;width:150px;height:42px;"></a></td>
-          ${body.side ? html`<td align="right" style="font:600 14px/1 ${font};color:${C.muted};">${body.side}</td>` : ""}
+          ${body.side ? html`<td align="right" style="font:600 12px/1 ${font};color:${C.muted};">${body.side}</td>` : ""}
         </tr></table>
         ${body.art ? html`<img src="${asset(`ahoy-${body.art}`)}" width="132" height="120" alt="" style="display:block;border:0;width:132px;height:120px;margin:0 0 16px -8px;">` : ""}
-        <h1 class="title" style="margin:0 0 18px;font-family:${font};font-size:30px;line-height:1.22;font-weight:800;letter-spacing:-0.5px;color:${C.ink};word-break:break-word;">${body.heading}</h1>
+        <h1 class="title" style="margin:0 0 14px;font-family:${font};font-size:22px;line-height:1.28;font-weight:800;letter-spacing:-0.3px;color:${C.ink};word-break:break-word;">${body.heading}</h1>
         ${body.greeting ? paragraphHtml(body.greeting) : ""}
         ${(body.paragraphs ?? []).map(paragraphHtml)}
         ${body.code ? codeHtml(body.code) : ""}
@@ -340,11 +340,11 @@ ${preheader}
         ${buttonsHtml(body)}
         ${
           body.link
-            ? html`<p style="margin:0 0 10px;font:14px/1.6 ${font};color:${C.muted};">${body.link.text} <a href="${safeHref(body.link.url)}" target="_blank" rel="noopener" style="color:${C.navy};font-weight:600;">${body.link.label}</a></p>`
+            ? html`<p style="margin:0 0 10px;font:12px/1.6 ${font};color:${C.muted};">${body.link.text} <a href="${safeHref(body.link.url)}" target="_blank" rel="noopener" style="color:${C.navy};font-weight:600;">${body.link.label}</a></p>`
             : ""
         }
         ${(body.notes ?? []).map(
-          (note) => html`<p style="margin:0 0 10px;font:14px/1.6 ${font};color:${C.muted};">${multiline(note)}</p>`
+          (note) => html`<p style="margin:0 0 10px;font:12px/1.6 ${font};color:${C.muted};">${multiline(note)}</p>`
         )}
         <table ${table} width="100%" style="margin:26px 0 0;"><tr><td style="border-top:1px solid ${C.line};padding:24px 0 0;">
         ${footerHtml(body)}
