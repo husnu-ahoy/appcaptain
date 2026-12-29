@@ -8,6 +8,7 @@ import Link from '@/i18n/Link'
 import { ArrowRight, Headset, MessageCircle } from 'lucide-react'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 import { ContactArt, LifebuoyIcon } from '@/components/pages/AboutArt'
+import Features, { type Feature } from '@/components/pages/Features'
 
 export async function generateMetadata({ params }: LocaleProps): Promise<Metadata> {
   const { locale } = await params
@@ -26,37 +27,19 @@ export async function generateMetadata({ params }: LocaleProps): Promise<Metadat
  * görselli öne çıkanlar, iki büyük fotoğraflı kart, rota kartları ve en altta dalgalı gri iletişim şeridi.
  */
 
-/** 3D görseller kendi modellerimiz (Blender, 2026-12-29): public/pages/neden-3d, saydam zemin, hepsi aynı taban çizgisinde. */
-type Feature = { art: string; title: string; text: string }
-
 const values = (t: Translate<'why'>): Feature[] => [
-  { art: 'incelenmis-ilan', title: t('values.reviewedListings.title'), text: t('values.reviewedListings.text') },
-  { art: 'takvim-fiyat', title: t('values.termsClearFromStart.title'), text: t('values.termsClearFromStart.text') },
-  { art: 'sandal-maske', title: t('values.boatsExperiences.title'), text: t('values.boatsExperiences.text') },
-  { art: 'kaptan-sapkasi', title: t('values.directContactCaptain.title'), text: t('values.directContactCaptain.text') },
+  { art: 'neden-3d/incelenmis-ilan', title: t('values.reviewedListings.title'), text: t('values.reviewedListings.text') },
+  { art: 'neden-3d/takvim-fiyat', title: t('values.termsClearFromStart.title'), text: t('values.termsClearFromStart.text') },
+  { art: 'neden-3d/sandal-maske', title: t('values.boatsExperiences.title'), text: t('values.boatsExperiences.text') },
+  { art: 'neden-3d/kaptan-sapkasi', title: t('values.directContactCaptain.title'), text: t('values.directContactCaptain.text') },
 ]
 
 const facts = (t: Translate<'why'>): Feature[] => [
-  { art: 'deniz-kaplumbagasi', title: t('facts.respectSea.lead'), text: t('facts.respectSea.text') },
-  { art: 'yelkenli-motoryat', title: t('facts.differentBoats.lead'), text: t('facts.differentBoats.text') },
-  { art: 'cuzdan-cashback', title: t('facts.n10Cashback.lead'), text: t('facts.n10Cashback.text') },
-  { art: 'can-simidi-destek', title: t('facts.n247Support.lead'), text: t('facts.n247Support.text') },
+  { art: 'neden-3d/deniz-kaplumbagasi', title: t('facts.respectSea.lead'), text: t('facts.respectSea.text') },
+  { art: 'neden-3d/yelkenli-motoryat', title: t('facts.differentBoats.lead'), text: t('facts.differentBoats.text') },
+  { art: 'neden-3d/cuzdan-cashback', title: t('facts.n10Cashback.lead'), text: t('facts.n10Cashback.text') },
+  { art: 'neden-3d/can-simidi-destek', title: t('facts.n247Support.lead'), text: t('facts.n247Support.text') },
 ]
-
-/** Airbnb düzeni: ortada 3D görsel, altında başlık ve gri metin; kart ve zemin yok. */
-function Features({ items, label }: { items: Feature[]; label?: string }) {
-  return (
-    <ul className="sh-pc-feats" aria-label={label}>
-      {items.map(({ art, title, text }) => (
-        <li key={art}>
-          <Image src={`/pages/neden-3d/${art}.webp`} alt="" width={480} height={480} sizes="176px" />
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 /** Fotoğraflı rota kartları; kalanlar altta yazıyla. */
 const ROUTE_CARDS = [

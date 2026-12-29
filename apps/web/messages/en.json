@@ -2722,37 +2722,6 @@
   "cashback": {
     "metaTitle": "AhoyBoat Cashback — 4% discount or 10% cashback",
     "metaDescription": "On boat rentals and experiences the choice is yours: an instant 4% discount, or 10% cashback to use on your next booking.",
-    "perks": {
-      "noExtraFee": {
-        "title": "No extra fee",
-        "text": "You do not pay anything more."
-      },
-      "noApplicationNeeded": {
-        "title": "No application needed",
-        "text": "It is calculated automatically."
-      },
-      "bothIncluded": {
-        "title": "Both included",
-        "text": "Boats and experiences."
-      }
-    },
-    "promos": {
-      "sameCity": {
-        "title1": "The same city,",
-        "title2": "one more benefit.",
-        "cta": "Istanbul boats"
-      },
-      "rentBoat": {
-        "title1": "Rent your boat,",
-        "title2": "choose your benefit.",
-        "cta": "Explore boats"
-      },
-      "experiences": {
-        "title1": "Experiences are",
-        "title2": "included too.",
-        "cta": "See experiences"
-      }
-    },
     "steps": {
       "chooseBoatExperience": {
         "title": "Choose your boat or experience",
@@ -2808,17 +2777,10 @@
     "chooseBookingBenefitInstant": "You choose your booking benefit: an instant 4% discount, or 10% cashback to use on your next booking.",
     "searchBoats": "Search boats",
     "howMuchWouldI": "How much would I get?",
-    "boatsExperiencesSameChoice": "<b>On boats and on experiences</b>The same choice on both.",
     "cashbackDetails": "Cashback details",
     "whichOneSuits": "Which one suits you?",
     "moveBookingAmountSee": "Move the booking amount and see what each option gives you, side by side.",
-    "chooseBenefitThreeSteps": "Choose your benefit <b>in three steps</b>",
-    "choosePickBenefitSave": "Choose, pick your benefit, and save it for next time if you like.",
-    "whereCanUse": "Where can you use it?",
-    "todaysPlanTomorrowsBenefit": "Today’s plan, tomorrow’s benefit",
-    "rentBoatJoinExperience": "Rent a boat or join an experience; you decide what form your benefit takes.",
-    "exploreBoats": "Explore boats",
-    "ahoyboatCashbackRatesTerms": "AhoyBoat Cashback rates and terms may change between campaign periods. The definitive rules are shown when you book and in your account agreement.",
+    "chooseBenefitThreeSteps": "Choose your benefit in three steps",
     "bookingAmount": "Booking amount",
     "today": "Today",
     "n4DiscountTakenStraight": "4% discount, taken straight off the amount you pay.",
@@ -2826,20 +2788,7 @@
     "nextBooking": "On your next booking",
     "n10CashbackUseNext": "10% cashback, to use on your next eligible booking.",
     "thisSampleCalculationExact": "This is a sample calculation. The exact rates and terms are shown when you book and in your account agreement.",
-    "options": {
-      "instantDiscount": {
-        "title": "Instant discount",
-        "label": "Amount you pay today"
-      },
-      "cashback": {
-        "title": "Cashback",
-        "label": "For your next booking"
-      }
-    },
-    "benefitChoiceSampleView": "Benefit choice, sample view",
-    "sampleView": "Sample view",
-    "chooseBenefit": "Choose your benefit",
-    "phoneTrip": "Boat rental"
+    "doHaveQuestion": "Do you have a question?"
   },
   "invite": {
     "metaTitle": "Invite a friend | AhoyBoat",

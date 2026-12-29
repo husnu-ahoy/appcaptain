@@ -2722,37 +2722,6 @@
   "cashback": {
     "metaTitle": "AhoyBoat Cashback — %4 indirim ya da %10 cashback",
     "metaDescription": "Tekne kiralamalarında ve deneyimlerde seçim senin: anında %4 indirim ya da sonraki rezervasyonunda kullanabileceğin %10 cashback.",
-    "perks": {
-      "noExtraFee": {
-        "title": "Ek ücret yok",
-        "text": "Fazladan bir şey ödemezsin."
-      },
-      "noApplicationNeeded": {
-        "title": "Başvuru gerekmez",
-        "text": "Kendiliğinden hesaplanır."
-      },
-      "bothIncluded": {
-        "title": "İkisi de dahil",
-        "text": "Tekneler ve deneyimler."
-      }
-    },
-    "promos": {
-      "sameCity": {
-        "title1": "Aynı şehir,",
-        "title2": "bir avantaj daha.",
-        "cta": "İstanbul tekneleri"
-      },
-      "rentBoat": {
-        "title1": "Tekneni kirala,",
-        "title2": "avantajını seç.",
-        "cta": "Tekneleri keşfet"
-      },
-      "experiences": {
-        "title1": "Deneyimler de",
-        "title2": "sisteme dahil.",
-        "cta": "Deneyimlere bak"
-      }
-    },
     "steps": {
       "chooseBoatExperience": {
         "title": "Tekneni ya da deneyimini seç",
@@ -2808,17 +2777,10 @@
     "chooseBookingBenefitInstant": "Rezervasyon avantajını sen seç: anında %4 indirim ya da bir sonraki rezervasyonunda kullanabileceğin %10 cashback.",
     "searchBoats": "Tekne ara",
     "howMuchWouldI": "Ne kadar kazanırım?",
-    "boatsExperiencesSameChoice": "<b>Teknelerde de deneyimlerde de</b>İkisinde de aynı seçim.",
     "cashbackDetails": "Cashback ayrıntıları",
     "whichOneSuits": "Hangisi sana uygun?",
     "moveBookingAmountSee": "Rezervasyon tutarını kaydır, iki seçeneğin karşılığını yan yana gör.",
-    "chooseBenefitThreeSteps": "Üç adımda <b>avantajını seç</b>",
-    "choosePickBenefitSave": "Seç, avantajını belirle, dilersen bir sonrakine sakla.",
-    "whereCanUse": "Nerede kullanabilirsin?",
-    "todaysPlanTomorrowsBenefit": "Bugünün planı, yarının avantajı",
-    "rentBoatJoinExperience": "İster tekneni kirala ister bir deneyime katıl; avantajın hangi biçimde olacağına sen karar ver.",
-    "exploreBoats": "Tekneleri keşfet",
-    "ahoyboatCashbackRatesTerms": "AhoyBoat Cashback oranları ve koşulları kampanya dönemlerine göre değişebilir. Kesin kurallar rezervasyon sırasında ve hesap sözleşmende yer alır.",
+    "chooseBenefitThreeSteps": "Üç adımda avantajını seç",
     "bookingAmount": "Rezervasyon tutarı",
     "today": "Bugün",
     "n4DiscountTakenStraight": "%4 indirim, ödeyeceğin tutardan hemen düşer.",
@@ -2826,20 +2788,7 @@
     "nextBooking": "Sonraki rezervasyonunda",
     "n10CashbackUseNext": "%10 cashback, bir sonraki uygun rezervasyonunda kullanırsın.",
     "thisSampleCalculationExact": "Örnek bir hesaplamadır. Kesin oran ve koşullar rezervasyon sırasında ve hesap sözleşmende yer alır.",
-    "options": {
-      "instantDiscount": {
-        "title": "Anında indirim",
-        "label": "Bugün ödeyeceğin tutar"
-      },
-      "cashback": {
-        "title": "Cashback",
-        "label": "Sonraki rezervasyonun için"
-      }
-    },
-    "benefitChoiceSampleView": "Avantaj seçimi, örnek görünüm",
-    "sampleView": "Örnek görünüm",
-    "chooseBenefit": "Avantajını seç",
-    "phoneTrip": "Tekne kiralama"
+    "doHaveQuestion": "Aklına takılan bir şey mi var?"
   },
   "invite": {
     "metaTitle": "Arkadaşını davet et | AhoyBoat",

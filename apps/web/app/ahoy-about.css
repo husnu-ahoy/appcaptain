@@ -53,7 +53,7 @@
 }
 .sh-ab-proofs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; max-width: 640px; margin: 36px 0 0; padding: 0; list-style: none; }
 .sh-ab-proofs li { display: flex; align-items: flex-start; gap: 14px; }
-.sh-ab-proofs .ah-ico { flex-shrink: 0; color: var(--sh-ink); }
+.sh-ab-proofs img { flex-shrink: 0; width: 84px; height: 84px; margin: -10px 0 0 -10px; }
 .sh-ab-proofs span { font-size: 15px; line-height: 1.5; color: var(--sh-muted); }
 .sh-ab-proofs b { display: block; margin-bottom: 3px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--sh-ink); }
 
@@ -122,11 +122,6 @@
 
 /* ---- altı neden ---- */
 .sh-ab-reasons { padding: 104px 0 96px; }
-.sh-ab-reasons-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 48px; margin: 8px 0 0; padding: 0; list-style: none; }
-.sh-ab-reasons-grid li { display: flex; align-items: flex-start; gap: 16px; }
-.sh-ab-reasons-grid .ah-ico { flex-shrink: 0; color: var(--sh-ink); }
-.sh-ab-reasons-grid span { font-size: 16px; line-height: 1.5; color: var(--sh-muted); }
-.sh-ab-reasons-grid b { display: block; margin-bottom: 4px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; color: var(--sh-ink); }
 
 /* ---- kaptanlar: keşfet bandı; fotoğraf açık renkli, beyaz yazı için lacivert örtü ---- */
 .sh-ab-cap { padding: 8px 0 0; }
@@ -150,7 +145,6 @@
 @media (max-width: 1199px) {
   .sh-ab-num { font-size: 44px; }
   .sh-ab-try-grid { gap: 48px; }
-  .sh-ab-reasons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---- telefon ---- */
@@ -181,9 +175,6 @@
   .sh-ab-strip figure:first-child { grid-column: 1 / -1; }
 
   .sh-ab-reasons { padding: 64px 0; }
-  .sh-ab-reasons-grid { grid-template-columns: 1fr; gap: 26px; }
-  .sh-ab-reasons-grid b { font-size: 17px; }
-  .sh-ab-reasons-grid span { font-size: 15px; }
 
 
   .sh-ab-faq { padding: 64px 0 72px; }

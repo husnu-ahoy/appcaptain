@@ -4125,6 +4125,8 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 /* 3D görselli özellikler, Airbnb düzeni (2026-12-29): ortalı görsel, başlık, gri metin */
 .sh-pc--compact .sh-pc-sect--feats { padding: 84px 0 92px; }
 .sh-pc-feats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 36px; margin: 0; padding: 0; list-style: none; }
+.sh-pc-feats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 48px; }
+.sh-pc-feats--3 p { max-width: 320px; }
 .sh-pc-feats li { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .sh-pc-feats img { width: 176px; height: 176px; }
 .sh-pc-feats h3 { margin: 10px 0 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.015em; color: var(--sh-ink); text-wrap: balance; }
@@ -4133,11 +4135,11 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-pc-feats-note p { margin: 0; font-size: 15px; line-height: 23px; color: var(--sh-muted); text-wrap: pretty; }
 @media (max-width: 900px) {
   .sh-pc--compact .sh-pc-sect--feats { padding: 64px 0; }
-  .sh-pc-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sh-pc-feats:not(.sh-pc-feats--3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .sh-pc--compact .sh-pc-sect--feats { padding: 48px 0; }
-  .sh-pc-feats { gap: 32px 16px; }
+  .sh-pc-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
   .sh-pc-feats img { width: 132px; height: 132px; }
   .sh-pc-feats h3 { margin-top: 6px; font-size: 16px; line-height: 21px; }
   .sh-pc-feats p { margin-top: 6px; font-size: 14px; line-height: 20px; }

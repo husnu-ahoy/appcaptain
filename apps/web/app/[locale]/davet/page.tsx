@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { type LocaleProps } from '@/i18n/config'
 import type { Translate } from '@/i18n/messages'
-import { Link2, Sailboat, UserPlus } from 'lucide-react'
 import GiftFaq from '@/components/gift/GiftFaq'
 import { GiftHeroArtLeft, GiftHeroArtRight } from '@/components/gift/GiftHeroArt'
 import PageMessages from '@/i18n/PageMessages'
 import InvitePanel from '@/components/invite/InvitePanel'
 import DolphinMascot from '@/components/sh/DolphinMascot'
+import Features, { type Feature } from '@/components/pages/Features'
 
 export async function generateMetadata({ params }: LocaleProps): Promise<Metadata> {
   const { locale } = await params
@@ -19,10 +19,10 @@ export async function generateMetadata({ params }: LocaleProps): Promise<Metadat
   }
 }
 
-const steps = (t: Translate<'invite'>) => [
-  { icon: Link2, title: t('steps.sendLink.title'), text: t('steps.sendLink.text') },
-  { icon: UserPlus, title: t('steps.friendSignsUp.title'), text: t('steps.friendSignsUp.text') },
-  { icon: Sailboat, title: t('steps.chooseWhereMeet.title'), text: t('steps.chooseWhereMeet.text') },
+const steps = (t: Translate<'invite'>): Feature[] => [
+  { art: '3d/davet-zarfi', title: t('steps.sendLink.title'), text: t('steps.sendLink.text') },
+  { art: '3d/uyelik-karti', title: t('steps.friendSignsUp.title'), text: t('steps.friendSignsUp.text') },
+  { art: '3d/bulusma-noktasi', title: t('steps.chooseWhereMeet.title'), text: t('steps.chooseWhereMeet.text') },
 ]
 
 const faq = (t: Translate<'invite'>) => [
@@ -69,18 +69,10 @@ export default async function DavetPage({ params }: LocaleProps) {
         </div>
       </section>
 
-      <section className="sh-gc-why" aria-labelledby="iv-how">
+      <section className="sh-gc-why sh-iv-how" aria-labelledby="iv-how">
         <div className="sh-gc-col sh-gc-col--wide">
           <h2 id="iv-how">{t('howDoesWork')}</h2>
-          <ul className="sh-gc-benefits">
-            {steps(t).map(({ icon: Icon, title, text }) => (
-              <li key={title}>
-                <Icon size={56} strokeWidth={1.4} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </li>
-            ))}
-          </ul>
+          <Features items={steps(t)} cols={3} />
         </div>
       </section>
 

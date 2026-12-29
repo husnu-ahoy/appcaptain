@@ -41,6 +41,9 @@
 .sh-gc-designs + .sh-gc-q { margin-top: 36px; }
 /* maskot yalnızca davet sayfasında (hediye kartından 12-22'de kaldırıldı): geniş ekranda sütunun sağ boşluğunda, dar ekranda panelin üstünde */
 .sh-gc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+/* nasıl işler: beyaz zeminde 3D görseller (ortak sh-pc-feats) */
+.sh-gc-why.sh-iv-how { background: none; }
+.sh-iv-how .sh-pc-feats { margin-top: 36px; }
 .sh-iv-col { position: relative; }
 .sh-iv-mascot { position: absolute; top: -8px; right: -190px; width: 170px; height: 170px; }
 @media (max-width: 1299px) {
@@ -199,6 +202,8 @@
   .sh-gc-btn { height: 50px; }
   .sh-gc-why { padding: 56px 0 64px; }
   .sh-gc-why h2, .sh-gc-faq h2, .sh-gc-done h2 { font-size: 24px; }
+  .sh-iv-how { padding: 40px 0; }
+  .sh-iv-how .sh-pc-feats { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
   .sh-gc-benefits { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 32px; }
   .sh-gc-benefits h3 { font-size: 17px; }
   .sh-gc-benefits p { font-size: 15px; }

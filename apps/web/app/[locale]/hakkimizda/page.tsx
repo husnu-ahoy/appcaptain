@@ -8,16 +8,7 @@ import Image from 'next/image'
 import Link from '@/i18n/Link'
 import { ArrowRight, BadgePercent, CalendarDays, MessageCircle, MessagesSquare, Phone, Plus, Sailboat, type LucideIcon } from 'lucide-react'
 import AboutPhoneDemo from '@/components/pages/AboutPhoneDemo'
-import {
-  Anchor,
-  ChatBubble,
-  Compass,
-  FileCheck,
-  Lifebuoy,
-  Smile,
-  Sun,
-  type AhoyIcon,
-} from '@/components/icons/ahoyIcons'
+import Features, { type Feature } from '@/components/pages/Features'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
 
 export async function generateMetadata({ params }: LocaleProps): Promise<Metadata> {
@@ -34,7 +25,7 @@ export async function generateMetadata({ params }: LocaleProps): Promise<Metadat
  * /hakkimizda (12-21, sahibin gönderdiği bir yat kiralama sitesinin "Hakkımızda" sayfası düzeninde; metinler,
  * renkler, ikonlar ve fotoğraflar bizim). Sıra: /neden-ahoy'daki gibi beyaza eriyen panoramik açılış (sh-pc-fade--hero),
  * dört adım (büyük numaralar; uydurma sayı yok), canlı sitenin gerçek ekranlarıyla "Bizi denedin mi?" telefonu, üç
- * fotoğraflık şerit, altı neden (ikon setinin açık mavi lekeli hâli), ana sayfadaki keşfet bandı düzeninde kaptanlar
+ * fotoğraflık şerit, altı neden (Neden Ahoy'daki gibi 3D görseller, Features), ana sayfadaki keşfet bandı düzeninde kaptanlar
  * bandı (sh-disc--trust), sık sorulanlar. Sınıflar sh-ab- (ahoy-about.css); açılış ve bant ortak sınıfları kullanır.
  */
 
@@ -45,18 +36,18 @@ const steps = (t: Translate<'about'>) => [
   { title: t('steps.wePutGuestFirst.title'), text: t('steps.wePutGuestFirst.text') },
 ]
 
-const proofs = (t: Translate<'about'>): { icon: AhoyIcon; title: string; text: string }[] => [
-  { icon: ChatBubble, title: t('proofs.roomQuestions.title'), text: t('proofs.roomQuestions.text') },
-  { icon: Lifebuoy, title: t('proofs.weDoNotLeave.title'), text: t('proofs.weDoNotLeave.text') },
+const proofs = (t: Translate<'about'>): Feature[] => [
+  { art: 'neden-3d/kaptan-sapkasi', title: t('proofs.roomQuestions.title'), text: t('proofs.roomQuestions.text') },
+  { art: 'neden-3d/can-simidi-destek', title: t('proofs.weDoNotLeave.title'), text: t('proofs.weDoNotLeave.text') },
 ]
 
-const reasons = (t: Translate<'about'>): { icon: AhoyIcon; title: string; text: string }[] => [
-  { icon: Smile, title: t('reasons.seaEveryone.title'), text: t('reasons.seaEveryone.text') },
-  { icon: Lifebuoy, title: t('reasons.hospitalitySea.title'), text: t('reasons.hospitalitySea.text') },
-  { icon: Compass, title: t('reasons.oneEcosystem.title'), text: t('reasons.oneEcosystem.text') },
-  { icon: Sun, title: t('reasons.partEverydayLife.title'), text: t('reasons.partEverydayLife.text') },
-  { icon: FileCheck, title: t('reasons.trustTransparency.title'), text: t('reasons.trustTransparency.text') },
-  { icon: Anchor, title: t('reasons.respectSea.title'), text: t('reasons.respectSea.text') },
+const reasons = (t: Translate<'about'>): Feature[] => [
+  { art: '3d/buyuk-kucuk-terlik', title: t('reasons.seaEveryone.title'), text: t('reasons.seaEveryone.text') },
+  { art: '3d/cay-simit-tepsisi', title: t('reasons.hospitalitySea.title'), text: t('reasons.hospitalitySea.text') },
+  { art: '3d/pusula-harita', title: t('reasons.oneEcosystem.title'), text: t('reasons.oneEcosystem.text') },
+  { art: '3d/is-cantasi-hasir-sapka', title: t('reasons.partEverydayLife.title'), text: t('reasons.partEverydayLife.text') },
+  { art: '3d/deniz-feneri', title: t('reasons.trustTransparency.title'), text: t('reasons.trustTransparency.text') },
+  { art: '3d/denizyildizi-mercan', title: t('reasons.respectSea.title'), text: t('reasons.respectSea.text') },
 ]
 
 /** Kaptan Paneli'nde gerçekten olan işler (apps/captain: tekneler, takvim, rezervasyonlar, mesajlar, indirimler). */
@@ -158,9 +149,9 @@ export default async function HakkimizdaPage({ params }: LocaleProps) {
             <p className="sh-ab-h2">{t('goodHostThinksAbout')}</p>
             <p className="sh-ab-sub">{t('weTryDoSame')}</p>
             <ul className="sh-ab-proofs">
-              {proofs(t).map(({ icon: Icon, title, text }) => (
+              {proofs(t).map(({ art, title, text }) => (
                 <li key={title}>
-                  <Icon size={44} tone="blob" />
+                  <Image src={`/pages/${art}.webp`} alt="" width={480} height={480} sizes="84px" />
                   <span>
                     <b>{title}</b>
                     {text}
@@ -204,18 +195,12 @@ export default async function HakkimizdaPage({ params }: LocaleProps) {
       {/* ---------- altı neden ---------- */}
       <section className="sh-ab-reasons" aria-labelledby="ab-reasons">
         <div className="sh-container">
-          <Kicker id="ab-reasons">{t('whatDoWeBelieve')}</Kicker>
-          <ul className="sh-ab-reasons-grid">
-            {reasons(t).map(({ icon: Icon, title, text }) => (
-              <li key={title}>
-                <Icon size={52} tone="blob" />
-                <span>
-                  <b>{title}</b>
-                  {text}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="sh-pc-head sh-pc-head--center">
+            <h2 className="sh-pc-h2" id="ab-reasons">
+              {t('whatDoWeBelieve')}
+            </h2>
+          </div>
+          <Features items={reasons(t)} cols={3} />
         </div>
       </section>
 
