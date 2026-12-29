@@ -3036,19 +3036,19 @@
     "facts": {
       "respectSea": {
         "lead": "Respect for the sea",
-        "text": "an approach that looks after the coast and marine life."
+        "text": "An approach that looks after the coast and marine life."
       },
       "differentBoats": {
         "lead": "Different boats",
-        "text": "motor yachts, sailboats, gulets and catamarans."
+        "text": "Motor yachts, sailboats, gulets and catamarans."
       },
       "n10Cashback": {
         "lead": "10% cashback",
-        "text": "or an instant 4% discount."
+        "text": "Or an instant 4% discount."
       },
       "n247Support": {
         "lead": "24/7 support",
-        "text": "by phone and WhatsApp."
+        "text": "By phone and WhatsApp."
       }
     },
     "values": {
@@ -3073,7 +3073,6 @@
     "easyChoose": "Easy to choose,",
     "clearTerms": "clear terms.",
     "compareDifferentBoatsExperiences": "Compare different boats and experiences, shape your plan the way you like, and book knowing what to expect.",
-    "whatDoWeDo": "What do we do differently?",
     "fourReasonsChooseAhoyboat": "Four reasons to choose AhoyBoat",
     "concreteDifferencesThatMake": "Concrete differences that make things easier, from the moment you start searching until you book.",
     "woodenGuletSailingHorizon": "A wooden gulet sailing on the horizon in the open sea",
@@ -3083,7 +3082,6 @@
     "paymentBenefitsHighlights": "Payment, benefits and highlights",
     "sendingBookingRequestFree": "Sending a booking request is free. When you rent a boat, payment is taken after the captain approves your request. On boats labelled “Instant booking” you do not wait for approval.",
     "alsoChooseBenefit4": "You also choose your benefit: a 4% discount on today’s booking, or 10% cashback to use on the next one. Both boat rentals and experiences are included.",
-    "ahoyboatTeam": "— The AhoyBoat team",
     "highlights": "Highlights",
     "twoShoresSea": "The two shores of the sea",
     "guests": "For guests",
@@ -3102,8 +3100,7 @@
     "ifThereAnythingWant": "If there is anything you want to ask before you decide, our team is here to help.",
     "callCentre": "Call centre",
     "whatsappSupportLine": "WhatsApp support line",
-    "captainCreateListing": "Are you a captain? <b>Create your listing</b>",
-    "ahoyboatComHomePage": "The ahoyboat.com home page seen on a phone"
+    "captainCreateListing": "Are you a captain? <b>Create your listing</b>"
   },
   "giftCard": {
     "metaTitle": "Gift card — AhoyBoat",

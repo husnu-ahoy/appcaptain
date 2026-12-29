@@ -3640,15 +3640,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-pc-sea--end .sh-pc-sea-body { min-height: 560px; padding-bottom: 72px; }
 
 /* ---- gri şerit: metin + hareketli resimli rakamlar (Hakkımızda) ---- */
-.sh-pc-facts { padding: 88px 0 92px; background: #F5F6F8; }
-.sh-pc-facts-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 4fr); align-items: center; }
-.sh-pc-facts-story { align-self: stretch; display: flex; flex-direction: column; justify-content: center; margin-right: 48px; padding-right: 48px; background: radial-gradient(circle, #B6BFCC 1.4px, transparent 1.9px) right top / 4px 10px repeat-y; }
-.sh-pc-facts-story p { margin: 0 0 14px; font-size: 16.5px; line-height: 27px; color: var(--sh-text); text-wrap: pretty; }
-.sh-pc-facts-story .sh-pc-facts-sign { margin: 8px 0 0; font-weight: 600; color: var(--sh-navy); }
-.sh-pc-facts-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; }
-.sh-pc-facts-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.sh-pc-facts-list p { margin: 0; font-size: 17px; line-height: 27px; color: var(--sh-text); text-wrap: pretty; }
-.sh-pc-facts-list strong { font-weight: 700; color: var(--sh-ink); }
 
 /* yuvarlak resimler (components/pages/AboutArt.tsx) ve hareketleri */
 .sh-pc-art { display: block; width: 160px; height: 160px; margin: -8px 0 0 -12px; overflow: visible; }
@@ -3679,27 +3670,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 @keyframes sh-art-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 @keyframes sh-art-sun { 50% { transform: scale(1.08); } }
 
-/* ---- değerler: kartlar + eğik telefon (Hakkımızda) ---- */
-.sh-pc-vals { padding: 112px 0; background: linear-gradient(180deg, #EEF3FB 0%, #F6F8FC 100%); }
-.sh-pc-vals-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: center; gap: 72px; }
 .sh-pc-kicker--caps { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #2B6CC4; }
-.sh-pc-vals .sh-pc-sub { max-width: 520px; }
-.sh-pc-vals-side { display: flex; justify-content: center; }
-/* ---- değerler: sade ikili ızgara (Airbnb düzeni: çerçevesiz ikon, kalın başlık, gri metin) ---- */
-.sh-pc-vgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 48px; margin: 48px 0 0; padding: 0; list-style: none; }
-.sh-pc-vgrid li { display: flex; flex-direction: column; align-items: flex-start; }
-.sh-pc-vgrid svg { flex: none; margin-bottom: 18px; color: var(--sh-ink); }
-.sh-pc-vgrid h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--sh-ink); }
-.sh-pc-vgrid p { max-width: 340px; margin: 6px 0 0; font-size: 15px; line-height: 23px; color: var(--sh-muted); text-wrap: pretty; }
-
-/* eğik telefon: canlı sitenin gerçek ekranı */
-
-.sh-pc-phone { width: 330px; padding: 11px; border-radius: 54px; background: #fff; box-shadow: 0 0 0 1px rgba(24, 61, 133, 0.07), 0 44px 80px -34px rgba(24, 61, 133, 0.5); transform: rotate(6deg); animation: sh-pc-phone 7s ease-in-out infinite; }
-@keyframes sh-pc-phone { 0%, 100% { transform: rotate(6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-8px); } }
-.sh-pc-phone-screen { overflow: hidden; border-radius: 44px; background: #FAF7F3; }
-.sh-pc-phone-bar { display: flex; justify-content: center; padding: 10px 0 6px; background: #FAF7F3; }
-.sh-pc-phone-screen img { display: block; width: 100%; height: auto; }
-.sh-pc-phone-island { display: block; width: 92px; height: 26px; border-radius: 999px; background: #0B1530; }
 
 /* ---- iki büyük fotoğraflı kart ---- */
 .sh-pc-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -3784,7 +3755,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .sh-pc :is(.sh-pc-duo-card, .sh-pc-route) img { transition: none; }
   .sh-pc-pano-boat { animation: none; }
-  .sh-pc :is(.sh-pc-art, .sh-pc-contact-art) *, .sh-pc :is(.sh-pc-phone, .sh-pc-mini-phone, .sh-pc-buoy, .sh-pc-wave-rule) { animation: none; }
+  .sh-pc :is(.sh-pc-art, .sh-pc-contact-art) *, .sh-pc :is(.sh-pc-mini-phone, .sh-pc-buoy, .sh-pc-wave-rule) { animation: none; }
 }
 
 @media (max-width: 1199px) {
@@ -3798,10 +3769,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc-duo-card--tint .sh-pc-duo-title { font-size: 31px; }
   /* çubuk iki satır: üstte başlık + düğme, altta adımlar */
   /* rakam şeridi: metin üstte, altında noktalı çizgi, sonra dört resim */
-  .sh-pc-facts-grid { grid-template-columns: minmax(0, 1fr); }
-  .sh-pc-facts-story { max-width: 760px; margin: 0 0 44px; padding: 0 0 36px; background: radial-gradient(circle, #B6BFCC 1.4px, transparent 1.9px) left bottom / 10px 4px repeat-x; }
-  .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; }
-  .sh-pc-phone { width: 300px; }
   .sh-pc-band-grid { grid-template-columns: 330px minmax(0, 1fr); gap: 32px 48px; }
   .sh-pc-band-phones { grid-row: span 2; margin-bottom: -88px; }
   .sh-pc-mini-phone { width: 180px; padding: 6px; border-radius: 31px; }
@@ -3852,11 +3819,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc-faq { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .sh-pc-duo { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .sh-pc-duo-card { min-height: 460px; padding: 32px; border-radius: 24px; }
-  .sh-pc-facts { padding: 72px 0 76px; }
-  .sh-pc-facts-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 28px; }
-  .sh-pc-vals { padding: 80px 0 88px; }
-  .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr); gap: 56px; }
-  .sh-pc-vals-side { padding-bottom: 8px; }
   .sh-pc-frost { padding: 80px 0 96px; }
   .sh-pc-frost-card { padding: 44px 36px 46px; border-radius: 28px; }
   .sh-pc-band-wrap { padding-top: 120px; }
@@ -3937,18 +3899,8 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc-duo-card--photo img { object-position: 24% 50%; }
   .sh-pc-duo-card--tint .sh-pc-duo-title { font-size: 25px; }
   .sh-pc-duo-text { font-size: 15px; line-height: 23px; }
-  .sh-pc-facts { padding: 52px 0 56px; }
-  .sh-pc-facts-story { margin-bottom: 36px; padding-bottom: 30px; }
-  .sh-pc-facts-story p { font-size: 15.5px; line-height: 25px; }
-  .sh-pc-facts-list { gap: 32px 18px; }
-  .sh-pc-facts-list li { gap: 14px; }
-  .sh-pc-facts-list p { font-size: 15px; line-height: 23px; }
   .sh-pc-art { width: 124px; height: 124px; margin: -6px 0 0 -10px; }
-  .sh-pc-vals { padding: 56px 0 64px; }
   .sh-pc-kicker--caps { font-size: 13px; }
-  .sh-pc-vals-grid { gap: 44px; }
-  .sh-pc-phone { width: 272px; padding: 9px; border-radius: 46px; }
-  .sh-pc-phone-screen { border-radius: 38px; }
   /* telefonda yalnızca son adımın adı görünür (öbürleri ekran okuyucu için kalır) */
   .sh-pc-frost { padding: 56px 0 72px; }
   .sh-pc-frost-card { padding: 32px 20px 34px; border-radius: 24px; }
@@ -3977,10 +3929,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc-call-actions { flex-direction: column; align-self: stretch; margin-top: 26px; }
   .sh-pc-call-captain { font-size: 15px; }
   .sh-pc-call-art { width: 250px; }
-  .sh-pc-vgrid { grid-template-columns: minmax(0, 1fr); gap: 30px; margin-top: 32px; }
-  .sh-pc-vgrid svg { width: 28px; height: 28px; margin-bottom: 12px; }
-  .sh-pc-vgrid h3 { font-size: 17px; line-height: 23px; }
-  .sh-pc-vgrid p { max-width: none; font-size: 15px; line-height: 23px; }
 }
 
 /* ==========================================================================
@@ -4008,8 +3956,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-pc--compact .sh-pc-ctas { gap: 12px; margin-top: 34px; }
 .sh-pc--compact .sh-btn { font-size: 15px; }
 .sh-pc-btn-note { font-weight: 500; opacity: 0.8; }
-.sh-pc--compact .sh-pc-facts-story p { font-size: 15.5px; line-height: 25px; }
-.sh-pc--compact .sh-pc-facts-list p { font-size: 15.5px; line-height: 24px; }
 .sh-pc--compact .sh-pc-duo-label { font-size: 14px; }
 .sh-pc--compact .sh-pc-duo-title { font-size: 29px; line-height: 35px; letter-spacing: -0.03em; }
 .sh-pc--compact .sh-pc-duo-text { font-size: 15.5px; line-height: 24px; }
@@ -4021,13 +3967,8 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-pc--compact .sh-pc-sect--routes .sh-center { margin-top: 32px; }
 .sh-pc--compact .sh-pc-buoy { width: 52px; height: 52px; margin-bottom: 18px; }
 .sh-pc--compact .sh-pc-call-captain { font-size: 15px; }
-.sh-pc--compact .sh-pc-vals { padding: 88px 0; }
-.sh-pc--compact .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr) 340px; }
-.sh-pc--compact .sh-pc-phone { width: 290px; }
 @media (max-width: 1199px) {
   .sh-pc--compact .sh-pc-panel { margin-left: 16px; margin-right: 16px; }
-  .sh-pc--compact .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr) 300px; }
-  .sh-pc--compact .sh-pc-phone { width: 270px; }
   .sh-pc--compact .sh-pc-h1 { font-size: 41px; }
   .sh-pc--compact .sh-pc-lede { font-size: 17px; line-height: 26px; }
   .sh-pc--compact .sh-pc-duo-title { font-size: 26px; line-height: 32px; }
@@ -4036,8 +3977,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc--compact .sh-pc-panel { margin-left: 10px; margin-right: 10px; }
   .sh-pc--compact .sh-pc-sect { padding: 72px 0; }
   .sh-pc--compact .sh-pc-sect--routes { padding: 0 0 40px; }
-  .sh-pc--compact .sh-pc-vals { padding: 72px 0 80px; }
-  .sh-pc--compact .sh-pc-vals-grid { grid-template-columns: minmax(0, 1fr); }
   .sh-pc--compact .sh-pc-h1 { font-size: 31px; line-height: 1.04; }
   .sh-pc--compact .sh-pc-h2 { font-size: 25px; }
   .sh-pc--compact .sh-pc-lede { font-size: 16px; line-height: 24px; }
@@ -4051,9 +3990,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc--compact .sh-pc-panel { margin-left: 8px; margin-right: 8px; }
   .sh-pc--compact .sh-pc-sect { padding: 56px 0; }
   .sh-pc--compact .sh-pc-sect--routes { padding: 0 0 28px; }
-  .sh-pc--compact .sh-pc-vals { padding: 52px 0 60px; }
-  .sh-pc--compact .sh-pc-phone { width: 250px; padding: 8px; border-radius: 42px; }
-  .sh-pc--compact .sh-pc-phone-screen { border-radius: 34px; }
   .sh-pc--compact .sh-pc-kicker { margin-bottom: 10px; font-size: 13px; }
   .sh-pc--compact .sh-pc-h1 { font-size: 30px; line-height: 1.05; letter-spacing: -0.025em; }
   .sh-pc--compact .sh-pc-h2 { font-size: 24px; line-height: 1.15; }
@@ -4062,8 +3998,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-pc--compact .sh-pc-big { font-size: 16px; line-height: 25px; }
   .sh-pc--compact .sh-pc-head { margin-bottom: 20px; }
   .sh-pc--compact .sh-pc-ctas { margin-top: 24px; }
-  .sh-pc--compact .sh-pc-facts-story p { font-size: 15px; line-height: 24px; }
-  .sh-pc--compact .sh-pc-facts-list p { font-size: 14.5px; line-height: 22px; }
   .sh-pc--compact .sh-pc-duo-title { font-size: 24px; line-height: 30px; }
   .sh-pc--compact .sh-pc-duo-text { font-size: 14.5px; line-height: 22px; }
   .sh-pc-duo-cta { height: 44px; margin-top: 8px; }
@@ -4187,11 +4121,29 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-body { padding: 480px 0 40px; }
 .sh-pc--compact .sh-pc-fade--hero .sh-pc-lede { margin-top: 16px; }
 
-.sh-pc--compact .sh-pc-vgrid { gap: 36px 40px; margin-top: 40px; }
-.sh-pc--compact .sh-pc-vgrid li { padding: 0; border-radius: 0; background: none; box-shadow: none; } /* kart yok, tek zemin (12-21) */
-.sh-pc--compact .sh-pc-vgrid .sh-pc-art { width: 150px; height: 150px; margin: -10px 0 4px -14px; }
-.sh-pc--compact .sh-pc-vgrid h3 { font-size: 18px; line-height: 23px; font-weight: 700; letter-spacing: -0.015em; }
-.sh-pc--compact .sh-pc-vgrid p { max-width: 360px; margin-top: 8px; font-size: 16px; line-height: 25px; color: var(--sh-text); }
+
+/* 3D görselli özellikler, Airbnb düzeni (2026-12-29): ortalı görsel, başlık, gri metin */
+.sh-pc--compact .sh-pc-sect--feats { padding: 84px 0 92px; }
+.sh-pc-feats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 36px; margin: 0; padding: 0; list-style: none; }
+.sh-pc-feats li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sh-pc-feats img { width: 176px; height: 176px; }
+.sh-pc-feats h3 { margin: 10px 0 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.015em; color: var(--sh-ink); text-wrap: balance; }
+.sh-pc-feats p { max-width: 264px; margin: 10px 0 0; font-size: 15.5px; line-height: 22px; color: var(--sh-muted); text-wrap: pretty; }
+.sh-pc-feats-note { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; max-width: 920px; margin: 64px auto 0; }
+.sh-pc-feats-note p { margin: 0; font-size: 15px; line-height: 23px; color: var(--sh-muted); text-wrap: pretty; }
+@media (max-width: 900px) {
+  .sh-pc--compact .sh-pc-sect--feats { padding: 64px 0; }
+  .sh-pc-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .sh-pc--compact .sh-pc-sect--feats { padding: 48px 0; }
+  .sh-pc-feats { gap: 32px 16px; }
+  .sh-pc-feats img { width: 132px; height: 132px; }
+  .sh-pc-feats h3 { margin-top: 6px; font-size: 16px; line-height: 21px; }
+  .sh-pc-feats p { margin-top: 6px; font-size: 14px; line-height: 20px; }
+  .sh-pc-feats-note { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 40px; }
+  .sh-pc-feats-note p { font-size: 14.5px; line-height: 22px; }
+}
 
 .sh-pc--compact .sh-pc-duo-card--tint { justify-content: flex-end; }
 .sh-pc--compact .sh-pc-duo-card--tint::after { background: linear-gradient(180deg, rgba(8, 18, 32, 0) 36%, rgba(8, 18, 32, 0.74) 100%); }
@@ -4204,10 +4156,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 @media (max-width: 767px) {
   .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-photo { height: 420px; }
   .sh-pc--compact .sh-pc-fade--hero .sh-pc-fade-body { padding: 262px 0 16px; }
-  .sh-pc--compact .sh-pc-vgrid { gap: 28px; margin-top: 28px; }
-  .sh-pc--compact .sh-pc-vgrid .sh-pc-art { width: 120px; height: 120px; margin: -8px 0 2px -10px; }
-  .sh-pc--compact .sh-pc-vgrid h3 { font-size: 17px; line-height: 23px; }
-  .sh-pc--compact .sh-pc-vgrid p { font-size: 15px; line-height: 23px; }
 }
 
 /* Tekne karenin alt yarısında: kadraj alta yaslanır, yazı teknenin altında başlar, beyaza yalnızca su erir */

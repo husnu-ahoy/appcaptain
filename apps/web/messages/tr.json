@@ -3036,19 +3036,19 @@
     "facts": {
       "respectSea": {
         "lead": "Denize saygı",
-        "text": "kıyıları ve deniz yaşamını gözeten bir yaklaşım."
+        "text": "Kıyıları ve deniz yaşamını gözeten bir yaklaşım."
       },
       "differentBoats": {
         "lead": "Farklı tekneler",
-        "text": "motoryat, yelkenli, gulet ve katamaran."
+        "text": "Motoryat, yelkenli, gulet ve katamaran."
       },
       "n10Cashback": {
         "lead": "%10 cashback",
-        "text": "ya da anında %4 indirim."
+        "text": "Ya da anında %4 indirim."
       },
       "n247Support": {
         "lead": "7/24 destek",
-        "text": "telefon ve WhatsApp ile."
+        "text": "Telefon ve WhatsApp ile."
       }
     },
     "values": {
@@ -3073,7 +3073,6 @@
     "easyChoose": "Seçmesi kolay,",
     "clearTerms": "koşulları açık.",
     "compareDifferentBoatsExperiences": "Farklı tekne ve deneyim seçeneklerini karşılaştır, planını kendine göre düzenle, rezervasyonunu ne bekleyeceğini bilerek yap.",
-    "whatDoWeDo": "Neyi farklı yapıyoruz?",
     "fourReasonsChooseAhoyboat": "AhoyBoat’u seçmen için dört neden",
     "concreteDifferencesThatMake": "Aramaya başladığın andan rezervasyonuna kadar işini kolaylaştıran somut farklar.",
     "woodenGuletSailingHorizon": "Açık denizde, ufukta seyreden ahşap bir gulet",
@@ -3083,7 +3082,6 @@
     "paymentBenefitsHighlights": "Ödeme, avantajlar ve öne çıkanlar",
     "sendingBookingRequestFree": "Rezervasyon talebi göndermek ücretsizdir. Tekne kiralarken ödeme, kaptan talebini onayladıktan sonra alınır. “Anında rezervasyon” etiketli teknelerde onay beklemezsin.",
     "alsoChooseBenefit4": "Avantajını da sen seçersin: ister bugünkü rezervasyonunda %4 indirim, ister bir sonrakinde kullanmak üzere %10 cashback. Tekne kiralamaları da deneyimler de sisteme dahildir.",
-    "ahoyboatTeam": "— AhoyBoat ekibi",
     "highlights": "Öne çıkanlar",
     "twoShoresSea": "Denizin iki yakası",
     "guests": "Misafirler için",
@@ -3102,8 +3100,7 @@
     "ifThereAnythingWant": "Karar vermeden önce sormak istediğin bir şey varsa ekibimiz yardımcı olur.",
     "callCentre": "Çağrı merkezi",
     "whatsappSupportLine": "WhatsApp destek hattı",
-    "captainCreateListing": "Kaptan mısın? <b>İlanını oluştur</b>",
-    "ahoyboatComHomePage": "ahoyboat.com ana sayfası, telefondan görünüm"
+    "captainCreateListing": "Kaptan mısın? <b>İlanını oluştur</b>"
   },
   "giftCard": {
     "metaTitle": "Hediye kartı — AhoyBoat",

@@ -7,19 +7,7 @@ import Image from 'next/image'
 import Link from '@/i18n/Link'
 import { ArrowRight, Headset, MessageCircle } from 'lucide-react'
 import { CAPTAIN_APP_URL } from '@/lib/siteLinks'
-import {
-  CaptainsArt,
-  CashbackArt,
-  ClarityArt,
-  CoastArt,
-  ContactArt,
-  LifebuoyIcon,
-  SeaCareArt,
-  SeasArt,
-  SupportArt,
-  TrustArt,
-  ValuesPhone,
-} from '@/components/pages/AboutArt'
+import { ContactArt, LifebuoyIcon } from '@/components/pages/AboutArt'
 
 export async function generateMetadata({ params }: LocaleProps): Promise<Metadata> {
   const { locale } = await params
@@ -33,28 +21,42 @@ export async function generateMetadata({ params }: LocaleProps): Promise<Metadat
 
 /**
  * /neden-ahoy (2026-12-20'de /hakkimizda ile yer değiştirdi): /hakkimizda ile aynı sade panel dili
- * (sh-pc- sınıfları), ana sayfa ölçüsünde yazılar (sh-pc--compact). Bölümler sırayla bir resimli, bir
- * yazılı: kıyı fotoğrafından beyaza eriyen açılış, sade ikili ızgarada değerler + canlı sitenin
- * ekranıyla eğik telefon, ufukta gulet olan "Neden varız?" paneli, gri şeritte metin + hareketli resimli rakamlar
- * (components/pages/AboutArt), iki büyük fotoğraflı kart, rota kartları ve en altta dalgalı gri
- * iletişim şeridi.
+ * (sh-pc- sınıfları), ana sayfa ölçüsünde yazılar (sh-pc--compact). Bölümler: kıyı fotoğrafından
+ * beyaza eriyen açılış, 3D görselli dört neden (Airbnb düzeni, 12-29), ufukta gulet olan panel, 3D
+ * görselli öne çıkanlar, iki büyük fotoğraflı kart, rota kartları ve en altta dalgalı gri iletişim şeridi.
  */
 
-/** Rakamlar: hareketli yuvarlak resim + kalın giriş. */
-const facts = (t: Translate<'why'>) => [
-  { art: SeaCareArt, lead: t('facts.respectSea.lead'), text: t('facts.respectSea.text') },
-  { art: SeasArt, lead: t('facts.differentBoats.lead'), text: t('facts.differentBoats.text') },
-  { art: CashbackArt, lead: t('facts.n10Cashback.lead'), text: t('facts.n10Cashback.text') },
-  { art: SupportArt, lead: t('facts.n247Support.lead'), text: t('facts.n247Support.text') },
+/** 3D görseller kendi modellerimiz (Blender, 2026-12-29): public/pages/neden-3d, saydam zemin, hepsi aynı taban çizgisinde. */
+type Feature = { art: string; title: string; text: string }
+
+const values = (t: Translate<'why'>): Feature[] => [
+  { art: 'incelenmis-ilan', title: t('values.reviewedListings.title'), text: t('values.reviewedListings.text') },
+  { art: 'takvim-fiyat', title: t('values.termsClearFromStart.title'), text: t('values.termsClearFromStart.text') },
+  { art: 'sandal-maske', title: t('values.boatsExperiences.title'), text: t('values.boatsExperiences.text') },
+  { art: 'kaptan-sapkasi', title: t('values.directContactCaptain.title'), text: t('values.directContactCaptain.text') },
 ]
 
-/** Değerler: rakamlardaki resimlerle aynı dilde dört çizim (12-21, sahibin isteği); kart yok, tek zemin. */
-const values = (t: Translate<'why'>) => [
-  { art: TrustArt, title: t('values.reviewedListings.title'), text: t('values.reviewedListings.text') },
-  { art: ClarityArt, title: t('values.termsClearFromStart.title'), text: t('values.termsClearFromStart.text') },
-  { art: CoastArt, title: t('values.boatsExperiences.title'), text: t('values.boatsExperiences.text') },
-  { art: CaptainsArt, title: t('values.directContactCaptain.title'), text: t('values.directContactCaptain.text') },
+const facts = (t: Translate<'why'>): Feature[] => [
+  { art: 'deniz-kaplumbagasi', title: t('facts.respectSea.lead'), text: t('facts.respectSea.text') },
+  { art: 'yelkenli-motoryat', title: t('facts.differentBoats.lead'), text: t('facts.differentBoats.text') },
+  { art: 'cuzdan-cashback', title: t('facts.n10Cashback.lead'), text: t('facts.n10Cashback.text') },
+  { art: 'can-simidi-destek', title: t('facts.n247Support.lead'), text: t('facts.n247Support.text') },
 ]
+
+/** Airbnb düzeni: ortada 3D görsel, altında başlık ve gri metin; kart ve zemin yok. */
+function Features({ items, label }: { items: Feature[]; label?: string }) {
+  return (
+    <ul className="sh-pc-feats" aria-label={label}>
+      {items.map(({ art, title, text }) => (
+        <li key={art}>
+          <Image src={`/pages/neden-3d/${art}.webp`} alt="" width={480} height={480} sizes="176px" />
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 /** Fotoğraflı rota kartları; kalanlar altta yazıyla. */
 const ROUTE_CARDS = [
@@ -89,28 +91,16 @@ export default async function NedenAhoyPage({ params }: LocaleProps) {
         </div>
       </section>
 
-      {/* ---------- değerler: sade ikili ızgara (ikon, başlık, metin) + eğik telefon ---------- */}
-      <section className="sh-pc-panel sh-pc-vals" aria-labelledby="hk-values">
-        <div className="sh-container sh-pc-vals-grid">
-          <div className="sh-pc-vals-main">
-            <p className="sh-pc-kicker">{t('whatDoWeDo')}</p>
+      {/* ---------- değerler: ortalı başlık + dört 3D görsel ---------- */}
+      <section className="sh-pc-sect sh-pc-sect--feats" aria-labelledby="hk-values">
+        <div className="sh-container">
+          <div className="sh-pc-head sh-pc-head--center">
             <h2 className="sh-pc-h2" id="hk-values">
               {t('fourReasonsChooseAhoyboat')}
             </h2>
             <p className="sh-pc-sub">{t('concreteDifferencesThatMake')}</p>
-            <ul className="sh-pc-vgrid">
-              {values(t).map(({ art: Art, title, text }) => (
-                <li key={title}>
-                  <Art />
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ul>
           </div>
-          <div className="sh-pc-vals-side">
-            <ValuesPhone />
-          </div>
+          <Features items={values(t)} />
         </div>
       </section>
 
@@ -131,28 +121,14 @@ export default async function NedenAhoyPage({ params }: LocaleProps) {
         </div>
       </section>
 
-      {/* ---------- hikâyenin devamı + rakamlar: gri şerit, solda metin, sağda hareketli resimler ---------- */}
-      <section className="sh-pc-panel sh-pc-facts" aria-label={t('paymentBenefitsHighlights')}>
-        <div className="sh-container sh-pc-facts-grid">
-          <div className="sh-pc-facts-story">
-            <p>
-              {t('sendingBookingRequestFree')}
-            </p>
-            <p>
-              {t('alsoChooseBenefit4')}
-            </p>
-            <p className="sh-pc-facts-sign">{t('ahoyboatTeam')}</p>
+      {/* ---------- öne çıkanlar: dört 3D görsel, altında ödeme ve avantaj metni ---------- */}
+      <section className="sh-pc-sect sh-pc-sect--feats" aria-label={t('paymentBenefitsHighlights')}>
+        <div className="sh-container">
+          <Features items={facts(t)} label={t('highlights')} />
+          <div className="sh-pc-feats-note">
+            <p>{t('sendingBookingRequestFree')}</p>
+            <p>{t('alsoChooseBenefit4')}</p>
           </div>
-          <ul className="sh-pc-facts-list" aria-label={t('highlights')}>
-            {facts(t).map(({ art: Art, lead, text }) => (
-              <li key={lead}>
-                <Art />
-                <p>
-                  <strong>{lead}</strong>: {text}
-                </p>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 

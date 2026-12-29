@@ -1,13 +1,9 @@
 import type { ReactNode } from 'react'
-import { useTranslations } from 'next-intl'
-import Image from 'next/image'
 
 /**
- * /neden-ahoy için çizimler (sayfa 2026-12-20'ye kadar /hakkimizda idi): dört yuvarlak, hareketli resim (kıyı haritası, yelkenli,
- * cüzdan + ₺ jeton, can simidi + sohbet balonu), iletişim çizimi ve "Değerlerimiz" yanındaki eğik
- * telefon (içinde canlı sitenin gerçek ekranı), 12-21'den beri dört ilkenin resimleri (kalkan, etiket + büyüteç,
- * kaplumbağa, kaptan şapkası). Hepsi Ahoy'a özgü; hareketler CSS ile (ahoy-pages.css, sh-art-*),
- * "hareketi azalt" ayarında durur.
+ * Ahoy'a özgü hareketli çizimler: /yardim-merkezi'ndeki yuvarlak resimler (kalkan, cüzdan + ₺ jeton) ve
+ * /neden-ahoy'daki iletişim çizimi. Hareketler CSS ile (ahoy-pages.css, sh-art-*), "hareketi azalt"
+ * ayarında durur. /neden-ahoy'un 3D görselleri: public/pages/neden-3d.
  */
 
 const BLUE = '#36A3DB'
@@ -38,60 +34,6 @@ function ArtFrame({ id, blob, children }: { id: string; blob: string; children: 
       </g>
       {children}
     </svg>
-  )
-}
-
-/** 8.333 km kıyı: katlanmış harita, noktalı rota, zıplayan iğne. */
-export function CoastArt() {
-  return (
-    <ArtFrame id="hk-art-1" blob="M44 178C30 138 62 104 112 108c46 4 76-30 108 0 30 30 18 92-24 118-40 24-122 10-152-48Z">
-      <defs>
-        <clipPath id="hk-art-1-map">
-          <path d="M0 8 46 0l46 8 46-8v96l-46 8-46-8-46 8Z" />
-        </clipPath>
-      </defs>
-      <g className="art-float">
-        <g transform="translate(50 76) rotate(-9)">
-          <path d="M0 8 46 0v96L0 104Z" fill="#fff" />
-          <path d="M46 0l46 8v96l-46-8Z" fill="#EEF3F9" />
-          <path d="M92 8l46-8v96l-46 8Z" fill="#fff" />
-          <g clipPath="url(#hk-art-1-map)">
-            <path d="M0 0h62c-8 20 2 36-12 50-12 12-8 30-26 54H0Z" fill="#CBE8F6" />
-          </g>
-          <path d="M62 1c-8 20 2 36-12 50-12 12-8 30-26 54" fill="none" stroke={BLUE} strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M46 0v96M92 8v96" stroke={INK} strokeWidth="2" opacity="0.25" />
-          <path d="M0 8 46 0l46 8 46-8v96l-46 8-46-8-46 8Z" fill="none" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-          <path className="art-route" d="M30 84c22-10 34 2 50-20 14-18 28-8 38-34" fill="none" stroke={NAVY} strokeWidth="3.5" strokeLinecap="round" strokeDasharray="0.1 8.9" />
-          <circle cx="30" cy="84" r="4.5" fill={NAVY} />
-          <g className="art-pin">
-            <path d="M118 30c-10-12-13-18-13-24a13 13 0 1 1 26 0c0 6-3 12-13 24Z" fill={CORAL} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-            <circle cx="118" cy="6" r="4.5" fill="#fff" />
-          </g>
-        </g>
-      </g>
-    </ArtFrame>
-  )
-}
-
-/** 4 deniz: dalgalarda sallanan yelkenli, güneş. */
-export function SeasArt() {
-  const wave = 'q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0'
-  return (
-    <ArtFrame id="hk-art-2" blob="M24 156c18-28 58-36 98-30 40 6 72-8 104 8 16 42-4 88-50 104-52 18-136 2-152-82Z">
-      <circle className="art-sun" cx="74" cy="76" r="15" fill={YELLOW} stroke={INK} strokeWidth="2.5" />
-      <g className="art-rock">
-        <path d="M122 54v98" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-        <path d="M122 54l20 7-20 7Z" fill={CORAL} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M127 66v76h48Z" fill="#fff" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M117 76v66H82Z" fill="#E2F1FA" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M70 150h104l-15 26H85Z" fill={NAVY} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M82 160h80" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
-      </g>
-      <g clipPath="url(#hk-art-2)" fill="none" stroke="#fff" strokeLinecap="round">
-        <path className="art-wave" d={`M0 178${wave}`} strokeWidth="4" />
-        <path className="art-wave art-wave--slow" d={`M-15 200${wave}`} strokeWidth="3.5" opacity="0.6" />
-      </g>
-    </ArtFrame>
   )
 }
 
@@ -126,28 +68,6 @@ export function CashbackArt() {
   )
 }
 
-/** 7/24 destek: sallanan can simidi, yazıyor gibi üç noktalı sohbet balonu. */
-export function SupportArt() {
-  return (
-    <ArtFrame id="hk-art-4" blob="M28 134c0-50 50-72 92-62 40 10 62-20 92 10 26 28 18 92-22 120-42 30-152 20-162-68Z">
-      <g className="art-swing" style={{ transformOrigin: '104px 90px' }}>
-        <path d="M104 96v-6" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx="104" cy="146" r="41" fill="none" stroke="#fff" strokeWidth="26" />
-        <circle cx="104" cy="146" r="41" fill="none" stroke={CORAL} strokeWidth="26" strokeDasharray="22 42.4" strokeDashoffset="11" />
-        <circle cx="104" cy="146" r="54" fill="none" stroke={INK} strokeWidth="2.5" />
-        <circle cx="104" cy="146" r="28" fill="none" stroke={INK} strokeWidth="2.5" />
-        <circle cx="104" cy="146" r="41" fill="none" stroke={INK} strokeWidth="1.6" strokeDasharray="2 6" opacity="0.35" />
-      </g>
-      <g className="art-float">
-        <path d="M152 50h42a22 22 0 0 1 22 22v10a22 22 0 0 1-22 22h-34l-18 14 4-15a22 22 0 0 1-16-21V72a22 22 0 0 1 22-22Z" fill={NAVY} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <circle className="art-dot" cx="157" cy="77" r="5.5" fill="#fff" />
-        <circle className="art-dot" cx="175" cy="77" r="5.5" fill="#fff" />
-        <circle className="art-dot" cx="193" cy="77" r="5.5" fill="#fff" />
-      </g>
-    </ArtFrame>
-  )
-}
-
 /* ---- Değerlerimiz (12-21): dört ilke, rakamlardaki resimlerle aynı dilde ---- */
 
 /** Önce güven: kalkan + onay işareti, köşede parlayan yıldız. */
@@ -165,96 +85,6 @@ export function TrustArt() {
         <circle cx="58" cy="66" r="4" fill={CORAL} />
       </g>
     </ArtFrame>
-  )
-}
-
-/** Şeffaflık: fiyat etiketi (₺), üzerinde sallanan büyüteç. */
-export function ClarityArt() {
-  return (
-    <ArtFrame id="hk-val-2" blob="M30 140c6-46 52-70 96-58 40 10 78-6 92 36 12 40-14 86-60 96-50 10-120-10-128-74Z">
-      <g className="art-float">
-        <g transform="rotate(-18 110 128)">
-          <path d="M62 100l56-10 50 0a10 10 0 0 1 10 10v52a10 10 0 0 1-10 10h-50l-56-10Z" fill="#fff" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-          <circle cx="82" cy="126" r="6" fill={CORAL} stroke={INK} strokeWidth="2.2" />
-          <text x="142" y="136" textAnchor="middle" fontSize="26" fontWeight="800" fill={NAVY} fontFamily="Manrope, system-ui, sans-serif">
-            ₺
-          </text>
-          <path d="M104 146h60" stroke={BLUE} strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />
-        </g>
-      </g>
-      <g className="art-swing" style={{ transformOrigin: '150px 70px' }}>
-        <circle cx="150" cy="70" r="26" fill="#CBE8F6" fillOpacity="0.75" stroke={INK} strokeWidth="2.5" />
-        <circle cx="150" cy="70" r="19" fill="none" stroke="#fff" strokeWidth="3" opacity="0.9" />
-        <path d="M168 89l20 20" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M172 93l16 16" stroke={YELLOW} strokeWidth="7" strokeLinecap="round" />
-        <path d="M138 62a14 14 0 0 1 10-7" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-      </g>
-    </ArtFrame>
-  )
-}
-
-/** Denize saygı: dalgalarda yüzen deniz kaplumbağası, üstte yaprak. */
-export function SeaCareArt() {
-  const wave = 'q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0'
-  return (
-    <ArtFrame id="hk-val-3" blob="M26 150c14-34 54-44 96-36 40 8 72-12 102 12 20 40-2 90-48 106-52 18-138 0-150-82Z">
-      <g className="art-rock">
-        <g transform="translate(0 6)">
-          <ellipse cx="118" cy="112" rx="46" ry="34" fill={TEAL} stroke={INK} strokeWidth="2.5" />
-          <path d="M96 92l12 12-4 20M140 92l-12 12 4 20M108 104h20M86 118l18-12M150 118l-18-12M104 124h28" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
-          <circle cx="170" cy="108" r="13" fill="#8FD1C8" stroke={INK} strokeWidth="2.5" />
-          <circle cx="174" cy="105" r="2.3" fill={INK} />
-          <path d="M82 92c-12-12-22-14-32-10 6 10 16 14 28 14ZM82 134c-12 10-20 12-30 10 4-10 14-16 28-16ZM152 136c10 10 18 12 28 8-4-10-14-14-26-14Z" fill="#8FD1C8" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        </g>
-      </g>
-      <g className="art-float">
-        <path d="M158 44c22-4 36 6 38 24-20 6-34-2-38-24Z" fill="#7CC27A" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M162 48l30 18" stroke={INK} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-      </g>
-      <g clipPath="url(#hk-val-3)" fill="none" stroke="#fff" strokeLinecap="round">
-        <path className="art-wave" d={`M0 176${wave}`} strokeWidth="4" />
-        <path className="art-wave art-wave--slow" d={`M-15 198${wave}`} strokeWidth="3.5" opacity="0.6" />
-      </g>
-    </ArtFrame>
-  )
-}
-
-/** Yerel kaptanlar: altın çapalı kaptan şapkası, yanında küçük dümen. */
-export function CaptainsArt() {
-  return (
-    <ArtFrame id="hk-val-4" blob="M34 132c8-44 56-66 98-54 40 10 78 2 90 44 10 42-18 88-66 96-52 8-116-14-122-86Z">
-      <g className="art-float">
-        <path d="M58 118c6-36 32-54 62-54s56 18 62 54c-18 10-38 14-62 14s-44-4-62-14Z" fill="#fff" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M58 118c18 10 38 14 62 14s44-4 62-14l6 18c-20 10-42 16-68 16s-48-6-68-16Z" fill={NAVY} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M52 136c20 14 42 22 68 22s48-8 68-22l-10 22c-16 10-36 14-58 14s-42-4-58-14Z" fill="#0F2A60" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <circle cx="120" cy="104" r="17" fill={YELLOW} stroke={INK} strokeWidth="2.5" />
-        <path d="M120 94v18M112 104h16M111 110c3 5 15 5 18 0" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx="120" cy="92" r="2.2" fill={INK} />
-      </g>
-      <g className="art-spin" style={{ transformOrigin: '186px 72px' }}>
-        <circle cx="186" cy="72" r="16" fill="none" stroke={CORAL} strokeWidth="5" />
-        <circle cx="186" cy="72" r="5" fill={CORAL} />
-        <path d="M186 50v44M164 72h44M170 56l32 32M202 56l-32 32" stroke={CORAL} strokeWidth="3" strokeLinecap="round" />
-      </g>
-    </ArtFrame>
-  )
-}
-
-/**
- * Değerlerimiz yanındaki eğik telefon: ahoyboat.com ana sayfasının gerçek telefon görüntüsü
- * (390 px genişlikte, 2026-12-22 yeni ana sayfa metinleriyle alındı: public/pages/hakkimizda-site-telefon-2.webp).
- */
-export function ValuesPhone() {
-  const t = useTranslations('why')
-  return (
-    <div className="sh-pc-phone" role="img" aria-label={t('ahoyboatComHomePage')}>
-      <div className="sh-pc-phone-screen" aria-hidden="true">
-        <span className="sh-pc-phone-bar">
-          <span className="sh-pc-phone-island" />
-        </span>
-        <Image src="/pages/hakkimizda-site-telefon-2.webp" alt="" width={900} height={1948} sizes="(max-width: 640px) 260px, 320px" />
-      </div>
-    </div>
   )
 }
 
