@@ -76,3 +76,4 @@ export interface AuthTokenPayload {
 export * from "./province";
 export * from "./listing-rank";
 export * from "./listing-stats";
+export * from "./contact-guard";

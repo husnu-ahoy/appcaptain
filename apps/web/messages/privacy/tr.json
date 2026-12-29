@@ -34,7 +34,7 @@
       "ul": [
         "<strong>Rezervasyon talebi:</strong> ad soyad, e-posta, telefon, misafir sayısı, seçtiğin tarih ve saat, tekne ya da deneyim, tercih ettiğin ödeme zamanı ve yöntemi, kaptana yazdığın mesaj.",
         "<strong>Kaptanla mesajlaşma:</strong> Platform üzerinden ya da e-posta yanıtıyla gönderdiğin mesajların içeriği, gönderim zamanı ve varsa ekleri.",
-        "<strong>Şikayet ve engelleme:</strong> bir sohbeti şikayet edersen seçtiğin neden, şikayet tarihi ve o sohbetteki mesajların bir kopyası; bir kaptanı engellersen bu bilgi.",
+        "<strong>Şikayet ve engelleme:</strong> bir sohbeti şikayet edersen ya da sohbette platform dışına çıkma denemeleri tekrarlanırsa neden, tarih ve o sohbetteki mesajların bir kopyası (süzgecin durdurduğu mesajlar dahil); bir kaptanı engellersen bu bilgi.",
         "<strong>Yorumlar ve değerlendirmeler:</strong> bir rezervasyondan sonra yazdığın puan ve yorum, adınla birlikte ilanda yayımlanır."
       ]
     },
@@ -77,7 +77,7 @@
         "Hesabını oluşturmak, kimliğini doğrulamak ve oturumunu açık tutmak.",
         "Rezervasyon taleplerini ilgili kaptana iletmek, onay, ret ve değişiklikleri sana bildirmek.",
         "Misafir ile kaptan arasındaki mesajlaşmayı ve e-posta bildirimlerini çalıştırmak.",
-        "Ağır küfür, tehdit ve taciz içeren mesajları otomatik süzgeçle engellemek ve şikayet edilen sohbetleri incelemek. Bir sohbet şikayet edildiğinde ekibimiz o sohbeti okuyabilir.",
+        "Ağır küfür, tehdit ve taciz içeren mesajları otomatik süzgeçle engellemek ve şikayet edilen sohbetleri incelemek. Bir sohbet şikayet edildiğinde ekibimiz o sohbeti okuyabilir.", "Dolandırıcılığı önlemek için, rezervasyon onaylanana kadar mesajlarda ve talep notlarında telefon, e-posta, sosyal medya hesabı, bağlantı, IBAN ve ödeme isteğini otomatik süzgeçle durdurmak. Rezervasyon onaylanınca iletişim bilgileri iki tarafa gönderilir; o andan sonra yalnızca rezervasyonu AhoyBoat dışına taşıma önerisi durdurulur. Aynı sohbette bu denemeler tekrarlanırsa durdurulan mesajlarla birlikte bir kayıt açılır ve ekibimiz o sohbeti inceleyebilir.",
         "Ödemeleri almak, kaptanlara ödeme aktarmak, iade ve cashback işlemlerini yürütmek, fatura düzenlemek.",
         "Kaptan ve tekne belgelerini incelemek; Platformdaki ilanların güvenilirliğini sağlamak.",
         "Destek taleplerine yanıt vermek ve anlaşmazlıkları çözmek.",

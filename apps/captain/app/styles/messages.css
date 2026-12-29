@@ -128,6 +128,7 @@
 /* yazma alanı */
 .cp-msg-foot { padding: 16px var(--cp-msg-pad); border-top: 1px solid var(--cp-line); }
 .cp-msg-foot > .cp-error { margin: 0 0 8px; }
+.cp-msg-foot > .cp-msg-leak { margin: 0 0 10px; }
 .cp-msg-options { display: flex; flex-direction: column; gap: 12px; }
 .cp-msg-options-note { margin-top: 4px; color: var(--cp-muted); font-size: var(--cp-fs-small); }
 .cp-msg-blocked { color: var(--cp-muted); font-size: var(--cp-fs-body); text-align: center; }

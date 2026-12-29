@@ -28,6 +28,7 @@ interface Boat {
   status: string;
   ready: boolean;
   submittedAt: Date | null;
+  description?: string;
 }
 let boats: Map<string, Boat>;
 let audit: Array<{ action: string; adminId: string }>;
@@ -207,6 +208,18 @@ test("bulk approval publishes what is ready and names what is not", async () => 
   assert.equal(res.statusCode, 200, res.body);
   assert.equal(res.json().updated, 1);
   assert.deepEqual(res.json().skipped.map((s: { id: string }) => s.id), ["draft"]);
+});
+
+test("a listing whose title or description carries a phone, a link or an account is not published", async () => {
+  const ready = boats.get("ready")!;
+  for (const text of ["Rezervasyon için 0532 123 45 67", "instagram: @mavi.ruya.tekne", "www.maviruya.com.tr"]) {
+    ready.description = text;
+    const res = await call("PATCH", "/boats/ready/status", "ADMIN", { status: "ACTIVE" });
+    assert.equal(res.statusCode, 409, text);
+    assert.equal(res.json().code, "LISTING_TEXT_HAS_CONTACT");
+  }
+  ready.description = "12 metre, 2021 model, 4 saatlik Boğaz turu 9.500 TL. Kuruçeşme'den kalkar.";
+  assert.equal((await call("PATCH", "/boats/ready/status", "ADMIN", { status: "ACTIVE" })).statusCode, 200);
 });
 
 test("a document is reviewed only through its own boat", async () => {

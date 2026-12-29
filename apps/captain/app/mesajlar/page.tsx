@@ -6,7 +6,11 @@ import {
   BOOKING_STATUS_LABELS,
   BookingStatus,
   GuestSenderType,
+  LEAK_BLOCK_TEXT,
+  blockedLeak,
+  guestContactVisible,
   type CaptainGuestConversationDTO,
+  type LeakBlockCode,
   type GuestMessageDTO,
 } from "@ahoy/shared";
 import { useInboxPulse } from "@ahoy/ui/inbox-pulse";
@@ -66,6 +70,14 @@ function MessagesContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
+  // Yazarken uyarı: sunucu da aynı kuralla durdurur. Rezervasyon onaylıysa yalnız AhoyBoat dışına çıkma önerisi durur.
+  const [leak, setLeak] = useState<LeakBlockCode | null>(null);
+  const contactShared = guestContactVisible(selected?.booking?.status);
+  useEffect(() => {
+    if (input.trim().length < 3) return setLeak(null);
+    const timer = setTimeout(() => setLeak(blockedLeak(input, { contactShared })?.code ?? null), 250);
+    return () => clearTimeout(timer);
+  }, [input, contactShared]);
   const [showChat, setShowChat] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const streamRef = useRef<HTMLDivElement>(null);
@@ -346,11 +358,15 @@ function MessagesContent() {
                 </p>
               ) : (
                 <>
-                  {sendError && (
+                  {sendError ? (
                     <p className="cp-error" role="alert">
                       {sendError}
                     </p>
-                  )}
+                  ) : leak ? (
+                    <Alert variant="warning" className="cp-msg-leak" role="status">
+                      {LEAK_BLOCK_TEXT[leak]}
+                    </Alert>
+                  ) : null}
                   <div className="cp-msg-compose">
                     <div className="cp-msg-compose-field">
                       <textarea
@@ -359,6 +375,7 @@ function MessagesContent() {
                         value={input}
                         onChange={(e) => {
                           setInput(e.target.value);
+                          setSendError(null);
                           e.target.style.height = "auto";
                           e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
                         }}

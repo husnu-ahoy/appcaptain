@@ -34,7 +34,7 @@
       "ul": [
         "<strong>Booking request:</strong> your name, email, phone, number of guests, the date and time you choose, the boat or experience, your preferred payment time and method, and your message to the captain.",
         "<strong>Messaging with the captain:</strong> the content, sending time and any attachments of the messages you send through the Platform or by replying to an email.",
-        "<strong>Reporting and blocking:</strong> if you report a conversation, the reason you choose, the date of the report and a copy of the messages in that conversation; if you block a captain, the fact that you did so.",
+        "<strong>Reporting and blocking:</strong> if you report a conversation, or if attempts to leave the platform repeat in it, the reason, the date and a copy of the messages in that conversation (including the messages the filter stopped); if you block a captain, the fact that you did so.",
         "<strong>Reviews and ratings:</strong> the rating and review you write after a booking are published on the listing together with your name."
       ]
     },
@@ -77,7 +77,7 @@
         "To create your account, verify your identity and keep you signed in.",
         "To pass booking requests on to the captain concerned, and to tell you about approvals, declines and changes.",
         "To run messaging between guests and captains and email notifications.",
-        "To stop messages containing severe profanity, threats or harassment with an automatic filter, and to review reported conversations. When a conversation is reported, our team may read it.",
+        "To stop messages containing severe profanity, threats or harassment with an automatic filter, and to review reported conversations. When a conversation is reported, our team may read it.", "To prevent fraud, to stop phone numbers, email addresses, social accounts, links, IBANs and requests for payment in messages and request notes with an automatic filter until a booking is approved. Once a booking is approved, both sides receive each other’s contact details; from then on only offers to take the booking outside AhoyBoat are stopped. If such attempts repeat in the same conversation, a record is opened together with the stopped messages and our team may review that conversation.",
         "To take payments, transfer payments to captains, carry out refunds and cashback, and issue invoices.",
         "To review captain and boat documents and make sure that listings on the Platform can be trusted.",
         "To answer support requests and resolve disputes.",

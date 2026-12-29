@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { CONVERSATION_REPORT_LABELS } from "@ahoy/shared";
+import { conversationReportLabel } from "@ahoy/shared";
 import { Alert, Button, EmptyState, Modal, PageHeader, SkeletonRows, StatusTag } from "@ahoy/ui/panel";
 import { api, ApiError, type ConversationReportRow } from "../../../lib/api";
 import { dateTimeTr } from "../../../lib/labels";
@@ -10,12 +10,15 @@ import { Pager } from "../../../components/Pager";
 
 const LIMIT = 25;
 
+const captainOf = (r: ConversationReportRow) => `${r.captain.fullName ?? "Kaptan"} (kaptan)`;
+const guestOf = (r: ConversationReportRow) => `${r.guestName} (misafir)`;
+/** Sistem kayıtlarında şikayet edilen taraf nedenin içinde yazar. */
 const reporter = (r: ConversationReportRow) =>
-  r.reportedBy === "CAPTAIN" ? `${r.captain.fullName ?? "Kaptan"} (kaptan)` : `${r.guestName} (misafir)`;
+  r.reportedBy === "SYSTEM" ? "AhoyBoat (otomatik)" : r.reportedBy === "CAPTAIN" ? captainOf(r) : guestOf(r);
 const reported = (r: ConversationReportRow) =>
-  r.reportedBy === "CAPTAIN" ? `${r.guestName} (misafir)` : `${r.captain.fullName ?? "Kaptan"} (kaptan)`;
+  r.reportedBy === "SYSTEM" ? (r.reason === "OFF_PLATFORM_CAPTAIN" ? captainOf(r) : guestOf(r)) : r.reportedBy === "CAPTAIN" ? guestOf(r) : captainOf(r);
 
-/** Kaptan ya da misafirin şikayet ettiği sohbetler. */
+/** Kaptan ya da misafirin şikayet ettiği, ya da platform dışına çıkma denemeleri yüzünden kendiliğinden açılan kayıtlar. */
 export default function ConversationReportsPage() {
   const { values: f, page, set, setPage, clear, active } = useUrlFilters(["status"]);
   const { data, error, loading, reload } = useLoad(JSON.stringify([f, page]), () =>
@@ -80,7 +83,7 @@ export default function ConversationReportsPage() {
                 {data.items.map((r) => (
                   <tr key={r.id}>
                     <td data-label="Neden" className="px-4 py-3">
-                      {CONVERSATION_REPORT_LABELS[r.reason]}
+                      {conversationReportLabel(r.reason)}
                     </td>
                     <td data-label="Şikayet eden" className="px-4 py-3">
                       {reporter(r)}
@@ -119,7 +122,7 @@ export default function ConversationReportsPage() {
       <Modal
         open={open !== null}
         onClose={close}
-        title={open ? CONVERSATION_REPORT_LABELS[open.reason] : undefined}
+        title={open ? conversationReportLabel(open.reason) : undefined}
         footer={
           open ? (
             <Button variant="primary" loading={saving} onClick={() => void toggle(open)}>

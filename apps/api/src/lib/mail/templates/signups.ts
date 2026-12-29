@@ -66,7 +66,7 @@ export function captainSignupForTeam(r: { id: string; name: string | null; email
 }
 
 /** To the Ahoy team: a chat was reported. The messages stay in the panel, out of the e-mail. */
-export function conversationReportForTeam(r: { id: string; by: "CAPTAIN" | "GUEST"; reason: string }): RenderedEmail {
+export function conversationReportForTeam(r: { id: string; by: "CAPTAIN" | "GUEST" | "SYSTEM"; reason: string }): RenderedEmail {
   return renderEmail({
     subject: `Sohbet şikayeti: ${r.reason} [${reference(r.id)}]`,
     side: "Ekip",
@@ -74,7 +74,7 @@ export function conversationReportForTeam(r: { id: string; by: "CAPTAIN" | "GUES
     paragraphs: ["Şikayete 24 saat içinde bakmamız gerekiyor. Mesajlar admin panelinde."],
     details: [
       { icon: "flag", label: "Neden", value: r.reason },
-      { icon: "user", label: "Şikayet eden", value: r.by === "CAPTAIN" ? "Kaptan" : "Misafir" },
+      { icon: "user", label: "Şikayet eden", value: r.by === "SYSTEM" ? "AhoyBoat (otomatik)" : r.by === "CAPTAIN" ? "Kaptan" : "Misafir" },
       { icon: "ref", label: "Kayıt no", value: reference(r.id) },
     ],
     button: { label: "Admin panelinde aç", url: adminUrl("/support/reports") },

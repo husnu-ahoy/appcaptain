@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import { CircleCheck, Loader2, ShieldCheck, X } from 'lucide-react'
 import { useTurnstile } from '@/components/sh/Turnstile'
 import { sendBoatMessage } from '@/lib/api'
+import LeakNote, { leakCodeOf, useLeakWarning } from '@/components/inbox/LeakNote'
 import HostAvatar from './HostAvatar'
 
 const MAX = 2000
@@ -27,6 +28,7 @@ interface Props {
 export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostAvatar, onClose, onAuthRequired }: Props) {
   const t = useTranslations('listing.message')
   const common = useTranslations('common')
+  const leakT = useTranslations('leak')
   const locale = useLocale()
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
@@ -34,6 +36,7 @@ export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostA
   const [sentId, setSentId] = useState<string | null>(null)
   // İlk mesaj yeni bir konuşma açar; API'de TURNSTILE_SECRET_KEY varsa anahtarsız mesaj reddedilir.
   const captcha = useTurnstile('captain_message')
+  const leak = useLeakWarning(text)
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
@@ -60,7 +63,8 @@ export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostA
         return
       }
       // API'nin açıklaması Türkçedir; öteki dilde genel mesaj gösterilir.
-      setError(locale === 'tr' && e instanceof Error ? e.message : t('error'))
+      const leak = leakCodeOf(e)
+      setError(leak ? leakT(leak) : locale === 'tr' && e instanceof Error ? e.message : t('error'))
     } finally {
       setSending(false)
       captcha.reset() // anahtar tek kullanımlık
@@ -123,7 +127,10 @@ export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostA
               <span className="sr-only">{t('field')}</span>
               <textarea
                 value={text}
-                onChange={e => setText(e.target.value.slice(0, MAX))}
+                onChange={e => {
+                  setText(e.target.value.slice(0, MAX))
+                  setError(null)
+                }}
                 rows={6}
                 autoFocus
                 placeholder={t('placeholder', { name: hostName })}
@@ -136,6 +143,7 @@ export default function MessageCaptainModal({ boatId, boatTitle, hostName, hostA
             {captcha.widget}
 
             {error && <p className="sh-auth-error">{error}</p>}
+            {!error && <LeakNote code={leak} />}
 
             <p className="sh-msg-safe">
               <ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />

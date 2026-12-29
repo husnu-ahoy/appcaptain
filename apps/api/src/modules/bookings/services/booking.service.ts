@@ -45,6 +45,7 @@ import {
 import { bookingWhenShort } from "../../../lib/mail/templates/format.js";
 import { bookingPath } from "../../../lib/booking-link.js";
 import { assertAcceptable } from "../../../lib/objectionable.js";
+import { assertNoLeak } from "../../guest-messaging/services/conversation-safety.service.js";
 import { settleQuietly } from "./lifecycle.service.js";
 import { guestCanCancel, reviewsFor } from "./tracking.service.js";
 
@@ -60,7 +61,11 @@ export const MAX_OPEN_REQUESTS_PER_BOAT = 2;
 export const MAX_OPEN_REQUESTS_TOTAL = 10;
 
 export async function createBooking(input: CreateBookingInput) {
-  if (input.message) assertAcceptable(input.message);
+  if (input.message) {
+    assertAcceptable(input.message);
+    // The note reaches the captain before any approval: no phone, address or account in it.
+    assertNoLeak(input.message);
+  }
   // Only published listings take requests; drafts, suspended and rejected boats look missing.
   const boat = await bookingRepository.getBoatForBooking(input.boatId, input.startDate.slice(0, 10), input.endDate.slice(0, 10));
   if (!boat || boat.status !== BoatStatus.ACTIVE) throw notFound("Tekne bulunamadı");

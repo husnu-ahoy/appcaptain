@@ -2237,6 +2237,11 @@
       "nextPhoto": "Sonraki fotoğraf"
     }
   },
+  "leak": {
+    "CONTACT_BLOCKED": "Telefon, e-posta, sosyal medya hesabı ya da bağlantı paylaşılamaz. Rezervasyon onaylanınca iletişim bilgileri iki tarafa da otomatik gönderilir. Mesajını düzenleyip tekrar gönder.",
+    "PAYMENT_BLOCKED": "Rezervasyon onaylanmadan IBAN paylaşılamaz ve ödeme istenemez. Rezervasyonu AhoyBoat dışında yapmak da önerilemez. Mesajını düzenleyip tekrar gönder.",
+    "moneyCaution": "Ödeme yapmadan önce alıcı adının kaptanın ya da işletmesinin adıyla aynı olduğunu kontrol et. Şüphelendiğin bir şey olursa sohbeti üstteki menüden bize bildir."
+  },
   "account": {
     "signIn": "Giriş yap",
     "loading": "Yükleniyor",

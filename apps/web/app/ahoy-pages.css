@@ -2153,6 +2153,14 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-ib-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border: none; border-radius: 50%; background: none; color: var(--sh-ink); cursor: pointer; transition: background-color 0.15s; }
 .sh-ib-icon:hover { background: #F2F2F2; }
 .sh-ib-alert { padding: 12px 14px; border-radius: 12px; background: #FDEEEC; color: #B4321F; font-size: 14px; font-weight: 600; line-height: 20px; }
+/* yazarken çıkan uyarı: telefon, hesap, IBAN ya da platform dışı ödeme (mesaj gönderilirse iletilmez) */
+.sh-leak-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #FFF6E5; color: #6B4A00; font-size: 13.5px; line-height: 20px; }
+.sh-leak-note svg { flex-shrink: 0; margin-top: 1px; color: #B77A00; }
+.sh-ibt-compose .sh-leak-note { max-width: 780px; margin: 0 auto 10px; }
+.sh-ibt-caution { display: flex; align-items: flex-start; gap: 8px; margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: #FFF6E5; color: #6B4A00; font-size: 13px; line-height: 19px; }
+.sh-ibt-caution svg { flex-shrink: 0; margin-top: 1px; color: #B77A00; }
+.sh-msg-body .sh-leak-note { margin-top: 12px; }
+.sh-co-leak { margin-top: 10px; }
 
 /* konuşma */
 .sh-ibt { display: flex; flex: 1; flex-direction: column; min-height: 0; }

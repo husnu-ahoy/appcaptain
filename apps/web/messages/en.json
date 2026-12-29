@@ -2237,6 +2237,11 @@
       "nextPhoto": "Next photo"
     }
   },
+  "leak": {
+    "CONTACT_BLOCKED": "Phone numbers, email addresses, social accounts and links cannot be shared. Once the booking is approved, both sides get each other’s contact details automatically. Please edit your message and send it again.",
+    "PAYMENT_BLOCKED": "IBANs cannot be shared and payment cannot be asked for before the booking is approved. Offering to make the booking outside AhoyBoat is not allowed either. Please edit your message and send it again.",
+    "moneyCaution": "Before you pay, check that the receiver’s name is the captain’s or their company’s. If anything looks wrong, report the conversation to us from the menu above."
+  },
   "account": {
     "signIn": "Sign in",
     "loading": "Loading",

@@ -39,6 +39,7 @@ for (const migration of [
   "20261225090000_booking_flow",
   "20261227090000_review_visibility",
   "20261230090000_captain_app",
+  "20270101090000_off_platform_reports",
 ]) {
   execute(`prisma/migrations/${migration}/migration.sql`);
 }

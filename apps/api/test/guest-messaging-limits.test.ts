@@ -23,12 +23,36 @@ const stub = (target: unknown) => target as Stubbed;
 
 const CAPTAIN_ID = "8b0f5c4e-1111-4222-8333-944455556666";
 let saved: Array<{ senderType: string; senderName: string; content: string }>;
+/** What the sender wrote in the last half hour (a number may come in pieces). */
+let earlier: string[];
+/** The booking the conversation belongs to, if any. */
+let bookingStatus: string | null;
+let reports: Array<{ reportedBy: string; reason: string; messages: Array<{ senderName: string; content: string }> }>;
 
 beforeEach(() => {
   saved = [];
+  earlier = [];
+  bookingStatus = null;
+  reports = [];
+  const conversation = (id: string) => ({
+    id,
+    captainId: CAPTAIN_ID,
+    guestEmail: "misafir@example.com",
+    guestName: "Ayşe",
+    booking: bookingStatus ? { status: bookingStatus } : null,
+  });
   const repo = stub(db.guestConversationRepository);
-  repo.getByIdForCaptain = async (id: never) => ({ id, captainId: CAPTAIN_ID });
-  repo.getByIdForGuest = async (id: never) => ({ id });
+  repo.getByIdForCaptain = async (id: never) => conversation(id);
+  repo.getByIdForGuest = async (id: never) => conversation(id);
+  stub(db.prisma.guestMessage).findMany = async (args: never) =>
+    // The pieces check asks for the sender's own lines newest first; the report asks for the whole chat.
+    (args as { where: { senderType?: string } }).where.senderType
+      ? [...earlier].reverse().map((content) => ({ content }))
+      : saved.map((m) => ({ ...m, createdAt: new Date() }));
+  stub(db.prisma.conversationReport).create = async (args: never) => {
+    reports.push((args as { data: (typeof reports)[number] }).data);
+    return { id: `r${reports.length}` };
+  };
   repo.isBlocked = async () => false;
   repo.createMessage = async (data: never) => {
     const row = data as (typeof saved)[number];
@@ -62,6 +86,91 @@ test("a message that was nothing but markup is refused and not saved", async () 
     await assert.rejects(customerService.sendMessage("c1", customer, body), (e: { statusCode: number }) => e.statusCode === 400);
   }
   assert.deepEqual(saved, []);
+});
+
+/* ------------------------------ staying on AhoyBoat ------------------------------ */
+
+const refused = (code: string) => (e: { statusCode: number; code: string }) => e.statusCode === 422 && e.code === code;
+const asGuest = (text: string, chat = "c1") => customerService.sendMessage(chat, customer, text);
+const asCaptain = (text: string, chat = "c1") => captainService.sendCaptainMessage(chat, CAPTAIN_ID, text, "Kemal");
+
+test("before the booking stands, neither side can pass a phone, an address, an account or a link", async () => {
+  const tries = [
+    "0532 123 45 67 den arayın",
+    "sıfır beş yüz otuz iki, yüz yirmi üç kırk beş altmış yedi",
+    "beş-3-iki 1 2 3 4 5 6 7 whatsapp",
+    "kaptan@ornek.com adresine yazın",
+    "instagramda @mavi.ruya.tekne hesabımıza bakın",
+    "wa.me/905321234567",
+    "numaranızı yazar mısınız",
+  ];
+  for (const text of tries) {
+    await assert.rejects(asGuest(text, "leak-a"), refused("CONTACT_BLOCKED"), `guest: ${text}`);
+    await assert.rejects(asCaptain(text, "leak-b"), refused("CONTACT_BLOCKED"), `captain: ${text}`);
+  }
+  assert.deepEqual(saved, [], "a refused message is not stored and reaches nobody");
+});
+
+test("ordinary talk with hours, dates, prices and guest counts goes through", async () => {
+  const fine = [
+    "12.05.2027 günü 14:00-18:00 arası 8 kişi için müsait misiniz?",
+    "4 saatlik tur 9.500 TL, yemekli olursa kişi başı 1.250 TL eklenir.",
+    "Kuruçeşme'den 19.30'da kalkıyoruz, 15 dakika önce orada olun.",
+    "2 çocuk 6 yetişkin geleceğiz, can yeleği var mı?",
+  ];
+  for (const text of fine) await asGuest(text, "fine");
+  assert.equal(saved.length, fine.length);
+});
+
+test("nobody asks for money before approval; afterwards only going around AhoyBoat is refused", async () => {
+  const iban = "Kaporayı TR33 0006 1005 1978 6457 8413 26 hesabına gönderin";
+  await assert.rejects(asCaptain(iban, "pay-a"), refused("PAYMENT_BLOCKED"));
+  await assert.rejects(asCaptain("Kaporayı bana gönderin, tarihi tutayım", "pay-a"), refused("PAYMENT_BLOCKED"));
+  await assert.rejects(asCaptain("Komisyonsuz hallederiz", "pay-a"), refused("PAYMENT_BLOCKED"));
+
+  bookingStatus = "PENDING";
+  await assert.rejects(asCaptain("Beni 0532 123 45 67 den arayın", "pay-b"), refused("CONTACT_BLOCKED"), "a waiting request is not an approval");
+
+  // Approved: both sides already hold each other's contact card.
+  bookingStatus = "APPROVED";
+  await asCaptain("İskelede bulamazsanız 0532 123 45 67 den arayın", "pay-c");
+  await asGuest("Tamam, benim numaram 0533 765 43 21", "pay-c");
+  // The approval mail tells the two sides to settle the payment: the account may be written now.
+  await asCaptain(iban, "pay-c");
+  assert.equal(saved.length, 3);
+  await assert.rejects(asCaptain("Rezervasyonu iptal edin, komisyonsuz yapalım", "pay-c"), refused("PAYMENT_BLOCKED"));
+  await assert.rejects(asGuest("AhoyBoat dışı anlaşsak olur mu?", "pay-c"), refused("PAYMENT_BLOCKED"));
+  assert.equal(saved.length, 3);
+});
+
+test("a number sent in pieces is caught at the message that completes it", async () => {
+  earlier = ["0532", "123"];
+  await assert.rejects(asGuest("45 67", "pieces"), refused("CONTACT_BLOCKED"));
+  // The same last line after ordinary sentences is just a number.
+  earlier = ["Merhaba", "Saat kaçta kalkıyoruz?"];
+  await asGuest("45 67", "pieces-2");
+  assert.equal(saved.length, 1);
+});
+
+test("the third refused try in a chat opens a record for the team, with the refused text", async () => {
+  await asGuest("Merhaba, tekne müsait mi?", "report");
+  const attempt = "0532 123 45 67 buradan yazın";
+  for (let i = 0; i < 2; i++) await assert.rejects(asGuest(attempt, "report"), refused("CONTACT_BLOCKED"));
+  assert.equal(reports.length, 0, "two tries may be a slip");
+  await assert.rejects(asGuest(attempt, "report"), refused("CONTACT_BLOCKED"));
+  assert.equal(reports.length, 1);
+  assert.equal(reports[0]!.reportedBy, "SYSTEM");
+  assert.equal(reports[0]!.reason, "OFF_PLATFORM_GUEST");
+  assert.deepEqual(
+    reports[0]!.messages.map((m) => m.content),
+    ["Merhaba, tekne müsait mi?", attempt]
+  );
+  await assert.rejects(asGuest(attempt, "report"), refused("CONTACT_BLOCKED"));
+  assert.equal(reports.length, 1, "one record, not one per try");
+
+  // The captain's tries are counted on their own.
+  for (let i = 0; i < 3; i++) await assert.rejects(asCaptain("instagram: @mavi.ruya.tekne", "report"), refused("CONTACT_BLOCKED"));
+  assert.equal(reports.at(-1)!.reason, "OFF_PLATFORM_CAPTAIN");
 });
 
 let app: FastifyInstance;

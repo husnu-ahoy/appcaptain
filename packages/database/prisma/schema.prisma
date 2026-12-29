@@ -1784,9 +1784,9 @@ model ConversationReport {
   captain        Profile            @relation(fields: [captainId], references: [id], onDelete: Cascade)
   guestEmail     String
   guestName      String
-  /// CAPTAIN or GUEST.
+  /// CAPTAIN, GUEST, or SYSTEM (opened by itself after repeated attempts to leave the platform).
   reportedBy     String
-  /// SPAM, HARASSMENT, OFFENSIVE, FRAUD or OTHER.
+  /// SPAM, HARASSMENT, OFFENSIVE, FRAUD, OTHER; from SYSTEM: OFF_PLATFORM_GUEST or OFF_PLATFORM_CAPTAIN.
   reason         String
   messages       Json
   /// NEW or REVIEWED.

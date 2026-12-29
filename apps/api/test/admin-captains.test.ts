@@ -82,6 +82,7 @@ interface FakeBoat {
   ready: boolean;
   photos: number;
   pricing: number;
+  description?: string;
 }
 
 let profiles: Map<string, FakeProfile>;
@@ -230,6 +231,11 @@ beforeEach(() => {
   };
   boatRepo.markSubmitted = async (id: never) => {
     boats.get(id as string)!.status = "PENDING_REVIEW";
+  };
+  // The publish rule reads the texts of the boat itself.
+  stub(db.prisma.boat).findUnique = async (args: never) => {
+    const b = boats.get((args as { where: { id: string } }).where.id);
+    return b ? { title: b.title, description: b.description ?? null, structuredRules: {} } : null;
   };
   stub(db.prisma.boat).update = async (args: never) => {
     const call = args as { where: { id: string }; data: Record<string, unknown> };
@@ -564,6 +570,14 @@ test("finishing: an incomplete listing is refused; 'Yayınla' puts a complete on
 
   const twice = await call("POST", `/api/v1/admin/onboarding/boats/${boat.id}/finish`, { token: adminToken, payload: { publish: true } });
   assert.equal(twice.statusCode, 409);
+
+  // The team cannot publish a text with a phone in it on a captain's behalf either.
+  const phone: FakeBoat = { id: "boatC", ownerId: captain.id, status: "DRAFT", title: "Poyraz", ready: true, photos: 3, pricing: 1, description: "Arayın: 0532 123 45 67" };
+  boats.set(phone.id, phone);
+  const refused = await call("POST", `/api/v1/admin/onboarding/boats/${phone.id}/finish`, { token: adminToken, payload: { publish: true } });
+  assert.equal(refused.statusCode, 409, refused.body);
+  assert.equal(refused.json().code, "LISTING_TEXT_HAS_CONTACT");
+  assert.equal(phone.status, "DRAFT");
 
   const queued: FakeBoat = { id: "boatB", ownerId: captain.id, status: "DRAFT", title: null, ready: true, photos: 1, pricing: 1 };
   boats.set(queued.id, queued);

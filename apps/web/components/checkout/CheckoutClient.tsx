@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import {
+  blockedLeak,
   istanbulBookableOffers,
   istanbulOfferContent,
   isIstanbulBoat,
@@ -48,6 +49,7 @@ import { boatView } from '@/lib/boatView'
 import { checkoutHref, depositRatio, durationLabel, estimatePrice, fitTimes, hourPricesOf, hourRulesOf, hoursAreValid, parseCheckoutParams } from '@/lib/bookingPrice'
 import { boatTypeLabel, formatDayMonth, formatLongDate, formatMoney, listingModelLabel, offerName, toISODate } from '@/lib/boatFormat'
 import { paymentNote } from '@/lib/captainNote'
+import LeakNote, { leakCodeOf, useLeakWarning } from '@/components/inbox/LeakNote'
 import { listingPathOfDetail } from '@/lib/listingUrl'
 import { countryName, internationalPhone, phoneFromStored } from '@/lib/phone'
 import { toRentalType } from '@/lib/pricing'
@@ -150,6 +152,7 @@ export default function CheckoutClient({ boat, search }: Props) {
   const [picked, setPicked] = useState<Record<string, number | null>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitError, setSubmitError] = useState('')
+  const leakT = useTranslations('leak')
   const [submitting, setSubmitting] = useState(false)
   /** Gönderilen talebin kendi sayfası; gönderilene kadar null. */
   const [sent, setSent] = useState<string | null>(null)
@@ -255,6 +258,8 @@ export default function CheckoutClient({ boat, search }: Props) {
   /* ---------- doğrulama + adım geçişi ---------- */
   const clearError = (key: string) => setErrors(({ [key]: _omit, ...rest }) => rest)
 
+  const noteLeak = useLeakWarning(form.message)
+
   const validateStep = (n: number) => {
     const e: Record<string, string> = {}
     if (n === 1 && !ready) e.trip = t('errors.trip')
@@ -263,6 +268,9 @@ export default function CheckoutClient({ boat, search }: Props) {
       if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = t('errors.email')
       if (!form.phone.national.trim()) e.phone = t('errors.phone')
       else if (!internationalPhone(form.phone)) e.phone = phoneT('invalid', { country: countryName(form.phone.country, locale) })
+      // Kaptana not: telefon, hesap, IBAN ya da platform dışı ödeme yazılmışsa talep zaten reddedilir.
+      const noteLeak = blockedLeak(form.message, { contactShared: false })
+      if (noteLeak) e.message = leakT(noteLeak.code)
     }
     if (n === last && !agree) e.agree = t('errors.agree')
     setErrors(e)
@@ -325,6 +333,8 @@ export default function CheckoutClient({ boat, search }: Props) {
 
   const errorText = (e: unknown) => {
     if (!(e instanceof ApiError)) return t('errors.network')
+    const leak = leakCodeOf(e)
+    if (leak) return leakT(leak)
     // API'nin açıklaması Türkçedir ve ayrıntı taşır (dolu tarihler, en kısa tur); öteki dilde koduna göre yazılır.
     if (locale === 'tr' && e.message) return e.message
     return t(`errors.${API_ERRORS[e.code as keyof typeof API_ERRORS] ?? (e.status === 429 ? 'rateLimit' : 'failed')}`)
@@ -746,8 +756,10 @@ export default function CheckoutClient({ boat, search }: Props) {
             onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
             placeholder={t('info.messagePlaceholder', { name: hostName })}
             maxLength={900}
+            aria-invalid={!!noteLeak}
           />
         </label>
+        <LeakNote code={noteLeak} className="sh-co-leak" />
     </>
   )
 

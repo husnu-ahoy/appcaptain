@@ -5,6 +5,7 @@ import { istanbulDocumentLabel, readBoatMarket } from "@ahoy/shared";
 import { createAuditLog } from "../audit.js";
 import { ownerDeleted } from "../deleted-owner.js";
 import { badRequest, HttpError, notFound } from "../../../lib/errors.js";
+import { assertPublishable } from "../../../lib/publish-gate.js";
 import { DOCUMENTS_BUCKET, getSupabaseAdmin, PHOTOS_BUCKET } from "../../../lib/supabase.js";
 import * as onboarding from "../../boat-onboarding/services/onboarding.service.js";
 import { boatFolder, isOwnedStoragePath } from "../../boat-onboarding/storage-paths.js";
@@ -80,6 +81,8 @@ async function changeBoatStatus(
       throw new HttpError(409, `Bu ilan henüz tamamlanmamış, yayınlanamaz.${detail}`, "BOAT_INCOMPLETE");
     }
   }
+  // Going live (first approval or back from a suspension) needs a text without contact details.
+  if (status === "ACTIVE" && boat.status !== "ACTIVE") await assertPublishable(boatId);
 
   const now = new Date();
   const updated = await prisma.boat.update({

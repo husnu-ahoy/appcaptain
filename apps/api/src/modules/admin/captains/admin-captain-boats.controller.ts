@@ -5,6 +5,7 @@ import { boatRepository, prisma } from "@ahoy/database";
 import { createAuditLog } from "../audit.js";
 import { assertOwnerActive } from "../deleted-owner.js";
 import { badRequest, conflict, notFound } from "../../../lib/errors.js";
+import { assertPublishable } from "../../../lib/publish-gate.js";
 import { parseDetailed } from "../../../lib/validate.js";
 import {
   registerBoatMediaRoutes,
@@ -81,6 +82,8 @@ export async function adminCaptainBoatRoutes(app: FastifyInstance) {
     }
 
     if (publish) await assertOwnerActive(boat.ownerId);
+    // The team publishes under the same rule as everyone: no contact details in the text.
+    if (publish) await assertPublishable(boatId);
     const now = new Date();
     if (publish) {
       await prisma.boat.update({

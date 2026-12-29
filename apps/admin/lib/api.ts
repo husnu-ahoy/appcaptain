@@ -6,6 +6,7 @@ import {
   type BoatModelDTO,
   type BrandModelRequestDTO,
   type ConversationReportReason,
+  type SystemReportReason,
   type ConversationSide,
   type CreateBrandModelRequestInput,
   type CreateDiscountInput,
@@ -80,8 +81,9 @@ export type SignupType = "owner" | "affiliate";
 /** Şikayet edilen bir sohbet ve şikayet anındaki son mesajları. */
 export interface ConversationReportRow {
   id: string;
-  reportedBy: ConversationSide;
-  reason: ConversationReportReason;
+  /** "SYSTEM": filed by itself after repeated tries to leave the platform. */
+  reportedBy: ConversationSide | "SYSTEM";
+  reason: ConversationReportReason | SystemReportReason;
   status: "NEW" | "REVIEWED";
   guestName: string;
   guestEmail: string;

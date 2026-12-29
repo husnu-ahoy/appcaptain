@@ -285,3 +285,25 @@ test("the chosen service fee and the number of each menu are part of the stored 
   await createBooking({ ...tour, offerIds: ["m1"] });
   assert.equal(sent.estimatedPrice, 6000 + 6300);
 });
+
+test("the note of a request reaches the captain before approval: no phone, account or IBAN in it", async () => {
+  let written = 0;
+  repo.createIfAvailable = async () => {
+    written++;
+    return { ok: true, booking: booking() };
+  };
+  for (const message of ["Beni 0532 123 45 67 den arayın", "instagram @ayse.yilmaz yazın", "Kaporayı TR33 0006 1005 1978 6457 8413 26 hesabına atarım"]) {
+    const err = await createBooking({ ...input, message }).then(
+      () => null,
+      (e: { statusCode: number; code: string }) => e
+    );
+    assert.equal(err?.statusCode, 422, message);
+    assert.match(err!.code, /^(CONTACT|PAYMENT)_BLOCKED$/);
+  }
+  assert.equal(written, 0, "nothing is written");
+
+  // What the checkout page itself adds under the guest's note must pass.
+  const own = "Doğum günü için 8 kişiyiz, 14:00 gibi geliriz.\n\nÖdeme zamanı: %20 onaydan sonra, %80 teknede\nÖdeme yöntemi: Havale / EFT";
+  assert.equal(await status(createBooking({ ...input, message: own })), 200);
+  assert.equal(written, 1);
+});

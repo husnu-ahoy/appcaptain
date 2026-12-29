@@ -1,6 +1,6 @@
 import { conversationRepository } from "@ahoy/database";
-import { MessageSenderType } from "@ahoy/shared";
-import { forbidden, notFound, badRequest } from "../../../lib/errors.js";
+import { blockedLeak, LEAK_BLOCK_TEXT, MessageSenderType } from "@ahoy/shared";
+import { forbidden, notFound, badRequest, HttpError } from "../../../lib/errors.js";
 import { RateLimiter } from "../../../lib/rate-limit.js";
 import { sanitizeMessageBody } from "../../../lib/sanitize.js";
 
@@ -63,6 +63,9 @@ export async function sendMessage(
   await sendLimiter.assert(captainId, "Çok fazla mesaj gönderdin. Biraz sonra tekrar dene.");
   const clean = sanitizeMessageBody(body);
   if (!clean) throw badRequest("Mesaj boş olamaz");
+  // These chats exist only for a standing reservation: contact is shared and payment is settled there; going around AhoyBoat stays refused.
+  const blocked = blockedLeak(clean, { contactShared: true });
+  if (blocked) throw new HttpError(422, LEAK_BLOCK_TEXT[blocked.code], blocked.code);
 
   const allowed = await conversationRepository.isCaptainOfConversation(
     conversationId,

@@ -428,8 +428,9 @@ async function customerFetch<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (res.status === 401) throw new Error("AUTH");
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error((err as { message?: string }).message ?? "İstek başarısız oldu");
+    const err = (await res.json().catch(() => ({}))) as { message?: string; code?: string };
+    // Kod, öteki dilde doğru metni seçmek için taşınır (CONTACT_BLOCKED, PAYMENT_BLOCKED).
+    throw Object.assign(new Error(err.message ?? "İstek başarısız oldu"), { code: err.code });
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;

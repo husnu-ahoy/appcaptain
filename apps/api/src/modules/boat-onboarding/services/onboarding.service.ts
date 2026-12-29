@@ -65,6 +65,7 @@ import {
   ISTANBUL_DEPOSIT_RULE_KEY,
 } from "@ahoy/shared";
 import { badRequest, conflict, notFound } from "../../../lib/errors.js";
+import { assertListingTextClean } from "../../../lib/publish-gate.js";
 import { storageFileName } from "../../../lib/sanitize.js";
 import { assertUploadedFile } from "../../../lib/upload-check.js";
 import { saveAsWebp } from "../../../lib/webp.js";
@@ -299,12 +300,11 @@ export async function updateDescriptionRules(boatId: string, input: DescriptionR
   const structuredRules = withoutSystemRules(fieldValues);
   delete structuredRules.listing_title;
   delete structuredRules.description;
+  const title = input.title ?? String(fieldValues.listing_title ?? "");
+  const description = input.description ?? String(fieldValues.description ?? "");
+  assertListingTextClean([title, description]);
 
-  await boatRepository.setDescriptionRules(boatId, {
-    title: input.title ?? String(fieldValues.listing_title ?? ""),
-    description: input.description ?? String(fieldValues.description ?? ""),
-    structuredRules,
-  });
+  await boatRepository.setDescriptionRules(boatId, { title, description, structuredRules });
   await applyStepProgress(boatId, OnboardingStep.DESCRIPTION_RULES);
   return getBoatState(boatId);
 }
@@ -695,11 +695,11 @@ export async function saveDraft(boatId: string, input: BoatDraftPatchInput) {
       const structuredRules = withoutSystemRules(fieldValues);
       delete structuredRules.listing_title;
       delete structuredRules.description;
-      await boatRepository.setDescriptionRules(boatId, {
-        title: parsed.title ?? String(fieldValues.listing_title ?? ""),
-        description: parsed.description ?? String(fieldValues.description ?? ""),
-        structuredRules,
-      });
+      const title = parsed.title ?? String(fieldValues.listing_title ?? "");
+      const description = parsed.description ?? String(fieldValues.description ?? "");
+      // Autosave of a published listing is public at once: the same rule as the explicit save.
+      assertListingTextClean([title, description]);
+      await boatRepository.setDescriptionRules(boatId, { title, description, structuredRules });
       break;
     }
     case OnboardingStep.PRICING: {

@@ -4,12 +4,13 @@ import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { INTL_LOCALE, type Locale } from '@/i18n/config'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react'
-import { ArrowLeft, ArrowUp, Loader2, PanelRightClose, PanelRightOpen } from 'lucide-react'
-import type { GuestConversationDTO, GuestMessageDTO } from '@ahoy/shared'
+import { ArrowLeft, ArrowUp, Loader2, PanelRightClose, PanelRightOpen, ShieldAlert } from 'lucide-react'
+import { asksForMoney, guestContactVisible, type GuestConversationDTO, type GuestMessageDTO } from '@ahoy/shared'
 import { fetchConversation, sendConversationMessage } from '@/lib/api'
 import { bookingStatus, formatRangeShort } from '@/lib/bookingDisplay'
 import HostAvatar from '@/components/listing/HostAvatar'
 import ConversationSafety, { BlockedNotice } from './ConversationSafety'
+import LeakNote, { leakCodeOf, useLeakWarning } from './LeakNote'
 import type { BoatInfo } from './InboxDetails'
 
 const MAX_LEN = 2000
@@ -84,6 +85,7 @@ export default function InboxThread({
   reloadRef,
 }: Props) {
   const t = useTranslations('inbox')
+  const leakT = useTranslations('leak')
   const bookingsT = useTranslations('bookings')
   const locale = useLocale()
   const [data, setData] = useState<{ conversation: GuestConversationDTO; messages: GuestMessageDTO[] } | null>(null)
@@ -150,7 +152,8 @@ export default function InboxThread({
       setData(d => (d && !d.messages.some(m => m.id === msg.id) ? { ...d, messages: [...d.messages, msg] } : d))
       onActivity()
     } catch (e) {
-      setSendError(locale === 'tr' && e instanceof Error && e.message !== 'AUTH' ? e.message : t('sendError'))
+      const leak = leakCodeOf(e)
+      setSendError(leak ? leakT(leak) : locale === 'tr' && e instanceof Error && e.message !== 'AUTH' ? e.message : t('sendError'))
     } finally {
       setSending(false)
     }
@@ -172,6 +175,8 @@ export default function InboxThread({
   const conv = conversation ?? data?.conversation ?? null
   const blocked = data?.conversation.blockedByMe ?? conversation?.blockedByMe ?? false
   const ref = conv?.booking ?? null
+  // Onaylanan rezervasyonda iletişim bilgileri zaten paylaşılmıştır; yalnız AhoyBoat dışına çıkma önerisi durdurulur.
+  const leak = useLeakWarning(text, guestContactVisible(ref?.status))
   const status = ref ? bookingStatus(ref.status, bookingsT) : null
   const owner = boat?.owner ?? null
   const title = conv?.boat?.name ?? boat?.model.title ?? t('thread')
@@ -182,6 +187,8 @@ export default function InboxThread({
     .filter(Boolean)
     .join(' · ')
   const awaitingReply = !!messages && messages.length > 0 && messages.every(m => m.senderType !== 'CAPTAIN')
+  // Kaptanın hesap numarası yazdığı ya da ödeme istediği mesajların altına uyarı düşer (yalnız onaydan sonra iletilirler).
+  const moneyAsked = useMemo(() => new Set((messages ?? []).filter(m => m.senderType === 'CAPTAIN' && asksForMoney(m.content)).map(m => m.id)), [messages])
 
   return (
     <div className="sh-ibt">
@@ -251,6 +258,12 @@ export default function InboxThread({
                 <div className="sh-ibt-msg-body">
                   {!mine && it.first && <span className="sh-ibt-msg-name">{m.senderName}</span>}
                   <p className="sh-ibt-bubble">{m.content}</p>
+                  {moneyAsked.has(m.id) && (
+                    <p className="sh-ibt-caution">
+                      <ShieldAlert size={16} strokeWidth={1.8} aria-hidden="true" />
+                      <span>{leakT('moneyCaution')}</span>
+                    </p>
+                  )}
                   {it.last && <time dateTime={m.createdAt}>{new Date(m.createdAt).toLocaleTimeString(INTL_LOCALE[locale], { hour: '2-digit', minute: '2-digit' })}</time>}
                 </div>
               </div>
@@ -275,12 +288,14 @@ export default function InboxThread({
               {sendError}
             </p>
           )}
+          {!sendError && <LeakNote code={leak} />}
           <div className="sh-ibt-box">
             <textarea
               ref={inputRef}
               value={text}
               onChange={e => {
                 setText(e.target.value.slice(0, MAX_LEN))
+                setSendError(null)
                 resize()
               }}
               onKeyDown={onKeyDown}

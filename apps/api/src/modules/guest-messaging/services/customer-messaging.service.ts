@@ -1,11 +1,11 @@
-import { GuestSenderType, isSampleListing } from "@ahoy/shared";
+import { GuestSenderType, isSampleListing, safeDisplayName } from "@ahoy/shared";
 import { guestConversationRepository, prisma } from "@ahoy/database";
 import type { CustomerUser } from "../../../plugins/customer-auth.js";
 import { badRequest, HttpError, notFound } from "../../../lib/errors.js";
 import { notifyGuestMessage } from "../../../lib/mail/notify.js";
 import { assertAcceptable } from "../../../lib/objectionable.js";
 import { sanitizeMessageBody } from "../../../lib/sanitize.js";
-import { assertNotBlocked } from "./conversation-safety.service.js";
+import { assertNoLeak, assertNotBlocked, assertStaysOnPlatform } from "./conversation-safety.service.js";
 
 /** Tags stripped; a message that was nothing but markup, or is abusive, is refused. */
 export function cleanContent(content: string): string {
@@ -17,7 +17,8 @@ export function cleanContent(content: string): string {
 
 /** Misafirin görünen adı: hesap adı → e-postanın @ öncesi → "Misafir". */
 function displayName(customer: CustomerUser) {
-  return customer.name || customer.email?.split("@")[0] || "Misafir";
+  // A name like "Ali 0532…" would hand the captain a number before any booking.
+  return safeDisplayName(customer.name || customer.email?.split("@")[0] || "Misafir", "Misafir");
 }
 
 function requireEmail(customer: CustomerUser): string {
@@ -47,7 +48,9 @@ export async function getThread(id: string, customer: CustomerUser) {
 
 export async function sendMessage(id: string, customer: CustomerUser, content: string) {
   const clean = cleanContent(content);
-  await assertNotBlocked(await loadOwned(id, customer));
+  const conversation = await loadOwned(id, customer);
+  await assertNotBlocked(conversation);
+  await assertStaysOnPlatform(conversation, "GUEST", clean);
   const message = await guestConversationRepository.createMessage({
     conversationId: id,
     senderType: GuestSenderType.GUEST,
@@ -61,6 +64,7 @@ export async function sendMessage(id: string, customer: CustomerUser, content: s
 /** İlan sayfasından kaptana ilk mesaj: aynı tekne için açık konuşma varsa ona eklenir. */
 export async function startInquiry(boatId: string, customer: CustomerUser, content: string) {
   const clean = cleanContent(content);
+  assertNoLeak(clean);
   const email = requireEmail(customer);
   const boat = await prisma.boat.findFirst({
     where: { id: boatId, status: "ACTIVE" },

@@ -13,7 +13,7 @@ export async function loadMessages(locale: Locale): Promise<Messages> {
 }
 
 /** Her sayfada tarayıcıya giden bölümler: menü, giriş penceresi, takvim gibi her yerde kullanılanlar. */
-export const SHARED_NAMESPACES = ['common', 'nav', 'auth', 'calendar', 'turnstile', 'notFound', 'language', 'share'] as const satisfies readonly Namespace[]
+export const SHARED_NAMESPACES = ['common', 'nav', 'auth', 'calendar', 'turnstile', 'notFound', 'language', 'share', 'leak'] as const satisfies readonly Namespace[]
 
 /** Tekne listesinin (RentalClient) ve ilan sayfasının (ListingDetail) tarayıcıda kullandığı bölümler. */
 export const RENTAL_NAMESPACES = ['boat', 'filters', 'rental'] as const satisfies readonly Namespace[]

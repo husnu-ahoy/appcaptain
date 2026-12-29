@@ -47,6 +47,23 @@ export const CONVERSATION_REPORT_LABELS: Record<ConversationReportReason, string
   OTHER: "Başka bir neden",
 };
 
+/**
+ * Reports the system files by itself: someone kept trying to move a chat off
+ * AhoyBoat (contact-guard.ts). `reportedBy` is "SYSTEM" on these.
+ */
+export const SYSTEM_REPORT_LABELS = {
+  OFF_PLATFORM_GUEST: "Misafir iletişim ya da ödemeyi platform dışına taşımayı denedi",
+  OFF_PLATFORM_CAPTAIN: "Kaptan iletişim ya da ödemeyi platform dışına taşımayı denedi",
+} as const;
+export type SystemReportReason = keyof typeof SYSTEM_REPORT_LABELS;
+
+/** The reason of any report, filed by a person or by the system. */
+export function conversationReportLabel(reason: string): string {
+  return (
+    CONVERSATION_REPORT_LABELS[reason as ConversationReportReason] ?? SYSTEM_REPORT_LABELS[reason as SystemReportReason] ?? reason
+  );
+}
+
 export const conversationReportSchema = z.object({ reason: z.enum(CONVERSATION_REPORT_REASONS) });
 
 /** A conversation as the captain sees it. */
