@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/Link'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Bus, Check, ChevronLeft, ChevronRight, Info, MapPin, Navigation, PlayCircle, Share, X } from 'lucide-react'
+import { Bus, Check, ChevronLeft, ChevronRight, Info, PlayCircle, Share, X } from 'lucide-react'
 import { ageRangeText, experiencePlan, type ExperienceDTO, type PublicBoatOwnerDTO } from '@ahoy/shared'
 import { type AhoyIcon, Guests, Hourglass, MeetingPin } from '@/components/icons/ahoyIcons'
 import HostAvatar from '@/components/listing/HostAvatar'
@@ -37,9 +37,9 @@ import ExperienceBookingCard from './ExperienceBookingCard'
 import ExperienceGallery from './ExperienceGallery'
 import { HostSection, PhoneBar, PhoneTop, UpcomingDays } from './ExperiencePhone'
 import ExperienceListCard from './ExperienceListCard'
+import LocationMap from '@/components/map/LocationMap'
 import ExperienceTripModal from './ExperienceTripModal'
 import { useExperienceBooking } from './useExperienceBooking'
-import { staticMapUrl } from '@/lib/googleMaps'
 
 /** Başlığın altındaki kısa bilgi satırı: tekne ilanındaki yuvarlak zeminli çizgi ikon, kalın başlık, açıklama. */
 interface Fact {
@@ -223,9 +223,6 @@ export default function ExperienceDetail({
   /* ---------- buluşma ve güzergah ---------- */
   const lat = exp.meetingPointLat
   const lng = exp.meetingPointLng
-  const mapUrl = lat != null && lng != null ? staticMapUrl({ lat, lng, zoom: 14, width: 900, height: 640 }) : null
-  // Telefonda harita karedir; Google'ın alt köşelerdeki yazıları kırpılmasın diye kare görsel istenir.
-  const mapSquareUrl = lat != null && lng != null ? staticMapUrl({ lat, lng, zoom: 14, width: 640, height: 640 }) : null
   const directionsUrl =
     lat != null && lng != null
       ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
@@ -308,7 +305,7 @@ export default function ExperienceDetail({
             <ul className="sh-xd-facts">
               {owner?.name && (
                 <li>
-                  <HostAvatar name={owner.name} src={owner.avatarUrl} size={44} />
+                  <HostAvatar name={owner.name} src={owner.avatarUrl} size={40} />
                   <div>
                     <b>{t('detail.host', { name: owner.name })}</b>
                     <p>{since}</p>
@@ -431,30 +428,18 @@ export default function ExperienceDetail({
                 <h2 className="sh-xd-h2" id="xp-route">
                   {t('detail.meet')}
                 </h2>
-                <p className="sh-xd-place">
-                  <b>{placeName}</b>
-                  {placeRest.length > 0 && <span>{placeRest.join(', ')}</span>}
-                </p>
-                <div className="sh-xp-map">
-                  {mapUrl ? (
-                    <picture>
-                      {mapSquareUrl && <source media="(max-width: 860px)" srcSet={mapSquareUrl} />}
-                      {/* Google statik harita — next/image optimizasyonu gerekmiyor. */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={mapUrl} alt={t('detail.map', { title: exp.title })} loading="lazy" />
-                    </picture>
-                  ) : (
-                    <div className="sh-xp-map-fallback">
-                      <MapPin size={28} aria-hidden="true" />
-                      <span>{exp.meetingPoint}</span>
-                    </div>
-                  )}
+                <div className="sh-lm-head">
+                  <p>
+                    <b>{placeName}</b>
+                    {placeRest.length > 0 && <span>{placeRest.join(', ')}</span>}
+                  </p>
                   {directionsUrl && (
-                    <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="sh-btn sh-btn--white sh-xp-map-btn">
-                      {t('detail.directions')} <Navigation size={16} fill="currentColor" aria-hidden="true" />
+                    <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
+                      {t('detail.directions')}
                     </a>
                   )}
                 </div>
+                {lat != null && lng != null && <LocationMap lat={lat} lng={lng} label={placeName} zoom={14} title={t('detail.map', { title: exp.title })} />}
                 <dl className="sh-xd-route">
                   {route.map(({ key, title, text }) => (
                     <div key={key}>

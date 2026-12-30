@@ -23,15 +23,16 @@ export async function generateMetadata({ params }: LocaleProps): Promise<Metadat
 }
 
 /**
- * /cashback (12-30'da sadeleşti, sahibin isteği): her bölümde tek fikir, hepsi ortalı. Tek 3D görselli açılış, üç
- * adım, hesaplayıcı, 3D görselli dört koşul (Features), davet sayfasındaki çizgili sorular (GiftFaq). Görseller
- * kendi modellerimiz (public/pages/3d). Kurallar ahoy-cashback.css'te (sh-cbp-).
+ * /cashback (12-30'da sadeleşti, sahibin isteği): her bölümde tek fikir, rakam ve renkli kutu yok. Tek 3D görselli açılış;
+ * adımlar ve hesaplayıcı solda başlık, sağda içerik (Airbnb'nin ev sahibi sayfasındaki düzen); 3D görselli dört
+ * koşul (Features); davet sayfasındaki çizgili sorular (GiftFaq). Görseller kendi modellerimiz (public/pages/3d).
+ * Kurallar ahoy-cashback.css'te (sh-cbp-).
  */
 
-const steps = (t: Translate<'cashback'>) => [
-  { title: t('steps.chooseBoatExperience.title'), text: t('steps.chooseBoatExperience.text') },
-  { title: t('steps.pickBenefit.title'), text: t('steps.pickBenefit.text') },
-  { title: t('steps.useNextBooking.title'), text: t('steps.useNextBooking.text') },
+const steps = (t: Translate<'cashback'>): Feature[] => [
+  { art: 'neden-3d/yelkenli-motoryat', title: t('steps.chooseBoatExperience.title'), text: t('steps.chooseBoatExperience.text') },
+  { art: '3d/etiket-para', title: t('steps.pickBenefit.title'), text: t('steps.pickBenefit.text') },
+  { art: '3d/takvim-para', title: t('steps.useNextBooking.title'), text: t('steps.useNextBooking.text') },
 ]
 
 const terms = (t: Translate<'cashback'>): Feature[] => [
@@ -85,16 +86,18 @@ export default async function CashbackProgramPage({ params }: LocaleProps) {
       </section>
 
       <section className="sh-cbp-sect" id="nasil-isler" aria-labelledby="cb-how">
-        <div className="sh-container">
+        <div className="sh-container sh-cbp-split">
           <h2 className="sh-cbp-h2" id="cb-how">
-            {t('chooseBenefitThreeSteps')}
+            {t('howItWorks')}
           </h2>
           <ol className="sh-cbp-steps">
-            {steps(t).map((s, i) => (
+            {steps(t).map(s => (
               <li key={s.title}>
-                <span aria-hidden="true">{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+                <Image src={`/pages/${s.art}.webp`} alt="" width={480} height={480} sizes="132px" />
               </li>
             ))}
           </ol>
@@ -102,11 +105,13 @@ export default async function CashbackProgramPage({ params }: LocaleProps) {
       </section>
 
       <section className="sh-cbp-sect sh-cbp-sect--calc" id="hesapla" aria-labelledby="cb-calc">
-        <div className="sh-container">
-          <h2 className="sh-cbp-h2" id="cb-calc">
-            {t('whichOneSuits')}
-          </h2>
-          <p className="sh-cbp-sub">{t('moveBookingAmountSee')}</p>
+        <div className="sh-container sh-cbp-split">
+          <div>
+            <h2 className="sh-cbp-h2" id="cb-calc">
+              {t('whichOneSuits')}
+            </h2>
+            <p className="sh-cbp-sub">{t('moveBookingAmountSee')}</p>
+          </div>
           <PageMessages locale={locale} names={['cashback']}>
             <CashbackCalculator />
           </PageMessages>

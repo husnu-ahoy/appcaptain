@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Konum haritası (sh-lm-*, ilan ve deneyim sayfaları) ve "Konumun" araması (sh-near*).
+   Turkuaz: --lm-turquoise.
+   ========================================================================== */
+.sh-lm, .sh-near, .sh-near-note { --lm-turquoise: #0FA3B8; }
+
+/* ---------- harita ---------- */
+.sh-lm { position: relative; height: 440px; border-radius: 24px; background: #EEF1E6; }
+.sh-lm-box { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #EEF1E6; isolation: isolate; }
+.sh-lm-box.is-full { position: fixed; z-index: 400; border-radius: 0; }
+.sh-lm-map { width: 100%; height: 100%; }
+.sh-lm-plain { display: grid; place-items: center; height: 100%; }
+
+.sh-lm-at { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.sh-lm-at .sh-lm-pin { position: absolute; bottom: 0; left: 0; transform: translateX(-50%); }
+.sh-lm-pin { display: grid; justify-items: center; color: var(--lm-turquoise); font-family: var(--sh-sans); }
+.sh-lm-pin svg { filter: drop-shadow(0 3px 6px rgba(16, 24, 40, 0.22)); }
+.sh-lm-pin b { width: max-content; max-width: 220px; margin-top: 4px; font-size: 14px; line-height: 18px; font-weight: 700; text-align: center; color: var(--sh-ink); text-shadow: 0 0 2px #fff, 0 0 3px #fff, 1px 1px 2px #fff, -1px -1px 2px #fff, 1px -1px 2px #fff, -1px 1px 2px #fff; }
+/* uç tam noktada dursun: ad işaretin altına, noktanın aşağısına taşar */
+.sh-lm-at .sh-lm-pin b { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); }
+
+.sh-lm-btn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: #fff; color: var(--sh-ink); cursor: pointer; }
+.sh-lm-btn:hover { background: #F6F6F6; }
+.sh-lm-btn:focus-visible { outline: 2px solid var(--sh-ink); outline-offset: -3px; }
+.sh-lm-full { position: absolute; top: 20px; right: 20px; border-radius: 50%; box-shadow: 0 2px 10px rgba(16, 24, 40, 0.16); }
+.sh-lm-zoom { position: absolute; top: 72px; right: 20px; overflow: hidden; border-radius: 20px; box-shadow: 0 2px 10px rgba(16, 24, 40, 0.16); }
+.sh-lm-zoom .sh-lm-btn + .sh-lm-btn { border-top: 1px solid #EBEBEB; }
+.sh-lm-full:focus-visible, .sh-lm-zoom .sh-lm-btn:first-child:focus-visible, .sh-lm-zoom .sh-lm-btn:last-child:focus-visible { border-radius: 20px; }
+
+/* haritanın üstü: yerin adı, adres, sağda yol tarifi */
+.sh-lm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 20px; font-family: var(--sh-sans); }
+.sh-lm-head p { min-width: 0; font-size: 14.5px; line-height: 21px; color: #6A6A6A; overflow-wrap: anywhere; }
+.sh-lm-head b { display: block; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--sh-ink); }
+.sh-lm-head span { display: block; }
+.sh-lm-head a { flex-shrink: 0; font-size: 14px; line-height: 21px; font-weight: 600; color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- "Konumun" ---------- */
+.sh-near .sh-nsb-sug-ico, .sh-ps-list .sh-near .sh-nsb-sug-ico { border: 0; background: #E3F5F8; color: var(--lm-turquoise); }
+.sh-near .is-problem { color: #B4321F; }
+.sh-near > span:last-child { min-width: 0; }
+.sh-hb-place-list .sh-pop-item.sh-near > span:last-child { display: block; }
+.sh-hb-place-list .sh-pop-item.sh-near > span > span { white-space: normal; }
+.sh-hb-place-list .sh-near > .sh-nsb-sug-ico { display: grid; place-items: center; width: 40px; height: 40px; }
+.sh-hb-place-input + .sh-hb-place-list { margin-top: 10px; }
+/* ana sayfa araması: öneriler sola dayalı, konum satırı ince çizgiyle ayrılır */
+.sh-pop-list > .sh-near, .sh-hb-place-list > .sh-near { margin-bottom: 4px; }
+.sh-mk-near { margin: 0 -10px 4px; }
+
+.sh-near-note { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 16px; border: 1px solid #E4E4E4; border-radius: 16px; font-family: var(--sh-sans); }
+.sh-near-note > svg { flex-shrink: 0; color: var(--lm-turquoise); }
+.sh-near-note p { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--sh-ink); }
+.sh-near-note button { flex-shrink: 0; height: 36px; padding: 0 16px; border: 1px solid var(--sh-ink); border-radius: 999px; background: #fff; font: 600 13.5px var(--sh-sans); color: var(--sh-ink); cursor: pointer; }
+.sh-near-note button:hover { background: #F6F6F6; }
+.sh-near-note button:disabled { opacity: 0.6; cursor: default; }
+
+@media (max-width: 860px) {
+  .sh-lm { height: 340px; border-radius: 20px; }
+  .sh-lm-full { top: 14px; right: 14px; }
+  .sh-lm-zoom { top: 64px; right: 14px; }
+  .sh-lm-head { gap: 16px; margin-bottom: 16px; }
+}
+@media (max-width: 480px) {
+  .sh-near-note { flex-wrap: wrap; }
+  .sh-near-note button { margin-left: 30px; }
+}

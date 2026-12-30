@@ -41,6 +41,8 @@ export interface PublicExperienceListItemDTO extends ExperienceListItemDTO {
   secondaryCategories?: ExperienceCategory[];
   productType?: ExperienceProductType | null;
   meetingPoint?: string;
+  meetingPointLat?: number | null;
+  meetingPointLng?: number | null;
   languages?: string[];
   minAge?: number | null;
   pickupOffered?: boolean;

@@ -56,7 +56,29 @@
     "searchBoats": "Search boats",
     "searchExperiences": "Search experiences",
     "search": "Search",
-    "suggested": "Suggested places"
+    "suggested": "Suggested places",
+    "near": {
+      "title": "Your location",
+      "value": "Near me",
+      "boats": "Find boats near you",
+      "experiences": "Find experiences near you",
+      "asking": "Getting your location…",
+      "denied": "Location access is off. You can turn it on in your browser’s site settings, or type a place.",
+      "failed": "We couldn’t get your location right now. You can try again or type a place.",
+      "share": "Share my location",
+      "shareBoats": "Share your location to see boats near you.",
+      "shareExperiences": "Share your location to see experiences near you.",
+      "farBoats": "There are no boats near you yet. The nearest is {km} km away.",
+      "farExperiences": "There are no experiences near you yet. The nearest is {km} km away.",
+      "sort": "Nearest",
+      "away": "{km} km away"
+    },
+    "map": {
+      "expand": "Expand the map",
+      "close": "Close the large map",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
+    }
   },
   "footer": {
     "navLabel": "Footer menu",
@@ -1194,9 +1216,19 @@
     "emptyDates": "The boats you searched for are taken on these dates. See the closest times they are free below.",
     "otherTimes": "Available at another time",
     "otherTimesText": "These boats are taken on your dates; each shows the closest time it is free.",
-    "nearby": "Boats nearby",
-    "nearbyFree": "Nearby and available on your dates",
-    "nearbyText": "Boats departing from around the place you searched.",
+    "around": {
+      "found": "<b>{line}</b> found in {place} and nearby locations.",
+      "foundHere": "<b>{line}</b> found in {place}.",
+      "none": "No matching listings in {place} or nearby locations.",
+      "nearest": "Nearest listings",
+      "listings": "{count, plural, one {# listing} other {# listings}}",
+      "both": "{listings} and {samples}",
+      "other": "other {place}",
+      "next": "That’s all for {from}. Now showing <b>{place}</b> listings that match your search.",
+      "then": "Next, <b>{place}</b> listings that match your search.",
+      "instead": "No listings in {from} match your search. Showing <b>{place}</b> listings nearby.",
+      "far": "No listings in or near {from} match your search. Showing the closest ones, in <b>{place}</b>."
+    },
     "showMore": "{count, plural, one {Show # more boat} other {Show # more boats}}"
   },
   "listing": {
@@ -2508,7 +2540,8 @@
     },
     "card": {
       "from": "From",
-      "ask": "Contact us for the price"
+      "ask": "Contact us for the price",
+      "line": "From <b>{price}</b> {unit}"
     },
     "guarantee": {
       "word": "safe",
@@ -2725,15 +2758,15 @@
     "steps": {
       "chooseBoatExperience": {
         "title": "Choose your boat or experience",
-        "text": "Book through AhoyBoat. Both boat rentals and experiences are included."
+        "text": "Book through AhoyBoat. Boat rentals and experiences are both included."
       },
       "pickBenefit": {
         "title": "Pick your benefit",
-        "text": "Choose the instant 4% discount if you want to pay less today, or 10% cashback if you want to save it for next time."
+        "text": "Pay 4% less today, or save 10% cashback for next time."
       },
       "useNextBooking": {
         "title": "Use it on your next booking",
-        "text": "If you chose cashback, the amount is added to your balance once your payment is completed and the cancellation period has passed."
+        "text": "Cashback is added to your balance once your payment is completed and the cancellation period has passed."
       }
     },
     "terms": {
@@ -2779,15 +2812,14 @@
     "howMuchWouldI": "How much would I get?",
     "cashbackDetails": "Cashback details",
     "whichOneSuits": "Which one suits you?",
-    "moveBookingAmountSee": "Move the booking amount and see what each option gives you, side by side.",
-    "chooseBenefitThreeSteps": "Choose your benefit in three steps",
+    "moveBookingAmountSee": "Move the amount and compare the two options.",
+    "howItWorks": "How it works",
     "bookingAmount": "Booking amount",
-    "today": "Today",
-    "n4DiscountTakenStraight": "4% discount, taken straight off the amount you pay.",
-    "n": "or",
-    "nextBooking": "On your next booking",
-    "n10CashbackUseNext": "10% cashback, to use on your next eligible booking.",
-    "thisSampleCalculationExact": "This is a sample calculation. The exact rates and terms are shown when you book and in your account agreement.",
+    "instantDiscount": "Instant 4% discount",
+    "n4DiscountTakenStraight": "Taken straight off the amount you pay.",
+    "cashback10": "10% cashback",
+    "n10CashbackUseNext": "Use it on your next eligible booking.",
+    "thisSampleCalculationExact": "Sample calculation. The exact rates and terms are shown when you book and in your account agreement.",
     "doHaveQuestion": "Do you have a question?"
   },
   "invite": {

@@ -10,8 +10,10 @@ import { foldText } from '@/i18n/text'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowRight, CalendarDays, Headset, Lock, MapPin, Search, ShieldCheck, X } from 'lucide-react'
 import { cmsImageUrl, HOME_IMAGE_FILES, isCmsImageUrl, type HomeImageKey } from '@ahoy/shared'
+import { NearMeRow } from '@/components/search/NearMe'
 import RangeCalendar from '@/components/sh/RangeCalendar'
 import { toISODate } from '@/lib/boatFormat'
+import { NEAR_PARAM } from '@/lib/myLocation'
 import { HERO, HERO_C, HERO_SUGGESTIONS, HERO_TABS, PROMOS, type HeroTab } from './content'
 import DealBanner from './DealBanner'
 import { HomeImage, useHomeImage, type HomeImageData } from './HomeImages'
@@ -169,6 +171,10 @@ export default function HomeHero({
 
   const places = HERO_SUGGESTIONS.map(s => ({ city: s.city, label: t(`places.${s.key}.name`), sub: t(`places.${s.key}.sub`) }))
 
+  /** "Konumun" seçildi: yer adı yerine misafirin konumuna göre aranır. */
+  const nearLabel = useTranslations('nav.near')('value')
+  const isNear = location === nearLabel
+
   const submit = () => {
     const qs = new URLSearchParams()
     // Türkçe dışında yer adı ilanlardaki yazılışıyla aranır ("Istanbul" → "İstanbul").
@@ -176,8 +182,9 @@ export default function HomeHero({
     const known = locale === 'tr' ? undefined : places.find(p => foldText(p.label, locale) === foldText(typed, locale))
     const place = known?.city ?? typed
     // A boat search for a published destination goes to its page; experiences keep the place filter.
-    const destination = tab !== 'experience' ? destinationByName(destinations, place) : undefined
-    if (place && !destination) qs.set('city', place)
+    const destination = tab !== 'experience' && !isNear ? destinationByName(destinations, place) : undefined
+    if (isNear) qs.set(NEAR_PARAM, '1')
+    else if (place && !destination) qs.set('city', place)
     let path = destination ? `/tekne-kiralama/${destination.slug}` : '/tekne-kiralama'
     if (tab === 'rental') {
       if (day) qs.set('start', toISODate(day))
@@ -190,7 +197,7 @@ export default function HomeHero({
     router.push(query ? `${path}?${query}` : path)
   }
 
-  const suggestions = places.filter(s => !location || foldText(s.label, locale).includes(foldText(location, locale)))
+  const suggestions = places.filter(s => !location || isNear || foldText(s.label, locale).includes(foldText(location, locale)))
 
   /** Telefonda yer seçimi: pencerede arama kutusu ve öneriler. */
   const placeBody = (close: () => void): ReactNode => (
@@ -218,7 +225,18 @@ export default function HomeHero({
           </button>
         )}
       </label>
-      <p className="sh-hb-place-title">{location ? t('matching') : t('popular')}</p>
+      {(!location || isNear) && (
+        <div className="sh-hb-place-list">
+          <NearMeRow
+            mode={tab}
+            onLocated={() => {
+              setLocation(nearLabel)
+              close()
+            }}
+          />
+        </div>
+      )}
+      <p className="sh-hb-place-title">{location && !isNear ? t('matching') : t('popular')}</p>
       <div className="sh-hb-place-list">
         {suggestions.length === 0 && <p className="sh-hb-note">{t('noSuggestion')}</p>}
         {suggestions.map(s => (
@@ -312,8 +330,9 @@ export default function HomeHero({
               className="sh-hb-value"
               value={location}
               onChange={e => setLocation(e.target.value)}
-              onFocus={() => {
+              onFocus={e => {
                 if (returningFocus.current) return
+                if (isNear) e.currentTarget.select()
                 if (mobile) {
                   sheetOpener.current = placeRef.current
                   placeRef.current?.blur()
@@ -332,6 +351,15 @@ export default function HomeHero({
           </span>
           {!mobile && field === 'location' && suggestions.length > 0 && (
             <div className="sh-pop sh-pop-list" onClick={e => e.stopPropagation()}>
+              {(!location || isNear) && (
+                <NearMeRow
+                  mode={tab}
+                  onLocated={() => {
+                    setLocation(nearLabel)
+                    setField('day')
+                  }}
+                />
+              )}
               {suggestions.map(s => (
                 <button
                   key={s.label}
@@ -434,7 +462,7 @@ export default function HomeHero({
         {search}
 
         <div
-          className={`sh-hc-places${!mobile && field === 'location' && suggestions.length > 0 ? ' is-dim' : ''}`}
+          className={`sh-hc-places${!mobile && field && (field !== 'location' || suggestions.length > 0) ? ' is-dim' : ''}`}
           role="group"
           aria-label={t('routes')}
         >

@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from '@/i18n/Link'
 import { useRouter } from '@/i18n/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ArrowDownWideNarrow,
@@ -31,7 +31,9 @@ import {
 } from 'lucide-react'
 import { spreadCaptains, type RentalSearch } from '@ahoy/shared'
 import { fetchBoatsInArea, fetchTakenBoats, type PublicBoatSummary } from '@/lib/api'
-import { alternativeText, centerOf, nearbyBoats, nearbyText, searchQuery } from '@/lib/alternatives'
+import { NearMeNote, NearMeRow } from '@/components/search/NearMe'
+import { NEAR_ENOUGH_KM, NEAR_PARAM, useNearMe } from '@/lib/myLocation'
+import { alternativeText, boatsAround, boxOf, byPlace, distanceKm, isOneCity, kmText, nearbyText, nearestPlaces, searchQuery, type NearbyBoat } from '@/lib/alternatives'
 import { useGoogleMapsAuthFailed } from '@ahoy/ui/places'
 import MapErrorBoundary from '@/components/map/MapErrorBoundary'
 import MapsProvider, { hasGoogleMaps } from '@/components/map/MapsProvider'
@@ -42,6 +44,7 @@ import { INTL_LOCALE } from '@/i18n/config'
 import { placeName } from '@/i18n/text'
 import { boatTypeLabel, formatDayMonth, formatMoney, listingModelLabel, lowestPrice, toISODate } from '@/lib/boatFormat'
 import { IconPaw, IconSnowflake } from '@tabler/icons-react'
+import { MeetingPin } from '@/components/icons/ahoyIcons'
 import { AMENITY_ICONS, DEFAULT_AMENITY_ICON } from '@/components/listing/featureIcons'
 import { BOAT_TYPE_PHOTO, CORE_BOAT_TYPES, DEFAULT_BOAT_PHOTO } from './BoatTypeArt'
 import { parseDate } from '@/lib/bookingPrice'
@@ -61,7 +64,7 @@ const BoatMap = dynamic(() => import('@/components/map/BoatMap'), {
 
 const NO_BOATS: PublicBoatSummary[] = []
 
-type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'newest' | 'capacity'
+type Sort = 'recommended' | 'distance' | 'price-asc' | 'price-desc' | 'newest' | 'capacity'
 /** Sıralamalar; adları dil dosyasında (rental.sorts). */
 const SORTS: Sort[] = ['recommended', 'price-asc', 'price-desc', 'capacity', 'newest']
 
@@ -132,6 +135,8 @@ interface Props {
   /** A searched place or map area from the URL (?place=&bbox=), with its boats from the server. */
   initialArea?: GeoArea | null
   initialAreaBoats?: PublicBoatSummary[] | null
+  /** ?yakin=1: the "Konumun" search, nearest first. */
+  initialNear?: boolean
   destination?: DestinationView | null
   /** Rendered under the results: the destination's texts and links. */
   extra?: ReactNode
@@ -173,11 +178,11 @@ function readDates(start?: string, end?: string): TripDates {
 interface Suggestion {
   boat: PublicBoatSummary
   query?: string
-  mark: { kind: 'time' | 'place'; text: string }
+  mark: { kind: 'time'; text: string }
 }
 const SUGGESTION_PREVIEW = 6
 
-/** Sonuçların altındaki işaretli öneriler: başka zamanda boş ya da yakında olan tekneler. */
+/** Sonuçların altındaki işaretli öneriler: başka zamanda boş olan tekneler. */
 function Suggestions({ title, text, items }: { title: string; text: string; items: Suggestion[] }) {
   const t = useTranslations('rental')
   const [all, setAll] = useState(false)
@@ -188,7 +193,7 @@ function Suggestions({ title, text, items }: { title: string; text: string; item
       <p>{text}</p>
       <div className="sh-bgrid sh-bgrid--rl">
         {(all ? items : items.slice(0, SUGGESTION_PREVIEW)).map(({ boat, query, mark }) => (
-          <BoatListCard key={boat.id} boat={boat} query={query} mark={mark} surface={mark.kind === 'place' ? 'nearby' : 'list'} />
+          <BoatListCard key={boat.id} boat={boat} query={query} mark={mark} />
         ))}
       </div>
       {items.length > SUGGESTION_PREVIEW && !all && (
@@ -197,6 +202,18 @@ function Suggestions({ title, text, items }: { title: string; text: string; item
         </button>
       )}
     </section>
+  )
+}
+
+/** Listede bir yerin ilanları bitip yakındaki bir yerinkiler başlarken araya giren kutu. */
+function PlaceTurn({ place, away, children }: { place: string; away: string | null; children: ReactNode }) {
+  return (
+    <div className="sh-turn">
+      <MeetingPin className="sh-turn-ico" size={34} strokeWidth={1.5} aria-hidden="true" />
+      <h3>{place}</h3>
+      <p>{children}</p>
+      {away && <small>{away}</small>}
+    </div>
   )
 }
 
@@ -210,6 +227,7 @@ export default function RentalClient({
   initialTimes = null,
   initialArea = null,
   initialAreaBoats = null,
+  initialNear = false,
   destination = null,
   extra = null,
   preset,
@@ -335,7 +353,13 @@ export default function RentalClient({
       .finally(() => !controller.signal.aborted && setChecking(false))
     return () => controller.abort()
   }, [dateQuery])
-  const [sort, setSort] = useState<Sort>('recommended')
+  const near = useNearMe(initialNear)
+  const nearT = useTranslations('nav.near')
+  const [sort, setSort] = useState<Sort>(initialNear ? 'distance' : 'recommended')
+  useEffect(() => setSort(cur => (near.on ? 'distance' : cur === 'distance' ? 'recommended' : cur)), [near.on])
+  const sortName = (s: Sort) => (s === 'distance' ? nearT('sort') : t(`sorts.${s}`))
+  /** Misafirin konumuna uzaklık (km); konumu ya da kalkış noktası bilinmiyorsa null. */
+  const kmOf = useCallback((b: PublicBoatSummary) => (near.point && b.location ? distanceKm(near.point, b.location) : null), [near.point])
   const [drawer, setDrawer] = useState(false)
   /** Pazaryeri başlığındaki seçim pencereleri (ana liste, tekne tipi ve konum sayfaları). */
   const [pick, setPick] = useState<'place' | 'date' | 'type' | null>(null)
@@ -368,6 +392,7 @@ export default function RentalClient({
       if (area.detail) qs.set('placeDetail', area.detail)
       qs.set('bbox', formatBBox(area.bbox))
     }
+    if (near.on) qs.set(NEAR_PARAM, '1')
     if (f.city && f.city !== presetCity) qs.set('city', f.city)
     if (f.types.length && f.types.join(',') !== presetTypes) qs.set('type', f.types.join(','))
     if (f.models.length) qs.set('model', f.models.join(','))
@@ -379,7 +404,7 @@ export default function RentalClient({
     }
     const next = `${window.location.pathname}${qs.toString() ? `?${qs}` : ''}`
     window.history.replaceState(null, '', next)
-  }, [area, destination, f.city, f.types, f.models, dates, times, presetCity, presetTypes])
+  }, [area, destination, near.on, f.city, f.types, f.models, dates, times, presetCity, presetTypes])
 
   useEffect(() => {
     document.body.style.overflow = drawer ? 'hidden' : ''
@@ -388,6 +413,23 @@ export default function RentalClient({
     }
   }, [drawer])
 
+  // Haritada elle seçilen alan bir yer değildir: çevresi yalnız içinde ilan yoksa gösterilir.
+  const isMapArea = !!area && area.label === t('mapArea')
+  const searched = area ? area.label : f.city
+  /** Aranan yerin çevresindeki ve (orada hiç yoksa gösterilecek) daha uzaktaki tekneler; filtrelerden önce. */
+  const around = useMemo(() => {
+    if (!searched || (area && !areaBoats)) return { near: [], far: [] }
+    const own = area ? (areaBoats ?? NO_BOATS) : boats.filter(b => placeMatches(b, searched))
+    const ownIds = new Set(own.map(b => b.id))
+    return boatsAround(boats.filter(b => !ownIds.has(b.id)), area ? area.bbox : boxOf(own), searched)
+  }, [searched, area, areaBoats, boats])
+  /** Tekne tipi ve imkan sayıları listede görünebilecek bütün tekneleri sayar. */
+  const pool = useMemo(() => {
+    if (!area || isMapArea) return source
+    const more = source.length + around.near.length > 0 ? around.near : nearestPlaces(around.far).flatMap(g => g.boats)
+    return [...source, ...more.map(n => n.boat)]
+  }, [area, isMapArea, source, around])
+
   const cities = useMemo(() => cityCounts(source), [source])
   const allCities = useMemo(() => cityCounts(boats), [boats])
 
@@ -395,7 +437,7 @@ export default function RentalClient({
     const m = new Map<string, { label: string; count: number }>()
     // Katalogdaki tipler her zaman (örnek tasarımdaki gibi kart ızgarası); ilanı olmayan 0 tekneyle.
     for (const k of CORE_BOAT_TYPES) m.set(k, { label: boatTypeLabel({ key: k, label: k }, boatT) ?? k, count: 0 })
-    for (const b of source) {
+    for (const b of pool) {
       if (!b.boatType) continue
       const cur = m.get(b.boatType.key)
       m.set(b.boatType.key, { label: boatTypeLabel(b.boatType, boatT) ?? b.boatType.label, count: (cur?.count ?? 0) + 1 })
@@ -403,18 +445,18 @@ export default function RentalClient({
     // URL'den gelen ama henüz ilanı olmayan tip de listede görünür (0 tekne).
     for (const k of f.types) if (!m.has(k)) m.set(k, { label: boatTypeLabel({ key: k, label: k }, boatT) ?? k, count: 0 })
     return [...m.entries()]
-  }, [source, f.types, boatT])
+  }, [pool, f.types, boatT])
 
   // İmkanlar: bu teknelerde gerçekten olanlar, en yaygından aza; seçili olup listede kalmayan da görünür.
   const amenityOptions = useMemo(() => {
     const m = new Map<string, { label: string; count: number }>()
-    for (const b of source)
+    for (const b of pool)
       for (const a of b.amenities ?? []) m.set(a.key, { label: amenityLabel(a.key, a.label), count: (m.get(a.key)?.count ?? 0) + 1 })
     for (const k of f.amenities) if (!m.has(k)) m.set(k, { label: amenityLabel(k, k), count: 0 })
     return [...m.entries()].sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label, locale))
-  }, [source, f.amenities, amenityLabel, locale])
-  const hasPower = source.some(b => b.enginePowerHp != null)
-  const hasLength = source.some(b => b.length != null)
+  }, [pool, f.amenities, amenityLabel, locale])
+  const hasPower = pool.some(b => b.enginePowerHp != null)
+  const hasLength = pool.some(b => b.length != null)
 
   /** Yer ve tarih dışındaki bütün filtreler. */
   const passes = useCallback(
@@ -437,27 +479,33 @@ export default function RentalClient({
     [f, bounds],
   )
 
+  /** Seçili sıralama; "Önerilen" gelen sırayı korur. */
+  const sorted = useCallback((list: PublicBoatSummary[]): PublicBoatSummary[] => {
+    const price = (b: PublicBoatSummary) => lowestPrice(b.pricing)?.price ?? Number.POSITIVE_INFINITY
+    switch (sort) {
+      case 'distance':
+        return near.point ? [...list].sort((a, b) => (kmOf(a) ?? 1e9) - (kmOf(b) ?? 1e9)) : list
+      case 'price-asc':
+        return [...list].sort((a, b) => price(a) - price(b))
+      case 'price-desc':
+        return [...list].sort((a, b) => (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)))
+      case 'capacity':
+        return [...list].sort((a, b) => (b.capacity ?? 0) - (a.capacity ?? 0))
+      case 'newest':
+        return [...list].sort((a, b) => (b.productionYear ?? 0) - (a.productionYear ?? 0))
+      default:
+        return list
+    }
+  }, [sort, near.point, kmOf])
+
   const matching = useMemo(() => {
     // İl araması ("İstanbul", "Muğla") o ildeki ilçe/beldeleri de kapsar (lib/places).
     const list = source.filter(b => (!f.city || placeMatches(b, f.city)) && passes(b))
-    const price = (b: PublicBoatSummary) => lowestPrice(b.pricing)?.price ?? Number.POSITIVE_INFINITY
-    const sorted = (() => {
-      switch (sort) {
-        case 'price-asc':
-          return [...list].sort((a, b) => price(a) - price(b))
-        case 'price-desc':
-          return [...list].sort((a, b) => (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)))
-        case 'capacity':
-          return [...list].sort((a, b) => (b.capacity ?? 0) - (a.capacity ?? 0))
-        case 'newest':
-          return [...list].sort((a, b) => (b.productionYear ?? 0) - (a.productionYear ?? 0))
-        default:
-          return list
-      }
-    })()
     // Örnek ilanlar her sıralamada gerçek teknelerin arkasında kalır.
-    return [...sorted].sort((a, b) => Number(!!a.isSample) - Number(!!b.isSample))
-  }, [source, f.city, passes, sort])
+    // "En yakın" sıralamada uzaktaki tekneler yakındaki örneklerin de arkasına geçer.
+    const far = (b: PublicBoatSummary) => sort === 'distance' && !!near.point && (kmOf(b) ?? Infinity) > NEAR_ENOUGH_KM
+    return [...sorted(list)].sort((a, b) => Number(far(a)) - Number(far(b)) || Number(!!a.isSample) - Number(!!b.isSample))
+  }, [source, f.city, passes, sorted, sort, near.point, kmOf])
 
   const filtered = useMemo(() => {
     const free = taken ? matching.filter(b => !taken.boats.has(b.id)) : matching
@@ -466,6 +514,8 @@ export default function RentalClient({
     const real = free.filter(b => !b.isSample)
     return [...spreadCaptains(real, b => b.captainGroup), ...free.slice(real.length)]
   }, [matching, taken, sort])
+  const nearestKm = near.point ? Math.min(...filtered.map(b => kmOf(b) ?? Infinity)) : Infinity
+  const farKm = Number.isFinite(nearestKm) && nearestKm > NEAR_ENOUGH_KM ? kmText(nearestKm, locale) : null
   /** Aramaya uyan ama o tarihte dolu tekneler, boş oldukları en yakın zamanla. */
   const otherTimes = useMemo(
     () =>
@@ -477,27 +527,40 @@ export default function RentalClient({
         : [],
     [matching, taken],
   )
-  /** Aranan yerde sonuç yoksa: çevresinde, aynı tarihte boş olan ve diğer filtrelere uyan tekneler. */
-  const nearby = useMemo(() => {
-    if (filtered.length > 0 || (!area && !f.city)) return []
-    const center = area
-      ? { lat: (area.bbox[1] + area.bbox[3]) / 2, lng: (area.bbox[0] + area.bbox[2]) / 2 }
-      : centerOf(boats.filter(b => placeMatches(b, f.city)))
-    const here = new Set(matching.map(b => b.id))
-    return nearbyBoats(boats.filter(b => !here.has(b.id) && !taken?.boats.has(b.id) && passes(b)), center, area?.label ?? f.city)
-  }, [filtered, matching, taken, boats, area, f.city, passes])
+  /** Aranan yerin ilanlarından sonra gelen yakın yerler: aynı tarihte boş olan ve diğer filtrelere uyan tekneler. */
+  const reached = useMemo(() => {
+    const none = { groups: [], isFar: false }
+    if (isMapArea && filtered.length > 0) return none
+    const fits = ({ boat }: { boat: PublicBoatSummary }) => !taken?.boats.has(boat.id) && passes(boat)
+    const near = byPlace(around.near.filter(fits))
+    // Orada da yakınında da ilan yoksa liste boş kalmasın: en yakın yerler, uzaklığıyla.
+    const isFar = near.length === 0 && filtered.length === 0
+    const groups = (isFar ? nearestPlaces(around.far.filter(fits)) : near).map(g => {
+      const rank = new Map(sorted(g.boats.map(n => n.boat)).map((b, i) => [b.id, i]))
+      return { ...g, boats: [...g.boats].sort((a, b) => Number(!!a.boat.isSample) - Number(!!b.boat.isSample) || rank.get(a.boat.id)! - rank.get(b.boat.id)!) }
+    })
+    return { groups, isFar }
+  }, [isMapArea, filtered, taken, passes, around, sorted])
+  /** Kartın üstündeki uzaklık; İstanbul'da iskelenin adıyla (öbür yerlerin adı kutuda ve kartta zaten yazıyor). */
+  const markOf = (n: NearbyBoat, place: string) => {
+    const pier = isOneCity(place) ? n.boat.marina : null
+    return n.km === null && !pier ? undefined : ({ kind: 'place', text: nearbyText(n, boatT, locale, pier) } as const)
+  }
+  const nearby = useMemo(() => reached.groups.flatMap(g => g.boats.map(n => n.boat)), [reached])
+  const shown = useMemo(() => [...filtered, ...nearby], [filtered, nearby])
 
   // Örnek ilanlar "tekne" diye sayılmaz; ayrıca belirtilir.
-  const sampleCount = filtered.filter(b => b.isSample).length
-  const realCount = filtered.length - sampleCount
+  const sampleCount = shown.filter(b => b.isSample).length
+  const realCount = shown.length - sampleCount
   const samplesText = sampleCount > 0 ? t('samples', { count: sampleCount }) : null
   const countText = (key: 'boats' | 'available') =>
-    realCount > 0 ? [key === 'boats' ? boatT('boats', { count: realCount }) : t('available', { count: realCount }), samplesText].filter(Boolean).join(' · ') : (samplesText ?? t('none'))
+    reached.isFar && nearby.length > 0 ? t('around.nearest') : realCount > 0 ? [key === 'boats' ? boatT('boats', { count: realCount }) : t('available', { count: realCount }), samplesText].filter(Boolean).join(' · ') : (samplesText ?? t('none'))
 
   const money = (n: number) => formatMoney(n, bounds.currency, locale)
   const day = (d: Date) => formatDayMonth(d, locale)
 
   const chips = [
+    near.on && { key: 'near', label: nearT('value'), clear: near.turnOff },
     !destination && area && { key: 'area', label: area.detail ? `${area.label} (${area.detail})` : area.label, clear: () => setArea(null) },
     dates.start && {
       key: 'dates',
@@ -522,6 +585,7 @@ export default function RentalClient({
   const reset = () => {
     setF(blank)
     setDates({ start: null, end: null })
+    near.turnOff()
     if (!destination) setArea(null)
   }
   // On a destination page the page is the area: another place is a new search.
@@ -534,6 +598,7 @@ export default function RentalClient({
       return
     }
     set('city', '') // the place search replaces the text location filter
+    near.turnOff()
     setArea(next)
   }
   /** Kendi yerlerimizden biri seçildi: o yerin tam sınırıyla açılan kendi sayfası var. */
@@ -561,7 +626,7 @@ export default function RentalClient({
   }
   const searchMapArea = (bbox: BBox) => pickArea({ label: t('mapArea'), bbox })
 
-  const priceList = source.map(b => lowestPrice(b.pricing)?.price).filter((n): n is number => typeof n === 'number')
+  const priceList = pool.map(b => lowestPrice(b.pricing)?.price).filter((n): n is number => typeof n === 'number')
 
   const panel = (
     <FilterPanel
@@ -585,7 +650,7 @@ export default function RentalClient({
   // Aynı adı taşıyan tipler (sailboat + sailing_yacht = Yelkenli) tek tip sayılır.
   const typeLabels = new Set(f.types.map(type => types.find(([k]) => k === type)?.[1].label ?? type))
   const typeName = typeLabels.size === 1 ? [...typeLabels][0]! : boatT('boat')
-  const placeLabel = area ? area.label : f.city || null
+  const placeLabel = area ? area.label : f.city || (near.on ? nearT('value') : null)
   const placeText = placeLabel && placeName(placeLabel, locale)
   // Konum sayfasında başlık yeri de söyler: "Bodrum Tekne Kiralama", "Bodrum Gulet Kiralama".
   const pageTitle = !destination || !placeText
@@ -613,7 +678,26 @@ export default function RentalClient({
     setPick(null)
     requestAnimationFrame(() => document.getElementById('rl-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
-  const countLine = searching || checking ? t('searching') : countText('boats')
+  const busy = searching || checking
+  const countLine = busy ? t('searching') : countText('boats')
+  /** "Çeşme ve yakın lokasyonlarda 103 ilan bulundu." */
+  const foundLine = () => {
+    if (busy) return countLine
+    const bold = (text: ReactNode) => <b>{text}</b>
+    if (!placeText || isMapArea || near.on) return filtered.length === 0 ? countLine : t.rich('availableLine', { line: countLine, b: bold })
+    if (shown.length === 0 || reached.isFar) return t('around.none', { place: placeText })
+    const listings = realCount > 0 ? t('around.listings', { count: realCount }) : null
+    const line = listings && samplesText ? t('around.both', { listings, samples: samplesText }) : (listings ?? samplesText ?? '')
+    return t.rich(nearby.length > 0 ? 'around.found' : 'around.foundHere', { place: placeText, line, b: bold })
+  }
+  /** Yakın yerin kutusundaki cümle: aranan yer bitti, orada hiç yok ya da sıradaki yer. */
+  const turnText = (place: string, index: number) => {
+    const name = placeName(place, locale)
+    const values = { from: placeText ?? '', place: isOneCity(place) ? t('around.other', { place: name }) : name, b: (text: ReactNode) => <b>{text}</b> }
+    if (index > 0) return t.rich('around.then', values)
+    if (filtered.length > 0) return t.rich('around.next', values)
+    return t.rich(reached.isFar ? 'around.far' : 'around.instead', values)
+  }
 
   const market = (
     <header className="sh-mk-head">
@@ -638,7 +722,7 @@ export default function RentalClient({
         </button>
       </h1>
       <p className="sh-mk-count" aria-live="polite">
-        {searching || checking || filtered.length === 0 ? countLine : t.rich('availableLine', { line: countLine, b: text => <b>{text}</b> })}
+        {foundLine()}
         {chips.length > 0 && (
           <button type="button" className="sh-mk-clear" onClick={reset}>
             {t('clearFilters')}
@@ -688,11 +772,27 @@ export default function RentalClient({
             />
           </div>
         )}
+        <div className="sh-mk-near">
+          <NearMeRow
+            mode="rental"
+            onLocated={() => {
+              // Konum ve tekne tipi sayfalarının adresi yerini söyler: yakınımda araması ana listede açılır.
+              if (destination || preset) {
+                router.push(withSearch(`/tekne-kiralama?${NEAR_PARAM}=1`))
+                return
+              }
+              set('city', '')
+              setArea(null)
+              near.turnOn()
+              toResults()
+            }}
+          />
+        </div>
         <p className="sh-mk-sheet-title">{t('boatPlaces')}</p>
         <div className="sh-mk-options">
           <button
             type="button"
-            className={`sh-mk-option${!f.city && !area ? ' is-on' : ''}`}
+            className={`sh-mk-option${!f.city && !area && !near.on ? ' is-on' : ''}`}
             onClick={() => {
               if (destination) {
                 router.push(withSearch('/tekne-kiralama'))
@@ -700,6 +800,7 @@ export default function RentalClient({
               }
               set('city', '')
               setArea(null)
+              near.turnOff()
               toResults()
             }}
           >
@@ -718,6 +819,7 @@ export default function RentalClient({
                   return
                 }
                 setArea(null)
+                near.turnOff()
                 set('city', c)
                 toResults()
               }}
@@ -754,7 +856,7 @@ export default function RentalClient({
             }}
           >
             <span>{t('allBoats')}</span>
-            <small>{source.length}</small>
+            <small>{pool.length}</small>
           </button>
           {types.map(([k, type]) => (
             <button
@@ -801,7 +903,7 @@ export default function RentalClient({
             <div className="sh-rl-bar">
               <div className="sh-rl-bar-text">
                 <h2 className="sh-rl-count" id="rl-count" aria-live="polite">
-                  {searching || checking ? t('searching') : countText('available')}
+                  {busy ? t('searching') : countText('available')}
                 </h2>
                 <p className="sh-rl-note">
                   {dates.start
@@ -829,11 +931,11 @@ export default function RentalClient({
                     aria-expanded={sortOpen}
                   >
                     <ArrowDownWideNarrow size={17} strokeWidth={2} aria-hidden="true" />
-                    {t(`sorts.${sort}`)}
+                    {sortName(sort)}
                   </button>
                   {sortOpen && (
                     <ul className="sh-pop sh-pop-list sh-sort-list" role="listbox">
-                      {SORTS.map(s => (
+                      {(near.on ? (['distance', ...SORTS] as Sort[]) : SORTS).map(s => (
                         <li key={s}>
                           <button
                             type="button"
@@ -845,7 +947,7 @@ export default function RentalClient({
                               setSortOpen(false)
                             }}
                           >
-                            <b>{t(`sorts.${s}`)}</b>
+                            <b>{sortName(s)}</b>
                             {sort === s && <Check size={16} aria-hidden="true" />}
                           </button>
                         </li>
@@ -875,13 +977,44 @@ export default function RentalClient({
               </p>
             )}
 
-            {filtered.length > 0 ? (
-              <div className={`sh-bgrid sh-bgrid--rl${searching || checking ? ' is-busy' : ''}`}>
-                {filtered.map(b => (
-                  <BoatListCard key={b.id} boat={b} query={dateQuery} onHover={mapVisible ? setActiveId : undefined} active={mapVisible && activeId === b.id} />
-                ))}
+            <NearMeNote mode="rental" needsLocation={near.needsLocation} farKm={farKm} />
+
+            {filtered.length > 0 || (nearby.length > 0 && !busy) ? (
+              <div className={`sh-bgrid sh-bgrid--rl${busy ? ' is-busy' : ''}`}>
+                {filtered.map(b => {
+                  const km = kmOf(b)
+                  return (
+                    <BoatListCard
+                      key={b.id}
+                      boat={b}
+                      query={dateQuery}
+                      onHover={mapVisible ? setActiveId : undefined}
+                      active={mapVisible && activeId === b.id}
+                      mark={km === null ? undefined : { kind: 'place', text: nearT('away', { km: kmText(km, locale) }) }}
+                    />
+                  )
+                })}
+                {!busy &&
+                  reached.groups.map((g, i) => (
+                    <Fragment key={g.place}>
+                      <PlaceTurn place={placeName(g.place, locale)} away={g.km === null || isOneCity(g.place) ? null : boatT('free.away', { km: kmText(g.km, locale) })}>
+                        {turnText(g.place, i)}
+                      </PlaceTurn>
+                      {g.boats.map(n => (
+                        <BoatListCard
+                          key={n.boat.id}
+                          boat={n.boat}
+                          query={dateQuery}
+                          onHover={mapVisible ? setActiveId : undefined}
+                          active={mapVisible && activeId === n.boat.id}
+                          mark={markOf(n, g.place)}
+                          surface="nearby"
+                        />
+                      ))}
+                    </Fragment>
+                  ))}
               </div>
-            ) : searching || checking ? (
+            ) : busy ? (
               <div className="sh-empty sh-empty--wait" role="status">
                 <DolphinMascot mood="search" className="sh-empty-mascot" />
                 <h3>{t(searching ? 'searchingArea' : 'searching')}</h3>
@@ -905,23 +1038,16 @@ export default function RentalClient({
               </div>
             )}
 
-            {!searching && !checking && (
-              <>
-                <Suggestions
-                  title={t('otherTimes')}
-                  text={t('otherTimesText')}
-                  items={otherTimes.map(({ boat, alternative }) => ({
-                    boat,
-                    query: searchQuery(alternative),
-                    mark: { kind: 'time', text: alternativeText(taken!.search, alternative, boatT, locale) },
-                  }))}
-                />
-                <Suggestions
-                  title={t(taken ? 'nearbyFree' : 'nearby')}
-                  text={t('nearbyText')}
-                  items={nearby.map(n => ({ boat: n.boat, query: dateQuery, mark: { kind: 'place', text: nearbyText(n, boatT, locale) } }))}
-                />
-              </>
+            {!busy && (
+              <Suggestions
+                title={t('otherTimes')}
+                text={t('otherTimesText')}
+                items={otherTimes.map(({ boat, alternative }) => ({
+                  boat,
+                  query: searchQuery(alternative),
+                  mark: { kind: 'time', text: alternativeText(taken!.search, alternative, boatT, locale) },
+                }))}
+              />
             )}
           </section>
 
@@ -930,7 +1056,7 @@ export default function RentalClient({
               {mapVisible && (
                 <MapErrorBoundary>
                 <BoatMap
-                  boats={filtered}
+                  boats={shown}
                   area={area?.bbox ?? null}
                   viewKey={areaKey || 'all'}
                   activeId={activeId}
@@ -967,7 +1093,7 @@ export default function RentalClient({
                   {t('clear')}
                 </button>
                 <button type="button" className="sh-btn sh-btn--navy" onClick={() => setDrawer(false)}>
-                  {t('showCount', { count: filtered.length })}
+                  {t('showCount', { count: shown.length })}
                 </button>
               </footer>
             </aside>

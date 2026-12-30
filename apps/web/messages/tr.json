@@ -56,7 +56,29 @@
     "searchBoats": "Tekne ara",
     "searchExperiences": "Deneyim ara",
     "search": "Ara",
-    "suggested": "Önerilen yerler"
+    "suggested": "Önerilen yerler",
+    "near": {
+      "title": "Konumun",
+      "value": "Yakınımda",
+      "boats": "Yakınındaki tekneleri bul",
+      "experiences": "Yakınındaki deneyimleri bul",
+      "asking": "Konumun alınıyor…",
+      "denied": "Konum izni kapalı. Tarayıcının site ayarlarından açabilir ya da bir yer yazabilirsin.",
+      "failed": "Konumun şu an alınamadı. Tekrar deneyebilir ya da bir yer yazabilirsin.",
+      "share": "Konumumu paylaş",
+      "shareBoats": "Yakınındaki tekneleri görmek için konumunu paylaş.",
+      "shareExperiences": "Yakınındaki deneyimleri görmek için konumunu paylaş.",
+      "farBoats": "Yakınında henüz tekne yok. En yakını {km} km uzakta.",
+      "farExperiences": "Yakınında henüz deneyim yok. En yakını {km} km uzakta.",
+      "sort": "En yakın",
+      "away": "{km} km uzakta"
+    },
+    "map": {
+      "expand": "Haritayı büyüt",
+      "close": "Haritayı küçült",
+      "zoomIn": "Yakınlaştır",
+      "zoomOut": "Uzaklaştır"
+    }
   },
   "footer": {
     "navLabel": "Alt menü",
@@ -1194,9 +1216,19 @@
     "emptyDates": "Aradığın tekneler bu tarihte dolu. Aşağıda boş oldukları en yakın zamanları bulabilirsin.",
     "otherTimes": "Başka zamanda müsait",
     "otherTimesText": "Bu tekneler seçtiğin tarihte dolu; yanlarında en yakın boş zamanları yazıyor.",
-    "nearby": "Yakındaki tekneler",
-    "nearbyFree": "Yakında, aynı tarihte müsait",
-    "nearbyText": "Aradığın yerin çevresinden kalkan tekneler.",
+    "around": {
+      "found": "{place} ve yakın lokasyonlarda <b>{line}</b> bulundu.",
+      "foundHere": "{place} lokasyonunda <b>{line}</b> bulundu.",
+      "none": "{place} ve yakın lokasyonlarda aramana uyan ilan yok.",
+      "nearest": "En yakın ilanlar",
+      "listings": "{count} ilan",
+      "both": "{listings} ve {samples}",
+      "other": "diğer {place}",
+      "next": "{from} ilanları burada bitti. Şimdi aramana uyan <b>{place}</b> ilanlarını görüyorsun.",
+      "then": "Sırada aramana uyan <b>{place}</b> ilanları var.",
+      "instead": "{from} için aramana uyan ilan yok. Yakındaki <b>{place}</b> ilanlarını gösteriyoruz.",
+      "far": "{from} ve yakınında aramana uyan ilan yok. En yakındaki <b>{place}</b> ilanlarını gösteriyoruz."
+    },
     "showMore": "{count} tekne daha göster"
   },
   "listing": {
@@ -2508,7 +2540,8 @@
     },
     "card": {
       "from": "Başlangıç fiyatı",
-      "ask": "Fiyat için iletişime geç"
+      "ask": "Fiyat için iletişime geç",
+      "line": "Başlangıç <b>{price}</b> {unit}"
     },
     "guarantee": {
       "word": "güvende",
@@ -2725,15 +2758,15 @@
     "steps": {
       "chooseBoatExperience": {
         "title": "Tekneni ya da deneyimini seç",
-        "text": "Rezervasyonunu AhoyBoat üzerinden yap. Tekne kiralamaları da deneyimler de sisteme dahildir."
+        "text": "Rezervasyonunu AhoyBoat’tan yap. Tekne kiralama da deneyimler de dahil."
       },
       "pickBenefit": {
         "title": "Avantajını belirle",
-        "text": "Bugün daha az ödemek istersen anında %4 indirimi, bir sonrakine biriktirmek istersen %10 cashback’i tercih et."
+        "text": "Bugün %4 daha az öde ya da bir sonrakine %10 cashback biriktir."
       },
       "useNextBooking": {
         "title": "Sonraki rezervasyonunda kullan",
-        "text": "Cashback’i seçtiysen tutar, ödemen tamamlanıp iptal süresi geçtikten sonra bakiyene eklenir."
+        "text": "Cashback, ödemen tamamlanıp iptal süresi geçince bakiyene eklenir."
       }
     },
     "terms": {
@@ -2779,15 +2812,14 @@
     "howMuchWouldI": "Ne kadar kazanırım?",
     "cashbackDetails": "Cashback ayrıntıları",
     "whichOneSuits": "Hangisi sana uygun?",
-    "moveBookingAmountSee": "Rezervasyon tutarını kaydır, iki seçeneğin karşılığını yan yana gör.",
-    "chooseBenefitThreeSteps": "Üç adımda avantajını seç",
+    "moveBookingAmountSee": "Tutarı kaydır, iki seçeneği karşılaştır.",
+    "howItWorks": "Nasıl işliyor?",
     "bookingAmount": "Rezervasyon tutarı",
-    "today": "Bugün",
-    "n4DiscountTakenStraight": "%4 indirim, ödeyeceğin tutardan hemen düşer.",
-    "n": "ya da",
-    "nextBooking": "Sonraki rezervasyonunda",
-    "n10CashbackUseNext": "%10 cashback, bir sonraki uygun rezervasyonunda kullanırsın.",
-    "thisSampleCalculationExact": "Örnek bir hesaplamadır. Kesin oran ve koşullar rezervasyon sırasında ve hesap sözleşmende yer alır.",
+    "instantDiscount": "Anında %4 indirim",
+    "n4DiscountTakenStraight": "Ödeyeceğin tutardan hemen düşer.",
+    "cashback10": "%10 cashback",
+    "n10CashbackUseNext": "Bir sonraki uygun rezervasyonunda kullanırsın.",
+    "thisSampleCalculationExact": "Örnek hesaplamadır. Kesin oran ve koşullar rezervasyon sırasında ve hesap sözleşmende yer alır.",
     "doHaveQuestion": "Aklına takılan bir şey mi var?"
   },
   "invite": {

@@ -11,7 +11,7 @@ const STEP = 1000
 const NOW_RATE = 0.04
 const NEXT_RATE = 0.1
 
-/** Örnek hesaplama: tutar kaydırılınca iki seçeneğin karşılığı yan yana değişir. */
+/** Örnek hesaplama: tutar kaydırılınca iki seçeneğin karşılığı alt alta değişir. */
 export default function CashbackCalculator() {
   const t = useTranslations('cashback')
   const [amount, setAmount] = useState(40000)
@@ -44,19 +44,22 @@ export default function CashbackCalculator() {
           <span>{tl(MAX)}</span>
         </div>
       </div>
-      <div className="sh-cb-split" aria-live="polite">
-        <p>
-          <span className="sh-cb-when">{t('today')}</span>
-          <b>{tl(Math.round(amount * NOW_RATE))}</b>
-          <span>{t('n4DiscountTakenStraight')}</span>
-        </p>
-        <span className="sh-cb-or">{t('n')}</span>
-        <p>
-          <span className="sh-cb-when">{t('nextBooking')}</span>
-          <b>{tl(Math.round(amount * NEXT_RATE))}</b>
-          <span>{t('n10CashbackUseNext')}</span>
-        </p>
-      </div>
+      <dl className="sh-cb-options" aria-live="polite">
+        <div>
+          <dt>
+            {t('instantDiscount')}
+            <span>{t('n4DiscountTakenStraight')}</span>
+          </dt>
+          <dd>{tl(Math.round(amount * NOW_RATE))}</dd>
+        </div>
+        <div>
+          <dt>
+            {t('cashback10')}
+            <span>{t('n10CashbackUseNext')}</span>
+          </dt>
+          <dd>{tl(Math.round(amount * NEXT_RATE))}</dd>
+        </div>
+      </dl>
       <p className="sh-cb-note">{t('thisSampleCalculationExact')}</p>
     </div>
   )

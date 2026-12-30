@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, CalendarDays, MapPin } from 'lucide-react'
+import { NearMeRow } from '@/components/search/NearMe'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 
 export type SearchMode = 'rental' | 'experience'
@@ -37,6 +38,7 @@ export default function PhoneSearch({ mode, onMode, location, onLocation, range,
   // Hızlı seçimde takvim yeniden kurulur ki seçilen günün ayını göstersin.
   const [calendarKey, setCalendarKey] = useState(0)
   const single = mode === 'experience' // deneyimde tek gün seçilir
+  const nearLabel = t('near.value')
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -102,7 +104,10 @@ export default function PhoneSearch({ mode, onMode, location, onLocation, range,
             autoFocus
             value={location}
             onChange={e => onLocation(e.target.value)}
-            onFocus={() => setStep('location')}
+            onFocus={e => {
+              setStep('location')
+              if (location === nearLabel) e.currentTarget.select()
+            }}
             placeholder={t('whereShort')}
             aria-label={t('where')}
             autoComplete="off"
@@ -117,6 +122,15 @@ export default function PhoneSearch({ mode, onMode, location, onLocation, range,
 
       {step === 'location' ? (
         <div className="sh-ps-list">
+          {(!location || location === nearLabel) && (
+            <NearMeRow
+              mode={mode}
+              onLocated={() => {
+                onLocation(nearLabel)
+                setStep('date')
+              }}
+            />
+          )}
           {suggestions.length > 0 && <p>{t('suggested')}</p>}
           {suggestions.map(s => (
             <button

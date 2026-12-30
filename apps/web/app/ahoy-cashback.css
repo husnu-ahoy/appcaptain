@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Cashback (/cashback, sh-cbp-) — 2026-12-30'da sadeleşti: her bölümde tek fikir, hepsi ortalı. 3D görseller
-   ortak sh-pc-feats, sorular davet sayfasındaki sh-gc-faq kurallarını kullanır.
+   Cashback (/cashback, sh-cbp-) — 2026-12-30'da sadeleşti: her bölümde tek fikir. Adımlar ve hesaplayıcı iki
+   sütun (sh-cbp-split): solda başlık, sağda çizgilerle ayrılmış satırlar; rakam ve renkli kutu yok. 3D görseller ortak sh-pc-feats, sorular davet sayfasındaki sh-gc-faq kurallarını kullanır.
    Eski sh-cb-* sınıfları forum/kaptanlar/site haritasında kullanılmaya devam ediyor.
    ========================================================================== */
 .sh-cbp { font-family: var(--sh-sans); color: var(--sh-ink); background: #fff; }
@@ -16,38 +16,48 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
 .sh-cbp-ctas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 30px; }
 .sh-cbp-ctas .sh-btn { height: 50px; padding: 0 26px; font-size: 15.5px; }
 
-/* ---- bölümler ---- */
-.sh-cbp-sect { padding: 52px 0; }
-.sh-cbp-h2 { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
-.sh-cbp-sub { margin-top: 10px; font-size: 16.5px; line-height: 1.5; text-align: center; color: var(--sh-muted); }
-.sh-cbp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; max-width: 1080px; margin: 40px auto 0; padding: 0; list-style: none; text-align: center; }
-.sh-cbp-steps > li > span { font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; color: var(--sh-navy); }
-.sh-cbp-steps h3 { margin-top: 14px; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
-.sh-cbp-steps p { max-width: 300px; margin: 10px auto 0; font-size: 15.5px; line-height: 22px; color: var(--sh-muted); text-wrap: pretty; }
+/* ---- bölümler: solda başlık, sağda içerik ---- */
+.sh-cbp-sect { padding: 56px 0; }
+.sh-cbp-split { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 600px); justify-content: center; gap: 0 100px; align-items: start; }
+.sh-cbp-h2 { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+.sh-cbp-sub { margin-top: 10px; font-size: 15px; line-height: 22px; color: var(--sh-muted); }
+.sh-cbp-steps { margin: 0; padding: 0; list-style: none; }
+.sh-cbp-steps > li { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 20px 0; border-top: 1px solid #E4E4E4; }
+.sh-cbp-steps > li:first-child { padding-top: 0; border-top: 0; }
+.sh-cbp-steps h3 { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; }
+.sh-cbp-steps p { max-width: 360px; margin: 4px 0 0; font-size: 14.5px; line-height: 21px; color: var(--sh-muted); text-wrap: pretty; }
+.sh-cbp-steps img { flex-shrink: 0; width: 132px; height: 132px; margin: -8px 0; }
 
 /* ---- hesaplayıcı ---- */
 .sh-cbp-sect--calc { scroll-margin-top: 60px; }
-.sh-cbp .sh-cb-calc { max-width: 720px; margin: 36px auto 0; }
-.sh-cbp .sh-cb-slider label { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 15px; font-weight: 600; color: #5D6470; }
-.sh-cbp .sh-cb-slider output { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--sh-ink); font-variant-numeric: tabular-nums; }
-.sh-cbp .sh-cb-range { display: block; width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
-.sh-cbp .sh-cb-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--sh-navy) var(--p), #E4E4E4 var(--p)); }
-.sh-cbp .sh-cb-range::-moz-range-track { height: 6px; border-radius: 3px; background: #E4E4E4; }
-.sh-cbp .sh-cb-range::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--sh-navy); }
-.sh-cbp .sh-cb-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 2px solid var(--sh-navy); border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
-.sh-cbp .sh-cb-range::-moz-range-thumb { width: 24px; height: 24px; border: 2px solid var(--sh-navy); border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+.sh-cbp .sh-cb-slider label { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 14.5px; font-weight: 500; color: var(--sh-muted); }
+.sh-cbp .sh-cb-slider output { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: var(--sh-ink); font-variant-numeric: tabular-nums; }
+.sh-cbp .sh-cb-range { display: block; width: 100%; height: 44px; margin: 4px 0 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.sh-cbp .sh-cb-range::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--sh-ink) var(--p), #DDDDDD var(--p)); }
+.sh-cbp .sh-cb-range::-moz-range-track { height: 3px; border-radius: 2px; background: #DDDDDD; }
+.sh-cbp .sh-cb-range::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--sh-ink); }
+.sh-cbp .sh-cb-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12.5px; border: 1px solid #DDDDDD; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
+.sh-cbp .sh-cb-range::-moz-range-thumb { width: 26px; height: 26px; border: 1px solid #DDDDDD; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
 .sh-cbp .sh-cb-range:focus-visible { outline: none; }
-.sh-cbp .sh-cb-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(26, 58, 122, 0.25); }
-.sh-cbp .sh-cb-range { margin-top: 6px; }
-.sh-cbp .sh-cb-range-ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: 13.5px; color: var(--sh-muted); }
-.sh-cb-split { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; border-radius: 20px; overflow: hidden; }
-.sh-cb-split p { display: flex; flex-direction: column; padding: 18px 30px 20px 22px; background: #E3F5FB; font-size: 13.5px; line-height: 1.5; color: #46505E; }
-.sh-cb-split p:last-child { padding: 18px 20px 20px 36px; background: var(--sh-navy); color: #D3DEF3; }
-.sh-cb-when { font-weight: 600; }
-.sh-cb-split b { margin: 2px 0 4px; font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.04em; color: var(--sh-navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sh-cb-split p:last-child b { color: #fff; }
-.sh-cb-or { position: absolute; left: 50%; top: 50%; z-index: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; font-size: 11.5px; font-weight: 700; color: var(--sh-ink); translate: -50% -50%; }
-.sh-cbp .sh-cb-note { margin-top: 14px; text-align: center; font-size: 12.5px; line-height: 1.5; color: var(--sh-muted); }
+.sh-cbp .sh-cb-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--sh-ink); }
+.sh-cbp .sh-cb-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--sh-ink); }
+.sh-cbp .sh-cb-range-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--sh-muted); }
+.sh-cb-options { margin: 24px 0 0; border: 1px solid #DDDDDD; border-radius: 16px; }
+.sh-cb-options > div { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 22px; }
+.sh-cb-options > div + div { border-top: 1px solid #DDDDDD; }
+.sh-cb-options dt { font-size: 15.5px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.sh-cb-options dt span { display: block; margin-top: 2px; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--sh-muted); }
+.sh-cb-options dd { flex-shrink: 0; margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sh-cbp .sh-cb-note { margin-top: 14px; font-size: 12.5px; line-height: 1.5; color: var(--sh-muted); }
+
+/* ---- koşullar ve sorular: yazılar üstteki satırlarla aynı ölçüde ---- */
+.sh-cbp .sh-pc-feats { max-width: 1080px; margin: 0 auto; }
+.sh-cbp .sh-gc-faq h2 { font-size: 28px; font-weight: 600; letter-spacing: -0.025em; }
+@media (min-width: 861px) {
+  .sh-cbp .sh-pc-feats img { width: 152px; height: 152px; }
+  .sh-cbp .sh-pc-feats h3 { font-size: 17px; line-height: 24px; }
+  .sh-cbp .sh-pc-feats p { margin-top: 4px; font-size: 14.5px; line-height: 21px; }
+}
 
 /* ---- telefon ---- */
 @media (max-width: 860px) {
@@ -57,17 +67,18 @@ body:has(.sh-cbp) .sh-nav.sh-nav--home:not(.sh-nav--open):not(.x) { background: 
   .sh-cbp-lede { margin-top: 14px; font-size: 16px; }
   .sh-cbp-ctas { margin-top: 24px; gap: 10px; }
   .sh-cbp-ctas .sh-btn { height: 48px; padding: 0 20px; font-size: 15px; }
-  .sh-cbp-sect { padding: 36px 0; }
-  .sh-cbp-h2 { font-size: 24px; }
-  .sh-cbp-sub { font-size: 15.5px; }
-  .sh-cbp-steps { grid-template-columns: minmax(0, 1fr); gap: 30px; margin-top: 28px; }
-  .sh-cbp-steps > li > span { font-size: 28px; }
-  .sh-cbp-steps h3 { margin-top: 8px; font-size: 17px; line-height: 22px; }
-  .sh-cbp-steps p { max-width: 330px; margin-top: 6px; font-size: 15px; }
-  .sh-cbp .sh-cb-calc { margin-top: 26px; }
-  .sh-cb-split { grid-template-columns: 1fr; border-radius: 20px; }
-  .sh-cb-split p { padding: 16px 20px 24px; }
-  .sh-cb-split p:last-child { padding: 24px 20px 18px; }
-  /* iki parçanın sınırında: satır sayısı değişse de ikinci parçanın üst kenarına bağlı kalır */
-  .sh-cb-or { position: relative; left: auto; top: auto; margin: -22px 0; justify-self: center; translate: none; }
+  .sh-cbp-sect { padding: 32px 0; }
+  .sh-cbp-split { grid-template-columns: minmax(0, 600px); gap: 20px; }
+  .sh-cbp-h2, .sh-cbp .sh-gc-faq h2 { font-size: 23px; }
+  .sh-cbp-sub { margin-top: 6px; }
+  .sh-cbp-steps > li { gap: 16px; padding: 16px 0; }
+  .sh-cbp-steps > li:first-child { padding-top: 4px; }
+  .sh-cbp-steps h3 { font-size: 16px; line-height: 22px; }
+  .sh-cbp-steps p { font-size: 14px; line-height: 20px; }
+  .sh-cbp-steps img { width: 96px; height: 96px; margin: 0; }
+  .sh-cb-options { margin-top: 20px; }
+  .sh-cb-options > div { gap: 14px; padding: 16px; }
+  .sh-cb-options dt { font-size: 15px; line-height: 21px; }
+  .sh-cb-options dt span { font-size: 13.5px; line-height: 19px; }
+  .sh-cb-options dd { font-size: 17px; }
 }

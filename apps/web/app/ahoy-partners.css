@@ -11,7 +11,7 @@
 .sh-to-h2 b { font-weight: inherit; }
 .sh-to-h2--mid { text-align: center; }
 
-/* ---- hero: tam genişlik fotoğraf, üst menü üstünde yüzer (menü 96px) ---- */
+/* ---- hero: tam genişlik fotoğraf, üst menü üstünde yüzer (--sh-nav-h) ---- */
 .sh-to-hero .sh-to-title, .sh-to-hero .sh-to-title b, .sh-af-panel .sh-to-title, .sh-af-panel .sh-to-title b, .sh-to-hero .sh-to-lede, .sh-af-panel .sh-to-lede { color: #fff; }
 .sh-to-hero { position: relative; display: flex; align-items: center; min-height: min(860px, 100svh); padding: 130px 0 190px; overflow: hidden; isolation: isolate; background: #14385C; }
 .sh-to-photo { position: absolute; inset: 0; z-index: -1; }
@@ -26,7 +26,7 @@
 .sh-to-hero + .sh-sect { margin-top: 0; border-radius: 0; }
 @media (min-width: 861px) {
   body:has(.sh-to) .sh-nav.sh-nav--home:not(.sh-nav--compact):not(.sh-nav--open) { background: transparent; }
-  .sh-to-hero, .sh-af-hero { margin-top: -96px; }
+  .sh-to-hero, .sh-af-hero { margin-top: calc(-1 * var(--sh-nav-h)); }
   /* kaptan sağa kayar, solda yazıya yer açılır */
   .sh-to-photo { right: auto; width: 122%; }
 }

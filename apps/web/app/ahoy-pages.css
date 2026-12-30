@@ -961,12 +961,6 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
 
 /* tam genişlik bölümler */
 .sh-ld-wide { padding: 48px 0; }
-.sh-ld-loc { margin: -8px 0 4px; font-size: 18px; font-weight: 700; }
-.sh-ld-wide .sh-ld-sub { margin: 0 0 22px; }
-.sh-ld-map { position: relative; height: 440px; border-radius: 16px; overflow: hidden; background: #EEF3F8; }
-.sh-ld-map img { width: 100%; height: 100%; object-fit: cover; }
-.sh-ld-map-fallback { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--sh-ink); }
-.sh-ld-map-btn { position: absolute; left: 20px; bottom: 20px; font-size: 15px; }
 
 .sh-ld-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 56px; }
 .sh-ld-cols b { display: block; margin-bottom: 6px; font-size: 17px; font-weight: 700; }
@@ -1133,7 +1127,6 @@ body:has(.sh-bk-top.is-visible) .sh-nav { transform: translateY(-100%); }
   .sh-ld-cal .sh-cal-day { height: 44px; }
   .sh-ld-cal .sh-cal-day span { width: 40px; height: 40px; }
   .sh-ld-wide { padding: 28px 0; }
-  .sh-ld-map { height: 260px; }
   .sh-ld-cols { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .sh-ld-ask { display: flex; align-items: flex-start; padding: 16px 18px; font-size: 15px; }
   .sh-ld-similar:last-child,
@@ -2073,7 +2066,7 @@ body:has(.sh-pt) .sh-nav { display: none; }
    Airbnb sadeliği: kart yığını yerine çizgiler, siyah-beyaz tipografi,
    ana eylemde Ahoy laciverti.
    ========================================================================== */
-.sh-acc-page { min-height: calc(100vh - 96px); padding: 48px 0 96px; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); }
+.sh-acc-page { min-height: calc(100vh - var(--sh-nav-h)); padding: 48px 0 96px; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); }
 .sh-acc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 32px; }
 .sh-acc-head h1 { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -0.025em; }
 .sh-acc-head p { font-size: 16px; color: #6A6A6A; }
@@ -2091,7 +2084,7 @@ body:has(.sh-pt) .sh-nav { display: none; }
 .sh-acc-cta:active { transform: scale(0.98); }
 .sh-acc-cta--ghost { border: 1.5px solid var(--sh-ink); background: #fff; color: var(--sh-ink); }
 .sh-acc-cta--ghost:hover { background: #F7F7F7; }
-.sh-acc-loading { display: grid; place-items: center; min-height: calc(100vh - 96px); }
+.sh-acc-loading { display: grid; place-items: center; min-height: calc(100vh - var(--sh-nav-h)); }
 .sh-acc-mascot { width: 132px; height: 132px; animation: sh-dm-in 0.3s 0.25s both; }
 
 /* yükleniyor iskeletleri */
@@ -2109,7 +2102,7 @@ body:has(.sh-pt) .sh-nav { display: none; }
 
 /* ---------- Mesajlar: liste · konuşma · detaylar ---------- */
 body:has(.sh-ib-page) .sh-footer { display: none; }
-.sh-ib-page { height: calc(100vh - 96px); height: calc(100dvh - 96px); min-height: 520px; border-top: 1px solid #EBEBEB; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); }
+.sh-ib-page { height: calc(100vh - var(--sh-nav-h)); height: calc(100dvh - var(--sh-nav-h)); min-height: 520px; border-top: 1px solid #EBEBEB; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); }
 .sh-ib { position: relative; display: grid; grid-template-columns: 380px minmax(0, 1fr); height: 100%; }
 .sh-ib.has-details { grid-template-columns: 380px minmax(0, 1fr) 376px; }
 .sh-ib-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #EBEBEB; }
@@ -2466,15 +2459,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-xh-title-row { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 18px; }
 .sh-xh-title-row h1 { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -0.035em; color: var(--sh-ink); }
 .sh-xh-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
-.sh-xh-card { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: 150px; padding: 0; overflow: hidden; border: none; border-radius: 14px; background: #1D3A5F; font: inherit; text-align: left; color: #fff; cursor: pointer; }
-.sh-xh-card img { z-index: -2; object-fit: cover; transition: transform 0.4s ease; }
-.sh-xh-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 20, 35, 0) 30%, rgba(10, 20, 35, 0.74) 100%); }
-.sh-xh-card:hover img { transform: scale(1.04); }
-.sh-xh-card.is-on { outline: 3px solid var(--sh-navy); outline-offset: 3px; }
-.sh-xh-card:focus-visible { outline: 3px solid var(--sh-sky); outline-offset: 3px; }
-.sh-xh-card-text { display: flex; flex-direction: column; padding: 14px 16px; }
-.sh-xh-card-label { font-size: 18px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
-.sh-xh-card-count { margin-top: 3px; font-size: 13.5px; font-weight: 600; color: rgba(255, 255, 255, 0.88); }
 
 /* ---------- liste sayfası: çipler, sıralama, sonuçlar ---------- */
 .sh-xh-results { padding: 24px 0 56px; font-family: var(--sh-sans); }
@@ -2519,35 +2503,10 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-xh-arrow:hover:not(:disabled) { border-color: var(--sh-ink); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
 .sh-xh-arrow:disabled { opacity: 0.35; cursor: default; }
 
-@media (prefers-reduced-motion: reduce) {
-  .sh-xc-link, .sh-xc-media img, .sh-xh-card img { transition: none; }
-}
 .sh-xh-modal { width: min(560px, 100%); }
 .sh-xh-modal-head { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; padding: 14px 20px; border-bottom: 1px solid #F0ECE7; }
 .sh-xh-modal-head h2 { text-align: center; font-size: 17px; font-weight: 800; color: var(--sh-ink); }
 .sh-xh-modal .sh-modal-body { padding: 4px 28px 12px; }
-
-/* ---------- kart ---------- */
-.sh-xc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 24px; }
-.sh-xc { min-width: 0; font-family: var(--sh-sans); }
-.sh-xc-link { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid #E4E4E4; border-radius: 16px; background: #fff; color: var(--sh-ink); transition: box-shadow 0.2s ease, border-color 0.2s ease; }
-.sh-xc-link:hover { border-color: #D6D6D6; box-shadow: 0 10px 28px -8px rgba(16, 24, 40, 0.18); }
-.sh-xc-link:focus-visible { outline: 3px solid var(--sh-sky); outline-offset: 2px; }
-.sh-xc-media { position: relative; flex-shrink: 0; overflow: hidden; aspect-ratio: 3 / 2; background: #E9EEF3; }
-.sh-xc-media img { object-fit: cover; transition: transform 0.4s ease; }
-.sh-xc-link:hover .sh-xc-media img { transform: scale(1.03); }
-.sh-xc-noimg { position: absolute; inset: 0; background: linear-gradient(135deg, #DCE8F2, #EEF3F7); }
-.sh-xc-badge { position: absolute; top: 14px; left: 14px; padding: 5px 10px; border-radius: 6px; background: var(--sh-dark-badge); font-size: 13px; font-weight: 700; line-height: 18px; color: #fff; }
-.sh-xc-body { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 18px 20px 20px; }
-.sh-xc-title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 18px; font-weight: 800; line-height: 24px; letter-spacing: -0.015em; color: var(--sh-ink); }
-.sh-xc-meta { margin-top: 8px; font-size: 14.5px; line-height: 21px; color: #4A4A4A; }
-.sh-xc-meta i { font-style: normal; color: #9A9A9A; }
-.sh-xc-ok { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; font-weight: 700; color: #1E7B4F; }
-.sh-xc-foot { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 18px; }
-.sh-xc-price { display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.25; }
-.sh-xc-price small { font-size: 13px; color: var(--sh-muted); }
-.sh-xc-amount { margin-top: 2px; font-size: 13px; color: var(--sh-muted); }
-.sh-xc-amount b { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--sh-ink); }
 
 /* ---------- detay: ortak parçalar (yeni düzenin kendi kuralları ahoy-experience.css'te) ---------- */
 .sh-xp { padding: 4px 0 0; background: #fff; font-family: var(--sh-sans); color: var(--sh-ink); }
@@ -2589,10 +2548,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-xp-video { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 15px; font-weight: 700; color: var(--sh-navy); text-decoration: underline; text-underline-offset: 3px; }
 
 /* buluşma yeri: harita */
-.sh-xp-map { position: relative; aspect-ratio: 9 / 6.4; border-radius: 16px; overflow: hidden; background: #E9EEF3; }
-.sh-xp-map img { width: 100%; height: 100%; object-fit: cover; }
-.sh-xp-map-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; padding: 24px; text-align: center; color: #5E5E5E; }
-.sh-btn.sh-xp-map-btn { position: absolute; right: 14px; bottom: 14px; gap: 8px; height: 42px; padding: 0 16px; font-size: 14.5px; }
 
 /* benzer deneyimler */
 .sh-xp-similar { margin-top: 64px; padding-top: 48px; border-top: 1px solid #EDEDED; }
@@ -2602,22 +2557,12 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-xp-similar-track .sh-xc { scroll-snap-align: start; }
 
 
-@media (max-width: 1199px) {
-  .sh-xc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 960px) {
-  .sh-xc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 860px) {
   /* liste sayfası */
   .sh-xh-top { padding-top: 12px; }
   .sh-xh-title-row { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 12px; }
   .sh-xh-title-row h1 { font-size: 26px; }
   .sh-xh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
-  .sh-xh-card { height: 104px; border-radius: 12px; }
-  .sh-xh-card-text { padding: 10px 12px; }
-  .sh-xh-card-label { font-size: 15.5px; }
-  .sh-xh-card-count { font-size: 12.5px; }
   .sh-xh-results { padding-top: 18px; }
   .sh-xh-chips { margin: -3px -24px; padding: 3px 24px; }
   .sh-xh-chips-arrow { display: none; }
@@ -2633,17 +2578,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 }
 @media (max-width: 600px) {
   /* liste kartları yatay: solda fotoğraf, sağda bilgiler */
-  .sh-xc-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .sh-xc-grid .sh-xc-link { flex-direction: row; }
-  .sh-xc-grid .sh-xc-media { flex: 0 0 38%; aspect-ratio: auto; min-height: 172px; }
-  .sh-xc-grid .sh-xc-badge { top: 8px; left: 8px; padding: 3px 7px; font-size: 11.5px; }
-  .sh-xc-grid .sh-xc-body { padding: 12px 14px 14px; }
-  .sh-xc-grid .sh-xc-title { font-size: 16px; line-height: 21px; }
-  .sh-xc-grid .sh-xc-meta { margin-top: 6px; font-size: 13px; line-height: 18px; }
-  .sh-xc-grid .sh-xc-ok { margin-top: 6px; font-size: 12.5px; }
-  .sh-xc-grid .sh-xc-foot { padding-top: 10px; }
-  .sh-xc-grid .sh-xc-price small, .sh-xc-grid .sh-xc-amount { font-size: 12px; }
-  .sh-xc-grid .sh-xc-amount b { font-size: 17px; }
 }
 
 /* ==========================================================================
@@ -2803,7 +2737,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-map-card-x { position: absolute; z-index: 1; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--sh-ink); cursor: pointer; }
 
 /* Destination pages (/tekne-kiralama/{slug}) */
-.sh-preview-bar { position: sticky; top: 96px; z-index: 150; margin: 0; padding: 10px 16px; background: #FFF4D6; color: #6B4E00; text-align: center; font: 600 14px/1.4 var(--sh-sans); box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.35); }
+.sh-preview-bar { position: sticky; top: var(--sh-nav-h); z-index: 150; margin: 0; padding: 10px 16px; background: #FFF4D6; color: #6B4E00; text-align: center; font: 600 14px/1.4 var(--sh-sans); box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.35); }
 
 .sh-dst { padding: 56px 0 0; font-family: var(--sh-sans); }
 .sh-dst-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
@@ -3041,10 +2975,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-xh-title-row h1 { font-size: 25px; }
   .sh-xp-h2 { font-size: 22px; }
   .sh-xp-more { font-size: 15px; }
-  .sh-xp-map-fallback { font-size: 15.5px; }
-  /* benzer deneyimler kartı (yatay liste kartı .sh-xc-grid kendi küçük ölçüsünde kalır) */
-  .sh-xc-meta { font-size: 14px; }
-  .sh-xc-amount b { font-size: 19px; }
 
   /* --- Neden Ahoy, Hakkımızda --- */
   .sh-ed-title { font-size: 29px; } /* serif ikinci satır 1.06em = 38px, ana sayfa hero başlığı kadar */
@@ -3411,43 +3341,7 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
   .sh-rl-drawer .sh-drawer-foot { padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* ==========================================================================
-   Deneyimler listesi: hafifçe küçük (~%96). 2026-12-20, sahibin isteği: önce
-   "tekneler sayfasındaki küçültmenin yarısı" (~%92), sonra "biraz azalt, daha
-   büyük olsun" → aradaki değer. Yalnız liste sayfası (.sh-xh) ve onun filtre
-   penceresi (.sh-xh-modal); deneyim sayfası ve oradaki benzer deneyimler değişmez.
-   Telefonda yazı kutularının yazısı 16px kalır (iOS odaklanınca sayfayı büyütmesin).
-   ========================================================================== */
-/* başlık + dört fotoğraflı başlık kutusu */
-/* başlık /tekne-kiralama'daki "Tekne Kiralama" ile aynı boyda (26 / telefonda 20) */
-.sh-xh .sh-xh-title-row h1 { font-size: 25px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
-.sh-xh .sh-xh-cards { gap: 15px; margin-top: 24px; }
-.sh-xh .sh-xh-card { height: 144px; }
-.sh-xh .sh-xh-card-label { font-size: 17.5px; }
-/* Filtreler + tür çipleri */
-.sh-xh .sh-xh-chips { gap: 9px; }
-.sh-xh .sh-xh-chip { height: 42px; padding: 0 17px; font-size: 14.75px; }
-.sh-xh .sh-xh-chip svg { width: 16.5px; height: 16.5px; }
-.sh-xh .sh-xh-chips-arrow { width: 38px; height: 38px; }
-/* sonuç sayısı + sıralama */
-.sh-xh .sh-xh-countrow { margin: 15px 0 19px; }
-.sh-xh .sh-xh-count { font-size: 14.75px; }
-.sh-xh .sh-xh-sort-btn { height: 42px; font-size: 14.75px; }
-.sh-xh .sh-pop.sh-xh-sort-list { min-width: 250px; }
-.sh-xh .sh-xh-sort-item b { font-size: 14.75px; }
-/* deneyim kartları */
-.sh-xh .sh-xc-badge { font-size: 12.75px; }
-.sh-xh .sh-xc-body { padding: 17px 19px 19px; }
-.sh-xh .sh-xc-title { font-size: 17.5px; line-height: 23.5px; }
-.sh-xh .sh-xc-meta { font-size: 14.25px; line-height: 20.5px; }
-.sh-xh .sh-xc-ok { font-size: 13.75px; }
-.sh-xh .sh-xc-foot { padding-top: 17px; }
-.sh-xh .sh-xc-price small, .sh-xh .sh-xc-amount { font-size: 12.75px; }
-.sh-xh .sh-xc-amount b { font-size: 21px; }
-.sh-xh .sh-xh-captain { font-size: 14.75px; }
-.sh-xh .sh-xh-empty-actions .sh-btn { height: 46px; padding: 0 23px; font-size: 15.5px; }
-
-/* filtre penceresi */
+/* /deneyimler filtre penceresi (listenin kendisi: ahoy-experience-list.css). Telefonda yazı kutularının yazısı 16px kalır (iOS odaklanınca büyütmesin). */
 .sh-xh-modal .sh-xh-modal-head h2 { font-size: 16.5px; }
 .sh-xh-modal .sh-modal-body { padding: 3px 27px 11px; }
 .sh-xh-modal .sh-flt-sec { padding: 21px 0; }
@@ -3483,23 +3377,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 
 @media (max-width: 860px) {
   .sh-xh-modal .sh-modal-foot { padding: 13px 16px calc(13px + env(safe-area-inset-bottom, 0px)); }
-  .sh-xh .sh-xh-card { height: 101px; }
-  .sh-xh .sh-xh-card-text { padding: 9.5px 11.5px; }
-  .sh-xh .sh-xh-card-label { font-size: 15.25px; }
-  .sh-xh .sh-xh-card-count { font-size: 12.25px; }
-  .sh-xh .sh-xh-chip { height: 38.5px; padding: 0 14.5px; font-size: 14.25px; }
-  .sh-xh .sh-xh-chip svg { width: 16px; height: 16px; }
-  .sh-xh .sh-xh-count, .sh-xh .sh-xh-sort-btn { font-size: 13.75px; }
-}
-@media (max-width: 640px) {
-  .sh-xh .sh-xh-title-row h1 { font-size: 20px; }
-  .sh-xh .sh-xc-grid .sh-xc-media { min-height: 167px; }
-  .sh-xh .sh-xc-grid .sh-xc-body { padding: 11.5px 13.5px 13.5px; }
-  .sh-xh .sh-xc-grid .sh-xc-title { font-size: 15.75px; line-height: 20.5px; }
-  .sh-xh .sh-xc-grid .sh-xc-meta { font-size: 12.75px; line-height: 17.5px; }
-  .sh-xh .sh-xc-grid .sh-xc-ok { font-size: 12.25px; }
-  .sh-xh .sh-xc-grid .sh-xc-amount b { font-size: 16.5px; }
-  .sh-xh .sh-xc-grid .sh-xc-badge { font-size: 11.25px; }
 }
 
 /* ==========================================================================
@@ -4045,8 +3922,6 @@ body:has(.sh-ib-page) .sh-footer { display: none; }
 .sh-ld-cal .sh-cal-wd { font-size: 12px; }
 .sh-ld-cal .sh-cal-day { font-size: 13px; }
 .sh-ld-cal-note { font-size: 13.5px; line-height: 20px; }
-.sh-ld-loc { font-size: 16px; }
-.sh-ld-map-btn { font-size: 13px; }
 .sh-ld-cols b { font-size: 15px; }
 .sh-ld-cols p { font-size: 13.5px; line-height: 20px; }
 .sh-ld-ask { font-size: 14px; line-height: 20px; }

@@ -73,10 +73,12 @@ export function joinList(list: string[], t: ExperienceText): string {
   return `${list.slice(0, -1).join(', ')} ${t('and')} ${list[list.length - 1]}`
 }
 
-/** Buluşma noktasından kısa yer adı: "…, Bodrum" → "Bodrum" */
+/** Buluşma noktasından kısa yer adı: "…, Bodrum" ya da "…, Bodrum/Muğla, Türkiye" → "Bodrum" */
 export function placeOf(meetingPoint: string | null | undefined, locale: Locale): string | null {
   const parts = (meetingPoint ?? '').split(',').map(s => s.trim()).filter(Boolean)
-  return parts.length ? placeName(parts[parts.length - 1]!, locale) : null
+  if (parts.length > 1 && /^(türkiye|turkey|turkiye)$/i.test(parts[parts.length - 1]!)) parts.pop()
+  const [town] = (parts[parts.length - 1] ?? '').split('/')
+  return town?.trim() ? placeName(town.trim(), locale) : null
 }
 
 /**
@@ -223,6 +225,8 @@ export interface ExperienceCard {
   currency: string
   pricingType: ExperiencePricingType | null
   place: string | null
+  /** Buluşma noktası ("Konumun" araması uzaklığı buradan hesaplar). */
+  location: { lat: number; lng: number } | null
   languages: string[]
   freeCancellation: boolean
   pickup: boolean
@@ -243,6 +247,9 @@ export function experienceMatchesText(e: ExperienceCard, query: string, t: Exper
 
 const uniq = <T,>(list: (T | null | undefined)[]) => [...new Set(list.filter((v): v is T => v != null))]
 
+const pointOf = (e: { meetingPointLat?: number | null; meetingPointLng?: number | null }) =>
+  e.meetingPointLat != null && e.meetingPointLng != null ? { lat: e.meetingPointLat, lng: e.meetingPointLng } : null
+
 /** Örnek deneyimin kartı. */
 export function cardFromDetail(e: ExperienceDTO, locale: Locale): ExperienceCard {
   return {
@@ -259,6 +266,7 @@ export function cardFromDetail(e: ExperienceDTO, locale: Locale): ExperienceCard
     currency: e.currency,
     pricingType: e.pricingType,
     place: placeOf(e.meetingPoint, locale),
+    location: pointOf(e),
     languages: e.languages,
     freeCancellation: isFreeCancellation(e.cancellationPolicy),
     pickup: e.pickupOffered,
@@ -283,6 +291,7 @@ export function cardFromListItem(e: PublicExperienceListItemDTO, locale: Locale)
     currency: e.currency,
     pricingType: e.pricingType ?? null,
     place: placeOf(e.meetingPoint, locale),
+    location: pointOf(e),
     languages: e.languages ?? [],
     freeCancellation: isFreeCancellation(e.cancellationPolicy),
     pickup: e.pickupOffered ?? false,

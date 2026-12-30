@@ -4,7 +4,8 @@ import { INTL_LOCALE, type Locale } from '@/i18n/config'
 import { cleanText, formatDayMonth, type BoatText } from './boatFormat'
 import { placeName } from '@/i18n/text'
 import { parseDate } from './bookingPrice'
-import { inSameProvince } from './places'
+import type { BBox } from './geoArea'
+import { inSameProvince, isInProvince } from './places'
 
 /** "Yakında" sayılan en uzak kuş uçuşu mesafe (km). */
 export const NEARBY_KM = 60
@@ -41,13 +42,6 @@ export function distanceKm(a: Point, b: Point): number {
   return 12742 * Math.asin(Math.sqrt(h))
 }
 
-/** Teknelerin kalkış noktalarının ortası; hiçbirinin noktası yoksa null. */
-export function centerOf(boats: readonly PublicBoatSummary[]): Point | null {
-  const points = boats.flatMap(b => (b.location ? [b.location] : []))
-  if (points.length === 0) return null
-  return { lat: points.reduce((s, p) => s + p.lat, 0) / points.length, lng: points.reduce((s, p) => s + p.lng, 0) / points.length }
-}
-
 export interface NearbyBoat {
   boat: PublicBoatSummary
   /** null: noktası bilinmiyor, aynı ilde. */
@@ -62,10 +56,78 @@ export function nearbyBoats(boats: readonly PublicBoatSummary[], center: Point |
     .sort((a, b) => Number(!!a.boat.isSample) - Number(!!b.boat.isSample) || (a.km ?? NEARBY_KM) - (b.km ?? NEARBY_KM))
 }
 
+/** Yer araması, o yerin ilanları bitince bu uzaklığa kadar olan yerlerle sürer (km, kuş uçuşu). */
+export const REACH_KM = 80
+/** O uzaklıkta da ilan yoksa: en yakın gerçek ilanların bulunduğu yer sayısı. */
+const FARTHEST_PLACES = 3
+
+/** Teknelerin kalkış noktalarını çevreleyen kutu; hiçbirinin noktası yoksa null. */
+export function boxOf(boats: readonly PublicBoatSummary[]): BBox | null {
+  const points = boats.flatMap(b => (b.location ? [b.location] : []))
+  if (points.length === 0) return null
+  const lats = points.map(p => p.lat)
+  const lngs = points.map(p => p.lng)
+  return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)]
+}
+
+/**
+ * Aranan yerin dışındaki tekneler, yakından uzağa. Uzaklık yerin ortasından yazılır; "yakın" sayılması
+ * için yerin sınırına bakılır (bir il aranınca hemen yanındaki ilçe ortasından uzaktadır).
+ */
+export function boatsAround(boats: readonly PublicBoatSummary[], box: BBox | null, place: string): { near: NearbyBoat[]; far: NearbyBoat[] } {
+  const near: NearbyBoat[] = []
+  const far: NearbyBoat[] = []
+  for (const boat of boats) {
+    const at = boat.location
+    if (!box || !at) {
+      if (inSameProvince(boat, place)) near.push({ boat, km: null })
+      continue
+    }
+    const [west, south, east, north] = box
+    const km = distanceKm({ lat: (south + north) / 2, lng: (west + east) / 2 }, at)
+    const edge = { lat: Math.min(north, Math.max(south, at.lat)), lng: Math.min(east, Math.max(west, at.lng)) }
+    ;(distanceKm(edge, at) <= REACH_KM ? near : far).push({ boat, km })
+  }
+  const byKm = (a: NearbyBoat, b: NearbyBoat) => (a.km ?? Infinity) - (b.km ?? Infinity)
+  return { near: near.sort(byKm), far: far.filter(n => !n.boat.isSample).sort(byKm) }
+}
+
+/** İstanbul'un iskeleleri tek yerdir: her semt ayrı bir başlık olmasın. */
+const ONE_CITY = 'İstanbul'
+
+export interface PlaceGroup {
+  /** "Alaçatı" */
+  place: string
+  /** En yakın ilanının uzaklığı; noktası bilinmiyorsa null. */
+  km: number | null
+  boats: NearbyBoat[]
+}
+
+/** Yakındaki tekneler yer yer: önce gerçek ilanı olan yerler, sonra yalnız örnekler; ikisi de yakından uzağa. */
+export function byPlace(list: readonly NearbyBoat[], limit = Infinity): PlaceGroup[] {
+  const groups = new Map<string, PlaceGroup>()
+  for (const n of list) {
+    const place = isInProvince(n.boat, ONE_CITY) ? ONE_CITY : cleanText(n.boat.city ?? n.boat.province ?? '')
+    if (!place) continue
+    const group = groups.get(place)
+    if (group) group.boats.push(n)
+    else groups.set(place, { place, km: n.km, boats: [n] })
+  }
+  const onlySamples = (g: PlaceGroup) => Number(g.boats.every(n => n.boat.isSample))
+  return [...groups.values()].sort((a, b) => onlySamples(a) - onlySamples(b)).slice(0, limit)
+}
+/** Yakında hiç ilan yokken gösterilecek en yakın yerler. */
+export const nearestPlaces = (list: readonly NearbyBoat[]) => byPlace(list, FARTHEST_PLACES)
+export const isOneCity = (place: string) => place === ONE_CITY
+
+/** 3.42 → "3,4"; 10 km'den sonra tam sayı. */
+export const kmText = (km: number, locale: Locale) =>
+  Math.max(km, 0.1).toLocaleString(INTL_LOCALE[locale], { maximumFractionDigits: km < 10 ? 1 : 0 })
+
 /** "3,4 km uzakta · Bebek" */
-export function nearbyText({ boat, km }: NearbyBoat, t: BoatText, locale: Locale): string {
-  const place = boat.city ? placeName(cleanText(boat.city), locale) : null
+export function nearbyText({ boat, km }: NearbyBoat, t: BoatText, locale: Locale, name: string | null = boat.city): string {
+  const place = name ? placeName(cleanText(name), locale) : null
   if (km === null) return place ?? t('free.nearby')
-  const away = t('free.away', { km: Math.max(km, 0.1).toLocaleString(INTL_LOCALE[locale], { maximumFractionDigits: km < 10 ? 1 : 0 }) })
+  const away = t('free.away', { km: kmText(km, locale) })
   return place ? `${away} · ${place}` : away
 }

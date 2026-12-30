@@ -3,7 +3,7 @@
 import Link from '@/i18n/Link'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Heart, MessageCircleMore, Navigation, Share, Star } from 'lucide-react'
+import { Heart, MessageCircleMore, Share, Star } from 'lucide-react'
 import {
   Anchor,
   CalendarCheck,
@@ -53,7 +53,7 @@ import { INTL_LOCALE } from '@/i18n/config'
 import { placeName } from '@/i18n/text'
 import { boatTypeLabel, cleanText, formatDayMonth, formatMoney as money, listingRef, offerName, prettyValue } from '@/lib/boatFormat'
 import { boatView } from '@/lib/boatView'
-import { staticMapUrl } from '@/lib/googleMaps'
+import LocationMap from '@/components/map/LocationMap'
 import { calendarLimits, durationLabel, estimatePrice, fitTimes, parseDate } from '@/lib/bookingPrice'
 import { setPendingFavorite, useFavorites } from '@/lib/favorites'
 import { countListing } from '@/lib/listingStats'
@@ -354,10 +354,6 @@ export default function ListingDetail({
   const desc = model.description ?? ''
   const longDesc = desc.length > 420
 
-  const mapUrl =
-    loc?.latitude != null && loc.longitude != null
-      ? staticMapUrl({ lat: loc.latitude, lng: loc.longitude, zoom: 13, width: 1280, height: 440 })
-      : null
   const directionsUrl =
     loc?.latitude != null && loc.longitude != null
       ? `https://www.google.com/maps/dir/?api=1&destination=${loc.latitude},${loc.longitude}`
@@ -691,24 +687,20 @@ export default function ListingDetail({
         {loc && (
           <section className="sh-ld-sec sh-ld-wide" id="konum">
             <h2 className="sh-ld-h2">{t('location.title')}</h2>
-            <p className="sh-ld-loc">{place}</p>
-            {loc.summary && <p className="sh-ld-sub">{placeName(cleanText(loc.summary), locale)}</p>}
-            <div className="sh-ld-map">
-              {mapUrl ? (
-                // Mapbox statik harita — next/image optimizasyonu gerekmiyor.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={mapUrl} alt={t('location.alt', { title: model.title })} loading="lazy" />
-              ) : (
-                <div className="sh-ld-map-fallback">
-                  <MapPin size={28} aria-hidden="true" />
-                </div>
-              )}
+            <div className="sh-lm-head">
+              <p>
+                <b>{place}</b>
+                {loc.summary && <span>{placeName(cleanText(loc.summary), locale)}</span>}
+              </p>
               {directionsUrl && (
-                <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="sh-btn sh-btn--white sh-ld-map-btn">
-                  {t('location.directions')} <Navigation size={16} fill="currentColor" aria-hidden="true" />
+                <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
+                  {t('location.directions')}
                 </a>
               )}
             </div>
+            {loc.latitude != null && loc.longitude != null && (
+              <LocationMap lat={loc.latitude} lng={loc.longitude} label={placeName(cleanText(loc.marina || loc.city || place), locale)} zoom={13} title={t('location.alt', { title: model.title })} />
+            )}
           </section>
         )}
 

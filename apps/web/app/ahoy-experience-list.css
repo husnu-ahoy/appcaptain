@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Deneyimler listesi (/deneyimler, 2026-12-30): Airbnb sadeliğinde. Küçük fotoğraflı dört başlık,
+   ince çipler, çerçevesiz kartlar. Kart (sh-xc-*) deneyim sayfasındaki "Bunları da beğenebilirsin"de de kullanılır.
+   ========================================================================== */
+.sh-xh .sh-xh-title-row { margin-top: 14px; }
+.sh-xh .sh-xh-title-row h1 { font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+
+/* ---------- dört başlık ---------- */
+.sh-xh .sh-xh-cards { gap: 12px; margin-top: 20px; }
+.sh-xh-card { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 8px; border: 1px solid #E4E4E4; border-radius: 18px; background: #fff; font-family: var(--sh-sans); text-align: left; color: var(--sh-ink); cursor: pointer; transition: border-color 0.2s ease; }
+.sh-xh-card:hover { border-color: #B8B8B8; }
+.sh-xh-card.is-on { border-color: var(--sh-ink); box-shadow: inset 0 0 0 1px var(--sh-ink); }
+.sh-xh-card:focus-visible { outline: 2px solid var(--sh-ink); outline-offset: 2px; }
+.sh-xh-card-img { position: relative; flex-shrink: 0; width: 56px; height: 56px; overflow: hidden; border-radius: 12px; background: #E9EEF3; }
+.sh-xh-card-img img { object-fit: cover; }
+.sh-xh-card-text { display: grid; min-width: 0; }
+.sh-xh-card-label { font-size: 14.5px; line-height: 20px; font-weight: 600; }
+.sh-xh-card-count { font-size: 13px; line-height: 18px; color: #6A6A6A; }
+
+/* ---------- çipler, sayı ve sıralama ---------- */
+.sh-xh .sh-xh-results { padding-top: 20px; }
+.sh-xh .sh-xh-chips { gap: 8px; }
+.sh-xh .sh-xh-chip { height: 36px; padding: 0 14px; border-color: #DDDDDD; background: #fff; font-size: 13.5px; font-weight: 500; }
+.sh-xh .sh-xh-chip:hover { border-color: var(--sh-ink); }
+.sh-xh .sh-xh-chip.is-on { border-color: var(--sh-ink); background: var(--sh-ink); }
+.sh-xh .sh-xh-chip svg { width: 15px; height: 15px; }
+.sh-xh .sh-xh-chips-arrow { width: 34px; height: 34px; }
+.sh-xh .sh-xh-countrow { margin: 14px 0 18px; }
+.sh-xh .sh-xh-count, .sh-xh .sh-xh-sort-btn { font-size: 14px; }
+.sh-xh .sh-xh-count b, .sh-xh .sh-xh-sort-btn b { font-weight: 600; }
+.sh-xh .sh-xh-sort-btn { height: 36px; }
+.sh-xh .sh-xh-sort-item b { font-size: 14px; }
+.sh-xh .sh-xh-empty { border: 0; }
+.sh-xh .sh-xh-empty h2 { font-size: 18px; font-weight: 600; }
+.sh-xh .sh-xh-empty p { font-size: 14.5px; line-height: 21px; }
+.sh-xh .sh-xh-empty-actions .sh-btn { height: 44px; padding: 0 20px; font-size: 14.5px; }
+.sh-xh .sh-xh-captain { font-size: 14px; line-height: 21px; }
+.sh-xh .sh-xh-captain b, .sh-xh .sh-xh-captain a { font-weight: 600; }
+
+/* ---------- kart ---------- */
+.sh-xc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 20px; }
+.sh-xc { min-width: 0; font-family: var(--sh-sans); }
+.sh-xc-link { display: block; border-radius: 20px; color: var(--sh-ink); }
+.sh-xc-link:focus-visible { outline: 2px solid var(--sh-ink); outline-offset: 4px; }
+.sh-xc-media { position: relative; overflow: hidden; aspect-ratio: 20 / 19; border-radius: 20px; background: #E9EEF3; }
+.sh-xc-media img { object-fit: cover; transition: transform 0.4s ease; }
+.sh-xc-link:hover .sh-xc-media img { transform: scale(1.02); }
+.sh-xc-noimg { position: absolute; inset: 0; background: linear-gradient(135deg, #DCE8F2, #EEF3F7); }
+.sh-xc-badge { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); font-size: 12px; line-height: 18px; font-weight: 600; color: var(--sh-ink); }
+.sh-xc-title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 12px; font-size: 14.5px; line-height: 20px; font-weight: 600; letter-spacing: -0.005em; color: var(--sh-ink); overflow-wrap: anywhere; }
+.sh-xc-meta, .sh-xc-price { margin-top: 2px; font-size: 13px; line-height: 19px; color: #6A6A6A; }
+.sh-xc-price b { font-weight: 600; color: var(--sh-ink); }
+.sh-xc-free::before { content: ' · '; }
+
+@media (max-width: 1100px) {
+  .sh-xc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .sh-xh .sh-xh-title-row { margin-top: 10px; }
+  .sh-xh .sh-xh-title-row h1 { font-size: 22px; }
+  .sh-xh .sh-xh-cards { gap: 8px; margin-top: 14px; }
+  .sh-xh-card { gap: 8px; padding: 6px; border-radius: 14px; }
+  .sh-xh-card-img { width: 40px; height: 40px; border-radius: 10px; }
+  .sh-xh-card-label { font-size: 13px; line-height: 18px; letter-spacing: -0.01em; }
+  .sh-xh-card-count { font-size: 12.5px; line-height: 17px; }
+  .sh-xh .sh-xh-results { padding-top: 14px; }
+  .sh-xh .sh-xh-countrow { margin: 10px 0 14px; }
+}
+@media (max-width: 760px) {
+  .sh-xc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .sh-xc-link, .sh-xc-media { border-radius: 16px; }
+  .sh-xc-badge { top: 8px; left: 8px; padding: 2px 8px; font-size: 11.5px; }
+  .sh-xc-title { margin-top: 10px; font-size: 14px; line-height: 19px; }
+  .sh-xc-meta, .sh-xc-price { font-size: 12.5px; line-height: 18px; }
+  .sh-xc-free { display: block; }
+  .sh-xc-free::before { content: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-xc-media img { transition: none; }
+}

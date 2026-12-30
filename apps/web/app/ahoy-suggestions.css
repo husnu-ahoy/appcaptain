@@ -13,6 +13,21 @@
 .sh-rl-more > p { margin: 6px 0 22px; font-size: 15px; line-height: 22px; color: var(--sh-muted); }
 .sh-rl-more > .sh-ld-outline { margin-top: 24px; }
 
+/* ---- liste: aranan yer bitti, sırada yakındaki yer ---- */
+.sh-turn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 28px; border-radius: 24px; background: #EFF8FA; text-align: center; font-family: var(--sh-sans); color: var(--sh-ink); }
+.sh-turn-ico { color: #0FA3B8; }
+.sh-turn h3 { margin-top: 12px; font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+.sh-turn p { margin-top: 10px; max-width: 270px; font-size: 14.5px; line-height: 21px; color: var(--sh-text); text-wrap: balance; }
+.sh-turn p b { font-weight: 700; color: var(--sh-ink); }
+.sh-turn small { margin-top: 12px; font-size: 13.5px; font-weight: 600; color: #0B7F90; }
+@media (max-width: 860px) {
+  .sh-turn { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-column: 1 / -1; justify-content: start; column-gap: 14px; padding: 18px 18px 18px 16px; border-radius: 20px; text-align: left; }
+  .sh-turn-ico { grid-row: 1 / span 3; align-self: start; width: 28px; height: 28px; margin-top: 1px; }
+  .sh-turn h3 { margin-top: 0; font-size: 17px; }
+  .sh-turn p { margin-top: 4px; max-width: none; font-size: 14px; line-height: 20px; text-wrap: wrap; }
+  .sh-turn small { margin-top: 6px; font-size: 13px; }
+}
+
 /* ---- ilan: aranan tarih dolu ---- */
 .sh-ld-missed { margin-bottom: 32px; padding: 20px 22px 22px; border-radius: 16px; background: var(--sh-cream); }
 .sh-ld-missed h2 { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; color: var(--sh-ink); }

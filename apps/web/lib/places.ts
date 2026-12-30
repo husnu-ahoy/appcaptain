@@ -48,6 +48,10 @@ function provinceOfName(place: string | null | undefined): string | null {
   if (BY_PROVINCE.has(p)) return p
   return [...BY_PROVINCE].find(([, places]) => places.has(p))?.[0] ?? null
 }
+/** Teknenin yazılı şehri başka bir ilin bilinen yeriyse (ör. Göcek) ilan bu ilde sayılmaz. */
+export const isInProvince = (boat: PlacedBoat, province: string) =>
+  provinceOfBoat(boat) === norm(province) && [null, norm(province)].includes(provinceOfName(boat.city))
+
 const provinceOfBoat = (boat: PlacedBoat) => (boat.province ? norm(boat.province) : provinceOfName(boat.city))
 
 /** Teknenin şehri, marinası ya da ili aranan yer mi? "Kalamış", "Kalamış Marina"yı da bulur. */

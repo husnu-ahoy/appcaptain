@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase'
 import AuthModal from '@/components/auth/AuthModal'
 import { BoatIcon, ExperienceIcon, type LineIconProps } from '@/components/MenuIcons'
 import PhoneSearch, { type SearchMode } from '@/components/PhoneSearch'
+import { NearMeRow } from '@/components/search/NearMe'
 import RangeCalendar, { type DateRangeValue } from '@/components/sh/RangeCalendar'
 import {
   BadgePercent,
@@ -41,6 +42,7 @@ import { applyPendingInvite } from '@/lib/invite'
 import { displayName, initials } from '@/lib/account'
 import { kindBySlug } from '@/lib/listingUrl'
 import { toISODate } from '@/lib/boatFormat'
+import { NEAR_PARAM } from '@/lib/myLocation'
 
 
 function fmtShort(d: Date, locale: Locale) {
@@ -109,8 +111,8 @@ function MenuRow({ icon: Icon, label, chevron = false }: { icon: MenuIcon; label
   )
 }
 
-/** Header yüksekliği; sayfadaki büyük arama bunun altına kayınca kompakt arama görünür. */
-const NAV_HEIGHT = 96
+/** Header yüksekliği (ahoy.css --sh-nav-h ile aynı); sayfadaki büyük arama bunun altına kayınca kompakt arama görünür. */
+const NAV_HEIGHT = 84
 /** Telefon düzeni (ahoy.css ile aynı kırılım): menü tam genişlikte bir panel olur. */
 const MOBILE = '(max-width: 860px)'
 
@@ -239,10 +241,15 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
     if (f === 'location') requestAnimationFrame(() => locationInputRef.current?.focus())
   }
 
+  /** "Konumun" seçildi: yer adı yerine misafirin konumuna göre aranır. */
+  const nearLabel = t('near.value')
+  const isNear = location === nearLabel
+
   const submit = (dates: DateRangeValue = range) => {
     const q = location.trim()
     const qs = new URLSearchParams()
-    if (q) qs.set('city', q)
+    if (isNear) qs.set(NEAR_PARAM, '1')
+    else if (q) qs.set('city', q)
     if (mode === 'rental') {
       if (dates.start) qs.set('start', toISODate(dates.start))
       if (dates.end) qs.set('end', toISODate(dates.end))
@@ -255,7 +262,7 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
   }
 
   const suggestions = locationSuggestions.filter(
-    s => !location || foldText(s.label, locale).includes(foldText(location, locale)),
+    s => !location || isNear || foldText(s.label, locale).includes(foldText(location, locale)),
   )
   const oneDay = !!range.start && range.end?.getTime() === range.start.getTime()
   /** Kısa tarih: "25 Ara" ya da "25 Ara – 27 Ara". */
@@ -481,7 +488,10 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                     ref={locationInputRef}
                     value={location}
                     onChange={e => setLocation(e.target.value)}
-                    onFocus={() => setField('location')}
+                    onFocus={e => {
+                      setField('location')
+                      if (isNear) e.currentTarget.select()
+                    }}
                     placeholder={mode === 'rental' ? t('placeholderRental') : t('placeholderExperience')}
                     aria-label={t('where')}
                   />
@@ -495,8 +505,17 @@ export default function Nav({ logoUrl = null, locationSuggestions = DEFAULT_SUGG
                   <span>{t('search')}</span>
                 </button>
 
-                {field === 'location' && suggestions.length > 0 && (
+                {field === 'location' && (!location || suggestions.length > 0) && (
                   <div className="sh-pop sh-pop-list sh-nsb-pop sh-nsb-pop--loc">
+                    {(!location || isNear) && (
+                      <NearMeRow
+                        mode={mode}
+                        onLocated={() => {
+                          setLocation(nearLabel)
+                          setField('date')
+                        }}
+                      />
+                    )}
                     <p className="sh-nsb-pop-title">{t('suggested')}</p>
                     {suggestions.map(s => (
                       <button

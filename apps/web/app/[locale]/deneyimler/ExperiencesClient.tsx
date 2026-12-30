@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { INTL_LOCALE } from '@/i18n/config'
 import Link from '@/i18n/Link'
 import { foldText } from '@/i18n/text'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, RotateCcw, SlidersHorizontal, X } from 'lucide-react'
 import ExperienceListCard from '@/components/experience/ExperienceListCard'
@@ -24,8 +24,11 @@ import {
 import { experienceMatchesText, type ExperienceCard } from '@/lib/experienceFormat'
 import { CheckRow, Counter, RangeFilter, Toggle, niceBounds, type Range } from '../tekne-kiralama/RentalClient'
 import DolphinMascot from '@/components/sh/DolphinMascot'
+import { NearMeNote } from '@/components/search/NearMe'
+import { distanceKm, kmText } from '@/lib/alternatives'
+import { NEAR_ENOUGH_KM, NEAR_PARAM, useNearMe } from '@/lib/myLocation'
 
-type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'duration'
+type Sort = 'recommended' | 'distance' | 'price-asc' | 'price-desc' | 'duration'
 const SORTS: Sort[] = ['recommended', 'price-asc', 'price-desc', 'duration']
 
 type Duration = 'all' | 'short' | 'half' | 'long'
@@ -71,6 +74,8 @@ interface Props {
   initialQuery: string
   /** Ana sayfada seçilen katılım günü (?tarih=); kart bağlantılarıyla deneyim sayfasına taşınır. */
   day?: string | null
+  /** ?yakin=1: "Konumun" araması, yakından uzağa. */
+  initialNear?: boolean
 }
 
 /**
@@ -78,7 +83,7 @@ interface Props {
  * başlık (Tüm deneyimler · Özel tekne · Geziler · Aktiviteler), tür ve filtre
  * çipleri, sonuç sayısı ve kart ızgarası.
  */
-export default function ExperiencesClient({ experiences, initialGroup, initialType, initialQuery, day = null }: Props) {
+export default function ExperiencesClient({ experiences, initialGroup, initialType, initialQuery, day = null, initialNear = false }: Props) {
   const t = useTranslations('experience')
   const locale = useLocale()
   const common = useTranslations('common')
@@ -97,7 +102,12 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
   const [typeSlug, setTypeSlug] = useState<string | null>(typeBySlug(initialType)?.slug ?? null)
   const [q, setQ] = useState(initialQuery)
   const [f, setF] = useState<Filters>(blank)
-  const [sort, setSort] = useState<Sort>('recommended')
+  const near = useNearMe(initialNear)
+  const nearT = useTranslations('nav.near')
+  const [sort, setSort] = useState<Sort>(initialNear ? 'distance' : 'recommended')
+  useEffect(() => setSort(cur => (near.on ? 'distance' : cur === 'distance' ? 'recommended' : cur)), [near.on])
+  const sortName = (s: Sort) => (s === 'distance' ? nearT('sort') : t(`list.sorts.${s}`))
+  const sorts: Sort[] = near.on ? ['distance', ...SORTS] : SORTS
   const [sortOpen, setSortOpen] = useState(false)
   const [modal, setModal] = useState(false)
   const [edges, setEdges] = useState({ left: false, right: false })
@@ -118,13 +128,14 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
     const tur = typeSlug ?? groupSlug
     if (tur) qs.set('tur', tur)
     if (q.trim()) qs.set('q', q.trim())
+    if (near.on) qs.set(NEAR_PARAM, '1')
     window.history.replaceState(null, '', `${window.location.pathname}${qs.toString() ? `?${qs}` : ''}`)
     document.title = activeType
       ? `${t(`types.${activeType.slug}.label`)} — AhoyBoat`
       : activeGroup
         ? t('groupMetaTitle', { name: t(`groups.${activeGroup.slug}.label`) })
         : t('metaTitle')
-  }, [typeSlug, groupSlug, q, activeType, activeGroup, t])
+  }, [typeSlug, groupSlug, q, near.on, activeType, activeGroup, t])
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -177,6 +188,9 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
   const scoped = useMemo(() => inGroup.filter(e => inType(e, activeType)), [inGroup, activeType])
   const hasFreeCancel = scoped.some(e => e.freeCancellation)
 
+  /** Misafirin konumuna uzaklık (km); konumu ya da deneyimin noktası bilinmiyorsa null. */
+  const kmOf = useCallback((e: ExperienceCard) => (near.point && e.location ? distanceKm(near.point, e.location) : null), [near.point])
+
   const filtered = useMemo(() => {
     const nq = foldText(q, locale)
     const dur = DURATIONS.find(d => d.value === f.duration) ?? DURATIONS[0]!
@@ -189,6 +203,8 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
       return true
     })
     switch (sort) {
+      case 'distance':
+        return near.point ? [...list].sort((a, b) => (kmOf(a) ?? Infinity) - (kmOf(b) ?? Infinity) || 0) : list
       case 'price-asc':
         return [...list].sort((a, b) => a.basePrice - b.basePrice)
       case 'price-desc':
@@ -198,7 +214,9 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
       default:
         return list
     }
-  }, [scoped, q, f, bounds, sort, t, locale])
+  }, [scoped, q, f, bounds, sort, near.point, kmOf, t, locale])
+  const nearestKm = near.point ? Math.min(...filtered.map(e => kmOf(e) ?? Infinity)) : Infinity
+  const farKm = Number.isFinite(nearestKm) && nearestKm > NEAR_ENOUGH_KM ? kmText(nearestKm, locale) : null
 
   /* ---------- çip şeridi: taşarsa kenarda ok ---------- */
   useEffect(() => {
@@ -224,6 +242,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
   const durationOn = DURATIONS.find(d => d.value === f.duration && d.value !== 'all')
   const activeFilters = [durationOn, priceOn, f.freeCancel, f.guests > 0].filter(Boolean).length
   const reset = () => {
+    near.turnOff()
     setF(blank)
     setQ('')
     setTypeSlug(null)
@@ -272,7 +291,9 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
                   onClick={() => selectGroup(h.slug)}
                   onKeyDown={e => onTabKey(e, i)}
                 >
-                  <Image src={h.image} alt="" fill sizes="(max-width: 860px) 46vw, 310px" />
+                  <span className="sh-xh-card-img">
+                    <Image src={h.image} alt="" fill sizes="64px" />
+                  </span>
                   <span className="sh-xh-card-text">
                     <span className="sh-xh-card-label">{headingName(h.slug)}</span>
                     <span className="sh-xh-card-count">{count > 0 ? t('list.count', { count }) : t('list.none')}</span>
@@ -313,6 +334,11 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
                     <SlidersHorizontal size={17} strokeWidth={2} aria-hidden="true" /> {t('list.filters')}
                     {activeFilters > 0 && <span className="sh-xh-badge">{activeFilters}</span>}
                   </button>
+                  {near.on && (
+                    <button type="button" className="sh-xh-chip is-on" onClick={near.turnOff}>
+                      {nearT('value')} <X size={14} strokeWidth={2.4} aria-label={t('list.remove')} />
+                    </button>
+                  )}
                   {typeChips.map(type => {
                     const on = type.slug === typeSlug
                     return (
@@ -358,12 +384,12 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
                 </p>
                 <div className="sh-xh-sort" ref={sortRef}>
                   <button type="button" className="sh-xh-sort-btn" onClick={() => setSortOpen(o => !o)} aria-haspopup="listbox" aria-expanded={sortOpen}>
-                    <span>{t.rich('list.sortBy', { sort: t(`list.sorts.${sort}`), b: text => <b>{text}</b> })}</span>
+                    <span>{t.rich('list.sortBy', { sort: sortName(sort), b: text => <b>{text}</b> })}</span>
                     <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
                   </button>
                   {sortOpen && (
                     <ul className="sh-pop sh-pop-list sh-xh-sort-list" role="listbox" aria-label={t('list.sort')}>
-                      {SORTS.map(s => (
+                      {sorts.map(s => (
                         <li key={s}>
                           <button
                             type="button"
@@ -375,7 +401,7 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
                               setSortOpen(false)
                             }}
                           >
-                            <b>{t(`list.sorts.${s}`)}</b>
+                            <b>{sortName(s)}</b>
                             {sort === s && <Check size={16} aria-hidden="true" />}
                           </button>
                         </li>
@@ -385,11 +411,14 @@ export default function ExperiencesClient({ experiences, initialGroup, initialTy
                 </div>
               </div>
 
+              <NearMeNote mode="experience" needsLocation={near.needsLocation} farKm={farKm} />
+
               {filtered.length > 0 ? (
                 <div className="sh-xc-grid">
-                  {filtered.map(e => (
-                    <ExperienceListCard key={e.id} exp={e} day={day} />
-                  ))}
+                  {filtered.map(e => {
+                    const km = kmOf(e)
+                    return <ExperienceListCard key={e.id} exp={e} day={day} away={km === null ? null : nearT('away', { km: kmText(km, locale) })} />
+                  })}
                 </div>
               ) : (
                 <div className="sh-xh-empty">

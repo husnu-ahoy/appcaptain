@@ -40,6 +40,8 @@ type ExperienceCardFields = {
   secondaryCategories?: readonly string[] | null;
   productType?: string | null;
   meetingPoint?: string | null;
+  meetingPointLat?: number | null;
+  meetingPointLng?: number | null;
   languages?: readonly string[] | null;
   minAge?: number | null;
   pickupOffered?: boolean | null;
@@ -59,6 +61,8 @@ export function toPublicExperienceListItem<T extends object>(item: T, row: Exper
     secondaryCategories: [...(row.secondaryCategories ?? [])],
     productType: row.productType ?? null,
     meetingPoint: row.meetingPoint ?? "",
+    meetingPointLat: row.meetingPointLat ?? null,
+    meetingPointLng: row.meetingPointLng ?? null,
     languages: [...(row.languages ?? [])],
     minAge: row.minAge ?? null,
     pickupOffered: row.pickupOffered ?? false,
